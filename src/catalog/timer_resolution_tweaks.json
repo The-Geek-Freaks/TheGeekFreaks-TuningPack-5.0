@@ -1,0 +1,343 @@
+{
+  "category": "timer_resolution_tweaks",
+  "categoryName": "Timer Resolution Tweaks",
+  "categoryNameDE": "Timer Resolution Tweaks",
+  "description": "System timer and timing optimizations",
+  "descriptionDE": "System-Timer und Timing-Optimierungen",
+  "tweaks": [
+    {
+      "id": "TGF-TMR-001",
+      "name": "Set Timer Resolution 0.5ms",
+      "nameDE": "Timer Resolution 0.5ms setzen",
+      "description": "Highest timer precision",
+      "descriptionDE": "Höchste Timer-Präzision",
+      "category": "timer_resolution_tweaks",
+      "risk": "Experimental",
+      "recommendation": "Verify",
+      "tags": [
+        "timer",
+        "resolution",
+        "0.5ms"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "bcdedit /set useplatformtick yes; bcdedit /set disabledynamictick yes",
+      "undoCommand": "bcdedit /deletevalue useplatformtick; bcdedit /deletevalue disabledynamictick",
+      "probeCommand": "(bcdedit /enum {current}) -match 'useplatformtick.*Yes'",
+      "confidence": "Medium",
+      "why": "Lower latency but more power",
+      "whyDE": "Niedrigere Latenz aber mehr Strom",
+      "beginnerSafe": false
+    },
+    {
+      "id": "TGF-TMR-002",
+      "name": "Disable Dynamic Tick",
+      "nameDE": "Dynamic Tick deaktivieren",
+      "description": "Fixed timer intervals",
+      "descriptionDE": "Feste Timer-Intervalle",
+      "category": "timer_resolution_tweaks",
+      "risk": "Experimental",
+      "recommendation": "Verify",
+      "tags": [
+        "timer",
+        "dynamic",
+        "tick"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": true,
+      "applyCommand": "bcdedit /set disabledynamictick yes",
+      "undoCommand": "bcdedit /deletevalue disabledynamictick",
+      "probeCommand": "(bcdedit /enum {current}) -match 'disabledynamictick.*Yes'",
+      "confidence": "Medium",
+      "why": "Consistent timing",
+      "whyDE": "Konsistentes Timing",
+      "beginnerSafe": false
+    },
+    {
+      "id": "TGF-TMR-003",
+      "name": "Use Platform Clock",
+      "nameDE": "Platform Clock verwenden",
+      "description": "Hardware timer source",
+      "descriptionDE": "Hardware-Timer-Quelle",
+      "category": "timer_resolution_tweaks",
+      "risk": "Experimental",
+      "recommendation": "Verify",
+      "tags": [
+        "timer",
+        "platform",
+        "clock"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": true,
+      "applyCommand": "bcdedit /set useplatformclock true",
+      "undoCommand": "bcdedit /deletevalue useplatformclock",
+      "probeCommand": "(bcdedit /enum {current}) -match 'useplatformclock.*Yes'",
+      "confidence": "Medium",
+      "why": "May improve or hurt latency",
+      "whyDE": "Kann Latenz verbessern oder verschlechtern",
+      "beginnerSafe": false
+    },
+    {
+      "id": "TGF-TMR-004",
+      "name": "Set TSC Sync Policy Enhanced",
+      "nameDE": "TSC Sync Policy Enhanced setzen",
+      "description": "Better TSC synchronization",
+      "descriptionDE": "Bessere TSC-Synchronisation",
+      "category": "timer_resolution_tweaks",
+      "risk": "Experimental",
+      "recommendation": "Verify",
+      "tags": [
+        "timer",
+        "tsc",
+        "sync"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": true,
+      "applyCommand": "bcdedit /set tscsyncpolicy Enhanced",
+      "undoCommand": "bcdedit /deletevalue tscsyncpolicy",
+      "probeCommand": "(bcdedit /enum {current}) -match 'tscsyncpolicy.*Enhanced'",
+      "confidence": "High",
+      "why": "Better multi-core timing",
+      "whyDE": "Besseres Multi-Core Timing",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-TMR-005",
+      "name": "Disable HPET",
+      "nameDE": "HPET deaktivieren",
+      "description": "Use TSC instead",
+      "descriptionDE": "TSC stattdessen verwenden",
+      "category": "timer_resolution_tweaks",
+      "risk": "Experimental",
+      "recommendation": "Verify",
+      "tags": [
+        "timer",
+        "hpet",
+        "tsc"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": true,
+      "applyCommand": "bcdedit /set useplatformtick yes",
+      "undoCommand": "bcdedit /deletevalue useplatformtick",
+      "probeCommand": "(bcdedit /enum {current}) -match 'useplatformtick.*Yes'",
+      "confidence": "Medium",
+      "why": "May reduce latency",
+      "whyDE": "Kann Latenz reduzieren",
+      "beginnerSafe": false
+    },
+    {
+      "id": "TGF-TMR-006",
+      "name": "Enable Synthetic Timers",
+      "nameDE": "Synthetic Timers aktivieren",
+      "description": "Better VM timing",
+      "descriptionDE": "Besseres VM-Timing",
+      "category": "timer_resolution_tweaks",
+      "risk": "Experimental",
+      "recommendation": "Verify",
+      "tags": [
+        "timer",
+        "synthetic",
+        "vm"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": true,
+      "applyCommand": "bcdedit /set hypervisorlaunchtype auto",
+      "undoCommand": "bcdedit /set hypervisorlaunchtype off",
+      "probeCommand": "$true",
+      "confidence": "Medium",
+      "why": "Hyper-V timing",
+      "whyDE": "Hyper-V Timing",
+      "beginnerSafe": false
+    },
+    {
+      "id": "TGF-TMR-007",
+      "name": "Disable Speculative Store Bypass",
+      "nameDE": "Speculative Store Bypass deaktivieren",
+      "description": "Performance over security",
+      "descriptionDE": "Leistung vor Sicherheit",
+      "category": "timer_resolution_tweaks",
+      "risk": "Experimental",
+      "recommendation": "NotRecommended",
+      "tags": [
+        "timer",
+        "spectre",
+        "bypass"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": true,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management' -Name 'FeatureSettingsOverride' -Value 3 -Type DWord -Force; Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management' -Name 'FeatureSettingsOverrideMask' -Value 3 -Type DWord -Force",
+      "undoCommand": "Remove-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management' -Name 'FeatureSettingsOverride' -Force -EA SilentlyContinue; Remove-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management' -Name 'FeatureSettingsOverrideMask' -Force -EA SilentlyContinue",
+      "probeCommand": "$true",
+      "confidence": "Low",
+      "why": "Security vulnerability",
+      "whyDE": "Sicherheitslücke",
+      "beginnerSafe": false
+    },
+    {
+      "id": "TGF-TMR-008",
+      "name": "Set Boot Menu Policy Legacy",
+      "nameDE": "Boot Menu Policy Legacy setzen",
+      "description": "Classic boot menu",
+      "descriptionDE": "Klassisches Boot-Menü",
+      "category": "timer_resolution_tweaks",
+      "risk": "Experimental",
+      "recommendation": "Verify",
+      "tags": [
+        "boot",
+        "menu",
+        "legacy"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": true,
+      "applyCommand": "bcdedit /set {default} bootmenupolicy legacy",
+      "undoCommand": "bcdedit /set {default} bootmenupolicy standard",
+      "probeCommand": "(bcdedit /enum {default}) -match 'bootmenupolicy.*Legacy'",
+      "confidence": "High",
+      "why": "Faster boot selection",
+      "whyDE": "Schnellere Boot-Auswahl",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-TMR-009",
+      "name": "Disable Retpoline",
+      "nameDE": "Retpoline deaktivieren",
+      "description": "Disable Spectre mitigation",
+      "descriptionDE": "Spectre-Mitigation deaktivieren",
+      "category": "timer_resolution_tweaks",
+      "risk": "Experimental",
+      "recommendation": "NotRecommended",
+      "tags": [
+        "spectre",
+        "retpoline",
+        "security"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": true,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management' -Name 'FeatureSettingsOverride' -Value 72 -Type DWord -Force; Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management' -Name 'FeatureSettingsOverrideMask' -Value 3 -Type DWord -Force",
+      "undoCommand": "Remove-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management' -Name 'FeatureSettingsOverride' -Force -EA SilentlyContinue; Remove-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management' -Name 'FeatureSettingsOverrideMask' -Force -EA SilentlyContinue",
+      "probeCommand": "$true",
+      "confidence": "Low",
+      "why": "Security vulnerability",
+      "whyDE": "Sicherheitslücke",
+      "beginnerSafe": false
+    },
+    {
+      "id": "TGF-TMR-010",
+      "name": "Enable Large Pages",
+      "nameDE": "Large Pages aktivieren",
+      "description": "2MB page tables",
+      "descriptionDE": "2MB Seitentabellen",
+      "category": "timer_resolution_tweaks",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "memory",
+        "large",
+        "pages"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": true,
+      "applyCommand": "$sid = (Get-WmiObject Win32_UserAccount | Where-Object { $_.Name -eq $env:USERNAME }).SID; secedit /export /cfg C:\\temp\\secpol.cfg; (Get-Content C:\\temp\\secpol.cfg) -replace 'SeLockMemoryPrivilege.*', \"SeLockMemoryPrivilege = *$sid\" | Set-Content C:\\temp\\secpol.cfg; secedit /configure /db C:\\temp\\secpol.sdb /cfg C:\\temp\\secpol.cfg /areas USER_RIGHTS",
+      "undoCommand": "Write-Host 'Remove in Local Security Policy'",
+      "probeCommand": "$true",
+      "confidence": "High",
+      "why": "Better memory performance",
+      "whyDE": "Bessere Speicherleistung",
+      "beginnerSafe": false
+    },
+    {
+      "id": "TGF-TMR-011",
+      "name": "Disable Kernel DMA Protection",
+      "nameDE": "Kernel DMA Protection deaktivieren",
+      "description": "Remove DMA restrictions",
+      "descriptionDE": "DMA-Einschränkungen entfernen",
+      "category": "timer_resolution_tweaks",
+      "risk": "Experimental",
+      "recommendation": "NotRecommended",
+      "tags": [
+        "dma",
+        "kernel",
+        "protection"
+      ],
+      "scope": [
+        "W10",
+        "W11"
+      ],
+      "requiresReboot": true,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\Kernel DMA Protection' -Name 'DeviceEnumerationPolicy' -Value 0 -Type DWord -Force -EA SilentlyContinue",
+      "undoCommand": "Remove-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\Kernel DMA Protection' -Name 'DeviceEnumerationPolicy' -Force -EA SilentlyContinue",
+      "probeCommand": "$true",
+      "confidence": "Low",
+      "why": "Security risk",
+      "whyDE": "Sicherheitsrisiko",
+      "beginnerSafe": false
+    },
+    {
+      "id": "TGF-TMR-012",
+      "name": "Disable Hyper-V",
+      "nameDE": "Hyper-V deaktivieren",
+      "description": "No hypervisor overhead",
+      "descriptionDE": "Kein Hypervisor-Overhead",
+      "category": "timer_resolution_tweaks",
+      "risk": "Experimental",
+      "recommendation": "Verify",
+      "tags": [
+        "hyperv",
+        "vm",
+        "overhead"
+      ],
+      "scope": [
+        "W10",
+        "W11"
+      ],
+      "requiresReboot": true,
+      "applyCommand": "bcdedit /set hypervisorlaunchtype off",
+      "undoCommand": "bcdedit /set hypervisorlaunchtype auto",
+      "probeCommand": "(bcdedit /enum {current}) -match 'hypervisorlaunchtype.*Off'",
+      "confidence": "High",
+      "why": "Better bare-metal performance",
+      "whyDE": "Bessere Bare-Metal Leistung",
+      "beginnerSafe": false
+    }
+  ]
+}

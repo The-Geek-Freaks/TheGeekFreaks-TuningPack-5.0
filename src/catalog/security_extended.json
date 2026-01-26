@@ -1,0 +1,569 @@
+{
+  "category": "security_extended",
+  "categoryName": "Security Extended Tweaks",
+  "categoryNameDE": "Sicherheit Erweiterte Tweaks",
+  "description": "Extended security hardening tweaks from Privacy/Security matrix",
+  "descriptionDE": "Erweiterte Sicherheits-Hardening Tweaks aus Privacy/Security Matrix",
+  "tweaks": [
+    {
+      "id": "TGF-SEC-001",
+      "name": "Disable NetBIOS Name Resolution",
+      "nameDE": "NetBIOS Name Resolution deaktivieren",
+      "description": "Disable NBT-NS for security",
+      "descriptionDE": "NBT-NS für Sicherheit deaktivieren",
+      "category": "security_extended",
+      "risk": "Fast",
+      "recommendation": "Recommended",
+      "tags": [
+        "netbios",
+        "nbtns",
+        "security"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Services\\NetBT\\Parameters' -Name 'NodeType' -Value 2 -Type DWord -Force",
+      "undoCommand": "Remove-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Services\\NetBT\\Parameters' -Name 'NodeType' -Force -EA SilentlyContinue",
+      "probeCommand": "(Get-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Services\\NetBT\\Parameters' -Name 'NodeType' -EA SilentlyContinue).NodeType -eq 2",
+      "confidence": "High",
+      "why": "Prevents NBNS poisoning attacks",
+      "whyDE": "Verhindert NBNS Poisoning Angriffe",
+      "beginnerSafe": false
+    },
+    {
+      "id": "TGF-SEC-002",
+      "name": "Disable WPAD",
+      "nameDE": "WPAD deaktivieren",
+      "description": "Disable Web Proxy Auto-Discovery",
+      "descriptionDE": "Web Proxy Auto-Discovery deaktivieren",
+      "category": "security_extended",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "wpad",
+        "proxy",
+        "security"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Internet Settings\\Wpad' -Name 'WpadOverride' -Value 1 -Type DWord -Force -EA SilentlyContinue; New-Item -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Internet Settings\\Wpad' -Force -EA SilentlyContinue | Out-Null",
+      "undoCommand": "Remove-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Internet Settings\\Wpad' -Name 'WpadOverride' -Force -EA SilentlyContinue",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Internet Settings\\Wpad' -Name 'WpadOverride' -EA SilentlyContinue).WpadOverride -eq 1",
+      "confidence": "High",
+      "why": "Prevents WPAD attacks",
+      "whyDE": "Verhindert WPAD-Angriffe",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-SEC-003",
+      "name": "Disable Remote Assistance",
+      "nameDE": "Remote-Unterstützung deaktivieren",
+      "description": "Disable Windows Remote Assistance",
+      "descriptionDE": "Windows Remote-Unterstützung deaktivieren",
+      "category": "security_extended",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "remote",
+        "assistance",
+        "security"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Remote Assistance' -Name 'fAllowToGetHelp' -Value 0 -Type DWord -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Remote Assistance' -Name 'fAllowToGetHelp' -Value 1 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Remote Assistance' -Name 'fAllowToGetHelp' -EA SilentlyContinue).fAllowToGetHelp -eq 0",
+      "confidence": "High",
+      "why": "No remote assistance access",
+      "whyDE": "Kein Remote-Unterstützungs-Zugriff",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-SEC-004",
+      "name": "Disable AutoRun for All Drives",
+      "nameDE": "AutoRun für alle Laufwerke deaktivieren",
+      "description": "Disable autorun completely",
+      "descriptionDE": "Autorun komplett deaktivieren",
+      "category": "security_extended",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "autorun",
+        "usb",
+        "security"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer' -Name 'NoDriveTypeAutoRun' -Value 255 -Type DWord -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer' -Name 'NoDriveTypeAutoRun' -Value 145 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer' -Name 'NoDriveTypeAutoRun' -EA SilentlyContinue).NoDriveTypeAutoRun -eq 255",
+      "confidence": "High",
+      "why": "No USB malware auto-execution",
+      "whyDE": "Keine USB-Malware Auto-Ausführung",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-SEC-005",
+      "name": "Enable SMB Signing",
+      "nameDE": "SMB Signing aktivieren",
+      "description": "Require SMB packet signing",
+      "descriptionDE": "SMB-Paket Signierung erforderlich machen",
+      "category": "security_extended",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "smb",
+        "signing",
+        "security"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Services\\LanmanServer\\Parameters' -Name 'RequireSecuritySignature' -Value 1 -Type DWord -Force; Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Services\\LanmanWorkstation\\Parameters' -Name 'RequireSecuritySignature' -Value 1 -Type DWord -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Services\\LanmanServer\\Parameters' -Name 'RequireSecuritySignature' -Value 0 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Services\\LanmanServer\\Parameters' -Name 'RequireSecuritySignature' -EA SilentlyContinue).RequireSecuritySignature -eq 1",
+      "confidence": "High",
+      "why": "Prevents SMB relay attacks",
+      "whyDE": "Verhindert SMB-Relay Angriffe",
+      "beginnerSafe": false
+    },
+    {
+      "id": "TGF-SEC-006",
+      "name": "Disable SMB1 Client",
+      "nameDE": "SMB1 Client deaktivieren",
+      "description": "Disable SMBv1 client driver",
+      "descriptionDE": "SMBv1 Client-Treiber deaktivieren",
+      "category": "security_extended",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "smb1",
+        "client",
+        "security"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": true,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Services\\mrxsmb10' -Name 'Start' -Value 4 -Type DWord -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Services\\mrxsmb10' -Name 'Start' -Value 3 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Services\\mrxsmb10' -Name 'Start' -EA SilentlyContinue).Start -eq 4",
+      "confidence": "High",
+      "why": "SMBv1 is vulnerable",
+      "whyDE": "SMBv1 ist verwundbar",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-SEC-007",
+      "name": "Disable SMB1 Server",
+      "nameDE": "SMB1 Server deaktivieren",
+      "description": "Disable SMBv1 server",
+      "descriptionDE": "SMBv1 Server deaktivieren",
+      "category": "security_extended",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "smb1",
+        "server",
+        "security"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": true,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Services\\LanmanServer\\Parameters' -Name 'SMB1' -Value 0 -Type DWord -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Services\\LanmanServer\\Parameters' -Name 'SMB1' -Value 1 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Services\\LanmanServer\\Parameters' -Name 'SMB1' -EA SilentlyContinue).SMB1 -eq 0",
+      "confidence": "High",
+      "why": "WannaCry prevention",
+      "whyDE": "WannaCry-Prävention",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-SEC-008",
+      "name": "Enable SMB Encryption",
+      "nameDE": "SMB Encryption aktivieren",
+      "description": "Require SMB encryption",
+      "descriptionDE": "SMB-Verschlüsselung erforderlich machen",
+      "category": "security_extended",
+      "risk": "Fast",
+      "recommendation": "Verify",
+      "tags": [
+        "smb",
+        "encryption",
+        "security"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-SmbServerConfiguration -EncryptData $true -Force -EA SilentlyContinue",
+      "undoCommand": "Set-SmbServerConfiguration -EncryptData $false -Force -EA SilentlyContinue",
+      "probeCommand": "(Get-SmbServerConfiguration).EncryptData -eq $true",
+      "confidence": "Medium",
+      "why": "Encrypted file shares",
+      "whyDE": "Verschlüsselte Dateifreigaben",
+      "beginnerSafe": false
+    },
+    {
+      "id": "TGF-SEC-009",
+      "name": "Disable WinRM Service",
+      "nameDE": "WinRM Service deaktivieren",
+      "description": "Disable Windows Remote Management",
+      "descriptionDE": "Windows Remote Management deaktivieren",
+      "category": "security_extended",
+      "risk": "Fast",
+      "recommendation": "Recommended",
+      "tags": [
+        "winrm",
+        "remote",
+        "security"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Stop-Service -Name WinRM -Force -EA SilentlyContinue; Set-Service -Name WinRM -StartupType Disabled",
+      "undoCommand": "Set-Service -Name WinRM -StartupType Manual",
+      "probeCommand": "(Get-Service -Name WinRM -EA SilentlyContinue).StartType -eq 'Disabled'",
+      "confidence": "High",
+      "why": "No PowerShell remoting",
+      "whyDE": "Kein PowerShell-Remoting",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-SEC-010",
+      "name": "Disable PowerShell v2",
+      "nameDE": "PowerShell v2 deaktivieren",
+      "description": "Disable PowerShell 2.0 engine",
+      "descriptionDE": "PowerShell 2.0 Engine deaktivieren",
+      "category": "security_extended",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "powershell",
+        "v2",
+        "security"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Disable-WindowsOptionalFeature -Online -FeatureName MicrosoftWindowsPowerShellV2Root -NoRestart -EA SilentlyContinue",
+      "undoCommand": "Enable-WindowsOptionalFeature -Online -FeatureName MicrosoftWindowsPowerShellV2Root -NoRestart -EA SilentlyContinue",
+      "probeCommand": "(Get-WindowsOptionalFeature -Online -FeatureName MicrosoftWindowsPowerShellV2Root -EA SilentlyContinue).State -eq 'Disabled'",
+      "confidence": "High",
+      "why": "PSv2 bypasses security logging",
+      "whyDE": "PSv2 umgeht Sicherheits-Logging",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-SEC-011",
+      "name": "Enable PowerShell Script Block Logging",
+      "nameDE": "PowerShell Script Block Logging aktivieren",
+      "description": "Log all PowerShell commands",
+      "descriptionDE": "Alle PowerShell-Befehle loggen",
+      "category": "security_extended",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "powershell",
+        "logging",
+        "security"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "New-Item -Path 'HKLM:\\SOFTWARE\\Wow6432Node\\Policies\\Microsoft\\Windows\\PowerShell\\ScriptBlockLogging' -Force -EA SilentlyContinue | Out-Null; Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Wow6432Node\\Policies\\Microsoft\\Windows\\PowerShell\\ScriptBlockLogging' -Name 'EnableScriptBlockLogging' -Value 1 -Type DWord -Force",
+      "undoCommand": "Remove-ItemProperty -Path 'HKLM:\\SOFTWARE\\Wow6432Node\\Policies\\Microsoft\\Windows\\PowerShell\\ScriptBlockLogging' -Name 'EnableScriptBlockLogging' -Force -EA SilentlyContinue",
+      "probeCommand": "(Get-ItemProperty -Path 'HKLM:\\SOFTWARE\\Wow6432Node\\Policies\\Microsoft\\Windows\\PowerShell\\ScriptBlockLogging' -Name 'EnableScriptBlockLogging' -EA SilentlyContinue).EnableScriptBlockLogging -eq 1",
+      "confidence": "High",
+      "why": "Detect malicious scripts",
+      "whyDE": "Bösartige Skripte erkennen",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-SEC-012",
+      "name": "Enable Constrained Language Mode",
+      "nameDE": "Constrained Language Mode aktivieren",
+      "description": "Restrict PowerShell functionality",
+      "descriptionDE": "PowerShell-Funktionalität einschränken",
+      "category": "security_extended",
+      "risk": "Experimental",
+      "recommendation": "NotRecommended",
+      "tags": [
+        "powershell",
+        "constrained",
+        "security"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "[Environment]::SetEnvironmentVariable('__PSLockdownPolicy', '4', 'Machine')",
+      "undoCommand": "[Environment]::SetEnvironmentVariable('__PSLockdownPolicy', $null, 'Machine')",
+      "probeCommand": "[Environment]::GetEnvironmentVariable('__PSLockdownPolicy', 'Machine') -eq '4'",
+      "confidence": "Low",
+      "why": "Breaks many scripts - high security only",
+      "whyDE": "Macht viele Skripte kaputt - nur hohe Sicherheit",
+      "beginnerSafe": false
+    },
+    {
+      "id": "TGF-SEC-013",
+      "name": "Disable Cached Logon Count",
+      "nameDE": "Cached Logon Count deaktivieren",
+      "description": "No cached domain credentials",
+      "descriptionDE": "Keine gecachten Domain-Credentials",
+      "category": "security_extended",
+      "risk": "Fast",
+      "recommendation": "Verify",
+      "tags": [
+        "credentials",
+        "cache",
+        "security"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": true,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Winlogon' -Name 'CachedLogonsCount' -Value '0' -Type String -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Winlogon' -Name 'CachedLogonsCount' -Value '10' -Type String -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Winlogon' -Name 'CachedLogonsCount' -EA SilentlyContinue).CachedLogonsCount -eq '0'",
+      "confidence": "Medium",
+      "why": "Prevents credential dumping",
+      "whyDE": "Verhindert Credential-Dumping",
+      "beginnerSafe": false
+    },
+    {
+      "id": "TGF-SEC-014",
+      "name": "Enable LSA Protection",
+      "nameDE": "LSA Protection aktivieren",
+      "description": "Run LSASS as protected process",
+      "descriptionDE": "LSASS als geschützten Prozess ausführen",
+      "category": "security_extended",
+      "risk": "Fast",
+      "recommendation": "Recommended",
+      "tags": [
+        "lsa",
+        "lsass",
+        "security"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": true,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Lsa' -Name 'RunAsPPL' -Value 1 -Type DWord -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Lsa' -Name 'RunAsPPL' -Value 0 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Lsa' -Name 'RunAsPPL' -EA SilentlyContinue).RunAsPPL -eq 1",
+      "confidence": "High",
+      "why": "Prevents Mimikatz attacks",
+      "whyDE": "Verhindert Mimikatz-Angriffe",
+      "beginnerSafe": false
+    },
+    {
+      "id": "TGF-SEC-015",
+      "name": "Disable WDigest",
+      "nameDE": "WDigest deaktivieren",
+      "description": "Don't store plain passwords",
+      "descriptionDE": "Keine Klartext-Passwörter speichern",
+      "category": "security_extended",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "wdigest",
+        "passwords",
+        "security"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\SecurityProviders\\WDigest' -Name 'UseLogonCredential' -Value 0 -Type DWord -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\SecurityProviders\\WDigest' -Name 'UseLogonCredential' -Value 1 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\SecurityProviders\\WDigest' -Name 'UseLogonCredential' -EA SilentlyContinue).UseLogonCredential -eq 0",
+      "confidence": "High",
+      "why": "No plaintext passwords in memory",
+      "whyDE": "Keine Klartext-Passwörter im Speicher",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-SEC-016",
+      "name": "Disable Guest Account",
+      "nameDE": "Gast-Konto deaktivieren",
+      "description": "Ensure Guest account is disabled",
+      "descriptionDE": "Sicherstellen dass Gast-Konto deaktiviert ist",
+      "category": "security_extended",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "guest",
+        "account",
+        "security"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "net user guest /active:no",
+      "undoCommand": "net user guest /active:yes",
+      "probeCommand": "(Get-LocalUser -Name Guest -EA SilentlyContinue).Enabled -eq $false",
+      "confidence": "High",
+      "why": "No anonymous access",
+      "whyDE": "Kein anonymer Zugriff",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-SEC-017",
+      "name": "Disable Administrator Account",
+      "nameDE": "Administrator-Konto deaktivieren",
+      "description": "Disable built-in admin",
+      "descriptionDE": "Eingebauten Admin deaktivieren",
+      "category": "security_extended",
+      "risk": "Fast",
+      "recommendation": "Verify",
+      "tags": [
+        "administrator",
+        "account",
+        "security"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "net user administrator /active:no",
+      "undoCommand": "net user administrator /active:yes",
+      "probeCommand": "(Get-LocalUser -Name Administrator -EA SilentlyContinue).Enabled -eq $false",
+      "confidence": "High",
+      "why": "Use named admin accounts",
+      "whyDE": "Benannte Admin-Konten verwenden",
+      "beginnerSafe": false
+    },
+    {
+      "id": "TGF-SEC-018",
+      "name": "Enable Audit Process Creation",
+      "nameDE": "Audit Process Creation aktivieren",
+      "description": "Log all process starts",
+      "descriptionDE": "Alle Prozess-Starts loggen",
+      "category": "security_extended",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "audit",
+        "process",
+        "security"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "auditpol /set /subcategory:'Process Creation' /success:enable /failure:enable",
+      "undoCommand": "auditpol /set /subcategory:'Process Creation' /success:disable /failure:disable",
+      "probeCommand": "$true",
+      "confidence": "High",
+      "why": "Detect malware execution",
+      "whyDE": "Malware-Ausführung erkennen",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-SEC-019",
+      "name": "Enable Command Line in Process Events",
+      "nameDE": "Befehlszeile in Prozess-Events aktivieren",
+      "description": "Log command lines in events",
+      "descriptionDE": "Befehlszeilen in Events loggen",
+      "category": "security_extended",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "audit",
+        "commandline",
+        "security"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System\\Audit' -Name 'ProcessCreationIncludeCmdLine_Enabled' -Value 1 -Type DWord -Force -EA SilentlyContinue; New-Item -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System\\Audit' -Force -EA SilentlyContinue | Out-Null",
+      "undoCommand": "Remove-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System\\Audit' -Name 'ProcessCreationIncludeCmdLine_Enabled' -Force -EA SilentlyContinue",
+      "probeCommand": "(Get-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System\\Audit' -Name 'ProcessCreationIncludeCmdLine_Enabled' -EA SilentlyContinue).ProcessCreationIncludeCmdLine_Enabled -eq 1",
+      "confidence": "High",
+      "why": "Full command line visibility",
+      "whyDE": "Volle Befehlszeilen-Sichtbarkeit",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-SEC-020",
+      "name": "Disable LM Hash Storage",
+      "nameDE": "LM Hash Speicherung deaktivieren",
+      "description": "No LM hashes in SAM",
+      "descriptionDE": "Keine LM-Hashes in SAM",
+      "category": "security_extended",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "lm",
+        "hash",
+        "security"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Lsa' -Name 'NoLMHash' -Value 1 -Type DWord -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Lsa' -Name 'NoLMHash' -Value 0 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Lsa' -Name 'NoLMHash' -EA SilentlyContinue).NoLMHash -eq 1",
+      "confidence": "High",
+      "why": "LM hashes are weak",
+      "whyDE": "LM-Hashes sind schwach",
+      "beginnerSafe": true
+    }
+  ]
+}

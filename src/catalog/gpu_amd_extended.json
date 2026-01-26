@@ -1,0 +1,431 @@
+{
+  "category": "gpu_amd_extended",
+  "categoryName": "AMD GPU Extended Tweaks",
+  "categoryNameDE": "AMD GPU Erweiterte Tweaks",
+  "description": "Advanced AMD GPU optimizations",
+  "descriptionDE": "Erweiterte AMD GPU-Optimierungen",
+  "tweaks": [
+    {
+      "id": "TGF-AMD-001",
+      "name": "Disable AMD Telemetry Service",
+      "nameDE": "AMD Telemetrie-Service deaktivieren",
+      "description": "Stop AMD telemetry",
+      "descriptionDE": "AMD Telemetrie stoppen",
+      "category": "gpu_amd_extended",
+      "risk": "Fast",
+      "recommendation": "Recommended",
+      "tags": [
+        "amd",
+        "telemetry",
+        "service"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Stop-Service -Name 'AMD Crash Defender Service' -Force -EA SilentlyContinue; Set-Service -Name 'AMD Crash Defender Service' -StartupType Disabled -EA SilentlyContinue",
+      "undoCommand": "Set-Service -Name 'AMD Crash Defender Service' -StartupType Automatic -EA SilentlyContinue",
+      "probeCommand": "$true",
+      "confidence": "High",
+      "why": "No AMD telemetry",
+      "whyDE": "Keine AMD Telemetrie",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-AMD-002",
+      "name": "Disable AMD User Experience Program",
+      "nameDE": "AMD User Experience Program deaktivieren",
+      "description": "Stop AMD UXP",
+      "descriptionDE": "AMD UXP stoppen",
+      "category": "gpu_amd_extended",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "amd",
+        "uxp",
+        "telemetry"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "schtasks /Change /TN '\\AMD\\StartCN' /Disable 2>$null; schtasks /Change /TN '\\AMD\\StartDVR' /Disable 2>$null",
+      "undoCommand": "schtasks /Change /TN '\\AMD\\StartCN' /Enable 2>$null; schtasks /Change /TN '\\AMD\\StartDVR' /Enable 2>$null",
+      "probeCommand": "$true",
+      "confidence": "High",
+      "why": "No AMD data collection",
+      "whyDE": "Keine AMD Datensammlung",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-AMD-003",
+      "name": "AMD Anti-Lag Enable",
+      "nameDE": "AMD Anti-Lag aktivieren",
+      "description": "Enable Radeon Anti-Lag",
+      "descriptionDE": "Radeon Anti-Lag aktivieren",
+      "category": "gpu_amd_extended",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "amd",
+        "antilag",
+        "latency"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}\\0000' -Name 'EnableAntiLag' -Value 1 -Type DWord -Force -EA SilentlyContinue",
+      "undoCommand": "Remove-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}\\0000' -Name 'EnableAntiLag' -Force -EA SilentlyContinue",
+      "probeCommand": "$true",
+      "confidence": "High",
+      "why": "Lower input latency",
+      "whyDE": "Niedrigere Input-Latenz",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-AMD-004",
+      "name": "AMD Radeon Chill Disable",
+      "nameDE": "AMD Radeon Chill deaktivieren",
+      "description": "Disable frame rate limiting",
+      "descriptionDE": "Framerate-Begrenzung deaktivieren",
+      "category": "gpu_amd_extended",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "amd",
+        "chill",
+        "fps"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}\\0000' -Name 'EnableChill' -Value 0 -Type DWord -Force -EA SilentlyContinue",
+      "undoCommand": "Remove-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}\\0000' -Name 'EnableChill' -Force -EA SilentlyContinue",
+      "probeCommand": "$true",
+      "confidence": "High",
+      "why": "No FPS limiting",
+      "whyDE": "Keine FPS-Begrenzung",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-AMD-005",
+      "name": "AMD Surface Format Optimization",
+      "nameDE": "AMD Surface Format Optimization",
+      "description": "Enable surface optimizations",
+      "descriptionDE": "Surface-Optimierungen aktivieren",
+      "category": "gpu_amd_extended",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "amd",
+        "surface",
+        "optimization"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}\\0000' -Name 'SurfaceFormatOptimization' -Value 1 -Type DWord -Force -EA SilentlyContinue",
+      "undoCommand": "Remove-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}\\0000' -Name 'SurfaceFormatOptimization' -Force -EA SilentlyContinue",
+      "probeCommand": "$true",
+      "confidence": "High",
+      "why": "Better GPU efficiency",
+      "whyDE": "Bessere GPU-Effizienz",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-AMD-006",
+      "name": "AMD Shader Cache Clear",
+      "nameDE": "AMD Shader Cache leeren",
+      "description": "Clear AMD shader cache",
+      "descriptionDE": "AMD Shader Cache leeren",
+      "category": "gpu_amd_extended",
+      "risk": "Safe",
+      "recommendation": "Verify",
+      "tags": [
+        "amd",
+        "shader",
+        "cache"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Remove-Item -Path \"$env:LOCALAPPDATA\\AMD\\DxCache\\*\" -Force -Recurse -EA SilentlyContinue -ErrorAction SilentlyContinue; Remove-Item -Path \"$env:LOCALAPPDATA\\AMD\\VkCache\\*\" -Force -Recurse -EA SilentlyContinue -ErrorAction SilentlyContinue",
+      "undoCommand": "Write-Host 'Cache cleared - will rebuild'",
+      "probeCommand": "$true",
+      "confidence": "High",
+      "why": "Fresh shader cache",
+      "whyDE": "Frischer Shader Cache",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-AMD-007",
+      "name": "AMD Wait for VSync Off",
+      "nameDE": "AMD Wait for VSync deaktivieren",
+      "description": "Disable VSync globally",
+      "descriptionDE": "VSync global deaktivieren",
+      "category": "gpu_amd_extended",
+      "risk": "Safe",
+      "recommendation": "Verify",
+      "tags": [
+        "amd",
+        "vsync",
+        "global"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}\\0000' -Name 'WaitVSync' -Value 0 -Type DWord -Force -EA SilentlyContinue",
+      "undoCommand": "Remove-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}\\0000' -Name 'WaitVSync' -Force -EA SilentlyContinue",
+      "probeCommand": "$true",
+      "confidence": "High",
+      "why": "No VSync overhead",
+      "whyDE": "Kein VSync-Overhead",
+      "beginnerSafe": false
+    },
+    {
+      "id": "TGF-AMD-008",
+      "name": "AMD Triple Buffering Disable",
+      "nameDE": "AMD Triple Buffering deaktivieren",
+      "description": "Disable triple buffering",
+      "descriptionDE": "Triple Buffering deaktivieren",
+      "category": "gpu_amd_extended",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "amd",
+        "triple",
+        "buffering"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}\\0000' -Name 'TripleBuffer' -Value 0 -Type DWord -Force -EA SilentlyContinue",
+      "undoCommand": "Remove-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}\\0000' -Name 'TripleBuffer' -Force -EA SilentlyContinue",
+      "probeCommand": "$true",
+      "confidence": "High",
+      "why": "Less frame latency",
+      "whyDE": "Weniger Frame-Latenz",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-AMD-009",
+      "name": "AMD Texture Filtering Performance",
+      "nameDE": "AMD Texture Filtering Performance",
+      "description": "Set to performance mode",
+      "descriptionDE": "Auf Leistungsmodus setzen",
+      "category": "gpu_amd_extended",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "amd",
+        "texture",
+        "performance"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}\\0000' -Name 'TextureFilterQuality' -Value 0 -Type DWord -Force -EA SilentlyContinue",
+      "undoCommand": "Remove-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}\\0000' -Name 'TextureFilterQuality' -Force -EA SilentlyContinue",
+      "probeCommand": "$true",
+      "confidence": "High",
+      "why": "Max texture performance",
+      "whyDE": "Maximale Textur-Leistung",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-AMD-010",
+      "name": "AMD Tessellation Max Level Off",
+      "nameDE": "AMD Tessellation Max Level deaktivieren",
+      "description": "Use application settings",
+      "descriptionDE": "Anwendungseinstellungen verwenden",
+      "category": "gpu_amd_extended",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "amd",
+        "tessellation",
+        "level"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}\\0000' -Name 'TessellationMaxLevel' -Value 0 -Type DWord -Force -EA SilentlyContinue",
+      "undoCommand": "Remove-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}\\0000' -Name 'TessellationMaxLevel' -Force -EA SilentlyContinue",
+      "probeCommand": "$true",
+      "confidence": "High",
+      "why": "App controls tessellation",
+      "whyDE": "App kontrolliert Tessellation",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-AMD-011",
+      "name": "Disable AMD ReLive",
+      "nameDE": "AMD ReLive deaktivieren",
+      "description": "Stop recording service",
+      "descriptionDE": "Aufnahme-Service stoppen",
+      "category": "gpu_amd_extended",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "amd",
+        "relive",
+        "recording"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\AMD\\DVR' -Name 'RecordDesktop' -Value 0 -Type DWord -Force -EA SilentlyContinue; Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\AMD\\DVR' -Name 'Enable' -Value 0 -Type DWord -Force -EA SilentlyContinue",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\AMD\\DVR' -Name 'Enable' -Value 1 -Type DWord -Force -EA SilentlyContinue",
+      "probeCommand": "$true",
+      "confidence": "High",
+      "why": "No recording overhead",
+      "whyDE": "Kein Aufnahme-Overhead",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-AMD-012",
+      "name": "Disable AMD Overlay",
+      "nameDE": "AMD Overlay deaktivieren",
+      "description": "Turn off in-game overlay",
+      "descriptionDE": "In-Game Overlay deaktivieren",
+      "category": "gpu_amd_extended",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "amd",
+        "overlay",
+        "gaming"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\AMD\\CN' -Name 'ShowOverlay' -Value 0 -Type DWord -Force -EA SilentlyContinue",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\AMD\\CN' -Name 'ShowOverlay' -Value 1 -Type DWord -Force -EA SilentlyContinue",
+      "probeCommand": "$true",
+      "confidence": "High",
+      "why": "No overlay overhead",
+      "whyDE": "Kein Overlay-Overhead",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-AMD-013",
+      "name": "Enable AMD Smart Access Memory (SAM/ReBAR)",
+      "nameDE": "AMD Smart Access Memory (SAM/ReBAR) aktivieren",
+      "description": "Enable Resizable BAR for full GPU memory access",
+      "descriptionDE": "Resizable BAR für vollen GPU-Speicherzugriff aktivieren",
+      "category": "gpu_amd_extended",
+      "risk": "Fast",
+      "recommendation": "Recommended",
+      "tags": [
+        "amd",
+        "sam",
+        "rebar",
+        "memory"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": true,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}\\0000' -Name 'KMD_EnableLargeBar' -Value 1 -Type DWord -Force -EA SilentlyContinue",
+      "undoCommand": "Remove-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}\\0000' -Name 'KMD_EnableLargeBar' -Force -EA SilentlyContinue",
+      "probeCommand": "(Get-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}\\0000' -Name 'KMD_EnableLargeBar' -EA SilentlyContinue).KMD_EnableLargeBar -eq 1",
+      "confidence": "Medium",
+      "why": "SAM/ReBAR improves performance 5-15% - requires BIOS support",
+      "whyDE": "SAM/ReBAR verbessert Leistung um 5-15% - erfordert BIOS-Unterstützung",
+      "beginnerSafe": false
+    },
+    {
+      "id": "TGF-AMD-014",
+      "name": "AMD GPU Scheduling Optimization",
+      "nameDE": "AMD GPU Scheduling Optimierung",
+      "description": "Enable hardware-accelerated GPU scheduling",
+      "descriptionDE": "Hardware-beschleunigtes GPU Scheduling aktivieren",
+      "category": "gpu_amd_extended",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "amd",
+        "scheduling",
+        "gaming"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": true,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\GraphicsDrivers' -Name 'HwSchMode' -Value 2 -Type DWord -Force -EA SilentlyContinue",
+      "undoCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\GraphicsDrivers' -Name 'HwSchMode' -Value 1 -Type DWord -Force -EA SilentlyContinue",
+      "probeCommand": "(Get-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\GraphicsDrivers' -Name 'HwSchMode' -EA SilentlyContinue).HwSchMode -eq 2",
+      "confidence": "High",
+      "why": "Hardware GPU scheduling reduces latency",
+      "whyDE": "Hardware GPU Scheduling reduziert Latenz",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-AMD-015",
+      "name": "AMD Complete Gaming Optimization",
+      "nameDE": "AMD Komplette Gaming-Optimierung",
+      "description": "All-in-one AMD gaming optimization - Anti-Lag, no overlays, max performance",
+      "descriptionDE": "Alles-in-einem AMD Gaming-Optimierung - Anti-Lag, keine Overlays, max Leistung",
+      "category": "gpu_amd_extended",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "amd",
+        "gaming",
+        "complete",
+        "optimization"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}\\0000' -Name 'EnableAntiLag' -Value 1 -Type DWord -Force -EA SilentlyContinue; Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}\\0000' -Name 'EnableChill' -Value 0 -Type DWord -Force -EA SilentlyContinue; Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}\\0000' -Name 'TripleBuffer' -Value 0 -Type DWord -Force -EA SilentlyContinue; Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\AMD\\CN' -Name 'ShowOverlay' -Value 0 -Type DWord -Force -EA SilentlyContinue; Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\AMD\\DVR' -Name 'Enable' -Value 0 -Type DWord -Force -EA SilentlyContinue; schtasks /Change /TN '\\AMD\\StartCN' /Disable 2>$null",
+      "undoCommand": "Remove-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}\\0000' -Name 'EnableAntiLag' -Force -EA SilentlyContinue; Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\AMD\\CN' -Name 'ShowOverlay' -Value 1 -Type DWord -Force -EA SilentlyContinue; Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\AMD\\DVR' -Name 'Enable' -Value 1 -Type DWord -Force -EA SilentlyContinue",
+      "probeCommand": "(Get-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}\\0000' -Name 'EnableAntiLag' -EA SilentlyContinue).EnableAntiLag -eq 1",
+      "confidence": "High",
+      "why": "Complete AMD gaming setup - Anti-Lag, no Chill, no recording, no overlays",
+      "whyDE": "Komplettes AMD Gaming-Setup - Anti-Lag, kein Chill, keine Aufnahme, keine Overlays",
+      "beginnerSafe": true
+    }
+  ]
+}

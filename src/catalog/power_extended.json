@@ -1,0 +1,159 @@
+{
+  "category": "power_extended",
+  "categoryName": "Power Extended Tweaks",
+  "categoryNameDE": "Power Erweiterte Tweaks",
+  "description": "Extended power management tweaks",
+  "descriptionDE": "Erweiterte Energieverwaltungs-Tweaks",
+  "tweaks": [
+    {
+      "id": "TGF-PWE-001", "name": "Create Ultimate Performance Plan", "nameDE": "Ultimate Performance Plan erstellen",
+      "description": "Enable hidden Ultimate Performance", "descriptionDE": "Versteckten Ultimate Performance aktivieren",
+      "category": "power_extended", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["power", "ultimate", "performance"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "powercfg -duplicatescheme e9a42b02-d5df-448d-aa00-03f14749eb61",
+      "undoCommand": "powercfg /setactive SCHEME_BALANCED",
+      "probeCommand": "$true",
+      "confidence": "High", "why": "Maximum performance power plan", "whyDE": "Maximaler Performance Energiesparplan", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-PWE-002", "name": "Disable USB Selective Suspend", "nameDE": "USB Selective Suspend deaktivieren",
+      "description": "Keep USB devices always powered", "descriptionDE": "USB-Geräte immer mit Strom versorgen",
+      "category": "power_extended", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["usb", "power", "suspend"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "powercfg -setacvalueindex scheme_current 2a737441-1930-4402-8d77-b2bebba308a3 48e6b7a6-50f5-4782-a5d4-53bb8f07e226 0; powercfg -setactive scheme_current",
+      "undoCommand": "powercfg -setacvalueindex scheme_current 2a737441-1930-4402-8d77-b2bebba308a3 48e6b7a6-50f5-4782-a5d4-53bb8f07e226 1; powercfg -setactive scheme_current",
+      "probeCommand": "$true",
+      "confidence": "High", "why": "No USB device disconnections", "whyDE": "Keine USB-Geräte Trennungen", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-PWE-003", "name": "Disable PCI Express Link State Power Management", "nameDE": "PCI Express Link State Power Management deaktivieren",
+      "description": "Keep PCIe always active", "descriptionDE": "PCIe immer aktiv halten",
+      "category": "power_extended", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["pcie", "power", "aspm"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "powercfg -setacvalueindex scheme_current sub_pciexpress ASPM 0; powercfg -setactive scheme_current",
+      "undoCommand": "powercfg -setacvalueindex scheme_current sub_pciexpress ASPM 2; powercfg -setactive scheme_current",
+      "probeCommand": "$true",
+      "confidence": "High", "why": "No GPU/NVMe latency spikes", "whyDE": "Keine GPU/NVMe Latenz-Spitzen", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-PWE-004", "name": "Set Display Timeout to Never", "nameDE": "Display Timeout auf Nie setzen",
+      "description": "Never turn off display", "descriptionDE": "Display nie ausschalten",
+      "category": "power_extended", "risk": "Safe", "recommendation": "Verify",
+      "tags": ["display", "timeout", "power"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "powercfg -change -monitor-timeout-ac 0",
+      "undoCommand": "powercfg -change -monitor-timeout-ac 15",
+      "probeCommand": "$true",
+      "confidence": "High", "why": "Display always on when plugged in", "whyDE": "Display immer an wenn eingesteckt", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-PWE-005", "name": "Set Sleep Timeout to Never", "nameDE": "Sleep Timeout auf Nie setzen",
+      "description": "Never sleep when plugged in", "descriptionDE": "Nie schlafen wenn eingesteckt",
+      "category": "power_extended", "risk": "Safe", "recommendation": "Verify",
+      "tags": ["sleep", "timeout", "power"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "powercfg -change -standby-timeout-ac 0",
+      "undoCommand": "powercfg -change -standby-timeout-ac 30",
+      "probeCommand": "$true",
+      "confidence": "High", "why": "Desktop never sleeps", "whyDE": "Desktop schläft nie", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-PWE-006", "name": "Disable Adaptive Brightness", "nameDE": "Adaptive Helligkeit deaktivieren",
+      "description": "No auto brightness adjustment", "descriptionDE": "Keine Auto-Helligkeitsanpassung",
+      "category": "power_extended", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["brightness", "adaptive", "display"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "powercfg -setacvalueindex scheme_current 7516b95f-f776-4464-8c53-06167f40cc99 FBD9AA66-9553-4097-BA44-ED6E9D65EAB8 0; powercfg -setactive scheme_current",
+      "undoCommand": "powercfg -setacvalueindex scheme_current 7516b95f-f776-4464-8c53-06167f40cc99 FBD9AA66-9553-4097-BA44-ED6E9D65EAB8 1; powercfg -setactive scheme_current",
+      "probeCommand": "$true",
+      "confidence": "High", "why": "Consistent brightness", "whyDE": "Konstante Helligkeit", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-PWE-007", "name": "Set Processor Minimum State to 100%", "nameDE": "Prozessor Minimum State auf 100% setzen",
+      "description": "CPU always at max frequency", "descriptionDE": "CPU immer auf Max-Frequenz",
+      "category": "power_extended", "risk": "Fast", "recommendation": "Verify",
+      "tags": ["cpu", "frequency", "minimum"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "powercfg -setacvalueindex scheme_current sub_processor PROCTHROTTLEMIN 100; powercfg -setactive scheme_current",
+      "undoCommand": "powercfg -setacvalueindex scheme_current sub_processor PROCTHROTTLEMIN 5; powercfg -setactive scheme_current",
+      "probeCommand": "$true",
+      "confidence": "Medium", "why": "No frequency scaling delays - more heat", "whyDE": "Keine Frequenzskalierungs-Verzögerungen - mehr Wärme", "beginnerSafe": false
+    },
+    {
+      "id": "TGF-PWE-008", "name": "Disable Hard Disk Timeout", "nameDE": "Hard Disk Timeout deaktivieren",
+      "description": "Never spin down HDDs", "descriptionDE": "HDDs nie herunterfahren",
+      "category": "power_extended", "risk": "Safe", "recommendation": "Verify",
+      "tags": ["hdd", "timeout", "spindown"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "powercfg -change -disk-timeout-ac 0",
+      "undoCommand": "powercfg -change -disk-timeout-ac 20",
+      "probeCommand": "$true",
+      "confidence": "High", "why": "No HDD spin-up delays", "whyDE": "Keine HDD Spin-Up Verzögerungen", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-PWE-009", "name": "Disable Hibernate Timeout", "nameDE": "Hibernate Timeout deaktivieren",
+      "description": "Never hibernate", "descriptionDE": "Nie in Ruhezustand gehen",
+      "category": "power_extended", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["hibernate", "timeout", "power"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "powercfg -change -hibernate-timeout-ac 0",
+      "undoCommand": "powercfg -change -hibernate-timeout-ac 180",
+      "probeCommand": "$true",
+      "confidence": "High", "why": "Desktop never hibernates", "whyDE": "Desktop geht nie in Ruhezustand", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-PWE-010", "name": "Set Cooling Policy to Active", "nameDE": "Cooling Policy auf Active setzen",
+      "description": "Fans run before throttling", "descriptionDE": "Lüfter laufen vor Throttling",
+      "category": "power_extended", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["cooling", "fans", "thermal"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "powercfg -setacvalueindex scheme_current sub_processor SYSCOOLPOL 1; powercfg -setactive scheme_current",
+      "undoCommand": "powercfg -setacvalueindex scheme_current sub_processor SYSCOOLPOL 0; powercfg -setactive scheme_current",
+      "probeCommand": "$true",
+      "confidence": "High", "why": "Active cooling before throttling", "whyDE": "Aktive Kühlung vor Throttling", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-PWE-011", "name": "Disable NIC Power Saving", "nameDE": "NIC Stromsparen deaktivieren",
+      "description": "Keep network always active", "descriptionDE": "Netzwerk immer aktiv halten",
+      "category": "power_extended", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["nic", "power", "network"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Get-NetAdapter | Where-Object {$_.Status -eq 'Up'} | ForEach-Object { Set-NetAdapterPowerManagement -Name $_.Name -SelectiveSuspend Disabled -WakeOnMagicPacket Disabled -WakeOnPattern Disabled -EA SilentlyContinue }",
+      "undoCommand": "Get-NetAdapter | Where-Object {$_.Status -eq 'Up'} | ForEach-Object { Set-NetAdapterPowerManagement -Name $_.Name -SelectiveSuspend Enabled -EA SilentlyContinue }",
+      "probeCommand": "$true",
+      "confidence": "High", "why": "No network disconnections", "whyDE": "Keine Netzwerk-Trennungen", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-PWE-012", "name": "Set GPU Power Mode to Maximum", "nameDE": "GPU Power Mode auf Maximum setzen",
+      "description": "Always prefer maximum GPU power", "descriptionDE": "Immer maximale GPU-Leistung bevorzugen",
+      "category": "power_extended", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["gpu", "power", "performance"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "powercfg -setacvalueindex scheme_current sub_video VIDEONVPREFERENCE 0; powercfg -setactive scheme_current",
+      "undoCommand": "powercfg -setacvalueindex scheme_current sub_video VIDEONVPREFERENCE 1; powercfg -setactive scheme_current",
+      "probeCommand": "$true",
+      "confidence": "High", "why": "Maximum GPU performance", "whyDE": "Maximale GPU-Performance", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-PWE-013", "name": "Disable Intel GPU Power Saving", "nameDE": "Intel GPU Stromsparen deaktivieren",
+      "description": "Intel iGPU always at max", "descriptionDE": "Intel iGPU immer auf Maximum",
+      "category": "power_extended", "risk": "Safe", "recommendation": "Verify",
+      "tags": ["intel", "igpu", "power"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "powercfg -setacvalueindex scheme_current 44f3beca-a7c0-460e-9df2-bb8b99e0cba6 3619c3f2-afb2-4afc-b0e9-e7fef372de36 0; powercfg -setactive scheme_current",
+      "undoCommand": "powercfg -setacvalueindex scheme_current 44f3beca-a7c0-460e-9df2-bb8b99e0cba6 3619c3f2-afb2-4afc-b0e9-e7fef372de36 2; powercfg -setactive scheme_current",
+      "probeCommand": "$true",
+      "confidence": "Medium", "why": "Intel GPU maximum performance", "whyDE": "Intel GPU maximale Performance", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-PWE-014", "name": "Disable AMD GPU Power Saving", "nameDE": "AMD GPU Stromsparen deaktivieren",
+      "description": "AMD GPU always at max", "descriptionDE": "AMD GPU immer auf Maximum",
+      "category": "power_extended", "risk": "Safe", "recommendation": "Verify",
+      "tags": ["amd", "gpu", "power"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}\\0000' -Name 'PP_ThermalAutoThrottlingEnable' -Value 0 -Type DWord -Force -EA SilentlyContinue",
+      "undoCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}\\0000' -Name 'PP_ThermalAutoThrottlingEnable' -Value 1 -Type DWord -Force -EA SilentlyContinue",
+      "probeCommand": "$true",
+      "confidence": "Medium", "why": "AMD GPU maximum performance", "whyDE": "AMD GPU maximale Performance", "beginnerSafe": false
+    },
+    {
+      "id": "TGF-PWE-015", "name": "Enable High Performance AMD Chill", "nameDE": "High Performance AMD Chill aktivieren",
+      "description": "Disable AMD Chill for max FPS", "descriptionDE": "AMD Chill für max FPS deaktivieren",
+      "category": "power_extended", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["amd", "chill", "fps"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\AMD\\Chill' -Name 'GlobalChillEnabled' -Value 0 -Type DWord -Force -EA SilentlyContinue; New-Item -Path 'HKCU:\\SOFTWARE\\AMD\\Chill' -Force -EA SilentlyContinue | Out-Null",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\AMD\\Chill' -Name 'GlobalChillEnabled' -Value 1 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\SOFTWARE\\AMD\\Chill' -Name 'GlobalChillEnabled' -EA SilentlyContinue).GlobalChillEnabled -eq 0",
+      "confidence": "High", "why": "No FPS limiting from Chill", "whyDE": "Kein FPS-Limiting von Chill", "beginnerSafe": true
+    }
+  ]
+}

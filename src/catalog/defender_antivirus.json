@@ -1,0 +1,159 @@
+{
+  "category": "defender_antivirus",
+  "categoryName": "Defender & Antivirus Tweaks",
+  "categoryNameDE": "Defender & Antivirus Tweaks",
+  "description": "Windows Defender and antivirus optimization tweaks",
+  "descriptionDE": "Windows Defender und Antivirus-Optimierungs Tweaks",
+  "tweaks": [
+    {
+      "id": "TGF-DEF-001", "name": "Add Game Folder to Exclusions", "nameDE": "Spiele-Ordner zu Ausnahmen hinzufügen",
+      "description": "Exclude game folders from scanning", "descriptionDE": "Spiele-Ordner vom Scannen ausschließen",
+      "category": "defender_antivirus", "risk": "Fast", "recommendation": "Recommended",
+      "tags": ["defender", "exclusion", "gaming"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Add-MpPreference -ExclusionPath 'C:\\Games' -EA SilentlyContinue; Add-MpPreference -ExclusionPath 'D:\\Games' -EA SilentlyContinue; Add-MpPreference -ExclusionPath 'C:\\Program Files\\Steam' -EA SilentlyContinue; Add-MpPreference -ExclusionPath 'C:\\Program Files (x86)\\Steam' -EA SilentlyContinue",
+      "undoCommand": "Remove-MpPreference -ExclusionPath 'C:\\Games' -EA SilentlyContinue; Remove-MpPreference -ExclusionPath 'D:\\Games' -EA SilentlyContinue",
+      "probeCommand": "(Get-MpPreference).ExclusionPath -contains 'C:\\Games'",
+      "confidence": "High", "why": "No scanning during gameplay", "whyDE": "Kein Scannen während Gameplay", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-DEF-002", "name": "Add Game Executables to Exclusions", "nameDE": "Spiel-Executables zu Ausnahmen hinzufügen",
+      "description": "Exclude game EXEs from scanning", "descriptionDE": "Spiel-EXEs vom Scannen ausschließen",
+      "category": "defender_antivirus", "risk": "Fast", "recommendation": "Verify",
+      "tags": ["defender", "exclusion", "exe"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Add-MpPreference -ExclusionProcess 'steam.exe' -EA SilentlyContinue; Add-MpPreference -ExclusionProcess 'EpicGamesLauncher.exe' -EA SilentlyContinue; Add-MpPreference -ExclusionProcess 'Origin.exe' -EA SilentlyContinue; Add-MpPreference -ExclusionProcess 'Battle.net.exe' -EA SilentlyContinue",
+      "undoCommand": "Remove-MpPreference -ExclusionProcess 'steam.exe' -EA SilentlyContinue",
+      "probeCommand": "(Get-MpPreference).ExclusionProcess -contains 'steam.exe'",
+      "confidence": "High", "why": "No process scanning for games", "whyDE": "Kein Prozess-Scanning für Spiele", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-DEF-003", "name": "Disable Defender Real-Time Protection", "nameDE": "Defender Echtzeitschutz deaktivieren",
+      "description": "Disable real-time scanning", "descriptionDE": "Echtzeit-Scanning deaktivieren",
+      "category": "defender_antivirus", "risk": "Experimental", "recommendation": "NotRecommended",
+      "tags": ["defender", "realtime", "disable"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-MpPreference -DisableRealtimeMonitoring $true",
+      "undoCommand": "Set-MpPreference -DisableRealtimeMonitoring $false",
+      "probeCommand": "(Get-MpPreference).DisableRealtimeMonitoring -eq $true",
+      "confidence": "High", "why": "UNSAFE - only for testing", "whyDE": "UNSICHER - nur zum Testen", "beginnerSafe": false
+    },
+    {
+      "id": "TGF-DEF-004", "name": "Set Scan CPU Priority to Low", "nameDE": "Scan CPU-Priorität auf Low setzen",
+      "description": "Lower scan impact on system", "descriptionDE": "Niedrigerer Scan-Impact auf System",
+      "category": "defender_antivirus", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["defender", "scan", "priority"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-MpPreference -ScanAvgCPULoadFactor 20",
+      "undoCommand": "Set-MpPreference -ScanAvgCPULoadFactor 50",
+      "probeCommand": "(Get-MpPreference).ScanAvgCPULoadFactor -eq 20",
+      "confidence": "High", "why": "Less CPU during scans", "whyDE": "Weniger CPU während Scans", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-DEF-005", "name": "Disable Automatic Sample Submission", "nameDE": "Automatische Beispielübermittlung deaktivieren",
+      "description": "No automatic file uploads", "descriptionDE": "Keine automatischen Datei-Uploads",
+      "category": "defender_antivirus", "risk": "Safe", "recommendation": "Verify",
+      "tags": ["defender", "sample", "upload"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-MpPreference -SubmitSamplesConsent 2",
+      "undoCommand": "Set-MpPreference -SubmitSamplesConsent 1",
+      "probeCommand": "(Get-MpPreference).SubmitSamplesConsent -eq 2",
+      "confidence": "High", "why": "No files sent to Microsoft", "whyDE": "Keine Dateien an Microsoft gesendet", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-DEF-006", "name": "Disable Cloud Protection", "nameDE": "Cloud Protection deaktivieren",
+      "description": "No cloud-based detection", "descriptionDE": "Keine cloud-basierte Erkennung",
+      "category": "defender_antivirus", "risk": "Fast", "recommendation": "NotRecommended",
+      "tags": ["defender", "cloud", "maps"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-MpPreference -MAPSReporting 0",
+      "undoCommand": "Set-MpPreference -MAPSReporting 2",
+      "probeCommand": "(Get-MpPreference).MAPSReporting -eq 0",
+      "confidence": "High", "why": "Privacy - less protection", "whyDE": "Datenschutz - weniger Schutz", "beginnerSafe": false
+    },
+    {
+      "id": "TGF-DEF-007", "name": "Set Scheduled Scan to Weekly", "nameDE": "Geplanten Scan auf wöchentlich setzen",
+      "description": "Weekly full scan only", "descriptionDE": "Nur wöchentlicher Vollscan",
+      "category": "defender_antivirus", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["defender", "scan", "schedule"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-MpPreference -ScanScheduleDay 0",
+      "undoCommand": "Set-MpPreference -ScanScheduleDay 1",
+      "probeCommand": "(Get-MpPreference).ScanScheduleDay -eq 0",
+      "confidence": "High", "why": "Less frequent full scans", "whyDE": "Weniger häufige Vollscans", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-DEF-008", "name": "Set Scan Time to 3AM", "nameDE": "Scan-Zeit auf 3 Uhr setzen",
+      "description": "Run scans at night", "descriptionDE": "Scans nachts ausführen",
+      "category": "defender_antivirus", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["defender", "scan", "time"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-MpPreference -ScanScheduleTime '03:00:00'",
+      "undoCommand": "Set-MpPreference -ScanScheduleTime '12:00:00'",
+      "probeCommand": "(Get-MpPreference).ScanScheduleTime -eq '03:00:00'",
+      "confidence": "High", "why": "Scans while sleeping", "whyDE": "Scans während man schläft", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-DEF-009", "name": "Disable Network Protection", "nameDE": "Network Protection deaktivieren",
+      "description": "No network filtering", "descriptionDE": "Keine Netzwerk-Filterung",
+      "category": "defender_antivirus", "risk": "Fast", "recommendation": "NotRecommended",
+      "tags": ["defender", "network", "protection"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-MpPreference -EnableNetworkProtection Disabled",
+      "undoCommand": "Set-MpPreference -EnableNetworkProtection Enabled",
+      "probeCommand": "(Get-MpPreference).EnableNetworkProtection -eq 0",
+      "confidence": "High", "why": "Less latency - less security", "whyDE": "Weniger Latenz - weniger Sicherheit", "beginnerSafe": false
+    },
+    {
+      "id": "TGF-DEF-010", "name": "Disable Intrusion Prevention System", "nameDE": "Intrusion Prevention System deaktivieren",
+      "description": "No IPS scanning", "descriptionDE": "Kein IPS-Scanning",
+      "category": "defender_antivirus", "risk": "Fast", "recommendation": "NotRecommended",
+      "tags": ["defender", "ips", "intrusion"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-MpPreference -DisableIntrusionPreventionSystem $true",
+      "undoCommand": "Set-MpPreference -DisableIntrusionPreventionSystem $false",
+      "probeCommand": "(Get-MpPreference).DisableIntrusionPreventionSystem -eq $true",
+      "confidence": "High", "why": "Less protection", "whyDE": "Weniger Schutz", "beginnerSafe": false
+    },
+    {
+      "id": "TGF-DEF-011", "name": "Disable Script Scanning", "nameDE": "Script Scanning deaktivieren",
+      "description": "No script file scanning", "descriptionDE": "Kein Script-Datei Scanning",
+      "category": "defender_antivirus", "risk": "Fast", "recommendation": "NotRecommended",
+      "tags": ["defender", "script", "scanning"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-MpPreference -DisableScriptScanning $true",
+      "undoCommand": "Set-MpPreference -DisableScriptScanning $false",
+      "probeCommand": "(Get-MpPreference).DisableScriptScanning -eq $true",
+      "confidence": "High", "why": "May help with dev work", "whyDE": "Kann bei Dev-Arbeit helfen", "beginnerSafe": false
+    },
+    {
+      "id": "TGF-DEF-012", "name": "Disable Archive Scanning", "nameDE": "Archiv-Scanning deaktivieren",
+      "description": "No ZIP/RAR scanning", "descriptionDE": "Kein ZIP/RAR-Scanning",
+      "category": "defender_antivirus", "risk": "Fast", "recommendation": "Verify",
+      "tags": ["defender", "archive", "scanning"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-MpPreference -DisableArchiveScanning $true",
+      "undoCommand": "Set-MpPreference -DisableArchiveScanning $false",
+      "probeCommand": "(Get-MpPreference).DisableArchiveScanning -eq $true",
+      "confidence": "High", "why": "Faster archive operations", "whyDE": "Schnellere Archiv-Operationen", "beginnerSafe": false
+    },
+    {
+      "id": "TGF-DEF-013", "name": "Disable Email Scanning", "nameDE": "Email-Scanning deaktivieren",
+      "description": "No email file scanning", "descriptionDE": "Kein Email-Datei Scanning",
+      "category": "defender_antivirus", "risk": "Fast", "recommendation": "Verify",
+      "tags": ["defender", "email", "scanning"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-MpPreference -DisableEmailScanning $true",
+      "undoCommand": "Set-MpPreference -DisableEmailScanning $false",
+      "probeCommand": "(Get-MpPreference).DisableEmailScanning -eq $true",
+      "confidence": "High", "why": "Web mail already scanned", "whyDE": "Webmail bereits gescannt", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-DEF-014", "name": "Disable Removable Drive Scanning", "nameDE": "Wechseldatenträger-Scanning deaktivieren",
+      "description": "No USB drive full scanning", "descriptionDE": "Kein volles USB-Laufwerk Scanning",
+      "category": "defender_antivirus", "risk": "Fast", "recommendation": "NotRecommended",
+      "tags": ["defender", "usb", "removable"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-MpPreference -DisableRemovableDriveScanning $true",
+      "undoCommand": "Set-MpPreference -DisableRemovableDriveScanning $false",
+      "probeCommand": "(Get-MpPreference).DisableRemovableDriveScanning -eq $true",
+      "confidence": "High", "why": "Faster USB access - less safe", "whyDE": "Schnellerer USB-Zugriff - weniger sicher", "beginnerSafe": false
+    },
+    {
+      "id": "TGF-DEF-015", "name": "Enable Defender Notifications Only", "nameDE": "Nur Defender Benachrichtigungen aktivieren",
+      "description": "No scan popups, only threats", "descriptionDE": "Keine Scan-Popups, nur Bedrohungen",
+      "category": "defender_antivirus", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["defender", "notifications", "quiet"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows Defender Security Center\\Notifications' -Name 'DisableEnhancedNotifications' -Value 1 -Type DWord -Force -EA SilentlyContinue; New-Item -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows Defender Security Center\\Notifications' -Force -EA SilentlyContinue | Out-Null",
+      "undoCommand": "Remove-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows Defender Security Center\\Notifications' -Name 'DisableEnhancedNotifications' -Force -EA SilentlyContinue",
+      "probeCommand": "(Get-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows Defender Security Center\\Notifications' -Name 'DisableEnhancedNotifications' -EA SilentlyContinue).DisableEnhancedNotifications -eq 1",
+      "confidence": "High", "why": "Only threat alerts", "whyDE": "Nur Bedrohungs-Warnungen", "beginnerSafe": true
+    }
+  ]
+}

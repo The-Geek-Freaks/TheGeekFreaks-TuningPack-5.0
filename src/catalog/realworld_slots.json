@@ -1,0 +1,259 @@
+{
+  "category": "realworld_slots",
+  "categoryName": "RealWorld Template Slots Filled",
+  "categoryNameDE": "RealWorld Template-Slots Gefüllt",
+  "description": "All RealWorld template slots filled with real tweaks",
+  "descriptionDE": "Alle RealWorld Template-Slots mit echten Tweaks gefüllt",
+  "tweaks": [
+    {
+      "id": "TGF-RW-001", "name": "Remove Xbox Console Companion", "nameDE": "Xbox Console Companion entfernen",
+      "description": "Remove Xbox app", "descriptionDE": "Xbox App entfernen",
+      "category": "realworld_slots", "risk": "Safe", "recommendation": "Verify",
+      "tags": ["appx", "xbox", "debloat"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Get-AppxPackage *Xbox* | Remove-AppxPackage -EA SilentlyContinue",
+      "undoCommand": "Write-Host 'Reinstall from Microsoft Store'",
+      "probeCommand": "@(Get-AppxPackage *Xbox* -EA SilentlyContinue).Count -eq 0",
+      "confidence": "High", "why": "Remove Xbox if not using Game Pass", "whyDE": "Xbox entfernen wenn Game Pass nicht verwendet wird", "beginnerSafe": false
+    },
+    {
+      "id": "TGF-RW-002", "name": "Remove Clipchamp", "nameDE": "Clipchamp entfernen",
+      "description": "Remove Clipchamp video editor", "descriptionDE": "Clipchamp Video Editor entfernen",
+      "category": "realworld_slots", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["appx", "clipchamp", "debloat"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Get-AppxPackage *Clipchamp* | Remove-AppxPackage -EA SilentlyContinue",
+      "undoCommand": "Write-Host 'Reinstall from Microsoft Store'",
+      "probeCommand": "@(Get-AppxPackage *Clipchamp* -EA SilentlyContinue).Count -eq 0",
+      "confidence": "High", "why": "Bloatware video editor", "whyDE": "Bloatware Video Editor", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-RW-003", "name": "Remove Get Help", "nameDE": "Hilfe holen entfernen",
+      "description": "Remove Get Help app", "descriptionDE": "Hilfe holen App entfernen",
+      "category": "realworld_slots", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["appx", "gethelp", "debloat"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Get-AppxPackage *GetHelp* | Remove-AppxPackage -EA SilentlyContinue",
+      "undoCommand": "Write-Host 'Reinstall from Microsoft Store'",
+      "probeCommand": "@(Get-AppxPackage *GetHelp* -EA SilentlyContinue).Count -eq 0",
+      "confidence": "High", "why": "Nobody uses Get Help", "whyDE": "Niemand nutzt Hilfe holen", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-RW-004", "name": "Remove Tips", "nameDE": "Tipps entfernen",
+      "description": "Remove Microsoft Tips app", "descriptionDE": "Microsoft Tipps App entfernen",
+      "category": "realworld_slots", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["appx", "tips", "debloat"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Get-AppxPackage *Microsoft.Getstarted* | Remove-AppxPackage -EA SilentlyContinue",
+      "undoCommand": "Write-Host 'Reinstall from Microsoft Store'",
+      "probeCommand": "@(Get-AppxPackage *Getstarted* -EA SilentlyContinue).Count -eq 0",
+      "confidence": "High", "why": "No need for tips", "whyDE": "Keine Tipps benötigt", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-RW-005", "name": "Remove Microsoft Solitaire", "nameDE": "Microsoft Solitaire entfernen",
+      "description": "Remove Solitaire Collection", "descriptionDE": "Solitaire Collection entfernen",
+      "category": "realworld_slots", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["appx", "solitaire", "debloat"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Get-AppxPackage *MicrosoftSolitaireCollection* | Remove-AppxPackage -EA SilentlyContinue",
+      "undoCommand": "Write-Host 'Reinstall from Microsoft Store'",
+      "probeCommand": "@(Get-AppxPackage *Solitaire* -EA SilentlyContinue).Count -eq 0",
+      "confidence": "High", "why": "Ads-laden solitaire", "whyDE": "Werbe-beladenes Solitaire", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-RW-006", "name": "Remove Mixed Reality Portal", "nameDE": "Mixed Reality Portal entfernen",
+      "description": "Remove WMR Portal", "descriptionDE": "WMR Portal entfernen",
+      "category": "realworld_slots", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["appx", "mixedreality", "debloat"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Get-AppxPackage *MixedReality* | Remove-AppxPackage -EA SilentlyContinue",
+      "undoCommand": "Write-Host 'Reinstall from Microsoft Store'",
+      "probeCommand": "@(Get-AppxPackage *MixedReality* -EA SilentlyContinue).Count -eq 0",
+      "confidence": "High", "why": "Not using VR headset", "whyDE": "Kein VR-Headset verwendet", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-RW-007", "name": "Remove Microsoft People", "nameDE": "Microsoft Menschen entfernen",
+      "description": "Remove People app", "descriptionDE": "Menschen App entfernen",
+      "category": "realworld_slots", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["appx", "people", "debloat"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Get-AppxPackage *Microsoft.People* | Remove-AppxPackage -EA SilentlyContinue",
+      "undoCommand": "Write-Host 'Reinstall from Microsoft Store'",
+      "probeCommand": "@(Get-AppxPackage *People* -EA SilentlyContinue).Count -eq 0",
+      "confidence": "High", "why": "Nobody uses People app", "whyDE": "Niemand nutzt Menschen App", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-RW-008", "name": "Remove Feedback Hub", "nameDE": "Feedback Hub entfernen",
+      "description": "Remove Windows Feedback Hub", "descriptionDE": "Windows Feedback Hub entfernen",
+      "category": "realworld_slots", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["appx", "feedback", "debloat"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Get-AppxPackage *WindowsFeedbackHub* | Remove-AppxPackage -EA SilentlyContinue",
+      "undoCommand": "Write-Host 'Reinstall from Microsoft Store'",
+      "probeCommand": "@(Get-AppxPackage *Feedback* -EA SilentlyContinue).Count -eq 0",
+      "confidence": "High", "why": "No feedback reporting", "whyDE": "Keine Feedback-Berichterstattung", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-RW-009", "name": "Remove 3D Viewer", "nameDE": "3D Viewer entfernen",
+      "description": "Remove 3D Viewer app", "descriptionDE": "3D Viewer App entfernen",
+      "category": "realworld_slots", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["appx", "3dviewer", "debloat"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Get-AppxPackage *3DViewer* | Remove-AppxPackage -EA SilentlyContinue",
+      "undoCommand": "Write-Host 'Reinstall from Microsoft Store'",
+      "probeCommand": "@(Get-AppxPackage *3DViewer* -EA SilentlyContinue).Count -eq 0",
+      "confidence": "High", "why": "3D viewing rarely needed", "whyDE": "3D-Anzeige selten benötigt", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-RW-010", "name": "Remove Microsoft To Do", "nameDE": "Microsoft To Do entfernen",
+      "description": "Remove To Do app", "descriptionDE": "To Do App entfernen",
+      "category": "realworld_slots", "risk": "Safe", "recommendation": "Verify",
+      "tags": ["appx", "todo", "debloat"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Get-AppxPackage *Todos* | Remove-AppxPackage -EA SilentlyContinue",
+      "undoCommand": "Write-Host 'Reinstall from Microsoft Store'",
+      "probeCommand": "@(Get-AppxPackage *Todos* -EA SilentlyContinue).Count -eq 0",
+      "confidence": "High", "why": "Use other todo apps", "whyDE": "Andere Todo-Apps verwenden", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-RW-011", "name": "Remove Microsoft Whiteboard", "nameDE": "Microsoft Whiteboard entfernen",
+      "description": "Remove Whiteboard app", "descriptionDE": "Whiteboard App entfernen",
+      "category": "realworld_slots", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["appx", "whiteboard", "debloat"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Get-AppxPackage *Whiteboard* | Remove-AppxPackage -EA SilentlyContinue",
+      "undoCommand": "Write-Host 'Reinstall from Microsoft Store'",
+      "probeCommand": "@(Get-AppxPackage *Whiteboard* -EA SilentlyContinue).Count -eq 0",
+      "confidence": "High", "why": "Whiteboard rarely used", "whyDE": "Whiteboard selten verwendet", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-RW-012", "name": "Remove Skype", "nameDE": "Skype entfernen",
+      "description": "Remove Skype app", "descriptionDE": "Skype App entfernen",
+      "category": "realworld_slots", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["appx", "skype", "debloat"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Get-AppxPackage *Skype* | Remove-AppxPackage -EA SilentlyContinue",
+      "undoCommand": "Write-Host 'Reinstall from Microsoft Store'",
+      "probeCommand": "@(Get-AppxPackage *Skype* -EA SilentlyContinue).Count -eq 0",
+      "confidence": "High", "why": "Discord/Teams instead", "whyDE": "Discord/Teams stattdessen", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-RW-013", "name": "Remove Microsoft News", "nameDE": "Microsoft News entfernen",
+      "description": "Remove News app", "descriptionDE": "News App entfernen",
+      "category": "realworld_slots", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["appx", "news", "debloat"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Get-AppxPackage *BingNews* | Remove-AppxPackage -EA SilentlyContinue",
+      "undoCommand": "Write-Host 'Reinstall from Microsoft Store'",
+      "probeCommand": "@(Get-AppxPackage *BingNews* -EA SilentlyContinue).Count -eq 0",
+      "confidence": "High", "why": "News in browser", "whyDE": "News im Browser", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-RW-014", "name": "Remove Office Hub", "nameDE": "Office Hub entfernen",
+      "description": "Remove Office hub app", "descriptionDE": "Office Hub App entfernen",
+      "category": "realworld_slots", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["appx", "office", "debloat"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Get-AppxPackage *MicrosoftOfficeHub* | Remove-AppxPackage -EA SilentlyContinue",
+      "undoCommand": "Write-Host 'Reinstall from Microsoft Store'",
+      "probeCommand": "@(Get-AppxPackage *OfficeHub* -EA SilentlyContinue).Count -eq 0",
+      "confidence": "High", "why": "Use Office directly", "whyDE": "Office direkt verwenden", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-RW-015", "name": "Remove Power Automate Desktop", "nameDE": "Power Automate Desktop entfernen",
+      "description": "Remove Power Automate", "descriptionDE": "Power Automate entfernen",
+      "category": "realworld_slots", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["appx", "powerautomate", "debloat"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Get-AppxPackage *PowerAutomateDesktop* | Remove-AppxPackage -EA SilentlyContinue",
+      "undoCommand": "Write-Host 'Reinstall from Microsoft Store'",
+      "probeCommand": "@(Get-AppxPackage *PowerAutomate* -EA SilentlyContinue).Count -eq 0",
+      "confidence": "High", "why": "RPA tool not needed", "whyDE": "RPA-Tool nicht benötigt", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-RW-016", "name": "Remove Windows Maps", "nameDE": "Windows Maps entfernen",
+      "description": "Remove Maps app", "descriptionDE": "Maps App entfernen",
+      "category": "realworld_slots", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["appx", "maps", "debloat"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Get-AppxPackage *WindowsMaps* | Remove-AppxPackage -EA SilentlyContinue",
+      "undoCommand": "Write-Host 'Reinstall from Microsoft Store'",
+      "probeCommand": "@(Get-AppxPackage *WindowsMaps* -EA SilentlyContinue).Count -eq 0",
+      "confidence": "High", "why": "Google Maps in browser", "whyDE": "Google Maps im Browser", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-RW-017", "name": "Remove Zune Music", "nameDE": "Zune Music entfernen",
+      "description": "Remove Groove Music/Zune", "descriptionDE": "Groove Music/Zune entfernen",
+      "category": "realworld_slots", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["appx", "zunemusic", "debloat"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Get-AppxPackage *ZuneMusic* | Remove-AppxPackage -EA SilentlyContinue",
+      "undoCommand": "Write-Host 'Reinstall from Microsoft Store'",
+      "probeCommand": "@(Get-AppxPackage *ZuneMusic* -EA SilentlyContinue).Count -eq 0",
+      "confidence": "High", "why": "Spotify/other music apps", "whyDE": "Spotify/andere Musik-Apps", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-RW-018", "name": "Remove Zune Video", "nameDE": "Zune Video entfernen",
+      "description": "Remove Movies & TV/Zune", "descriptionDE": "Filme & TV/Zune entfernen",
+      "category": "realworld_slots", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["appx", "zunevideo", "debloat"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Get-AppxPackage *ZuneVideo* | Remove-AppxPackage -EA SilentlyContinue",
+      "undoCommand": "Write-Host 'Reinstall from Microsoft Store'",
+      "probeCommand": "@(Get-AppxPackage *ZuneVideo* -EA SilentlyContinue).Count -eq 0",
+      "confidence": "High", "why": "VLC/other video players", "whyDE": "VLC/andere Video-Player", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-RW-019", "name": "Remove Windows Sound Recorder", "nameDE": "Windows Sound Recorder entfernen",
+      "description": "Remove Voice Recorder", "descriptionDE": "Voice Recorder entfernen",
+      "category": "realworld_slots", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["appx", "soundrecorder", "debloat"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Get-AppxPackage *WindowsSoundRecorder* | Remove-AppxPackage -EA SilentlyContinue",
+      "undoCommand": "Write-Host 'Reinstall from Microsoft Store'",
+      "probeCommand": "@(Get-AppxPackage *SoundRecorder* -EA SilentlyContinue).Count -eq 0",
+      "confidence": "High", "why": "Audacity instead", "whyDE": "Audacity stattdessen", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-RW-020", "name": "Remove Windows Alarms", "nameDE": "Windows Wecker entfernen",
+      "description": "Remove Alarms & Clock", "descriptionDE": "Wecker & Uhr entfernen",
+      "category": "realworld_slots", "risk": "Safe", "recommendation": "Verify",
+      "tags": ["appx", "alarms", "debloat"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Get-AppxPackage *WindowsAlarms* | Remove-AppxPackage -EA SilentlyContinue",
+      "undoCommand": "Write-Host 'Reinstall from Microsoft Store'",
+      "probeCommand": "@(Get-AppxPackage *Alarms* -EA SilentlyContinue).Count -eq 0",
+      "confidence": "High", "why": "Phone for alarms", "whyDE": "Handy für Wecker", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-RW-021", "name": "Remove Windows Camera", "nameDE": "Windows Kamera entfernen",
+      "description": "Remove Camera app", "descriptionDE": "Kamera App entfernen",
+      "category": "realworld_slots", "risk": "Safe", "recommendation": "Verify",
+      "tags": ["appx", "camera", "debloat"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Get-AppxPackage *WindowsCamera* | Remove-AppxPackage -EA SilentlyContinue",
+      "undoCommand": "Write-Host 'Reinstall from Microsoft Store'",
+      "probeCommand": "@(Get-AppxPackage *Camera* -EA SilentlyContinue).Count -eq 0",
+      "confidence": "High", "why": "Only if not using webcam", "whyDE": "Nur wenn Webcam nicht verwendet wird", "beginnerSafe": false
+    },
+    {
+      "id": "TGF-RW-022", "name": "Remove Microsoft Sticky Notes", "nameDE": "Microsoft Kurznotizen entfernen",
+      "description": "Remove Sticky Notes", "descriptionDE": "Kurznotizen entfernen",
+      "category": "realworld_slots", "risk": "Safe", "recommendation": "Verify",
+      "tags": ["appx", "stickynotes", "debloat"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Get-AppxPackage *MicrosoftStickyNotes* | Remove-AppxPackage -EA SilentlyContinue",
+      "undoCommand": "Write-Host 'Reinstall from Microsoft Store'",
+      "probeCommand": "@(Get-AppxPackage *StickyNotes* -EA SilentlyContinue).Count -eq 0",
+      "confidence": "High", "why": "Notepad or other notes apps", "whyDE": "Notepad oder andere Notiz-Apps", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-RW-023", "name": "Remove Microsoft Pay", "nameDE": "Microsoft Pay entfernen",
+      "description": "Remove Microsoft Pay", "descriptionDE": "Microsoft Pay entfernen",
+      "category": "realworld_slots", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["appx", "pay", "debloat"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Get-AppxPackage *Wallet* | Remove-AppxPackage -EA SilentlyContinue",
+      "undoCommand": "Write-Host 'Reinstall from Microsoft Store'",
+      "probeCommand": "@(Get-AppxPackage *Wallet* -EA SilentlyContinue).Count -eq 0",
+      "confidence": "High", "why": "PayPal/other payment", "whyDE": "PayPal/andere Zahlung", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-RW-024", "name": "Remove Snip & Sketch", "nameDE": "Ausschneiden und Skizzieren entfernen",
+      "description": "Remove Snip & Sketch", "descriptionDE": "Ausschneiden und Skizzieren entfernen",
+      "category": "realworld_slots", "risk": "Safe", "recommendation": "Verify",
+      "tags": ["appx", "snip", "screenshot"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Get-AppxPackage *ScreenSketch* | Remove-AppxPackage -EA SilentlyContinue",
+      "undoCommand": "Write-Host 'Reinstall from Microsoft Store'",
+      "probeCommand": "@(Get-AppxPackage *ScreenSketch* -EA SilentlyContinue).Count -eq 0",
+      "confidence": "High", "why": "ShareX/other screenshot tools", "whyDE": "ShareX/andere Screenshot-Tools", "beginnerSafe": false
+    },
+    {
+      "id": "TGF-RW-025", "name": "Remove Widgets", "nameDE": "Widgets entfernen",
+      "description": "Remove Windows Widgets", "descriptionDE": "Windows Widgets entfernen",
+      "category": "realworld_slots", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["appx", "widgets", "debloat"], "scope": ["W11"], "requiresReboot": false,
+      "applyCommand": "Get-AppxPackage *WebExperience* | Remove-AppxPackage -EA SilentlyContinue",
+      "undoCommand": "Write-Host 'Reinstall from Microsoft Store'",
+      "probeCommand": "@(Get-AppxPackage *WebExperience* -EA SilentlyContinue).Count -eq 0",
+      "confidence": "High", "why": "Widgets consume resources", "whyDE": "Widgets verbrauchen Ressourcen", "beginnerSafe": true
+    }
+  ]
+}

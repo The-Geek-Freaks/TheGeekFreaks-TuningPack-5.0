@@ -1,0 +1,349 @@
+{
+  "category": "kernel_undocumented",
+  "categoryName": "Kernel Undocumented Tweaks",
+  "categoryNameDE": "Kernel Undokumentierte Tweaks",
+  "description": "Undocumented kernel and system tweaks for advanced users",
+  "descriptionDE": "Undokumentierte Kernel- und System-Tweaks für fortgeschrittene Benutzer",
+  "tweaks": [
+    {
+      "id": "TGF-KERN-001",
+      "name": "Disable Spectre/Meltdown Mitigations",
+      "nameDE": "Spectre/Meltdown Mitigations deaktivieren",
+      "description": "DANGEROUS: Disable all CPU mitigations",
+      "descriptionDE": "GEFÄHRLICH: Alle CPU-Mitigations deaktivieren",
+      "category": "kernel_undocumented",
+      "risk": "Experimental",
+      "recommendation": "NotRecommended",
+      "tags": [
+        "kernel",
+        "spectre",
+        "meltdown",
+        "mitigations"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": true,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management' -Name 'FeatureSettingsOverride' -Value 3 -Type DWord -Force; Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management' -Name 'FeatureSettingsOverrideMask' -Value 3 -Type DWord -Force",
+      "undoCommand": "Remove-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management' -Name 'FeatureSettingsOverride' -Force -EA SilentlyContinue; Remove-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management' -Name 'FeatureSettingsOverrideMask' -Force -EA SilentlyContinue",
+      "probeCommand": "$true",
+      "confidence": "High",
+      "why": "5-30% performance gain but SECURITY RISK",
+      "whyDE": "5-30% Leistungsgewinn aber SICHERHEITSRISIKO",
+      "beginnerSafe": false
+    },
+    {
+      "id": "TGF-KERN-002",
+      "name": "Disable Kernel Memory Mitigations",
+      "nameDE": "Kernel Memory Mitigations deaktivieren",
+      "description": "Disable KVA Shadow",
+      "descriptionDE": "KVA Shadow deaktivieren",
+      "category": "kernel_undocumented",
+      "risk": "Experimental",
+      "recommendation": "NotRecommended",
+      "tags": [
+        "kernel",
+        "kva",
+        "shadow",
+        "memory"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": true,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management' -Name 'FeatureSettingsOverride' -Value 72 -Type DWord -Force; Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management' -Name 'FeatureSettingsOverrideMask' -Value 3 -Type DWord -Force",
+      "undoCommand": "Remove-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management' -Name 'FeatureSettingsOverride' -Force -EA SilentlyContinue; Remove-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management' -Name 'FeatureSettingsOverrideMask' -Force -EA SilentlyContinue",
+      "probeCommand": "$true",
+      "confidence": "High",
+      "why": "Security vulnerability",
+      "whyDE": "Sicherheitslücke",
+      "beginnerSafe": false
+    },
+    {
+      "id": "TGF-KERN-003",
+      "name": "Disable VBS (Virtualization Based Security)",
+      "nameDE": "VBS (Virtualization Based Security) deaktivieren",
+      "description": "Disable memory isolation",
+      "descriptionDE": "Speicherisolation deaktivieren",
+      "category": "kernel_undocumented",
+      "risk": "Experimental",
+      "recommendation": "Verify",
+      "tags": [
+        "kernel",
+        "vbs",
+        "virtualization",
+        "security"
+      ],
+      "scope": [
+        "W10",
+        "W11"
+      ],
+      "requiresReboot": true,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\DeviceGuard' -Name 'EnableVirtualizationBasedSecurity' -Value 0 -Type DWord -Force; bcdedit /set hypervisorlaunchtype off",
+      "undoCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\DeviceGuard' -Name 'EnableVirtualizationBasedSecurity' -Value 1 -Type DWord -Force; bcdedit /set hypervisorlaunchtype auto",
+      "probeCommand": "(Get-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\DeviceGuard' -Name 'EnableVirtualizationBasedSecurity' -EA SilentlyContinue).EnableVirtualizationBasedSecurity -eq 0",
+      "confidence": "High",
+      "why": "5-10% performance gain",
+      "whyDE": "5-10% Leistungsgewinn",
+      "beginnerSafe": false
+    },
+    {
+      "id": "TGF-KERN-004",
+      "name": "Disable HVCI (Memory Integrity)",
+      "nameDE": "HVCI (Memory Integrity) deaktivieren",
+      "description": "Disable code integrity",
+      "descriptionDE": "Code-Integrität deaktivieren",
+      "category": "kernel_undocumented",
+      "risk": "Fast",
+      "recommendation": "Verify",
+      "tags": [
+        "kernel",
+        "hvci",
+        "integrity",
+        "security"
+      ],
+      "scope": [
+        "W10",
+        "W11"
+      ],
+      "requiresReboot": true,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\DeviceGuard\\Scenarios\\HypervisorEnforcedCodeIntegrity' -Name 'Enabled' -Value 0 -Type DWord -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\DeviceGuard\\Scenarios\\HypervisorEnforcedCodeIntegrity' -Name 'Enabled' -Value 1 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\DeviceGuard\\Scenarios\\HypervisorEnforcedCodeIntegrity' -Name 'Enabled' -EA SilentlyContinue).Enabled -eq 0",
+      "confidence": "High",
+      "why": "Better driver compatibility",
+      "whyDE": "Bessere Treiber-Kompatibilität",
+      "beginnerSafe": false
+    },
+    {
+      "id": "TGF-KERN-005",
+      "name": "Disable Credential Guard",
+      "nameDE": "Credential Guard deaktivieren",
+      "description": "Disable credential isolation",
+      "descriptionDE": "Credential-Isolation deaktivieren",
+      "category": "kernel_undocumented",
+      "risk": "Fast",
+      "recommendation": "Verify",
+      "tags": [
+        "kernel",
+        "credential",
+        "guard",
+        "security"
+      ],
+      "scope": [
+        "W10",
+        "W11"
+      ],
+      "requiresReboot": true,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Lsa' -Name 'LsaCfgFlags' -Value 0 -Type DWord -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Lsa' -Name 'LsaCfgFlags' -Value 1 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Lsa' -Name 'LsaCfgFlags' -EA SilentlyContinue).LsaCfgFlags -eq 0",
+      "confidence": "High",
+      "why": "Enterprise feature anyway",
+      "whyDE": "Enterprise-Feature sowieso",
+      "beginnerSafe": false
+    },
+    {
+      "id": "TGF-KERN-006",
+      "name": "Set Split Large Caches",
+      "nameDE": "Split Large Caches setzen",
+      "description": "Better cache utilization",
+      "descriptionDE": "Bessere Cache-Nutzung",
+      "category": "kernel_undocumented",
+      "risk": "Fast",
+      "recommendation": "Verify",
+      "tags": [
+        "kernel",
+        "cache",
+        "memory"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": true,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management' -Name 'PoolUsageMaximum' -Value 60 -Type DWord -Force",
+      "undoCommand": "Remove-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management' -Name 'PoolUsageMaximum' -Force -EA SilentlyContinue",
+      "probeCommand": "$true",
+      "confidence": "Medium",
+      "why": "Better memory pool usage",
+      "whyDE": "Bessere Memory-Pool-Nutzung",
+      "beginnerSafe": false
+    },
+    {
+      "id": "TGF-KERN-007",
+      "name": "Set Kernel Stacks in Pagefile",
+      "nameDE": "Kernel Stacks im Pagefile setzen",
+      "description": "Keep kernel stacks in RAM",
+      "descriptionDE": "Kernel-Stacks im RAM behalten",
+      "category": "kernel_undocumented",
+      "risk": "Fast",
+      "recommendation": "Verify",
+      "tags": [
+        "kernel",
+        "stack",
+        "pagefile",
+        "memory"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": true,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management' -Name 'DisablePagingExecutive' -Value 1 -Type DWord -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management' -Name 'DisablePagingExecutive' -Value 0 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management' -Name 'DisablePagingExecutive' -EA SilentlyContinue).DisablePagingExecutive -eq 1",
+      "confidence": "High",
+      "why": "Needs 16GB+ RAM",
+      "whyDE": "Benötigt 16GB+ RAM",
+      "beginnerSafe": false
+    },
+    {
+      "id": "TGF-KERN-008",
+      "name": "Disable Windows Prefetcher",
+      "nameDE": "Windows Prefetcher deaktivieren",
+      "description": "No prefetch on SSD",
+      "descriptionDE": "Kein Prefetch auf SSD",
+      "category": "kernel_undocumented",
+      "risk": "Fast",
+      "recommendation": "Verify",
+      "tags": [
+        "kernel",
+        "prefetcher",
+        "ssd"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": true,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management\\PrefetchParameters' -Name 'EnablePrefetcher' -Value 0 -Type DWord -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management\\PrefetchParameters' -Name 'EnablePrefetcher' -Value 3 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management\\PrefetchParameters' -Name 'EnablePrefetcher' -EA SilentlyContinue).EnablePrefetcher -eq 0",
+      "confidence": "Medium",
+      "why": "Debatable on NVMe",
+      "whyDE": "Umstritten auf NVMe",
+      "beginnerSafe": false
+    },
+    {
+      "id": "TGF-KERN-009",
+      "name": "Enable Contiguous Memory Allocation",
+      "nameDE": "Contiguous Memory Allocation aktivieren",
+      "description": "Better DMA allocation",
+      "descriptionDE": "Bessere DMA-Allokation",
+      "category": "kernel_undocumented",
+      "risk": "Fast",
+      "recommendation": "Verify",
+      "tags": [
+        "kernel",
+        "memory",
+        "dma",
+        "contiguous"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": true,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management' -Name 'NonPagedPoolSize' -Value 0 -Type DWord -Force",
+      "undoCommand": "Remove-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management' -Name 'NonPagedPoolSize' -Force -EA SilentlyContinue",
+      "probeCommand": "$true",
+      "confidence": "Medium",
+      "why": "Auto-sizing enabled",
+      "whyDE": "Auto-Sizing aktiviert",
+      "beginnerSafe": false
+    },
+    {
+      "id": "TGF-KERN-010",
+      "name": "Disable System File Checker on Boot",
+      "nameDE": "System File Checker beim Boot deaktivieren",
+      "description": "No SFC at startup",
+      "descriptionDE": "Kein SFC beim Start",
+      "category": "kernel_undocumented",
+      "risk": "Fast",
+      "recommendation": "Verify",
+      "tags": [
+        "kernel",
+        "sfc",
+        "boot"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "schtasks /Change /TN '\\Microsoft\\Windows\\Servicing\\StartComponentCleanup' /Disable 2>$null",
+      "undoCommand": "schtasks /Change /TN '\\Microsoft\\Windows\\Servicing\\StartComponentCleanup' /Enable 2>$null",
+      "probeCommand": "$true",
+      "confidence": "High",
+      "why": "Faster boot",
+      "whyDE": "Schnellerer Boot",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-KERN-011",
+      "name": "Set Low Resolution Timer",
+      "nameDE": "Low Resolution Timer setzen",
+      "description": "Higher precision timers",
+      "descriptionDE": "Höhere Präzisions-Timer",
+      "category": "kernel_undocumented",
+      "risk": "Experimental",
+      "recommendation": "Verify",
+      "tags": [
+        "kernel",
+        "timer",
+        "resolution"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": true,
+      "applyCommand": "bcdedit /set useplatformtick yes; bcdedit /set disabledynamictick yes",
+      "undoCommand": "bcdedit /deletevalue useplatformtick; bcdedit /deletevalue disabledynamictick",
+      "probeCommand": "$true",
+      "confidence": "Medium",
+      "why": "Lower latency but more power",
+      "whyDE": "Niedrigere Latenz aber mehr Strom",
+      "beginnerSafe": false
+    },
+    {
+      "id": "TGF-KERN-012",
+      "name": "Disable Transactional NTFS",
+      "nameDE": "Transactional NTFS deaktivieren",
+      "description": "No TxF overhead",
+      "descriptionDE": "Kein TxF-Overhead",
+      "category": "kernel_undocumented",
+      "risk": "Fast",
+      "recommendation": "Recommended",
+      "tags": [
+        "kernel",
+        "ntfs",
+        "txf"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Stop-Service -Name 'KtmRm' -Force -EA SilentlyContinue; Set-Service -Name 'KtmRm' -StartupType Disabled -EA SilentlyContinue",
+      "undoCommand": "Set-Service -Name 'KtmRm' -StartupType Manual -EA SilentlyContinue",
+      "probeCommand": "(Get-Service -Name 'KtmRm' -EA SilentlyContinue).StartType -eq 'Disabled'",
+      "confidence": "High",
+      "why": "Unused feature",
+      "whyDE": "Ungenutzte Funktion",
+      "beginnerSafe": true
+    }
+  ]
+}

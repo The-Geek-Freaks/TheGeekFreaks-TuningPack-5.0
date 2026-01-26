@@ -1,0 +1,431 @@
+{
+  "category": "grundlagen",
+  "categoryName": "Grundlagen Core Tweaks",
+  "categoryNameDE": "Grundlagen Kern-Tweaks",
+  "description": "Core tweaks extracted from Grundlagen.txt catalog",
+  "descriptionDE": "Kern-Tweaks aus Grundlagen.txt Katalog extrahiert",
+  "tweaks": [
+    {
+      "id": "TGF-GND-001",
+      "name": "Create Ultimate Performance Power Plan",
+      "nameDE": "Ultimate Performance Energiesparplan erstellen",
+      "description": "Duplicate hidden Ultimate Performance plan",
+      "descriptionDE": "Versteckten Ultimate Performance Plan duplizieren",
+      "category": "grundlagen",
+      "risk": "Fast",
+      "recommendation": "Recommended",
+      "tags": [
+        "power",
+        "performance",
+        "plan"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "powercfg -duplicatescheme e9a42b02-d5df-448d-aa00-03f14749eb61",
+      "undoCommand": "powercfg /setactive SCHEME_BALANCED",
+      "probeCommand": "$true",
+      "confidence": "High",
+      "why": "Maximum performance power plan",
+      "whyDE": "Maximaler Performance Energiesparplan",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-GND-002",
+      "name": "Create Restore Point",
+      "nameDE": "Wiederherstellungspunkt erstellen",
+      "description": "Create system restore point before tweaking",
+      "descriptionDE": "Wiederherstellungspunkt vor Tweaking erstellen",
+      "category": "grundlagen",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "restore",
+        "backup",
+        "safety"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Checkpoint-Computer -Description 'TGF Before Apply' -RestorePointType 'MODIFY_SETTINGS' -EA SilentlyContinue",
+      "undoCommand": "Write-Host 'Use System Restore to revert'",
+      "probeCommand": "$true",
+      "confidence": "High",
+      "why": "Safety net before changes",
+      "whyDE": "Sicherheitsnetz vor Änderungen",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-GND-003",
+      "name": "Export Current Registry Policies",
+      "nameDE": "Aktuelle Registry-Policies exportieren",
+      "description": "Backup current policy settings",
+      "descriptionDE": "Aktuelle Policy-Einstellungen sichern",
+      "category": "grundlagen",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "backup",
+        "registry",
+        "policies"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "reg export 'HKLM\\SOFTWARE\\Policies' \"$env:USERPROFILE\\Desktop\\tgf_policies_hklm.reg\" /y; reg export 'HKCU\\SOFTWARE\\Policies' \"$env:USERPROFILE\\Desktop\\tgf_policies_hkcu.reg\" /y",
+      "undoCommand": "Write-Host 'Import the .reg files to restore'",
+      "probeCommand": "$true",
+      "confidence": "High",
+      "why": "Can restore policies if something breaks",
+      "whyDE": "Kann Policies wiederherstellen wenn etwas kaputt geht",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-GND-004",
+      "name": "Export Winget App List",
+      "nameDE": "Winget App-Liste exportieren",
+      "description": "Backup installed apps via Winget",
+      "descriptionDE": "Installierte Apps via Winget sichern",
+      "category": "grundlagen",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "backup",
+        "winget",
+        "apps"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "winget export -o \"$env:USERPROFILE\\Desktop\\tgf-winget-export.json\"",
+      "undoCommand": "winget import -i \"$env:USERPROFILE\\Desktop\\tgf-winget-export.json\"",
+      "probeCommand": "$true",
+      "confidence": "High",
+      "why": "Can restore apps if something is removed",
+      "whyDE": "Kann Apps wiederherstellen wenn etwas entfernt wird",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-GND-005",
+      "name": "Check Admin Status",
+      "nameDE": "Admin-Status prüfen",
+      "description": "Verify running as administrator",
+      "descriptionDE": "Überprüfen ob als Administrator ausgeführt",
+      "category": "grundlagen",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "admin",
+        "check",
+        "status"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "$isAdmin = ([Security.Principal.WindowsPrincipal] [Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole] 'Administrator'); if ($isAdmin) { Write-Host 'Running as Administrator' } else { Write-Host 'NOT running as Administrator - some tweaks will fail' }",
+      "undoCommand": "Write-Host 'N/A'",
+      "probeCommand": "$true",
+      "confidence": "High",
+      "why": "Most tweaks require admin rights",
+      "whyDE": "Die meisten Tweaks benötigen Admin-Rechte",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-GND-006",
+      "name": "Check Reboot Pending",
+      "nameDE": "Reboot Pending prüfen",
+      "description": "Check if system needs reboot",
+      "descriptionDE": "Prüfen ob System Neustart benötigt",
+      "category": "grundlagen",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "reboot",
+        "check",
+        "status"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "$pending = Test-Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Component Based Servicing\\RebootPending'; if ($pending) { Write-Host 'REBOOT PENDING - restart before applying tweaks' } else { Write-Host 'No reboot pending' }",
+      "undoCommand": "Write-Host 'N/A'",
+      "probeCommand": "$true",
+      "confidence": "High",
+      "why": "Apply tweaks on clean state",
+      "whyDE": "Tweaks auf sauberen Zustand anwenden",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-GND-007",
+      "name": "Get OS Build Info",
+      "nameDE": "OS Build Info holen",
+      "description": "Display Windows version and build",
+      "descriptionDE": "Windows Version und Build anzeigen",
+      "category": "grundlagen",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "os",
+        "version",
+        "build"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "$os = Get-ComputerInfo | Select-Object WindowsProductName, WindowsVersion, OsBuildNumber; Write-Host \"$($os.WindowsProductName) - Version $($os.WindowsVersion) (Build $($os.OsBuildNumber))\"",
+      "undoCommand": "Write-Host 'N/A'",
+      "probeCommand": "$true",
+      "confidence": "High",
+      "why": "Know your OS version for compatibility",
+      "whyDE": "Kenne deine OS-Version für Kompatibilität",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-GND-008",
+      "name": "List Provisioned Apps",
+      "nameDE": "Bereitgestellte Apps auflisten",
+      "description": "Show all provisioned Windows apps",
+      "descriptionDE": "Alle bereitgestellten Windows Apps anzeigen",
+      "category": "grundlagen",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "apps",
+        "provisioned",
+        "list"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Get-AppxProvisionedPackage -Online | Select-Object DisplayName, PackageName | Format-Table -AutoSize",
+      "undoCommand": "Write-Host 'N/A'",
+      "probeCommand": "$true",
+      "confidence": "High",
+      "why": "See what bloatware is installed",
+      "whyDE": "Sehen welche Bloatware installiert ist",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-GND-009",
+      "name": "DISM Component Cleanup",
+      "nameDE": "DISM Komponenten-Bereinigung",
+      "description": "Clean up Windows component store",
+      "descriptionDE": "Windows Komponentenspeicher bereinigen",
+      "category": "grundlagen",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "dism",
+        "cleanup",
+        "components"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Dism.exe /Online /Cleanup-Image /StartComponentCleanup",
+      "undoCommand": "Write-Host 'Irreversible - creates space by removing old components'",
+      "probeCommand": "$true",
+      "confidence": "High",
+      "why": "Frees disk space from old updates",
+      "whyDE": "Gibt Speicherplatz von alten Updates frei",
+      "notes": "Irreversible but safe",
+      "notesDE": "Irreversibel aber sicher",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-GND-010",
+      "name": "Clear Temp Files",
+      "nameDE": "Temp-Dateien löschen",
+      "description": "Clean temporary file directories",
+      "descriptionDE": "Temporäre Datei-Verzeichnisse bereinigen",
+      "category": "grundlagen",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "temp",
+        "cleanup",
+        "disk"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Remove-Item -Path \"$env:TEMP\\*\" -Recurse -Force -EA SilentlyContinue -ErrorAction SilentlyContinue; Remove-Item -Path 'C:\\Windows\\Temp\\*' -Recurse -Force -EA SilentlyContinue -ErrorAction SilentlyContinue",
+      "undoCommand": "Write-Host 'Temp files cannot be restored'",
+      "probeCommand": "$true",
+      "confidence": "High",
+      "why": "Frees disk space and removes junk",
+      "whyDE": "Gibt Speicherplatz frei und entfernt Müll",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-GND-011",
+      "name": "Enable Long Paths",
+      "nameDE": "Lange Pfade aktivieren",
+      "description": "Enable Win32 long path support",
+      "descriptionDE": "Win32 lange Pfad-Unterstützung aktivieren",
+      "category": "grundlagen",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "filesystem",
+        "paths",
+        "dev"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": true,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\FileSystem' -Name 'LongPathsEnabled' -Value 1 -Type DWord -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\FileSystem' -Name 'LongPathsEnabled' -Value 0 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\FileSystem' -Name 'LongPathsEnabled' -EA SilentlyContinue).LongPathsEnabled -eq 1",
+      "confidence": "High",
+      "why": "Support paths longer than 260 characters",
+      "whyDE": "Unterstütze Pfade länger als 260 Zeichen",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-GND-012",
+      "name": "Show File Extensions",
+      "nameDE": "Dateiendungen anzeigen",
+      "description": "Show file extensions in Explorer",
+      "descriptionDE": "Dateiendungen im Explorer anzeigen",
+      "category": "grundlagen",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "explorer",
+        "extensions",
+        "security"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'HideFileExt' -Value 0 -Type DWord -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'HideFileExt' -Value 1 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'HideFileExt' -EA SilentlyContinue).HideFileExt -eq 0",
+      "confidence": "High",
+      "why": "Security - see real file types",
+      "whyDE": "Sicherheit - echte Dateitypen sehen",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-GND-013",
+      "name": "Show Hidden Files",
+      "nameDE": "Versteckte Dateien anzeigen",
+      "description": "Show hidden files in Explorer",
+      "descriptionDE": "Versteckte Dateien im Explorer anzeigen",
+      "category": "grundlagen",
+      "risk": "Safe",
+      "recommendation": "Verify",
+      "tags": [
+        "explorer",
+        "hidden",
+        "files"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'Hidden' -Value 1 -Type DWord -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'Hidden' -Value 2 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'Hidden' -EA SilentlyContinue).Hidden -eq 1",
+      "confidence": "High",
+      "why": "See all files on disk",
+      "whyDE": "Alle Dateien auf Disk sehen",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-GND-014",
+      "name": "Show System Files",
+      "nameDE": "Systemdateien anzeigen",
+      "description": "Show protected system files",
+      "descriptionDE": "Geschützte Systemdateien anzeigen",
+      "category": "grundlagen",
+      "risk": "Fast",
+      "recommendation": "Verify",
+      "tags": [
+        "explorer",
+        "system",
+        "files"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'ShowSuperHidden' -Value 1 -Type DWord -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'ShowSuperHidden' -Value 0 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'ShowSuperHidden' -EA SilentlyContinue).ShowSuperHidden -eq 1",
+      "confidence": "High",
+      "why": "See system files - be careful not to delete",
+      "whyDE": "Systemdateien sehen - vorsichtig nicht löschen",
+      "beginnerSafe": false
+    },
+    {
+      "id": "TGF-GND-015",
+      "name": "Set Diagnostic Data to Basic",
+      "nameDE": "Diagnosedaten auf Basic setzen",
+      "description": "Minimize Windows telemetry",
+      "descriptionDE": "Windows Telemetrie minimieren",
+      "category": "grundlagen",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "privacy",
+        "telemetry",
+        "diagnostic"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\DataCollection' -Name 'AllowTelemetry' -Value 0 -Type DWord -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\DataCollection' -Name 'AllowTelemetry' -Value 3 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\DataCollection' -Name 'AllowTelemetry' -EA SilentlyContinue).AllowTelemetry -eq 0",
+      "confidence": "High",
+      "why": "Minimum data sent to Microsoft",
+      "whyDE": "Minimale Daten an Microsoft gesendet",
+      "beginnerSafe": true
+    }
+  ]
+}

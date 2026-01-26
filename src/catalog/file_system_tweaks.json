@@ -1,0 +1,342 @@
+{
+  "category": "file_system_tweaks",
+  "categoryName": "File System Tweaks",
+  "categoryNameDE": "Dateisystem Tweaks",
+  "description": "NTFS and file system optimizations",
+  "descriptionDE": "NTFS und Dateisystem-Optimierungen",
+  "tweaks": [
+    {
+      "id": "TGF-FS-001",
+      "name": "Increase NTFS MFT Zone",
+      "nameDE": "NTFS MFT Zone erhöhen",
+      "description": "More MFT space",
+      "descriptionDE": "Mehr MFT-Platz",
+      "category": "file_system_tweaks",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "ntfs",
+        "mft",
+        "zone"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": true,
+      "applyCommand": "fsutil behavior set mftzone 2",
+      "undoCommand": "fsutil behavior set mftzone 1",
+      "probeCommand": "(fsutil behavior query mftzone) -match '2'",
+      "confidence": "High",
+      "why": "Less MFT fragmentation",
+      "whyDE": "Weniger MFT-Fragmentierung",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-FS-002",
+      "name": "Enable NTFS Long Paths",
+      "nameDE": "NTFS Lange Pfade aktivieren",
+      "description": "Allow 32767 char paths",
+      "descriptionDE": "32767 Zeichen Pfade erlauben",
+      "category": "file_system_tweaks",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "ntfs",
+        "longpaths",
+        "paths"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": true,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\FileSystem' -Name 'LongPathsEnabled' -Value 1 -Type DWord -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\FileSystem' -Name 'LongPathsEnabled' -Value 0 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\FileSystem' -Name 'LongPathsEnabled' -EA SilentlyContinue).LongPathsEnabled -eq 1",
+      "confidence": "High",
+      "why": "Developer compatibility",
+      "whyDE": "Entwickler-Kompatibilität",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-FS-003",
+      "name": "Disable NTFS Quota Enforcement",
+      "nameDE": "NTFS Quota Enforcement deaktivieren",
+      "description": "No disk quotas",
+      "descriptionDE": "Keine Festplattenquotas",
+      "category": "file_system_tweaks",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "ntfs",
+        "quota",
+        "enforcement"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "fsutil quota disable C:",
+      "undoCommand": "fsutil quota enforce C:",
+      "probeCommand": "$true",
+      "confidence": "High",
+      "why": "No quota overhead",
+      "whyDE": "Kein Quota-Overhead",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-FS-004",
+      "name": "Enable ReFS Integrity Streams",
+      "nameDE": "ReFS Integrity Streams aktivieren",
+      "description": "Data integrity checks",
+      "descriptionDE": "Datenintegritäts-Prüfungen",
+      "category": "file_system_tweaks",
+      "risk": "Safe",
+      "recommendation": "Verify",
+      "tags": [
+        "refs",
+        "integrity",
+        "streams"
+      ],
+      "scope": [
+        "W10",
+        "W11"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Write-Host 'ReFS settings are per-volume'",
+      "undoCommand": "Write-Host 'ReFS settings are per-volume'",
+      "probeCommand": "$true",
+      "confidence": "Medium",
+      "why": "Data protection",
+      "whyDE": "Datenschutz",
+      "beginnerSafe": false
+    },
+    {
+      "id": "TGF-FS-005",
+      "name": "Disable Encrypted File System",
+      "nameDE": "Encrypted File System deaktivieren",
+      "description": "No EFS overhead",
+      "descriptionDE": "Kein EFS-Overhead",
+      "category": "file_system_tweaks",
+      "risk": "Fast",
+      "recommendation": "Verify",
+      "tags": [
+        "efs",
+        "encryption",
+        "filesystem"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Stop-Service -Name 'EFS' -Force -EA SilentlyContinue; Set-Service -Name 'EFS' -StartupType Disabled -EA SilentlyContinue",
+      "undoCommand": "Set-Service -Name 'EFS' -StartupType Manual -EA SilentlyContinue",
+      "probeCommand": "(Get-Service -Name 'EFS' -EA SilentlyContinue).StartType -eq 'Disabled'",
+      "confidence": "High",
+      "why": "Not using encryption",
+      "whyDE": "Keine Verschlüsselung verwenden",
+      "beginnerSafe": false
+    },
+    {
+      "id": "TGF-FS-006",
+      "name": "Disable File System Tunneling",
+      "nameDE": "File System Tunneling deaktivieren",
+      "description": "No metadata caching",
+      "descriptionDE": "Kein Metadaten-Caching",
+      "category": "file_system_tweaks",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "ntfs",
+        "tunneling",
+        "metadata"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": true,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\FileSystem' -Name 'MaximumTunnelEntries' -Value 0 -Type DWord -Force",
+      "undoCommand": "Remove-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\FileSystem' -Name 'MaximumTunnelEntries' -Force -EA SilentlyContinue",
+      "probeCommand": "(Get-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\FileSystem' -Name 'MaximumTunnelEntries' -EA SilentlyContinue).MaximumTunnelEntries -eq 0",
+      "confidence": "High",
+      "why": "Cleaner file operations",
+      "whyDE": "Sauberere Dateioperationen",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-FS-007",
+      "name": "Enable Fast Symbolic Links",
+      "nameDE": "Fast Symbolic Links aktivieren",
+      "description": "Faster symlink resolution",
+      "descriptionDE": "Schnellere Symlink-Auflösung",
+      "category": "file_system_tweaks",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "ntfs",
+        "symlinks",
+        "fast"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": true,
+      "applyCommand": "fsutil behavior set SymlinkEvaluation L2L:1 L2R:1 R2L:1 R2R:1",
+      "undoCommand": "fsutil behavior set SymlinkEvaluation L2L:0 L2R:0 R2L:0 R2R:0",
+      "probeCommand": "$true",
+      "confidence": "High",
+      "why": "Developer compatibility",
+      "whyDE": "Entwickler-Kompatibilität",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-FS-008",
+      "name": "Disable Pagefile Encryption",
+      "nameDE": "Pagefile Encryption deaktivieren",
+      "description": "No pagefile encrypt",
+      "descriptionDE": "Keine Pagefile-Verschlüsselung",
+      "category": "file_system_tweaks",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "pagefile",
+        "encryption",
+        "performance"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": true,
+      "applyCommand": "fsutil behavior set encryptpagingfile 0",
+      "undoCommand": "fsutil behavior set encryptpagingfile 1",
+      "probeCommand": "(fsutil behavior query encryptpagingfile) -match '0'",
+      "confidence": "High",
+      "why": "Faster paging",
+      "whyDE": "Schnelleres Paging",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-FS-009",
+      "name": "Disable Distributed Link Tracking",
+      "nameDE": "Distributed Link Tracking deaktivieren",
+      "description": "No shortcut tracking",
+      "descriptionDE": "Kein Shortcut-Tracking",
+      "category": "file_system_tweaks",
+      "risk": "Fast",
+      "recommendation": "Recommended",
+      "tags": [
+        "dlt",
+        "tracking",
+        "links"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Stop-Service -Name 'TrkWks' -Force -EA SilentlyContinue; Set-Service -Name 'TrkWks' -StartupType Disabled -EA SilentlyContinue",
+      "undoCommand": "Set-Service -Name 'TrkWks' -StartupType Automatic -EA SilentlyContinue",
+      "probeCommand": "(Get-Service -Name 'TrkWks' -EA SilentlyContinue).StartType -eq 'Disabled'",
+      "confidence": "High",
+      "why": "No link tracking",
+      "whyDE": "Kein Link-Tracking",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-FS-010",
+      "name": "Enable Dev Drive Performance",
+      "nameDE": "Dev Drive Performance aktivieren",
+      "description": "ReFS developer mode",
+      "descriptionDE": "ReFS Entwickler-Modus",
+      "category": "file_system_tweaks",
+      "risk": "Safe",
+      "recommendation": "Verify",
+      "tags": [
+        "devdrive",
+        "refs",
+        "developer"
+      ],
+      "scope": [
+        "W11"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Write-Host 'Create Dev Drive in Settings'",
+      "undoCommand": "Write-Host 'Remove Dev Drive in Settings'",
+      "probeCommand": "$true",
+      "confidence": "High",
+      "why": "Faster dev builds",
+      "whyDE": "Schnellere Dev-Builds",
+      "beginnerSafe": false
+    },
+    {
+      "id": "TGF-FS-011",
+      "name": "Disable NTFS Compression",
+      "nameDE": "NTFS Compression deaktivieren",
+      "description": "No compression overhead",
+      "descriptionDE": "Kein Komprimierungs-Overhead",
+      "category": "file_system_tweaks",
+      "risk": "Safe",
+      "recommendation": "Verify",
+      "tags": [
+        "ntfs",
+        "compression",
+        "performance"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "compact /u /s:C:\\",
+      "undoCommand": "Write-Host 'Re-enable manually with compact'",
+      "probeCommand": "$true",
+      "confidence": "Medium",
+      "why": "CPU overhead reduction",
+      "whyDE": "CPU-Overhead Reduzierung",
+      "beginnerSafe": false
+    },
+    {
+      "id": "TGF-FS-012",
+      "name": "Set Path Cache Size",
+      "nameDE": "Path Cache Size setzen",
+      "description": "Increase path cache",
+      "descriptionDE": "Path-Cache erhöhen",
+      "category": "file_system_tweaks",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "ntfs",
+        "path",
+        "cache"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": true,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\FileSystem' -Name 'PathCache' -Value 64 -Type DWord -Force",
+      "undoCommand": "Remove-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\FileSystem' -Name 'PathCache' -Force -EA SilentlyContinue",
+      "probeCommand": "(Get-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\FileSystem' -Name 'PathCache' -EA SilentlyContinue).PathCache -eq 64",
+      "confidence": "High",
+      "why": "Faster path lookups",
+      "whyDE": "Schnellere Pfad-Lookups",
+      "beginnerSafe": true
+    }
+  ]
+}

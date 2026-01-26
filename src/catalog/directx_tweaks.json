@@ -1,0 +1,293 @@
+{
+  "category": "directx_tweaks",
+  "categoryName": "DirectX Tweaks",
+  "categoryNameDE": "DirectX Tweaks",
+  "description": "DirectX and D3D optimizations for gaming",
+  "descriptionDE": "DirectX und D3D-Optimierungen für Gaming",
+  "tweaks": [
+    {
+      "id": "TGF-DX-001",
+      "name": "Enable DirectFlip",
+      "nameDE": "DirectFlip aktivieren",
+      "description": "Bypass compositor for fullscreen",
+      "descriptionDE": "Compositor für Fullscreen umgehen",
+      "category": "directx_tweaks",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "directx",
+        "flip",
+        "compositor",
+        "fullscreen"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\DirectX' -Name 'DisableDXFlip' -Value 0 -Type DWord -Force -EA SilentlyContinue",
+      "undoCommand": "Remove-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\DirectX' -Name 'DisableDXFlip' -Force -EA SilentlyContinue",
+      "probeCommand": "$true",
+      "confidence": "High",
+      "why": "Lower fullscreen latency",
+      "whyDE": "Niedrigere Fullscreen-Latenz",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-DX-002",
+      "name": "Force WARP Disabled",
+      "nameDE": "WARP Forced Disabled",
+      "description": "No software rendering fallback",
+      "descriptionDE": "Kein Software-Rendering-Fallback",
+      "category": "directx_tweaks",
+      "risk": "Fast",
+      "recommendation": "Recommended",
+      "tags": [
+        "directx",
+        "warp",
+        "software"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Direct3D' -Name 'DisableVidMemVBs' -Value 0 -Type DWord -Force -EA SilentlyContinue",
+      "undoCommand": "Remove-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Direct3D' -Name 'DisableVidMemVBs' -Force -EA SilentlyContinue",
+      "probeCommand": "$true",
+      "confidence": "High",
+      "why": "Always use GPU",
+      "whyDE": "Immer GPU verwenden",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-DX-003",
+      "name": "Set D3D Max Frame Latency to 1",
+      "nameDE": "D3D Max Frame Latency auf 1 setzen",
+      "description": "Minimum frame queue",
+      "descriptionDE": "Minimale Frame-Queue",
+      "category": "directx_tweaks",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "directx",
+        "d3d",
+        "frame",
+        "latency"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\DirectX\\UserGpuPreferences' -Name 'DirectXUserGlobalSettings' -Value 'SwapEffectUpgradeEnable=1;' -Force -EA SilentlyContinue",
+      "undoCommand": "Remove-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\DirectX\\UserGpuPreferences' -Name 'DirectXUserGlobalSettings' -Force -EA SilentlyContinue",
+      "probeCommand": "$true",
+      "confidence": "High",
+      "why": "Lower input lag",
+      "whyDE": "Niedrigerer Input-Lag",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-DX-004",
+      "name": "Enable Optimizations for Windowed Games",
+      "nameDE": "Optimierungen für Fenster-Spiele aktivieren",
+      "description": "Better windowed performance",
+      "descriptionDE": "Bessere Fenster-Leistung",
+      "category": "directx_tweaks",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "directx",
+        "windowed",
+        "optimization"
+      ],
+      "scope": [
+        "W10",
+        "W11"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\DirectX\\GraphicsSettings' -Name 'SwapChainBackBufferFlipModel' -Value 1 -Type DWord -Force -EA SilentlyContinue",
+      "undoCommand": "Remove-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\DirectX\\GraphicsSettings' -Name 'SwapChainBackBufferFlipModel' -Force -EA SilentlyContinue",
+      "probeCommand": "$true",
+      "confidence": "High",
+      "why": "Flip model for windowed",
+      "whyDE": "Flip Model für Fenster",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-DX-005",
+      "name": "Disable Variable Rate Shading",
+      "nameDE": "Variable Rate Shading deaktivieren",
+      "description": "Full resolution shading",
+      "descriptionDE": "Volle Auflösungs-Shading",
+      "category": "directx_tweaks",
+      "risk": "Safe",
+      "recommendation": "Verify",
+      "tags": [
+        "directx",
+        "vrs",
+        "shading"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\GraphicsDrivers' -Name 'DisableVRS' -Value 1 -Type DWord -Force -EA SilentlyContinue",
+      "undoCommand": "Remove-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\GraphicsDrivers' -Name 'DisableVRS' -Force -EA SilentlyContinue",
+      "probeCommand": "$true",
+      "confidence": "Medium",
+      "why": "Quality over performance",
+      "whyDE": "Qualität vor Leistung",
+      "beginnerSafe": false
+    },
+    {
+      "id": "TGF-DX-006",
+      "name": "Disable DirectX Shader Cache",
+      "nameDE": "DirectX Shader Cache deaktivieren",
+      "description": "No shader caching to disk",
+      "descriptionDE": "Kein Shader-Caching auf Disk",
+      "category": "directx_tweaks",
+      "risk": "Fast",
+      "recommendation": "NotRecommended",
+      "tags": [
+        "directx",
+        "shader",
+        "cache"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\DirectX' -Name 'DisableShaderCache' -Value 1 -Type DWord -Force -EA SilentlyContinue",
+      "undoCommand": "Remove-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\DirectX' -Name 'DisableShaderCache' -Force -EA SilentlyContinue",
+      "probeCommand": "$true",
+      "confidence": "Low",
+      "why": "Causes more stutter",
+      "whyDE": "Verursacht mehr Stutter",
+      "beginnerSafe": false
+    },
+    {
+      "id": "TGF-DX-007",
+      "name": "Enable MPO (Multi-Plane Overlay)",
+      "nameDE": "MPO (Multi-Plane Overlay) aktivieren",
+      "description": "Hardware overlay compositing",
+      "descriptionDE": "Hardware-Overlay-Compositing",
+      "category": "directx_tweaks",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "directx",
+        "mpo",
+        "overlay",
+        "compositing"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": true,
+      "applyCommand": "Remove-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\Dwm' -Name 'OverlayTestMode' -Force -EA SilentlyContinue",
+      "undoCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\Dwm' -Name 'OverlayTestMode' -Value 5 -Type DWord -Force -EA SilentlyContinue",
+      "probeCommand": "$true",
+      "confidence": "High",
+      "why": "Better video playback",
+      "whyDE": "Bessere Video-Wiedergabe",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-DX-008",
+      "name": "Disable MPO for Gaming",
+      "nameDE": "MPO für Gaming deaktivieren",
+      "description": "May fix stuttering in some games",
+      "descriptionDE": "Kann Stutter in manchen Spielen fixen",
+      "category": "directx_tweaks",
+      "risk": "Fast",
+      "recommendation": "Verify",
+      "tags": [
+        "directx",
+        "mpo",
+        "stutter",
+        "gaming"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": true,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\Dwm' -Name 'OverlayTestMode' -Value 5 -Type DWord -Force",
+      "undoCommand": "Remove-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\Dwm' -Name 'OverlayTestMode' -Force -EA SilentlyContinue",
+      "probeCommand": "(Get-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\Dwm' -Name 'OverlayTestMode' -EA SilentlyContinue).OverlayTestMode -eq 5",
+      "confidence": "Medium",
+      "why": "Game-specific fix",
+      "whyDE": "Spiel-spezifischer Fix",
+      "beginnerSafe": false
+    },
+    {
+      "id": "TGF-DX-009",
+      "name": "Set Maximum Frames Ahead",
+      "nameDE": "Maximum Frames Ahead setzen",
+      "description": "Control frame queue depth",
+      "descriptionDE": "Frame-Queue-Tiefe kontrollieren",
+      "category": "directx_tweaks",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "directx",
+        "frame",
+        "queue",
+        "ahead"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Direct3D\\Drivers' -Name 'ForceFlip' -Value 1 -Type DWord -Force -EA SilentlyContinue",
+      "undoCommand": "Remove-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Direct3D\\Drivers' -Name 'ForceFlip' -Force -EA SilentlyContinue",
+      "probeCommand": "$true",
+      "confidence": "High",
+      "why": "Force flip presentation",
+      "whyDE": "Flip Presentation erzwingen",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-DX-010",
+      "name": "Enable Tearing (VRR)",
+      "nameDE": "Tearing (VRR) aktivieren",
+      "description": "Allow tearing for VRR displays",
+      "descriptionDE": "Tearing für VRR-Displays erlauben",
+      "category": "directx_tweaks",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "directx",
+        "tearing",
+        "vrr",
+        "vsync"
+      ],
+      "scope": [
+        "W10",
+        "W11"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\GraphicsDrivers' -Name 'PlatformSupportFlipModel' -Value 1 -Type DWord -Force -EA SilentlyContinue; Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\GraphicsDrivers' -Name 'AllowTearing' -Value 1 -Type DWord -Force -EA SilentlyContinue",
+      "undoCommand": "Remove-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\GraphicsDrivers' -Name 'AllowTearing' -Force -EA SilentlyContinue",
+      "probeCommand": "$true",
+      "confidence": "High",
+      "why": "Required for VRR",
+      "whyDE": "Erforderlich für VRR",
+      "beginnerSafe": true
+    }
+  ]
+}

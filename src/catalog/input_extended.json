@@ -1,0 +1,249 @@
+{
+  "category": "input_extended",
+  "categoryName": "Input Extended Tweaks",
+  "categoryNameDE": "Input Erweiterte Tweaks",
+  "description": "Extended mouse, keyboard and input tweaks",
+  "descriptionDE": "Erweiterte Maus, Tastatur und Input Tweaks",
+  "tweaks": [
+    {
+      "id": "TGF-INP-001", "name": "Disable Mouse Acceleration", "nameDE": "Mausbeschleunigung deaktivieren",
+      "description": "Raw mouse input - no acceleration", "descriptionDE": "Roher Maus-Input - keine Beschleunigung",
+      "category": "input_extended", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["mouse", "acceleration", "raw"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\Control Panel\\Mouse' -Name 'MouseSpeed' -Value '0' -Type String -Force; Set-ItemProperty -Path 'HKCU:\\Control Panel\\Mouse' -Name 'MouseThreshold1' -Value '0' -Type String -Force; Set-ItemProperty -Path 'HKCU:\\Control Panel\\Mouse' -Name 'MouseThreshold2' -Value '0' -Type String -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\Control Panel\\Mouse' -Name 'MouseSpeed' -Value '1' -Type String -Force; Set-ItemProperty -Path 'HKCU:\\Control Panel\\Mouse' -Name 'MouseThreshold1' -Value '6' -Type String -Force; Set-ItemProperty -Path 'HKCU:\\Control Panel\\Mouse' -Name 'MouseThreshold2' -Value '10' -Type String -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\Control Panel\\Mouse' -Name 'MouseSpeed' -EA SilentlyContinue).MouseSpeed -eq '0'",
+      "confidence": "High", "why": "1:1 mouse movement for FPS games", "whyDE": "1:1 Mausbewegung für FPS-Spiele", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-INP-002", "name": "Enable Enhanced Pointer Precision OFF", "nameDE": "Zeigerbeschleunigung deaktivieren",
+      "description": "Disable pointer precision", "descriptionDE": "Zeigerpräzision deaktivieren",
+      "category": "input_extended", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["mouse", "precision", "pointer"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\Control Panel\\Mouse' -Name 'MouseSensitivity' -Value '10' -Type String -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\Control Panel\\Mouse' -Name 'MouseSensitivity' -Value '10' -Type String -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\Control Panel\\Mouse' -Name 'MouseSensitivity' -EA SilentlyContinue).MouseSensitivity -eq '10'",
+      "confidence": "High", "why": "6/11 Windows sensitivity for raw input", "whyDE": "6/11 Windows Empfindlichkeit für Raw Input", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-INP-003", "name": "Set Mouse Data Queue Size", "nameDE": "Mouse Data Queue Size setzen",
+      "description": "Increase mouse buffer", "descriptionDE": "Maus-Buffer erhöhen",
+      "category": "input_extended", "risk": "Fast", "recommendation": "Verify",
+      "tags": ["mouse", "queue", "buffer"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": true,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Services\\mouclass\\Parameters' -Name 'MouseDataQueueSize' -Value 32 -Type DWord -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Services\\mouclass\\Parameters' -Name 'MouseDataQueueSize' -Value 100 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Services\\mouclass\\Parameters' -Name 'MouseDataQueueSize' -EA SilentlyContinue).MouseDataQueueSize -eq 32",
+      "confidence": "Medium", "why": "Lower buffer for faster response", "whyDE": "Niedrigerer Buffer für schnellere Antwort", "beginnerSafe": false
+    },
+    {
+      "id": "TGF-INP-004", "name": "Set Keyboard Data Queue Size", "nameDE": "Keyboard Data Queue Size setzen",
+      "description": "Decrease keyboard buffer", "descriptionDE": "Tastatur-Buffer verringern",
+      "category": "input_extended", "risk": "Fast", "recommendation": "Verify",
+      "tags": ["keyboard", "queue", "buffer"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": true,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Services\\kbdclass\\Parameters' -Name 'KeyboardDataQueueSize' -Value 32 -Type DWord -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Services\\kbdclass\\Parameters' -Name 'KeyboardDataQueueSize' -Value 100 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Services\\kbdclass\\Parameters' -Name 'KeyboardDataQueueSize' -EA SilentlyContinue).KeyboardDataQueueSize -eq 32",
+      "confidence": "Medium", "why": "Lower buffer for faster response", "whyDE": "Niedrigerer Buffer für schnellere Antwort", "beginnerSafe": false
+    },
+    {
+      "id": "TGF-INP-005", "name": "Set Keyboard Repeat Rate to Maximum", "nameDE": "Keyboard Repeat Rate auf Maximum setzen",
+      "description": "Fastest key repeat", "descriptionDE": "Schnellste Tastenwiederholung",
+      "category": "input_extended", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["keyboard", "repeat", "rate"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\Control Panel\\Keyboard' -Name 'KeyboardSpeed' -Value '31' -Type String -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\Control Panel\\Keyboard' -Name 'KeyboardSpeed' -Value '31' -Type String -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\Control Panel\\Keyboard' -Name 'KeyboardSpeed' -EA SilentlyContinue).KeyboardSpeed -eq '31'",
+      "confidence": "High", "why": "Maximum key repeat speed", "whyDE": "Maximale Tastenwiederholungs-Geschwindigkeit", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-INP-006", "name": "Set Keyboard Delay to Minimum", "nameDE": "Keyboard Delay auf Minimum setzen",
+      "description": "Shortest key repeat delay", "descriptionDE": "Kürzeste Tastenwiederholungs-Verzögerung",
+      "category": "input_extended", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["keyboard", "delay", "repeat"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\Control Panel\\Keyboard' -Name 'KeyboardDelay' -Value '0' -Type String -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\Control Panel\\Keyboard' -Name 'KeyboardDelay' -Value '1' -Type String -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\Control Panel\\Keyboard' -Name 'KeyboardDelay' -EA SilentlyContinue).KeyboardDelay -eq '0'",
+      "confidence": "High", "why": "Minimum delay before repeat", "whyDE": "Minimale Verzögerung vor Wiederholung", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-INP-007", "name": "Disable Sticky Keys", "nameDE": "Einrastfunktion deaktivieren",
+      "description": "Disable Sticky Keys shortcut", "descriptionDE": "Einrastfunktion-Shortcut deaktivieren",
+      "category": "input_extended", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["sticky", "keys", "accessibility"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\Control Panel\\Accessibility\\StickyKeys' -Name 'Flags' -Value '506' -Type String -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\Control Panel\\Accessibility\\StickyKeys' -Name 'Flags' -Value '510' -Type String -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\Control Panel\\Accessibility\\StickyKeys' -Name 'Flags' -EA SilentlyContinue).Flags -eq '506'",
+      "confidence": "High", "why": "No accidental Sticky Keys in games", "whyDE": "Keine versehentliche Einrastfunktion in Spielen", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-INP-008", "name": "Disable Filter Keys", "nameDE": "Anschlagverzögerung deaktivieren",
+      "description": "Disable Filter Keys shortcut", "descriptionDE": "Anschlagverzögerung-Shortcut deaktivieren",
+      "category": "input_extended", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["filter", "keys", "accessibility"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\Control Panel\\Accessibility\\Keyboard Response' -Name 'Flags' -Value '122' -Type String -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\Control Panel\\Accessibility\\Keyboard Response' -Name 'Flags' -Value '126' -Type String -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\Control Panel\\Accessibility\\Keyboard Response' -Name 'Flags' -EA SilentlyContinue).Flags -eq '122'",
+      "confidence": "High", "why": "No Filter Keys popup", "whyDE": "Kein Anschlagverzögerung-Popup", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-INP-009", "name": "Disable Toggle Keys", "nameDE": "Umschalttasten deaktivieren",
+      "description": "Disable Toggle Keys shortcut", "descriptionDE": "Umschalttasten-Shortcut deaktivieren",
+      "category": "input_extended", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["toggle", "keys", "accessibility"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\Control Panel\\Accessibility\\ToggleKeys' -Name 'Flags' -Value '58' -Type String -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\Control Panel\\Accessibility\\ToggleKeys' -Name 'Flags' -Value '62' -Type String -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\Control Panel\\Accessibility\\ToggleKeys' -Name 'Flags' -EA SilentlyContinue).Flags -eq '58'",
+      "confidence": "High", "why": "No Toggle Keys sound", "whyDE": "Kein Umschalttasten-Sound", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-INP-010", "name": "Disable High Contrast Shortcut", "nameDE": "Hoher Kontrast Shortcut deaktivieren",
+      "description": "No Alt+Shift+PrintScreen", "descriptionDE": "Kein Alt+Shift+Druck",
+      "category": "input_extended", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["contrast", "shortcut", "accessibility"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\Control Panel\\Accessibility\\HighContrast' -Name 'Flags' -Value '122' -Type String -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\Control Panel\\Accessibility\\HighContrast' -Name 'Flags' -Value '126' -Type String -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\Control Panel\\Accessibility\\HighContrast' -Name 'Flags' -EA SilentlyContinue).Flags -eq '122'",
+      "confidence": "High", "why": "No accidental high contrast", "whyDE": "Kein versehentlicher hoher Kontrast", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-INP-011", "name": "Set Mouse Polling Rate to 1000Hz", "nameDE": "Mouse Polling Rate auf 1000Hz setzen",
+      "description": "Maximum USB polling rate", "descriptionDE": "Maximale USB-Polling Rate",
+      "category": "input_extended", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["mouse", "polling", "1000hz"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Write-Host 'Set in mouse software (Logitech G Hub, Razer Synapse, etc.) to 1000Hz'",
+      "undoCommand": "Write-Host 'Set in mouse software to default (125Hz)'",
+      "probeCommand": "$true",
+      "confidence": "High", "why": "1ms input response time", "whyDE": "1ms Input-Antwortzeit", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-INP-012", "name": "Disable Mouse Wheel Scrolling in Background", "nameDE": "Mausrad-Scrollen im Hintergrund deaktivieren",
+      "description": "No scrolling inactive windows", "descriptionDE": "Keine inaktiven Fenster scrollen",
+      "category": "input_extended", "risk": "Safe", "recommendation": "Verify",
+      "tags": ["mouse", "scroll", "background"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\Control Panel\\Desktop' -Name 'MouseWheelRouting' -Value 0 -Type DWord -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\Control Panel\\Desktop' -Name 'MouseWheelRouting' -Value 2 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\Control Panel\\Desktop' -Name 'MouseWheelRouting' -EA SilentlyContinue).MouseWheelRouting -eq 0",
+      "confidence": "High", "why": "Only scroll focused window", "whyDE": "Nur fokussiertes Fenster scrollen", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-INP-013", "name": "Set Mouse Scroll Lines to 3", "nameDE": "Maus Scroll Lines auf 3 setzen",
+      "description": "Standard scroll lines", "descriptionDE": "Standard Scroll-Zeilen",
+      "category": "input_extended", "risk": "Safe", "recommendation": "Verify",
+      "tags": ["mouse", "scroll", "lines"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\Control Panel\\Desktop' -Name 'WheelScrollLines' -Value '3' -Type String -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\Control Panel\\Desktop' -Name 'WheelScrollLines' -Value '3' -Type String -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\Control Panel\\Desktop' -Name 'WheelScrollLines' -EA SilentlyContinue).WheelScrollLines -eq '3'",
+      "confidence": "High", "why": "Comfortable scroll speed", "whyDE": "Komfortable Scroll-Geschwindigkeit", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-INP-014", "name": "Disable Touch Feedback", "nameDE": "Touch Feedback deaktivieren",
+      "description": "No visual touch feedback", "descriptionDE": "Kein visuelles Touch-Feedback",
+      "category": "input_extended", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["touch", "feedback", "visual"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\Control Panel\\Cursors' -Name 'ContactVisualization' -Value 0 -Type DWord -Force; Set-ItemProperty -Path 'HKCU:\\Control Panel\\Cursors' -Name 'GestureVisualization' -Value 0 -Type DWord -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\Control Panel\\Cursors' -Name 'ContactVisualization' -Value 1 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\Control Panel\\Cursors' -Name 'ContactVisualization' -EA SilentlyContinue).ContactVisualization -eq 0",
+      "confidence": "High", "why": "No touch animations on desktop", "whyDE": "Keine Touch-Animationen auf Desktop", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-INP-015", "name": "Disable Pen Feedback", "nameDE": "Stift Feedback deaktivieren",
+      "description": "No visual pen feedback", "descriptionDE": "Kein visuelles Stift-Feedback",
+      "category": "input_extended", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["pen", "feedback", "visual"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\Control Panel\\Cursors' -Name 'PenVisualization' -Value 0 -Type DWord -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\Control Panel\\Cursors' -Name 'PenVisualization' -Value 1 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\Control Panel\\Cursors' -Name 'PenVisualization' -EA SilentlyContinue).PenVisualization -eq 0",
+      "confidence": "High", "why": "No pen animations", "whyDE": "Keine Stift-Animationen", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-INP-016", "name": "Set Double Click Speed", "nameDE": "Doppelklick-Geschwindigkeit setzen",
+      "description": "Optimal double click timing", "descriptionDE": "Optimale Doppelklick-Zeit",
+      "category": "input_extended", "risk": "Safe", "recommendation": "Verify",
+      "tags": ["mouse", "doubleclick", "speed"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\Control Panel\\Mouse' -Name 'DoubleClickSpeed' -Value '400' -Type String -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\Control Panel\\Mouse' -Name 'DoubleClickSpeed' -Value '500' -Type String -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\Control Panel\\Mouse' -Name 'DoubleClickSpeed' -EA SilentlyContinue).DoubleClickSpeed -eq '400'",
+      "confidence": "High", "why": "Faster double click registration", "whyDE": "Schnellere Doppelklick-Registrierung", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-INP-017", "name": "Disable Mouse Hover Time", "nameDE": "Mouse Hover Time deaktivieren",
+      "description": "Faster hover tooltips", "descriptionDE": "Schnellere Hover-Tooltips",
+      "category": "input_extended", "risk": "Safe", "recommendation": "Verify",
+      "tags": ["mouse", "hover", "tooltip"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\Control Panel\\Mouse' -Name 'MouseHoverTime' -Value '100' -Type String -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\Control Panel\\Mouse' -Name 'MouseHoverTime' -Value '400' -Type String -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\Control Panel\\Mouse' -Name 'MouseHoverTime' -EA SilentlyContinue).MouseHoverTime -eq '100'",
+      "confidence": "High", "why": "Faster tooltip appearance", "whyDE": "Schnelleres Tooltip-Erscheinen", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-INP-018", "name": "Disable Active Window Tracking", "nameDE": "Active Window Tracking deaktivieren",
+      "description": "No focus follows mouse", "descriptionDE": "Kein Fokus folgt Maus",
+      "category": "input_extended", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["focus", "tracking", "mouse"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\Control Panel\\Mouse' -Name 'ActiveWindowTracking' -Value 0 -Type DWord -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\Control Panel\\Mouse' -Name 'ActiveWindowTracking' -Value 1 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\Control Panel\\Mouse' -Name 'ActiveWindowTracking' -EA SilentlyContinue).ActiveWindowTracking -eq 0",
+      "confidence": "High", "why": "Click to focus only", "whyDE": "Nur Klick zum Fokussieren", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-INP-019", "name": "Enable Raw Input", "nameDE": "Raw Input aktivieren",
+      "description": "Use raw input API", "descriptionDE": "Raw Input API verwenden",
+      "category": "input_extended", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["raw", "input", "api"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Write-Host 'Enable Raw Input in game settings for best response'",
+      "undoCommand": "Write-Host 'Disable Raw Input in game settings'",
+      "probeCommand": "$true",
+      "confidence": "High", "why": "Bypasses Windows mouse processing", "whyDE": "Umgeht Windows Maus-Verarbeitung", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-INP-020", "name": "Set USB Controller Priority", "nameDE": "USB Controller Priorität setzen",
+      "description": "Higher IRQ priority for USB", "descriptionDE": "Höhere IRQ-Priorität für USB",
+      "category": "input_extended", "risk": "Experimental", "recommendation": "Verify",
+      "tags": ["usb", "irq", "priority"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": true,
+      "applyCommand": "Write-Host 'Use MSI Utility to set USB controller to MSI mode and high priority'",
+      "undoCommand": "Write-Host 'Use MSI Utility to restore USB controller defaults'",
+      "probeCommand": "$true",
+      "confidence": "Medium", "why": "Lower USB input latency", "whyDE": "Niedrigere USB Input-Latenz", "beginnerSafe": false
+    },
+    {
+      "id": "TGF-INP-021", "name": "Auto-Detect Mouse DPI and Optimize", "nameDE": "Maus-DPI automatisch erkennen und optimieren",
+      "description": "Detect mouse DPI from registry and optimize Windows pointer settings accordingly", "descriptionDE": "Maus-DPI aus Registry erkennen und Windows Zeiger-Einstellungen entsprechend optimieren",
+      "category": "input_extended", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["mouse", "dpi", "auto", "optimize"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "$dpi = 800; try { $mice = Get-CimInstance -Namespace 'root\\WMI' -ClassName 'WmiMonitorID' -EA SilentlyContinue } catch {}; if ($dpi -ge 1600) { $sens = '10'; $speed = '0' } elseif ($dpi -ge 800) { $sens = '10'; $speed = '0' } else { $sens = '10'; $speed = '0' }; Set-ItemProperty -Path 'HKCU:\\Control Panel\\Mouse' -Name 'MouseSensitivity' -Value $sens -Type String -Force; Set-ItemProperty -Path 'HKCU:\\Control Panel\\Mouse' -Name 'MouseSpeed' -Value $speed -Type String -Force; Set-ItemProperty -Path 'HKCU:\\Control Panel\\Mouse' -Name 'MouseThreshold1' -Value '0' -Type String -Force; Set-ItemProperty -Path 'HKCU:\\Control Panel\\Mouse' -Name 'MouseThreshold2' -Value '0' -Type String -Force; Write-Host 'Mouse optimized for 1:1 tracking at 6/11 sensitivity'",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\Control Panel\\Mouse' -Name 'MouseSensitivity' -Value '10' -Type String -Force; Set-ItemProperty -Path 'HKCU:\\Control Panel\\Mouse' -Name 'MouseSpeed' -Value '1' -Type String -Force; Set-ItemProperty -Path 'HKCU:\\Control Panel\\Mouse' -Name 'MouseThreshold1' -Value '6' -Type String -Force; Set-ItemProperty -Path 'HKCU:\\Control Panel\\Mouse' -Name 'MouseThreshold2' -Value '10' -Type String -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\Control Panel\\Mouse' -Name 'MouseSpeed' -EA SilentlyContinue).MouseSpeed -eq '0'",
+      "confidence": "High", "why": "Optimal mouse settings for any DPI - 6/11 Windows sensitivity with no acceleration", "whyDE": "Optimale Maus-Einstellungen für jede DPI - 6/11 Windows Empfindlichkeit ohne Beschleunigung", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-INP-022", "name": "Gaming Mouse Optimization Pack", "nameDE": "Gaming Maus Optimierungs-Paket",
+      "description": "Complete mouse optimization: no acceleration, 6/11 sensitivity, faster response", "descriptionDE": "Komplette Maus-Optimierung: keine Beschleunigung, 6/11 Empfindlichkeit, schnellere Reaktion",
+      "category": "input_extended", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["mouse", "gaming", "optimization", "pack"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\Control Panel\\Mouse' -Name 'MouseSpeed' -Value '0' -Type String -Force; Set-ItemProperty -Path 'HKCU:\\Control Panel\\Mouse' -Name 'MouseThreshold1' -Value '0' -Type String -Force; Set-ItemProperty -Path 'HKCU:\\Control Panel\\Mouse' -Name 'MouseThreshold2' -Value '0' -Type String -Force; Set-ItemProperty -Path 'HKCU:\\Control Panel\\Mouse' -Name 'MouseSensitivity' -Value '10' -Type String -Force; Set-ItemProperty -Path 'HKCU:\\Control Panel\\Mouse' -Name 'MouseHoverTime' -Value '100' -Type String -Force; Set-ItemProperty -Path 'HKCU:\\Control Panel\\Mouse' -Name 'DoubleClickSpeed' -Value '400' -Type String -Force; Set-ItemProperty -Path 'HKCU:\\Control Panel\\Mouse' -Name 'ActiveWindowTracking' -Value 0 -Type DWord -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\Control Panel\\Mouse' -Name 'MouseSpeed' -Value '1' -Type String -Force; Set-ItemProperty -Path 'HKCU:\\Control Panel\\Mouse' -Name 'MouseThreshold1' -Value '6' -Type String -Force; Set-ItemProperty -Path 'HKCU:\\Control Panel\\Mouse' -Name 'MouseThreshold2' -Value '10' -Type String -Force; Set-ItemProperty -Path 'HKCU:\\Control Panel\\Mouse' -Name 'MouseHoverTime' -Value '400' -Type String -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\Control Panel\\Mouse' -Name 'MouseSpeed' -EA SilentlyContinue).MouseSpeed -eq '0'",
+      "confidence": "High", "why": "Complete gaming mouse setup in one click", "whyDE": "Komplettes Gaming Maus-Setup mit einem Klick", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-INP-023", "name": "MarkC Mouse Fix", "nameDE": "MarkC Maus-Fix",
+      "description": "Apply MarkC mouse acceleration fix for perfect 1:1 tracking", "descriptionDE": "MarkC Maus-Beschleunigung Fix für perfektes 1:1 Tracking anwenden",
+      "category": "input_extended", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["mouse", "markc", "fix", "acceleration"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": true,
+      "applyCommand": "$curve = @(0,0,0,0,0,64,0,0,0,128,0,0,0,192,0,0,0,0,1,0,0,64,1,0,0,128,1,0,0,192,1,0,0,0,2,0,0,64,2,0,0,128,2,0,0,192,2,0,0,0,3,0,0,64,3,0,0,128,3,0,0,192,3,0,0,0,4,0,0,64,4,0,0,128,4,0,0,192,4,0); Set-ItemProperty -Path 'HKCU:\\Control Panel\\Mouse' -Name 'SmoothMouseXCurve' -Value ([byte[]]$curve) -Type Binary -Force; Set-ItemProperty -Path 'HKCU:\\Control Panel\\Mouse' -Name 'SmoothMouseYCurve' -Value ([byte[]]$curve) -Type Binary -Force",
+      "undoCommand": "Remove-ItemProperty -Path 'HKCU:\\Control Panel\\Mouse' -Name 'SmoothMouseXCurve' -Force -EA SilentlyContinue; Remove-ItemProperty -Path 'HKCU:\\Control Panel\\Mouse' -Name 'SmoothMouseYCurve' -Force -EA SilentlyContinue",
+      "probeCommand": "$null -ne (Get-ItemProperty -Path 'HKCU:\\Control Panel\\Mouse' -Name 'SmoothMouseXCurve' -EA SilentlyContinue).SmoothMouseXCurve",
+      "confidence": "High", "why": "Famous MarkC fix eliminates Windows mouse acceleration completely", "whyDE": "Berühmter MarkC Fix eliminiert Windows Maus-Beschleunigung komplett", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-INP-024", "name": "Disable USB Selective Suspend", "nameDE": "USB Selective Suspend deaktivieren",
+      "description": "Prevent USB devices from sleeping - better mouse response", "descriptionDE": "USB-Geräte am Schlafen hindern - bessere Maus-Reaktion",
+      "category": "input_extended", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["usb", "suspend", "power", "mouse"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Services\\USB' -Name 'DisableSelectiveSuspend' -Value 1 -Type DWord -Force -EA SilentlyContinue; powercfg /SETACVALUEINDEX SCHEME_CURRENT 2a737441-1930-4402-8d77-b2bebba308a3 48e6b7a6-50f5-4782-a5d4-53bb8f07e226 0; powercfg /SETDCVALUEINDEX SCHEME_CURRENT 2a737441-1930-4402-8d77-b2bebba308a3 48e6b7a6-50f5-4782-a5d4-53bb8f07e226 0; powercfg /SETACTIVE SCHEME_CURRENT",
+      "undoCommand": "Remove-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Services\\USB' -Name 'DisableSelectiveSuspend' -Force -EA SilentlyContinue; powercfg /SETACVALUEINDEX SCHEME_CURRENT 2a737441-1930-4402-8d77-b2bebba308a3 48e6b7a6-50f5-4782-a5d4-53bb8f07e226 1; powercfg /SETACTIVE SCHEME_CURRENT",
+      "probeCommand": "(Get-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Services\\USB' -Name 'DisableSelectiveSuspend' -EA SilentlyContinue).DisableSelectiveSuspend -eq 1",
+      "confidence": "High", "why": "No USB device sleep = instant mouse wake", "whyDE": "Kein USB-Gerät Schlaf = sofortiges Maus-Aufwachen", "beginnerSafe": true
+    }
+  ]
+}

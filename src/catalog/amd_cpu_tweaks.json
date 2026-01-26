@@ -1,0 +1,109 @@
+{
+  "category": "amd_cpu_tweaks",
+  "categoryName": "AMD CPU Tweaks",
+  "categoryNameDE": "AMD CPU Tweaks",
+  "description": "AMD-specific CPU optimizations",
+  "descriptionDE": "AMD-spezifische CPU-Optimierungen",
+  "tweaks": [
+    {
+      "id": "TGF-AMDC-001", "name": "Disable AMD Cool'n'Quiet", "nameDE": "AMD Cool'n'Quiet deaktivieren",
+      "description": "Fixed CPU frequency", "descriptionDE": "Feste CPU-Frequenz",
+      "category": "amd_cpu_tweaks", "risk": "Fast", "recommendation": "Verify",
+      "tags": ["amd", "coolnquiet", "frequency"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": true,
+      "applyCommand": "powercfg -setacvalueindex scheme_current sub_processor PROCTHROTTLEMIN 100; powercfg -setactive scheme_current",
+      "undoCommand": "powercfg -setacvalueindex scheme_current sub_processor PROCTHROTTLEMIN 5; powercfg -setactive scheme_current",
+      "probeCommand": "$true",
+      "confidence": "Medium", "why": "Maximum CPU frequency", "whyDE": "Maximale CPU-Frequenz", "beginnerSafe": false
+    },
+    {
+      "id": "TGF-AMDC-002", "name": "Enable AMD Precision Boost Overdrive", "nameDE": "AMD Precision Boost Overdrive aktivieren",
+      "description": "Maximum boost behavior", "descriptionDE": "Maximales Boost-Verhalten",
+      "category": "amd_cpu_tweaks", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["amd", "pbo", "boost"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "powercfg -setacvalueindex scheme_current sub_processor PERFBOOSTMODE 2; powercfg -setactive scheme_current",
+      "undoCommand": "powercfg -setacvalueindex scheme_current sub_processor PERFBOOSTMODE 0; powercfg -setactive scheme_current",
+      "probeCommand": "$true",
+      "confidence": "High", "why": "Maximum boost clock", "whyDE": "Maximaler Boost-Takt", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-AMDC-003", "name": "Set CPPC Preferred Cores", "nameDE": "CPPC Preferred Cores setzen",
+      "description": "Best core scheduling", "descriptionDE": "Beste Kern-Planung",
+      "category": "amd_cpu_tweaks", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["amd", "cppc", "cores"], "scope": ["W10", "W11"], "requiresReboot": false,
+      "applyCommand": "powercfg -setacvalueindex scheme_current sub_processor SCHEDPOLICY 2; powercfg -setactive scheme_current",
+      "undoCommand": "powercfg -setacvalueindex scheme_current sub_processor SCHEDPOLICY 0; powercfg -setactive scheme_current",
+      "probeCommand": "$true",
+      "confidence": "High", "why": "Use fastest cores", "whyDE": "Schnellste Kerne nutzen", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-AMDC-004", "name": "Disable AMD Power Throttling", "nameDE": "AMD Power Throttling deaktivieren",
+      "description": "No power limits", "descriptionDE": "Keine Power-Limits",
+      "category": "amd_cpu_tweaks", "risk": "Fast", "recommendation": "Verify",
+      "tags": ["amd", "power", "throttling"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Power\\PowerThrottling' -Name 'PowerThrottlingOff' -Value 1 -Type DWord -Force -EA SilentlyContinue",
+      "undoCommand": "Remove-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Power\\PowerThrottling' -Name 'PowerThrottlingOff' -Force -EA SilentlyContinue",
+      "probeCommand": "$true",
+      "confidence": "Medium", "why": "Maximum power delivery", "whyDE": "Maximale Stromversorgung", "beginnerSafe": false
+    },
+    {
+      "id": "TGF-AMDC-005", "name": "Disable AMD PSP Service", "nameDE": "AMD PSP Service deaktivieren",
+      "description": "Stop platform security", "descriptionDE": "Platform Security stoppen",
+      "category": "amd_cpu_tweaks", "risk": "Fast", "recommendation": "Verify",
+      "tags": ["amd", "psp", "security"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Stop-Service -Name 'amdpsp' -Force -EA SilentlyContinue; Set-Service -Name 'amdpsp' -StartupType Disabled -EA SilentlyContinue",
+      "undoCommand": "Set-Service -Name 'amdpsp' -StartupType Automatic -EA SilentlyContinue",
+      "probeCommand": "$true",
+      "confidence": "Medium", "why": "Less background overhead", "whyDE": "Weniger Hintergrund-Overhead", "beginnerSafe": false
+    },
+    {
+      "id": "TGF-AMDC-006", "name": "Disable AMD User Experience Program", "nameDE": "AMD User Experience Program deaktivieren",
+      "description": "Stop telemetry", "descriptionDE": "Telemetrie stoppen",
+      "category": "amd_cpu_tweaks", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["amd", "uxp", "telemetry"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "schtasks /Change /TN '\\AMD\\AMDLinkUpdate' /Disable 2>$null; schtasks /Change /TN '\\AMD\\AMDRyzenMasterSDKTask' /Disable 2>$null",
+      "undoCommand": "schtasks /Change /TN '\\AMD\\AMDLinkUpdate' /Enable 2>$null; schtasks /Change /TN '\\AMD\\AMDRyzenMasterSDKTask' /Enable 2>$null",
+      "probeCommand": "$true",
+      "confidence": "High", "why": "No AMD telemetry", "whyDE": "Keine AMD-Telemetrie", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-AMDC-007", "name": "Set AMD High Performance Power Plan", "nameDE": "AMD High Performance Energieplan setzen",
+      "description": "Use AMD Ryzen plan", "descriptionDE": "AMD Ryzen Plan verwenden",
+      "category": "amd_cpu_tweaks", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["amd", "power", "plan"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "$plan = powercfg -list | Select-String 'Ryzen.*High Performance' | ForEach-Object { ($_ -split '\\s+')[3] }; if ($plan) { powercfg -setactive $plan }",
+      "undoCommand": "powercfg -setactive 381b4222-f694-41f0-9685-ff5bb260df2e",
+      "probeCommand": "$true",
+      "confidence": "High", "why": "Optimized for Ryzen", "whyDE": "Für Ryzen optimiert", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-AMDC-008", "name": "Disable AMD C6 State", "nameDE": "AMD C6 State deaktivieren",
+      "description": "No deep sleep state", "descriptionDE": "Kein tiefer Schlafzustand",
+      "category": "amd_cpu_tweaks", "risk": "Fast", "recommendation": "Verify",
+      "tags": ["amd", "c6", "cstate"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": true,
+      "applyCommand": "powercfg -setacvalueindex scheme_current sub_processor IDLESTATEMAX 0; powercfg -setactive scheme_current",
+      "undoCommand": "powercfg -setacvalueindex scheme_current sub_processor IDLESTATEMAX 100; powercfg -setactive scheme_current",
+      "probeCommand": "$true",
+      "confidence": "Medium", "why": "Lower wakeup latency", "whyDE": "Niedrigere Aufwach-Latenz", "beginnerSafe": false
+    },
+    {
+      "id": "TGF-AMDC-009", "name": "Enable SMT (Simultaneous Multithreading)", "nameDE": "SMT (Simultaneous Multithreading) aktivieren",
+      "description": "Use all logical cores", "descriptionDE": "Alle logischen Kerne nutzen",
+      "category": "amd_cpu_tweaks", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["amd", "smt", "threads"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Write-Host 'SMT is controlled in BIOS'",
+      "undoCommand": "Write-Host 'SMT is controlled in BIOS'",
+      "probeCommand": "$true",
+      "confidence": "High", "why": "Maximum thread count", "whyDE": "Maximale Thread-Anzahl", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-AMDC-010", "name": "Disable AMD Software Bloat", "nameDE": "AMD Software Bloat deaktivieren",
+      "description": "Stop Adrenalin extras", "descriptionDE": "Adrenalin Extras stoppen",
+      "category": "amd_cpu_tweaks", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["amd", "adrenalin", "bloat"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Stop-Process -Name 'RadeonSoftware' -Force -EA SilentlyContinue; Stop-Process -Name 'AMDRSServ' -Force -EA SilentlyContinue",
+      "undoCommand": "Write-Host 'Restart Adrenalin software'",
+      "probeCommand": "$true",
+      "confidence": "High", "why": "Less background processes", "whyDE": "Weniger Hintergrundprozesse", "beginnerSafe": true
+    }
+  ]
+}

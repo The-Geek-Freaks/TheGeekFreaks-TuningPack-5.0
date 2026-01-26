@@ -1,0 +1,261 @@
+{
+  "category": "latency_extended",
+  "categoryName": "Latency Extended Tweaks",
+  "categoryNameDE": "Latenz Erweiterte Tweaks",
+  "description": "All Latency template slots filled with real tweaks",
+  "descriptionDE": "Alle Latenz Template-Slots mit echten Tweaks gefüllt",
+  "tweaks": [
+    {
+      "id": "TGF-LATE-001", "name": "Disable Dynamic Tick", "nameDE": "Dynamic Tick deaktivieren",
+      "description": "Force constant timer interrupts", "descriptionDE": "Konstante Timer-Interrupts erzwingen",
+      "category": "latency_extended", "risk": "Experimental", "recommendation": "Verify",
+      "tags": ["bcd", "tick", "timer"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": true,
+      "applyCommand": "bcdedit /set disabledynamictick yes",
+      "undoCommand": "bcdedit /deletevalue disabledynamictick",
+      "probeCommand": "(bcdedit /enum | Select-String 'disabledynamictick') -match 'Yes'",
+      "confidence": "Medium", "why": "More consistent timer behavior", "whyDE": "Konsistenteres Timer-Verhalten", "beginnerSafe": false
+    },
+    {
+      "id": "TGF-LATE-002", "name": "Enable HPET (Platform Clock)", "nameDE": "HPET aktivieren (Platform Clock)",
+      "description": "Use HPET as clock source - may help older systems, often hurts modern CPUs", "descriptionDE": "HPET als Taktquelle verwenden - kann älteren Systemen helfen, schadet oft modernen CPUs",
+      "category": "latency_extended", "risk": "Experimental", "recommendation": "Verify",
+      "tags": ["bcd", "clock", "hpet"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": true,
+      "applyCommand": "bcdedit /set useplatformclock true",
+      "undoCommand": "bcdedit /deletevalue useplatformclock",
+      "probeCommand": "(bcdedit /enum | Select-String 'useplatformclock') -match 'Yes'",
+      "confidence": "Low", "why": "HPET adds latency on modern CPUs - only for old systems! Conflicts with TGF-LATE-003!", "whyDE": "HPET erhöht Latenz auf modernen CPUs - nur für alte Systeme! Konflikt mit TGF-LATE-003!", "beginnerSafe": false,
+      "conflicts": ["TGF-LATE-003"]
+    },
+    {
+      "id": "TGF-LATE-003", "name": "Force TSC Clock (Disable HPET)", "nameDE": "TSC Clock erzwingen (HPET deaktivieren)",
+      "description": "Force TSC as clock source instead of HPET - may reduce latency on modern CPUs", "descriptionDE": "TSC als Taktquelle erzwingen statt HPET - kann Latenz auf modernen CPUs reduzieren",
+      "category": "latency_extended", "risk": "Experimental", "recommendation": "Verify",
+      "tags": ["bcd", "hpet", "timer", "tsc"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": true,
+      "applyCommand": "bcdedit /set useplatformclock false",
+      "undoCommand": "bcdedit /set useplatformclock true",
+      "probeCommand": "(bcdedit /enum | Select-String 'useplatformclock') -match 'No'",
+      "confidence": "Medium", "why": "TSC is faster than HPET on modern CPUs - conflicts with TGF-LATE-002!", "whyDE": "TSC ist schneller als HPET auf modernen CPUs - Konflikt mit TGF-LATE-002!", "beginnerSafe": false,
+      "conflicts": ["TGF-LATE-002"]
+    },
+    {
+      "id": "TGF-LATE-004", "name": "Set TSC Sync Policy to Enhanced", "nameDE": "TSC Sync Policy auf Enhanced setzen",
+      "description": "Enhanced TSC synchronization", "descriptionDE": "Erweiterte TSC Synchronisierung",
+      "category": "latency_extended", "risk": "Experimental", "recommendation": "Verify",
+      "tags": ["bcd", "tsc", "sync"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": true,
+      "applyCommand": "bcdedit /set tscsyncpolicy enhanced",
+      "undoCommand": "bcdedit /deletevalue tscsyncpolicy",
+      "probeCommand": "(bcdedit /enum | Select-String 'tscsyncpolicy') -match 'Enhanced'",
+      "confidence": "Medium", "why": "Better TSC sync across cores", "whyDE": "Bessere TSC-Sync über Kerne", "beginnerSafe": false
+    },
+    {
+      "id": "TGF-LATE-005", "name": "Increase Boot Menu Timeout", "nameDE": "Boot Menu Timeout erhöhen",
+      "description": "Longer boot menu display", "descriptionDE": "Längere Boot-Menü Anzeige",
+      "category": "latency_extended", "risk": "Safe", "recommendation": "Verify",
+      "tags": ["bcd", "boot", "timeout"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": true,
+      "applyCommand": "bcdedit /timeout 3",
+      "undoCommand": "bcdedit /timeout 0",
+      "probeCommand": "$true",
+      "confidence": "High", "why": "More time to select boot options", "whyDE": "Mehr Zeit Boot-Optionen zu wählen", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-LATE-006", "name": "Disable Boot Animation", "nameDE": "Boot Animation deaktivieren",
+      "description": "Skip boot animation for faster boot", "descriptionDE": "Boot-Animation überspringen für schnelleren Boot",
+      "category": "latency_extended", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["bcd", "boot", "animation"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": true,
+      "applyCommand": "bcdedit /set bootux disabled",
+      "undoCommand": "bcdedit /deletevalue bootux",
+      "probeCommand": "$true",
+      "confidence": "High", "why": "Faster perceived boot time", "whyDE": "Schnellere wahrgenommene Bootzeit", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-LATE-007", "name": "Enable Boot Log", "nameDE": "Boot Log aktivieren",
+      "description": "Create boot log for debugging", "descriptionDE": "Boot-Log für Debugging erstellen",
+      "category": "latency_extended", "risk": "Safe", "recommendation": "Verify",
+      "tags": ["bcd", "boot", "log"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": true,
+      "applyCommand": "bcdedit /set bootlog yes",
+      "undoCommand": "bcdedit /set bootlog no",
+      "probeCommand": "$true",
+      "confidence": "High", "why": "Debug slow boot issues", "whyDE": "Langsame Boot-Probleme debuggen", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-LATE-008", "name": "Disable Hyper-V Hypervisor", "nameDE": "Hyper-V Hypervisor deaktivieren",
+      "description": "Disable hypervisor for bare-metal performance", "descriptionDE": "Hypervisor für Bare-Metal Performance deaktivieren",
+      "category": "latency_extended", "risk": "Experimental", "recommendation": "Verify",
+      "tags": ["bcd", "hyperv", "hypervisor"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": true,
+      "applyCommand": "bcdedit /set hypervisorlaunchtype off",
+      "undoCommand": "bcdedit /set hypervisorlaunchtype auto",
+      "probeCommand": "(bcdedit /enum | Select-String 'hypervisorlaunchtype') -match 'Off'",
+      "confidence": "High", "why": "Bare-metal performance - breaks WSL2/Hyper-V", "whyDE": "Bare-Metal Performance - macht WSL2/Hyper-V kaputt", "beginnerSafe": false
+    },
+    {
+      "id": "TGF-LATE-009", "name": "Set Thread Quantum to Short", "nameDE": "Thread Quantum auf Short setzen",
+      "description": "Shorter thread time slices", "descriptionDE": "Kürzere Thread-Zeitscheiben",
+      "category": "latency_extended", "risk": "Experimental", "recommendation": "Verify",
+      "tags": ["scheduler", "quantum", "threads"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": true,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\PriorityControl' -Name 'Win32PrioritySeparation' -Value 22 -Type DWord -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\PriorityControl' -Name 'Win32PrioritySeparation' -Value 2 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\PriorityControl' -Name 'Win32PrioritySeparation' -EA SilentlyContinue).Win32PrioritySeparation -eq 22",
+      "confidence": "Medium", "why": "Short fixed quanta - test for your workload", "whyDE": "Kurze feste Quanten - für deine Workload testen", "beginnerSafe": false
+    },
+    {
+      "id": "TGF-LATE-010", "name": "Disable Memory Compression", "nameDE": "Memory Compression deaktivieren",
+      "description": "Disable memory compression for lower latency", "descriptionDE": "Memory Compression für niedrigere Latenz deaktivieren",
+      "category": "latency_extended", "risk": "Fast", "recommendation": "Verify",
+      "tags": ["memory", "compression", "ram"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": true,
+      "applyCommand": "Disable-MMAgent -MemoryCompression",
+      "undoCommand": "Enable-MMAgent -MemoryCompression",
+      "probeCommand": "(Get-MMAgent).MemoryCompression -eq $false",
+      "confidence": "High", "why": "No CPU overhead for compression", "whyDE": "Kein CPU-Overhead für Kompression", "beginnerSafe": false
+    },
+    {
+      "id": "TGF-LATE-011", "name": "Disable Page Combining", "nameDE": "Page Combining deaktivieren",
+      "description": "Disable memory page combining", "descriptionDE": "Memory Page Combining deaktivieren",
+      "category": "latency_extended", "risk": "Fast", "recommendation": "Verify",
+      "tags": ["memory", "pages", "combining"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": true,
+      "applyCommand": "Disable-MMAgent -PageCombining",
+      "undoCommand": "Enable-MMAgent -PageCombining",
+      "probeCommand": "(Get-MMAgent).PageCombining -eq $false",
+      "confidence": "High", "why": "No latency from page deduplication", "whyDE": "Keine Latenz von Page-Deduplizierung", "beginnerSafe": false
+    },
+    {
+      "id": "TGF-LATE-012", "name": "Set MMCSS Scheduling Category to High", "nameDE": "MMCSS Scheduling Category auf High setzen",
+      "description": "Higher priority for multimedia tasks", "descriptionDE": "Höhere Priorität für Multimedia-Tasks",
+      "category": "latency_extended", "risk": "Fast", "recommendation": "Recommended",
+      "tags": ["mmcss", "scheduling", "multimedia"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games' -Name 'Scheduling Category' -Value 'High' -Type String -Force -EA SilentlyContinue",
+      "undoCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games' -Name 'Scheduling Category' -Value 'Medium' -Type String -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games' -Name 'Scheduling Category' -EA SilentlyContinue).'Scheduling Category' -eq 'High'",
+      "confidence": "High", "why": "Games get high scheduling priority", "whyDE": "Spiele bekommen hohe Scheduling-Priorität", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-LATE-013", "name": "Set MMCSS SFIO Priority to High", "nameDE": "MMCSS SFIO Priority auf High setzen",
+      "description": "Higher I/O priority for games", "descriptionDE": "Höhere I/O-Priorität für Spiele",
+      "category": "latency_extended", "risk": "Fast", "recommendation": "Recommended",
+      "tags": ["mmcss", "sfio", "priority"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games' -Name 'SFIO Priority' -Value 'High' -Type String -Force -EA SilentlyContinue",
+      "undoCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games' -Name 'SFIO Priority' -Value 'Normal' -Type String -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games' -Name 'SFIO Priority' -EA SilentlyContinue).'SFIO Priority' -eq 'High'",
+      "confidence": "High", "why": "Games get high I/O priority", "whyDE": "Spiele bekommen hohe I/O-Priorität", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-LATE-014", "name": "Set MMCSS GPU Priority to 8", "nameDE": "MMCSS GPU Priority auf 8 setzen",
+      "description": "Maximum GPU priority for games", "descriptionDE": "Maximale GPU-Priorität für Spiele",
+      "category": "latency_extended", "risk": "Fast", "recommendation": "Recommended",
+      "tags": ["mmcss", "gpu", "priority"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games' -Name 'GPU Priority' -Value 8 -Type DWord -Force -EA SilentlyContinue",
+      "undoCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games' -Name 'GPU Priority' -Value 2 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games' -Name 'GPU Priority' -EA SilentlyContinue).'GPU Priority' -eq 8",
+      "confidence": "High", "why": "Maximum GPU priority for games", "whyDE": "Maximale GPU-Priorität für Spiele", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-LATE-015", "name": "Set MMCSS Priority to 6", "nameDE": "MMCSS Priority auf 6 setzen",
+      "description": "Higher thread priority for games", "descriptionDE": "Höhere Thread-Priorität für Spiele",
+      "category": "latency_extended", "risk": "Fast", "recommendation": "Recommended",
+      "tags": ["mmcss", "thread", "priority"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games' -Name 'Priority' -Value 6 -Type DWord -Force -EA SilentlyContinue",
+      "undoCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games' -Name 'Priority' -Value 2 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games' -Name 'Priority' -EA SilentlyContinue).Priority -eq 6",
+      "confidence": "High", "why": "Higher thread priority for games", "whyDE": "Höhere Thread-Priorität für Spiele", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-LATE-016", "name": "Create Pro Audio MMCSS Task", "nameDE": "Pro Audio MMCSS Task erstellen",
+      "description": "Create high priority audio task", "descriptionDE": "Hoch-priorisierte Audio-Task erstellen",
+      "category": "latency_extended", "risk": "Fast", "recommendation": "Verify",
+      "tags": ["mmcss", "audio", "proaudio"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "New-Item -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Pro Audio' -Force -EA SilentlyContinue | Out-Null; Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Pro Audio' -Name 'Priority' -Value 1 -Type DWord -Force; Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Pro Audio' -Name 'Scheduling Category' -Value 'High' -Type String -Force",
+      "undoCommand": "Remove-Item -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Pro Audio' -Recurse -Force -EA SilentlyContinue",
+      "probeCommand": "Test-Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Pro Audio'",
+      "confidence": "Medium", "why": "Low-latency audio task profile", "whyDE": "Low-Latency Audio Task Profil", "beginnerSafe": false
+    },
+    {
+      "id": "TGF-LATE-017", "name": "Set Network Throttling Index to Maximum", "nameDE": "Network Throttling Index auf Maximum setzen",
+      "description": "Maximum network throughput", "descriptionDE": "Maximaler Netzwerk-Durchsatz",
+      "category": "latency_extended", "risk": "Fast", "recommendation": "Recommended",
+      "tags": ["network", "throttling", "mmcss"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile' -Name 'NetworkThrottlingIndex' -Value 0xFFFFFFFF -Type DWord -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile' -Name 'NetworkThrottlingIndex' -Value 10 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile' -Name 'NetworkThrottlingIndex' -EA SilentlyContinue).NetworkThrottlingIndex -eq 0xFFFFFFFF",
+      "confidence": "High", "why": "No network throttling during multimedia", "whyDE": "Keine Netzwerk-Drosselung während Multimedia", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-LATE-018", "name": "Disable Nagle Algorithm", "nameDE": "Nagle Algorithmus deaktivieren",
+      "description": "Disable TCP packet coalescing", "descriptionDE": "TCP Paket-Zusammenfassung deaktivieren",
+      "category": "latency_extended", "risk": "Fast", "recommendation": "Verify",
+      "tags": ["tcp", "nagle", "latency"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Get-NetIPInterface | Where-Object {$_.ConnectionState -eq 'Connected'} | ForEach-Object { $guid = (Get-NetAdapter -InterfaceIndex $_.ifIndex).InterfaceGuid; Set-ItemProperty -Path \"HKLM:\\SYSTEM\\CurrentControlSet\\Services\\Tcpip\\Parameters\\Interfaces\\$guid\" -Name 'TcpNoDelay' -Value 1 -Type DWord -Force -EA SilentlyContinue; Set-ItemProperty -Path \"HKLM:\\SYSTEM\\CurrentControlSet\\Services\\Tcpip\\Parameters\\Interfaces\\$guid\" -Name 'TcpAckFrequency' -Value 1 -Type DWord -Force -EA SilentlyContinue }",
+      "undoCommand": "Get-NetIPInterface | Where-Object {$_.ConnectionState -eq 'Connected'} | ForEach-Object { $guid = (Get-NetAdapter -InterfaceIndex $_.ifIndex).InterfaceGuid; Remove-ItemProperty -Path \"HKLM:\\SYSTEM\\CurrentControlSet\\Services\\Tcpip\\Parameters\\Interfaces\\$guid\" -Name 'TcpNoDelay' -Force -EA SilentlyContinue; Remove-ItemProperty -Path \"HKLM:\\SYSTEM\\CurrentControlSet\\Services\\Tcpip\\Parameters\\Interfaces\\$guid\" -Name 'TcpAckFrequency' -Force -EA SilentlyContinue }",
+      "probeCommand": "$true",
+      "confidence": "Medium", "why": "Immediate TCP packet sending", "whyDE": "Sofortiges TCP-Paket Senden", "beginnerSafe": false
+    },
+    {
+      "id": "TGF-LATE-019", "name": "Set TCP Initial RTO to 2000", "nameDE": "TCP Initial RTO auf 2000 setzen",
+      "description": "Lower initial retransmission timeout", "descriptionDE": "Niedrigerer initialer Retransmission Timeout",
+      "category": "latency_extended", "risk": "Fast", "recommendation": "Verify",
+      "tags": ["tcp", "rto", "retransmission"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "netsh interface tcp set global initialRto=2000",
+      "undoCommand": "netsh interface tcp set global initialRto=3000",
+      "probeCommand": "$true",
+      "confidence": "Medium", "why": "Faster retransmission on packet loss", "whyDE": "Schnellere Retransmission bei Paketverlust", "beginnerSafe": false
+    },
+    {
+      "id": "TGF-LATE-020", "name": "Disable TCP Timestamps", "nameDE": "TCP Timestamps deaktivieren",
+      "description": "Disable TCP timestamp option", "descriptionDE": "TCP Timestamp Option deaktivieren",
+      "category": "latency_extended", "risk": "Fast", "recommendation": "Verify",
+      "tags": ["tcp", "timestamps", "options"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "netsh interface tcp set global timestamps=disabled",
+      "undoCommand": "netsh interface tcp set global timestamps=enabled",
+      "probeCommand": "$true",
+      "confidence": "Medium", "why": "Smaller packets - less overhead", "whyDE": "Kleinere Pakete - weniger Overhead", "beginnerSafe": false
+    },
+    {
+      "id": "TGF-LATE-021", "name": "Disable ECN", "nameDE": "ECN deaktivieren",
+      "description": "Disable Explicit Congestion Notification", "descriptionDE": "Explicit Congestion Notification deaktivieren",
+      "category": "latency_extended", "risk": "Fast", "recommendation": "Verify",
+      "tags": ["tcp", "ecn", "congestion"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "netsh interface tcp set global ecncapability=disabled",
+      "undoCommand": "netsh interface tcp set global ecncapability=enabled",
+      "probeCommand": "$true",
+      "confidence": "Medium", "why": "Some routers have issues with ECN", "whyDE": "Einige Router haben Probleme mit ECN", "beginnerSafe": false
+    },
+    {
+      "id": "TGF-LATE-022", "name": "Disable Chimney Offload", "nameDE": "Chimney Offload deaktivieren",
+      "description": "Disable TCP chimney offload", "descriptionDE": "TCP Chimney Offload deaktivieren",
+      "category": "latency_extended", "risk": "Fast", "recommendation": "Verify",
+      "tags": ["tcp", "chimney", "offload"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "netsh interface tcp set global chimney=disabled",
+      "undoCommand": "netsh interface tcp set global chimney=enabled",
+      "probeCommand": "$true",
+      "confidence": "Medium", "why": "CPU handles TCP for consistency", "whyDE": "CPU verarbeitet TCP für Konsistenz", "beginnerSafe": false
+    },
+    {
+      "id": "TGF-LATE-023", "name": "Set AFD Fast Send Datagram Threshold", "nameDE": "AFD Fast Send Datagram Threshold setzen",
+      "description": "Optimize AFD UDP parameters", "descriptionDE": "AFD UDP Parameter optimieren",
+      "category": "latency_extended", "risk": "Fast", "recommendation": "Verify",
+      "tags": ["afd", "udp", "datagram"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": true,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Services\\AFD\\Parameters' -Name 'FastSendDatagramThreshold' -Value 1024 -Type DWord -Force -EA SilentlyContinue; New-Item -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Services\\AFD\\Parameters' -Force -EA SilentlyContinue | Out-Null",
+      "undoCommand": "Remove-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Services\\AFD\\Parameters' -Name 'FastSendDatagramThreshold' -Force -EA SilentlyContinue",
+      "probeCommand": "(Get-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Services\\AFD\\Parameters' -Name 'FastSendDatagramThreshold' -EA SilentlyContinue).FastSendDatagramThreshold -eq 1024",
+      "confidence": "Medium", "why": "Faster small UDP packets", "whyDE": "Schnellere kleine UDP-Pakete", "beginnerSafe": false
+    },
+    {
+      "id": "TGF-LATE-024", "name": "Set AFD Default Receive Window", "nameDE": "AFD Default Receive Window setzen",
+      "description": "Set optimal AFD receive window", "descriptionDE": "Optimales AFD Receive Window setzen",
+      "category": "latency_extended", "risk": "Fast", "recommendation": "Verify",
+      "tags": ["afd", "tcp", "receive"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": true,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Services\\AFD\\Parameters' -Name 'DefaultReceiveWindow' -Value 65536 -Type DWord -Force -EA SilentlyContinue",
+      "undoCommand": "Remove-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Services\\AFD\\Parameters' -Name 'DefaultReceiveWindow' -Force -EA SilentlyContinue",
+      "probeCommand": "(Get-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Services\\AFD\\Parameters' -Name 'DefaultReceiveWindow' -EA SilentlyContinue).DefaultReceiveWindow -eq 65536",
+      "confidence": "Medium", "why": "Optimal receive buffer size", "whyDE": "Optimale Empfangspuffer-Größe", "beginnerSafe": false
+    },
+    {
+      "id": "TGF-LATE-025", "name": "Set AFD Default Send Window", "nameDE": "AFD Default Send Window setzen",
+      "description": "Set optimal AFD send window", "descriptionDE": "Optimales AFD Send Window setzen",
+      "category": "latency_extended", "risk": "Fast", "recommendation": "Verify",
+      "tags": ["afd", "tcp", "send"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": true,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Services\\AFD\\Parameters' -Name 'DefaultSendWindow' -Value 65536 -Type DWord -Force -EA SilentlyContinue",
+      "undoCommand": "Remove-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Services\\AFD\\Parameters' -Name 'DefaultSendWindow' -Force -EA SilentlyContinue",
+      "probeCommand": "(Get-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Services\\AFD\\Parameters' -Name 'DefaultSendWindow' -EA SilentlyContinue).DefaultSendWindow -eq 65536",
+      "confidence": "Medium", "why": "Optimal send buffer size", "whyDE": "Optimale Sendepuffer-Größe", "beginnerSafe": false
+    }
+  ]
+}

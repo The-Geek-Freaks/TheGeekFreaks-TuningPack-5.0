@@ -1,0 +1,209 @@
+{
+  "category": "registry_explorer",
+  "categoryName": "Explorer Registry Tweaks",
+  "categoryNameDE": "Explorer Registry Tweaks",
+  "description": "Windows Explorer registry optimizations",
+  "descriptionDE": "Windows Explorer Registry-Optimierungen",
+  "tweaks": [
+    {
+      "id": "TGF-EXP-001", "name": "Show File Extensions", "nameDE": "Dateiendungen anzeigen",
+      "description": "Always show file extensions", "descriptionDE": "Dateiendungen immer anzeigen",
+      "category": "registry_explorer", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["explorer", "extensions", "files"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'HideFileExt' -Value 0 -Type DWord -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'HideFileExt' -Value 1 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'HideFileExt' -EA SilentlyContinue).HideFileExt -eq 0",
+      "confidence": "High", "why": "Security - see real extensions", "whyDE": "Sicherheit - echte Endungen sehen", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-EXP-002", "name": "Show Hidden Files", "nameDE": "Versteckte Dateien anzeigen",
+      "description": "Show hidden files and folders", "descriptionDE": "Versteckte Dateien und Ordner anzeigen",
+      "category": "registry_explorer", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["explorer", "hidden", "files"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'Hidden' -Value 1 -Type DWord -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'Hidden' -Value 2 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'Hidden' -EA SilentlyContinue).Hidden -eq 1",
+      "confidence": "High", "why": "See all files", "whyDE": "Alle Dateien sehen", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-EXP-003", "name": "Show System Files", "nameDE": "Systemdateien anzeigen",
+      "description": "Show protected OS files", "descriptionDE": "Geschützte OS-Dateien anzeigen",
+      "category": "registry_explorer", "risk": "Safe", "recommendation": "Verify",
+      "tags": ["explorer", "system", "files"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'ShowSuperHidden' -Value 1 -Type DWord -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'ShowSuperHidden' -Value 0 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'ShowSuperHidden' -EA SilentlyContinue).ShowSuperHidden -eq 1",
+      "confidence": "High", "why": "Power user visibility", "whyDE": "Power-User Sichtbarkeit", "beginnerSafe": false
+    },
+    {
+      "id": "TGF-EXP-004", "name": "Disable Explorer Thumbnail Cache", "nameDE": "Explorer Thumbnail Cache deaktivieren",
+      "description": "Don't create thumbs.db", "descriptionDE": "Keine thumbs.db erstellen",
+      "category": "registry_explorer", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["explorer", "thumbnail", "cache"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'DisableThumbnailCache' -Value 1 -Type DWord -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'DisableThumbnailCache' -Value 0 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'DisableThumbnailCache' -EA SilentlyContinue).DisableThumbnailCache -eq 1",
+      "confidence": "High", "why": "No thumbs.db clutter", "whyDE": "Keine thumbs.db Unordnung", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-EXP-005", "name": "Disable Network Folder Thumbnail Cache", "nameDE": "Netzwerk-Ordner Thumbnail Cache deaktivieren",
+      "description": "No network thumbs.db", "descriptionDE": "Keine Netzwerk thumbs.db",
+      "category": "registry_explorer", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["explorer", "network", "thumbnail"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'DisableThumbsDBOnNetworkFolders' -Value 1 -Type DWord -Force",
+      "undoCommand": "Remove-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'DisableThumbsDBOnNetworkFolders' -Force -EA SilentlyContinue",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'DisableThumbsDBOnNetworkFolders' -EA SilentlyContinue).DisableThumbsDBOnNetworkFolders -eq 1",
+      "confidence": "High", "why": "Clean network shares", "whyDE": "Saubere Netzwerk-Freigaben", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-EXP-006", "name": "Launch Explorer to This PC", "nameDE": "Explorer öffnet Dieser PC",
+      "description": "Open to This PC not Quick Access", "descriptionDE": "Öffnet Dieser PC statt Schnellzugriff",
+      "category": "registry_explorer", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["explorer", "thispc", "launch"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'LaunchTo' -Value 1 -Type DWord -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'LaunchTo' -Value 2 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'LaunchTo' -EA SilentlyContinue).LaunchTo -eq 1",
+      "confidence": "High", "why": "More useful view", "whyDE": "Nützlichere Ansicht", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-EXP-007", "name": "Disable Recent Files in Quick Access", "nameDE": "Zuletzt verwendete Dateien im Schnellzugriff deaktivieren",
+      "description": "Hide recent files", "descriptionDE": "Zuletzt verwendete Dateien ausblenden",
+      "category": "registry_explorer", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["explorer", "recent", "privacy"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer' -Name 'ShowRecent' -Value 0 -Type DWord -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer' -Name 'ShowRecent' -Value 1 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer' -Name 'ShowRecent' -EA SilentlyContinue).ShowRecent -eq 0",
+      "confidence": "High", "why": "Privacy - no recent list", "whyDE": "Privatsphäre - keine Zuletzt-Liste", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-EXP-008", "name": "Disable Frequent Folders in Quick Access", "nameDE": "Häufige Ordner im Schnellzugriff deaktivieren",
+      "description": "Hide frequent folders", "descriptionDE": "Häufige Ordner ausblenden",
+      "category": "registry_explorer", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["explorer", "frequent", "privacy"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer' -Name 'ShowFrequent' -Value 0 -Type DWord -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer' -Name 'ShowFrequent' -Value 1 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer' -Name 'ShowFrequent' -EA SilentlyContinue).ShowFrequent -eq 0",
+      "confidence": "High", "why": "Privacy - no frequent list", "whyDE": "Privatsphäre - keine Häufig-Liste", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-EXP-009", "name": "Show Full Path in Title Bar", "nameDE": "Vollständigen Pfad in Titelleiste anzeigen",
+      "description": "Display full path", "descriptionDE": "Vollständigen Pfad anzeigen",
+      "category": "registry_explorer", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["explorer", "path", "titlebar"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "New-Item -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\CabinetState' -Force | Out-Null; Set-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\CabinetState' -Name 'FullPath' -Value 1 -Type DWord -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\CabinetState' -Name 'FullPath' -Value 0 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\CabinetState' -Name 'FullPath' -EA SilentlyContinue).FullPath -eq 1",
+      "confidence": "High", "why": "Always know where you are", "whyDE": "Immer wissen wo man ist", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-EXP-010", "name": "Disable Sharing Wizard", "nameDE": "Freigabe-Assistent deaktivieren",
+      "description": "Use advanced sharing", "descriptionDE": "Erweiterte Freigabe verwenden",
+      "category": "registry_explorer", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["explorer", "sharing", "wizard"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'SharingWizardOn' -Value 0 -Type DWord -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'SharingWizardOn' -Value 1 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'SharingWizardOn' -EA SilentlyContinue).SharingWizardOn -eq 0",
+      "confidence": "High", "why": "More control", "whyDE": "Mehr Kontrolle", "beginnerSafe": false
+    },
+    {
+      "id": "TGF-EXP-011", "name": "Show Encrypted/Compressed NTFS Files in Color", "nameDE": "Verschlüsselte/Komprimierte NTFS-Dateien farbig anzeigen",
+      "description": "Color-coded files", "descriptionDE": "Farbcodierte Dateien",
+      "category": "registry_explorer", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["explorer", "ntfs", "color"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'ShowEncryptCompressedColor' -Value 1 -Type DWord -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'ShowEncryptCompressedColor' -Value 0 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'ShowEncryptCompressedColor' -EA SilentlyContinue).ShowEncryptCompressedColor -eq 1",
+      "confidence": "High", "why": "Visual status indicator", "whyDE": "Visueller Status-Indikator", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-EXP-012", "name": "Disable Explorer Search History", "nameDE": "Explorer Suchverlauf deaktivieren",
+      "description": "No search history", "descriptionDE": "Kein Suchverlauf",
+      "category": "registry_explorer", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["explorer", "search", "history"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "New-Item -Path 'HKCU:\\Software\\Policies\\Microsoft\\Windows\\Explorer' -Force | Out-Null; Set-ItemProperty -Path 'HKCU:\\Software\\Policies\\Microsoft\\Windows\\Explorer' -Name 'DisableSearchBoxSuggestions' -Value 1 -Type DWord -Force",
+      "undoCommand": "Remove-ItemProperty -Path 'HKCU:\\Software\\Policies\\Microsoft\\Windows\\Explorer' -Name 'DisableSearchBoxSuggestions' -Force -EA SilentlyContinue",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\Software\\Policies\\Microsoft\\Windows\\Explorer' -Name 'DisableSearchBoxSuggestions' -EA SilentlyContinue).DisableSearchBoxSuggestions -eq 1",
+      "confidence": "High", "why": "Privacy - no search tracking", "whyDE": "Privatsphäre - kein Such-Tracking", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-EXP-013", "name": "Disable Autoplay for All Media", "nameDE": "Autoplay für alle Medien deaktivieren",
+      "description": "Stop autoplay", "descriptionDE": "Autoplay stoppen",
+      "category": "registry_explorer", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["explorer", "autoplay", "security"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\AutoplayHandlers' -Name 'DisableAutoplay' -Value 1 -Type DWord -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\AutoplayHandlers' -Name 'DisableAutoplay' -Value 0 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\AutoplayHandlers' -Name 'DisableAutoplay' -EA SilentlyContinue).DisableAutoplay -eq 1",
+      "confidence": "High", "why": "Security - no auto-run", "whyDE": "Sicherheit - kein Auto-Run", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-EXP-014", "name": "Classic Context Menu (W11)", "nameDE": "Klassisches Kontextmenü (W11)",
+      "description": "Restore full context menu", "descriptionDE": "Vollständiges Kontextmenü wiederherstellen",
+      "category": "registry_explorer", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["explorer", "context", "menu", "w11"], "scope": ["W11"], "requiresReboot": true,
+      "applyCommand": "reg add 'HKCU\\Software\\Classes\\CLSID\\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}\\InprocServer32' /f /ve",
+      "undoCommand": "reg delete 'HKCU\\Software\\Classes\\CLSID\\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}' /f",
+      "probeCommand": "Test-Path 'HKCU:\\Software\\Classes\\CLSID\\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}\\InprocServer32'",
+      "confidence": "High", "why": "Full right-click menu", "whyDE": "Vollständiges Rechtsklick-Menü", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-EXP-015", "name": "Add Open PowerShell Here to Context Menu", "nameDE": "PowerShell hier öffnen zum Kontextmenü hinzufügen",
+      "description": "Right-click PowerShell", "descriptionDE": "Rechtsklick PowerShell",
+      "category": "registry_explorer", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["explorer", "powershell", "context"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "New-Item -Path 'HKCR:\\Directory\\Background\\shell\\PowerShell' -Force | Out-Null; Set-ItemProperty -Path 'HKCR:\\Directory\\Background\\shell\\PowerShell' -Name '(Default)' -Value 'Open PowerShell Here' -Force; New-Item -Path 'HKCR:\\Directory\\Background\\shell\\PowerShell\\command' -Force | Out-Null; Set-ItemProperty -Path 'HKCR:\\Directory\\Background\\shell\\PowerShell\\command' -Name '(Default)' -Value 'powershell.exe -NoExit -Command \"Set-Location -LiteralPath \"%V\"\"' -Force",
+      "undoCommand": "Remove-Item -Path 'HKCR:\\Directory\\Background\\shell\\PowerShell' -Recurse -Force -EA SilentlyContinue",
+      "probeCommand": "Test-Path 'HKCR:\\Directory\\Background\\shell\\PowerShell'",
+      "confidence": "High", "why": "Quick terminal access", "whyDE": "Schneller Terminal-Zugriff", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-EXP-016", "name": "Disable Low Disk Space Warning", "nameDE": "Warnung bei wenig Speicherplatz deaktivieren",
+      "description": "No disk space popups", "descriptionDE": "Keine Speicherplatz-Popups",
+      "category": "registry_explorer", "risk": "Safe", "recommendation": "Verify",
+      "tags": ["explorer", "disk", "warning"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "New-Item -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer' -Force | Out-Null; Set-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer' -Name 'NoLowDiskSpaceChecks' -Value 1 -Type DWord -Force",
+      "undoCommand": "Remove-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer' -Name 'NoLowDiskSpaceChecks' -Force -EA SilentlyContinue",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer' -Name 'NoLowDiskSpaceChecks' -EA SilentlyContinue).NoLowDiskSpaceChecks -eq 1",
+      "confidence": "High", "why": "No annoying popups", "whyDE": "Keine nervigen Popups", "beginnerSafe": false
+    },
+    {
+      "id": "TGF-EXP-017", "name": "Disable Shortcut Text", "nameDE": "Verknüpfungstext deaktivieren",
+      "description": "No - Shortcut suffix", "descriptionDE": "Kein - Verknüpfung Suffix",
+      "category": "registry_explorer", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["explorer", "shortcut", "text"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": true,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer' -Name 'link' -Value ([byte[]](0x00,0x00,0x00,0x00)) -Type Binary -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer' -Name 'link' -Value ([byte[]](0x1e,0x00,0x00,0x00)) -Type Binary -Force",
+      "probeCommand": "$true",
+      "confidence": "High", "why": "Cleaner shortcut names", "whyDE": "Sauberere Verknüpfungsnamen", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-EXP-018", "name": "Enable NumLock on Startup", "nameDE": "NumLock beim Start aktivieren",
+      "description": "NumLock always on", "descriptionDE": "NumLock immer an",
+      "category": "registry_explorer", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["explorer", "numlock", "keyboard"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": true,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\Control Panel\\Keyboard' -Name 'InitialKeyboardIndicators' -Value '2' -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\Control Panel\\Keyboard' -Name 'InitialKeyboardIndicators' -Value '0' -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\Control Panel\\Keyboard' -Name 'InitialKeyboardIndicators' -EA SilentlyContinue).InitialKeyboardIndicators -eq '2'",
+      "confidence": "High", "why": "NumPad always ready", "whyDE": "NumPad immer bereit", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-EXP-019", "name": "Disable Aero Shake", "nameDE": "Aero Shake deaktivieren",
+      "description": "No shake to minimize", "descriptionDE": "Kein Schütteln zum Minimieren",
+      "category": "registry_explorer", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["explorer", "aero", "shake"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'DisallowShaking' -Value 1 -Type DWord -Force",
+      "undoCommand": "Remove-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'DisallowShaking' -Force -EA SilentlyContinue",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'DisallowShaking' -EA SilentlyContinue).DisallowShaking -eq 1",
+      "confidence": "High", "why": "Avoid accidental minimizing", "whyDE": "Versehentliches Minimieren vermeiden", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-EXP-020", "name": "Expand Navigation Pane to Current Folder", "nameDE": "Navigationsbereich zu aktuellem Ordner erweitern",
+      "description": "Auto-expand tree view", "descriptionDE": "Baumansicht automatisch erweitern",
+      "category": "registry_explorer", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["explorer", "navigation", "expand"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'NavPaneExpandToCurrentFolder' -Value 1 -Type DWord -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'NavPaneExpandToCurrentFolder' -Value 0 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'NavPaneExpandToCurrentFolder' -EA SilentlyContinue).NavPaneExpandToCurrentFolder -eq 1",
+      "confidence": "High", "why": "Better navigation", "whyDE": "Bessere Navigation", "beginnerSafe": true
+    }
+  ]
+}

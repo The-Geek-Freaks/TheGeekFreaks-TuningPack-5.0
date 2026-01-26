@@ -1,0 +1,32 @@
+{
+  "id": "PrivacyLight",
+  "name": "Privacy Light",
+  "nameDE": "Privacy Light",
+  "description": "Privacy tweaks without risky system changes. Safe for daily use.",
+  "descriptionDE": "Privatsphäre-Tweaks ohne riskante Systemänderungen. Sicher für den täglichen Gebrauch.",
+  "category": "privacy",
+  "riskLevel": "Safe",
+  "targetAudience": "beginner",
+  "estimatedTime": "1-2 minutes",
+  "requiresReboot": false,
+  "author": "TheGeekFreaks",
+  "version": "1.0.0",
+  "tweaks": [
+    "TGF-PS-001",
+    "TGF-PS-002",
+    "TGF-PS-003",
+    "TGF-PS-004",
+    "TGF-PS-005",
+    "TGF-PS-006",
+    "TGF-PS-007",
+    "TGF-PS-008",
+    "TGF-PS-009",
+    "TGF-PS-010"
+  ],
+  "excludedTweaks": [],
+  "preApplyChecks": [
+    "isAdmin"
+  ],
+  "postApplyActions": [],
+  "tags": ["privacy", "telemetry", "safe", "beginner"]
+}

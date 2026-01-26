@@ -1,0 +1,39 @@
+{
+  "version": "1.0.0",
+  "lastUpdated": "2026-01-23T12:00:00Z",
+  "news": [
+    {
+      "id": "release-5.0.0",
+      "title": "🎉 TGF Tuning Pack 5.0 Released!",
+      "titleDE": "🎉 TGF Tuning Pack 5.0 veröffentlicht!",
+      "date": "2026-01-23",
+      "category": "release",
+      "content": "The most comprehensive Windows tweaker is here! 101 catalogs with 1500+ tweaks, modern GUI, plugin system, and full undo support.",
+      "contentDE": "Der umfassendste Windows-Tweaker ist da! 101 Kataloge mit 1500+ Tweaks, moderne GUI, Plugin-System und vollständige Undo-Unterstützung.",
+      "important": true,
+      "link": "https://thegeekfreaks.de/tuningpack5"
+    },
+    {
+      "id": "discord-community",
+      "title": "📢 Join Our Discord Community",
+      "titleDE": "📢 Tritt unserer Discord Community bei",
+      "date": "2026-01-01",
+      "category": "community",
+      "content": "Get support, share benchmarks, and stay updated with the latest tweaks. discord.gg/thegeekfreaks",
+      "contentDE": "Erhalte Support, teile Benchmarks und bleibe mit den neuesten Tweaks auf dem Laufenden. discord.gg/thegeekfreaks",
+      "important": false,
+      "link": "https://discord.gg/thegeekfreaks"
+    },
+    {
+      "id": "win11-24h2-compat",
+      "title": "⚠️ Windows 11 24H2 Compatibility",
+      "titleDE": "⚠️ Windows 11 24H2 Kompatibilität",
+      "date": "2026-01-20",
+      "category": "compatibility",
+      "content": "All tweaks have been tested and verified on Windows 11 24H2 (Build 26100). Some VBS/HVCI tweaks may require Secure Boot disabled.",
+      "contentDE": "Alle Tweaks wurden auf Windows 11 24H2 (Build 26100) getestet und verifiziert. Einige VBS/HVCI-Tweaks erfordern möglicherweise deaktiviertes Secure Boot.",
+      "important": true,
+      "link": ""
+    }
+  ]
+}

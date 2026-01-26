@@ -1,0 +1,130 @@
+{
+  "category": "windows_update_tweaks",
+  "categoryName": "Windows Update Tweaks",
+  "categoryNameDE": "Windows Update Tweaks",
+  "description": "Control Windows Update behavior",
+  "descriptionDE": "Windows Update Verhalten kontrollieren",
+  "tweaks": [
+    {
+      "id": "TGF-WU-001", "name": "Disable Auto-Restart for Updates", "nameDE": "Auto-Restart für Updates deaktivieren",
+      "description": "No forced restarts", "descriptionDE": "Keine erzwungenen Neustarts",
+      "category": "windows_update_tweaks", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["update", "restart", "auto"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "New-Item -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate\\AU' -Force | Out-Null; Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate\\AU' -Name 'NoAutoRebootWithLoggedOnUsers' -Value 1 -Type DWord -Force",
+      "undoCommand": "Remove-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate\\AU' -Name 'NoAutoRebootWithLoggedOnUsers' -Force -EA SilentlyContinue",
+      "probeCommand": "(Get-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate\\AU' -Name 'NoAutoRebootWithLoggedOnUsers' -EA SilentlyContinue).NoAutoRebootWithLoggedOnUsers -eq 1",
+      "confidence": "High", "why": "No surprise reboots", "whyDE": "Keine Überraschungs-Neustarts", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-WU-002", "name": "Set Active Hours Wide", "nameDE": "Aktive Stunden breit setzen",
+      "description": "18 hour active window", "descriptionDE": "18-Stunden aktives Fenster",
+      "category": "windows_update_tweaks", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["update", "active", "hours"], "scope": ["W10", "W11"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\WindowsUpdate\\UX\\Settings' -Name 'ActiveHoursStart' -Value 6 -Type DWord -Force; Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\WindowsUpdate\\UX\\Settings' -Name 'ActiveHoursEnd' -Value 0 -Type DWord -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\WindowsUpdate\\UX\\Settings' -Name 'ActiveHoursStart' -Value 8 -Type DWord -Force; Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\WindowsUpdate\\UX\\Settings' -Name 'ActiveHoursEnd' -Value 17 -Type DWord -Force",
+      "probeCommand": "$true",
+      "confidence": "High", "why": "More control over updates", "whyDE": "Mehr Kontrolle über Updates", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-WU-003", "name": "Disable Driver Updates via WU", "nameDE": "Treiber-Updates über WU deaktivieren",
+      "description": "No auto driver updates", "descriptionDE": "Keine Auto-Treiber-Updates",
+      "category": "windows_update_tweaks", "risk": "Fast", "recommendation": "Verify",
+      "tags": ["update", "driver", "auto"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "New-Item -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate' -Force | Out-Null; Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate' -Name 'ExcludeWUDriversInQualityUpdate' -Value 1 -Type DWord -Force",
+      "undoCommand": "Remove-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate' -Name 'ExcludeWUDriversInQualityUpdate' -Force -EA SilentlyContinue",
+      "probeCommand": "(Get-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate' -Name 'ExcludeWUDriversInQualityUpdate' -EA SilentlyContinue).ExcludeWUDriversInQualityUpdate -eq 1",
+      "confidence": "High", "why": "Manual driver control", "whyDE": "Manuelle Treiber-Kontrolle", "beginnerSafe": false
+    },
+    {
+      "id": "TGF-WU-004", "name": "Disable Feature Updates", "nameDE": "Feature-Updates deaktivieren",
+      "description": "No major version upgrades", "descriptionDE": "Keine Hauptversions-Upgrades",
+      "category": "windows_update_tweaks", "risk": "Fast", "recommendation": "Verify",
+      "tags": ["update", "feature", "upgrade"], "scope": ["W10", "W11"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate' -Name 'TargetReleaseVersion' -Value 1 -Type DWord -Force; Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate' -Name 'TargetReleaseVersionInfo' -Value '23H2' -Force",
+      "undoCommand": "Remove-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate' -Name 'TargetReleaseVersion' -Force -EA SilentlyContinue; Remove-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate' -Name 'TargetReleaseVersionInfo' -Force -EA SilentlyContinue",
+      "probeCommand": "$true",
+      "confidence": "Medium", "why": "Stay on current version", "whyDE": "Auf aktueller Version bleiben", "beginnerSafe": false
+    },
+    {
+      "id": "TGF-WU-005", "name": "Defer Quality Updates 7 Days", "nameDE": "Qualitäts-Updates 7 Tage verzögern",
+      "description": "Delay security updates", "descriptionDE": "Sicherheits-Updates verzögern",
+      "category": "windows_update_tweaks", "risk": "Fast", "recommendation": "Verify",
+      "tags": ["update", "defer", "quality"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate' -Name 'DeferQualityUpdates' -Value 1 -Type DWord -Force; Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate' -Name 'DeferQualityUpdatesPeriodInDays' -Value 7 -Type DWord -Force",
+      "undoCommand": "Remove-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate' -Name 'DeferQualityUpdates' -Force -EA SilentlyContinue; Remove-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate' -Name 'DeferQualityUpdatesPeriodInDays' -Force -EA SilentlyContinue",
+      "probeCommand": "$true",
+      "confidence": "Medium", "why": "Time to test updates", "whyDE": "Zeit um Updates zu testen", "beginnerSafe": false
+    },
+    {
+      "id": "TGF-WU-006", "name": "Disable Update Notifications", "nameDE": "Update-Benachrichtigungen deaktivieren",
+      "description": "No update popups", "descriptionDE": "Keine Update-Popups",
+      "category": "windows_update_tweaks", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["update", "notifications", "popup"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate' -Name 'SetUpdateNotificationLevel' -Value 1 -Type DWord -Force; Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate' -Name 'UpdateNotificationLevel' -Value 2 -Type DWord -Force",
+      "undoCommand": "Remove-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate' -Name 'SetUpdateNotificationLevel' -Force -EA SilentlyContinue; Remove-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate' -Name 'UpdateNotificationLevel' -Force -EA SilentlyContinue",
+      "probeCommand": "$true",
+      "confidence": "High", "why": "No nagging", "whyDE": "Kein Nerven", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-WU-007", "name": "Disable Auto Download Updates", "nameDE": "Auto-Download Updates deaktivieren",
+      "description": "Manual download only", "descriptionDE": "Nur manueller Download",
+      "category": "windows_update_tweaks", "risk": "Fast", "recommendation": "NotRecommended",
+      "tags": ["update", "download", "manual"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate\\AU' -Name 'AUOptions' -Value 2 -Type DWord -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate\\AU' -Name 'AUOptions' -Value 4 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate\\AU' -Name 'AUOptions' -EA SilentlyContinue).AUOptions -eq 2",
+      "confidence": "Medium", "why": "Full control but risky", "whyDE": "Volle Kontrolle aber riskant", "beginnerSafe": false
+    },
+    {
+      "id": "TGF-WU-008", "name": "Disable Restart Required Notifications", "nameDE": "Neustart-Benachrichtigungen deaktivieren",
+      "description": "No restart reminders", "descriptionDE": "Keine Neustart-Erinnerungen",
+      "category": "windows_update_tweaks", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["update", "restart", "notification"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\WindowsUpdate\\UX\\Settings' -Name 'RestartNotificationsAllowed2' -Value 0 -Type DWord -Force -EA SilentlyContinue",
+      "undoCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\WindowsUpdate\\UX\\Settings' -Name 'RestartNotificationsAllowed2' -Value 1 -Type DWord -Force -EA SilentlyContinue",
+      "probeCommand": "$true",
+      "confidence": "High", "why": "No popup spam", "whyDE": "Kein Popup-Spam", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-WU-009", "name": "Disable Update Orchestrator Service", "nameDE": "Update Orchestrator Service deaktivieren",
+      "description": "Stop background updates", "descriptionDE": "Hintergrund-Updates stoppen",
+      "category": "windows_update_tweaks", "risk": "Experimental", "recommendation": "NotRecommended",
+      "tags": ["update", "orchestrator", "service"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Stop-Service -Name 'UsoSvc' -Force -EA SilentlyContinue; Set-Service -Name 'UsoSvc' -StartupType Disabled -EA SilentlyContinue",
+      "undoCommand": "Set-Service -Name 'UsoSvc' -StartupType Automatic -EA SilentlyContinue; Start-Service -Name 'UsoSvc' -EA SilentlyContinue",
+      "probeCommand": "(Get-Service -Name 'UsoSvc' -EA SilentlyContinue).StartType -eq 'Disabled'",
+      "confidence": "Low", "why": "Breaks Windows Update", "whyDE": "Bricht Windows Update", "beginnerSafe": false
+    },
+    {
+      "id": "TGF-WU-010", "name": "Disable Windows Update Medic", "nameDE": "Windows Update Medic deaktivieren",
+      "description": "Stop update repair", "descriptionDE": "Update-Reparatur stoppen",
+      "category": "windows_update_tweaks", "risk": "Experimental", "recommendation": "NotRecommended",
+      "tags": ["update", "medic", "repair"], "scope": ["W10", "W11"], "requiresReboot": false,
+      "applyCommand": "Stop-Service -Name 'WaaSMedicSvc' -Force -EA SilentlyContinue; Set-Service -Name 'WaaSMedicSvc' -StartupType Disabled -EA SilentlyContinue",
+      "undoCommand": "Set-Service -Name 'WaaSMedicSvc' -StartupType Manual -EA SilentlyContinue",
+      "probeCommand": "(Get-Service -Name 'WaaSMedicSvc' -EA SilentlyContinue).StartType -eq 'Disabled'",
+      "confidence": "Low", "why": "May break updates", "whyDE": "Kann Updates brechen", "beginnerSafe": false
+    },
+    {
+      "id": "TGF-WU-011", "name": "Pause Updates 35 Days", "nameDE": "Updates 35 Tage pausieren",
+      "description": "Maximum pause period", "descriptionDE": "Maximale Pause-Periode",
+      "category": "windows_update_tweaks", "risk": "Fast", "recommendation": "Verify",
+      "tags": ["update", "pause", "days"], "scope": ["W10", "W11"], "requiresReboot": false,
+      "applyCommand": "$pauseDate = (Get-Date).AddDays(35).ToString('yyyy-MM-ddTHH:mm:ssZ'); Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\WindowsUpdate\\UX\\Settings' -Name 'PauseUpdatesExpiryTime' -Value $pauseDate -Force; Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\WindowsUpdate\\UX\\Settings' -Name 'PauseFeatureUpdatesStartTime' -Value (Get-Date -Format 'yyyy-MM-ddTHH:mm:ssZ') -Force; Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\WindowsUpdate\\UX\\Settings' -Name 'PauseQualityUpdatesStartTime' -Value (Get-Date -Format 'yyyy-MM-ddTHH:mm:ssZ') -Force",
+      "undoCommand": "Remove-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\WindowsUpdate\\UX\\Settings' -Name 'PauseUpdatesExpiryTime' -Force -EA SilentlyContinue; Remove-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\WindowsUpdate\\UX\\Settings' -Name 'PauseFeatureUpdatesStartTime' -Force -EA SilentlyContinue; Remove-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\WindowsUpdate\\UX\\Settings' -Name 'PauseQualityUpdatesStartTime' -Force -EA SilentlyContinue",
+      "probeCommand": "$true",
+      "confidence": "Medium", "why": "Temporary pause", "whyDE": "Temporäre Pause", "beginnerSafe": false
+    },
+    {
+      "id": "TGF-WU-012", "name": "Disable Seeker Updates", "nameDE": "Seeker Updates deaktivieren",
+      "description": "No optional updates", "descriptionDE": "Keine optionalen Updates",
+      "category": "windows_update_tweaks", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["update", "seeker", "optional"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate' -Name 'DisableOSUpgrade' -Value 1 -Type DWord -Force",
+      "undoCommand": "Remove-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate' -Name 'DisableOSUpgrade' -Force -EA SilentlyContinue",
+      "probeCommand": "(Get-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate' -Name 'DisableOSUpgrade' -EA SilentlyContinue).DisableOSUpgrade -eq 1",
+      "confidence": "High", "why": "No OS upgrade prompts", "whyDE": "Keine OS-Upgrade-Aufforderungen", "beginnerSafe": true
+    }
+  ]
+}
+

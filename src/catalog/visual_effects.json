@@ -1,0 +1,209 @@
+{
+  "category": "visual_effects",
+  "categoryName": "Visual Effects Tweaks",
+  "categoryNameDE": "Visuelle Effekte Tweaks",
+  "description": "Windows visual effects and animations tweaks",
+  "descriptionDE": "Windows visuelle Effekte und Animationen Tweaks",
+  "tweaks": [
+    {
+      "id": "TGF-VIS-001", "name": "Disable All Animations", "nameDE": "Alle Animationen deaktivieren",
+      "description": "No Windows animations", "descriptionDE": "Keine Windows-Animationen",
+      "category": "visual_effects", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["animations", "visual", "performance"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\Control Panel\\Desktop\\WindowMetrics' -Name 'MinAnimate' -Value '0' -Type String -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\Control Panel\\Desktop\\WindowMetrics' -Name 'MinAnimate' -Value '1' -Type String -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\Control Panel\\Desktop\\WindowMetrics' -Name 'MinAnimate' -EA SilentlyContinue).MinAnimate -eq '0'",
+      "confidence": "High", "why": "Instant window minimize/maximize", "whyDE": "Sofortiges Minimieren/Maximieren", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-VIS-002", "name": "Disable Fade Effects", "nameDE": "Fade-Effekte deaktivieren",
+      "description": "No fade in/out animations", "descriptionDE": "Keine Ein-/Ausblend-Animationen",
+      "category": "visual_effects", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["fade", "visual", "menus"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\Control Panel\\Desktop' -Name 'UserPreferencesMask' -Value ([byte[]](144,18,3,128,16,0,0,0)) -Type Binary -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\Control Panel\\Desktop' -Name 'UserPreferencesMask' -Value ([byte[]](158,30,7,128,18,0,0,0)) -Type Binary -Force",
+      "probeCommand": "$true",
+      "confidence": "High", "why": "Instant menu appearance", "whyDE": "Sofortiges Menü-Erscheinen", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-VIS-003", "name": "Set Visual Effects to Best Performance", "nameDE": "Visuelle Effekte auf Beste Leistung setzen",
+      "description": "Disable all visual effects", "descriptionDE": "Alle visuellen Effekte deaktivieren",
+      "category": "visual_effects", "risk": "Safe", "recommendation": "Verify",
+      "tags": ["visual", "effects", "performance"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\VisualEffects' -Name 'VisualFXSetting' -Value 2 -Type DWord -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\VisualEffects' -Name 'VisualFXSetting' -Value 0 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\VisualEffects' -Name 'VisualFXSetting' -EA SilentlyContinue).VisualFXSetting -eq 2",
+      "confidence": "High", "why": "Maximum snappiness", "whyDE": "Maximale Reaktionsfähigkeit", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-VIS-004", "name": "Disable Cursor Shadow", "nameDE": "Cursor-Schatten deaktivieren",
+      "description": "No mouse cursor shadow", "descriptionDE": "Kein Mauszeiger-Schatten",
+      "category": "visual_effects", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["cursor", "shadow", "mouse"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\Control Panel\\Desktop' -Name 'CursorShadow' -Value 0 -Type DWord -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\Control Panel\\Desktop' -Name 'CursorShadow' -Value 1 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\Control Panel\\Desktop' -Name 'CursorShadow' -EA SilentlyContinue).CursorShadow -eq 0",
+      "confidence": "High", "why": "Slightly less GPU work", "whyDE": "Etwas weniger GPU-Arbeit", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-VIS-005", "name": "Disable Window Shadow", "nameDE": "Fenster-Schatten deaktivieren",
+      "description": "No window drop shadows", "descriptionDE": "Keine Fenster-Schlagschatten",
+      "category": "visual_effects", "risk": "Safe", "recommendation": "Verify",
+      "tags": ["window", "shadow", "visual"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'ListviewShadow' -Value 0 -Type DWord -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'ListviewShadow' -Value 1 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'ListviewShadow' -EA SilentlyContinue).ListviewShadow -eq 0",
+      "confidence": "High", "why": "Less DWM rendering", "whyDE": "Weniger DWM-Rendering", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-VIS-006", "name": "Disable Menu Fade Animation", "nameDE": "Menü-Fade Animation deaktivieren",
+      "description": "Instant menu appearance", "descriptionDE": "Sofortiges Menü-Erscheinen",
+      "category": "visual_effects", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["menu", "fade", "animation"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\Control Panel\\Desktop' -Name 'MenuShowDelay' -Value '0' -Type String -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\Control Panel\\Desktop' -Name 'MenuShowDelay' -Value '400' -Type String -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\Control Panel\\Desktop' -Name 'MenuShowDelay' -EA SilentlyContinue).MenuShowDelay -eq '0'",
+      "confidence": "High", "why": "Zero delay menus", "whyDE": "Null-Verzögerung Menüs", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-VIS-007", "name": "Disable Combo Box Animation", "nameDE": "Combo Box Animation deaktivieren",
+      "description": "Instant dropdown menus", "descriptionDE": "Sofortige Dropdown-Menüs",
+      "category": "visual_effects", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["combobox", "dropdown", "animation"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\Control Panel\\Desktop' -Name 'ComboBoxAnimation' -Value 0 -Type DWord -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\Control Panel\\Desktop' -Name 'ComboBoxAnimation' -Value 1 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\Control Panel\\Desktop' -Name 'ComboBoxAnimation' -EA SilentlyContinue).ComboBoxAnimation -eq 0",
+      "confidence": "High", "why": "Faster dropdown menus", "whyDE": "Schnellere Dropdown-Menüs", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-VIS-008", "name": "Disable Smooth Scrolling", "nameDE": "Smooth Scrolling deaktivieren",
+      "description": "Instant scroll jumps", "descriptionDE": "Sofortige Scroll-Sprünge",
+      "category": "visual_effects", "risk": "Safe", "recommendation": "Verify",
+      "tags": ["scroll", "smooth", "animation"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\Control Panel\\Desktop' -Name 'SmoothScroll' -Value 0 -Type DWord -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\Control Panel\\Desktop' -Name 'SmoothScroll' -Value 1 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\Control Panel\\Desktop' -Name 'SmoothScroll' -EA SilentlyContinue).SmoothScroll -eq 0",
+      "confidence": "High", "why": "Direct scroll response", "whyDE": "Direkte Scroll-Reaktion", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-VIS-009", "name": "Disable Taskbar Animations", "nameDE": "Taskleisten-Animationen deaktivieren",
+      "description": "No taskbar button animations", "descriptionDE": "Keine Taskleisten-Button Animationen",
+      "category": "visual_effects", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["taskbar", "animation", "buttons"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'TaskbarAnimations' -Value 0 -Type DWord -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'TaskbarAnimations' -Value 1 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'TaskbarAnimations' -EA SilentlyContinue).TaskbarAnimations -eq 0",
+      "confidence": "High", "why": "Snappy taskbar", "whyDE": "Reaktionsfähige Taskleiste", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-VIS-010", "name": "Disable Tooltip Fade", "nameDE": "Tooltip Fade deaktivieren",
+      "description": "Instant tooltips", "descriptionDE": "Sofortige Tooltips",
+      "category": "visual_effects", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["tooltip", "fade", "animation"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\Control Panel\\Desktop' -Name 'TooltipAnimation' -Value 0 -Type DWord -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\Control Panel\\Desktop' -Name 'TooltipAnimation' -Value 1 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\Control Panel\\Desktop' -Name 'TooltipAnimation' -EA SilentlyContinue).TooltipAnimation -eq 0",
+      "confidence": "High", "why": "Faster tooltip display", "whyDE": "Schnellere Tooltip-Anzeige", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-VIS-011", "name": "Disable Selection Fade", "nameDE": "Auswahl-Fade deaktivieren",
+      "description": "No selection rectangle fade", "descriptionDE": "Kein Auswahl-Rechteck Fade",
+      "category": "visual_effects", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["selection", "fade", "rectangle"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\Control Panel\\Desktop' -Name 'SelectionFade' -Value 0 -Type DWord -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\Control Panel\\Desktop' -Name 'SelectionFade' -Value 1 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\Control Panel\\Desktop' -Name 'SelectionFade' -EA SilentlyContinue).SelectionFade -eq 0",
+      "confidence": "High", "why": "Instant selection", "whyDE": "Sofortige Auswahl", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-VIS-012", "name": "Disable Cursor Blink", "nameDE": "Cursor-Blinken deaktivieren",
+      "description": "Static text cursor", "descriptionDE": "Statischer Text-Cursor",
+      "category": "visual_effects", "risk": "Safe", "recommendation": "Verify",
+      "tags": ["cursor", "blink", "text"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\Control Panel\\Desktop' -Name 'CursorBlinkRate' -Value '-1' -Type String -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\Control Panel\\Desktop' -Name 'CursorBlinkRate' -Value '530' -Type String -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\Control Panel\\Desktop' -Name 'CursorBlinkRate' -EA SilentlyContinue).CursorBlinkRate -eq '-1'",
+      "confidence": "High", "why": "No distraction from blinking", "whyDE": "Keine Ablenkung vom Blinken", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-VIS-013", "name": "Disable Font Smoothing", "nameDE": "Font Smoothing deaktivieren",
+      "description": "No ClearType font smoothing", "descriptionDE": "Kein ClearType Font-Smoothing",
+      "category": "visual_effects", "risk": "Safe", "recommendation": "NotRecommended",
+      "tags": ["font", "smoothing", "cleartype"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\Control Panel\\Desktop' -Name 'FontSmoothing' -Value '0' -Type String -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\Control Panel\\Desktop' -Name 'FontSmoothing' -Value '2' -Type String -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\Control Panel\\Desktop' -Name 'FontSmoothing' -EA SilentlyContinue).FontSmoothing -eq '0'",
+      "confidence": "High", "why": "Ugly fonts - test only", "whyDE": "Hässliche Schriften - nur testen", "beginnerSafe": false
+    },
+    {
+      "id": "TGF-VIS-014", "name": "Enable Show Window Contents While Dragging", "nameDE": "Fensterinhalt beim Ziehen anzeigen aktivieren",
+      "description": "Show content when moving windows", "descriptionDE": "Inhalt beim Verschieben anzeigen",
+      "category": "visual_effects", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["window", "drag", "content"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\Control Panel\\Desktop' -Name 'DragFullWindows' -Value '1' -Type String -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\Control Panel\\Desktop' -Name 'DragFullWindows' -Value '0' -Type String -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\Control Panel\\Desktop' -Name 'DragFullWindows' -EA SilentlyContinue).DragFullWindows -eq '1'",
+      "confidence": "High", "why": "See window while moving", "whyDE": "Fenster beim Verschieben sehen", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-VIS-015", "name": "Disable Wallpaper Compression", "nameDE": "Wallpaper-Kompression deaktivieren",
+      "description": "Full quality desktop wallpaper", "descriptionDE": "Volle Qualität Desktop-Hintergrund",
+      "category": "visual_effects", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["wallpaper", "compression", "quality"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\Control Panel\\Desktop' -Name 'JPEGImportQuality' -Value 100 -Type DWord -Force",
+      "undoCommand": "Remove-ItemProperty -Path 'HKCU:\\Control Panel\\Desktop' -Name 'JPEGImportQuality' -Force -EA SilentlyContinue",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\Control Panel\\Desktop' -Name 'JPEGImportQuality' -EA SilentlyContinue).JPEGImportQuality -eq 100",
+      "confidence": "High", "why": "Sharp wallpaper", "whyDE": "Scharfer Hintergrund", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-VIS-016", "name": "Set Dark Mode", "nameDE": "Dark Mode setzen",
+      "description": "Enable dark theme", "descriptionDE": "Dunkles Theme aktivieren",
+      "category": "visual_effects", "risk": "Safe", "recommendation": "Verify",
+      "tags": ["dark", "theme", "mode"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize' -Name 'AppsUseLightTheme' -Value 0 -Type DWord -Force; Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize' -Name 'SystemUsesLightTheme' -Value 0 -Type DWord -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize' -Name 'AppsUseLightTheme' -Value 1 -Type DWord -Force; Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize' -Name 'SystemUsesLightTheme' -Value 1 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize' -Name 'AppsUseLightTheme' -EA SilentlyContinue).AppsUseLightTheme -eq 0",
+      "confidence": "High", "why": "Easier on eyes", "whyDE": "Angenehmer für die Augen", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-VIS-017", "name": "Set Accent Color on Titlebar", "nameDE": "Akzentfarbe auf Titelleiste setzen",
+      "description": "Colored window titlebars", "descriptionDE": "Farbige Fenster-Titelleisten",
+      "category": "visual_effects", "risk": "Safe", "recommendation": "Verify",
+      "tags": ["accent", "titlebar", "color"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\DWM' -Name 'ColorPrevalence' -Value 1 -Type DWord -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\DWM' -Name 'ColorPrevalence' -Value 0 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\DWM' -Name 'ColorPrevalence' -EA SilentlyContinue).ColorPrevalence -eq 1",
+      "confidence": "High", "why": "Colorful titlebar", "whyDE": "Farbige Titelleiste", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-VIS-018", "name": "Disable Lock Screen", "nameDE": "Sperrbildschirm deaktivieren",
+      "description": "Skip lock screen", "descriptionDE": "Sperrbildschirm überspringen",
+      "category": "visual_effects", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["lockscreen", "login", "skip"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "New-Item -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\Personalization' -Force -EA SilentlyContinue | Out-Null; Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\Personalization' -Name 'NoLockScreen' -Value 1 -Type DWord -Force",
+      "undoCommand": "Remove-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\Personalization' -Name 'NoLockScreen' -Force -EA SilentlyContinue",
+      "probeCommand": "(Get-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\Personalization' -Name 'NoLockScreen' -EA SilentlyContinue).NoLockScreen -eq 1",
+      "confidence": "High", "why": "Faster login", "whyDE": "Schnellerer Login", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-VIS-019", "name": "Set Solid Color Background", "nameDE": "Einfarbigen Hintergrund setzen",
+      "description": "Solid black desktop", "descriptionDE": "Einfarbig schwarzer Desktop",
+      "category": "visual_effects", "risk": "Safe", "recommendation": "Verify",
+      "tags": ["wallpaper", "solid", "black"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\Control Panel\\Desktop' -Name 'WallPaper' -Value '' -Type String -Force; Set-ItemProperty -Path 'HKCU:\\Control Panel\\Colors' -Name 'Background' -Value '0 0 0' -Type String -Force; rundll32.exe user32.dll, UpdatePerUserSystemParameters",
+      "undoCommand": "Write-Host 'Set wallpaper in Settings'",
+      "probeCommand": "$true",
+      "confidence": "High", "why": "Minimal GPU usage", "whyDE": "Minimale GPU-Nutzung", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-VIS-020", "name": "Disable Desktop Icons", "nameDE": "Desktop-Icons deaktivieren",
+      "description": "Hide all desktop icons", "descriptionDE": "Alle Desktop-Icons verstecken",
+      "category": "visual_effects", "risk": "Safe", "recommendation": "Verify",
+      "tags": ["desktop", "icons", "hide"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'HideIcons' -Value 1 -Type DWord -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'HideIcons' -Value 0 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'HideIcons' -EA SilentlyContinue).HideIcons -eq 1",
+      "confidence": "High", "why": "Clean desktop", "whyDE": "Sauberer Desktop", "beginnerSafe": true
+    }
+  ]
+}

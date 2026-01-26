@@ -1,0 +1,209 @@
+{
+  "category": "privacy_extended",
+  "categoryName": "Privacy Extended Tweaks",
+  "categoryNameDE": "Privatsphäre Erweiterte Tweaks",
+  "description": "Advanced privacy settings",
+  "descriptionDE": "Erweiterte Privatsphäre-Einstellungen",
+  "tweaks": [
+    {
+      "id": "TGF-PRV-001", "name": "Disable Camera Access", "nameDE": "Kamera-Zugriff deaktivieren",
+      "description": "Block camera access", "descriptionDE": "Kamera-Zugriff blockieren",
+      "category": "privacy_extended", "risk": "Safe", "recommendation": "Verify",
+      "tags": ["camera", "access", "privacy"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\webcam' -Name 'Value' -Value 'Deny' -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\webcam' -Name 'Value' -Value 'Allow' -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\webcam' -Name 'Value' -EA SilentlyContinue).Value -eq 'Deny'",
+      "confidence": "High", "why": "No app camera access", "whyDE": "Kein App-Kamerazugriff", "beginnerSafe": false
+    },
+    {
+      "id": "TGF-PRV-002", "name": "Disable Microphone Access", "nameDE": "Mikrofon-Zugriff deaktivieren",
+      "description": "Block microphone access", "descriptionDE": "Mikrofon-Zugriff blockieren",
+      "category": "privacy_extended", "risk": "Safe", "recommendation": "Verify",
+      "tags": ["microphone", "access", "privacy"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\microphone' -Name 'Value' -Value 'Deny' -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\microphone' -Name 'Value' -Value 'Allow' -Force",
+      "probeCommand": "$true",
+      "confidence": "High", "why": "No app microphone access", "whyDE": "Kein App-Mikrofonzugriff", "beginnerSafe": false
+    },
+    {
+      "id": "TGF-PRV-003", "name": "Disable Location Access", "nameDE": "Standort-Zugriff deaktivieren",
+      "description": "Block location tracking", "descriptionDE": "Standort-Tracking blockieren",
+      "category": "privacy_extended", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["location", "access", "privacy"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\location' -Name 'Value' -Value 'Deny' -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\location' -Name 'Value' -Value 'Allow' -Force",
+      "probeCommand": "$true",
+      "confidence": "High", "why": "No location tracking", "whyDE": "Kein Standort-Tracking", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-PRV-004", "name": "Disable Notifications Access", "nameDE": "Benachrichtigungs-Zugriff deaktivieren",
+      "description": "Block notification access", "descriptionDE": "Benachrichtigungs-Zugriff blockieren",
+      "category": "privacy_extended", "risk": "Safe", "recommendation": "Verify",
+      "tags": ["notifications", "access", "privacy"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\userNotificationListener' -Name 'Value' -Value 'Deny' -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\userNotificationListener' -Name 'Value' -Value 'Allow' -Force",
+      "probeCommand": "$true",
+      "confidence": "High", "why": "No notification reading", "whyDE": "Kein Benachrichtigungs-Lesen", "beginnerSafe": false
+    },
+    {
+      "id": "TGF-PRV-005", "name": "Disable Account Info Access", "nameDE": "Kontoinformations-Zugriff deaktivieren",
+      "description": "Block account info access", "descriptionDE": "Kontoinformations-Zugriff blockieren",
+      "category": "privacy_extended", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["account", "info", "privacy"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\userAccountInformation' -Name 'Value' -Value 'Deny' -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\userAccountInformation' -Name 'Value' -Value 'Allow' -Force",
+      "probeCommand": "$true",
+      "confidence": "High", "why": "No account info sharing", "whyDE": "Keine Kontoinformationen teilen", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-PRV-006", "name": "Disable Contacts Access", "nameDE": "Kontakte-Zugriff deaktivieren",
+      "description": "Block contacts access", "descriptionDE": "Kontakte-Zugriff blockieren",
+      "category": "privacy_extended", "risk": "Safe", "recommendation": "Verify",
+      "tags": ["contacts", "access", "privacy"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\contacts' -Name 'Value' -Value 'Deny' -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\contacts' -Name 'Value' -Value 'Allow' -Force",
+      "probeCommand": "$true",
+      "confidence": "High", "why": "No contacts sharing", "whyDE": "Keine Kontakte teilen", "beginnerSafe": false
+    },
+    {
+      "id": "TGF-PRV-007", "name": "Disable Calendar Access", "nameDE": "Kalender-Zugriff deaktivieren",
+      "description": "Block calendar access", "descriptionDE": "Kalender-Zugriff blockieren",
+      "category": "privacy_extended", "risk": "Safe", "recommendation": "Verify",
+      "tags": ["calendar", "access", "privacy"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\appointments' -Name 'Value' -Value 'Deny' -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\appointments' -Name 'Value' -Value 'Allow' -Force",
+      "probeCommand": "$true",
+      "confidence": "High", "why": "No calendar sharing", "whyDE": "Keinen Kalender teilen", "beginnerSafe": false
+    },
+    {
+      "id": "TGF-PRV-008", "name": "Disable Phone Calls Access", "nameDE": "Telefonanruf-Zugriff deaktivieren",
+      "description": "Block phone calls access", "descriptionDE": "Telefonanruf-Zugriff blockieren",
+      "category": "privacy_extended", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["phone", "calls", "privacy"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\phoneCall' -Name 'Value' -Value 'Deny' -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\phoneCall' -Name 'Value' -Value 'Allow' -Force",
+      "probeCommand": "$true",
+      "confidence": "High", "why": "No phone access", "whyDE": "Kein Telefonzugriff", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-PRV-009", "name": "Disable Call History Access", "nameDE": "Anrufverlauf-Zugriff deaktivieren",
+      "description": "Block call history access", "descriptionDE": "Anrufverlauf-Zugriff blockieren",
+      "category": "privacy_extended", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["call", "history", "privacy"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\phoneCallHistory' -Name 'Value' -Value 'Deny' -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\phoneCallHistory' -Name 'Value' -Value 'Allow' -Force",
+      "probeCommand": "$true",
+      "confidence": "High", "why": "No call history", "whyDE": "Kein Anrufverlauf", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-PRV-010", "name": "Disable Email Access", "nameDE": "Email-Zugriff deaktivieren",
+      "description": "Block email access", "descriptionDE": "Email-Zugriff blockieren",
+      "category": "privacy_extended", "risk": "Safe", "recommendation": "Verify",
+      "tags": ["email", "access", "privacy"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\email' -Name 'Value' -Value 'Deny' -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\email' -Name 'Value' -Value 'Allow' -Force",
+      "probeCommand": "$true",
+      "confidence": "High", "why": "No email reading", "whyDE": "Kein Email-Lesen", "beginnerSafe": false
+    },
+    {
+      "id": "TGF-PRV-011", "name": "Disable Tasks Access", "nameDE": "Aufgaben-Zugriff deaktivieren",
+      "description": "Block tasks access", "descriptionDE": "Aufgaben-Zugriff blockieren",
+      "category": "privacy_extended", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["tasks", "access", "privacy"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\userDataTasks' -Name 'Value' -Value 'Deny' -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\userDataTasks' -Name 'Value' -Value 'Allow' -Force",
+      "probeCommand": "$true",
+      "confidence": "High", "why": "No tasks sharing", "whyDE": "Keine Aufgaben teilen", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-PRV-012", "name": "Disable Messaging Access", "nameDE": "Messaging-Zugriff deaktivieren",
+      "description": "Block messaging access", "descriptionDE": "Messaging-Zugriff blockieren",
+      "category": "privacy_extended", "risk": "Safe", "recommendation": "Verify",
+      "tags": ["messaging", "access", "privacy"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\chat' -Name 'Value' -Value 'Deny' -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\chat' -Name 'Value' -Value 'Allow' -Force",
+      "probeCommand": "$true",
+      "confidence": "High", "why": "No messaging reading", "whyDE": "Kein Messaging-Lesen", "beginnerSafe": false
+    },
+    {
+      "id": "TGF-PRV-013", "name": "Disable Radios Access", "nameDE": "Radios-Zugriff deaktivieren",
+      "description": "Block radio control", "descriptionDE": "Radio-Kontrolle blockieren",
+      "category": "privacy_extended", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["radios", "access", "privacy"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\radios' -Name 'Value' -Value 'Deny' -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\radios' -Name 'Value' -Value 'Allow' -Force",
+      "probeCommand": "$true",
+      "confidence": "High", "why": "No radio control", "whyDE": "Keine Radio-Kontrolle", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-PRV-014", "name": "Disable Bluetooth Sync", "nameDE": "Bluetooth-Sync deaktivieren",
+      "description": "Block Bluetooth sync", "descriptionDE": "Bluetooth-Sync blockieren",
+      "category": "privacy_extended", "risk": "Safe", "recommendation": "Verify",
+      "tags": ["bluetooth", "sync", "privacy"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\bluetoothSync' -Name 'Value' -Value 'Deny' -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\bluetoothSync' -Name 'Value' -Value 'Allow' -Force",
+      "probeCommand": "$true",
+      "confidence": "High", "why": "No Bluetooth sync", "whyDE": "Keine Bluetooth-Sync", "beginnerSafe": false
+    },
+    {
+      "id": "TGF-PRV-015", "name": "Disable App Diagnostics", "nameDE": "App-Diagnose deaktivieren",
+      "description": "Block app diagnostics", "descriptionDE": "App-Diagnose blockieren",
+      "category": "privacy_extended", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["app", "diagnostics", "privacy"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\appDiagnostics' -Name 'Value' -Value 'Deny' -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\appDiagnostics' -Name 'Value' -Value 'Allow' -Force",
+      "probeCommand": "$true",
+      "confidence": "High", "why": "No app diagnostics", "whyDE": "Keine App-Diagnose", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-PRV-016", "name": "Disable Documents Library Access", "nameDE": "Dokumentenbibliothek-Zugriff deaktivieren",
+      "description": "Block documents access", "descriptionDE": "Dokumente-Zugriff blockieren",
+      "category": "privacy_extended", "risk": "Safe", "recommendation": "Verify",
+      "tags": ["documents", "library", "privacy"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\documentsLibrary' -Name 'Value' -Value 'Deny' -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\documentsLibrary' -Name 'Value' -Value 'Allow' -Force",
+      "probeCommand": "$true",
+      "confidence": "High", "why": "No document access", "whyDE": "Kein Dokumentenzugriff", "beginnerSafe": false
+    },
+    {
+      "id": "TGF-PRV-017", "name": "Disable Pictures Library Access", "nameDE": "Bilderbibliothek-Zugriff deaktivieren",
+      "description": "Block pictures access", "descriptionDE": "Bilder-Zugriff blockieren",
+      "category": "privacy_extended", "risk": "Safe", "recommendation": "Verify",
+      "tags": ["pictures", "library", "privacy"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\picturesLibrary' -Name 'Value' -Value 'Deny' -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\picturesLibrary' -Name 'Value' -Value 'Allow' -Force",
+      "probeCommand": "$true",
+      "confidence": "High", "why": "No picture access", "whyDE": "Kein Bilderzugriff", "beginnerSafe": false
+    },
+    {
+      "id": "TGF-PRV-018", "name": "Disable Videos Library Access", "nameDE": "Videobibliothek-Zugriff deaktivieren",
+      "description": "Block videos access", "descriptionDE": "Videos-Zugriff blockieren",
+      "category": "privacy_extended", "risk": "Safe", "recommendation": "Verify",
+      "tags": ["videos", "library", "privacy"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\videosLibrary' -Name 'Value' -Value 'Deny' -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\videosLibrary' -Name 'Value' -Value 'Allow' -Force",
+      "probeCommand": "$true",
+      "confidence": "High", "why": "No video access", "whyDE": "Kein Videozugriff", "beginnerSafe": false
+    },
+    {
+      "id": "TGF-PRV-019", "name": "Disable File System Access", "nameDE": "Dateisystem-Zugriff deaktivieren",
+      "description": "Block file system access", "descriptionDE": "Dateisystem-Zugriff blockieren",
+      "category": "privacy_extended", "risk": "Fast", "recommendation": "NotRecommended",
+      "tags": ["filesystem", "access", "privacy"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\broadFileSystemAccess' -Name 'Value' -Value 'Deny' -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\broadFileSystemAccess' -Name 'Value' -Value 'Allow' -Force",
+      "probeCommand": "$true",
+      "confidence": "Medium", "why": "May break apps", "whyDE": "Kann Apps brechen", "beginnerSafe": false
+    },
+    {
+      "id": "TGF-PRV-020", "name": "Disable Screenshot Access", "nameDE": "Screenshot-Zugriff deaktivieren",
+      "description": "Block screenshot access", "descriptionDE": "Screenshot-Zugriff blockieren",
+      "category": "privacy_extended", "risk": "Safe", "recommendation": "Verify",
+      "tags": ["screenshot", "access", "privacy"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\graphicsCaptureProgrammatic' -Name 'Value' -Value 'Deny' -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\graphicsCaptureProgrammatic' -Name 'Value' -Value 'Allow' -Force",
+      "probeCommand": "$true",
+      "confidence": "High", "why": "No screenshot capture", "whyDE": "Keine Screenshot-Erfassung", "beginnerSafe": false
+    }
+  ]
+}

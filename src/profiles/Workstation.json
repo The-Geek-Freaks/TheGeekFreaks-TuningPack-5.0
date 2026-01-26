@@ -1,0 +1,54 @@
+{
+  "id": "Workstation",
+  "name": "Workstation",
+  "nameDE": "Workstation",
+  "description": "Productivity-focused optimization. 100+ safe tweaks for stability, privacy, and smooth workflow without breaking work apps.",
+  "descriptionDE": "Produktivitätsfokussierte Optimierung. 100+ sichere Tweaks für Stabilität, Privatsphäre und flüssigen Workflow ohne Arbeits-Apps zu brechen.",
+  "category": "work",
+  "riskLevel": "Safe",
+  "targetAudience": "intermediate",
+  "estimatedTime": "5-8 minutes",
+  "requiresReboot": false,
+  "author": "TheGeekFreaks",
+  "version": "2.0.0",
+  "tweaks": [
+    "TGF-FPS-001", "TGF-FPS-002", "TGF-FPS-003", "TGF-FPS-008", "TGF-FPS-009",
+    "TGF-FPS-036", "TGF-FPS-037", "TGF-FPS-038", "TGF-FPS-039", "TGF-FPS-040",
+    "TGF-PS-001", "TGF-PS-002", "TGF-PS-003", "TGF-PS-004", "TGF-PS-005",
+    "TGF-PS-006", "TGF-PS-007", "TGF-PS-008", "TGF-PS-009", "TGF-PS-010",
+    "TGF-PRI-001", "TGF-PRI-002", "TGF-PRI-003", "TGF-PRI-004", "TGF-PRI-005",
+    "TGF-PRI-006", "TGF-PRI-007", "TGF-PRI-008", "TGF-PRI-009", "TGF-PRI-010",
+    "TGF-TEL-001", "TGF-TEL-002", "TGF-TEL-003", "TGF-TEL-004", "TGF-TEL-005",
+    "TGF-TEL-006", "TGF-TEL-007", "TGF-TEL-008", "TGF-TEL-009", "TGF-TEL-010",
+    "TGF-NET-001", "TGF-NET-002", "TGF-NET-007", "TGF-NET-008",
+    "TGF-DEB-001", "TGF-DEB-002", "TGF-DEB-005", "TGF-DEB-006", "TGF-DEB-007",
+    "TGF-DEB-009", "TGF-DEB-011", "TGF-DEB-012",
+    "TGF-TSK-001", "TGF-TSK-002", "TGF-TSK-003", "TGF-TSK-004", "TGF-TSK-005",
+    "TGF-TSK-006", "TGF-TSK-007", "TGF-TSK-008", "TGF-TSK-009", "TGF-TSK-010",
+    "TGF-SVC-001", "TGF-SVC-002", "TGF-SVC-003", "TGF-SVC-004", "TGF-SVC-005",
+    "TGF-SVC-006", "TGF-SVC-007", "TGF-SVC-008", "TGF-SVC-009", "TGF-SVC-010",
+    "TGF-UIR-001", "TGF-UIR-002", "TGF-UIR-003", "TGF-UIR-004", "TGF-UIR-005",
+    "TGF-UIR-006", "TGF-UIR-007", "TGF-UIR-008", "TGF-UIR-009", "TGF-UIR-010",
+    "TGF-VIS-001", "TGF-VIS-002", "TGF-VIS-003", "TGF-VIS-004", "TGF-VIS-005",
+    "TGF-USR-001", "TGF-USR-002", "TGF-USR-003", "TGF-USR-004", "TGF-USR-005",
+    "TGF-MEM-001", "TGF-MEM-007", "TGF-MEM-010",
+    "TGF-AUD-001", "TGF-AUD-002", "TGF-AUD-003", "TGF-AUD-004",
+    "TGF-EXE-021", "TGF-EXE-022", "TGF-EXE-023",
+    "TGF-INP-021", "TGF-INP-022",
+    "TGF-PWR-GAMEDVR-001", "TGF-PWR-GAMEBAR-001"
+  ],
+  "excludedTweaks": [
+    "TGF-LAT-008",
+    "TGF-LAT-009"
+  ],
+  "preApplyChecks": [
+    "isAdmin"
+  ],
+  "postApplyActions": [],
+  "warnings": [
+    "This profile prioritizes stability over maximum performance",
+    "Search indexing is kept enabled for productivity",
+    "Some background services remain for Office/work apps"
+  ],
+  "tags": ["work", "productivity", "stable", "office"]
+}

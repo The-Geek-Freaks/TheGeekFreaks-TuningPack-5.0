@@ -1,0 +1,159 @@
+{
+  "category": "audio_extended",
+  "categoryName": "Audio Extended Tweaks",
+  "categoryNameDE": "Audio Erweiterte Tweaks",
+  "description": "Extended audio and multimedia tweaks",
+  "descriptionDE": "Erweiterte Audio und Multimedia Tweaks",
+  "tweaks": [
+    {
+      "id": "TGF-AUD-001", "name": "Set Audio Latency to Minimum", "nameDE": "Audio Latenz auf Minimum setzen",
+      "description": "Low latency audio buffer", "descriptionDE": "Low-Latency Audio-Buffer",
+      "category": "audio_extended", "risk": "Fast", "recommendation": "Verify",
+      "tags": ["audio", "latency", "buffer"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Write-Host 'Set audio buffer to minimum in game/application settings for lowest latency'",
+      "undoCommand": "Write-Host 'Set audio buffer to default in game/application settings'",
+      "probeCommand": "$true",
+      "confidence": "High", "why": "Lower audio delay", "whyDE": "Niedrigere Audio-Verzögerung", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-AUD-002", "name": "Disable Audio Enhancements", "nameDE": "Audio Verbesserungen deaktivieren",
+      "description": "Disable all audio enhancements", "descriptionDE": "Alle Audio-Verbesserungen deaktivieren",
+      "category": "audio_extended", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["audio", "enhancements", "processing"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Write-Host 'Sound Settings > Playback device > Properties > Enhancements > Disable all enhancements'",
+      "undoCommand": "Write-Host 'Sound Settings > Playback device > Properties > Enhancements > Enable enhancements'",
+      "probeCommand": "$true",
+      "confidence": "High", "why": "No post-processing delay", "whyDE": "Keine Nachbearbeitungs-Verzögerung", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-AUD-003", "name": "Set Exclusive Mode", "nameDE": "Exklusiv-Modus setzen",
+      "description": "Allow exclusive mode access", "descriptionDE": "Exklusiven Modus-Zugriff erlauben",
+      "category": "audio_extended", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["audio", "exclusive", "wasapi"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Write-Host 'Sound Settings > Playback device > Properties > Advanced > Enable Exclusive Mode'",
+      "undoCommand": "Write-Host 'Sound Settings > Playback device > Properties > Advanced > Disable Exclusive Mode'",
+      "probeCommand": "$true",
+      "confidence": "High", "why": "Direct audio access", "whyDE": "Direkter Audio-Zugriff", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-AUD-004", "name": "Set Sample Rate to 48000 Hz", "nameDE": "Sample Rate auf 48000 Hz setzen",
+      "description": "Standard sample rate for games", "descriptionDE": "Standard Sample-Rate für Spiele",
+      "category": "audio_extended", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["audio", "samplerate", "quality"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Write-Host 'Sound Settings > Playback device > Properties > Advanced > 24 bit, 48000 Hz'",
+      "undoCommand": "Write-Host 'Sound Settings > Playback device > Properties > Advanced > Default'",
+      "probeCommand": "$true",
+      "confidence": "High", "why": "Game audio is usually 48kHz", "whyDE": "Spiele-Audio ist normalerweise 48kHz", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-AUD-005", "name": "Disable Spatial Sound", "nameDE": "Spatial Sound deaktivieren",
+      "description": "Disable Windows Sonic/Dolby", "descriptionDE": "Windows Sonic/Dolby deaktivieren",
+      "category": "audio_extended", "risk": "Safe", "recommendation": "Verify",
+      "tags": ["audio", "spatial", "3d"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Write-Host 'Sound Settings > Playback device > Spatial sound > Off'",
+      "undoCommand": "Write-Host 'Sound Settings > Playback device > Spatial sound > Windows Sonic'",
+      "probeCommand": "$true",
+      "confidence": "High", "why": "Use game's own audio positioning", "whyDE": "Spiel's eigene Audio-Positionierung verwenden", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-AUD-006", "name": "Disable Communication Device Reduction", "nameDE": "Kommunikationsgeräte-Reduktion deaktivieren",
+      "description": "No volume reduction on calls", "descriptionDE": "Keine Lautstärke-Reduktion bei Anrufen",
+      "category": "audio_extended", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["audio", "communication", "volume"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Multimedia\\Audio' -Name 'UserDuckingPreference' -Value 3 -Type DWord -Force -EA SilentlyContinue; New-Item -Path 'HKCU:\\SOFTWARE\\Microsoft\\Multimedia\\Audio' -Force -EA SilentlyContinue | Out-Null",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Multimedia\\Audio' -Name 'UserDuckingPreference' -Value 0 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Multimedia\\Audio' -Name 'UserDuckingPreference' -EA SilentlyContinue).UserDuckingPreference -eq 3",
+      "confidence": "High", "why": "No audio ducking", "whyDE": "Kein Audio-Ducking", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-AUD-007", "name": "Disable Windows Audio Service Recovery", "nameDE": "Windows Audio Service Recovery deaktivieren",
+      "description": "Faster audio service restart", "descriptionDE": "Schnellerer Audio-Dienst Neustart",
+      "category": "audio_extended", "risk": "Safe", "recommendation": "Verify",
+      "tags": ["audio", "service", "recovery"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "sc failure Audiosrv reset= 0 actions= restart/0/restart/0/restart/0",
+      "undoCommand": "sc failure Audiosrv reset= 86400 actions= restart/60000/restart/120000//0",
+      "probeCommand": "$true",
+      "confidence": "High", "why": "Immediate audio recovery", "whyDE": "Sofortige Audio-Wiederherstellung", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-AUD-008", "name": "Set AudioEndpointBuilder to Auto Start", "nameDE": "AudioEndpointBuilder auf Auto Start setzen",
+      "description": "Ensure audio endpoints ready", "descriptionDE": "Audio-Endpoints bereit sicherstellen",
+      "category": "audio_extended", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["audio", "endpoint", "service"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-Service -Name AudioEndpointBuilder -StartupType Automatic",
+      "undoCommand": "Set-Service -Name AudioEndpointBuilder -StartupType Manual",
+      "probeCommand": "(Get-Service -Name AudioEndpointBuilder -EA SilentlyContinue).StartType -eq 'Automatic'",
+      "confidence": "High", "why": "Audio devices always detected", "whyDE": "Audio-Geräte immer erkannt", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-AUD-009", "name": "Disable Realtek HD Audio Manager Autostart", "nameDE": "Realtek HD Audio Manager Autostart deaktivieren",
+      "description": "Remove Realtek from startup", "descriptionDE": "Realtek aus Autostart entfernen",
+      "category": "audio_extended", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["realtek", "startup", "autorun"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Remove-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run' -Name 'RtHDVCpl' -Force -EA SilentlyContinue; Remove-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run' -Name 'RtHDVBg' -Force -EA SilentlyContinue",
+      "undoCommand": "Write-Host 'Reinstall Realtek drivers to restore'",
+      "probeCommand": "$true",
+      "confidence": "High", "why": "Audio still works without tray icon", "whyDE": "Audio funktioniert noch ohne Tray-Icon", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-AUD-010", "name": "Disable Audio Device Startup Sound", "nameDE": "Audio Device Startup Sound deaktivieren",
+      "description": "No Windows startup sound", "descriptionDE": "Kein Windows Startup-Sound",
+      "category": "audio_extended", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["audio", "startup", "sound"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Authentication\\LogonUI\\BootAnimation' -Name 'DisableStartupSound' -Value 1 -Type DWord -Force -EA SilentlyContinue; New-Item -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Authentication\\LogonUI\\BootAnimation' -Force -EA SilentlyContinue | Out-Null",
+      "undoCommand": "Remove-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Authentication\\LogonUI\\BootAnimation' -Name 'DisableStartupSound' -Force -EA SilentlyContinue",
+      "probeCommand": "$true",
+      "confidence": "High", "why": "Silent boot", "whyDE": "Stiller Boot", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-AUD-011", "name": "Disable System Sounds", "nameDE": "System-Sounds deaktivieren",
+      "description": "No Windows notification sounds", "descriptionDE": "Keine Windows Benachrichtigungs-Sounds",
+      "category": "audio_extended", "risk": "Safe", "recommendation": "Verify",
+      "tags": ["audio", "system", "sounds"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\AppEvents\\Schemes' -Name '(Default)' -Value '.None' -Type String -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\AppEvents\\Schemes' -Name '(Default)' -Value '.Default' -Type String -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\AppEvents\\Schemes' -Name '(Default)' -EA SilentlyContinue).'(Default)' -eq '.None'",
+      "confidence": "High", "why": "No system beeps", "whyDE": "Keine System-Beeps", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-AUD-012", "name": "Set Voice Chat Microphone Priority", "nameDE": "Voice Chat Mikrofon-Priorität setzen",
+      "description": "Set default communication device", "descriptionDE": "Standard-Kommunikationsgerät setzen",
+      "category": "audio_extended", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["microphone", "voicechat", "priority"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Write-Host 'Sound Settings > Recording > Right-click preferred mic > Set as Default Communication Device'",
+      "undoCommand": "Write-Host 'Sound Settings > Recording > Right-click preferred mic > Set as Default'",
+      "probeCommand": "$true",
+      "confidence": "High", "why": "Correct mic in Discord/games", "whyDE": "Richtiges Mikrofon in Discord/Spielen", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-AUD-013", "name": "Disable Microphone Boost", "nameDE": "Mikrofonverstärkung deaktivieren",
+      "description": "No microphone boost for cleaner audio", "descriptionDE": "Keine Mikrofonverstärkung für sauberes Audio",
+      "category": "audio_extended", "risk": "Safe", "recommendation": "Verify",
+      "tags": ["microphone", "boost", "quality"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Write-Host 'Sound Settings > Recording > Microphone > Properties > Levels > Microphone Boost: 0 dB'",
+      "undoCommand": "Write-Host 'Sound Settings > Recording > Microphone > Properties > Levels > Microphone Boost: +10 dB'",
+      "probeCommand": "$true",
+      "confidence": "High", "why": "Less noise, cleaner audio", "whyDE": "Weniger Rauschen, sauberes Audio", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-AUD-014", "name": "Disable Listen to This Device", "nameDE": "Dieses Gerät abhören deaktivieren",
+      "description": "No microphone monitoring", "descriptionDE": "Kein Mikrofon-Monitoring",
+      "category": "audio_extended", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["microphone", "listen", "monitoring"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Write-Host 'Sound Settings > Recording > Microphone > Properties > Listen > Uncheck Listen to this device'",
+      "undoCommand": "Write-Host 'Sound Settings > Recording > Microphone > Properties > Listen > Check Listen to this device'",
+      "probeCommand": "$true",
+      "confidence": "High", "why": "No audio feedback loop", "whyDE": "Keine Audio-Feedback Schleife", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-AUD-015", "name": "Set Recording Format to 48kHz", "nameDE": "Recording Format auf 48kHz setzen",
+      "description": "Match recording to playback", "descriptionDE": "Recording an Playback anpassen",
+      "category": "audio_extended", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["microphone", "samplerate", "recording"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Write-Host 'Sound Settings > Recording > Microphone > Properties > Advanced > 16 bit, 48000 Hz'",
+      "undoCommand": "Write-Host 'Sound Settings > Recording > Microphone > Properties > Advanced > Default'",
+      "probeCommand": "$true",
+      "confidence": "High", "why": "Consistent sample rate across devices", "whyDE": "Konsistente Sample-Rate über Geräte", "beginnerSafe": true
+    }
+  ]
+}

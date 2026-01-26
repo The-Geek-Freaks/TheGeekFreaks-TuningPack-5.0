@@ -1,0 +1,34 @@
+{
+  "id": "SanfterBoost",
+  "name": "Gentle Boost",
+  "nameDE": "Sanfter Boost",
+  "description": "Minimal UI improvements, telemetry reduction, gentle performance tweaks. Maximum safety.",
+  "descriptionDE": "Minimale UI-Verbesserungen, Telemetrie-Reduktion, sanfte Performance-Tweaks. Maximale Sicherheit.",
+  "category": "general",
+  "riskLevel": "Safe",
+  "targetAudience": "beginner",
+  "estimatedTime": "1-2 minutes",
+  "requiresReboot": false,
+  "author": "TheGeekFreaks",
+  "version": "1.0.0",
+  "tweaks": [
+    "TGF-FPS-001",
+    "TGF-FPS-008",
+    "TGF-FPS-009",
+    "TGF-PS-001",
+    "TGF-PS-002",
+    "TGF-PS-003",
+    "TGF-PS-005",
+    "TGF-PS-006",
+    "TGF-PS-007",
+    "TGF-PS-010",
+    "TGF-EXE-021",
+    "TGF-INP-021"
+  ],
+  "excludedTweaks": [],
+  "preApplyChecks": [
+    "isAdmin"
+  ],
+  "postApplyActions": [],
+  "tags": ["safe", "beginner", "minimal", "privacy"]
+}

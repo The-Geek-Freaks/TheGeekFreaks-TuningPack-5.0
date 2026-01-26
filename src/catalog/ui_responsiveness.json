@@ -1,0 +1,159 @@
+{
+  "category": "ui_responsiveness",
+  "categoryName": "UI Responsiveness Tweaks",
+  "categoryNameDE": "UI Reaktionsgeschwindigkeit Tweaks",
+  "description": "UI latency and responsiveness optimizations from Khorvie and other sources",
+  "descriptionDE": "UI-Latenz und Reaktionsgeschwindigkeits-Optimierungen von Khorvie und anderen Quellen",
+  "tweaks": [
+    {
+      "id": "TGF-UIR-001", "name": "Set Menu Show Delay to 0", "nameDE": "Menu Show Delay auf 0 setzen",
+      "description": "Instant menu popup - very noticeable", "descriptionDE": "Sofortiges Menü-Popup - sehr bemerkbar",
+      "category": "ui_responsiveness", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["menu", "delay", "instant", "ui"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": true,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\Control Panel\\Desktop' -Name 'MenuShowDelay' -Value '0' -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\Control Panel\\Desktop' -Name 'MenuShowDelay' -Value '400' -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\Control Panel\\Desktop' -Name 'MenuShowDelay' -EA SilentlyContinue).MenuShowDelay -eq '0'",
+      "confidence": "High", "why": "Instant context menus", "whyDE": "Sofortige Kontextmenüs", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-UIR-002", "name": "Set Mouse Hover Time to 10ms", "nameDE": "Mouse Hover Time auf 10ms setzen",
+      "description": "Fastest tooltip appearance", "descriptionDE": "Schnellste Tooltip-Erscheinung",
+      "category": "ui_responsiveness", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["mouse", "hover", "tooltip", "ui"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": true,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\Control Panel\\Mouse' -Name 'MouseHoverTime' -Value '10' -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\Control Panel\\Mouse' -Name 'MouseHoverTime' -Value '400' -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\Control Panel\\Mouse' -Name 'MouseHoverTime' -EA SilentlyContinue).MouseHoverTime -eq '10'",
+      "confidence": "High", "why": "Instant tooltips", "whyDE": "Sofortige Tooltips", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-UIR-003", "name": "Set Foreground Lock Timeout to 0", "nameDE": "Foreground Lock Timeout auf 0 setzen",
+      "description": "Instant window focus", "descriptionDE": "Sofortiger Fenster-Fokus",
+      "category": "ui_responsiveness", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["foreground", "lock", "focus", "ui"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": true,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\Control Panel\\Desktop' -Name 'ForegroundLockTimeout' -Value 0 -Type DWord -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\Control Panel\\Desktop' -Name 'ForegroundLockTimeout' -Value 200000 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\Control Panel\\Desktop' -Name 'ForegroundLockTimeout' -EA SilentlyContinue).ForegroundLockTimeout -eq 0",
+      "confidence": "High", "why": "Apps can steal focus", "whyDE": "Apps können Fokus stehlen", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-UIR-004", "name": "Set Wait To Kill App Timeout Low", "nameDE": "Wait To Kill App Timeout niedrig setzen",
+      "description": "Faster app termination", "descriptionDE": "Schnellere App-Beendigung",
+      "category": "ui_responsiveness", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["wait", "kill", "app", "timeout"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": true,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\Control Panel\\Desktop' -Name 'WaitToKillAppTimeout' -Value '2000' -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\Control Panel\\Desktop' -Name 'WaitToKillAppTimeout' -Value '20000' -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\Control Panel\\Desktop' -Name 'WaitToKillAppTimeout' -EA SilentlyContinue).WaitToKillAppTimeout -eq '2000'",
+      "confidence": "High", "why": "Faster shutdown of hung apps", "whyDE": "Schnelleres Beenden hängender Apps", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-UIR-005", "name": "Set Hung App Timeout Low", "nameDE": "Hung App Timeout niedrig setzen",
+      "description": "Faster detection of hung apps", "descriptionDE": "Schnellere Erkennung hängender Apps",
+      "category": "ui_responsiveness", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["hung", "app", "timeout"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": true,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\Control Panel\\Desktop' -Name 'HungAppTimeout' -Value '1000' -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\Control Panel\\Desktop' -Name 'HungAppTimeout' -Value '5000' -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\Control Panel\\Desktop' -Name 'HungAppTimeout' -EA SilentlyContinue).HungAppTimeout -eq '1000'",
+      "confidence": "High", "why": "Faster End Task", "whyDE": "Schnelleres Beenden", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-UIR-006", "name": "Set Wait To Kill Service Timeout Low", "nameDE": "Wait To Kill Service Timeout niedrig setzen",
+      "description": "Faster service termination", "descriptionDE": "Schnellere Service-Beendigung",
+      "category": "ui_responsiveness", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["wait", "kill", "service", "timeout"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": true,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control' -Name 'WaitToKillServiceTimeout' -Value '2000' -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control' -Name 'WaitToKillServiceTimeout' -Value '12000' -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control' -Name 'WaitToKillServiceTimeout' -EA SilentlyContinue).WaitToKillServiceTimeout -eq '2000'",
+      "confidence": "High", "why": "Faster shutdown", "whyDE": "Schnelleres Herunterfahren", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-UIR-007", "name": "Disable Low Disk Space Warning", "nameDE": "Low Disk Space Warning deaktivieren",
+      "description": "No disk space popups", "descriptionDE": "Keine Speicherplatz-Popups",
+      "category": "ui_responsiveness", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["disk", "space", "warning", "popup"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer' -Name 'NoLowDiskSpaceChecks' -Value 1 -Type DWord -Force",
+      "undoCommand": "Remove-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer' -Name 'NoLowDiskSpaceChecks' -Force -EA SilentlyContinue",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer' -Name 'NoLowDiskSpaceChecks' -EA SilentlyContinue).NoLowDiskSpaceChecks -eq 1",
+      "confidence": "High", "why": "No annoying popups", "whyDE": "Keine nervigen Popups", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-UIR-008", "name": "Disable Mouse Pointer Precision", "nameDE": "Mouse Pointer Precision deaktivieren",
+      "description": "Raw mouse movement", "descriptionDE": "Rohe Mausbewegung",
+      "category": "ui_responsiveness", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["mouse", "precision", "raw", "pointer"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": true,
+      "applyCommand": "$params = (Get-ItemProperty -Path 'HKCU:\\Control Panel\\Mouse').SmoothMouseXCurve; $params = [byte[]]@(0,0,0,0,0,0,0,0,0,64,1,0,0,0,0,0,0,128,2,0,0,0,0,0,0,192,3,0,0,0,0,0,0,0,5,0,0,0,0,0); Set-ItemProperty -Path 'HKCU:\\Control Panel\\Mouse' -Name 'SmoothMouseXCurve' -Value $params -Type Binary -Force; Set-ItemProperty -Path 'HKCU:\\Control Panel\\Mouse' -Name 'MouseSensitivity' -Value '10' -Force",
+      "undoCommand": "Write-Host 'Reset in Mouse settings'",
+      "probeCommand": "$true",
+      "confidence": "High", "why": "1:1 mouse tracking", "whyDE": "1:1 Mausverfolgung", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-UIR-009", "name": "Disable Smooth Scrolling", "nameDE": "Smooth Scrolling deaktivieren",
+      "description": "Instant scrolling", "descriptionDE": "Sofortiges Scrollen",
+      "category": "ui_responsiveness", "risk": "Safe", "recommendation": "Verify",
+      "tags": ["scroll", "smooth", "instant"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\Control Panel\\Desktop' -Name 'SmoothScroll' -Value 0 -Type DWord -Force -EA SilentlyContinue",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\Control Panel\\Desktop' -Name 'SmoothScroll' -Value 1 -Type DWord -Force -EA SilentlyContinue",
+      "probeCommand": "$true",
+      "confidence": "High", "why": "No animation delay", "whyDE": "Keine Animations-Verzögerung", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-UIR-010", "name": "Disable Font Smoothing (ClearType)", "nameDE": "Font Smoothing (ClearType) deaktivieren",
+      "description": "Raw pixel fonts - faster rendering", "descriptionDE": "Rohpixel-Fonts - schnelleres Rendering",
+      "category": "ui_responsiveness", "risk": "Safe", "recommendation": "NotRecommended",
+      "tags": ["font", "smoothing", "cleartype"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": true,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\Control Panel\\Desktop' -Name 'FontSmoothing' -Value '0' -Force; Set-ItemProperty -Path 'HKCU:\\Control Panel\\Desktop' -Name 'FontSmoothingType' -Value 0 -Type DWord -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\Control Panel\\Desktop' -Name 'FontSmoothing' -Value '2' -Force; Set-ItemProperty -Path 'HKCU:\\Control Panel\\Desktop' -Name 'FontSmoothingType' -Value 2 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\Control Panel\\Desktop' -Name 'FontSmoothing' -EA SilentlyContinue).FontSmoothing -eq '0'",
+      "confidence": "High", "why": "Fonts look worse but render faster", "whyDE": "Fonts sehen schlechter aus aber rendern schneller", "beginnerSafe": false
+    },
+    {
+      "id": "TGF-UIR-011", "name": "Disable Drag Full Windows", "nameDE": "Drag Full Windows deaktivieren",
+      "description": "Outline only when dragging", "descriptionDE": "Nur Umriss beim Ziehen",
+      "category": "ui_responsiveness", "risk": "Safe", "recommendation": "Verify",
+      "tags": ["drag", "window", "outline"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\Control Panel\\Desktop' -Name 'DragFullWindows' -Value '0' -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\Control Panel\\Desktop' -Name 'DragFullWindows' -Value '1' -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\Control Panel\\Desktop' -Name 'DragFullWindows' -EA SilentlyContinue).DragFullWindows -eq '0'",
+      "confidence": "High", "why": "Less rendering during drag", "whyDE": "Weniger Rendering beim Ziehen", "beginnerSafe": false
+    },
+    {
+      "id": "TGF-UIR-012", "name": "Disable Selection Fading", "nameDE": "Selection Fading deaktivieren",
+      "description": "Instant selection appearance", "descriptionDE": "Sofortige Auswahl-Erscheinung",
+      "category": "ui_responsiveness", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["selection", "fading", "instant"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\Control Panel\\Desktop' -Name 'UserPreferencesMask' -Value ([byte[]](0x90,0x12,0x03,0x80,0x10,0x00,0x00,0x00)) -Type Binary -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\Control Panel\\Desktop' -Name 'UserPreferencesMask' -Value ([byte[]](0x9E,0x1E,0x07,0x80,0x12,0x00,0x00,0x00)) -Type Binary -Force",
+      "probeCommand": "$true",
+      "confidence": "High", "why": "No fade animations", "whyDE": "Keine Überblend-Animationen", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-UIR-013", "name": "Set Caret Width Thick", "nameDE": "Caret Width Dick setzen",
+      "description": "More visible text cursor", "descriptionDE": "Besser sichtbarer Text-Cursor",
+      "category": "ui_responsiveness", "risk": "Safe", "recommendation": "Verify",
+      "tags": ["caret", "cursor", "width"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\Control Panel\\Desktop' -Name 'CaretWidth' -Value 2 -Type DWord -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\Control Panel\\Desktop' -Name 'CaretWidth' -Value 1 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\Control Panel\\Desktop' -Name 'CaretWidth' -EA SilentlyContinue).CaretWidth -eq 2",
+      "confidence": "High", "why": "Easier to see cursor", "whyDE": "Cursor leichter zu sehen", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-UIR-014", "name": "Set Active Window Tracking Delay to 0", "nameDE": "Active Window Tracking Delay auf 0 setzen",
+      "description": "Instant focus follows mouse", "descriptionDE": "Sofortiger Fokus folgt Maus",
+      "category": "ui_responsiveness", "risk": "Safe", "recommendation": "Verify",
+      "tags": ["window", "tracking", "focus", "mouse"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\Control Panel\\Desktop' -Name 'ActiveWndTrkTimeout' -Value 0 -Type DWord -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\Control Panel\\Desktop' -Name 'ActiveWndTrkTimeout' -Value 0 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\Control Panel\\Desktop' -Name 'ActiveWndTrkTimeout' -EA SilentlyContinue).ActiveWndTrkTimeout -eq 0",
+      "confidence": "High", "why": "Instant window activation", "whyDE": "Sofortige Fenster-Aktivierung", "beginnerSafe": false
+    },
+    {
+      "id": "TGF-UIR-015", "name": "Disable Balloon Tips", "nameDE": "Balloon Tips deaktivieren",
+      "description": "No system tray balloons", "descriptionDE": "Keine System-Tray Ballons",
+      "category": "ui_responsiveness", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["balloon", "tips", "notification"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'EnableBalloonTips' -Value 0 -Type DWord -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'EnableBalloonTips' -Value 1 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'EnableBalloonTips' -EA SilentlyContinue).EnableBalloonTips -eq 0",
+      "confidence": "High", "why": "No balloon popups", "whyDE": "Keine Ballon-Popups", "beginnerSafe": true
+    }
+  ]
+}

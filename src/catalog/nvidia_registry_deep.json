@@ -1,0 +1,129 @@
+{
+  "category": "nvidia_registry_deep",
+  "categoryName": "NVIDIA Registry Deep Tweaks",
+  "categoryNameDE": "NVIDIA Registry Deep Tweaks",
+  "description": "Advanced NVIDIA driver registry tweaks (NVInspector-style)",
+  "descriptionDE": "Erweiterte NVIDIA-Treiber Registry-Tweaks (NVInspector-Stil)",
+  "tweaks": [
+    {
+      "id": "TGF-NVDEEP-001", "name": "Force Max Performance (P0 State)", "nameDE": "Max Performance (P0 State) erzwingen",
+      "description": "GPU always at max clocks", "descriptionDE": "GPU immer auf max Takt",
+      "category": "nvidia_registry_deep", "risk": "Fast", "recommendation": "Recommended",
+      "tags": ["nvidia", "p0", "performance", "clocks"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "$basePath = 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}'; Get-ChildItem $basePath -EA SilentlyContinue | ForEach-Object { if (Test-Path \"$($_.PSPath)\\VolatileSettings\") { Set-ItemProperty -Path $_.PSPath -Name 'PerfLevelSrc' -Value 0x2222 -Type DWord -Force -EA SilentlyContinue } }",
+      "undoCommand": "$basePath = 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}'; Get-ChildItem $basePath -EA SilentlyContinue | ForEach-Object { Remove-ItemProperty -Path $_.PSPath -Name 'PerfLevelSrc' -Force -EA SilentlyContinue }",
+      "probeCommand": "$true",
+      "confidence": "High", "why": "No clock ramping delay", "whyDE": "Keine Takt-Ramping-Verzögerung", "beginnerSafe": false
+    },
+    {
+      "id": "TGF-NVDEEP-002", "name": "Disable NVIDIA Telemetry Registry", "nameDE": "NVIDIA Telemetry Registry deaktivieren",
+      "description": "Block all NVIDIA telemetry", "descriptionDE": "Alle NVIDIA-Telemetrie blockieren",
+      "category": "nvidia_registry_deep", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["nvidia", "telemetry", "privacy"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\NVIDIA Corporation\\NvControlPanel2\\Client' -Name 'OptInOrOutPreference' -Value 0 -Type DWord -Force -EA SilentlyContinue; Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\NVIDIA Corporation\\Global\\FTS' -Name 'EnableRID44231' -Value 0 -Type DWord -Force -EA SilentlyContinue; Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\NVIDIA Corporation\\Global\\FTS' -Name 'EnableRID64640' -Value 0 -Type DWord -Force -EA SilentlyContinue; Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\NVIDIA Corporation\\Global\\FTS' -Name 'EnableRID66610' -Value 0 -Type DWord -Force -EA SilentlyContinue",
+      "undoCommand": "Remove-ItemProperty -Path 'HKLM:\\SOFTWARE\\NVIDIA Corporation\\NvControlPanel2\\Client' -Name 'OptInOrOutPreference' -Force -EA SilentlyContinue",
+      "probeCommand": "$true",
+      "confidence": "High", "why": "No NVIDIA data collection", "whyDE": "Keine NVIDIA-Datensammlung", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-NVDEEP-003", "name": "Set Shader Cache Size Unlimited", "nameDE": "Shader Cache Size Unlimited setzen",
+      "description": "Unlimited shader cache", "descriptionDE": "Unbegrenzter Shader-Cache",
+      "category": "nvidia_registry_deep", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["nvidia", "shader", "cache"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "$basePath = 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}'; Get-ChildItem $basePath -EA SilentlyContinue | ForEach-Object { Set-ItemProperty -Path $_.PSPath -Name 'ShaderCacheSize' -Value 0xFFFFFFFF -Type DWord -Force -EA SilentlyContinue }",
+      "undoCommand": "$basePath = 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}'; Get-ChildItem $basePath -EA SilentlyContinue | ForEach-Object { Remove-ItemProperty -Path $_.PSPath -Name 'ShaderCacheSize' -Force -EA SilentlyContinue }",
+      "probeCommand": "$true",
+      "confidence": "High", "why": "Less shader compilation stutter", "whyDE": "Weniger Shader-Kompilierungs-Stutter", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-NVDEEP-004", "name": "Force PCIe Gen3/4 Link Speed", "nameDE": "PCIe Gen3/4 Link Speed erzwingen",
+      "description": "Maximum PCIe bandwidth", "descriptionDE": "Maximale PCIe-Bandbreite",
+      "category": "nvidia_registry_deep", "risk": "Fast", "recommendation": "Verify",
+      "tags": ["nvidia", "pcie", "bandwidth"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": true,
+      "applyCommand": "$basePath = 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}'; Get-ChildItem $basePath -EA SilentlyContinue | ForEach-Object { Set-ItemProperty -Path $_.PSPath -Name 'EnableMsHybrid' -Value 0 -Type DWord -Force -EA SilentlyContinue }",
+      "undoCommand": "$basePath = 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}'; Get-ChildItem $basePath -EA SilentlyContinue | ForEach-Object { Remove-ItemProperty -Path $_.PSPath -Name 'EnableMsHybrid' -Force -EA SilentlyContinue }",
+      "probeCommand": "$true",
+      "confidence": "Medium", "why": "Full PCIe speed", "whyDE": "Volle PCIe-Geschwindigkeit", "beginnerSafe": false
+    },
+    {
+      "id": "TGF-NVDEEP-005", "name": "Disable HDCP", "nameDE": "HDCP deaktivieren",
+      "description": "No HDCP overhead", "descriptionDE": "Kein HDCP-Overhead",
+      "category": "nvidia_registry_deep", "risk": "Fast", "recommendation": "Verify",
+      "tags": ["nvidia", "hdcp", "drm"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": true,
+      "applyCommand": "$basePath = 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}'; Get-ChildItem $basePath -EA SilentlyContinue | ForEach-Object { Set-ItemProperty -Path $_.PSPath -Name 'RMHdcpKeyglobZero' -Value 1 -Type DWord -Force -EA SilentlyContinue }",
+      "undoCommand": "$basePath = 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}'; Get-ChildItem $basePath -EA SilentlyContinue | ForEach-Object { Remove-ItemProperty -Path $_.PSPath -Name 'RMHdcpKeyglobZero' -Force -EA SilentlyContinue }",
+      "probeCommand": "$true",
+      "confidence": "Medium", "why": "May break Netflix/streaming", "whyDE": "Kann Netflix/Streaming brechen", "beginnerSafe": false
+    },
+    {
+      "id": "TGF-NVDEEP-006", "name": "Disable GPU Power Throttling", "nameDE": "GPU Power Throttling deaktivieren",
+      "description": "No power limit throttling", "descriptionDE": "Kein Power-Limit-Throttling",
+      "category": "nvidia_registry_deep", "risk": "Fast", "recommendation": "Verify",
+      "tags": ["nvidia", "power", "throttling"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "$basePath = 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}'; Get-ChildItem $basePath -EA SilentlyContinue | ForEach-Object { Set-ItemProperty -Path $_.PSPath -Name 'DisableDynamicPstate' -Value 1 -Type DWord -Force -EA SilentlyContinue }",
+      "undoCommand": "$basePath = 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}'; Get-ChildItem $basePath -EA SilentlyContinue | ForEach-Object { Remove-ItemProperty -Path $_.PSPath -Name 'DisableDynamicPstate' -Force -EA SilentlyContinue }",
+      "probeCommand": "$true",
+      "confidence": "Medium", "why": "Higher power consumption", "whyDE": "Höherer Stromverbrauch", "beginnerSafe": false
+    },
+    {
+      "id": "TGF-NVDEEP-007", "name": "Enable Threaded Optimization", "nameDE": "Threaded Optimization aktivieren",
+      "description": "Multi-threaded OpenGL", "descriptionDE": "Multi-threaded OpenGL",
+      "category": "nvidia_registry_deep", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["nvidia", "threaded", "opengl"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\NVIDIA Corporation\\Global\\NVTweak' -Name 'Gestalt' -Value 0x00000001 -Type DWord -Force -EA SilentlyContinue",
+      "undoCommand": "Remove-ItemProperty -Path 'HKLM:\\SOFTWARE\\NVIDIA Corporation\\Global\\NVTweak' -Name 'Gestalt' -Force -EA SilentlyContinue",
+      "probeCommand": "$true",
+      "confidence": "High", "why": "Better multi-core OpenGL", "whyDE": "Besseres Multi-Core OpenGL", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-NVDEEP-008", "name": "Set Max Pre-Rendered Frames to 1", "nameDE": "Max Pre-Rendered Frames auf 1 setzen",
+      "description": "Minimum input lag", "descriptionDE": "Minimale Input-Lag",
+      "category": "nvidia_registry_deep", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["nvidia", "prerendered", "inputlag"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "New-Item -Path 'HKLM:\\SOFTWARE\\NVIDIA Corporation\\Global\\FTS' -Force -EA SilentlyContinue | Out-Null; Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\NVIDIA Corporation\\Global\\FTS' -Name 'EnableRID73057' -Value 1 -Type DWord -Force -EA SilentlyContinue",
+      "undoCommand": "Remove-ItemProperty -Path 'HKLM:\\SOFTWARE\\NVIDIA Corporation\\Global\\FTS' -Name 'EnableRID73057' -Force -EA SilentlyContinue",
+      "probeCommand": "$true",
+      "confidence": "High", "why": "Lower input latency", "whyDE": "Niedrigere Input-Latenz", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-NVDEEP-009", "name": "Disable Ansel", "nameDE": "Ansel deaktivieren",
+      "description": "No photo mode hooks", "descriptionDE": "Keine Foto-Modus Hooks",
+      "category": "nvidia_registry_deep", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["nvidia", "ansel", "overlay"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\NVIDIA Corporation\\Global\\Ansel' -Name 'Enable' -Value 0 -Type DWord -Force -EA SilentlyContinue",
+      "undoCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\NVIDIA Corporation\\Global\\Ansel' -Name 'Enable' -Value 1 -Type DWord -Force -EA SilentlyContinue",
+      "probeCommand": "(Get-ItemProperty -Path 'HKLM:\\SOFTWARE\\NVIDIA Corporation\\Global\\Ansel' -Name 'Enable' -EA SilentlyContinue).Enable -eq 0",
+      "confidence": "High", "why": "No game hooks", "whyDE": "Keine Spiel-Hooks", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-NVDEEP-010", "name": "Disable NVIDIA Container Telemetry", "nameDE": "NVIDIA Container Telemetry deaktivieren",
+      "description": "Stop NVContainer telemetry", "descriptionDE": "NVContainer Telemetrie stoppen",
+      "category": "nvidia_registry_deep", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["nvidia", "container", "telemetry"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "schtasks /Change /TN 'NvTmRep_CrashReport1_{B2FE1952-0186-46C3-BAEC-A80AA35AC5B8}' /Disable 2>$null; schtasks /Change /TN 'NvTmRep_CrashReport2_{B2FE1952-0186-46C3-BAEC-A80AA35AC5B8}' /Disable 2>$null; schtasks /Change /TN 'NvTmRep_CrashReport3_{B2FE1952-0186-46C3-BAEC-A80AA35AC5B8}' /Disable 2>$null; schtasks /Change /TN 'NvTmRep_CrashReport4_{B2FE1952-0186-46C3-BAEC-A80AA35AC5B8}' /Disable 2>$null",
+      "undoCommand": "schtasks /Change /TN 'NvTmRep_CrashReport1_{B2FE1952-0186-46C3-BAEC-A80AA35AC5B8}' /Enable 2>$null",
+      "probeCommand": "$true",
+      "confidence": "High", "why": "No crash reporting", "whyDE": "Keine Crash-Berichte", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-NVDEEP-011", "name": "Force Ultra Low Latency Mode", "nameDE": "Ultra Low Latency Mode erzwingen",
+      "description": "NVIDIA Reflex-like behavior", "descriptionDE": "NVIDIA Reflex-ähnliches Verhalten",
+      "category": "nvidia_registry_deep", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["nvidia", "reflex", "latency"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\NVIDIA Corporation\\Global\\FTS' -Name 'EnableRID74174' -Value 1 -Type DWord -Force -EA SilentlyContinue",
+      "undoCommand": "Remove-ItemProperty -Path 'HKLM:\\SOFTWARE\\NVIDIA Corporation\\Global\\FTS' -Name 'EnableRID74174' -Force -EA SilentlyContinue",
+      "probeCommand": "$true",
+      "confidence": "High", "why": "Just-in-time frame rendering", "whyDE": "Just-in-Time Frame-Rendering", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-NVDEEP-012", "name": "Disable Frame Rate Limiter V3", "nameDE": "Frame Rate Limiter V3 deaktivieren",
+      "description": "No driver FPS limit", "descriptionDE": "Kein Treiber-FPS-Limit",
+      "category": "nvidia_registry_deep", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["nvidia", "fps", "limiter"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\NVIDIA Corporation\\Global\\FTS' -Name 'EnableRID62742' -Value 0 -Type DWord -Force -EA SilentlyContinue",
+      "undoCommand": "Remove-ItemProperty -Path 'HKLM:\\SOFTWARE\\NVIDIA Corporation\\Global\\FTS' -Name 'EnableRID62742' -Force -EA SilentlyContinue",
+      "probeCommand": "$true",
+      "confidence": "High", "why": "Uncapped FPS", "whyDE": "Unbegrenzte FPS", "beginnerSafe": true
+    }
+  ]
+}

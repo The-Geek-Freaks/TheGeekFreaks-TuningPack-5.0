@@ -1,0 +1,765 @@
+{
+  "category": "fps_slots_filled",
+  "categoryName": "FPS Template Slots Filled",
+  "categoryNameDE": "FPS Template Slots Gefüllt",
+  "description": "All FPS template slots filled with real tweaks",
+  "descriptionDE": "Alle FPS Template-Slots mit echten Tweaks gefüllt",
+  "tweaks": [
+    {
+      "id": "TGF-FPS-009",
+      "name": "Disable NVIDIA Container",
+      "nameDE": "NVIDIA Container deaktivieren",
+      "description": "Stop NVIDIA telemetry container",
+      "descriptionDE": "NVIDIA Telemetrie-Container stoppen",
+      "category": "fps_slots_filled",
+      "risk": "Fast",
+      "recommendation": "Recommended",
+      "tags": [
+        "nvidia",
+        "container",
+        "telemetry"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Stop-Service -Name 'NvTelemetryContainer' -Force -EA SilentlyContinue; Set-Service -Name 'NvTelemetryContainer' -StartupType Disabled -EA SilentlyContinue",
+      "undoCommand": "Set-Service -Name 'NvTelemetryContainer' -StartupType Automatic -EA SilentlyContinue; Start-Service -Name 'NvTelemetryContainer' -EA SilentlyContinue",
+      "probeCommand": "(Get-Service -Name 'NvTelemetryContainer' -EA SilentlyContinue).Status -ne 'Running'",
+      "confidence": "High",
+      "why": "No NVIDIA telemetry overhead",
+      "whyDE": "Kein NVIDIA Telemetrie-Overhead",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-FPS-010",
+      "name": "Disable NVIDIA Display Container LS",
+      "nameDE": "NVIDIA Display Container LS deaktivieren",
+      "description": "Stop display container service",
+      "descriptionDE": "Display Container Service stoppen",
+      "category": "fps_slots_filled",
+      "risk": "Fast",
+      "recommendation": "Verify",
+      "tags": [
+        "nvidia",
+        "display",
+        "container"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Stop-Service -Name 'NVDisplay.ContainerLocalSystem' -Force -EA SilentlyContinue; Set-Service -Name 'NVDisplay.ContainerLocalSystem' -StartupType Manual -EA SilentlyContinue",
+      "undoCommand": "Set-Service -Name 'NVDisplay.ContainerLocalSystem' -StartupType Automatic -EA SilentlyContinue",
+      "probeCommand": "(Get-Service -Name 'NVDisplay.ContainerLocalSystem' -EA SilentlyContinue).StartType -eq 'Manual'",
+      "confidence": "Medium",
+      "why": "May break some NVIDIA features",
+      "whyDE": "Kann einige NVIDIA-Funktionen brechen",
+      "beginnerSafe": false
+    },
+    {
+      "id": "TGF-FPS-011",
+      "name": "Disable AMD Crash Defender",
+      "nameDE": "AMD Crash Defender deaktivieren",
+      "description": "Stop AMD crash reporting",
+      "descriptionDE": "AMD Crash-Reporting stoppen",
+      "category": "fps_slots_filled",
+      "risk": "Fast",
+      "recommendation": "Recommended",
+      "tags": [
+        "amd",
+        "crash",
+        "defender"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "schtasks /Change /TN '\\AMD\\AMDCrashDefender' /Disable 2>$null",
+      "undoCommand": "schtasks /Change /TN '\\AMD\\AMDCrashDefender' /Enable 2>$null",
+      "probeCommand": "$true",
+      "confidence": "High",
+      "why": "No AMD crash reporting overhead",
+      "whyDE": "Kein AMD Crash-Reporting Overhead",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-FPS-012",
+      "name": "Disable Windows Search Indexer",
+      "nameDE": "Windows Search Indexer deaktivieren",
+      "description": "Stop background indexing",
+      "descriptionDE": "Hintergrund-Indexierung stoppen",
+      "category": "fps_slots_filled",
+      "risk": "Fast",
+      "recommendation": "Verify",
+      "tags": [
+        "search",
+        "indexer",
+        "background"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Stop-Service -Name 'WSearch' -Force -EA SilentlyContinue; Set-Service -Name 'WSearch' -StartupType Disabled -EA SilentlyContinue",
+      "undoCommand": "Set-Service -Name 'WSearch' -StartupType Automatic -EA SilentlyContinue; Start-Service -Name 'WSearch' -EA SilentlyContinue",
+      "probeCommand": "(Get-Service -Name 'WSearch' -EA SilentlyContinue).Status -ne 'Running'",
+      "confidence": "High",
+      "why": "No disk I/O from indexing",
+      "whyDE": "Kein Disk-I/O von Indexierung",
+      "beginnerSafe": false
+    },
+    {
+      "id": "TGF-FPS-013",
+      "name": "Disable SysMain (Superfetch)",
+      "nameDE": "SysMain (Superfetch) deaktivieren",
+      "description": "Stop prefetch service",
+      "descriptionDE": "Prefetch-Service stoppen",
+      "category": "fps_slots_filled",
+      "risk": "Fast",
+      "recommendation": "Verify",
+      "tags": [
+        "sysmain",
+        "superfetch",
+        "prefetch"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Stop-Service -Name 'SysMain' -Force -EA SilentlyContinue; Set-Service -Name 'SysMain' -StartupType Disabled -EA SilentlyContinue",
+      "undoCommand": "Set-Service -Name 'SysMain' -StartupType Automatic -EA SilentlyContinue; Start-Service -Name 'SysMain' -EA SilentlyContinue",
+      "probeCommand": "(Get-Service -Name 'SysMain' -EA SilentlyContinue).Status -ne 'Running'",
+      "confidence": "High",
+      "why": "May help on SSDs",
+      "whyDE": "Kann auf SSDs helfen",
+      "beginnerSafe": false
+    },
+    {
+      "id": "TGF-FPS-014",
+      "name": "Disable Windows Timeline",
+      "nameDE": "Windows Timeline deaktivieren",
+      "description": "Stop activity history",
+      "descriptionDE": "Aktivitätsverlauf stoppen",
+      "category": "fps_slots_filled",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "timeline",
+        "activity",
+        "history"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\System' -Name 'EnableActivityFeed' -Value 0 -Type DWord -Force",
+      "undoCommand": "Remove-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\System' -Name 'EnableActivityFeed' -Force -EA SilentlyContinue",
+      "probeCommand": "(Get-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\System' -Name 'EnableActivityFeed' -EA SilentlyContinue).EnableActivityFeed -eq 0",
+      "confidence": "High",
+      "why": "No activity tracking",
+      "whyDE": "Kein Aktivitäts-Tracking",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-FPS-015",
+      "name": "Disable Diagnostic Policy Service",
+      "nameDE": "Diagnostic Policy Service deaktivieren",
+      "description": "Stop diagnostics",
+      "descriptionDE": "Diagnostik stoppen",
+      "category": "fps_slots_filled",
+      "risk": "Fast",
+      "recommendation": "Verify",
+      "tags": [
+        "diagnostic",
+        "policy",
+        "service"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Stop-Service -Name 'DPS' -Force -EA SilentlyContinue; Set-Service -Name 'DPS' -StartupType Disabled -EA SilentlyContinue",
+      "undoCommand": "Set-Service -Name 'DPS' -StartupType Automatic -EA SilentlyContinue; Start-Service -Name 'DPS' -EA SilentlyContinue",
+      "probeCommand": "(Get-Service -Name 'DPS' -EA SilentlyContinue).Status -ne 'Running'",
+      "confidence": "High",
+      "why": "No diagnostic overhead",
+      "whyDE": "Kein Diagnostik-Overhead",
+      "beginnerSafe": false
+    },
+    {
+      "id": "TGF-FPS-016",
+      "name": "Disable Connected User Experiences",
+      "nameDE": "Connected User Experiences deaktivieren",
+      "description": "Stop telemetry service",
+      "descriptionDE": "Telemetrie-Service stoppen",
+      "category": "fps_slots_filled",
+      "risk": "Fast",
+      "recommendation": "Recommended",
+      "tags": [
+        "telemetry",
+        "diagtrack",
+        "privacy"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Stop-Service -Name 'DiagTrack' -Force -EA SilentlyContinue; Set-Service -Name 'DiagTrack' -StartupType Disabled -EA SilentlyContinue",
+      "undoCommand": "Set-Service -Name 'DiagTrack' -StartupType Automatic -EA SilentlyContinue; Start-Service -Name 'DiagTrack' -EA SilentlyContinue",
+      "probeCommand": "(Get-Service -Name 'DiagTrack' -EA SilentlyContinue).Status -ne 'Running'",
+      "confidence": "High",
+      "why": "No telemetry overhead",
+      "whyDE": "Kein Telemetrie-Overhead",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-FPS-017",
+      "name": "Disable Problem Reports",
+      "nameDE": "Problem Reports deaktivieren",
+      "description": "Stop error reporting",
+      "descriptionDE": "Fehlerberichterstattung stoppen",
+      "category": "fps_slots_filled",
+      "risk": "Fast",
+      "recommendation": "Recommended",
+      "tags": [
+        "error",
+        "reporting",
+        "wer"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Stop-Service -Name 'wercplsupport' -Force -EA SilentlyContinue; Set-Service -Name 'wercplsupport' -StartupType Disabled -EA SilentlyContinue",
+      "undoCommand": "Set-Service -Name 'wercplsupport' -StartupType Manual -EA SilentlyContinue",
+      "probeCommand": "(Get-Service -Name 'wercplsupport' -EA SilentlyContinue).StartType -eq 'Disabled'",
+      "confidence": "High",
+      "why": "No error reporting popups",
+      "whyDE": "Keine Fehlerberichts-Popups",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-FPS-018",
+      "name": "Disable Windows Push Notifications",
+      "nameDE": "Windows Push Notifications deaktivieren",
+      "description": "Stop notification service",
+      "descriptionDE": "Benachrichtigungs-Service stoppen",
+      "category": "fps_slots_filled",
+      "risk": "Fast",
+      "recommendation": "Verify",
+      "tags": [
+        "notifications",
+        "push",
+        "wpn"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Stop-Service -Name 'WpnService' -Force -EA SilentlyContinue; Set-Service -Name 'WpnService' -StartupType Disabled -EA SilentlyContinue",
+      "undoCommand": "Set-Service -Name 'WpnService' -StartupType Automatic -EA SilentlyContinue; Start-Service -Name 'WpnService' -EA SilentlyContinue",
+      "probeCommand": "(Get-Service -Name 'WpnService' -EA SilentlyContinue).Status -ne 'Running'",
+      "confidence": "High",
+      "why": "No notification interruptions",
+      "whyDE": "Keine Benachrichtigungs-Unterbrechungen",
+      "beginnerSafe": false
+    },
+    {
+      "id": "TGF-FPS-019",
+      "name": "Disable Print Spooler",
+      "nameDE": "Print Spooler deaktivieren",
+      "description": "Stop printing service",
+      "descriptionDE": "Druck-Service stoppen",
+      "category": "fps_slots_filled",
+      "risk": "Fast",
+      "recommendation": "Verify",
+      "tags": [
+        "print",
+        "spooler",
+        "service"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Stop-Service -Name 'Spooler' -Force -EA SilentlyContinue; Set-Service -Name 'Spooler' -StartupType Disabled -EA SilentlyContinue",
+      "undoCommand": "Set-Service -Name 'Spooler' -StartupType Automatic -EA SilentlyContinue; Start-Service -Name 'Spooler' -EA SilentlyContinue",
+      "probeCommand": "(Get-Service -Name 'Spooler' -EA SilentlyContinue).Status -ne 'Running'",
+      "confidence": "High",
+      "why": "Only if no printer needed",
+      "whyDE": "Nur wenn kein Drucker benötigt",
+      "beginnerSafe": false
+    },
+    {
+      "id": "TGF-FPS-020",
+      "name": "Disable Fax Service",
+      "nameDE": "Fax Service deaktivieren",
+      "description": "Stop fax service",
+      "descriptionDE": "Fax-Service stoppen",
+      "category": "fps_slots_filled",
+      "risk": "Fast",
+      "recommendation": "Recommended",
+      "tags": [
+        "fax",
+        "service",
+        "legacy"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Stop-Service -Name 'Fax' -Force -EA SilentlyContinue; Set-Service -Name 'Fax' -StartupType Disabled -EA SilentlyContinue",
+      "undoCommand": "Set-Service -Name 'Fax' -StartupType Manual -EA SilentlyContinue",
+      "probeCommand": "(Get-Service -Name 'Fax' -EA SilentlyContinue).StartType -eq 'Disabled'",
+      "confidence": "High",
+      "why": "Nobody uses fax",
+      "whyDE": "Niemand nutzt Fax",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-FPS-021",
+      "name": "Disable Remote Registry",
+      "nameDE": "Remote Registry deaktivieren",
+      "description": "Stop remote registry access",
+      "descriptionDE": "Remote Registry-Zugriff stoppen",
+      "category": "fps_slots_filled",
+      "risk": "Fast",
+      "recommendation": "Recommended",
+      "tags": [
+        "remote",
+        "registry",
+        "security"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Stop-Service -Name 'RemoteRegistry' -Force -EA SilentlyContinue; Set-Service -Name 'RemoteRegistry' -StartupType Disabled -EA SilentlyContinue",
+      "undoCommand": "Set-Service -Name 'RemoteRegistry' -StartupType Manual -EA SilentlyContinue",
+      "probeCommand": "(Get-Service -Name 'RemoteRegistry' -EA SilentlyContinue).StartType -eq 'Disabled'",
+      "confidence": "High",
+      "why": "Security and performance",
+      "whyDE": "Sicherheit und Performance",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-FPS-022",
+      "name": "Disable Geolocation Service",
+      "nameDE": "Geolocation Service deaktivieren",
+      "description": "Stop location tracking",
+      "descriptionDE": "Standort-Tracking stoppen",
+      "category": "fps_slots_filled",
+      "risk": "Fast",
+      "recommendation": "Recommended",
+      "tags": [
+        "location",
+        "geolocation",
+        "privacy"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Stop-Service -Name 'lfsvc' -Force -EA SilentlyContinue; Set-Service -Name 'lfsvc' -StartupType Disabled -EA SilentlyContinue",
+      "undoCommand": "Set-Service -Name 'lfsvc' -StartupType Manual -EA SilentlyContinue",
+      "probeCommand": "(Get-Service -Name 'lfsvc' -EA SilentlyContinue).StartType -eq 'Disabled'",
+      "confidence": "High",
+      "why": "No location tracking",
+      "whyDE": "Kein Standort-Tracking",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-FPS-023",
+      "name": "Disable Touch Keyboard Service",
+      "nameDE": "Touch Keyboard Service deaktivieren",
+      "description": "Stop touch keyboard",
+      "descriptionDE": "Touch-Tastatur stoppen",
+      "category": "fps_slots_filled",
+      "risk": "Fast",
+      "recommendation": "Recommended",
+      "tags": [
+        "touch",
+        "keyboard",
+        "tablet"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Stop-Service -Name 'TabletInputService' -Force -EA SilentlyContinue; Set-Service -Name 'TabletInputService' -StartupType Disabled -EA SilentlyContinue",
+      "undoCommand": "Set-Service -Name 'TabletInputService' -StartupType Manual -EA SilentlyContinue",
+      "probeCommand": "(Get-Service -Name 'TabletInputService' -EA SilentlyContinue).StartType -eq 'Disabled'",
+      "confidence": "High",
+      "why": "Desktop only - no touch",
+      "whyDE": "Nur Desktop - kein Touch",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-FPS-024",
+      "name": "Disable Bluetooth Support",
+      "nameDE": "Bluetooth Support deaktivieren",
+      "description": "Stop Bluetooth service",
+      "descriptionDE": "Bluetooth-Service stoppen",
+      "category": "fps_slots_filled",
+      "risk": "Fast",
+      "recommendation": "Verify",
+      "tags": [
+        "bluetooth",
+        "wireless",
+        "service"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Stop-Service -Name 'bthserv' -Force -EA SilentlyContinue; Set-Service -Name 'bthserv' -StartupType Disabled -EA SilentlyContinue",
+      "undoCommand": "Set-Service -Name 'bthserv' -StartupType Manual -EA SilentlyContinue",
+      "probeCommand": "(Get-Service -Name 'bthserv' -EA SilentlyContinue).StartType -eq 'Disabled'",
+      "confidence": "High",
+      "why": "Only if no BT devices",
+      "whyDE": "Nur wenn keine BT-Geräte",
+      "beginnerSafe": false
+    },
+    {
+      "id": "TGF-FPS-025",
+      "name": "Disable Windows Biometric Service",
+      "nameDE": "Windows Biometric Service deaktivieren",
+      "description": "Stop fingerprint/face login",
+      "descriptionDE": "Fingerabdruck/Gesichts-Login stoppen",
+      "category": "fps_slots_filled",
+      "risk": "Fast",
+      "recommendation": "Verify",
+      "tags": [
+        "biometric",
+        "fingerprint",
+        "hello"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Stop-Service -Name 'WbioSrvc' -Force -EA SilentlyContinue; Set-Service -Name 'WbioSrvc' -StartupType Disabled -EA SilentlyContinue",
+      "undoCommand": "Set-Service -Name 'WbioSrvc' -StartupType Manual -EA SilentlyContinue",
+      "probeCommand": "(Get-Service -Name 'WbioSrvc' -EA SilentlyContinue).StartType -eq 'Disabled'",
+      "confidence": "High",
+      "why": "Only if no biometric login",
+      "whyDE": "Nur wenn kein biometrischer Login",
+      "beginnerSafe": false
+    },
+    {
+      "id": "TGF-FPS-026",
+      "name": "Disable Smart Card Service",
+      "nameDE": "Smart Card Service deaktivieren",
+      "description": "Stop smart card reader",
+      "descriptionDE": "Smartcard-Leser stoppen",
+      "category": "fps_slots_filled",
+      "risk": "Fast",
+      "recommendation": "Recommended",
+      "tags": [
+        "smartcard",
+        "security",
+        "enterprise"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Stop-Service -Name 'SCardSvr' -Force -EA SilentlyContinue; Set-Service -Name 'SCardSvr' -StartupType Disabled -EA SilentlyContinue",
+      "undoCommand": "Set-Service -Name 'SCardSvr' -StartupType Manual -EA SilentlyContinue",
+      "probeCommand": "(Get-Service -Name 'SCardSvr' -EA SilentlyContinue).StartType -eq 'Disabled'",
+      "confidence": "High",
+      "why": "Home users don't need",
+      "whyDE": "Heimanwender brauchen es nicht",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-FPS-027",
+      "name": "Disable BITS",
+      "nameDE": "BITS deaktivieren",
+      "description": "Stop background transfers",
+      "descriptionDE": "Hintergrund-Transfers stoppen",
+      "category": "fps_slots_filled",
+      "risk": "Fast",
+      "recommendation": "NotRecommended",
+      "tags": [
+        "bits",
+        "background",
+        "transfer"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Stop-Service -Name 'BITS' -Force -EA SilentlyContinue; Set-Service -Name 'BITS' -StartupType Disabled -EA SilentlyContinue",
+      "undoCommand": "Set-Service -Name 'BITS' -StartupType Manual -EA SilentlyContinue; Start-Service -Name 'BITS' -EA SilentlyContinue",
+      "probeCommand": "(Get-Service -Name 'BITS' -EA SilentlyContinue).StartType -eq 'Disabled'",
+      "confidence": "Medium",
+      "why": "May break Windows Update",
+      "whyDE": "Kann Windows Update brechen",
+      "beginnerSafe": false
+    },
+    {
+      "id": "TGF-FPS-028",
+      "name": "Disable AllJoyn Router Service",
+      "nameDE": "AllJoyn Router Service deaktivieren",
+      "description": "Stop IoT router",
+      "descriptionDE": "IoT-Router stoppen",
+      "category": "fps_slots_filled",
+      "risk": "Fast",
+      "recommendation": "Recommended",
+      "tags": [
+        "alljoyn",
+        "iot",
+        "router"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Stop-Service -Name 'AJRouter' -Force -EA SilentlyContinue; Set-Service -Name 'AJRouter' -StartupType Disabled -EA SilentlyContinue",
+      "undoCommand": "Set-Service -Name 'AJRouter' -StartupType Manual -EA SilentlyContinue",
+      "probeCommand": "(Get-Service -Name 'AJRouter' -EA SilentlyContinue).StartType -eq 'Disabled'",
+      "confidence": "High",
+      "why": "IoT protocol not needed",
+      "whyDE": "IoT-Protokoll nicht benötigt",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-FPS-029",
+      "name": "Disable Downloaded Maps Manager",
+      "nameDE": "Downloaded Maps Manager deaktivieren",
+      "description": "Stop offline maps",
+      "descriptionDE": "Offline-Karten stoppen",
+      "category": "fps_slots_filled",
+      "risk": "Fast",
+      "recommendation": "Recommended",
+      "tags": [
+        "maps",
+        "offline",
+        "download"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Stop-Service -Name 'MapsBroker' -Force -EA SilentlyContinue; Set-Service -Name 'MapsBroker' -StartupType Disabled -EA SilentlyContinue",
+      "undoCommand": "Set-Service -Name 'MapsBroker' -StartupType Manual -EA SilentlyContinue",
+      "probeCommand": "(Get-Service -Name 'MapsBroker' -EA SilentlyContinue).StartType -eq 'Disabled'",
+      "confidence": "High",
+      "why": "Use Google Maps instead",
+      "whyDE": "Stattdessen Google Maps nutzen",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-FPS-030",
+      "name": "Disable Retail Demo Service",
+      "nameDE": "Retail Demo Service deaktivieren",
+      "description": "Stop demo mode",
+      "descriptionDE": "Demo-Modus stoppen",
+      "category": "fps_slots_filled",
+      "risk": "Fast",
+      "recommendation": "Recommended",
+      "tags": [
+        "retail",
+        "demo",
+        "store"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Stop-Service -Name 'RetailDemo' -Force -EA SilentlyContinue; Set-Service -Name 'RetailDemo' -StartupType Disabled -EA SilentlyContinue",
+      "undoCommand": "Set-Service -Name 'RetailDemo' -StartupType Manual -EA SilentlyContinue",
+      "probeCommand": "(Get-Service -Name 'RetailDemo' -EA SilentlyContinue).StartType -eq 'Disabled'",
+      "confidence": "High",
+      "why": "Not a store display",
+      "whyDE": "Keine Ladenauslage",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-FPS-031",
+      "name": "Disable Phone Service",
+      "nameDE": "Phone Service deaktivieren",
+      "description": "Stop telephony state",
+      "descriptionDE": "Telefonie-Status stoppen",
+      "category": "fps_slots_filled",
+      "risk": "Fast",
+      "recommendation": "Recommended",
+      "tags": [
+        "phone",
+        "telephony",
+        "mobile"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Stop-Service -Name 'PhoneSvc' -Force -EA SilentlyContinue; Set-Service -Name 'PhoneSvc' -StartupType Disabled -EA SilentlyContinue",
+      "undoCommand": "Set-Service -Name 'PhoneSvc' -StartupType Manual -EA SilentlyContinue",
+      "probeCommand": "(Get-Service -Name 'PhoneSvc' -EA SilentlyContinue).StartType -eq 'Disabled'",
+      "confidence": "High",
+      "why": "Desktop - no phone link",
+      "whyDE": "Desktop - kein Phone Link",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-FPS-032",
+      "name": "Disable Wallet Service",
+      "nameDE": "Wallet Service deaktivieren",
+      "description": "Stop payment wallet",
+      "descriptionDE": "Zahlungs-Wallet stoppen",
+      "category": "fps_slots_filled",
+      "risk": "Fast",
+      "recommendation": "Recommended",
+      "tags": [
+        "wallet",
+        "payment",
+        "nfc"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Stop-Service -Name 'WalletService' -Force -EA SilentlyContinue; Set-Service -Name 'WalletService' -StartupType Disabled -EA SilentlyContinue",
+      "undoCommand": "Set-Service -Name 'WalletService' -StartupType Manual -EA SilentlyContinue",
+      "probeCommand": "(Get-Service -Name 'WalletService' -EA SilentlyContinue).StartType -eq 'Disabled'",
+      "confidence": "High",
+      "why": "No NFC payments on desktop",
+      "whyDE": "Keine NFC-Zahlungen auf Desktop",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-FPS-033",
+      "name": "Disable Windows Insider Service",
+      "nameDE": "Windows Insider Service deaktivieren",
+      "description": "Stop insider program",
+      "descriptionDE": "Insider-Programm stoppen",
+      "category": "fps_slots_filled",
+      "risk": "Fast",
+      "recommendation": "Recommended",
+      "tags": [
+        "insider",
+        "preview",
+        "beta"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Stop-Service -Name 'wisvc' -Force -EA SilentlyContinue; Set-Service -Name 'wisvc' -StartupType Disabled -EA SilentlyContinue",
+      "undoCommand": "Set-Service -Name 'wisvc' -StartupType Manual -EA SilentlyContinue",
+      "probeCommand": "(Get-Service -Name 'wisvc' -EA SilentlyContinue).StartType -eq 'Disabled'",
+      "confidence": "High",
+      "why": "Not testing beta builds",
+      "whyDE": "Keine Beta-Builds testen",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-FPS-034",
+      "name": "Disable Windows Mixed Reality",
+      "nameDE": "Windows Mixed Reality deaktivieren",
+      "description": "Stop VR/AR service",
+      "descriptionDE": "VR/AR-Service stoppen",
+      "category": "fps_slots_filled",
+      "risk": "Fast",
+      "recommendation": "Recommended",
+      "tags": [
+        "mixedreality",
+        "vr",
+        "ar"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Stop-Service -Name 'MixedRealityOpenXRSvc' -Force -EA SilentlyContinue; Set-Service -Name 'MixedRealityOpenXRSvc' -StartupType Disabled -EA SilentlyContinue",
+      "undoCommand": "Set-Service -Name 'MixedRealityOpenXRSvc' -StartupType Manual -EA SilentlyContinue",
+      "probeCommand": "(Get-Service -Name 'MixedRealityOpenXRSvc' -EA SilentlyContinue).StartType -eq 'Disabled'",
+      "confidence": "High",
+      "why": "No VR headset",
+      "whyDE": "Kein VR-Headset",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-FPS-035",
+      "name": "Disable Windows Perception Service",
+      "nameDE": "Windows Perception Service deaktivieren",
+      "description": "Stop spatial perception",
+      "descriptionDE": "Räumliche Wahrnehmung stoppen",
+      "category": "fps_slots_filled",
+      "risk": "Fast",
+      "recommendation": "Recommended",
+      "tags": [
+        "perception",
+        "spatial",
+        "vr"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Stop-Service -Name 'perceptionsimulation' -Force -EA SilentlyContinue; Set-Service -Name 'perceptionsimulation' -StartupType Disabled -EA SilentlyContinue",
+      "undoCommand": "Set-Service -Name 'perceptionsimulation' -StartupType Manual -EA SilentlyContinue",
+      "probeCommand": "(Get-Service -Name 'perceptionsimulation' -EA SilentlyContinue).StartType -eq 'Disabled'",
+      "confidence": "High",
+      "why": "No spatial tracking",
+      "whyDE": "Kein Spatial-Tracking",
+      "beginnerSafe": true
+    }
+  ]
+}

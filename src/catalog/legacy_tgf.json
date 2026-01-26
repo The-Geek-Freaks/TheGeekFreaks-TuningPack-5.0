@@ -1,0 +1,719 @@
+{
+  "category": "legacy",
+  "categoryName": "Legacy TGF Pack Tweaks",
+  "categoryNameDE": "Legacy TGF Pack Tweaks",
+  "description": "Proven tweaks from TGF Tuning Pack 1 and 4",
+  "descriptionDE": "Bewährte Tweaks aus TGF Tuning Pack 1 und 4",
+  "tweaks": [
+    {
+      "id": "TGF-LEG-001",
+      "name": "Disable OneDrive File Sync",
+      "nameDE": "OneDrive Dateisync deaktivieren",
+      "description": "Completely disable OneDrive synchronization",
+      "descriptionDE": "OneDrive Synchronisierung komplett deaktivieren",
+      "category": "legacy",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "legacy",
+        "onedrive",
+        "sync"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "New-Item -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\Onedrive' -Force -EA SilentlyContinue | Out-Null; Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\Onedrive' -Name 'DisableFileSync' -Value 1 -Type DWord -Force; Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\Onedrive' -Name 'DisableLibrariesDefaultSaveToOneDrive' -Value 1 -Type DWord -Force; Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\Onedrive' -Name 'DisableMeteredNetworkFileSync' -Value 1 -Type DWord -Force",
+      "undoCommand": "Remove-Item -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\Onedrive' -Recurse -Force -EA SilentlyContinue",
+      "probeCommand": "(Get-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\Onedrive' -Name 'DisableFileSync' -EA SilentlyContinue).DisableFileSync -eq 1",
+      "confidence": "High",
+      "why": "Stops OneDrive from syncing files in background",
+      "whyDE": "Stoppt OneDrive vom Synchronisieren von Dateien im Hintergrund",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-LEG-002",
+      "name": "Hide OneDrive from Explorer",
+      "nameDE": "OneDrive aus Explorer verstecken",
+      "description": "Remove OneDrive from Explorer navigation pane",
+      "descriptionDE": "OneDrive aus Explorer-Navigationsbereich entfernen",
+      "category": "legacy",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "legacy",
+        "onedrive",
+        "explorer"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCR:\\CLSID\\{018D5C66-4533-4307-9B53-224DE2ED1FE6}\\ShellFolder' -Name 'Attributes' -Value 0xf090004d -Type DWord -Force -EA SilentlyContinue",
+      "undoCommand": "Set-ItemProperty -Path 'HKCR:\\CLSID\\{018D5C66-4533-4307-9B53-224DE2ED1FE6}\\ShellFolder' -Name 'Attributes' -Value 0xf080004d -Type DWord -Force -EA SilentlyContinue",
+      "probeCommand": "$true",
+      "confidence": "Medium",
+      "why": "Cleans up Explorer navigation",
+      "whyDE": "Räumt Explorer-Navigation auf",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-LEG-003",
+      "name": "Enable Administrator Account",
+      "nameDE": "Administratorkonto aktivieren",
+      "description": "Enable hidden Administrator account",
+      "descriptionDE": "Verstecktes Administratorkonto aktivieren",
+      "category": "legacy",
+      "risk": "Fast",
+      "recommendation": "Verify",
+      "tags": [
+        "legacy",
+        "admin",
+        "account"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "net user administrator /active:yes",
+      "undoCommand": "net user administrator /active:no",
+      "probeCommand": "(net user administrator | Select-String 'Account active' | Out-String) -match 'Yes'",
+      "confidence": "High",
+      "why": "Access to built-in admin account for troubleshooting",
+      "whyDE": "Zugang zum integrierten Admin-Konto für Problemlösung",
+      "beginnerSafe": false
+    },
+    {
+      "id": "TGF-LEG-004",
+      "name": "FilterAdministratorToken for Apps",
+      "nameDE": "FilterAdministratorToken für Apps",
+      "description": "Allow admin account to access Store apps",
+      "descriptionDE": "Admin-Konto Zugriff auf Store-Apps erlauben",
+      "category": "legacy",
+      "risk": "Fast",
+      "recommendation": "Verify",
+      "tags": [
+        "legacy",
+        "admin",
+        "apps"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System' -Name 'FilterAdministratorToken' -Value 1 -Type DWord -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System' -Name 'FilterAdministratorToken' -Value 0 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System' -Name 'FilterAdministratorToken' -EA SilentlyContinue).FilterAdministratorToken -eq 1",
+      "confidence": "High",
+      "why": "Fixes UWP apps not working as admin",
+      "whyDE": "Behebt dass UWP-Apps nicht als Admin funktionieren",
+      "beginnerSafe": false
+    },
+    {
+      "id": "TGF-LEG-005",
+      "name": "Disable Delivery Optimization",
+      "nameDE": "Übermittlungsoptimierung deaktivieren",
+      "description": "Stop Windows from sharing updates with other PCs",
+      "descriptionDE": "Windows am Teilen von Updates mit anderen PCs hindern",
+      "category": "legacy",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "legacy",
+        "updates",
+        "bandwidth"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "New-Item -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\DeliveryOptimization\\Config' -Force -EA SilentlyContinue | Out-Null; Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\DeliveryOptimization\\Config' -Name 'DODownloadMode' -Value 0 -Type DWord -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\DeliveryOptimization\\Config' -Name 'DODownloadMode' -Value 1 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\DeliveryOptimization\\Config' -Name 'DODownloadMode' -EA SilentlyContinue).DODownloadMode -eq 0",
+      "confidence": "High",
+      "why": "Saves bandwidth - no P2P update sharing",
+      "whyDE": "Spart Bandbreite - keine P2P Update-Teilung",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-LEG-006",
+      "name": "Disable CEIP (Customer Experience)",
+      "nameDE": "CEIP (Kundenerfahrung) deaktivieren",
+      "description": "Disable Customer Experience Improvement Program",
+      "descriptionDE": "Programm zur Verbesserung der Kundenerfahrung deaktivieren",
+      "category": "legacy",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "legacy",
+        "telemetry",
+        "privacy"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "New-Item -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\SQMClient\\Windows' -Force -EA SilentlyContinue | Out-Null; Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\SQMClient\\Windows' -Name 'CEIPEnable' -Value 0 -Type DWord -Force",
+      "undoCommand": "Remove-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\SQMClient\\Windows' -Name 'CEIPEnable' -Force -EA SilentlyContinue",
+      "probeCommand": "(Get-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\SQMClient\\Windows' -Name 'CEIPEnable' -EA SilentlyContinue).CEIPEnable -eq 0",
+      "confidence": "High",
+      "why": "Stops CEIP data collection",
+      "whyDE": "Stoppt CEIP-Datensammlung",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-LEG-007",
+      "name": "Disable App Store Auto Updates",
+      "nameDE": "App Store Auto-Updates deaktivieren",
+      "description": "Stop Microsoft Store from auto-updating apps",
+      "descriptionDE": "Microsoft Store am Auto-Aktualisieren von Apps hindern",
+      "category": "legacy",
+      "risk": "Safe",
+      "recommendation": "Verify",
+      "tags": [
+        "legacy",
+        "store",
+        "updates"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "New-Item -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\WindowsStore\\WindowsUpdate' -Force -EA SilentlyContinue | Out-Null; Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\WindowsStore\\WindowsUpdate' -Name 'AutoDownload' -Value 2 -Type DWord -Force",
+      "undoCommand": "Remove-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\WindowsStore\\WindowsUpdate' -Name 'AutoDownload' -Force -EA SilentlyContinue",
+      "probeCommand": "(Get-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\WindowsStore\\WindowsUpdate' -Name 'AutoDownload' -EA SilentlyContinue).AutoDownload -eq 2",
+      "confidence": "High",
+      "why": "Control when Store apps update",
+      "whyDE": "Kontrollieren wann Store-Apps aktualisieren",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-LEG-008",
+      "name": "Disable Update Orchestrator Reboot",
+      "nameDE": "Update Orchestrator Neustart deaktivieren",
+      "description": "Prevent automatic restart after updates",
+      "descriptionDE": "Automatischen Neustart nach Updates verhindern",
+      "category": "legacy",
+      "risk": "Fast",
+      "recommendation": "Recommended",
+      "tags": [
+        "legacy",
+        "updates",
+        "reboot"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "schtasks /Change /TN '\\Microsoft\\Windows\\UpdateOrchestrator\\Reboot' /Disable 2>$null",
+      "undoCommand": "schtasks /Change /TN '\\Microsoft\\Windows\\UpdateOrchestrator\\Reboot' /Enable 2>$null",
+      "probeCommand": "(schtasks /Query /TN '\\Microsoft\\Windows\\UpdateOrchestrator\\Reboot' /FO LIST 2>$null) -match 'Disabled'",
+      "confidence": "High",
+      "why": "No surprise reboots during work/gaming",
+      "whyDE": "Keine Überraschungs-Neustarts während Arbeit/Gaming",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-LEG-009",
+      "name": "Disable Lock Screen",
+      "nameDE": "Sperrbildschirm deaktivieren",
+      "description": "Skip lock screen and go directly to login",
+      "descriptionDE": "Sperrbildschirm überspringen und direkt zum Login",
+      "category": "legacy",
+      "risk": "Fast",
+      "recommendation": "Verify",
+      "tags": [
+        "legacy",
+        "lockscreen",
+        "login"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "New-Item -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\Personalization' -Force -EA SilentlyContinue | Out-Null; Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\Personalization' -Name 'NoLockScreen' -Value 1 -Type DWord -Force",
+      "undoCommand": "Remove-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\Personalization' -Name 'NoLockScreen' -Force -EA SilentlyContinue",
+      "probeCommand": "(Get-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\Personalization' -Name 'NoLockScreen' -EA SilentlyContinue).NoLockScreen -eq 1",
+      "confidence": "High",
+      "why": "Faster login - skip lock screen",
+      "whyDE": "Schnellerer Login - Sperrbildschirm überspringen",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-LEG-010",
+      "name": "Disable Driver Searching via WU",
+      "nameDE": "Treibersuche über WU deaktivieren",
+      "description": "Prevent Windows Update from searching for drivers",
+      "descriptionDE": "Windows Update am Suchen nach Treibern hindern",
+      "category": "legacy",
+      "risk": "Fast",
+      "recommendation": "Recommended",
+      "tags": [
+        "legacy",
+        "drivers",
+        "updates"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\DriverSearching' -Name 'SearchOrderConfig' -Value 0 -Type DWord -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\DriverSearching' -Name 'SearchOrderConfig' -Value 1 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\DriverSearching' -Name 'SearchOrderConfig' -EA SilentlyContinue).SearchOrderConfig -eq 0",
+      "confidence": "High",
+      "why": "Prevents WU from overwriting GPU/audio drivers",
+      "whyDE": "Verhindert dass WU GPU/Audio-Treiber überschreibt",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-LEG-011",
+      "name": "Disable NVIDIA Dynamic P-State",
+      "nameDE": "NVIDIA Dynamic P-State deaktivieren",
+      "description": "Force NVIDIA GPU to stay at higher clock speeds",
+      "descriptionDE": "NVIDIA GPU zwingen bei höheren Taktraten zu bleiben",
+      "category": "legacy",
+      "risk": "Fast",
+      "recommendation": "Verify",
+      "tags": [
+        "legacy",
+        "nvidia",
+        "gpu"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": true,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}\\0000' -Name 'DisableDynamicPstate' -Value 1 -Type DWord -Force -EA SilentlyContinue",
+      "undoCommand": "Remove-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}\\0000' -Name 'DisableDynamicPstate' -Force -EA SilentlyContinue",
+      "probeCommand": "(Get-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}\\0000' -Name 'DisableDynamicPstate' -EA SilentlyContinue).DisableDynamicPstate -eq 1",
+      "confidence": "Medium",
+      "why": "Prevents GPU from downclocking - more consistent FPS",
+      "whyDE": "Verhindert GPU-Heruntertakten - konsistentere FPS",
+      "notes": "Only for NVIDIA GPUs - may increase power/heat",
+      "notesDE": "Nur für NVIDIA GPUs - kann Strom/Wärme erhöhen",
+      "beginnerSafe": false
+    },
+    {
+      "id": "TGF-LEG-012",
+      "name": "Clear Browser Cache (All Browsers)",
+      "nameDE": "Browser-Cache leeren (Alle Browser)",
+      "description": "Clear cache for Chrome, Firefox, and Edge",
+      "descriptionDE": "Cache für Chrome, Firefox und Edge leeren",
+      "category": "legacy",
+      "risk": "Safe",
+      "recommendation": "Verify",
+      "tags": [
+        "legacy",
+        "browser",
+        "cache"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Stop-Process -Name 'chrome','firefox','msedge' -Force -EA SilentlyContinue; Remove-Item \"$env:LOCALAPPDATA\\Google\\Chrome\\User Data\\Default\\Cache\\*\" -Recurse -Force -EA SilentlyContinue -ErrorAction SilentlyContinue; Remove-Item \"$env:LOCALAPPDATA\\Mozilla\\Firefox\\Profiles\\*\\cache2\\*\" -Recurse -Force -EA SilentlyContinue -ErrorAction SilentlyContinue; Remove-Item \"$env:LOCALAPPDATA\\Microsoft\\Edge\\User Data\\Default\\Cache\\*\" -Recurse -Force -EA SilentlyContinue -ErrorAction SilentlyContinue",
+      "undoCommand": "Write-Host 'Cannot restore deleted cache'",
+      "probeCommand": "$true",
+      "confidence": "High",
+      "why": "Frees disk space and can fix browser issues",
+      "whyDE": "Gibt Speicherplatz frei und kann Browser-Probleme beheben",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-LEG-013",
+      "name": "Ultimate Performance Power Plan",
+      "nameDE": "Ultimativer Leistungs-Energiesparplan",
+      "description": "Enable hidden Ultimate Performance power plan",
+      "descriptionDE": "Versteckten ultimativen Leistungs-Energiesparplan aktivieren",
+      "category": "legacy",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "legacy",
+        "power",
+        "performance"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "powercfg -duplicatescheme e9a42b02-d5df-448d-aa00-03f14749eb61 2>$null; $guid = (powercfg -list | Select-String 'Ultimate Performance' | ForEach-Object { $_ -match '([a-f0-9-]{36})' | Out-Null; $matches[1] }); if ($guid) { powercfg -setactive $guid }",
+      "undoCommand": "powercfg -setactive SCHEME_BALANCED",
+      "probeCommand": "(powercfg -getactivescheme) -match 'Ultimate'",
+      "confidence": "High",
+      "why": "Maximum CPU performance - no power saving",
+      "whyDE": "Maximale CPU-Leistung - kein Stromsparen",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-LEG-014",
+      "name": "Disable Windows Error Reporting",
+      "nameDE": "Windows Fehlerberichterstattung deaktivieren",
+      "description": "Stop sending error reports to Microsoft",
+      "descriptionDE": "Senden von Fehlerberichten an Microsoft stoppen",
+      "category": "legacy",
+      "risk": "Fast",
+      "recommendation": "Recommended",
+      "tags": [
+        "legacy",
+        "telemetry",
+        "error"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-Service -Name 'WerSvc' -StartupType Disabled -EA SilentlyContinue; Stop-Service -Name 'WerSvc' -Force -EA SilentlyContinue; New-Item -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\Windows Error Reporting' -Force -EA SilentlyContinue | Out-Null; Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\Windows Error Reporting' -Name 'Disabled' -Value 1 -Type DWord -Force",
+      "undoCommand": "Set-Service -Name 'WerSvc' -StartupType Manual -EA SilentlyContinue; Remove-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\Windows Error Reporting' -Name 'Disabled' -Force -EA SilentlyContinue",
+      "probeCommand": "(Get-Service -Name 'WerSvc' -EA SilentlyContinue).StartType -eq 'Disabled'",
+      "confidence": "High",
+      "why": "No error reports sent to Microsoft",
+      "whyDE": "Keine Fehlerberichte an Microsoft gesendet",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-LEG-015",
+      "name": "Disable Superfetch/SysMain",
+      "nameDE": "Superfetch/SysMain deaktivieren",
+      "description": "Disable memory prefetching service",
+      "descriptionDE": "Speicher-Prefetching-Dienst deaktivieren",
+      "category": "legacy",
+      "risk": "Fast",
+      "recommendation": "Verify",
+      "tags": [
+        "legacy",
+        "memory",
+        "service"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-Service -Name 'SysMain' -StartupType Disabled -EA SilentlyContinue; Stop-Service -Name 'SysMain' -Force -EA SilentlyContinue",
+      "undoCommand": "Set-Service -Name 'SysMain' -StartupType Automatic -EA SilentlyContinue; Start-Service -Name 'SysMain' -EA SilentlyContinue",
+      "probeCommand": "(Get-Service -Name 'SysMain' -EA SilentlyContinue).StartType -eq 'Disabled'",
+      "confidence": "High",
+      "why": "Less memory usage, faster on SSDs",
+      "whyDE": "Weniger Speicherverbrauch, schneller auf SSDs",
+      "notes": "Only recommended for SSD users",
+      "notesDE": "Nur für SSD-Nutzer empfohlen",
+      "beginnerSafe": false
+    },
+    {
+      "id": "TGF-LEG-016",
+      "name": "Disable Windows Tips",
+      "nameDE": "Windows Tipps deaktivieren",
+      "description": "Disable Windows tips and suggestions",
+      "descriptionDE": "Windows Tipps und Vorschläge deaktivieren",
+      "category": "legacy",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "legacy",
+        "tips",
+        "notifications"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager' -Name 'SoftLandingEnabled' -Value 0 -Type DWord -Force; Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager' -Name 'SubscribedContent-338389Enabled' -Value 0 -Type DWord -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager' -Name 'SoftLandingEnabled' -Value 1 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager' -Name 'SoftLandingEnabled' -EA SilentlyContinue).SoftLandingEnabled -eq 0",
+      "confidence": "High",
+      "why": "No annoying Windows tips",
+      "whyDE": "Keine nervigen Windows Tipps",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-LEG-017",
+      "name": "Disable Hibernation",
+      "nameDE": "Ruhezustand deaktivieren",
+      "description": "Disable hibernate and delete hiberfil.sys",
+      "descriptionDE": "Ruhezustand deaktivieren und hiberfil.sys löschen",
+      "category": "legacy",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "legacy",
+        "hibernate",
+        "disk"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "powercfg -h off",
+      "undoCommand": "powercfg -h on",
+      "probeCommand": "-not (Test-Path 'C:\\hiberfil.sys')",
+      "confidence": "High",
+      "why": "Frees disk space equal to RAM size",
+      "whyDE": "Gibt Speicherplatz in RAM-Größe frei",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-LEG-018",
+      "name": "Disable Print Spooler",
+      "nameDE": "Druckspooler deaktivieren",
+      "description": "Disable Print Spooler service (if no printer)",
+      "descriptionDE": "Druckspooler-Dienst deaktivieren (wenn kein Drucker)",
+      "category": "legacy",
+      "risk": "Fast",
+      "recommendation": "Verify",
+      "tags": [
+        "legacy",
+        "printer",
+        "service"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-Service -Name 'Spooler' -StartupType Disabled -EA SilentlyContinue; Stop-Service -Name 'Spooler' -Force -EA SilentlyContinue",
+      "undoCommand": "Set-Service -Name 'Spooler' -StartupType Automatic -EA SilentlyContinue; Start-Service -Name 'Spooler' -EA SilentlyContinue",
+      "probeCommand": "(Get-Service -Name 'Spooler' -EA SilentlyContinue).StartType -eq 'Disabled'",
+      "confidence": "High",
+      "why": "Security fix - Print Spooler has vulnerabilities",
+      "whyDE": "Sicherheitsfix - Druckspooler hat Schwachstellen",
+      "notes": "Only if you don't use printers!",
+      "notesDE": "Nur wenn du keine Drucker benutzt!",
+      "beginnerSafe": false
+    },
+    {
+      "id": "TGF-LEG-019",
+      "name": "Disable Remote Desktop",
+      "nameDE": "Remote Desktop deaktivieren",
+      "description": "Disable Remote Desktop for security",
+      "descriptionDE": "Remote Desktop aus Sicherheitsgründen deaktivieren",
+      "category": "legacy",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "legacy",
+        "rdp",
+        "security"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Terminal Server' -Name 'fDenyTSConnections' -Value 1 -Type DWord -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Terminal Server' -Name 'fDenyTSConnections' -Value 0 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Terminal Server' -Name 'fDenyTSConnections' -EA SilentlyContinue).fDenyTSConnections -eq 1",
+      "confidence": "High",
+      "why": "RDP is a common attack vector",
+      "whyDE": "RDP ist ein häufiger Angriffsvektor",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-LEG-020",
+      "name": "Disable Remote Assistance",
+      "nameDE": "Remoteunterstützung deaktivieren",
+      "description": "Disable Remote Assistance",
+      "descriptionDE": "Remoteunterstützung deaktivieren",
+      "category": "legacy",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "legacy",
+        "remote",
+        "security"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Remote Assistance' -Name 'fAllowToGetHelp' -Value 0 -Type DWord -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Remote Assistance' -Name 'fAllowToGetHelp' -Value 1 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Remote Assistance' -Name 'fAllowToGetHelp' -EA SilentlyContinue).fAllowToGetHelp -eq 0",
+      "confidence": "High",
+      "why": "No remote help requests",
+      "whyDE": "Keine Remote-Hilfeanfragen",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-LEG-021",
+      "name": "Disable Bluetooth Service (if unused)",
+      "nameDE": "Bluetooth-Dienst deaktivieren (wenn unbenutzt)",
+      "description": "Disable Bluetooth for better battery/security",
+      "descriptionDE": "Bluetooth für bessere Batterie/Sicherheit deaktivieren",
+      "category": "legacy",
+      "risk": "Fast",
+      "recommendation": "Verify",
+      "tags": [
+        "legacy",
+        "bluetooth",
+        "service"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-Service -Name 'bthserv' -StartupType Disabled -EA SilentlyContinue; Stop-Service -Name 'bthserv' -Force -EA SilentlyContinue",
+      "undoCommand": "Set-Service -Name 'bthserv' -StartupType Manual -EA SilentlyContinue",
+      "probeCommand": "(Get-Service -Name 'bthserv' -EA SilentlyContinue).StartType -eq 'Disabled'",
+      "confidence": "High",
+      "why": "Battery saving and security",
+      "whyDE": "Batteriesparend und sicherer",
+      "notes": "Only if you don't use Bluetooth!",
+      "notesDE": "Nur wenn du kein Bluetooth benutzt!",
+      "beginnerSafe": false
+    },
+    {
+      "id": "TGF-LEG-022",
+      "name": "Clear Temp Files",
+      "nameDE": "Temp-Dateien leeren",
+      "description": "Clean Windows temporary files",
+      "descriptionDE": "Windows temporäre Dateien bereinigen",
+      "category": "legacy",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "legacy",
+        "temp",
+        "cleanup"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Remove-Item \"$env:TEMP\\*\" -Recurse -Force -EA SilentlyContinue -ErrorAction SilentlyContinue; Remove-Item \"$env:WINDIR\\Temp\\*\" -Recurse -Force -EA SilentlyContinue -ErrorAction SilentlyContinue; Remove-Item \"$env:LOCALAPPDATA\\Temp\\*\" -Recurse -Force -EA SilentlyContinue -ErrorAction SilentlyContinue",
+      "undoCommand": "Write-Host 'Cannot restore deleted temp files'",
+      "probeCommand": "$true",
+      "confidence": "High",
+      "why": "Frees disk space",
+      "whyDE": "Gibt Speicherplatz frei",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-LEG-023",
+      "name": "Disable Startup Delay",
+      "nameDE": "Startup-Verzögerung deaktivieren",
+      "description": "Remove startup delay for apps",
+      "descriptionDE": "Startup-Verzögerung für Apps entfernen",
+      "category": "legacy",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "legacy",
+        "startup",
+        "delay"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "New-Item -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Serialize' -Force -EA SilentlyContinue | Out-Null; Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Serialize' -Name 'StartupDelayInMSec' -Value 0 -Type DWord -Force",
+      "undoCommand": "Remove-Item -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Serialize' -Recurse -Force -EA SilentlyContinue",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Serialize' -Name 'StartupDelayInMSec' -EA SilentlyContinue).StartupDelayInMSec -eq 0",
+      "confidence": "High",
+      "why": "Faster startup apps launch",
+      "whyDE": "Schnellerer Start von Startup-Apps",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-LEG-024",
+      "name": "Disable Last Access Timestamp",
+      "nameDE": "Last Access Timestamp deaktivieren",
+      "description": "Disable NTFS last access time updates",
+      "descriptionDE": "NTFS Letzter Zugriff Zeitstempel deaktivieren",
+      "category": "legacy",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "legacy",
+        "ntfs",
+        "performance"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": true,
+      "applyCommand": "fsutil behavior set disablelastaccess 1",
+      "undoCommand": "fsutil behavior set disablelastaccess 0",
+      "probeCommand": "(fsutil behavior query disablelastaccess) -match '1'",
+      "confidence": "High",
+      "why": "Less disk writes = faster + longer SSD life",
+      "whyDE": "Weniger Schreibvorgänge = schneller + längere SSD-Lebensdauer",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-LEG-025",
+      "name": "Disable 8.3 Filename Creation",
+      "nameDE": "8.3 Dateinamen-Erstellung deaktivieren",
+      "description": "Disable legacy DOS 8.3 filename support",
+      "descriptionDE": "Legacy DOS 8.3 Dateinamen-Unterstützung deaktivieren",
+      "category": "legacy",
+      "risk": "Fast",
+      "recommendation": "Verify",
+      "tags": [
+        "legacy",
+        "ntfs",
+        "performance"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": true,
+      "applyCommand": "fsutil behavior set disable8dot3 1",
+      "undoCommand": "fsutil behavior set disable8dot3 0",
+      "probeCommand": "(fsutil behavior query disable8dot3) -match '1'",
+      "confidence": "High",
+      "why": "Faster file operations",
+      "whyDE": "Schnellere Dateioperationen",
+      "notes": "May break very old applications",
+      "notesDE": "Kann sehr alte Anwendungen beschädigen",
+      "beginnerSafe": false
+    }
+  ]
+}

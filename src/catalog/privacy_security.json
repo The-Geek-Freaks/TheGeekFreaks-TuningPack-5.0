@@ -1,0 +1,291 @@
+{
+  "category": "privacy",
+  "categoryName": "Privacy & Security",
+  "categoryNameDE": "Datenschutz & Sicherheit",
+  "description": "Privacy hardening and security tweaks",
+  "descriptionDE": "Datenschutz-Härtung und Sicherheits-Tweaks",
+  "tweaks": [
+    {
+      "id": "TGF-PS-001",
+      "name": "Disable Telemetry (Diagnostic Data)",
+      "nameDE": "Telemetrie deaktivieren (Diagnosedaten)",
+      "description": "Set diagnostic data to minimum (Security level)",
+      "descriptionDE": "Diagnosedaten auf Minimum setzen (Sicherheitsstufe)",
+      "category": "privacy",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "telemetry",
+        "privacy",
+        "data"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\DataCollection' -Name 'AllowTelemetry' -Value 0 -Type DWord -Force; Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\DataCollection' -Name 'AllowTelemetry' -Value 0 -Type DWord -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\DataCollection' -Name 'AllowTelemetry' -Value 3 -Type DWord -Force; Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\DataCollection' -Name 'AllowTelemetry' -Value 3 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\DataCollection' -Name 'AllowTelemetry' -ErrorAction SilentlyContinue).AllowTelemetry",
+      "confidence": "High",
+      "why": "Reduces data sent to Microsoft about your usage",
+      "whyDE": "Reduziert Daten die an Microsoft über deine Nutzung gesendet werden",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-PS-002",
+      "name": "Disable Advertising ID",
+      "nameDE": "Werbe-ID deaktivieren",
+      "description": "Disable personalized advertising identifier",
+      "descriptionDE": "Personalisierte Werbe-ID deaktivieren",
+      "category": "privacy",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "advertising",
+        "privacy",
+        "tracking"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\AdvertisingInfo' -Name 'Enabled' -Value 0 -Type DWord -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\AdvertisingInfo' -Name 'Enabled' -Value 1 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\AdvertisingInfo' -Name 'Enabled' -ErrorAction SilentlyContinue).Enabled",
+      "confidence": "High",
+      "why": "Prevents apps from using your advertising ID for targeted ads",
+      "whyDE": "Verhindert dass Apps deine Werbe-ID für gezielte Werbung verwenden",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-PS-003",
+      "name": "Disable Activity History",
+      "nameDE": "Aktivitätsverlauf deaktivieren",
+      "description": "Disable Windows Activity History tracking",
+      "descriptionDE": "Windows Aktivitätsverlauf-Tracking deaktivieren",
+      "category": "privacy",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "activity",
+        "privacy",
+        "tracking"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\System' -Name 'EnableActivityFeed' -Value 0 -Type DWord -Force; Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\System' -Name 'PublishUserActivities' -Value 0 -Type DWord -Force; Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\System' -Name 'UploadUserActivities' -Value 0 -Type DWord -Force",
+      "undoCommand": "Remove-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\System' -Name 'EnableActivityFeed' -ErrorAction SilentlyContinue; Remove-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\System' -Name 'PublishUserActivities' -ErrorAction SilentlyContinue; Remove-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\System' -Name 'UploadUserActivities' -ErrorAction SilentlyContinue",
+      "probeCommand": "(Get-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\System' -Name 'EnableActivityFeed' -ErrorAction SilentlyContinue).EnableActivityFeed",
+      "confidence": "High",
+      "why": "Stops Windows from tracking and syncing your activity history",
+      "whyDE": "Stoppt Windows vom Verfolgen und Synchronisieren deines Aktivitätsverlaufs",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-PS-004",
+      "name": "Disable Location Tracking",
+      "nameDE": "Standortverfolgung deaktivieren",
+      "description": "Disable Windows location tracking",
+      "descriptionDE": "Windows Standortverfolgung deaktivieren",
+      "category": "privacy",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "location",
+        "privacy",
+        "gps"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\location' -Name 'Value' -Value 'Deny' -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\location' -Name 'Value' -Value 'Allow' -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\location' -Name 'Value' -ErrorAction SilentlyContinue).Value",
+      "confidence": "High",
+      "why": "Prevents Windows and apps from accessing your location",
+      "whyDE": "Verhindert dass Windows und Apps auf deinen Standort zugreifen",
+      "notes": "Some apps like Maps may not work properly",
+      "notesDE": "Einige Apps wie Karten funktionieren möglicherweise nicht richtig",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-PS-005",
+      "name": "Disable Tailored Experiences",
+      "nameDE": "Personalisierte Erfahrungen deaktivieren",
+      "description": "Disable tailored experiences based on diagnostic data",
+      "descriptionDE": "Personalisierte Erfahrungen basierend auf Diagnosedaten deaktivieren",
+      "category": "privacy",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "tailored",
+        "privacy",
+        "personalization"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Privacy' -Name 'TailoredExperiencesWithDiagnosticDataEnabled' -Value 0 -Type DWord -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Privacy' -Name 'TailoredExperiencesWithDiagnosticDataEnabled' -Value 1 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Privacy' -Name 'TailoredExperiencesWithDiagnosticDataEnabled' -ErrorAction SilentlyContinue).TailoredExperiencesWithDiagnosticDataEnabled",
+      "confidence": "High",
+      "why": "Stops Microsoft from using your data to personalize tips and ads",
+      "whyDE": "Stoppt Microsoft davon deine Daten zu verwenden um Tipps und Werbung zu personalisieren",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-PS-006",
+      "name": "Disable Start Menu Suggestions",
+      "nameDE": "Startmenü-Vorschläge deaktivieren",
+      "description": "Disable app suggestions in Start menu",
+      "descriptionDE": "App-Vorschläge im Startmenü deaktivieren",
+      "category": "privacy",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "startmenu",
+        "suggestions",
+        "debloat"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager' -Name 'SystemPaneSuggestionsEnabled' -Value 0 -Type DWord -Force; Set-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager' -Name 'SubscribedContent-338388Enabled' -Value 0 -Type DWord -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager' -Name 'SystemPaneSuggestionsEnabled' -Value 1 -Type DWord -Force; Set-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager' -Name 'SubscribedContent-338388Enabled' -Value 1 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager' -Name 'SystemPaneSuggestionsEnabled' -ErrorAction SilentlyContinue).SystemPaneSuggestionsEnabled",
+      "confidence": "High",
+      "why": "Removes sponsored app suggestions from Start menu",
+      "whyDE": "Entfernt gesponserte App-Vorschläge aus dem Startmenü",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-PS-007",
+      "name": "Disable Silent App Installation",
+      "nameDE": "Stille App-Installation deaktivieren",
+      "description": "Prevent Windows from silently installing suggested apps",
+      "descriptionDE": "Verhindere dass Windows still vorgeschlagene Apps installiert",
+      "category": "privacy",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "apps",
+        "debloat",
+        "silent"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager' -Name 'SilentInstalledAppsEnabled' -Value 0 -Type DWord -Force; Set-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager' -Name 'ContentDeliveryAllowed' -Value 0 -Type DWord -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager' -Name 'SilentInstalledAppsEnabled' -Value 1 -Type DWord -Force; Set-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager' -Name 'ContentDeliveryAllowed' -Value 1 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager' -Name 'SilentInstalledAppsEnabled' -ErrorAction SilentlyContinue).SilentInstalledAppsEnabled",
+      "confidence": "High",
+      "why": "Stops Windows from automatically installing bloatware",
+      "whyDE": "Stoppt Windows davon automatisch Bloatware zu installieren",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-PS-008",
+      "name": "Disable Remote Registry Service",
+      "nameDE": "Remote-Registrierungsdienst deaktivieren",
+      "description": "Disable Remote Registry service for security",
+      "descriptionDE": "Remote-Registrierungsdienst für Sicherheit deaktivieren",
+      "category": "privacy",
+      "risk": "Fast",
+      "recommendation": "Recommended",
+      "tags": [
+        "service",
+        "security",
+        "hardening"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Stop-Service -Name 'RemoteRegistry' -Force -ErrorAction SilentlyContinue; Set-Service -Name 'RemoteRegistry' -StartupType Disabled -ErrorAction SilentlyContinue",
+      "undoCommand": "Set-Service -Name 'RemoteRegistry' -StartupType Manual -ErrorAction SilentlyContinue",
+      "probeCommand": "(Get-Service -Name 'RemoteRegistry' -ErrorAction SilentlyContinue).StartType",
+      "confidence": "High",
+      "why": "Remote Registry allows network access to registry - security risk",
+      "whyDE": "Remote-Registrierung erlaubt Netzwerkzugriff auf Registry - Sicherheitsrisiko",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-PS-009",
+      "name": "Enable SmartScreen",
+      "nameDE": "SmartScreen aktivieren",
+      "description": "Ensure SmartScreen protection is enabled",
+      "descriptionDE": "Sicherstellen dass SmartScreen-Schutz aktiviert ist",
+      "category": "privacy",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "security",
+        "smartscreen",
+        "protection"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer' -Name 'SmartScreenEnabled' -Value 'On' -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer' -Name 'SmartScreenEnabled' -Value 'Off' -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer' -Name 'SmartScreenEnabled' -ErrorAction SilentlyContinue).SmartScreenEnabled",
+      "confidence": "High",
+      "why": "SmartScreen protects against malicious downloads and websites",
+      "whyDE": "SmartScreen schützt vor bösartigen Downloads und Webseiten",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-PS-010",
+      "name": "Disable Web Search in Start Menu",
+      "nameDE": "Web-Suche im Startmenü deaktivieren",
+      "description": "Disable Bing web search in Start menu",
+      "descriptionDE": "Bing Web-Suche im Startmenü deaktivieren",
+      "category": "privacy",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "search",
+        "bing",
+        "privacy"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "New-Item -Path 'HKCU:\\Software\\Policies\\Microsoft\\Windows\\Explorer' -Force | Out-Null; Set-ItemProperty -Path 'HKCU:\\Software\\Policies\\Microsoft\\Windows\\Explorer' -Name 'DisableSearchBoxSuggestions' -Value 1 -Type DWord -Force",
+      "undoCommand": "Remove-ItemProperty -Path 'HKCU:\\Software\\Policies\\Microsoft\\Windows\\Explorer' -Name 'DisableSearchBoxSuggestions' -ErrorAction SilentlyContinue",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\Software\\Policies\\Microsoft\\Windows\\Explorer' -Name 'DisableSearchBoxSuggestions' -ErrorAction SilentlyContinue).DisableSearchBoxSuggestions",
+      "confidence": "High",
+      "why": "Prevents search queries from being sent to Bing",
+      "whyDE": "Verhindert dass Suchanfragen an Bing gesendet werden",
+      "beginnerSafe": true
+    }
+  ]
+}

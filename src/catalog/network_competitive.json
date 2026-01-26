@@ -1,0 +1,159 @@
+{
+  "category": "network_competitive",
+  "categoryName": "Network Competitive Gaming Tweaks",
+  "categoryNameDE": "Netzwerk Competitive Gaming Tweaks",
+  "description": "Network optimizations for competitive gaming and low latency",
+  "descriptionDE": "Netzwerk-Optimierungen für Competitive Gaming und niedrige Latenz",
+  "tweaks": [
+    {
+      "id": "TGF-NETC-001", "name": "Disable Nagle Algorithm (All Adapters)", "nameDE": "Nagle Algorithmus (Alle Adapter) deaktivieren",
+      "description": "No TCP packet batching - critical for gaming", "descriptionDE": "Kein TCP-Paket-Batching - kritisch für Gaming",
+      "category": "network_competitive", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["network", "nagle", "tcp", "latency"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": true,
+      "applyCommand": "Get-ChildItem 'HKLM:\\SYSTEM\\CurrentControlSet\\Services\\Tcpip\\Parameters\\Interfaces' | ForEach-Object { Set-ItemProperty -Path $_.PSPath -Name 'TcpAckFrequency' -Value 1 -Type DWord -Force -EA SilentlyContinue; Set-ItemProperty -Path $_.PSPath -Name 'TCPNoDelay' -Value 1 -Type DWord -Force -EA SilentlyContinue }",
+      "undoCommand": "Get-ChildItem 'HKLM:\\SYSTEM\\CurrentControlSet\\Services\\Tcpip\\Parameters\\Interfaces' | ForEach-Object { Remove-ItemProperty -Path $_.PSPath -Name 'TcpAckFrequency' -Force -EA SilentlyContinue; Remove-ItemProperty -Path $_.PSPath -Name 'TCPNoDelay' -Force -EA SilentlyContinue }",
+      "probeCommand": "$true",
+      "confidence": "High", "why": "Immediate packet sending", "whyDE": "Sofortiges Paket-Senden", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-NETC-002", "name": "Set TCP Initial RTO to 2000ms", "nameDE": "TCP Initial RTO auf 2000ms setzen",
+      "description": "Faster connection establishment", "descriptionDE": "Schnellerer Verbindungsaufbau",
+      "category": "network_competitive", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["network", "tcp", "rto", "latency"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "netsh interface tcp set global initialRto=2000",
+      "undoCommand": "netsh interface tcp set global initialRto=3000",
+      "probeCommand": "(netsh interface tcp show global) -match 'Initial RTO.*2000'",
+      "confidence": "High", "why": "Faster retransmission", "whyDE": "Schnellere Neuübertragung", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-NETC-003", "name": "Disable TCP Timestamps", "nameDE": "TCP Timestamps deaktivieren",
+      "description": "Reduce TCP header overhead", "descriptionDE": "TCP-Header-Overhead reduzieren",
+      "category": "network_competitive", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["network", "tcp", "timestamps", "overhead"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "netsh interface tcp set global timestamps=disabled",
+      "undoCommand": "netsh interface tcp set global timestamps=enabled",
+      "probeCommand": "(netsh interface tcp show global) -match 'Timestamps.*disabled'",
+      "confidence": "High", "why": "12 bytes less per packet", "whyDE": "12 Bytes weniger pro Paket", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-NETC-004", "name": "Set Congestion Provider to CTCP", "nameDE": "Congestion Provider auf CTCP setzen",
+      "description": "Compound TCP for better throughput", "descriptionDE": "Compound TCP für besseren Durchsatz",
+      "category": "network_competitive", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["network", "tcp", "ctcp", "congestion"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "netsh interface tcp set global congestionprovider=ctcp",
+      "undoCommand": "netsh interface tcp set global congestionprovider=default",
+      "probeCommand": "(netsh interface tcp show global) -match 'Congestion.*ctcp'",
+      "confidence": "High", "why": "Better congestion handling", "whyDE": "Bessere Congestion-Behandlung", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-NETC-005", "name": "Disable TCP Heuristics", "nameDE": "TCP Heuristics deaktivieren",
+      "description": "Manual control over window scaling", "descriptionDE": "Manuelle Kontrolle über Window Scaling",
+      "category": "network_competitive", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["network", "tcp", "heuristics", "window"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "netsh interface tcp set heuristics disabled",
+      "undoCommand": "netsh interface tcp set heuristics enabled",
+      "probeCommand": "(netsh interface tcp show heuristics) -match 'Disabled'",
+      "confidence": "High", "why": "Consistent window size", "whyDE": "Konsistente Fenstergröße", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-NETC-006", "name": "Set Receive Window Auto-Tuning Disabled", "nameDE": "Receive Window Auto-Tuning deaktiviert setzen",
+      "description": "Fixed receive window for consistent latency", "descriptionDE": "Feste Receive-Window für konsistente Latenz",
+      "category": "network_competitive", "risk": "Fast", "recommendation": "Verify",
+      "tags": ["network", "tcp", "autotuning", "window"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "netsh interface tcp set global autotuninglevel=disabled",
+      "undoCommand": "netsh interface tcp set global autotuninglevel=normal",
+      "probeCommand": "(netsh interface tcp show global) -match 'Auto-Tuning.*disabled'",
+      "confidence": "Medium", "why": "May reduce throughput", "whyDE": "Kann Durchsatz reduzieren", "beginnerSafe": false
+    },
+    {
+      "id": "TGF-NETC-007", "name": "Set Default TTL to 64", "nameDE": "Default TTL auf 64 setzen",
+      "description": "Standard TTL for gaming", "descriptionDE": "Standard TTL für Gaming",
+      "category": "network_competitive", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["network", "ttl", "ip"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": true,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Services\\Tcpip\\Parameters' -Name 'DefaultTTL' -Value 64 -Type DWord -Force",
+      "undoCommand": "Remove-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Services\\Tcpip\\Parameters' -Name 'DefaultTTL' -Force -EA SilentlyContinue",
+      "probeCommand": "(Get-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Services\\Tcpip\\Parameters' -Name 'DefaultTTL' -EA SilentlyContinue).DefaultTTL -eq 64",
+      "confidence": "High", "why": "Optimal hop count", "whyDE": "Optimale Hop-Anzahl", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-NETC-008", "name": "Increase TCP Max Connections", "nameDE": "TCP Max Connections erhöhen",
+      "description": "More concurrent connections", "descriptionDE": "Mehr gleichzeitige Verbindungen",
+      "category": "network_competitive", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["network", "tcp", "connections", "max"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": true,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Services\\Tcpip\\Parameters' -Name 'TcpNumConnections' -Value 0x00FFFFFE -Type DWord -Force",
+      "undoCommand": "Remove-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Services\\Tcpip\\Parameters' -Name 'TcpNumConnections' -Force -EA SilentlyContinue",
+      "probeCommand": "$true",
+      "confidence": "High", "why": "More simultaneous connections", "whyDE": "Mehr gleichzeitige Verbindungen", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-NETC-009", "name": "Set Max User Port Range", "nameDE": "Max User Port Range setzen",
+      "description": "Increase ephemeral port range", "descriptionDE": "Ephemere Port-Range erhöhen",
+      "category": "network_competitive", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["network", "port", "range", "ephemeral"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": true,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Services\\Tcpip\\Parameters' -Name 'MaxUserPort' -Value 65534 -Type DWord -Force",
+      "undoCommand": "Remove-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Services\\Tcpip\\Parameters' -Name 'MaxUserPort' -Force -EA SilentlyContinue",
+      "probeCommand": "(Get-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Services\\Tcpip\\Parameters' -Name 'MaxUserPort' -EA SilentlyContinue).MaxUserPort -eq 65534",
+      "confidence": "High", "why": "More outbound connections", "whyDE": "Mehr ausgehende Verbindungen", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-NETC-010", "name": "Reduce TCP TIME_WAIT", "nameDE": "TCP TIME_WAIT reduzieren",
+      "description": "Faster port reuse", "descriptionDE": "Schnellere Port-Wiederverwendung",
+      "category": "network_competitive", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["network", "tcp", "timewait", "port"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": true,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Services\\Tcpip\\Parameters' -Name 'TcpTimedWaitDelay' -Value 30 -Type DWord -Force",
+      "undoCommand": "Remove-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Services\\Tcpip\\Parameters' -Name 'TcpTimedWaitDelay' -Force -EA SilentlyContinue",
+      "probeCommand": "(Get-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Services\\Tcpip\\Parameters' -Name 'TcpTimedWaitDelay' -EA SilentlyContinue).TcpTimedWaitDelay -eq 30",
+      "confidence": "High", "why": "Quick reconnection", "whyDE": "Schnelle Wiederverbindung", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-NETC-011", "name": "Disable Path MTU Discovery Black Hole", "nameDE": "Path MTU Discovery Black Hole deaktivieren",
+      "description": "Better MTU handling", "descriptionDE": "Bessere MTU-Behandlung",
+      "category": "network_competitive", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["network", "mtu", "pmtud"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": true,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Services\\Tcpip\\Parameters' -Name 'EnablePMTUBHDetect' -Value 0 -Type DWord -Force",
+      "undoCommand": "Remove-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Services\\Tcpip\\Parameters' -Name 'EnablePMTUBHDetect' -Force -EA SilentlyContinue",
+      "probeCommand": "(Get-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Services\\Tcpip\\Parameters' -Name 'EnablePMTUBHDetect' -EA SilentlyContinue).EnablePMTUBHDetect -eq 0",
+      "confidence": "High", "why": "Less MTU probing", "whyDE": "Weniger MTU-Probing", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-NETC-012", "name": "Enable DNS over HTTPS", "nameDE": "DNS over HTTPS aktivieren",
+      "description": "Encrypted DNS for privacy and speed", "descriptionDE": "Verschlüsseltes DNS für Privatsphäre und Geschwindigkeit",
+      "category": "network_competitive", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["network", "dns", "doh", "privacy"], "scope": ["W10", "W11"], "requiresReboot": false,
+      "applyCommand": "Set-DnsClientDohServerAddress -ServerAddress '1.1.1.1' -DohTemplate 'https://cloudflare-dns.com/dns-query' -AllowFallbackToUdp $true -AutoUpgrade $true -EA SilentlyContinue",
+      "undoCommand": "Remove-DnsClientDohServerAddress -ServerAddress '1.1.1.1' -EA SilentlyContinue",
+      "probeCommand": "$true",
+      "confidence": "High", "why": "Faster DNS resolution", "whyDE": "Schnellere DNS-Auflösung", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-NETC-013", "name": "Set DNS Cache MaxTTL", "nameDE": "DNS Cache MaxTTL setzen",
+      "description": "Longer DNS caching", "descriptionDE": "Längeres DNS-Caching",
+      "category": "network_competitive", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["network", "dns", "cache", "ttl"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Services\\Dnscache\\Parameters' -Name 'MaxCacheTtl' -Value 86400 -Type DWord -Force",
+      "undoCommand": "Remove-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Services\\Dnscache\\Parameters' -Name 'MaxCacheTtl' -Force -EA SilentlyContinue",
+      "probeCommand": "(Get-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Services\\Dnscache\\Parameters' -Name 'MaxCacheTtl' -EA SilentlyContinue).MaxCacheTtl -eq 86400",
+      "confidence": "High", "why": "Fewer DNS lookups", "whyDE": "Weniger DNS-Lookups", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-NETC-014", "name": "Disable NetBIOS Name Resolution", "nameDE": "NetBIOS Name Resolution deaktivieren",
+      "description": "No NetBIOS broadcasts", "descriptionDE": "Keine NetBIOS-Broadcasts",
+      "category": "network_competitive", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["network", "netbios", "broadcast", "security"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": true,
+      "applyCommand": "Get-ChildItem 'HKLM:\\SYSTEM\\CurrentControlSet\\Services\\NetBT\\Parameters\\Interfaces' | ForEach-Object { Set-ItemProperty -Path $_.PSPath -Name 'NetbiosOptions' -Value 2 -Type DWord -Force -EA SilentlyContinue }",
+      "undoCommand": "Get-ChildItem 'HKLM:\\SYSTEM\\CurrentControlSet\\Services\\NetBT\\Parameters\\Interfaces' | ForEach-Object { Set-ItemProperty -Path $_.PSPath -Name 'NetbiosOptions' -Value 0 -Type DWord -Force -EA SilentlyContinue }",
+      "probeCommand": "$true",
+      "confidence": "High", "why": "Less network noise", "whyDE": "Weniger Netzwerk-Rauschen", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-NETC-015", "name": "Set Receive Segment Coalescing Off", "nameDE": "Receive Segment Coalescing deaktivieren",
+      "description": "No packet coalescing for lower latency", "descriptionDE": "Kein Paket-Coalescing für niedrigere Latenz",
+      "category": "network_competitive", "risk": "Fast", "recommendation": "Verify",
+      "tags": ["network", "rsc", "coalescing", "latency"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Get-NetAdapter | Set-NetAdapterRsc -IPv4Enabled $false -IPv6Enabled $false -EA SilentlyContinue",
+      "undoCommand": "Get-NetAdapter | Set-NetAdapterRsc -IPv4Enabled $true -IPv6Enabled $true -EA SilentlyContinue",
+      "probeCommand": "$true",
+      "confidence": "High", "why": "Immediate packet delivery", "whyDE": "Sofortige Paket-Zustellung", "beginnerSafe": false
+    }
+  ]
+}

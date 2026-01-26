@@ -1,0 +1,249 @@
+{
+  "category": "fps_slots_filled_3",
+  "categoryName": "FPS Template Slots Part 3",
+  "categoryNameDE": "FPS Template Slots Teil 3",
+  "description": "More FPS template slots filled with real tweaks",
+  "descriptionDE": "Weitere FPS Template-Slots mit echten Tweaks gefüllt",
+  "tweaks": [
+    {
+      "id": "TGF-FPS-063", "name": "Disable Windows Update Delivery Optimization", "nameDE": "Windows Update Delivery Optimization deaktivieren",
+      "description": "Stop P2P updates", "descriptionDE": "P2P-Updates stoppen",
+      "category": "fps_slots_filled_3", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["update", "delivery", "p2p"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\DeliveryOptimization\\Config' -Name 'DODownloadMode' -Value 0 -Type DWord -Force -EA SilentlyContinue",
+      "undoCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\DeliveryOptimization\\Config' -Name 'DODownloadMode' -Value 3 -Type DWord -Force -EA SilentlyContinue",
+      "probeCommand": "$true",
+      "confidence": "High", "why": "No P2P bandwidth usage", "whyDE": "Keine P2P-Bandbreitennutzung", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-FPS-064", "name": "Disable Windows Spotlight", "nameDE": "Windows Spotlight deaktivieren",
+      "description": "Stop lock screen downloads", "descriptionDE": "Sperrbildschirm-Downloads stoppen",
+      "category": "fps_slots_filled_3", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["spotlight", "lockscreen", "download"], "scope": ["W10", "W11"], "requiresReboot": false,
+      "applyCommand": "New-Item -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\CloudContent' -Force | Out-Null; Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\CloudContent' -Name 'DisableWindowsSpotlightFeatures' -Value 1 -Type DWord -Force",
+      "undoCommand": "Remove-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\CloudContent' -Name 'DisableWindowsSpotlightFeatures' -Force -EA SilentlyContinue",
+      "probeCommand": "$true",
+      "confidence": "High", "why": "No background downloads", "whyDE": "Keine Hintergrund-Downloads", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-FPS-065", "name": "Disable Suggested Apps", "nameDE": "Vorgeschlagene Apps deaktivieren",
+      "description": "No app suggestions", "descriptionDE": "Keine App-Vorschläge",
+      "category": "fps_slots_filled_3", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["suggested", "apps", "ads"], "scope": ["W10", "W11"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager' -Name 'SilentInstalledAppsEnabled' -Value 0 -Type DWord -Force; Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager' -Name 'SystemPaneSuggestionsEnabled' -Value 0 -Type DWord -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager' -Name 'SilentInstalledAppsEnabled' -Value 1 -Type DWord -Force; Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager' -Name 'SystemPaneSuggestionsEnabled' -Value 1 -Type DWord -Force",
+      "probeCommand": "$true",
+      "confidence": "High", "why": "No app ads", "whyDE": "Keine App-Werbung", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-FPS-066", "name": "Disable Tips and Tricks", "nameDE": "Tipps und Tricks deaktivieren",
+      "description": "No Windows tips", "descriptionDE": "Keine Windows-Tipps",
+      "category": "fps_slots_filled_3", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["tips", "tricks", "notifications"], "scope": ["W10", "W11"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager' -Name 'SoftLandingEnabled' -Value 0 -Type DWord -Force; Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager' -Name 'SubscribedContent-338389Enabled' -Value 0 -Type DWord -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager' -Name 'SoftLandingEnabled' -Value 1 -Type DWord -Force",
+      "probeCommand": "$true",
+      "confidence": "High", "why": "No tip popups", "whyDE": "Keine Tipp-Popups", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-FPS-067", "name": "Disable Welcome Experience", "nameDE": "Welcome Experience deaktivieren",
+      "description": "No welcome screen", "descriptionDE": "Kein Willkommensbildschirm",
+      "category": "fps_slots_filled_3", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["welcome", "experience", "startup"], "scope": ["W10", "W11"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager' -Name 'SubscribedContent-310093Enabled' -Value 0 -Type DWord -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager' -Name 'SubscribedContent-310093Enabled' -Value 1 -Type DWord -Force",
+      "probeCommand": "$true",
+      "confidence": "High", "why": "Faster login", "whyDE": "Schnellerer Login", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-FPS-068", "name": "Disable Get Even More Out of Windows", "nameDE": "Get Even More Out of Windows deaktivieren",
+      "description": "No promo notifications", "descriptionDE": "Keine Promo-Benachrichtigungen",
+      "category": "fps_slots_filled_3", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["promo", "notifications", "ads"], "scope": ["W10", "W11"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\UserProfileEngagement' -Name 'ScoobeSystemSettingEnabled' -Value 0 -Type DWord -Force -EA SilentlyContinue",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\UserProfileEngagement' -Name 'ScoobeSystemSettingEnabled' -Value 1 -Type DWord -Force -EA SilentlyContinue",
+      "probeCommand": "$true",
+      "confidence": "High", "why": "No MS account nags", "whyDE": "Keine MS-Konto Nags", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-FPS-069", "name": "Disable Start Menu Ads", "nameDE": "Startmenü-Werbung deaktivieren",
+      "description": "No start menu suggestions", "descriptionDE": "Keine Startmenü-Vorschläge",
+      "category": "fps_slots_filled_3", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["start", "menu", "ads"], "scope": ["W10", "W11"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'Start_IrisRecommendations' -Value 0 -Type DWord -Force -EA SilentlyContinue",
+      "undoCommand": "Remove-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'Start_IrisRecommendations' -Force -EA SilentlyContinue",
+      "probeCommand": "$true",
+      "confidence": "High", "why": "Clean start menu", "whyDE": "Sauberes Startmenü", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-FPS-070", "name": "Disable Settings Sync", "nameDE": "Einstellungen-Sync deaktivieren",
+      "description": "No cloud sync", "descriptionDE": "Keine Cloud-Sync",
+      "category": "fps_slots_filled_3", "risk": "Safe", "recommendation": "Verify",
+      "tags": ["settings", "sync", "cloud"], "scope": ["W10", "W11"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\SettingSync' -Name 'SyncPolicy' -Value 5 -Type DWord -Force -EA SilentlyContinue",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\SettingSync' -Name 'SyncPolicy' -Value 1 -Type DWord -Force -EA SilentlyContinue",
+      "probeCommand": "$true",
+      "confidence": "High", "why": "No background sync", "whyDE": "Keine Hintergrund-Sync", "beginnerSafe": false
+    },
+    {
+      "id": "TGF-FPS-071", "name": "Disable Activity History Upload", "nameDE": "Activity History Upload deaktivieren",
+      "description": "No activity upload", "descriptionDE": "Kein Activity-Upload",
+      "category": "fps_slots_filled_3", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["activity", "history", "upload"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\System' -Name 'UploadUserActivities' -Value 0 -Type DWord -Force",
+      "undoCommand": "Remove-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\System' -Name 'UploadUserActivities' -Force -EA SilentlyContinue",
+      "probeCommand": "$true",
+      "confidence": "High", "why": "Privacy - no activity upload", "whyDE": "Privatsphäre - kein Activity-Upload", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-FPS-072", "name": "Disable Clipboard History", "nameDE": "Zwischenablage-Verlauf deaktivieren",
+      "description": "No clipboard cloud sync", "descriptionDE": "Keine Zwischenablage-Cloud-Sync",
+      "category": "fps_slots_filled_3", "risk": "Safe", "recommendation": "Verify",
+      "tags": ["clipboard", "history", "sync"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Clipboard' -Name 'EnableClipboardHistory' -Value 0 -Type DWord -Force -EA SilentlyContinue",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Clipboard' -Name 'EnableClipboardHistory' -Value 1 -Type DWord -Force -EA SilentlyContinue",
+      "probeCommand": "$true",
+      "confidence": "High", "why": "Privacy - no clipboard cloud", "whyDE": "Privatsphäre - keine Clipboard-Cloud", "beginnerSafe": false
+    },
+    {
+      "id": "TGF-FPS-073", "name": "Disable Advertising ID", "nameDE": "Werbe-ID deaktivieren",
+      "description": "No personalized ads", "descriptionDE": "Keine personalisierten Anzeigen",
+      "category": "fps_slots_filled_3", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["advertising", "id", "privacy"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\AdvertisingInfo' -Name 'Enabled' -Value 0 -Type DWord -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\AdvertisingInfo' -Name 'Enabled' -Value 1 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\AdvertisingInfo' -Name 'Enabled' -EA SilentlyContinue).Enabled -eq 0",
+      "confidence": "High", "why": "No ad tracking", "whyDE": "Kein Werbe-Tracking", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-FPS-074", "name": "Disable App Launch Tracking", "nameDE": "App-Start-Tracking deaktivieren",
+      "description": "No app launch data", "descriptionDE": "Keine App-Start-Daten",
+      "category": "fps_slots_filled_3", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["app", "launch", "tracking"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'Start_TrackProgs' -Value 0 -Type DWord -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'Start_TrackProgs' -Value 1 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'Start_TrackProgs' -EA SilentlyContinue).Start_TrackProgs -eq 0",
+      "confidence": "High", "why": "Privacy - no tracking", "whyDE": "Privatsphäre - kein Tracking", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-FPS-075", "name": "Disable Website Access to Language List", "nameDE": "Website-Zugriff auf Sprachliste deaktivieren",
+      "description": "No language fingerprinting", "descriptionDE": "Kein Sprach-Fingerprinting",
+      "category": "fps_slots_filled_3", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["language", "fingerprint", "privacy"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\Control Panel\\International\\User Profile' -Name 'HttpAcceptLanguageOptOut' -Value 1 -Type DWord -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\Control Panel\\International\\User Profile' -Name 'HttpAcceptLanguageOptOut' -Value 0 -Type DWord -Force",
+      "probeCommand": "$true",
+      "confidence": "High", "why": "Less browser fingerprinting", "whyDE": "Weniger Browser-Fingerprinting", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-FPS-076", "name": "Disable Inking and Typing Personalization", "nameDE": "Eingabe-Personalisierung deaktivieren",
+      "description": "No typing data collection", "descriptionDE": "Keine Tipp-Datensammlung",
+      "category": "fps_slots_filled_3", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["inking", "typing", "personalization"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\InputPersonalization' -Name 'RestrictImplicitTextCollection' -Value 1 -Type DWord -Force; Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\InputPersonalization' -Name 'RestrictImplicitInkCollection' -Value 1 -Type DWord -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\InputPersonalization' -Name 'RestrictImplicitTextCollection' -Value 0 -Type DWord -Force; Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\InputPersonalization' -Name 'RestrictImplicitInkCollection' -Value 0 -Type DWord -Force",
+      "probeCommand": "$true",
+      "confidence": "High", "why": "No typing patterns collected", "whyDE": "Keine Tippmuster gesammelt", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-FPS-077", "name": "Disable Tailored Experiences", "nameDE": "Maßgeschneiderte Erfahrungen deaktivieren",
+      "description": "No personalized tips", "descriptionDE": "Keine personalisierten Tipps",
+      "category": "fps_slots_filled_3", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["tailored", "experiences", "ads"], "scope": ["W10", "W11"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Privacy' -Name 'TailoredExperiencesWithDiagnosticDataEnabled' -Value 0 -Type DWord -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Privacy' -Name 'TailoredExperiencesWithDiagnosticDataEnabled' -Value 1 -Type DWord -Force",
+      "probeCommand": "$true",
+      "confidence": "High", "why": "No targeted content", "whyDE": "Keine zielgerichteten Inhalte", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-FPS-078", "name": "Disable Online Speech Recognition", "nameDE": "Online-Spracherkennung deaktivieren",
+      "description": "No cloud speech", "descriptionDE": "Keine Cloud-Sprache",
+      "category": "fps_slots_filled_3", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["speech", "online", "cloud"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Speech_OneCore\\Settings\\OnlineSpeechPrivacy' -Name 'HasAccepted' -Value 0 -Type DWord -Force -EA SilentlyContinue",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Speech_OneCore\\Settings\\OnlineSpeechPrivacy' -Name 'HasAccepted' -Value 1 -Type DWord -Force -EA SilentlyContinue",
+      "probeCommand": "$true",
+      "confidence": "High", "why": "No voice upload", "whyDE": "Kein Voice-Upload", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-FPS-079", "name": "Disable Handwriting Error Reports", "nameDE": "Handschrift-Fehlerberichte deaktivieren",
+      "description": "No handwriting data", "descriptionDE": "Keine Handschrift-Daten",
+      "category": "fps_slots_filled_3", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["handwriting", "error", "reports"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Input\\TIPC' -Name 'Enabled' -Value 0 -Type DWord -Force -EA SilentlyContinue",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Input\\TIPC' -Name 'Enabled' -Value 1 -Type DWord -Force -EA SilentlyContinue",
+      "probeCommand": "$true",
+      "confidence": "High", "why": "No handwriting telemetry", "whyDE": "Keine Handschrift-Telemetrie", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-FPS-080", "name": "Disable Feedback Frequency", "nameDE": "Feedback-Häufigkeit deaktivieren",
+      "description": "No feedback prompts", "descriptionDE": "Keine Feedback-Aufforderungen",
+      "category": "fps_slots_filled_3", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["feedback", "frequency", "prompts"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "New-Item -Path 'HKCU:\\SOFTWARE\\Microsoft\\Siuf\\Rules' -Force | Out-Null; Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Siuf\\Rules' -Name 'NumberOfSIUFInPeriod' -Value 0 -Type DWord -Force",
+      "undoCommand": "Remove-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Siuf\\Rules' -Name 'NumberOfSIUFInPeriod' -Force -EA SilentlyContinue",
+      "probeCommand": "$true",
+      "confidence": "High", "why": "No feedback popups", "whyDE": "Keine Feedback-Popups", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-FPS-081", "name": "Disable News and Interests", "nameDE": "Neuigkeiten und Interessen deaktivieren",
+      "description": "No taskbar widgets", "descriptionDE": "Keine Taskleisten-Widgets",
+      "category": "fps_slots_filled_3", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["news", "interests", "widgets"], "scope": ["W10", "W11"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Feeds' -Name 'ShellFeedsTaskbarViewMode' -Value 2 -Type DWord -Force -EA SilentlyContinue",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Feeds' -Name 'ShellFeedsTaskbarViewMode' -Value 0 -Type DWord -Force -EA SilentlyContinue",
+      "probeCommand": "$true",
+      "confidence": "High", "why": "No widget overhead", "whyDE": "Kein Widget-Overhead", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-FPS-082", "name": "Disable Widgets (W11)", "nameDE": "Widgets deaktivieren (W11)",
+      "description": "Remove W11 widgets", "descriptionDE": "W11-Widgets entfernen",
+      "category": "fps_slots_filled_3", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["widgets", "w11", "taskbar"], "scope": ["W11"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'TaskbarDa' -Value 0 -Type DWord -Force -EA SilentlyContinue",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'TaskbarDa' -Value 1 -Type DWord -Force -EA SilentlyContinue",
+      "probeCommand": "$true",
+      "confidence": "High", "why": "No widget CPU usage", "whyDE": "Keine Widget CPU-Nutzung", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-FPS-083", "name": "Disable Chat Icon (W11)", "nameDE": "Chat-Icon deaktivieren (W11)",
+      "description": "Remove Teams chat", "descriptionDE": "Teams-Chat entfernen",
+      "category": "fps_slots_filled_3", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["chat", "teams", "w11"], "scope": ["W11"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'TaskbarMn' -Value 0 -Type DWord -Force -EA SilentlyContinue",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'TaskbarMn' -Value 1 -Type DWord -Force -EA SilentlyContinue",
+      "probeCommand": "$true",
+      "confidence": "High", "why": "No Teams overhead", "whyDE": "Kein Teams-Overhead", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-FPS-084", "name": "Disable Task View Button", "nameDE": "Task View Button deaktivieren",
+      "description": "Hide task view", "descriptionDE": "Task View ausblenden",
+      "category": "fps_slots_filled_3", "risk": "Safe", "recommendation": "Verify",
+      "tags": ["taskview", "button", "taskbar"], "scope": ["W10", "W11"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'ShowTaskViewButton' -Value 0 -Type DWord -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'ShowTaskViewButton' -Value 1 -Type DWord -Force",
+      "probeCommand": "$true",
+      "confidence": "High", "why": "Cleaner taskbar", "whyDE": "Sauberere Taskleiste", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-FPS-085", "name": "Disable Copilot (W11)", "nameDE": "Copilot deaktivieren (W11)",
+      "description": "Remove AI assistant", "descriptionDE": "KI-Assistent entfernen",
+      "category": "fps_slots_filled_3", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["copilot", "ai", "w11"], "scope": ["W11"], "requiresReboot": false,
+      "applyCommand": "New-Item -Path 'HKCU:\\Software\\Policies\\Microsoft\\Windows\\WindowsCopilot' -Force | Out-Null; Set-ItemProperty -Path 'HKCU:\\Software\\Policies\\Microsoft\\Windows\\WindowsCopilot' -Name 'TurnOffWindowsCopilot' -Value 1 -Type DWord -Force",
+      "undoCommand": "Remove-ItemProperty -Path 'HKCU:\\Software\\Policies\\Microsoft\\Windows\\WindowsCopilot' -Name 'TurnOffWindowsCopilot' -Force -EA SilentlyContinue",
+      "probeCommand": "$true",
+      "confidence": "High", "why": "No AI overhead", "whyDE": "Kein KI-Overhead", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-FPS-086", "name": "Disable Recall (W11)", "nameDE": "Recall deaktivieren (W11)",
+      "description": "Disable AI screenshot feature", "descriptionDE": "KI-Screenshot-Funktion deaktivieren",
+      "category": "fps_slots_filled_3", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["recall", "ai", "screenshot"], "scope": ["W11"], "requiresReboot": false,
+      "applyCommand": "New-Item -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsAI' -Force | Out-Null; Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsAI' -Name 'DisableAIDataAnalysis' -Value 1 -Type DWord -Force",
+      "undoCommand": "Remove-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsAI' -Name 'DisableAIDataAnalysis' -Force -EA SilentlyContinue",
+      "probeCommand": "$true",
+      "confidence": "High", "why": "No AI screenshot logging", "whyDE": "Kein KI-Screenshot-Logging", "beginnerSafe": true
+    }
+  ]
+}

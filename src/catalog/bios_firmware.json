@@ -1,0 +1,429 @@
+{
+  "category": "bios",
+  "categoryName": "BIOS & Firmware Guidance",
+  "categoryNameDE": "BIOS & Firmware Anleitung",
+  "description": "BIOS settings recommendations and checks",
+  "descriptionDE": "BIOS-Einstellungs-Empfehlungen und Checks",
+  "tweaks": [
+    {
+      "id": "TGF-BIOS-001",
+      "name": "Check BIOS Version",
+      "nameDE": "BIOS-Version prüfen",
+      "description": "Display current BIOS version for update check",
+      "descriptionDE": "Aktuelle BIOS-Version für Update-Check anzeigen",
+      "category": "bios",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "bios",
+        "version",
+        "info"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "$bios = Get-CimInstance Win32_BIOS; Write-Host \"BIOS: $($bios.Manufacturer) - $($bios.SMBIOSBIOSVersion) ($($bios.ReleaseDate))\"",
+      "undoCommand": "Write-Host 'No undo needed'",
+      "probeCommand": "$true",
+      "confidence": "High",
+      "why": "Check if BIOS update is available from manufacturer",
+      "whyDE": "Prüfen ob BIOS-Update vom Hersteller verfügbar ist",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-BIOS-002",
+      "name": "Check Secure Boot Status",
+      "nameDE": "Secure Boot Status prüfen",
+      "description": "Verify Secure Boot is enabled",
+      "descriptionDE": "Überprüfen ob Secure Boot aktiviert ist",
+      "category": "bios",
+      "risk": "Fast",
+      "recommendation": "Recommended",
+      "tags": [
+        "bios",
+        "secureboot",
+        "security"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Confirm-SecureBootUEFI",
+      "undoCommand": "Write-Host 'Enable in BIOS'",
+      "probeCommand": "Confirm-SecureBootUEFI -EA SilentlyContinue",
+      "confidence": "High",
+      "why": "Required for some Windows 11 features",
+      "whyDE": "Erforderlich für einige Windows 11 Features",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-BIOS-003",
+      "name": "Check TPM Status",
+      "nameDE": "TPM-Status prüfen",
+      "description": "Verify TPM 2.0 is present and enabled",
+      "descriptionDE": "Überprüfen ob TPM 2.0 vorhanden und aktiviert ist",
+      "category": "bios",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "bios",
+        "tpm",
+        "security"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Get-Tpm | Format-List TpmPresent,TpmReady,TpmEnabled,TpmActivated,TpmOwned",
+      "undoCommand": "Write-Host 'Enable in BIOS'",
+      "probeCommand": "(Get-Tpm).TpmReady -eq $true",
+      "confidence": "High",
+      "why": "Required for Windows 11 and BitLocker",
+      "whyDE": "Erforderlich für Windows 11 und BitLocker",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-BIOS-004",
+      "name": "Check Virtualization Status",
+      "nameDE": "Virtualisierungs-Status prüfen",
+      "description": "Verify CPU virtualization is enabled",
+      "descriptionDE": "Überprüfen ob CPU-Virtualisierung aktiviert ist",
+      "category": "bios",
+      "risk": "Safe",
+      "recommendation": "Verify",
+      "tags": [
+        "bios",
+        "virtualization",
+        "hyperv"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "(Get-CimInstance Win32_Processor).VirtualizationFirmwareEnabled",
+      "undoCommand": "Write-Host 'Toggle in BIOS (Intel VT-x / AMD-V)'",
+      "probeCommand": "(Get-CimInstance Win32_Processor).VirtualizationFirmwareEnabled",
+      "confidence": "High",
+      "why": "Required for Hyper-V, WSL2, Android emulators",
+      "whyDE": "Erforderlich für Hyper-V, WSL2, Android-Emulatoren",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-BIOS-005",
+      "name": "Check Above 4G Decoding (ReBAR)",
+      "nameDE": "Above 4G Decoding (ReBAR) prüfen",
+      "description": "Check if ReBAR/SAM is supported and enabled",
+      "descriptionDE": "Prüfen ob ReBAR/SAM unterstützt und aktiviert ist",
+      "category": "bios",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "bios",
+        "rebar",
+        "gpu"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "$gpu = Get-PnpDevice -Class Display | Where-Object {$_.Status -eq 'OK'} | Select-Object -First 1; $path = \"HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}\\0000\"; $rebar = (Get-ItemProperty -Path $path -Name 'LargePageSizeInMB' -EA SilentlyContinue).LargePageSizeInMB; if ($rebar) { Write-Host \"ReBAR detected: $rebar MB\" } else { Write-Host 'ReBAR not detected - enable Above 4G Decoding + Resize BAR in BIOS' }",
+      "undoCommand": "Write-Host 'Disable in BIOS'",
+      "probeCommand": "$true",
+      "confidence": "Medium",
+      "why": "5-15% FPS boost in some games",
+      "whyDE": "5-15% FPS-Steigerung in einigen Spielen",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-BIOS-006",
+      "name": "BIOS Recommendation: Disable CSM",
+      "nameDE": "BIOS-Empfehlung: CSM deaktivieren",
+      "description": "Compatibility Support Module should be disabled",
+      "descriptionDE": "Compatibility Support Module sollte deaktiviert sein",
+      "category": "bios",
+      "risk": "Experimental",
+      "recommendation": "Recommended",
+      "tags": [
+        "bios",
+        "csm",
+        "uefi"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "$bootMode = (bcdedit | Select-String 'path.*efi'); if ($bootMode) { Write-Host 'UEFI boot detected - CSM likely disabled (good)' } else { Write-Host 'Legacy boot detected - enable UEFI and disable CSM in BIOS' }",
+      "undoCommand": "Write-Host 'Enable in BIOS if needed for legacy devices'",
+      "probeCommand": "$true",
+      "confidence": "High",
+      "why": "Required for Secure Boot and faster boot",
+      "whyDE": "Erforderlich für Secure Boot und schnelleren Boot",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-BIOS-007",
+      "name": "BIOS Recommendation: Enable XMP/EXPO",
+      "nameDE": "BIOS-Empfehlung: XMP/EXPO aktivieren",
+      "description": "Enable RAM overclocking profile",
+      "descriptionDE": "RAM-Übertaktungsprofil aktivieren",
+      "category": "bios",
+      "risk": "Fast",
+      "recommendation": "Recommended",
+      "tags": [
+        "bios",
+        "xmp",
+        "ram"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "$ram = Get-CimInstance Win32_PhysicalMemory | Select-Object -First 1; $speed = $ram.ConfiguredClockSpeed; $maxSpeed = $ram.Speed; Write-Host \"RAM running at: $speed MHz (Max: $maxSpeed MHz)\"; if ($speed -lt $maxSpeed) { Write-Host 'XMP/EXPO might not be enabled - check BIOS' }",
+      "undoCommand": "Write-Host 'Disable XMP/EXPO in BIOS'",
+      "probeCommand": "$true",
+      "confidence": "High",
+      "why": "RAM running at advertised speed",
+      "whyDE": "RAM läuft mit beworbener Geschwindigkeit",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-BIOS-008",
+      "name": "BIOS Recommendation: High Performance Power",
+      "nameDE": "BIOS-Empfehlung: Höchstleistungs-Energie",
+      "description": "Set BIOS power profile to performance",
+      "descriptionDE": "BIOS-Energieprofil auf Leistung setzen",
+      "category": "bios",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "bios",
+        "power",
+        "performance"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Write-Host 'Check BIOS for: Power Profile / ErP / Power Saving Mode - set to Performance or Disable'",
+      "undoCommand": "Write-Host 'Set to balanced in BIOS'",
+      "probeCommand": "$true",
+      "confidence": "High",
+      "why": "Maximum CPU/RAM performance",
+      "whyDE": "Maximale CPU/RAM-Leistung",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-BIOS-009",
+      "name": "BIOS Recommendation: Disable Fast Boot",
+      "nameDE": "BIOS-Empfehlung: Fast Boot deaktivieren",
+      "description": "BIOS Fast Boot can cause issues",
+      "descriptionDE": "BIOS Fast Boot kann Probleme verursachen",
+      "category": "bios",
+      "risk": "Safe",
+      "recommendation": "Verify",
+      "tags": [
+        "bios",
+        "boot",
+        "fastboot"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Write-Host 'Check BIOS for: Fast Boot / Ultra Fast Boot - consider disabling if experiencing boot issues'",
+      "undoCommand": "Write-Host 'Enable in BIOS'",
+      "probeCommand": "$true",
+      "confidence": "Medium",
+      "why": "Fast Boot skips device initialization",
+      "whyDE": "Fast Boot überspringt Geräte-Initialisierung",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-BIOS-010",
+      "name": "Check SATA Mode (AHCI)",
+      "nameDE": "SATA-Modus (AHCI) prüfen",
+      "description": "Verify SATA is in AHCI mode",
+      "descriptionDE": "Überprüfen ob SATA im AHCI-Modus ist",
+      "category": "bios",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "bios",
+        "sata",
+        "ahci"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "$ahci = Get-Service -Name storahci -EA SilentlyContinue; if ($ahci -and $ahci.Status -eq 'Running') { Write-Host 'AHCI mode detected (good)' } else { Write-Host 'Check BIOS for SATA Mode - should be AHCI, not IDE' }",
+      "undoCommand": "Write-Host 'Change in BIOS - may require Windows reinstall'",
+      "probeCommand": "$true",
+      "confidence": "High",
+      "why": "AHCI required for SSD performance features",
+      "whyDE": "AHCI erforderlich für SSD-Performance-Features",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-BIOS-011",
+      "name": "Check NVMe Mode",
+      "nameDE": "NVMe-Modus prüfen",
+      "description": "Verify NVMe drives are detected",
+      "descriptionDE": "Überprüfen ob NVMe-Laufwerke erkannt werden",
+      "category": "bios",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "bios",
+        "nvme",
+        "ssd"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Get-PhysicalDisk | Where-Object {$_.BusType -eq 'NVMe'} | Format-Table FriendlyName,Size,MediaType,BusType",
+      "undoCommand": "Write-Host 'Check BIOS for NVMe settings'",
+      "probeCommand": "$true",
+      "confidence": "High",
+      "why": "Ensure NVMe is properly configured",
+      "whyDE": "Sicherstellen dass NVMe korrekt konfiguriert ist",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-BIOS-012",
+      "name": "BIOS Recommendation: PCIe Gen Setting",
+      "nameDE": "BIOS-Empfehlung: PCIe Gen Einstellung",
+      "description": "Set PCIe to Auto or highest supported",
+      "descriptionDE": "PCIe auf Auto oder höchste unterstützte Version setzen",
+      "category": "bios",
+      "risk": "Safe",
+      "recommendation": "Verify",
+      "tags": [
+        "bios",
+        "pcie",
+        "gen"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Write-Host 'Check BIOS for: PCIe Generation - set to Auto or Gen 4/5 if supported by GPU'",
+      "undoCommand": "Write-Host 'Set to Auto in BIOS'",
+      "probeCommand": "$true",
+      "confidence": "High",
+      "why": "Maximum bandwidth for GPU",
+      "whyDE": "Maximale Bandbreite für GPU",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-BIOS-013",
+      "name": "Check CPU Temperature",
+      "nameDE": "CPU-Temperatur prüfen",
+      "description": "Display current CPU temperature",
+      "descriptionDE": "Aktuelle CPU-Temperatur anzeigen",
+      "category": "bios",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "bios",
+        "temperature",
+        "cpu"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "$temp = Get-CimInstance MSAcpi_ThermalZoneTemperature -Namespace root/wmi -EA SilentlyContinue | Select-Object -First 1; if ($temp) { $celsius = ($temp.CurrentTemperature - 2732) / 10; Write-Host \"CPU Temp: $celsius C\" } else { Write-Host 'Temperature sensor not available via WMI - use HWiNFO or manufacturer tool' }",
+      "undoCommand": "Write-Host 'N/A'",
+      "probeCommand": "$true",
+      "confidence": "Medium",
+      "why": "High temps cause throttling",
+      "whyDE": "Hohe Temps verursachen Throttling",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-BIOS-014",
+      "name": "BIOS Recommendation: Disable Spread Spectrum",
+      "nameDE": "BIOS-Empfehlung: Spread Spectrum deaktivieren",
+      "description": "Disable EMI reduction for stability",
+      "descriptionDE": "EMI-Reduktion für Stabilität deaktivieren",
+      "category": "bios",
+      "risk": "Fast",
+      "recommendation": "Verify",
+      "tags": [
+        "bios",
+        "spread",
+        "spectrum"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Write-Host 'Check BIOS for: Spread Spectrum - disable for more stable overclocking'",
+      "undoCommand": "Write-Host 'Enable in BIOS for EMI compliance'",
+      "probeCommand": "$true",
+      "confidence": "Medium",
+      "why": "Can improve RAM/CPU stability",
+      "whyDE": "Kann RAM/CPU-Stabilität verbessern",
+      "beginnerSafe": false
+    },
+    {
+      "id": "TGF-BIOS-015",
+      "name": "Check System Info",
+      "nameDE": "Systeminfo prüfen",
+      "description": "Display complete system hardware info",
+      "descriptionDE": "Vollständige System-Hardware-Info anzeigen",
+      "category": "bios",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "bios",
+        "system",
+        "info"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "$cpu = (Get-CimInstance Win32_Processor).Name; $ram = [math]::Round((Get-CimInstance Win32_ComputerSystem).TotalPhysicalMemory / 1GB); $gpu = (Get-CimInstance Win32_VideoController).Name -join ', '; $board = (Get-CimInstance Win32_BaseBoard).Product; Write-Host \"CPU: $cpu`nRAM: $ram GB`nGPU: $gpu`nBoard: $board\"",
+      "undoCommand": "Write-Host 'N/A'",
+      "probeCommand": "$true",
+      "confidence": "High",
+      "why": "Know your hardware for optimal settings",
+      "whyDE": "Kenne deine Hardware für optimale Einstellungen",
+      "beginnerSafe": true
+    }
+  ]
+}

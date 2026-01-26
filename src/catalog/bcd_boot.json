@@ -1,0 +1,306 @@
+{
+  "category": "bcd",
+  "categoryName": "BCD & Boot",
+  "categoryNameDE": "BCD & Boot",
+  "description": "Boot Configuration Data tweaks for latency and performance",
+  "descriptionDE": "Boot Configuration Data Tweaks für Latenz und Performance",
+  "tweaks": [
+    {
+      "id": "TGF-BCD-001",
+      "name": "Disable Dynamic Tick",
+      "nameDE": "Dynamic Tick deaktivieren",
+      "description": "Force constant timer interrupts for consistent timing",
+      "descriptionDE": "Konstante Timer-Interrupts für konsistentes Timing erzwingen",
+      "category": "bcd",
+      "risk": "Experimental",
+      "recommendation": "Verify",
+      "tags": [
+        "bcd",
+        "timer",
+        "latency"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": true,
+      "applyCommand": "bcdedit /set disabledynamictick yes",
+      "undoCommand": "bcdedit /deletevalue disabledynamictick",
+      "probeCommand": "(bcdedit /enum | Select-String 'disabledynamictick') -match 'Yes'",
+      "confidence": "High",
+      "why": "Consistent timer interrupts reduce latency jitter",
+      "whyDE": "Konsistente Timer-Interrupts reduzieren Latenz-Jitter",
+      "notes": "Increases idle power consumption. Desktop only.",
+      "notesDE": "Erhöht Leerlauf-Stromverbrauch. Nur Desktop.",
+      "beginnerSafe": false
+    },
+    {
+      "id": "TGF-BCD-002",
+      "name": "Use Platform Clock",
+      "nameDE": "Platform Clock verwenden",
+      "description": "Force use of platform clock source",
+      "descriptionDE": "Verwendung von Plattform-Taktquelle erzwingen",
+      "category": "bcd",
+      "risk": "Experimental",
+      "recommendation": "Verify",
+      "tags": [
+        "bcd",
+        "timer",
+        "clock"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": true,
+      "applyCommand": "bcdedit /set useplatformtick yes",
+      "undoCommand": "bcdedit /deletevalue useplatformtick",
+      "probeCommand": "(bcdedit /enum | Select-String 'useplatformtick') -match 'Yes'",
+      "confidence": "Medium",
+      "why": "Can provide more consistent timing on some systems",
+      "whyDE": "Kann auf einigen Systemen konsistenteres Timing bieten",
+      "notes": "Benchmark before keeping - can be negative on some hardware",
+      "notesDE": "Vor dem Behalten benchmarken - kann auf mancher Hardware negativ sein",
+      "beginnerSafe": false
+    },
+    {
+      "id": "TGF-BCD-003",
+      "name": "Disable HPET (Legacy)",
+      "nameDE": "HPET deaktivieren (Legacy)",
+      "description": "Disable High Precision Event Timer in BCD",
+      "descriptionDE": "High Precision Event Timer in BCD deaktivieren",
+      "category": "bcd",
+      "risk": "Experimental",
+      "recommendation": "NotRecommended",
+      "tags": [
+        "bcd",
+        "hpet",
+        "timer"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": true,
+      "applyCommand": "bcdedit /deletevalue useplatformclock 2>$null; $true",
+      "undoCommand": "bcdedit /set useplatformclock true",
+      "probeCommand": "-not ((bcdedit /enum | Select-String 'useplatformclock') -match 'Yes')",
+      "confidence": "Low",
+      "why": "Controversial - results vary wildly. Always benchmark A/B.",
+      "whyDE": "Kontrovers - Ergebnisse variieren stark. Immer A/B benchmarken.",
+      "notes": "One of the most placebo-prone tweaks. Test carefully.",
+      "notesDE": "Einer der placebo-anfälligsten Tweaks. Sorgfältig testen.",
+      "beginnerSafe": false
+    },
+    {
+      "id": "TGF-BCD-004",
+      "name": "Increase TSC Sync Policy",
+      "nameDE": "TSC Sync Policy erhöhen",
+      "description": "Enhanced TSC synchronization for multi-core systems",
+      "descriptionDE": "Verbesserte TSC-Synchronisation für Multi-Core Systeme",
+      "category": "bcd",
+      "risk": "Experimental",
+      "recommendation": "Verify",
+      "tags": [
+        "bcd",
+        "tsc",
+        "multicore"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": true,
+      "applyCommand": "bcdedit /set tscsyncpolicy enhanced",
+      "undoCommand": "bcdedit /deletevalue tscsyncpolicy",
+      "probeCommand": "(bcdedit /enum | Select-String 'tscsyncpolicy') -match 'Enhanced'",
+      "confidence": "Medium",
+      "why": "Better TSC sync can improve multi-threaded timing",
+      "whyDE": "Bessere TSC-Sync kann Multi-Threaded Timing verbessern",
+      "beginnerSafe": false
+    },
+    {
+      "id": "TGF-BCD-005",
+      "name": "Disable Boot Logo and Animation",
+      "nameDE": "Boot-Logo und Animation deaktivieren",
+      "description": "Faster boot by skipping boot animation",
+      "descriptionDE": "Schnellerer Boot durch Überspringen der Boot-Animation",
+      "category": "bcd",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "bcd",
+        "boot",
+        "speed"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": true,
+      "applyCommand": "bcdedit /set bootuxdisabled on; bcdedit /set quietboot on 2>$null; $true",
+      "undoCommand": "bcdedit /deletevalue bootuxdisabled; bcdedit /deletevalue quietboot 2>$null; $true",
+      "probeCommand": "(bcdedit /enum | Select-String 'bootuxdisabled') -match 'Yes'",
+      "confidence": "High",
+      "why": "Skips boot animation for slightly faster boot",
+      "whyDE": "Überspringt Boot-Animation für leicht schnelleren Boot",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-BCD-006",
+      "name": "Disable Integrity Checks (TESTSIGNING)",
+      "nameDE": "Integritätsprüfungen deaktivieren (TESTSIGNING)",
+      "description": "Allow unsigned drivers - SECURITY RISK",
+      "descriptionDE": "Unsignierte Treiber erlauben - SICHERHEITSRISIKO",
+      "category": "bcd",
+      "risk": "Experimental",
+      "recommendation": "NotRecommended",
+      "tags": [
+        "bcd",
+        "security",
+        "drivers"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": true,
+      "applyCommand": "bcdedit /set testsigning on; bcdedit /set nointegritychecks on",
+      "undoCommand": "bcdedit /set testsigning off; bcdedit /set nointegritychecks off",
+      "probeCommand": "(bcdedit /enum | Select-String 'testsigning') -match 'Yes'",
+      "confidence": "High",
+      "why": "Only for development or specific unsigned drivers",
+      "whyDE": "Nur für Entwicklung oder spezifische unsignierte Treiber",
+      "notes": "MAJOR SECURITY RISK - Only for isolated systems!",
+      "notesDE": "GROSSES SICHERHEITSRISIKO - Nur für isolierte Systeme!",
+      "beginnerSafe": false
+    },
+    {
+      "id": "TGF-BCD-007",
+      "name": "Set Boot Menu Timeout to 0",
+      "nameDE": "Boot-Menü-Timeout auf 0 setzen",
+      "description": "Skip boot menu delay for faster boot",
+      "descriptionDE": "Boot-Menü-Verzögerung für schnelleren Boot überspringen",
+      "category": "bcd",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "bcd",
+        "boot",
+        "speed"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": true,
+      "applyCommand": "bcdedit /timeout 0",
+      "undoCommand": "bcdedit /timeout 3",
+      "probeCommand": "(bcdedit /enum | Select-String 'timeout') -match '0 seconds'",
+      "confidence": "High",
+      "why": "Skips boot menu wait time",
+      "whyDE": "Überspringt Boot-Menü-Wartezeit",
+      "notes": "Hold F8 to access boot menu when needed",
+      "notesDE": "F8 halten um bei Bedarf auf Boot-Menü zuzugreifen",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-BCD-008",
+      "name": "Disable Windows Recovery Environment",
+      "nameDE": "Windows-Wiederherstellungsumgebung deaktivieren",
+      "description": "Disable automatic recovery for faster boot",
+      "descriptionDE": "Automatische Wiederherstellung für schnelleren Boot deaktivieren",
+      "category": "bcd",
+      "risk": "Experimental",
+      "recommendation": "Verify",
+      "tags": [
+        "bcd",
+        "recovery",
+        "boot"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": true,
+      "applyCommand": "bcdedit /set recoveryenabled no",
+      "undoCommand": "bcdedit /set recoveryenabled yes",
+      "probeCommand": "(bcdedit /enum | Select-String 'recoveryenabled') -match 'No'",
+      "confidence": "High",
+      "why": "Skips recovery checks for faster boot",
+      "whyDE": "Überspringt Wiederherstellungs-Prüfungen für schnelleren Boot",
+      "notes": "May make recovery harder if boot issues occur",
+      "notesDE": "Kann Wiederherstellung erschweren wenn Boot-Probleme auftreten",
+      "beginnerSafe": false
+    },
+    {
+      "id": "TGF-BCD-009",
+      "name": "Enable X2APIC",
+      "nameDE": "X2APIC aktivieren",
+      "description": "Enable extended APIC for better interrupt handling",
+      "descriptionDE": "Extended APIC für bessere Interrupt-Behandlung aktivieren",
+      "category": "bcd",
+      "risk": "Experimental",
+      "recommendation": "Verify",
+      "tags": [
+        "bcd",
+        "apic",
+        "interrupts"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": true,
+      "applyCommand": "bcdedit /set x2apicpolicy enable",
+      "undoCommand": "bcdedit /deletevalue x2apicpolicy",
+      "probeCommand": "(bcdedit /enum | Select-String 'x2apicpolicy') -match 'Enable'",
+      "confidence": "Medium",
+      "why": "X2APIC can improve interrupt delivery on modern CPUs",
+      "whyDE": "X2APIC kann Interrupt-Zustellung auf modernen CPUs verbessern",
+      "notes": "Requires CPU and motherboard support",
+      "notesDE": "Erfordert CPU und Motherboard Unterstützung",
+      "beginnerSafe": false
+    },
+    {
+      "id": "TGF-BCD-010",
+      "name": "Force High Performance Graphics (Hybrid Laptops)",
+      "nameDE": "Hochleistungs-Grafik erzwingen (Hybrid-Laptops)",
+      "description": "Force discrete GPU usage on hybrid graphics systems",
+      "descriptionDE": "Dedizierte GPU-Nutzung auf Hybrid-Grafik-Systemen erzwingen",
+      "category": "bcd",
+      "risk": "Experimental",
+      "recommendation": "Verify",
+      "tags": [
+        "bcd",
+        "gpu",
+        "hybrid",
+        "laptop"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": true,
+      "applyCommand": "bcdedit /set pciexpress forcedisable",
+      "undoCommand": "bcdedit /deletevalue pciexpress",
+      "probeCommand": "(bcdedit /enum | Select-String 'pciexpress') -match 'forcedisable'",
+      "confidence": "Medium",
+      "why": "Forces dedicated GPU on laptops with hybrid graphics",
+      "whyDE": "Erzwingt dedizierte GPU auf Laptops mit Hybrid-Grafik",
+      "notes": "Reduces battery life significantly on laptops",
+      "notesDE": "Reduziert Akkulaufzeit auf Laptops erheblich",
+      "beginnerSafe": false
+    }
+  ]
+}

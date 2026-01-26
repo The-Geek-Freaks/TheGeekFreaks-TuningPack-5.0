@@ -1,0 +1,209 @@
+{
+  "category": "scheduled_tasks_extended",
+  "categoryName": "Scheduled Tasks Extended",
+  "categoryNameDE": "Geplante Aufgaben Erweitert",
+  "description": "Disable non-essential scheduled tasks",
+  "descriptionDE": "Nicht-essentielle geplante Aufgaben deaktivieren",
+  "tweaks": [
+    {
+      "id": "TGF-TSK-001", "name": "Disable Compatibility Appraiser", "nameDE": "Compatibility Appraiser deaktivieren",
+      "description": "Stop upgrade telemetry", "descriptionDE": "Upgrade-Telemetrie stoppen",
+      "category": "scheduled_tasks_extended", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["task", "appraiser", "telemetry"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "schtasks /Change /TN '\\Microsoft\\Windows\\Application Experience\\Microsoft Compatibility Appraiser' /Disable",
+      "undoCommand": "schtasks /Change /TN '\\Microsoft\\Windows\\Application Experience\\Microsoft Compatibility Appraiser' /Enable",
+      "probeCommand": "(schtasks /Query /TN '\\Microsoft\\Windows\\Application Experience\\Microsoft Compatibility Appraiser' /FO LIST 2>$null | Select-String 'Status:.*Disabled') -ne $null",
+      "confidence": "High", "why": "No upgrade scanning", "whyDE": "Kein Upgrade-Scanning", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-TSK-002", "name": "Disable Program Data Updater", "nameDE": "Program Data Updater deaktivieren",
+      "description": "Stop program telemetry", "descriptionDE": "Programm-Telemetrie stoppen",
+      "category": "scheduled_tasks_extended", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["task", "programdata", "telemetry"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "schtasks /Change /TN '\\Microsoft\\Windows\\Application Experience\\ProgramDataUpdater' /Disable",
+      "undoCommand": "schtasks /Change /TN '\\Microsoft\\Windows\\Application Experience\\ProgramDataUpdater' /Enable",
+      "probeCommand": "$true",
+      "confidence": "High", "why": "No program usage telemetry", "whyDE": "Keine Programm-Nutzungs-Telemetrie", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-TSK-003", "name": "Disable CEIP Consolidator", "nameDE": "CEIP Consolidator deaktivieren",
+      "description": "Stop CEIP uploads", "descriptionDE": "CEIP-Uploads stoppen",
+      "category": "scheduled_tasks_extended", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["task", "ceip", "telemetry"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "schtasks /Change /TN '\\Microsoft\\Windows\\Customer Experience Improvement Program\\Consolidator' /Disable",
+      "undoCommand": "schtasks /Change /TN '\\Microsoft\\Windows\\Customer Experience Improvement Program\\Consolidator' /Enable",
+      "probeCommand": "$true",
+      "confidence": "High", "why": "No CEIP data", "whyDE": "Keine CEIP-Daten", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-TSK-004", "name": "Disable USB CEIP", "nameDE": "USB CEIP deaktivieren",
+      "description": "Stop USB telemetry", "descriptionDE": "USB-Telemetrie stoppen",
+      "category": "scheduled_tasks_extended", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["task", "usb", "ceip"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "schtasks /Change /TN '\\Microsoft\\Windows\\Customer Experience Improvement Program\\UsbCeip' /Disable",
+      "undoCommand": "schtasks /Change /TN '\\Microsoft\\Windows\\Customer Experience Improvement Program\\UsbCeip' /Enable",
+      "probeCommand": "$true",
+      "confidence": "High", "why": "No USB usage data", "whyDE": "Keine USB-Nutzungsdaten", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-TSK-005", "name": "Disable Kernel CEIP Task", "nameDE": "Kernel CEIP Task deaktivieren",
+      "description": "Stop kernel telemetry", "descriptionDE": "Kernel-Telemetrie stoppen",
+      "category": "scheduled_tasks_extended", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["task", "kernel", "ceip"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "schtasks /Change /TN '\\Microsoft\\Windows\\Customer Experience Improvement Program\\KernelCeipTask' /Disable",
+      "undoCommand": "schtasks /Change /TN '\\Microsoft\\Windows\\Customer Experience Improvement Program\\KernelCeipTask' /Enable",
+      "probeCommand": "$true",
+      "confidence": "High", "why": "No kernel telemetry", "whyDE": "Keine Kernel-Telemetrie", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-TSK-006", "name": "Disable Disk Diagnostic Data Collector", "nameDE": "Disk Diagnostic Data Collector deaktivieren",
+      "description": "Stop disk diagnostics", "descriptionDE": "Disk-Diagnostik stoppen",
+      "category": "scheduled_tasks_extended", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["task", "disk", "diagnostic"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "schtasks /Change /TN '\\Microsoft\\Windows\\DiskDiagnostic\\Microsoft-Windows-DiskDiagnosticDataCollector' /Disable",
+      "undoCommand": "schtasks /Change /TN '\\Microsoft\\Windows\\DiskDiagnostic\\Microsoft-Windows-DiskDiagnosticDataCollector' /Enable",
+      "probeCommand": "$true",
+      "confidence": "High", "why": "No disk telemetry", "whyDE": "Keine Disk-Telemetrie", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-TSK-007", "name": "Disable Queue Reporting", "nameDE": "Queue Reporting deaktivieren",
+      "description": "Stop error queue uploads", "descriptionDE": "Fehler-Queue Uploads stoppen",
+      "category": "scheduled_tasks_extended", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["task", "queue", "reporting"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "schtasks /Change /TN '\\Microsoft\\Windows\\Windows Error Reporting\\QueueReporting' /Disable",
+      "undoCommand": "schtasks /Change /TN '\\Microsoft\\Windows\\Windows Error Reporting\\QueueReporting' /Enable",
+      "probeCommand": "$true",
+      "confidence": "High", "why": "No error uploads", "whyDE": "Keine Fehler-Uploads", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-TSK-008", "name": "Disable SmartScreen Specific Tasks", "nameDE": "SmartScreen Specific Tasks deaktivieren",
+      "description": "Stop SmartScreen telemetry", "descriptionDE": "SmartScreen-Telemetrie stoppen",
+      "category": "scheduled_tasks_extended", "risk": "Fast", "recommendation": "Verify",
+      "tags": ["task", "smartscreen", "telemetry"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "schtasks /Change /TN '\\Microsoft\\Windows\\AppID\\SmartScreenSpecific' /Disable 2>$null",
+      "undoCommand": "schtasks /Change /TN '\\Microsoft\\Windows\\AppID\\SmartScreenSpecific' /Enable 2>$null",
+      "probeCommand": "$true",
+      "confidence": "Medium", "why": "May reduce security", "whyDE": "Kann Sicherheit reduzieren", "beginnerSafe": false
+    },
+    {
+      "id": "TGF-TSK-009", "name": "Disable Proxy Task", "nameDE": "Proxy Task deaktivieren",
+      "description": "Stop proxy telemetry", "descriptionDE": "Proxy-Telemetrie stoppen",
+      "category": "scheduled_tasks_extended", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["task", "proxy", "autoproxy"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "schtasks /Change /TN '\\Microsoft\\Windows\\Autochk\\Proxy' /Disable",
+      "undoCommand": "schtasks /Change /TN '\\Microsoft\\Windows\\Autochk\\Proxy' /Enable",
+      "probeCommand": "$true",
+      "confidence": "High", "why": "No proxy telemetry", "whyDE": "Keine Proxy-Telemetrie", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-TSK-010", "name": "Disable Startup App Task", "nameDE": "Startup App Task deaktivieren",
+      "description": "Stop startup telemetry", "descriptionDE": "Startup-Telemetrie stoppen",
+      "category": "scheduled_tasks_extended", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["task", "startup", "telemetry"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "schtasks /Change /TN '\\Microsoft\\Windows\\Application Experience\\StartupAppTask' /Disable",
+      "undoCommand": "schtasks /Change /TN '\\Microsoft\\Windows\\Application Experience\\StartupAppTask' /Enable",
+      "probeCommand": "$true",
+      "confidence": "High", "why": "No startup telemetry", "whyDE": "Keine Startup-Telemetrie", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-TSK-011", "name": "Disable File History Tasks", "nameDE": "File History Tasks deaktivieren",
+      "description": "Stop backup telemetry", "descriptionDE": "Backup-Telemetrie stoppen",
+      "category": "scheduled_tasks_extended", "risk": "Safe", "recommendation": "Verify",
+      "tags": ["task", "filehistory", "backup"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "schtasks /Change /TN '\\Microsoft\\Windows\\FileHistory\\File History (maintenance mode)' /Disable 2>$null",
+      "undoCommand": "schtasks /Change /TN '\\Microsoft\\Windows\\FileHistory\\File History (maintenance mode)' /Enable 2>$null",
+      "probeCommand": "$true",
+      "confidence": "High", "why": "Only if not using File History", "whyDE": "Nur wenn File History nicht verwendet", "beginnerSafe": false
+    },
+    {
+      "id": "TGF-TSK-012", "name": "Disable Maps Update Task", "nameDE": "Maps Update Task deaktivieren",
+      "description": "Stop maps updates", "descriptionDE": "Karten-Updates stoppen",
+      "category": "scheduled_tasks_extended", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["task", "maps", "update"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "schtasks /Change /TN '\\Microsoft\\Windows\\Maps\\MapsUpdateTask' /Disable",
+      "undoCommand": "schtasks /Change /TN '\\Microsoft\\Windows\\Maps\\MapsUpdateTask' /Enable",
+      "probeCommand": "$true",
+      "confidence": "High", "why": "No offline maps needed", "whyDE": "Keine Offline-Karten benötigt", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-TSK-013", "name": "Disable Maps Toast Task", "nameDE": "Maps Toast Task deaktivieren",
+      "description": "Stop maps notifications", "descriptionDE": "Karten-Benachrichtigungen stoppen",
+      "category": "scheduled_tasks_extended", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["task", "maps", "toast"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "schtasks /Change /TN '\\Microsoft\\Windows\\Maps\\MapsToastTask' /Disable",
+      "undoCommand": "schtasks /Change /TN '\\Microsoft\\Windows\\Maps\\MapsToastTask' /Enable",
+      "probeCommand": "$true",
+      "confidence": "High", "why": "No maps popups", "whyDE": "Keine Karten-Popups", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-TSK-014", "name": "Disable Family Safety Tasks", "nameDE": "Family Safety Tasks deaktivieren",
+      "description": "Stop parental controls", "descriptionDE": "Kindersicherung stoppen",
+      "category": "scheduled_tasks_extended", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["task", "family", "safety"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "schtasks /Change /TN '\\Microsoft\\Windows\\Shell\\FamilySafetyMonitor' /Disable 2>$null; schtasks /Change /TN '\\Microsoft\\Windows\\Shell\\FamilySafetyRefreshTask' /Disable 2>$null",
+      "undoCommand": "schtasks /Change /TN '\\Microsoft\\Windows\\Shell\\FamilySafetyMonitor' /Enable 2>$null; schtasks /Change /TN '\\Microsoft\\Windows\\Shell\\FamilySafetyRefreshTask' /Enable 2>$null",
+      "probeCommand": "$true",
+      "confidence": "High", "why": "Adult user", "whyDE": "Erwachsener Nutzer", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-TSK-015", "name": "Disable Speech Model Download", "nameDE": "Speech Model Download deaktivieren",
+      "description": "Stop Cortana downloads", "descriptionDE": "Cortana-Downloads stoppen",
+      "category": "scheduled_tasks_extended", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["task", "speech", "cortana"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "schtasks /Change /TN '\\Microsoft\\Windows\\Speech\\SpeechModelDownloadTask' /Disable",
+      "undoCommand": "schtasks /Change /TN '\\Microsoft\\Windows\\Speech\\SpeechModelDownloadTask' /Enable",
+      "probeCommand": "$true",
+      "confidence": "High", "why": "No Cortana", "whyDE": "Kein Cortana", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-TSK-016", "name": "Disable Xbox GameSave Task", "nameDE": "Xbox GameSave Task deaktivieren",
+      "description": "Stop Xbox cloud saves", "descriptionDE": "Xbox Cloud-Saves stoppen",
+      "category": "scheduled_tasks_extended", "risk": "Safe", "recommendation": "Verify",
+      "tags": ["task", "xbox", "gamesave"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "schtasks /Change /TN '\\Microsoft\\XblGameSave\\XblGameSaveTask' /Disable 2>$null",
+      "undoCommand": "schtasks /Change /TN '\\Microsoft\\XblGameSave\\XblGameSaveTask' /Enable 2>$null",
+      "probeCommand": "$true",
+      "confidence": "High", "why": "Only if no Xbox needed", "whyDE": "Nur wenn kein Xbox benötigt", "beginnerSafe": false
+    },
+    {
+      "id": "TGF-TSK-017", "name": "Disable WinSAT Task", "nameDE": "WinSAT Task deaktivieren",
+      "description": "Stop system assessment", "descriptionDE": "System-Bewertung stoppen",
+      "category": "scheduled_tasks_extended", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["task", "winsat", "benchmark"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "schtasks /Change /TN '\\Microsoft\\Windows\\Maintenance\\WinSAT' /Disable",
+      "undoCommand": "schtasks /Change /TN '\\Microsoft\\Windows\\Maintenance\\WinSAT' /Enable",
+      "probeCommand": "$true",
+      "confidence": "High", "why": "No random benchmarks", "whyDE": "Keine zufälligen Benchmarks", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-TSK-018", "name": "Disable Defrag Schedule", "nameDE": "Defrag Schedule deaktivieren",
+      "description": "Stop scheduled defrag", "descriptionDE": "Geplantes Defrag stoppen",
+      "category": "scheduled_tasks_extended", "risk": "Fast", "recommendation": "Verify",
+      "tags": ["task", "defrag", "schedule"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "schtasks /Change /TN '\\Microsoft\\Windows\\Defrag\\ScheduledDefrag' /Disable",
+      "undoCommand": "schtasks /Change /TN '\\Microsoft\\Windows\\Defrag\\ScheduledDefrag' /Enable",
+      "probeCommand": "$true",
+      "confidence": "Medium", "why": "May help on SSDs", "whyDE": "Kann auf SSDs helfen", "beginnerSafe": false
+    },
+    {
+      "id": "TGF-TSK-019", "name": "Disable Automatic App Update", "nameDE": "Automatic App Update deaktivieren",
+      "description": "Stop Store auto-updates", "descriptionDE": "Store Auto-Updates stoppen",
+      "category": "scheduled_tasks_extended", "risk": "Fast", "recommendation": "Verify",
+      "tags": ["task", "store", "update"], "scope": ["W10", "W11"], "requiresReboot": false,
+      "applyCommand": "schtasks /Change /TN '\\Microsoft\\Windows\\WindowsUpdate\\Automatic App Update' /Disable 2>$null",
+      "undoCommand": "schtasks /Change /TN '\\Microsoft\\Windows\\WindowsUpdate\\Automatic App Update' /Enable 2>$null",
+      "probeCommand": "$true",
+      "confidence": "Medium", "why": "Manual updates only", "whyDE": "Nur manuelle Updates", "beginnerSafe": false
+    },
+    {
+      "id": "TGF-TSK-020", "name": "Disable Network Info Gather", "nameDE": "Network Info Gather deaktivieren",
+      "description": "Stop network telemetry", "descriptionDE": "Netzwerk-Telemetrie stoppen",
+      "category": "scheduled_tasks_extended", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["task", "network", "telemetry"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "schtasks /Change /TN '\\Microsoft\\Windows\\NetTrace\\GatherNetworkInfo' /Disable",
+      "undoCommand": "schtasks /Change /TN '\\Microsoft\\Windows\\NetTrace\\GatherNetworkInfo' /Enable",
+      "probeCommand": "$true",
+      "confidence": "High", "why": "No network data collection", "whyDE": "Keine Netzwerk-Datensammlung", "beginnerSafe": true
+    }
+  ]
+}

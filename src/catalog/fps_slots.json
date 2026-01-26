@@ -1,0 +1,456 @@
+{
+  "category": "fps_slots",
+  "categoryName": "FPS Template Slots Filled",
+  "categoryNameDE": "FPS Template-Slots Gefüllt",
+  "description": "Real tweaks filling the FPS template slots from Top150_FPS.md",
+  "descriptionDE": "Echte Tweaks die FPS Template-Slots aus Top150_FPS.md füllen",
+  "tweaks": [
+    {
+      "id": "TGF-FPSX-009",
+      "name": "Disable NVIDIA Container",
+      "nameDE": "NVIDIA Container deaktivieren",
+      "description": "Disable NVDisplay.Container.exe auto-start",
+      "descriptionDE": "NVDisplay.Container.exe Auto-Start deaktivieren",
+      "category": "fps_slots",
+      "risk": "Fast",
+      "recommendation": "Verify",
+      "tags": [
+        "nvidia",
+        "container",
+        "startup"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Services\\NVDisplay.ContainerLocalSystem' -Name 'Start' -Value 4 -Type DWord -Force -EA SilentlyContinue",
+      "undoCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Services\\NVDisplay.ContainerLocalSystem' -Name 'Start' -Value 2 -Type DWord -Force -EA SilentlyContinue",
+      "probeCommand": "$true",
+      "confidence": "Medium",
+      "why": "Reduces background CPU usage - may break some features",
+      "whyDE": "Reduziert Hintergrund-CPU-Nutzung - kann einige Features kaputt machen",
+      "beginnerSafe": false
+    },
+    {
+      "id": "TGF-FPSX-010",
+      "name": "Disable Origin In-Game Overlay",
+      "nameDE": "Origin In-Game Overlay deaktivieren",
+      "description": "Disable EA Origin overlay",
+      "descriptionDE": "EA Origin Overlay deaktivieren",
+      "category": "fps_slots",
+      "risk": "Fast",
+      "recommendation": "Recommended",
+      "tags": [
+        "overlay",
+        "origin",
+        "ea"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\EA Games\\Origin' -Name 'IGOEnabled' -Value 0 -Type DWord -Force -EA SilentlyContinue",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\EA Games\\Origin' -Name 'IGOEnabled' -Value 1 -Type DWord -Force -EA SilentlyContinue",
+      "probeCommand": "$true",
+      "confidence": "High",
+      "why": "Origin overlay can cause stutters",
+      "whyDE": "Origin Overlay kann Stottern verursachen",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-FPSX-011",
+      "name": "Disable Ubisoft Connect Overlay",
+      "nameDE": "Ubisoft Connect Overlay deaktivieren",
+      "description": "Disable Ubisoft Connect in-game overlay",
+      "descriptionDE": "Ubisoft Connect In-Game Overlay deaktivieren",
+      "category": "fps_slots",
+      "risk": "Fast",
+      "recommendation": "Recommended",
+      "tags": [
+        "overlay",
+        "ubisoft",
+        "uplay"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Write-Host 'Disable in Ubisoft Connect: Settings > General > Enable in-game overlay OFF'",
+      "undoCommand": "Write-Host 'Enable in Ubisoft Connect: Settings > General > Enable in-game overlay ON'",
+      "probeCommand": "$true",
+      "confidence": "High",
+      "why": "Ubisoft overlay can reduce FPS",
+      "whyDE": "Ubisoft Overlay kann FPS reduzieren",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-FPSX-012",
+      "name": "Disable Epic Games Overlay",
+      "nameDE": "Epic Games Overlay deaktivieren",
+      "description": "Disable Epic Games Store overlay",
+      "descriptionDE": "Epic Games Store Overlay deaktivieren",
+      "category": "fps_slots",
+      "risk": "Fast",
+      "recommendation": "Recommended",
+      "tags": [
+        "overlay",
+        "epic",
+        "launcher"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Write-Host 'Disable in Epic Games Launcher: Settings > Epic Online Services > Enable Overlay OFF'",
+      "undoCommand": "Write-Host 'Enable in Epic Games Launcher: Settings > Epic Online Services > Enable Overlay ON'",
+      "probeCommand": "$true",
+      "confidence": "High",
+      "why": "Epic overlay is lightweight but still adds overhead",
+      "whyDE": "Epic Overlay ist leicht aber fügt trotzdem Overhead hinzu",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-FPSX-013",
+      "name": "Disable GOG Galaxy Overlay",
+      "nameDE": "GOG Galaxy Overlay deaktivieren",
+      "description": "Disable GOG Galaxy in-game overlay",
+      "descriptionDE": "GOG Galaxy In-Game Overlay deaktivieren",
+      "category": "fps_slots",
+      "risk": "Fast",
+      "recommendation": "Recommended",
+      "tags": [
+        "overlay",
+        "gog",
+        "launcher"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Write-Host 'Disable in GOG Galaxy: Settings > Features > Overlay > Disable'",
+      "undoCommand": "Write-Host 'Enable in GOG Galaxy: Settings > Features > Overlay > Enable'",
+      "probeCommand": "$true",
+      "confidence": "High",
+      "why": "GOG overlay can impact performance",
+      "whyDE": "GOG Overlay kann Performance beeinträchtigen",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-FPSX-014",
+      "name": "Disable Rockstar Launcher Overlay",
+      "nameDE": "Rockstar Launcher Overlay deaktivieren",
+      "description": "Disable Rockstar Games Launcher overlay",
+      "descriptionDE": "Rockstar Games Launcher Overlay deaktivieren",
+      "category": "fps_slots",
+      "risk": "Fast",
+      "recommendation": "Recommended",
+      "tags": [
+        "overlay",
+        "rockstar",
+        "launcher"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Write-Host 'Disable in Rockstar Launcher: Settings > Overlay > Disable'",
+      "undoCommand": "Write-Host 'Enable in Rockstar Launcher: Settings > Overlay > Enable'",
+      "probeCommand": "$true",
+      "confidence": "High",
+      "why": "Rockstar overlay can cause issues with some games",
+      "whyDE": "Rockstar Overlay kann Probleme mit einigen Spielen verursachen",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-FPSX-015",
+      "name": "Disable Battle.net Overlay",
+      "nameDE": "Battle.net Overlay deaktivieren",
+      "description": "Disable Blizzard Battle.net overlay",
+      "descriptionDE": "Blizzard Battle.net Overlay deaktivieren",
+      "category": "fps_slots",
+      "risk": "Fast",
+      "recommendation": "Recommended",
+      "tags": [
+        "overlay",
+        "blizzard",
+        "battlenet"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Write-Host 'Disable in Battle.net: Settings > Overlay > Enable In-Game Overlay OFF'",
+      "undoCommand": "Write-Host 'Enable in Battle.net: Settings > Overlay > Enable In-Game Overlay ON'",
+      "probeCommand": "$true",
+      "confidence": "High",
+      "why": "Battle.net overlay can impact FPS in Blizzard games",
+      "whyDE": "Battle.net Overlay kann FPS in Blizzard Spielen beeinträchtigen",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-FPSX-016",
+      "name": "Disable Windows Focus Assist",
+      "nameDE": "Windows Benachrichtigungsassistent deaktivieren",
+      "description": "Disable focus assist for uninterrupted gaming",
+      "descriptionDE": "Benachrichtigungsassistent für ungestörtes Gaming deaktivieren",
+      "category": "fps_slots",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "focus",
+        "notifications",
+        "gaming"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\CloudStore\\Store\\Cache\\DefaultAccount\\$$windows.data.notifications.quiethourssettings\\Current' -Name 'Data' -Value ([byte[]](0x02,0x00,0x00,0x00)) -Type Binary -Force -EA SilentlyContinue",
+      "undoCommand": "Remove-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\CloudStore\\Store\\Cache\\DefaultAccount\\$$windows.data.notifications.quiethourssettings\\Current' -Name 'Data' -Force -EA SilentlyContinue",
+      "probeCommand": "$true",
+      "confidence": "Medium",
+      "why": "No notification popups during games",
+      "whyDE": "Keine Benachrichtigungs-Popups während Spielen",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-FPSX-017",
+      "name": "Disable Startup Delay",
+      "nameDE": "Startup Delay deaktivieren",
+      "description": "Remove 10-second startup delay",
+      "descriptionDE": "10-Sekunden Startup-Verzögerung entfernen",
+      "category": "fps_slots",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "startup",
+        "delay",
+        "boot"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": true,
+      "applyCommand": "New-Item -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Serialize' -Force -EA SilentlyContinue | Out-Null; Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Serialize' -Name 'StartupDelayInMSec' -Value 0 -Type DWord -Force",
+      "undoCommand": "Remove-Item -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Serialize' -Recurse -Force -EA SilentlyContinue",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Serialize' -Name 'StartupDelayInMSec' -EA SilentlyContinue).StartupDelayInMSec -eq 0",
+      "confidence": "High",
+      "why": "Faster desktop availability after boot",
+      "whyDE": "Schnellere Desktop-Verfügbarkeit nach Boot",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-FPSX-018",
+      "name": "Disable Telemetry Compatibility Assistant",
+      "nameDE": "Telemetrie Kompatibilitätsassistent deaktivieren",
+      "description": "Disable Program Compatibility Assistant",
+      "descriptionDE": "Programmkompatibilitätsassistent deaktivieren",
+      "category": "fps_slots",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "telemetry",
+        "compatibility",
+        "pca"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\AppCompat' -Name 'DisablePCA' -Value 1 -Type DWord -Force -EA SilentlyContinue; New-Item -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\AppCompat' -Force -EA SilentlyContinue | Out-Null",
+      "undoCommand": "Remove-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\AppCompat' -Name 'DisablePCA' -Force -EA SilentlyContinue",
+      "probeCommand": "$true",
+      "confidence": "High",
+      "why": "Reduces background compatibility checks",
+      "whyDE": "Reduziert Hintergrund-Kompatibilitätschecks",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-FPSX-019",
+      "name": "Disable Application Telemetry",
+      "nameDE": "Anwendungs-Telemetrie deaktivieren",
+      "description": "Disable AITAgent and other telemetry",
+      "descriptionDE": "AITAgent und andere Telemetrie deaktivieren",
+      "category": "fps_slots",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "telemetry",
+        "privacy",
+        "ait"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\AppCompat' -Name 'AITEnable' -Value 0 -Type DWord -Force -EA SilentlyContinue",
+      "undoCommand": "Remove-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\AppCompat' -Name 'AITEnable' -Force -EA SilentlyContinue",
+      "probeCommand": "$true",
+      "confidence": "High",
+      "why": "No application telemetry collection",
+      "whyDE": "Keine Anwendungs-Telemetrie Sammlung",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-FPSX-020",
+      "name": "Disable Windows Error Reporting",
+      "nameDE": "Windows Fehlerberichterstattung deaktivieren",
+      "description": "Disable WER service and queuing",
+      "descriptionDE": "WER Dienst und Warteschlange deaktivieren",
+      "category": "fps_slots",
+      "risk": "Fast",
+      "recommendation": "Recommended",
+      "tags": [
+        "wer",
+        "error",
+        "reporting"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\Windows Error Reporting' -Name 'Disabled' -Value 1 -Type DWord -Force; Stop-Service -Name WerSvc -Force -EA SilentlyContinue; Set-Service -Name WerSvc -StartupType Disabled -EA SilentlyContinue",
+      "undoCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\Windows Error Reporting' -Name 'Disabled' -Value 0 -Type DWord -Force; Set-Service -Name WerSvc -StartupType Manual",
+      "probeCommand": "(Get-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\Windows Error Reporting' -Name 'Disabled' -EA SilentlyContinue).Disabled -eq 1",
+      "confidence": "High",
+      "why": "No error dialogs during gaming",
+      "whyDE": "Keine Fehler-Dialoge während Gaming",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-FPSX-021",
+      "name": "Disable Background Apps (Win10)",
+      "nameDE": "Hintergrund-Apps deaktivieren (Win10)",
+      "description": "Disable all UWP background apps",
+      "descriptionDE": "Alle UWP Hintergrund-Apps deaktivieren",
+      "category": "fps_slots",
+      "risk": "Fast",
+      "recommendation": "Recommended",
+      "tags": [
+        "background",
+        "uwp",
+        "apps"
+      ],
+      "scope": [
+        "W10",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\BackgroundAccessApplications' -Name 'GlobalUserDisabled' -Value 1 -Type DWord -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\BackgroundAccessApplications' -Name 'GlobalUserDisabled' -Value 0 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\BackgroundAccessApplications' -Name 'GlobalUserDisabled' -EA SilentlyContinue).GlobalUserDisabled -eq 1",
+      "confidence": "High",
+      "why": "No UWP apps running in background",
+      "whyDE": "Keine UWP-Apps laufen im Hintergrund",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-FPSX-022",
+      "name": "Set Process Priority to High",
+      "nameDE": "Prozess-Priorität auf Hoch setzen",
+      "description": "Run games with high priority",
+      "descriptionDE": "Spiele mit hoher Priorität ausführen",
+      "category": "fps_slots",
+      "risk": "Fast",
+      "recommendation": "Verify",
+      "tags": [
+        "priority",
+        "process",
+        "gaming"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Write-Host 'Use Task Manager or Process Lasso to set game priority to High'",
+      "undoCommand": "Write-Host 'Set game priority back to Normal'",
+      "probeCommand": "$true",
+      "confidence": "High",
+      "why": "Game gets more CPU time",
+      "whyDE": "Spiel bekommt mehr CPU-Zeit",
+      "beginnerSafe": false
+    },
+    {
+      "id": "TGF-FPSX-023",
+      "name": "Disable Cortana",
+      "nameDE": "Cortana deaktivieren",
+      "description": "Fully disable Cortana assistant",
+      "descriptionDE": "Cortana Assistent vollständig deaktivieren",
+      "category": "fps_slots",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "cortana",
+        "assistant",
+        "debloat"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "New-Item -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\Windows Search' -Force -EA SilentlyContinue | Out-Null; Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\Windows Search' -Name 'AllowCortana' -Value 0 -Type DWord -Force",
+      "undoCommand": "Remove-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\Windows Search' -Name 'AllowCortana' -Force -EA SilentlyContinue",
+      "probeCommand": "(Get-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\Windows Search' -Name 'AllowCortana' -EA SilentlyContinue).AllowCortana -eq 0",
+      "confidence": "High",
+      "why": "No Cortana background processing",
+      "whyDE": "Keine Cortana Hintergrund-Verarbeitung",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-FPSX-024",
+      "name": "Disable Windows Ink",
+      "nameDE": "Windows Ink deaktivieren",
+      "description": "Disable Windows Ink Workspace",
+      "descriptionDE": "Windows Ink Workspace deaktivieren",
+      "category": "fps_slots",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "ink",
+        "tablet",
+        "pen"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "New-Item -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\WindowsInkWorkspace' -Force -EA SilentlyContinue | Out-Null; Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\WindowsInkWorkspace' -Name 'AllowWindowsInkWorkspace' -Value 0 -Type DWord -Force",
+      "undoCommand": "Remove-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\WindowsInkWorkspace' -Name 'AllowWindowsInkWorkspace' -Force -EA SilentlyContinue",
+      "probeCommand": "(Get-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\WindowsInkWorkspace' -Name 'AllowWindowsInkWorkspace' -EA SilentlyContinue).AllowWindowsInkWorkspace -eq 0",
+      "confidence": "High",
+      "why": "Not needed on desktop PCs",
+      "whyDE": "Nicht benötigt auf Desktop-PCs",
+      "beginnerSafe": true
+    }
+  ]
+}

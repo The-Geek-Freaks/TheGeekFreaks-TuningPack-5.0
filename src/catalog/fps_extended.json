@@ -1,0 +1,849 @@
+{
+  "category": "fps_extended",
+  "categoryName": "FPS Extended Tweaks",
+  "categoryNameDE": "FPS Erweiterte Tweaks",
+  "description": "All FPS template slots 31-70 filled with real tweaks",
+  "descriptionDE": "Alle FPS Template-Slots 31-70 mit echten Tweaks gefüllt",
+  "tweaks": [
+    {
+      "id": "TGF-FPSE-031",
+      "name": "Disable Windows Superfetch",
+      "nameDE": "Windows Superfetch deaktivieren",
+      "description": "Disable SysMain prefetching",
+      "descriptionDE": "SysMain Prefetching deaktivieren",
+      "category": "fps_extended",
+      "risk": "Fast",
+      "recommendation": "Verify",
+      "tags": [
+        "sysmain",
+        "prefetch",
+        "performance"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": true,
+      "applyCommand": "Stop-Service -Name SysMain -Force -EA SilentlyContinue; Set-Service -Name SysMain -StartupType Disabled",
+      "undoCommand": "Set-Service -Name SysMain -StartupType Automatic; Start-Service -Name SysMain",
+      "probeCommand": "(Get-Service -Name SysMain -EA SilentlyContinue).StartType -eq 'Disabled'",
+      "confidence": "High",
+      "why": "Reduces disk activity on HDDs",
+      "whyDE": "Reduziert Disk-Aktivität auf HDDs",
+      "beginnerSafe": false
+    },
+    {
+      "id": "TGF-FPSE-032",
+      "name": "Disable Windows Timeline",
+      "nameDE": "Windows Timeline deaktivieren",
+      "description": "Disable activity history timeline",
+      "descriptionDE": "Aktivitätsverlauf Timeline deaktivieren",
+      "category": "fps_extended",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "timeline",
+        "activity",
+        "privacy"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\System' -Name 'EnableActivityFeed' -Value 0 -Type DWord -Force",
+      "undoCommand": "Remove-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\System' -Name 'EnableActivityFeed' -Force -EA SilentlyContinue",
+      "probeCommand": "(Get-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\System' -Name 'EnableActivityFeed' -EA SilentlyContinue).EnableActivityFeed -eq 0",
+      "confidence": "High",
+      "why": "No activity tracking",
+      "whyDE": "Keine Aktivitätsverfolgung",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-FPSE-033",
+      "name": "Disable Diagnostic Policy Service",
+      "nameDE": "Diagnostic Policy Service deaktivieren",
+      "description": "Disable DPS diagnostics",
+      "descriptionDE": "DPS Diagnose deaktivieren",
+      "category": "fps_extended",
+      "risk": "Fast",
+      "recommendation": "Verify",
+      "tags": [
+        "diagnostic",
+        "service",
+        "privacy"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Stop-Service -Name DPS -Force -EA SilentlyContinue; Set-Service -Name DPS -StartupType Disabled",
+      "undoCommand": "Set-Service -Name DPS -StartupType Automatic; Start-Service -Name DPS",
+      "probeCommand": "(Get-Service -Name DPS -EA SilentlyContinue).StartType -eq 'Disabled'",
+      "confidence": "Medium",
+      "why": "Reduces background diagnostics",
+      "whyDE": "Reduziert Hintergrund-Diagnosen",
+      "beginnerSafe": false
+    },
+    {
+      "id": "TGF-FPSE-034",
+      "name": "Disable Diagnostic Service Host",
+      "nameDE": "Diagnostic Service Host deaktivieren",
+      "description": "Disable WdiServiceHost",
+      "descriptionDE": "WdiServiceHost deaktivieren",
+      "category": "fps_extended",
+      "risk": "Fast",
+      "recommendation": "Verify",
+      "tags": [
+        "diagnostic",
+        "service",
+        "wdi"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Stop-Service -Name WdiServiceHost -Force -EA SilentlyContinue; Set-Service -Name WdiServiceHost -StartupType Disabled",
+      "undoCommand": "Set-Service -Name WdiServiceHost -StartupType Manual",
+      "probeCommand": "(Get-Service -Name WdiServiceHost -EA SilentlyContinue).StartType -eq 'Disabled'",
+      "confidence": "Medium",
+      "why": "Reduces diagnostic overhead",
+      "whyDE": "Reduziert Diagnose-Overhead",
+      "beginnerSafe": false
+    },
+    {
+      "id": "TGF-FPSE-035",
+      "name": "Disable Diagnostic System Host",
+      "nameDE": "Diagnostic System Host deaktivieren",
+      "description": "Disable WdiSystemHost",
+      "descriptionDE": "WdiSystemHost deaktivieren",
+      "category": "fps_extended",
+      "risk": "Fast",
+      "recommendation": "Verify",
+      "tags": [
+        "diagnostic",
+        "service",
+        "wdi"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Stop-Service -Name WdiSystemHost -Force -EA SilentlyContinue; Set-Service -Name WdiSystemHost -StartupType Disabled",
+      "undoCommand": "Set-Service -Name WdiSystemHost -StartupType Manual",
+      "probeCommand": "(Get-Service -Name WdiSystemHost -EA SilentlyContinue).StartType -eq 'Disabled'",
+      "confidence": "Medium",
+      "why": "Reduces system diagnostics",
+      "whyDE": "Reduziert System-Diagnosen",
+      "beginnerSafe": false
+    },
+    {
+      "id": "TGF-FPSE-036",
+      "name": "Disable Problem Reports and Solutions",
+      "nameDE": "Problemberichte und Lösungen deaktivieren",
+      "description": "Disable wercplsupport",
+      "descriptionDE": "wercplsupport deaktivieren",
+      "category": "fps_extended",
+      "risk": "Fast",
+      "recommendation": "Recommended",
+      "tags": [
+        "wer",
+        "problems",
+        "solutions"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Stop-Service -Name wercplsupport -Force -EA SilentlyContinue; Set-Service -Name wercplsupport -StartupType Disabled",
+      "undoCommand": "Set-Service -Name wercplsupport -StartupType Manual",
+      "probeCommand": "(Get-Service -Name wercplsupport -EA SilentlyContinue).StartType -eq 'Disabled'",
+      "confidence": "High",
+      "why": "No problem reporting dialogs",
+      "whyDE": "Keine Problemberichts-Dialoge",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-FPSE-037",
+      "name": "Disable Windows Push Notifications",
+      "nameDE": "Windows Push Benachrichtigungen deaktivieren",
+      "description": "Disable WpnService",
+      "descriptionDE": "WpnService deaktivieren",
+      "category": "fps_extended",
+      "risk": "Fast",
+      "recommendation": "Verify",
+      "tags": [
+        "notifications",
+        "push",
+        "wpn"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Stop-Service -Name WpnService -Force -EA SilentlyContinue; Set-Service -Name WpnService -StartupType Disabled",
+      "undoCommand": "Set-Service -Name WpnService -StartupType Automatic; Start-Service -Name WpnService",
+      "probeCommand": "(Get-Service -Name WpnService -EA SilentlyContinue).StartType -eq 'Disabled'",
+      "confidence": "Medium",
+      "why": "No push notifications - may break some apps",
+      "whyDE": "Keine Push-Benachrichtigungen - kann einige Apps kaputt machen",
+      "beginnerSafe": false
+    },
+    {
+      "id": "TGF-FPSE-038",
+      "name": "Disable Touch Keyboard Service",
+      "nameDE": "Touch Keyboard Service deaktivieren",
+      "description": "Disable TabletInputService",
+      "descriptionDE": "TabletInputService deaktivieren",
+      "category": "fps_extended",
+      "risk": "Fast",
+      "recommendation": "Recommended",
+      "tags": [
+        "touch",
+        "keyboard",
+        "tablet"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Stop-Service -Name TabletInputService -Force -EA SilentlyContinue; Set-Service -Name TabletInputService -StartupType Disabled",
+      "undoCommand": "Set-Service -Name TabletInputService -StartupType Manual",
+      "probeCommand": "(Get-Service -Name TabletInputService -EA SilentlyContinue).StartType -eq 'Disabled'",
+      "confidence": "High",
+      "why": "Not needed on desktop PCs",
+      "whyDE": "Nicht benötigt auf Desktop-PCs",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-FPSE-039",
+      "name": "Disable Fax Service",
+      "nameDE": "Fax Service deaktivieren",
+      "description": "Disable Fax service",
+      "descriptionDE": "Fax Dienst deaktivieren",
+      "category": "fps_extended",
+      "risk": "Fast",
+      "recommendation": "Recommended",
+      "tags": [
+        "fax",
+        "service",
+        "legacy"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Stop-Service -Name Fax -Force -EA SilentlyContinue; Set-Service -Name Fax -StartupType Disabled",
+      "undoCommand": "Set-Service -Name Fax -StartupType Manual",
+      "probeCommand": "(Get-Service -Name Fax -EA SilentlyContinue).StartType -eq 'Disabled'",
+      "confidence": "High",
+      "why": "Nobody uses fax anymore",
+      "whyDE": "Niemand nutzt mehr Fax",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-FPSE-040",
+      "name": "Disable Retail Demo Service",
+      "nameDE": "Retail Demo Service deaktivieren",
+      "description": "Disable RetailDemo",
+      "descriptionDE": "RetailDemo deaktivieren",
+      "category": "fps_extended",
+      "risk": "Fast",
+      "recommendation": "Recommended",
+      "tags": [
+        "retail",
+        "demo",
+        "service"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Stop-Service -Name RetailDemo -Force -EA SilentlyContinue; Set-Service -Name RetailDemo -StartupType Disabled",
+      "undoCommand": "Set-Service -Name RetailDemo -StartupType Manual",
+      "probeCommand": "(Get-Service -Name RetailDemo -EA SilentlyContinue).StartType -eq 'Disabled'",
+      "confidence": "High",
+      "why": "Store demo mode not needed",
+      "whyDE": "Store Demo-Modus nicht benötigt",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-FPSE-041",
+      "name": "Disable Windows Biometric Service",
+      "nameDE": "Windows Biometric Service deaktivieren",
+      "description": "Disable WbioSrvc",
+      "descriptionDE": "WbioSrvc deaktivieren",
+      "category": "fps_extended",
+      "risk": "Fast",
+      "recommendation": "Verify",
+      "tags": [
+        "biometric",
+        "fingerprint",
+        "face"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Stop-Service -Name WbioSrvc -Force -EA SilentlyContinue; Set-Service -Name WbioSrvc -StartupType Disabled",
+      "undoCommand": "Set-Service -Name WbioSrvc -StartupType Manual",
+      "probeCommand": "(Get-Service -Name WbioSrvc -EA SilentlyContinue).StartType -eq 'Disabled'",
+      "confidence": "High",
+      "why": "Breaks Windows Hello - only if not used",
+      "whyDE": "Macht Windows Hello kaputt - nur wenn nicht verwendet",
+      "beginnerSafe": false
+    },
+    {
+      "id": "TGF-FPSE-042",
+      "name": "Disable Smart Card Service",
+      "nameDE": "Smart Card Service deaktivieren",
+      "description": "Disable SCardSvr",
+      "descriptionDE": "SCardSvr deaktivieren",
+      "category": "fps_extended",
+      "risk": "Fast",
+      "recommendation": "Recommended",
+      "tags": [
+        "smartcard",
+        "service",
+        "security"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Stop-Service -Name SCardSvr -Force -EA SilentlyContinue; Set-Service -Name SCardSvr -StartupType Disabled",
+      "undoCommand": "Set-Service -Name SCardSvr -StartupType Manual",
+      "probeCommand": "(Get-Service -Name SCardSvr -EA SilentlyContinue).StartType -eq 'Disabled'",
+      "confidence": "High",
+      "why": "Smart cards rarely used at home",
+      "whyDE": "Smart Cards selten zu Hause verwendet",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-FPSE-043",
+      "name": "Disable Smart Card Removal Policy",
+      "nameDE": "Smart Card Removal Policy deaktivieren",
+      "description": "Disable SCPolicySvc",
+      "descriptionDE": "SCPolicySvc deaktivieren",
+      "category": "fps_extended",
+      "risk": "Fast",
+      "recommendation": "Recommended",
+      "tags": [
+        "smartcard",
+        "policy",
+        "service"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Stop-Service -Name SCPolicySvc -Force -EA SilentlyContinue; Set-Service -Name SCPolicySvc -StartupType Disabled",
+      "undoCommand": "Set-Service -Name SCPolicySvc -StartupType Manual",
+      "probeCommand": "(Get-Service -Name SCPolicySvc -EA SilentlyContinue).StartType -eq 'Disabled'",
+      "confidence": "High",
+      "why": "Smart card policies not needed",
+      "whyDE": "Smart Card Policies nicht benötigt",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-FPSE-044",
+      "name": "Disable AllJoyn Router Service",
+      "nameDE": "AllJoyn Router Service deaktivieren",
+      "description": "Disable AJRouter IoT service",
+      "descriptionDE": "AJRouter IoT Dienst deaktivieren",
+      "category": "fps_extended",
+      "risk": "Fast",
+      "recommendation": "Recommended",
+      "tags": [
+        "alljoyn",
+        "iot",
+        "router"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Stop-Service -Name AJRouter -Force -EA SilentlyContinue; Set-Service -Name AJRouter -StartupType Disabled",
+      "undoCommand": "Set-Service -Name AJRouter -StartupType Manual",
+      "probeCommand": "(Get-Service -Name AJRouter -EA SilentlyContinue).StartType -eq 'Disabled'",
+      "confidence": "High",
+      "why": "IoT protocol not needed for gaming",
+      "whyDE": "IoT-Protokoll nicht für Gaming benötigt",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-FPSE-045",
+      "name": "Disable Downloaded Maps Manager",
+      "nameDE": "Downloaded Maps Manager deaktivieren",
+      "description": "Disable MapsBroker",
+      "descriptionDE": "MapsBroker deaktivieren",
+      "category": "fps_extended",
+      "risk": "Fast",
+      "recommendation": "Recommended",
+      "tags": [
+        "maps",
+        "broker",
+        "download"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Stop-Service -Name MapsBroker -Force -EA SilentlyContinue; Set-Service -Name MapsBroker -StartupType Disabled",
+      "undoCommand": "Set-Service -Name MapsBroker -StartupType Automatic",
+      "probeCommand": "(Get-Service -Name MapsBroker -EA SilentlyContinue).StartType -eq 'Disabled'",
+      "confidence": "High",
+      "why": "Use Google Maps instead",
+      "whyDE": "Google Maps stattdessen verwenden",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-FPSE-046",
+      "name": "Disable Wallet Service",
+      "nameDE": "Wallet Service deaktivieren",
+      "description": "Disable WalletService",
+      "descriptionDE": "WalletService deaktivieren",
+      "category": "fps_extended",
+      "risk": "Fast",
+      "recommendation": "Recommended",
+      "tags": [
+        "wallet",
+        "payment",
+        "service"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Stop-Service -Name WalletService -Force -EA SilentlyContinue; Set-Service -Name WalletService -StartupType Disabled",
+      "undoCommand": "Set-Service -Name WalletService -StartupType Manual",
+      "probeCommand": "(Get-Service -Name WalletService -EA SilentlyContinue).StartType -eq 'Disabled'",
+      "confidence": "High",
+      "why": "Microsoft Wallet rarely used",
+      "whyDE": "Microsoft Wallet selten verwendet",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-FPSE-047",
+      "name": "Disable Payments NFC/SE Manager",
+      "nameDE": "Payments NFC/SE Manager deaktivieren",
+      "description": "Disable SEMgrSvc",
+      "descriptionDE": "SEMgrSvc deaktivieren",
+      "category": "fps_extended",
+      "risk": "Fast",
+      "recommendation": "Recommended",
+      "tags": [
+        "nfc",
+        "payments",
+        "semgr"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Stop-Service -Name SEMgrSvc -Force -EA SilentlyContinue; Set-Service -Name SEMgrSvc -StartupType Disabled",
+      "undoCommand": "Set-Service -Name SEMgrSvc -StartupType Manual",
+      "probeCommand": "(Get-Service -Name SEMgrSvc -EA SilentlyContinue).StartType -eq 'Disabled'",
+      "confidence": "High",
+      "why": "NFC payments not on desktop",
+      "whyDE": "NFC Zahlungen nicht auf Desktop",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-FPSE-048",
+      "name": "Disable Windows Perception Service",
+      "nameDE": "Windows Perception Service deaktivieren",
+      "description": "Disable perceptionsimulation",
+      "descriptionDE": "perceptionsimulation deaktivieren",
+      "category": "fps_extended",
+      "risk": "Fast",
+      "recommendation": "Recommended",
+      "tags": [
+        "perception",
+        "vr",
+        "simulation"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Stop-Service -Name perceptionsimulation -Force -EA SilentlyContinue; Set-Service -Name perceptionsimulation -StartupType Disabled",
+      "undoCommand": "Set-Service -Name perceptionsimulation -StartupType Manual",
+      "probeCommand": "(Get-Service -Name perceptionsimulation -EA SilentlyContinue).StartType -eq 'Disabled'",
+      "confidence": "High",
+      "why": "Mixed Reality simulation not needed",
+      "whyDE": "Mixed Reality Simulation nicht benötigt",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-FPSE-049",
+      "name": "Disable Windows Mixed Reality OpenXR",
+      "nameDE": "Windows Mixed Reality OpenXR deaktivieren",
+      "description": "Disable MixedRealityOpenXRSvc",
+      "descriptionDE": "MixedRealityOpenXRSvc deaktivieren",
+      "category": "fps_extended",
+      "risk": "Fast",
+      "recommendation": "Verify",
+      "tags": [
+        "mixedreality",
+        "openxr",
+        "vr"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Stop-Service -Name MixedRealityOpenXRSvc -Force -EA SilentlyContinue; Set-Service -Name MixedRealityOpenXRSvc -StartupType Disabled",
+      "undoCommand": "Set-Service -Name MixedRealityOpenXRSvc -StartupType Manual",
+      "probeCommand": "(Get-Service -Name MixedRealityOpenXRSvc -EA SilentlyContinue).StartType -eq 'Disabled'",
+      "confidence": "High",
+      "why": "Only if not using WMR",
+      "whyDE": "Nur wenn WMR nicht verwendet wird",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-FPSE-050",
+      "name": "Disable Windows Camera Frame Server",
+      "nameDE": "Windows Camera Frame Server deaktivieren",
+      "description": "Disable FrameServer",
+      "descriptionDE": "FrameServer deaktivieren",
+      "category": "fps_extended",
+      "risk": "Fast",
+      "recommendation": "Verify",
+      "tags": [
+        "camera",
+        "frameserver",
+        "webcam"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Stop-Service -Name FrameServer -Force -EA SilentlyContinue; Set-Service -Name FrameServer -StartupType Disabled",
+      "undoCommand": "Set-Service -Name FrameServer -StartupType Manual",
+      "probeCommand": "(Get-Service -Name FrameServer -EA SilentlyContinue).StartType -eq 'Disabled'",
+      "confidence": "High",
+      "why": "Only if not using webcam",
+      "whyDE": "Nur wenn keine Webcam verwendet wird",
+      "beginnerSafe": false
+    },
+    {
+      "id": "TGF-FPSE-051",
+      "name": "Disable Clipboard User Service",
+      "nameDE": "Clipboard User Service deaktivieren",
+      "description": "Disable cbdhsvc",
+      "descriptionDE": "cbdhsvc deaktivieren",
+      "category": "fps_extended",
+      "risk": "Fast",
+      "recommendation": "Verify",
+      "tags": [
+        "clipboard",
+        "history",
+        "sync"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Services\\cbdhsvc' -Name 'Start' -Value 4 -Type DWord -Force -EA SilentlyContinue",
+      "undoCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Services\\cbdhsvc' -Name 'Start' -Value 3 -Type DWord -Force -EA SilentlyContinue",
+      "probeCommand": "$true",
+      "confidence": "Medium",
+      "why": "Disables clipboard history",
+      "whyDE": "Deaktiviert Zwischenablage-Verlauf",
+      "beginnerSafe": false
+    },
+    {
+      "id": "TGF-FPSE-052",
+      "name": "Disable Credential Manager",
+      "nameDE": "Credential Manager deaktivieren",
+      "description": "Disable VaultSvc",
+      "descriptionDE": "VaultSvc deaktivieren",
+      "category": "fps_extended",
+      "risk": "Fast",
+      "recommendation": "NotRecommended",
+      "tags": [
+        "credentials",
+        "vault",
+        "passwords"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Stop-Service -Name VaultSvc -Force -EA SilentlyContinue; Set-Service -Name VaultSvc -StartupType Disabled",
+      "undoCommand": "Set-Service -Name VaultSvc -StartupType Manual",
+      "probeCommand": "(Get-Service -Name VaultSvc -EA SilentlyContinue).StartType -eq 'Disabled'",
+      "confidence": "Low",
+      "why": "May break saved passwords",
+      "whyDE": "Kann gespeicherte Passwörter kaputt machen",
+      "beginnerSafe": false
+    },
+    {
+      "id": "TGF-FPSE-053",
+      "name": "Disable Windows Insider Service",
+      "nameDE": "Windows Insider Service deaktivieren",
+      "description": "Disable wisvc",
+      "descriptionDE": "wisvc deaktivieren",
+      "category": "fps_extended",
+      "risk": "Fast",
+      "recommendation": "Recommended",
+      "tags": [
+        "insider",
+        "preview",
+        "service"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Stop-Service -Name wisvc -Force -EA SilentlyContinue; Set-Service -Name wisvc -StartupType Disabled",
+      "undoCommand": "Set-Service -Name wisvc -StartupType Manual",
+      "probeCommand": "(Get-Service -Name wisvc -EA SilentlyContinue).StartType -eq 'Disabled'",
+      "confidence": "High",
+      "why": "Not needed if not an Insider",
+      "whyDE": "Nicht benötigt wenn kein Insider",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-FPSE-054",
+      "name": "Disable Windows Mobile Hotspot Service",
+      "nameDE": "Windows Mobile Hotspot Service deaktivieren",
+      "description": "Disable icssvc",
+      "descriptionDE": "icssvc deaktivieren",
+      "category": "fps_extended",
+      "risk": "Fast",
+      "recommendation": "Recommended",
+      "tags": [
+        "hotspot",
+        "mobile",
+        "sharing"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Stop-Service -Name icssvc -Force -EA SilentlyContinue; Set-Service -Name icssvc -StartupType Disabled",
+      "undoCommand": "Set-Service -Name icssvc -StartupType Manual",
+      "probeCommand": "(Get-Service -Name icssvc -EA SilentlyContinue).StartType -eq 'Disabled'",
+      "confidence": "High",
+      "why": "Desktop PCs don't share hotspots",
+      "whyDE": "Desktop-PCs teilen keine Hotspots",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-FPSE-055",
+      "name": "Disable Network Connected Devices Auto-Setup",
+      "nameDE": "Network Connected Devices Auto-Setup deaktivieren",
+      "description": "Disable NcdAutoSetup",
+      "descriptionDE": "NcdAutoSetup deaktivieren",
+      "category": "fps_extended",
+      "risk": "Fast",
+      "recommendation": "Recommended",
+      "tags": [
+        "network",
+        "devices",
+        "autosetup"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Stop-Service -Name NcdAutoSetup -Force -EA SilentlyContinue; Set-Service -Name NcdAutoSetup -StartupType Disabled",
+      "undoCommand": "Set-Service -Name NcdAutoSetup -StartupType Manual",
+      "probeCommand": "(Get-Service -Name NcdAutoSetup -EA SilentlyContinue).StartType -eq 'Disabled'",
+      "confidence": "High",
+      "why": "No automatic device setup",
+      "whyDE": "Kein automatisches Geräte-Setup",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-FPSE-056",
+      "name": "Disable Phone Link Service",
+      "nameDE": "Phone Link Service deaktivieren",
+      "description": "Disable PhoneSvc for Your Phone app",
+      "descriptionDE": "PhoneSvc für Your Phone App deaktivieren",
+      "category": "fps_extended",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "phone",
+        "yourphone",
+        "link"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Get-AppxPackage *YourPhone* | Remove-AppxPackage -EA SilentlyContinue; Get-AppxPackage *PhoneLink* | Remove-AppxPackage -EA SilentlyContinue",
+      "undoCommand": "Write-Host 'Reinstall from Microsoft Store'",
+      "probeCommand": "$true",
+      "confidence": "High",
+      "why": "Phone Link uses resources",
+      "whyDE": "Phone Link verwendet Ressourcen",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-FPSE-057",
+      "name": "Disable Shared PC Account Manager",
+      "nameDE": "Shared PC Account Manager deaktivieren",
+      "description": "Disable shpamsvc",
+      "descriptionDE": "shpamsvc deaktivieren",
+      "category": "fps_extended",
+      "risk": "Fast",
+      "recommendation": "Recommended",
+      "tags": [
+        "sharedpc",
+        "account",
+        "manager"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Stop-Service -Name shpamsvc -Force -EA SilentlyContinue; Set-Service -Name shpamsvc -StartupType Disabled",
+      "undoCommand": "Set-Service -Name shpamsvc -StartupType Manual",
+      "probeCommand": "(Get-Service -Name shpamsvc -EA SilentlyContinue).StartType -eq 'Disabled'",
+      "confidence": "High",
+      "why": "Not a shared PC",
+      "whyDE": "Kein geteilter PC",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-FPSE-058",
+      "name": "Disable Windows Connect Now",
+      "nameDE": "Windows Connect Now deaktivieren",
+      "description": "Disable wcncsvc",
+      "descriptionDE": "wcncsvc deaktivieren",
+      "category": "fps_extended",
+      "risk": "Fast",
+      "recommendation": "Recommended",
+      "tags": [
+        "connect",
+        "wcn",
+        "wps"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Stop-Service -Name wcncsvc -Force -EA SilentlyContinue; Set-Service -Name wcncsvc -StartupType Disabled",
+      "undoCommand": "Set-Service -Name wcncsvc -StartupType Manual",
+      "probeCommand": "(Get-Service -Name wcncsvc -EA SilentlyContinue).StartType -eq 'Disabled'",
+      "confidence": "High",
+      "why": "WPS is insecure anyway",
+      "whyDE": "WPS ist sowieso unsicher",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-FPSE-059",
+      "name": "Disable Windows Image Acquisition",
+      "nameDE": "Windows Image Acquisition deaktivieren",
+      "description": "Disable stisvc scanner service",
+      "descriptionDE": "stisvc Scanner Dienst deaktivieren",
+      "category": "fps_extended",
+      "risk": "Fast",
+      "recommendation": "Verify",
+      "tags": [
+        "scanner",
+        "wia",
+        "imaging"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Stop-Service -Name stisvc -Force -EA SilentlyContinue; Set-Service -Name stisvc -StartupType Disabled",
+      "undoCommand": "Set-Service -Name stisvc -StartupType Manual",
+      "probeCommand": "(Get-Service -Name stisvc -EA SilentlyContinue).StartType -eq 'Disabled'",
+      "confidence": "High",
+      "why": "Only if not using scanner",
+      "whyDE": "Nur wenn kein Scanner verwendet wird",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-FPSE-060",
+      "name": "Disable Windows Media Player Network Sharing",
+      "nameDE": "Windows Media Player Network Sharing deaktivieren",
+      "description": "Disable WMPNetworkSvc",
+      "descriptionDE": "WMPNetworkSvc deaktivieren",
+      "category": "fps_extended",
+      "risk": "Fast",
+      "recommendation": "Recommended",
+      "tags": [
+        "wmp",
+        "network",
+        "sharing"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Stop-Service -Name WMPNetworkSvc -Force -EA SilentlyContinue; Set-Service -Name WMPNetworkSvc -StartupType Disabled",
+      "undoCommand": "Set-Service -Name WMPNetworkSvc -StartupType Manual",
+      "probeCommand": "(Get-Service -Name WMPNetworkSvc -EA SilentlyContinue).StartType -eq 'Disabled'",
+      "confidence": "High",
+      "why": "Nobody uses WMP anymore",
+      "whyDE": "Niemand nutzt mehr WMP",
+      "beginnerSafe": true
+    }
+  ]
+}

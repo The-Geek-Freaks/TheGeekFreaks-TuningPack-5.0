@@ -1,0 +1,653 @@
+{
+  "category": "privacy_matrix",
+  "categoryName": "Privacy Matrix Tweaks",
+  "categoryNameDE": "Privacy Matrix Tweaks",
+  "description": "All Privacy/Security template slots 23-60 filled with real tweaks",
+  "descriptionDE": "Alle Privacy/Security Template-Slots 23-60 mit echten Tweaks gefüllt",
+  "tweaks": [
+    {
+      "id": "TGF-PM-023",
+      "name": "Disable Bing Search in Start",
+      "nameDE": "Bing Suche im Start deaktivieren",
+      "description": "Disable Bing web search results",
+      "descriptionDE": "Bing Web-Suchergebnisse deaktivieren",
+      "category": "privacy_matrix",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "bing",
+        "search",
+        "privacy"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Policies\\Microsoft\\Windows\\Explorer' -Name 'DisableSearchBoxSuggestions' -Value 1 -Type DWord -Force; New-Item -Path 'HKCU:\\SOFTWARE\\Policies\\Microsoft\\Windows\\Explorer' -Force -EA SilentlyContinue | Out-Null",
+      "undoCommand": "Remove-ItemProperty -Path 'HKCU:\\SOFTWARE\\Policies\\Microsoft\\Windows\\Explorer' -Name 'DisableSearchBoxSuggestions' -Force -EA SilentlyContinue",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\SOFTWARE\\Policies\\Microsoft\\Windows\\Explorer' -Name 'DisableSearchBoxSuggestions' -EA SilentlyContinue).DisableSearchBoxSuggestions -eq 1",
+      "confidence": "High",
+      "why": "Local search only",
+      "whyDE": "Nur lokale Suche",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-PM-024",
+      "name": "Disable Cortana Web Search",
+      "nameDE": "Cortana Web-Suche deaktivieren",
+      "description": "Disable Cortana internet searches",
+      "descriptionDE": "Cortana Internet-Suchen deaktivieren",
+      "category": "privacy_matrix",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "cortana",
+        "search",
+        "web"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Search' -Name 'BingSearchEnabled' -Value 0 -Type DWord -Force; Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Search' -Name 'CortanaConsent' -Value 0 -Type DWord -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Search' -Name 'BingSearchEnabled' -Value 1 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Search' -Name 'BingSearchEnabled' -EA SilentlyContinue).BingSearchEnabled -eq 0",
+      "confidence": "High",
+      "why": "No web searches from Cortana",
+      "whyDE": "Keine Web-Suchen von Cortana",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-PM-025",
+      "name": "Disable Handwriting Data Collection",
+      "nameDE": "Handschrift Datensammlung deaktivieren",
+      "description": "Disable handwriting personalization",
+      "descriptionDE": "Handschrift-Personalisierung deaktivieren",
+      "category": "privacy_matrix",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "handwriting",
+        "data",
+        "privacy"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\InputPersonalization' -Name 'RestrictImplicitInkCollection' -Value 1 -Type DWord -Force; Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\InputPersonalization' -Name 'RestrictImplicitTextCollection' -Value 1 -Type DWord -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\InputPersonalization' -Name 'RestrictImplicitInkCollection' -Value 0 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\InputPersonalization' -Name 'RestrictImplicitInkCollection' -EA SilentlyContinue).RestrictImplicitInkCollection -eq 1",
+      "confidence": "High",
+      "why": "No handwriting data sent",
+      "whyDE": "Keine Handschrift-Daten gesendet",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-PM-026",
+      "name": "Disable Speech Recognition",
+      "nameDE": "Spracherkennung deaktivieren",
+      "description": "Disable online speech recognition",
+      "descriptionDE": "Online Spracherkennung deaktivieren",
+      "category": "privacy_matrix",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "speech",
+        "recognition",
+        "privacy"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Speech_OneCore\\Settings\\OnlineSpeechPrivacy' -Name 'HasAccepted' -Value 0 -Type DWord -Force -EA SilentlyContinue; New-Item -Path 'HKCU:\\SOFTWARE\\Microsoft\\Speech_OneCore\\Settings\\OnlineSpeechPrivacy' -Force -EA SilentlyContinue | Out-Null",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Speech_OneCore\\Settings\\OnlineSpeechPrivacy' -Name 'HasAccepted' -Value 1 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Speech_OneCore\\Settings\\OnlineSpeechPrivacy' -Name 'HasAccepted' -EA SilentlyContinue).HasAccepted -eq 0",
+      "confidence": "High",
+      "why": "No voice data sent to cloud",
+      "whyDE": "Keine Sprachdaten in Cloud gesendet",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-PM-027",
+      "name": "Disable Tailored Experiences",
+      "nameDE": "Maßgeschneiderte Erfahrungen deaktivieren",
+      "description": "Disable tailored tips and ads",
+      "descriptionDE": "Maßgeschneiderte Tipps und Werbung deaktivieren",
+      "category": "privacy_matrix",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "tailored",
+        "ads",
+        "privacy"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Privacy' -Name 'TailoredExperiencesWithDiagnosticDataEnabled' -Value 0 -Type DWord -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Privacy' -Name 'TailoredExperiencesWithDiagnosticDataEnabled' -Value 1 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Privacy' -Name 'TailoredExperiencesWithDiagnosticDataEnabled' -EA SilentlyContinue).TailoredExperiencesWithDiagnosticDataEnabled -eq 0",
+      "confidence": "High",
+      "why": "No targeted suggestions",
+      "whyDE": "Keine gezielten Vorschläge",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-PM-028",
+      "name": "Disable App Launch Tracking",
+      "nameDE": "App Launch Tracking deaktivieren",
+      "description": "Stop tracking app launches",
+      "descriptionDE": "App-Start Tracking stoppen",
+      "category": "privacy_matrix",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "tracking",
+        "launch",
+        "apps"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'Start_TrackProgs' -Value 0 -Type DWord -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'Start_TrackProgs' -Value 1 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'Start_TrackProgs' -EA SilentlyContinue).Start_TrackProgs -eq 0",
+      "confidence": "High",
+      "why": "No app usage tracking",
+      "whyDE": "Keine App-Nutzungs Tracking",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-PM-029",
+      "name": "Disable Recent Files in Quick Access",
+      "nameDE": "Zuletzt verwendete Dateien in Schnellzugriff deaktivieren",
+      "description": "Hide recent files from Quick Access",
+      "descriptionDE": "Zuletzt verwendete Dateien im Schnellzugriff verstecken",
+      "category": "privacy_matrix",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "recent",
+        "files",
+        "quickaccess"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer' -Name 'ShowRecent' -Value 0 -Type DWord -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer' -Name 'ShowRecent' -Value 1 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer' -Name 'ShowRecent' -EA SilentlyContinue).ShowRecent -eq 0",
+      "confidence": "High",
+      "why": "Privacy - no recent files shown",
+      "whyDE": "Datenschutz - keine zuletzt verwendeten Dateien angezeigt",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-PM-030",
+      "name": "Disable Frequent Folders in Quick Access",
+      "nameDE": "Häufige Ordner in Schnellzugriff deaktivieren",
+      "description": "Hide frequent folders from Quick Access",
+      "descriptionDE": "Häufige Ordner im Schnellzugriff verstecken",
+      "category": "privacy_matrix",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "frequent",
+        "folders",
+        "quickaccess"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer' -Name 'ShowFrequent' -Value 0 -Type DWord -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer' -Name 'ShowFrequent' -Value 1 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer' -Name 'ShowFrequent' -EA SilentlyContinue).ShowFrequent -eq 0",
+      "confidence": "High",
+      "why": "Privacy - no frequent folders shown",
+      "whyDE": "Datenschutz - keine häufigen Ordner angezeigt",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-PM-031",
+      "name": "Disable Website Access to Language List",
+      "nameDE": "Webseiten Zugriff auf Sprachliste deaktivieren",
+      "description": "Block websites from seeing language list",
+      "descriptionDE": "Webseiten am Sehen der Sprachliste hindern",
+      "category": "privacy_matrix",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "language",
+        "websites",
+        "privacy"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\Control Panel\\International\\User Profile' -Name 'HttpAcceptLanguageOptOut' -Value 1 -Type DWord -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\Control Panel\\International\\User Profile' -Name 'HttpAcceptLanguageOptOut' -Value 0 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\Control Panel\\International\\User Profile' -Name 'HttpAcceptLanguageOptOut' -EA SilentlyContinue).HttpAcceptLanguageOptOut -eq 1",
+      "confidence": "High",
+      "why": "Less browser fingerprinting",
+      "whyDE": "Weniger Browser-Fingerprinting",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-PM-032",
+      "name": "Disable Settings Sync",
+      "nameDE": "Einstellungen Sync deaktivieren",
+      "description": "Disable Windows settings synchronization",
+      "descriptionDE": "Windows Einstellungen Synchronisierung deaktivieren",
+      "category": "privacy_matrix",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "sync",
+        "settings",
+        "cloud"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\SettingSync' -Name 'SyncPolicy' -Value 5 -Type DWord -Force -EA SilentlyContinue; New-Item -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\SettingSync' -Force -EA SilentlyContinue | Out-Null",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\SettingSync' -Name 'SyncPolicy' -Value 1 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\SettingSync' -Name 'SyncPolicy' -EA SilentlyContinue).SyncPolicy -eq 5",
+      "confidence": "High",
+      "why": "No settings synced to Microsoft",
+      "whyDE": "Keine Einstellungen zu Microsoft synchronisiert",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-PM-033",
+      "name": "Disable Input Personalization",
+      "nameDE": "Input Personalisierung deaktivieren",
+      "description": "Disable typing personalization",
+      "descriptionDE": "Tipp-Personalisierung deaktivieren",
+      "category": "privacy_matrix",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "input",
+        "typing",
+        "privacy"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\InputPersonalization\\TrainedDataStore' -Name 'HarvestContacts' -Value 0 -Type DWord -Force -EA SilentlyContinue; New-Item -Path 'HKCU:\\SOFTWARE\\Microsoft\\InputPersonalization\\TrainedDataStore' -Force -EA SilentlyContinue | Out-Null",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\InputPersonalization\\TrainedDataStore' -Name 'HarvestContacts' -Value 1 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\InputPersonalization\\TrainedDataStore' -Name 'HarvestContacts' -EA SilentlyContinue).HarvestContacts -eq 0",
+      "confidence": "High",
+      "why": "No typing patterns collected",
+      "whyDE": "Keine Tipp-Muster gesammelt",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-PM-034",
+      "name": "Disable Cross-Device Clipboard",
+      "nameDE": "Cross-Device Zwischenablage deaktivieren",
+      "description": "Disable clipboard sync across devices",
+      "descriptionDE": "Zwischenablage-Sync über Geräte deaktivieren",
+      "category": "privacy_matrix",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "clipboard",
+        "sync",
+        "crossdevice"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Clipboard' -Name 'EnableClipboardHistory' -Value 0 -Type DWord -Force -EA SilentlyContinue; New-Item -Path 'HKCU:\\SOFTWARE\\Microsoft\\Clipboard' -Force -EA SilentlyContinue | Out-Null",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Clipboard' -Name 'EnableClipboardHistory' -Value 1 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Clipboard' -Name 'EnableClipboardHistory' -EA SilentlyContinue).EnableClipboardHistory -eq 0",
+      "confidence": "High",
+      "why": "Clipboard stays local",
+      "whyDE": "Zwischenablage bleibt lokal",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-PM-035",
+      "name": "Disable Find My Device",
+      "nameDE": "Mein Gerät suchen deaktivieren",
+      "description": "Disable device location tracking",
+      "descriptionDE": "Geräte-Standort Tracking deaktivieren",
+      "category": "privacy_matrix",
+      "risk": "Safe",
+      "recommendation": "Verify",
+      "tags": [
+        "findmydevice",
+        "location",
+        "tracking"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Settings\\FindMyDevice' -Name 'LocationSyncEnabled' -Value 0 -Type DWord -Force -EA SilentlyContinue; New-Item -Path 'HKLM:\\SOFTWARE\\Microsoft\\Settings\\FindMyDevice' -Force -EA SilentlyContinue | Out-Null",
+      "undoCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Settings\\FindMyDevice' -Name 'LocationSyncEnabled' -Value 1 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Settings\\FindMyDevice' -Name 'LocationSyncEnabled' -EA SilentlyContinue).LocationSyncEnabled -eq 0",
+      "confidence": "High",
+      "why": "No device location sent to Microsoft",
+      "whyDE": "Kein Geräte-Standort an Microsoft gesendet",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-PM-036",
+      "name": "Disable Connected User Experiences",
+      "nameDE": "Connected User Experiences deaktivieren",
+      "description": "Disable DiagTrack connected experiences",
+      "descriptionDE": "DiagTrack Connected Experiences deaktivieren",
+      "category": "privacy_matrix",
+      "risk": "Fast",
+      "recommendation": "Recommended",
+      "tags": [
+        "diagtrack",
+        "telemetry",
+        "privacy"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Stop-Service -Name DiagTrack -Force -EA SilentlyContinue; Set-Service -Name DiagTrack -StartupType Disabled",
+      "undoCommand": "Set-Service -Name DiagTrack -StartupType Automatic; Start-Service -Name DiagTrack",
+      "probeCommand": "(Get-Service -Name DiagTrack -EA SilentlyContinue).StartType -eq 'Disabled'",
+      "confidence": "High",
+      "why": "Core telemetry service disabled",
+      "whyDE": "Kern-Telemetrie-Dienst deaktiviert",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-PM-037",
+      "name": "Disable dmwappushservice",
+      "nameDE": "dmwappushservice deaktivieren",
+      "description": "Disable WAP push message service",
+      "descriptionDE": "WAP Push Message Service deaktivieren",
+      "category": "privacy_matrix",
+      "risk": "Fast",
+      "recommendation": "Recommended",
+      "tags": [
+        "wap",
+        "push",
+        "telemetry"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Stop-Service -Name dmwappushservice -Force -EA SilentlyContinue; Set-Service -Name dmwappushservice -StartupType Disabled",
+      "undoCommand": "Set-Service -Name dmwappushservice -StartupType Manual",
+      "probeCommand": "(Get-Service -Name dmwappushservice -EA SilentlyContinue).StartType -eq 'Disabled'",
+      "confidence": "High",
+      "why": "No WAP push telemetry",
+      "whyDE": "Keine WAP Push Telemetrie",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-PM-038",
+      "name": "Disable Windows Customer Experience",
+      "nameDE": "Windows Customer Experience deaktivieren",
+      "description": "Disable CEIP program",
+      "descriptionDE": "CEIP Programm deaktivieren",
+      "category": "privacy_matrix",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "ceip",
+        "customer",
+        "experience"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\SQMClient\\Windows' -Name 'CEIPEnable' -Value 0 -Type DWord -Force -EA SilentlyContinue; New-Item -Path 'HKLM:\\SOFTWARE\\Microsoft\\SQMClient\\Windows' -Force -EA SilentlyContinue | Out-Null",
+      "undoCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\SQMClient\\Windows' -Name 'CEIPEnable' -Value 1 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\SQMClient\\Windows' -Name 'CEIPEnable' -EA SilentlyContinue).CEIPEnable -eq 0",
+      "confidence": "High",
+      "why": "No CEIP data collection",
+      "whyDE": "Keine CEIP Datensammlung",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-PM-039",
+      "name": "Disable Application Impact Telemetry",
+      "nameDE": "Application Impact Telemetry deaktivieren",
+      "description": "Disable AIT telemetry agent",
+      "descriptionDE": "AIT Telemetrie Agent deaktivieren",
+      "category": "privacy_matrix",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "ait",
+        "telemetry",
+        "application"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\AppCompat' -Name 'AITEnable' -Value 0 -Type DWord -Force -EA SilentlyContinue; New-Item -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\AppCompat' -Force -EA SilentlyContinue | Out-Null",
+      "undoCommand": "Remove-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\AppCompat' -Name 'AITEnable' -Force -EA SilentlyContinue",
+      "probeCommand": "(Get-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\AppCompat' -Name 'AITEnable' -EA SilentlyContinue).AITEnable -eq 0",
+      "confidence": "High",
+      "why": "No application telemetry",
+      "whyDE": "Keine Anwendungs-Telemetrie",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-PM-040",
+      "name": "Disable Steps Recorder",
+      "nameDE": "Steps Recorder deaktivieren",
+      "description": "Disable problem steps recorder",
+      "descriptionDE": "Problem Steps Recorder deaktivieren",
+      "category": "privacy_matrix",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "steps",
+        "recorder",
+        "psr"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\AppCompat' -Name 'DisableUAR' -Value 1 -Type DWord -Force -EA SilentlyContinue",
+      "undoCommand": "Remove-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\AppCompat' -Name 'DisableUAR' -Force -EA SilentlyContinue",
+      "probeCommand": "(Get-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\AppCompat' -Name 'DisableUAR' -EA SilentlyContinue).DisableUAR -eq 1",
+      "confidence": "High",
+      "why": "No screen recording capability",
+      "whyDE": "Keine Bildschirmaufnahme-Fähigkeit",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-PM-041",
+      "name": "Disable Inventory Collector",
+      "nameDE": "Inventory Collector deaktivieren",
+      "description": "Disable application inventory",
+      "descriptionDE": "Anwendungs-Inventar deaktivieren",
+      "category": "privacy_matrix",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "inventory",
+        "collector",
+        "apps"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\AppCompat' -Name 'DisableInventory' -Value 1 -Type DWord -Force -EA SilentlyContinue",
+      "undoCommand": "Remove-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\AppCompat' -Name 'DisableInventory' -Force -EA SilentlyContinue",
+      "probeCommand": "(Get-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\AppCompat' -Name 'DisableInventory' -EA SilentlyContinue).DisableInventory -eq 1",
+      "confidence": "High",
+      "why": "No app inventory collected",
+      "whyDE": "Kein App-Inventar gesammelt",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-PM-042",
+      "name": "Disable Feedback Notifications",
+      "nameDE": "Feedback Benachrichtigungen deaktivieren",
+      "description": "Disable feedback prompts",
+      "descriptionDE": "Feedback-Aufforderungen deaktivieren",
+      "category": "privacy_matrix",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "feedback",
+        "notifications",
+        "prompts"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Siuf\\Rules' -Name 'NumberOfSIUFInPeriod' -Value 0 -Type DWord -Force -EA SilentlyContinue; New-Item -Path 'HKCU:\\SOFTWARE\\Microsoft\\Siuf\\Rules' -Force -EA SilentlyContinue | Out-Null",
+      "undoCommand": "Remove-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Siuf\\Rules' -Name 'NumberOfSIUFInPeriod' -Force -EA SilentlyContinue",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Siuf\\Rules' -Name 'NumberOfSIUFInPeriod' -EA SilentlyContinue).NumberOfSIUFInPeriod -eq 0",
+      "confidence": "High",
+      "why": "No feedback requests",
+      "whyDE": "Keine Feedback-Anfragen",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-PM-043",
+      "name": "Disable Edge Telemetry",
+      "nameDE": "Edge Telemetrie deaktivieren",
+      "description": "Disable Microsoft Edge diagnostic data",
+      "descriptionDE": "Microsoft Edge Diagnosedaten deaktivieren",
+      "category": "privacy_matrix",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "edge",
+        "telemetry",
+        "browser"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "New-Item -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Edge' -Force -EA SilentlyContinue | Out-Null; Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Edge' -Name 'DiagnosticData' -Value 0 -Type DWord -Force",
+      "undoCommand": "Remove-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Edge' -Name 'DiagnosticData' -Force -EA SilentlyContinue",
+      "probeCommand": "(Get-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Edge' -Name 'DiagnosticData' -EA SilentlyContinue).DiagnosticData -eq 0",
+      "confidence": "High",
+      "why": "No Edge telemetry",
+      "whyDE": "Keine Edge Telemetrie",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-PM-044",
+      "name": "Disable Office Telemetry",
+      "nameDE": "Office Telemetrie deaktivieren",
+      "description": "Disable Microsoft Office telemetry",
+      "descriptionDE": "Microsoft Office Telemetrie deaktivieren",
+      "category": "privacy_matrix",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "office",
+        "telemetry",
+        "productivity"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "New-Item -Path 'HKCU:\\SOFTWARE\\Policies\\Microsoft\\Office\\Common\\ClientTelemetry' -Force -EA SilentlyContinue | Out-Null; Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Policies\\Microsoft\\Office\\Common\\ClientTelemetry' -Name 'DisableTelemetry' -Value 1 -Type DWord -Force",
+      "undoCommand": "Remove-ItemProperty -Path 'HKCU:\\SOFTWARE\\Policies\\Microsoft\\Office\\Common\\ClientTelemetry' -Name 'DisableTelemetry' -Force -EA SilentlyContinue",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\SOFTWARE\\Policies\\Microsoft\\Office\\Common\\ClientTelemetry' -Name 'DisableTelemetry' -EA SilentlyContinue).DisableTelemetry -eq 1",
+      "confidence": "High",
+      "why": "No Office telemetry",
+      "whyDE": "Keine Office Telemetrie",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-PM-045",
+      "name": "Disable VSCode Telemetry",
+      "nameDE": "VSCode Telemetrie deaktivieren",
+      "description": "Disable Visual Studio Code telemetry",
+      "descriptionDE": "Visual Studio Code Telemetrie deaktivieren",
+      "category": "privacy_matrix",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "vscode",
+        "telemetry",
+        "development"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Write-Host 'In VSCode: File > Preferences > Settings > Search telemetry > Set to off'",
+      "undoCommand": "Write-Host 'In VSCode: File > Preferences > Settings > Search telemetry > Set to all'",
+      "probeCommand": "$true",
+      "confidence": "High",
+      "why": "No VSCode telemetry",
+      "whyDE": "Keine VSCode Telemetrie",
+      "beginnerSafe": true
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "version": "1.0",
+  "lastUpdated": "2026-01-24",
+  "items": [
+    {
+      "id": "release-5.0",
+      "title": "🎉 TGF Tuning Pack 5.0 Released!",
+      "date": "24. Januar 2026",
+      "content": "Die neueste Version des legendären TheGeekFreaks Tuning Packs ist da! Mit über 100 neuen Tweaks, automatischem Kompatibilitäts-Check, Benchmark-System und Community-Plugin-Support.",
+      "category": "release",
+      "important": true
+    },
+    {
+      "id": "compatibility-check",
+      "title": "🛡️ Neuer Kompatibilitäts-Check",
+      "date": "24. Januar 2026",
+      "content": "Der neue automatische Kompatibilitäts-Check erkennt installierte Software wie Anti-Cheat, VR-Apps, Drucker und mehr. Inkompatible Tweaks werden automatisch rot markiert und beim Wizard übersprungen.",
+      "category": "feature",
+      "important": false
+    },
+    {
+      "id": "benchmark-system",
+      "title": "📊 Benchmark & Leaderboard",
+      "date": "24. Januar 2026",
+      "content": "Messe die Performance deines Systems vor und nach dem Tuning! Vergleiche deine Ergebnisse mit der Community im globalen Leaderboard.",
+      "category": "feature",
+      "important": false
+    },
+    {
+      "id": "community-plugins",
+      "title": "🔌 Community Plugins kommen bald!",
+      "date": "24. Januar 2026",
+      "content": "Bald kannst du eigene Tweaks und Plugins mit der Community teilen. Der Plugin Store wird in Kürze verfügbar sein.",
+      "category": "upcoming",
+      "important": false
+    },
+    {
+      "id": "discord-join",
+      "title": "💬 Join our Discord!",
+      "date": "24. Januar 2026",
+      "content": "Tritt unserer Discord-Community bei für Support, Feedback und exklusive Early-Access Features! discord.gg/thegeekfreaks",
+      "category": "community",
+      "important": false
+    }
+  ]
+}

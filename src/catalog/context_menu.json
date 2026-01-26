@@ -1,0 +1,285 @@
+{
+  "category": "context",
+  "categoryName": "Context Menu & Shell",
+  "categoryNameDE": "Kontextmenü & Shell",
+  "description": "Right-click context menu and shell customization",
+  "descriptionDE": "Rechtsklick-Kontextmenü und Shell-Anpassung",
+  "tweaks": [
+    {
+      "id": "TGF-CTX-001",
+      "name": "Restore Classic Context Menu (Win11)",
+      "nameDE": "Klassisches Kontextmenü wiederherstellen (Win11)",
+      "description": "Show full context menu without 'Show more options'",
+      "descriptionDE": "Vollständiges Kontextmenü ohne 'Weitere Optionen anzeigen'",
+      "category": "context",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "context",
+        "menu",
+        "win11"
+      ],
+      "scope": [
+        "W11"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "New-Item -Path 'HKCU:\\Software\\Classes\\CLSID\\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}\\InprocServer32' -Force | Out-Null; Set-ItemProperty -Path 'HKCU:\\Software\\Classes\\CLSID\\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}\\InprocServer32' -Name '(Default)' -Value '' -Force; Stop-Process -Name explorer -Force -ErrorAction SilentlyContinue",
+      "undoCommand": "Remove-Item -Path 'HKCU:\\Software\\Classes\\CLSID\\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}' -Recurse -Force -ErrorAction SilentlyContinue; Stop-Process -Name explorer -Force -ErrorAction SilentlyContinue",
+      "probeCommand": "Test-Path 'HKCU:\\Software\\Classes\\CLSID\\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}\\InprocServer32'",
+      "confidence": "High",
+      "why": "Shows full context menu immediately without extra click",
+      "whyDE": "Zeigt vollständiges Kontextmenü sofort ohne zusätzlichen Klick",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-CTX-002",
+      "name": "Add 'Open PowerShell Here' to Context Menu",
+      "nameDE": "'PowerShell hier öffnen' zum Kontextmenü hinzufügen",
+      "description": "Add PowerShell option to folder context menu",
+      "descriptionDE": "PowerShell-Option zum Ordner-Kontextmenü hinzufügen",
+      "category": "context",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "context",
+        "powershell",
+        "developer"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "New-Item -Path 'HKCU:\\Software\\Classes\\Directory\\Background\\shell\\PowerShell' -Force | Out-Null; Set-ItemProperty -Path 'HKCU:\\Software\\Classes\\Directory\\Background\\shell\\PowerShell' -Name '(Default)' -Value 'Open PowerShell Here' -Force; New-Item -Path 'HKCU:\\Software\\Classes\\Directory\\Background\\shell\\PowerShell\\command' -Force | Out-Null; Set-ItemProperty -Path 'HKCU:\\Software\\Classes\\Directory\\Background\\shell\\PowerShell\\command' -Name '(Default)' -Value 'powershell.exe -NoExit -Command Set-Location -LiteralPath \"%V\"' -Force",
+      "undoCommand": "Remove-Item -Path 'HKCU:\\Software\\Classes\\Directory\\Background\\shell\\PowerShell' -Recurse -Force -ErrorAction SilentlyContinue",
+      "probeCommand": "Test-Path 'HKCU:\\Software\\Classes\\Directory\\Background\\shell\\PowerShell'",
+      "confidence": "High",
+      "why": "Quick access to PowerShell in any folder",
+      "whyDE": "Schneller Zugriff auf PowerShell in jedem Ordner",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-CTX-003",
+      "name": "Add 'Open CMD Here' to Context Menu",
+      "nameDE": "'CMD hier öffnen' zum Kontextmenü hinzufügen",
+      "description": "Add Command Prompt option to folder context menu",
+      "descriptionDE": "Eingabeaufforderung-Option zum Ordner-Kontextmenü hinzufügen",
+      "category": "context",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "context",
+        "cmd",
+        "developer"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "New-Item -Path 'HKCU:\\Software\\Classes\\Directory\\Background\\shell\\cmd' -Force | Out-Null; Set-ItemProperty -Path 'HKCU:\\Software\\Classes\\Directory\\Background\\shell\\cmd' -Name '(Default)' -Value 'Open CMD Here' -Force; New-Item -Path 'HKCU:\\Software\\Classes\\Directory\\Background\\shell\\cmd\\command' -Force | Out-Null; Set-ItemProperty -Path 'HKCU:\\Software\\Classes\\Directory\\Background\\shell\\cmd\\command' -Name '(Default)' -Value 'cmd.exe /k cd /d \"%V\"' -Force",
+      "undoCommand": "Remove-Item -Path 'HKCU:\\Software\\Classes\\Directory\\Background\\shell\\cmd' -Recurse -Force -ErrorAction SilentlyContinue",
+      "probeCommand": "Test-Path 'HKCU:\\Software\\Classes\\Directory\\Background\\shell\\cmd'",
+      "confidence": "High",
+      "why": "Quick access to CMD in any folder",
+      "whyDE": "Schneller Zugriff auf CMD in jedem Ordner",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-CTX-004",
+      "name": "Remove 'Edit with Paint 3D' from Context Menu",
+      "nameDE": "'Mit Paint 3D bearbeiten' aus Kontextmenü entfernen",
+      "description": "Remove Paint 3D edit option from image context menu",
+      "descriptionDE": "Paint 3D Bearbeiten-Option aus Bild-Kontextmenü entfernen",
+      "category": "context",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "context",
+        "cleanup",
+        "paint3d"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Remove-Item -Path 'HKLM:\\SOFTWARE\\Classes\\SystemFileAssociations\\.bmp\\Shell\\3D Edit' -Recurse -Force -EA SilentlyContinue -ErrorAction SilentlyContinue; Remove-Item -Path 'HKLM:\\SOFTWARE\\Classes\\SystemFileAssociations\\.jpg\\Shell\\3D Edit' -Recurse -Force -EA SilentlyContinue -ErrorAction SilentlyContinue; Remove-Item -Path 'HKLM:\\SOFTWARE\\Classes\\SystemFileAssociations\\.png\\Shell\\3D Edit' -Recurse -Force -EA SilentlyContinue -ErrorAction SilentlyContinue",
+      "undoCommand": "Write-Host 'Reinstall Paint 3D from Microsoft Store to restore'",
+      "probeCommand": "-not (Test-Path 'HKLM:\\SOFTWARE\\Classes\\SystemFileAssociations\\.jpg\\Shell\\3D Edit')",
+      "confidence": "High",
+      "why": "Removes unused Paint 3D entry from context menu",
+      "whyDE": "Entfernt ungenutzten Paint 3D Eintrag aus Kontextmenü",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-CTX-005",
+      "name": "Remove 'Include in Library' from Context Menu",
+      "nameDE": "'In Bibliothek aufnehmen' aus Kontextmenü entfernen",
+      "description": "Remove library inclusion option from context menu",
+      "descriptionDE": "Bibliotheks-Aufnahme-Option aus Kontextmenü entfernen",
+      "category": "context",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "context",
+        "cleanup",
+        "library"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\Software\\Classes\\Folder\\ShellEx\\ContextMenuHandlers\\Library Location' -Name '(Default)' -Value '-{3dad6c5d-2167-4cae-9914-f99e41c12cfa}' -Force -EA SilentlyContinue",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\Software\\Classes\\Folder\\ShellEx\\ContextMenuHandlers\\Library Location' -Name '(Default)' -Value '{3dad6c5d-2167-4cae-9914-f99e41c12cfa}' -Force -EA SilentlyContinue",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\Software\\Classes\\Folder\\ShellEx\\ContextMenuHandlers\\Library Location' -Name '(Default)' -EA SilentlyContinue).'(Default)' -match '^-'",
+      "confidence": "Medium",
+      "why": "Reduces context menu clutter",
+      "whyDE": "Reduziert Kontextmenü-Unordnung",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-CTX-006",
+      "name": "Remove 'Give access to' from Context Menu",
+      "nameDE": "'Zugriff gewähren auf' aus Kontextmenü entfernen",
+      "description": "Remove sharing options from context menu",
+      "descriptionDE": "Freigabe-Optionen aus Kontextmenü entfernen",
+      "category": "context",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "context",
+        "cleanup",
+        "sharing"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Remove-Item -Path 'HKLM:\\SOFTWARE\\Classes\\*\\shellex\\ContextMenuHandlers\\Sharing' -Recurse -Force -EA SilentlyContinue -ErrorAction SilentlyContinue; Remove-Item -Path 'HKLM:\\SOFTWARE\\Classes\\Directory\\shellex\\ContextMenuHandlers\\Sharing' -Recurse -Force -EA SilentlyContinue -ErrorAction SilentlyContinue",
+      "undoCommand": "Write-Host 'Requires system restore or registry backup to restore'",
+      "probeCommand": "-not (Test-Path 'HKLM:\\SOFTWARE\\Classes\\*\\shellex\\ContextMenuHandlers\\Sharing')",
+      "confidence": "Medium",
+      "why": "Removes rarely used sharing submenu",
+      "whyDE": "Entfernt selten genutztes Freigabe-Untermenü",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-CTX-007",
+      "name": "Add 'Take Ownership' to Context Menu",
+      "nameDE": "'Besitz übernehmen' zum Kontextmenü hinzufügen",
+      "description": "Add option to take ownership of files/folders",
+      "descriptionDE": "Option zum Übernehmen des Besitzes von Dateien/Ordnern hinzufügen",
+      "category": "context",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "context",
+        "ownership",
+        "admin"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "New-Item -Path 'HKCR:\\*\\shell\\TakeOwnership' -Force | Out-Null; Set-ItemProperty -Path 'HKCR:\\*\\shell\\TakeOwnership' -Name '(Default)' -Value 'Take Ownership' -Force; Set-ItemProperty -Path 'HKCR:\\*\\shell\\TakeOwnership' -Name 'HasLUAShield' -Value '' -Force; New-Item -Path 'HKCR:\\*\\shell\\TakeOwnership\\command' -Force | Out-Null; Set-ItemProperty -Path 'HKCR:\\*\\shell\\TakeOwnership\\command' -Name '(Default)' -Value 'cmd.exe /c takeown /f \"%1\" && icacls \"%1\" /grant administrators:F' -Force",
+      "undoCommand": "Remove-Item -Path 'HKCR:\\*\\shell\\TakeOwnership' -Recurse -Force -EA SilentlyContinue",
+      "probeCommand": "Test-Path 'HKCR:\\*\\shell\\TakeOwnership'",
+      "confidence": "High",
+      "why": "Useful for accessing protected files",
+      "whyDE": "Nützlich für Zugriff auf geschützte Dateien",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-CTX-008",
+      "name": "Remove 'Cast to Device' from Context Menu",
+      "nameDE": "'Auf Gerät übertragen' aus Kontextmenü entfernen",
+      "description": "Remove cast/stream option from media context menu",
+      "descriptionDE": "Cast/Stream-Option aus Medien-Kontextmenü entfernen",
+      "category": "context",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "context",
+        "cleanup",
+        "cast"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Shell Extensions\\Blocked' -Name '{7AD84985-87B4-4a16-BE58-8B72A5B390F7}' -Value '' -Type String -Force -EA SilentlyContinue; New-Item -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Shell Extensions\\Blocked' -Force -EA SilentlyContinue | Out-Null",
+      "undoCommand": "Remove-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Shell Extensions\\Blocked' -Name '{7AD84985-87B4-4a16-BE58-8B72A5B390F7}' -Force -EA SilentlyContinue",
+      "probeCommand": "(Get-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Shell Extensions\\Blocked' -Name '{7AD84985-87B4-4a16-BE58-8B72A5B390F7}' -EA SilentlyContinue)",
+      "confidence": "High",
+      "why": "Removes unused cast option for most users",
+      "whyDE": "Entfernt ungenutzte Cast-Option für die meisten Benutzer",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-CTX-009",
+      "name": "Enable End Task in Taskbar (Win11)",
+      "nameDE": "Task beenden in Taskleiste aktivieren (Win11)",
+      "description": "Add End Task option to taskbar right-click",
+      "descriptionDE": "Task beenden Option zum Taskleisten-Rechtsklick hinzufügen",
+      "category": "context",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "context",
+        "taskbar",
+        "endtask"
+      ],
+      "scope": [
+        "W11"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced\\TaskbarDeveloperSettings' -Name 'TaskbarEndTask' -Value 1 -Type DWord -Force -EA SilentlyContinue; New-Item -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced\\TaskbarDeveloperSettings' -Force -EA SilentlyContinue | Out-Null; Set-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced\\TaskbarDeveloperSettings' -Name 'TaskbarEndTask' -Value 1 -Type DWord -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced\\TaskbarDeveloperSettings' -Name 'TaskbarEndTask' -Value 0 -Type DWord -Force -EA SilentlyContinue",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced\\TaskbarDeveloperSettings' -Name 'TaskbarEndTask' -EA SilentlyContinue).TaskbarEndTask",
+      "confidence": "High",
+      "why": "Quick way to kill frozen apps from taskbar",
+      "whyDE": "Schnelle Möglichkeit eingefrorene Apps aus Taskleiste zu beenden",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-CTX-010",
+      "name": "Remove 'Share' from Context Menu",
+      "nameDE": "'Teilen' aus Kontextmenü entfernen",
+      "description": "Remove Windows Share option from context menu",
+      "descriptionDE": "Windows Teilen-Option aus Kontextmenü entfernen",
+      "category": "context",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "context",
+        "cleanup",
+        "share"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Shell Extensions\\Blocked' -Name '{E2BF9676-5F8F-435C-97EB-11607A5BEDF7}' -Value '' -Type String -Force -EA SilentlyContinue",
+      "undoCommand": "Remove-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Shell Extensions\\Blocked' -Name '{E2BF9676-5F8F-435C-97EB-11607A5BEDF7}' -Force -EA SilentlyContinue",
+      "probeCommand": "(Get-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Shell Extensions\\Blocked' -Name '{E2BF9676-5F8F-435C-97EB-11607A5BEDF7}' -EA SilentlyContinue)",
+      "confidence": "High",
+      "why": "Removes unused Windows Share option",
+      "whyDE": "Entfernt ungenutzte Windows Teilen-Option",
+      "beginnerSafe": true
+    }
+  ]
+}

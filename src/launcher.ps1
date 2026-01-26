@@ -1,0 +1,1149 @@
+﻿#Requires -RunAsAdministrator
+#Requires -Version 5.1
+
+<#
+.SYNOPSIS
+    TGF Tuning Pack 5.0 - Main Launcher
+.DESCRIPTION
+    Launches the TGF Tuning Pack 5.0 application with GUI or CLI mode.
+.PARAMETER Mode
+    Launch mode: GUI (default) or CLI
+.PARAMETER Language
+    Interface language: en (English) or de (German)
+.PARAMETER Profile
+    Apply a profile directly without GUI
+.EXAMPLE
+    .\launcher.ps1
+    .\launcher.ps1 -Mode CLI -Profile "GamingLight"
+    .\launcher.ps1 -Language de
+.NOTES
+    Author: TheGeekFreaks Team
+    Version: 5.0.0
+#>
+
+param(
+    [ValidateSet("GUI", "CLI")]
+    [string]$Mode = "GUI",
+    
+    [ValidateSet("en", "de")]
+    [string]$Language = "de",
+    
+    [string]$ApplyProfile,
+    
+    [switch]$SkipDisclaimer,
+    
+    [switch]$BeginnerMode
+)
+
+# Script root
+$script:TGFRoot = $PSScriptRoot
+$script:Version = "5.0.0"
+
+# Import core modules
+. (Join-Path $TGFRoot "core\TweakEngine.ps1")
+. (Join-Path $TGFRoot "core\SetupWizard.ps1")
+. (Join-Path $TGFRoot "core\SystemProbe.ps1")
+. (Join-Path $TGFRoot "core\AppInstaller.ps1")
+. (Join-Path $TGFRoot "core\AdvancedTools.ps1")
+. (Join-Path $TGFRoot "core\ProfileManager.ps1")
+. (Join-Path $TGFRoot "plugins\PluginManager.ps1")
+
+# Load language file
+function Get-TGFStrings {
+    param([string]$Lang = "en")
+    
+    $langFile = Join-Path $TGFRoot "i18n\$Lang.json"
+    
+    if (-not (Test-Path $langFile)) {
+        $langFile = Join-Path $TGFRoot "i18n\en.json"
+    }
+    
+    return Get-Content $langFile -Raw | ConvertFrom-Json
+}
+
+$script:Strings = Get-TGFStrings -Lang $Language
+
+# ASCII Banner
+function Show-Banner {
+    $banner = @"
+
+  ████████╗ ██████╗ ███████╗    ████████╗██╗   ██╗███╗   ██╗██╗███╗   ██╗ ██████╗ 
+  ╚══██╔══╝██╔════╝ ██╔════╝    ╚══██╔══╝██║   ██║████╗  ██║██║████╗  ██║██╔════╝ 
+     ██║   ██║  ███╗█████╗         ██║   ██║   ██║██╔██╗ ██║██║██╔██╗ ██║██║  ███╗
+     ██║   ██║   ██║██╔══╝         ██║   ██║   ██║██║╚██╗██║██║██║╚██╗██║██║   ██║
+     ██║   ╚██████╔╝██║            ██║   ╚██████╔╝██║ ╚████║██║██║ ╚████║╚██████╔╝
+     ╚═╝    ╚═════╝ ╚═╝            ╚═╝    ╚═════╝ ╚═╝  ╚═══╝╚═╝╚═╝  ╚═══╝ ╚═════╝ 
+                                                                                   
+     ██████╗  █████╗  ██████╗██╗  ██╗    ███████╗    ██████╗                       
+     ██╔══██╗██╔══██╗██╔════╝██║ ██╔╝    ██╔════╝   ██╔═████╗                      
+     ██████╔╝███████║██║     █████╔╝     ███████╗   ██║██╔██║                      
+     ██╔═══╝ ██╔══██║██║     ██╔═██╗     ╚════██║   ████╔╝██║                      
+     ██║     ██║  ██║╚██████╗██║  ██╗    ███████║██╗╚██████╔╝                      
+     ╚═╝     ╚═╝  ╚═╝ ╚═════╝╚═╝  ╚═╝    ╚══════╝╚═╝ ╚═════╝                       
+
+"@
+    
+    Write-Host $banner -ForegroundColor Cyan
+    Write-Host "     $($script:Strings.app.subtitle) - v$($script:Version)" -ForegroundColor White
+    Write-Host "     ════════════════════════════════════════════════════════════" -ForegroundColor DarkGray
+    Write-Host ""
+}
+
+# Show disclaimer
+function Show-Disclaimer {
+    $disclaimer = @"
+
+╔══════════════════════════════════════════════════════════════════════════════╗
+║                              $($script:Strings.legal.disclaimer)                              ║
+╠══════════════════════════════════════════════════════════════════════════════╣
+║                                                                              ║
+║  $($script:Strings.legal.disclaimerText -replace '(.{1,74})', '$1' -replace '\r?\n', "`n║  ")
+║                                                                              ║
+║  • Always create a backup/restore point before making changes                ║
+║  • Some tweaks may cause system instability if misused                       ║
+║  • Experimental tweaks are for advanced users only                           ║
+║  • The authors are not liable for any damage caused by this software         ║
+║                                                                              ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+
+"@
+    
+    Write-Host $disclaimer -ForegroundColor Yellow
+    
+    Write-Host "  Do you accept these terms? [Y/N]: " -ForegroundColor White -NoNewline
+    $response = Read-Host
+    
+    if ($response -notmatch "^[Yy]") {
+        Write-Host "`n  You must accept the terms to use this software." -ForegroundColor Red
+        exit 1
+    }
+    
+    Write-Host ""
+}
+
+# System requirements check
+function Test-SystemRequirements {
+    Write-Host "[*] Checking system requirements..." -ForegroundColor Cyan
+    
+    $sysInfo = Get-TGFSystemInfo
+    $issues = @()
+    
+    # Check admin
+    if (-not $sysInfo.IsAdmin) {
+        $issues += "Administrator privileges required"
+    }
+    
+    # Check Windows version
+    if (-not ($sysInfo.IsWindows10 -or $sysInfo.IsWindows11)) {
+        $issues += "Windows 10 or 11 required (detected: $($sysInfo.OSName))"
+    }
+    
+    # Check PowerShell version
+    if ($PSVersionTable.PSVersion.Major -lt 5) {
+        $issues += "PowerShell 5.1 or higher required"
+    }
+    
+    # Check reboot pending
+    if ($sysInfo.RebootPending) {
+        Write-Host "[!] Warning: Reboot pending. Some tweaks may not apply correctly." -ForegroundColor Yellow
+    }
+    
+    if ($issues.Count -gt 0) {
+        Write-Host "[X] System requirements not met:" -ForegroundColor Red
+        foreach ($issue in $issues) {
+            Write-Host "    - $issue" -ForegroundColor Red
+        }
+        return $false
+    }
+    
+    Write-Host "[+] System: $($sysInfo.OSName) (Build $($sysInfo.OSBuild))" -ForegroundColor Green
+    Write-Host "[+] CPU: $($sysInfo.CPU)" -ForegroundColor Green
+    Write-Host "[+] GPU: $($sysInfo.GPU)" -ForegroundColor Green
+    Write-Host "[+] RAM: $($sysInfo.RAM) GB" -ForegroundColor Green
+    Write-Host ""
+    
+    return $true
+}
+
+# CLI Mode menu
+function Show-CLIMenu {
+    while ($true) {
+        Write-Host "`n╔════════════════════════════════════════════════════════════╗" -ForegroundColor Cyan
+        Write-Host "║                    TGF TUNING PACK 5.0                      ║" -ForegroundColor Cyan
+        Write-Host "║                      MAIN MENU                              ║" -ForegroundColor Cyan
+        Write-Host "╠════════════════════════════════════════════════════════════╣" -ForegroundColor Cyan
+        Write-Host "║  [1] 🧙 Setup Wizard (15 Questions + Auto-Optimization)    ║" -ForegroundColor Green
+        Write-Host "║  [2] 📦 Apply Profile                                      ║" -ForegroundColor White
+        Write-Host "║  [3] 🔧 Browse Tweaks                                      ║" -ForegroundColor White
+        Write-Host "║  [4] 🔌 Manage Plugins                                     ║" -ForegroundColor White
+        Write-Host "╠════════════════════════════════════════════════════════════╣" -ForegroundColor DarkCyan
+        Write-Host "║  [5] ⚡ Advanced Tools                                     ║" -ForegroundColor Yellow
+        Write-Host "╠════════════════════════════════════════════════════════════╣" -ForegroundColor DarkCyan
+        Write-Host "║  [6] 📜 View Change Log                                    ║" -ForegroundColor White
+        Write-Host "║  [7] 💻 System Info                                        ║" -ForegroundColor White
+        Write-Host "║  [8] 💾 Create Backup                                      ║" -ForegroundColor White
+        Write-Host "║  [9] ⚙️  Settings                                          ║" -ForegroundColor White
+        Write-Host "║  [0] Exit                                                  ║" -ForegroundColor White
+        Write-Host "╚════════════════════════════════════════════════════════════╝" -ForegroundColor Cyan
+        
+        Write-Host "`nSelect option: " -NoNewline
+        $choice = Read-Host
+        
+        switch ($choice) {
+            "1" { Start-TGFWizard -Language $Language }
+            "2" { Show-ProfileMenu }
+            "3" { Show-TweakBrowser }
+            "4" { Show-PluginMenu }
+            "5" { Show-AdvancedToolsMenu }
+            "6" { Show-ChangeLog }
+            "7" { Show-SystemInfo }
+            "8" { Invoke-CreateBackup }
+            "9" { Show-SettingsMenu }
+            "0" { 
+                Write-Host "`nGoodbye!" -ForegroundColor Cyan
+                exit 0 
+            }
+            default { Write-Host "Invalid option" -ForegroundColor Red }
+        }
+    }
+}
+
+# Profile menu
+function Show-ProfileMenu {
+    Write-Host "`n╔════════════════════════════════════════════════════════════╗" -ForegroundColor Cyan
+    Write-Host "║                     AVAILABLE PROFILES                      ║" -ForegroundColor Cyan
+    Write-Host "╠════════════════════════════════════════════════════════════╣" -ForegroundColor Cyan
+    Write-Host "║  [1] Sanfter Boost    - Safe, minimal optimizations        ║" -ForegroundColor Green
+    Write-Host "║  [2] Gaming Light     - Gaming focused, low risk           ║" -ForegroundColor Green
+    Write-Host "║  [3] Privacy Light    - Privacy without breaking things    ║" -ForegroundColor Green
+    Write-Host "║  [4] Low-Latency Pro  - Aggressive latency optimization    ║" -ForegroundColor Yellow
+    Write-Host "║  [5] Debloat Pro      - Remove bloatware extensively       ║" -ForegroundColor Yellow
+    Write-Host "║  [6] Privacy Hardcore - Maximum privacy                    ║" -ForegroundColor Yellow
+    Write-Host "║  [7] Workstation      - Productivity optimized             ║" -ForegroundColor Yellow
+    Write-Host "║  [8] ULTIMATE         - ALL tweaks (EXPERTS ONLY!)         ║" -ForegroundColor Red
+    Write-Host "║  [0] Back                                                  ║" -ForegroundColor White
+    Write-Host "╚════════════════════════════════════════════════════════════╝" -ForegroundColor Cyan
+    
+    Write-Host "`nSelect profile: " -NoNewline
+    $choice = Read-Host
+    
+    $profiles = @{
+        "1" = "SanfterBoost"
+        "2" = "GamingLight"
+        "3" = "PrivacyLight"
+        "4" = "LowLatencyPro"
+        "5" = "DebloatPro"
+        "6" = "PrivacyHardcore"
+        "7" = "Workstation"
+        "8" = "Ultimate"
+    }
+    
+    if ($profiles.ContainsKey($choice)) {
+        $profileName = $profiles[$choice]
+        
+        Write-Host "`n[?] Create restore point before applying? [Y/N]: " -NoNewline
+        $createRP = Read-Host
+        
+        Write-Host "[?] Dry run first (preview changes)? [Y/N]: " -NoNewline
+        $dryRun = Read-Host
+        
+        $params = @{
+            ProfileName = $profileName
+            CreateRestorePoint = ($createRP -match "^[Yy]")
+            DryRun = ($dryRun -match "^[Yy]")
+        }
+        
+        Invoke-TGFProfile @params
+        
+        Write-Host "`nPress Enter to continue..." -NoNewline
+        Read-Host
+    }
+}
+
+# Tweak browser
+function Show-TweakBrowser {
+    $catalog = Get-TGFTweakCatalog
+    $categories = $catalog | Group-Object Category
+    
+    Write-Host "`n╔════════════════════════════════════════════════════════════╗" -ForegroundColor Cyan
+    Write-Host "║                      TWEAK BROWSER                          ║" -ForegroundColor Cyan
+    Write-Host "╠════════════════════════════════════════════════════════════╣" -ForegroundColor Cyan
+    
+    $i = 1
+    foreach ($cat in $categories) {
+        $count = $cat.Count
+        Write-Host "║  [$i] $($cat.Name.PadRight(20)) ($count tweaks)" -ForegroundColor White
+        $i++
+    }
+    
+    Write-Host "║  [0] Back                                                  ║" -ForegroundColor White
+    Write-Host "╚════════════════════════════════════════════════════════════╝" -ForegroundColor Cyan
+    
+    Write-Host "`nSelect category: " -NoNewline
+    $choice = Read-Host
+    
+    if ($choice -eq "0") { return }
+    
+    $selectedCat = $categories[[int]$choice - 1]
+    if ($selectedCat) {
+        Show-CategoryTweaks -Category $selectedCat.Name -Tweaks $selectedCat.Group
+    }
+}
+
+# Show tweaks in category
+function Show-CategoryTweaks {
+    param(
+        [string]$Category,
+        [array]$Tweaks
+    )
+    
+    Write-Host "`n══════════════════════════════════════════════════════════════" -ForegroundColor Cyan
+    Write-Host "  Category: $Category" -ForegroundColor Cyan
+    Write-Host "══════════════════════════════════════════════════════════════" -ForegroundColor Cyan
+    
+    $i = 1
+    foreach ($tweak in $Tweaks) {
+        $riskColor = switch ($tweak.Risk) {
+            "Safe" { "Green" }
+            "Fast" { "Yellow" }
+            "Experimental" { "Red" }
+            default { "White" }
+        }
+        
+        $riskBadge = "[$($tweak.Risk.ToString().Substring(0,1))]"
+        
+        Write-Host "  [$i] " -NoNewline
+        Write-Host $riskBadge -ForegroundColor $riskColor -NoNewline
+        Write-Host " $($tweak.Name)" -ForegroundColor White
+        $i++
+    }
+    
+    Write-Host "`n  [A] Apply all  [0] Back" -ForegroundColor Gray
+    Write-Host "`nSelect tweak (or comma-separated list): " -NoNewline
+    $choice = Read-Host
+    
+    if ($choice -eq "0") { return }
+    
+    # Parse selection
+    $selected = @()
+    if ($choice -match "^[Aa]$") {
+        $selected = $Tweaks
+    } else {
+        $indices = $choice -split "," | ForEach-Object { $_.Trim() }
+        foreach ($idx in $indices) {
+            if ($idx -match "^\d+$") {
+                $selected += $Tweaks[[int]$idx - 1]
+            }
+        }
+    }
+    
+    if ($selected.Count -gt 0) {
+        foreach ($tweak in $selected) {
+            Write-Host "`n[*] Applying: $($tweak.Name)..." -ForegroundColor Cyan
+            $result = Invoke-TGFApply -Tweak $tweak
+            
+            if ($result.Success) {
+                Write-Host "[+] Success!" -ForegroundColor Green
+            } else {
+                Write-Host "[-] Failed: $($result.Error)" -ForegroundColor Red
+            }
+        }
+    }
+    
+    Write-Host "`nPress Enter to continue..." -NoNewline
+    Read-Host
+}
+
+# Plugin menu
+function Show-PluginMenu {
+    Write-Host "`n╔════════════════════════════════════════════════════════════╗" -ForegroundColor Cyan
+    Write-Host "║                      PLUGIN MANAGER                         ║" -ForegroundColor Cyan
+    Write-Host "╠════════════════════════════════════════════════════════════╣" -ForegroundColor Cyan
+    Write-Host "║  [1] View Installed Plugins                                ║" -ForegroundColor White
+    Write-Host "║  [2] Browse Community Store                                ║" -ForegroundColor White
+    Write-Host "║  [3] Check for Updates                                     ║" -ForegroundColor White
+    Write-Host "║  [4] Create New Plugin                                     ║" -ForegroundColor White
+    Write-Host "║  [0] Back                                                  ║" -ForegroundColor White
+    Write-Host "╚════════════════════════════════════════════════════════════╝" -ForegroundColor Cyan
+    
+    Write-Host "`nSelect option: " -NoNewline
+    $choice = Read-Host
+    
+    switch ($choice) {
+        "1" {
+            $plugins = Get-InstalledPlugins
+            if ($plugins.Count -eq 0) {
+                Write-Host "`nNo plugins installed." -ForegroundColor Yellow
+            } else {
+                Write-Host "`nInstalled Plugins:" -ForegroundColor Cyan
+                foreach ($p in $plugins) {
+                    $status = if ($p.Enabled) { "[ON]" } else { "[OFF]" }
+                    Write-Host "  $status $($p.Name) v$($p.Version) by $($p.Author)" -ForegroundColor White
+                }
+            }
+        }
+        "2" {
+            Write-Host "`nFetching community plugins..." -ForegroundColor Cyan
+            $available = Get-AvailablePlugins
+            
+            if ($available.plugins.Count -eq 0) {
+                Write-Host "No plugins available or unable to connect." -ForegroundColor Yellow
+            } else {
+                Write-Host "`nAvailable Plugins:" -ForegroundColor Cyan
+                foreach ($p in $available.plugins) {
+                    $badge = if ($p.verified) { "[✓]" } else { "[ ]" }
+                    Write-Host "  $badge $($p.name) v$($p.version) - $($p.description)" -ForegroundColor White
+                }
+            }
+        }
+        "3" {
+            Write-Host "`nChecking for updates..." -ForegroundColor Cyan
+            $updates = Get-PluginUpdates
+            
+            if ($updates.Count -eq 0) {
+                Write-Host "All plugins are up to date!" -ForegroundColor Green
+            } else {
+                foreach ($u in $updates) {
+                    Write-Host "  $($u.PluginId): $($u.CurrentVersion) -> $($u.LatestVersion)" -ForegroundColor Yellow
+                }
+            }
+        }
+        "4" {
+            Write-Host "`nPlugin ID (lowercase, no spaces): " -NoNewline
+            $id = Read-Host
+            Write-Host "Plugin Name: " -NoNewline
+            $name = Read-Host
+            Write-Host "Author: " -NoNewline
+            $author = Read-Host
+            
+            New-TGFPluginTemplate -PluginId $id -PluginName $name -Author $author
+        }
+    }
+    
+    Write-Host "`nPress Enter to continue..." -NoNewline
+    Read-Host
+}
+
+# View change log
+function Show-ChangeLog {
+    $journalPath = Join-Path $env:LOCALAPPDATA "TGF5\journal.jsonl"
+    
+    Write-Host "`n╔════════════════════════════════════════════════════════════╗" -ForegroundColor Cyan
+    Write-Host "║                       CHANGE LOG                            ║" -ForegroundColor Cyan
+    Write-Host "╚════════════════════════════════════════════════════════════╝" -ForegroundColor Cyan
+    
+    if (-not (Test-Path $journalPath)) {
+        Write-Host "`nNo changes recorded yet." -ForegroundColor Yellow
+    } else {
+        $entries = Get-Content $journalPath | ForEach-Object { $_ | ConvertFrom-Json } | Select-Object -Last 20
+        
+        foreach ($entry in $entries) {
+            $color = if ($entry.Success) { "Green" } else { "Red" }
+            $status = if ($entry.Success) { "OK" } else { "FAIL" }
+            Write-Host "  [$($entry.Timestamp)] $($entry.Action) - $($entry.TweakId) - " -NoNewline
+            Write-Host $status -ForegroundColor $color
+        }
+    }
+    
+    Write-Host "`nPress Enter to continue..." -NoNewline
+    Read-Host
+}
+
+# System info
+function Show-SystemInfo {
+    $info = Get-TGFSystemInfo
+    
+    Write-Host "`n╔════════════════════════════════════════════════════════════╗" -ForegroundColor Cyan
+    Write-Host "║                      SYSTEM INFO                            ║" -ForegroundColor Cyan
+    Write-Host "╚════════════════════════════════════════════════════════════╝" -ForegroundColor Cyan
+    
+    Write-Host "  OS:           $($info.OSName)" -ForegroundColor White
+    Write-Host "  Version:      $($info.OSVersion)" -ForegroundColor White
+    Write-Host "  Build:        $($info.OSBuild)" -ForegroundColor White
+    Write-Host "  Architecture: $($info.Architecture)" -ForegroundColor White
+    Write-Host "  CPU:          $($info.CPU)" -ForegroundColor White
+    Write-Host "  GPU:          $($info.GPU)" -ForegroundColor White
+    Write-Host "  RAM:          $($info.RAM) GB" -ForegroundColor White
+    Write-Host "  Admin:        $($info.IsAdmin)" -ForegroundColor White
+    Write-Host "  Reboot Pending: $($info.RebootPending)" -ForegroundColor White
+    
+    Write-Host "`nPress Enter to continue..." -NoNewline
+    Read-Host
+}
+
+# Create backup
+function Invoke-CreateBackup {
+    Write-Host "`n[*] Creating backup..." -ForegroundColor Cyan
+    
+    $result = Export-TGFRegistryBackup
+    
+    if ($result.BackupPath) {
+        Write-Host "[+] Backup created at: $($result.BackupPath)" -ForegroundColor Green
+    }
+    
+    Write-Host "`n[*] Creating restore point..." -ForegroundColor Cyan
+    $rp = New-TGFRestorePoint -Description "TGF5 Manual Backup"
+    
+    if ($rp.Success) {
+        Write-Host "[+] Restore point created." -ForegroundColor Green
+    } else {
+        Write-Host "[-] Failed to create restore point: $($rp.Error)" -ForegroundColor Yellow
+    }
+    
+    Write-Host "`nPress Enter to continue..." -NoNewline
+    Read-Host
+}
+
+# Settings menu
+function Show-SettingsMenu {
+    Write-Host "`n╔════════════════════════════════════════════════════════════╗" -ForegroundColor Cyan
+    Write-Host "║                       SETTINGS                              ║" -ForegroundColor Cyan
+    Write-Host "╠════════════════════════════════════════════════════════════╣" -ForegroundColor Cyan
+    Write-Host "║  [1] Language: $Language                                    ║" -ForegroundColor White
+    Write-Host "║  [2] Beginner Mode: $BeginnerMode                           ║" -ForegroundColor White
+    Write-Host "║  [0] Back                                                  ║" -ForegroundColor White
+    Write-Host "╚════════════════════════════════════════════════════════════╝" -ForegroundColor Cyan
+    
+    Write-Host "`nSelect option: " -NoNewline
+    $choice = Read-Host
+    
+    switch ($choice) {
+        "1" {
+            Write-Host "Select language [en/de]: " -NoNewline
+            $newLang = Read-Host
+            if ($newLang -in @("en", "de")) {
+                $script:Language = $newLang
+                $script:Strings = Get-TGFStrings -Lang $newLang
+                Write-Host "Language changed to $newLang" -ForegroundColor Green
+            }
+        }
+        "2" {
+            $script:BeginnerMode = -not $BeginnerMode
+            Write-Host "Beginner Mode: $BeginnerMode" -ForegroundColor Green
+        }
+    }
+}
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# ADVANCED TOOLS MENU (CLI)
+# ═══════════════════════════════════════════════════════════════════════════════
+
+function Show-AdvancedToolsMenu {
+    while ($true) {
+        Write-Host "`n╔════════════════════════════════════════════════════════════╗" -ForegroundColor Yellow
+        Write-Host "║                    ⚡ ADVANCED TOOLS                        ║" -ForegroundColor Yellow
+        Write-Host "╠════════════════════════════════════════════════════════════╣" -ForegroundColor Yellow
+        Write-Host "║  [1] 📋 Scheduled Task Manager                             ║" -ForegroundColor White
+        Write-Host "║  [2] 🔥 Firewall Rules Manager                             ║" -ForegroundColor White
+        Write-Host "║  [3] ⚡ Power Plan Creator                                 ║" -ForegroundColor White
+        Write-Host "║  [4] 🌐 Ultra NIC Tuner                                    ║" -ForegroundColor White
+        Write-Host "║  [5] 🔍 DNS Speed Test                                     ║" -ForegroundColor White
+        Write-Host "║  [6] 📦 App Installer (WinGet/Choco)                       ║" -ForegroundColor White
+        Write-Host "║  [7] 🔧 Runtime Installer                                  ║" -ForegroundColor White
+        Write-Host "╠════════════════════════════════════════════════════════════╣" -ForegroundColor Red
+        Write-Host "║  [8] ☢️  HARDCORE TOOLS (Experts Only!)                     ║" -ForegroundColor Red
+        Write-Host "║  [0] Back                                                  ║" -ForegroundColor White
+        Write-Host "╚════════════════════════════════════════════════════════════╝" -ForegroundColor Yellow
+        
+        Write-Host "`nSelect option: " -NoNewline
+        $choice = Read-Host
+        
+        switch ($choice) {
+            "1" { Show-TaskManagerCLI }
+            "2" { Show-FirewallCLI }
+            "3" { Show-PowerPlanCLI }
+            "4" { Show-NICTunerCLI }
+            "5" { Invoke-WizardDNSTest -Language $Language; Write-Host "`nPress Enter..." -NoNewline; Read-Host }
+            "6" { Show-AppInstallerCLI }
+            "7" { Show-RuntimeInstallerCLI }
+            "8" { Show-HardcoreToolsCLI }
+            "0" { return }
+            default { Write-Host "Invalid option" -ForegroundColor Red }
+        }
+    }
+}
+
+# Scheduled Task Manager CLI
+function Show-TaskManagerCLI {
+    Write-Host "`n╔════════════════════════════════════════════════════════════╗" -ForegroundColor Cyan
+    Write-Host "║                 📋 SCHEDULED TASK MANAGER                   ║" -ForegroundColor Cyan
+    Write-Host "╠════════════════════════════════════════════════════════════╣" -ForegroundColor Cyan
+    Write-Host "║  [1] Show Telemetry Tasks                                  ║" -ForegroundColor Red
+    Write-Host "║  [2] Show Maintenance Tasks                                ║" -ForegroundColor Yellow
+    Write-Host "║  [3] Show All Microsoft Tasks                              ║" -ForegroundColor White
+    Write-Host "║  [4] 🛡️ Disable ALL Telemetry Tasks                        ║" -ForegroundColor Red
+    Write-Host "║  [0] Back                                                  ║" -ForegroundColor White
+    Write-Host "╚════════════════════════════════════════════════════════════╝" -ForegroundColor Cyan
+    
+    Write-Host "`nSelect option: " -NoNewline
+    $choice = Read-Host
+    
+    switch ($choice) {
+        "1" {
+            Write-Host "`n[*] Loading Telemetry tasks..." -ForegroundColor Cyan
+            $tasks = Get-TGFScheduledTasks -Filter "Telemetry"
+            foreach ($t in $tasks | Select-Object -First 30) {
+                $state = if ($t.State -eq "Ready") { "[ON]" } else { "[OFF]" }
+                $color = if ($t.State -eq "Ready") { "Red" } else { "Green" }
+                Write-Host "  $state $($t.Name)" -ForegroundColor $color
+            }
+            Write-Host "`nFound $($tasks.Count) telemetry tasks" -ForegroundColor Yellow
+        }
+        "2" {
+            Write-Host "`n[*] Loading Maintenance tasks..." -ForegroundColor Cyan
+            $tasks = Get-TGFScheduledTasks -Filter "Maintenance"
+            foreach ($t in $tasks | Select-Object -First 30) {
+                $state = if ($t.State -eq "Ready") { "[ON]" } else { "[OFF]" }
+                Write-Host "  $state $($t.Name)" -ForegroundColor White
+            }
+            Write-Host "`nFound $($tasks.Count) maintenance tasks" -ForegroundColor Yellow
+        }
+        "3" {
+            Write-Host "`n[*] Loading Microsoft tasks..." -ForegroundColor Cyan
+            $tasks = Get-TGFScheduledTasks -Filter "Microsoft"
+            Write-Host "  Found $($tasks.Count) Microsoft tasks" -ForegroundColor White
+        }
+        "4" {
+            Write-Host "`n[?] Disable all telemetry tasks? [Y/N]: " -NoNewline -ForegroundColor Yellow
+            $confirm = Read-Host
+            if ($confirm -match "^[Yy]") {
+                Write-Host "[*] Disabling telemetry tasks..." -ForegroundColor Cyan
+                $results = Disable-TGFAllTelemetryTasks
+                $success = ($results | Where-Object { $_.Success }).Count
+                Write-Host "[+] $success tasks disabled!" -ForegroundColor Green
+            }
+        }
+    }
+    
+    Write-Host "`nPress Enter to continue..." -NoNewline
+    Read-Host
+}
+
+# Firewall CLI
+function Show-FirewallCLI {
+    Write-Host "`n╔════════════════════════════════════════════════════════════╗" -ForegroundColor Cyan
+    Write-Host "║                 🔥 FIREWALL RULES MANAGER                   ║" -ForegroundColor Cyan
+    Write-Host "╠════════════════════════════════════════════════════════════╣" -ForegroundColor Cyan
+    Write-Host "║  [1] Show TGF Rules                                        ║" -ForegroundColor White
+    Write-Host "║  [2] Show Blocked Rules                                    ║" -ForegroundColor Red
+    Write-Host "║  [3] 🛡️ Add Telemetry Blockers                             ║" -ForegroundColor Red
+    Write-Host "║  [0] Back                                                  ║" -ForegroundColor White
+    Write-Host "╚════════════════════════════════════════════════════════════╝" -ForegroundColor Cyan
+    
+    Write-Host "`nSelect option: " -NoNewline
+    $choice = Read-Host
+    
+    switch ($choice) {
+        "1" {
+            Write-Host "`n[*] Loading TGF firewall rules..." -ForegroundColor Cyan
+            $rules = Get-TGFFirewallRules -Filter "TGF"
+            foreach ($r in $rules) {
+                $action = if ($r.Action -eq "Block") { "🚫" } else { "✅" }
+                Write-Host "  $action $($r.DisplayName)" -ForegroundColor White
+            }
+            Write-Host "`nFound $($rules.Count) TGF rules" -ForegroundColor Yellow
+        }
+        "2" {
+            Write-Host "`n[*] Loading blocked rules..." -ForegroundColor Cyan
+            $rules = Get-TGFFirewallRules -Filter "Blocked"
+            foreach ($r in $rules | Select-Object -First 20) {
+                Write-Host "  🚫 $($r.DisplayName)" -ForegroundColor Red
+            }
+            Write-Host "`nFound $($rules.Count) blocked rules" -ForegroundColor Yellow
+        }
+        "3" {
+            Write-Host "`n[?] Add telemetry blocker rules? [Y/N]: " -NoNewline -ForegroundColor Yellow
+            $confirm = Read-Host
+            if ($confirm -match "^[Yy]") {
+                Write-Host "[*] Adding telemetry blockers..." -ForegroundColor Cyan
+                $results = Add-TGFTelemetryBlockRules
+                $success = ($results | Where-Object { $_.Success }).Count
+                Write-Host "[+] $success blocker rules added!" -ForegroundColor Green
+            }
+        }
+    }
+    
+    Write-Host "`nPress Enter to continue..." -NoNewline
+    Read-Host
+}
+
+# Power Plan CLI
+function Show-PowerPlanCLI {
+    Write-Host "`n╔════════════════════════════════════════════════════════════╗" -ForegroundColor Cyan
+    Write-Host "║                 ⚡ POWER PLAN CREATOR                       ║" -ForegroundColor Cyan
+    Write-Host "╠════════════════════════════════════════════════════════════╣" -ForegroundColor Cyan
+    Write-Host "║  [1] 🚀 Create Ultra Performance                           ║" -ForegroundColor Green
+    Write-Host "║  [2] ⚡ Create Low Latency Gaming                          ║" -ForegroundColor Yellow
+    Write-Host "║  [3] ⚖️  Create Balanced Gaming                             ║" -ForegroundColor White
+    Write-Host "║  [4] 📺 Create Streaming                                   ║" -ForegroundColor White
+    Write-Host "║  [5] 📋 List Current Power Plans                           ║" -ForegroundColor White
+    Write-Host "║  [0] Back                                                  ║" -ForegroundColor White
+    Write-Host "╚════════════════════════════════════════════════════════════╝" -ForegroundColor Cyan
+    
+    Write-Host "`nSelect option: " -NoNewline
+    $choice = Read-Host
+    
+    $planMap = @{
+        "1" = "TGF-UltraPerformance"
+        "2" = "TGF-LowLatency"
+        "3" = "TGF-Balanced"
+        "4" = "TGF-Streaming"
+    }
+    
+    if ($planMap.ContainsKey($choice)) {
+        $planName = $planMap[$choice]
+        Write-Host "`n[*] Creating $planName..." -ForegroundColor Cyan
+        $result = New-TGFPowerPlan -PresetName $planName
+        if ($result.Success) {
+            Write-Host "[+] Power plan created: $($result.Name)" -ForegroundColor Green
+            Write-Host "[?] Activate now? [Y/N]: " -NoNewline
+            $activate = Read-Host
+            if ($activate -match "^[Yy]") {
+                Set-TGFActivePowerPlan -GUID $result.GUID
+                Write-Host "[+] Power plan activated!" -ForegroundColor Green
+            }
+        } else {
+            Write-Host "[-] Failed: $($result.Message)" -ForegroundColor Red
+        }
+    } elseif ($choice -eq "5") {
+        Write-Host "`n[*] Current power plans:" -ForegroundColor Cyan
+        $plans = Get-TGFPowerPlans
+        foreach ($p in $plans) {
+            $active = if ($p.IsActive) { " [ACTIVE]" } else { "" }
+            Write-Host "  • $($p.Name)$active" -ForegroundColor $(if ($p.IsActive) { "Green" } else { "White" })
+        }
+    }
+    
+    Write-Host "`nPress Enter to continue..." -NoNewline
+    Read-Host
+}
+
+# NIC Tuner CLI
+function Show-NICTunerCLI {
+    Write-Host "`n╔════════════════════════════════════════════════════════════╗" -ForegroundColor Cyan
+    Write-Host "║                 🌐 ULTRA NIC TUNER                          ║" -ForegroundColor Cyan
+    Write-Host "╠════════════════════════════════════════════════════════════╣" -ForegroundColor Cyan
+    Write-Host "║  [1] 🔍 Analyze NICs                                       ║" -ForegroundColor White
+    Write-Host "║  [2] 🎯 Standard Tuning                                    ║" -ForegroundColor Green
+    Write-Host "║  [3] ⚡ Ultra Instinct Tuning (Aggressive)                 ║" -ForegroundColor Yellow
+    Write-Host "║  [4] 📄 Generate Report                                    ║" -ForegroundColor White
+    Write-Host "║  [0] Back                                                  ║" -ForegroundColor White
+    Write-Host "╚════════════════════════════════════════════════════════════╝" -ForegroundColor Cyan
+    
+    Write-Host "`nSelect option: " -NoNewline
+    $choice = Read-Host
+    
+    switch ($choice) {
+        "1" {
+            Write-Host "`n[*] Analyzing network adapters..." -ForegroundColor Cyan
+            $report = Get-TGFNICTuningReport
+            foreach ($nic in $report) {
+                $color = if ($nic.ScorePercent -ge 80) { "Green" } elseif ($nic.ScorePercent -ge 50) { "Yellow" } else { "Red" }
+                Write-Host "`n  $($nic.Adapter)" -ForegroundColor White
+                Write-Host "    Vendor: $($nic.Vendor)" -ForegroundColor Gray
+                Write-Host "    Speed: $($nic.Speed)" -ForegroundColor Gray
+                Write-Host "    Score: " -NoNewline -ForegroundColor Gray
+                Write-Host "$($nic.Score) - $($nic.Status)" -ForegroundColor $color
+                if ($nic.Issues.Count -gt 0) {
+                    Write-Host "    Issues:" -ForegroundColor Yellow
+                    foreach ($issue in $nic.Issues) {
+                        Write-Host "      ⚠ $issue" -ForegroundColor Yellow
+                    }
+                }
+            }
+        }
+        "2" {
+            Write-Host "`n[*] Applying standard NIC tuning..." -ForegroundColor Cyan
+            $results = Invoke-TGFUltraNICTuning
+            $changes = ($results | ForEach-Object { $_.Changes.Count } | Measure-Object -Sum).Sum
+            Write-Host "[+] $changes optimizations applied!" -ForegroundColor Green
+        }
+        "3" {
+            Write-Host "`n[?] Apply aggressive Ultra Instinct tuning? [Y/N]: " -NoNewline -ForegroundColor Yellow
+            $confirm = Read-Host
+            if ($confirm -match "^[Yy]") {
+                Write-Host "[*] Applying Ultra Instinct NIC tuning..." -ForegroundColor Yellow
+                $results = Invoke-TGFUltraNICTuning -Aggressive
+                $changes = ($results | ForEach-Object { $_.Changes.Count } | Measure-Object -Sum).Sum
+                Write-Host "[+] $changes aggressive optimizations applied!" -ForegroundColor Green
+            }
+        }
+        "4" {
+            $report = Get-TGFNICTuningReport
+            $reportPath = Join-Path $env:TEMP "TGF_NIC_Report_$(Get-Date -Format 'yyyyMMdd_HHmmss').txt"
+            $report | ConvertTo-Json -Depth 5 | Set-Content $reportPath
+            Write-Host "[+] Report saved: $reportPath" -ForegroundColor Green
+            Start-Process notepad.exe $reportPath
+        }
+    }
+    
+    Write-Host "`nPress Enter to continue..." -NoNewline
+    Read-Host
+}
+
+# App Installer CLI
+function Show-AppInstallerCLI {
+    Write-Host "`n╔════════════════════════════════════════════════════════════╗" -ForegroundColor Cyan
+    Write-Host "║                 📦 APP INSTALLER                            ║" -ForegroundColor Cyan
+    Write-Host "╠════════════════════════════════════════════════════════════╣" -ForegroundColor Cyan
+    Write-Host "║  [1] 🎮 Install Gaming Apps (Discord, Steam, etc.)         ║" -ForegroundColor White
+    Write-Host "║  [2] 🌐 Install Browsers (Firefox, Chrome, Brave)          ║" -ForegroundColor White
+    Write-Host "║  [3] 🛠️  Install Utilities (7-Zip, Notepad++, etc.)        ║" -ForegroundColor White
+    Write-Host "║  [4] 📦 Install WinGet                                     ║" -ForegroundColor Yellow
+    Write-Host "║  [5] 🍫 Install Chocolatey                                 ║" -ForegroundColor Yellow
+    Write-Host "║  [0] Back                                                  ║" -ForegroundColor White
+    Write-Host "╚════════════════════════════════════════════════════════════╝" -ForegroundColor Cyan
+    
+    Write-Host "`nSelect option: " -NoNewline
+    $choice = Read-Host
+    
+    $appCategories = @{
+        "1" = @("Discord.Discord", "Valve.Steam", "EpicGames.EpicGamesLauncher")
+        "2" = @("Mozilla.Firefox", "Google.Chrome", "Brave.Brave")
+        "3" = @("7zip.7zip", "Notepad++.Notepad++", "VideoLAN.VLC")
+    }
+    
+    if ($appCategories.ContainsKey($choice)) {
+        $apps = $appCategories[$choice]
+        foreach ($app in $apps) {
+            Write-Host "[*] Installing $app..." -ForegroundColor Cyan
+            try {
+                $result = Install-TGFApp -AppId $app
+                if ($result.Success) {
+                    Write-Host "[+] $app installed!" -ForegroundColor Green
+                } else {
+                    Write-Host "[-] $app failed: $($result.Error)" -ForegroundColor Red
+                }
+            } catch {
+                Write-Host "[-] $app error: $($_.Exception.Message)" -ForegroundColor Red
+            }
+        }
+    } elseif ($choice -eq "4") {
+        Write-Host "[*] Installing WinGet..." -ForegroundColor Cyan
+        Install-TGFWinGet
+    } elseif ($choice -eq "5") {
+        Write-Host "[*] Installing Chocolatey..." -ForegroundColor Cyan
+        Install-TGFChocolatey
+    }
+    
+    Write-Host "`nPress Enter to continue..." -NoNewline
+    Read-Host
+}
+
+# Runtime Installer CLI
+function Show-RuntimeInstallerCLI {
+    Write-Host "`n╔════════════════════════════════════════════════════════════╗" -ForegroundColor Cyan
+    Write-Host "║                 🔧 RUNTIME INSTALLER                        ║" -ForegroundColor Cyan
+    Write-Host "╠════════════════════════════════════════════════════════════╣" -ForegroundColor Cyan
+    Write-Host "║  [1] Install Visual C++ Redistributables (All)             ║" -ForegroundColor White
+    Write-Host "║  [2] Install .NET Desktop Runtimes (6 + 8)                 ║" -ForegroundColor White
+    Write-Host "║  [3] Install DirectX End-User Runtime                      ║" -ForegroundColor White
+    Write-Host "║  [4] Install XNA Framework                                 ║" -ForegroundColor White
+    Write-Host "║  [5] 🚀 Install ALL Runtimes                               ║" -ForegroundColor Green
+    Write-Host "║  [0] Back                                                  ║" -ForegroundColor White
+    Write-Host "╚════════════════════════════════════════════════════════════╝" -ForegroundColor Cyan
+    
+    Write-Host "`nSelect option: " -NoNewline
+    $choice = Read-Host
+    
+    switch ($choice) {
+        "1" {
+            Write-Host "[*] Installing Visual C++ Redistributables..." -ForegroundColor Cyan
+            Install-TGFRuntime -RuntimeId "vcredist-all"
+        }
+        "2" {
+            Write-Host "[*] Installing .NET Runtimes..." -ForegroundColor Cyan
+            Install-TGFRuntime -RuntimeId "dotnet6"
+            Install-TGFRuntime -RuntimeId "dotnet8"
+        }
+        "3" {
+            Write-Host "[*] Installing DirectX..." -ForegroundColor Cyan
+            Install-TGFRuntime -RuntimeId "directx"
+        }
+        "4" {
+            Write-Host "[*] Installing XNA Framework..." -ForegroundColor Cyan
+            Install-TGFRuntime -RuntimeId "xna"
+        }
+        "5" {
+            Write-Host "[*] Installing ALL runtimes..." -ForegroundColor Cyan
+            $runtimes = @("vcredist-x64", "vcredist-x86", "dotnet6", "dotnet8", "directx", "xna")
+            foreach ($rt in $runtimes) {
+                Write-Host "  Installing $rt..." -ForegroundColor White
+                try { Install-TGFRuntime -RuntimeId $rt } catch { Write-Host "  [-] Failed: $($_.Exception.Message)" -ForegroundColor Red }
+            }
+            Write-Host "[+] All runtimes installed!" -ForegroundColor Green
+        }
+    }
+    
+    Write-Host "`nPress Enter to continue..." -NoNewline
+    Read-Host
+}
+
+# Main entry point
+function Start-TGF {
+    Clear-Host
+    Show-Banner
+    
+    # Only show CLI disclaimer if NOT in GUI mode (GUI has its own disclaimer in startup dialog)
+    if (-not $SkipDisclaimer -and $Mode -eq "CLI") {
+        Show-Disclaimer
+    }
+    
+    if (-not (Test-SystemRequirements)) {
+        Write-Host "`nPress Enter to exit..." -NoNewline
+        Read-Host
+        exit 1
+    }
+    
+    # Direct profile apply
+    if ($ApplyProfile) {
+        Write-Host "[*] Applying profile: $ApplyProfile" -ForegroundColor Cyan
+        Invoke-TGFProfile -ProfileName $ApplyProfile -CreateRestorePoint
+        exit 0
+    }
+    
+    # Mode selection
+    if ($Mode -eq "CLI") {
+        Show-CLIMenu
+    } else {
+        # Launch WPF GUI
+        $guiPath = Join-Path $TGFRoot "gui\MainWindow.ps1"
+        if (Test-Path $guiPath) {
+            . $guiPath
+            Start-TGFGui -Language $Language -BeginnerMode:$BeginnerMode
+        } else {
+            Write-Host "[!] GUI not found, falling back to CLI mode..." -ForegroundColor Yellow
+            Show-CLIMenu
+        }
+    }
+}
+
+# Global error handler - catches unhandled exceptions
+try {
+    Start-TGF
+}
+catch {
+    $errorMsg = $_.Exception.Message
+    $errorStack = $_.ScriptStackTrace
+    
+    # Log to file
+    $logPath = Join-Path $env:LOCALAPPDATA "TGF5\logs"
+    if (-not (Test-Path $logPath)) {
+        New-Item -Path $logPath -ItemType Directory -Force | Out-Null
+    }
+    $crashLog = Join-Path $logPath "crash_$(Get-Date -Format 'yyyyMMdd_HHmmss').log"
+    @"
+TGF Tuning Pack 5.0 - Crash Report
+===================================
+Time: $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')
+Error: $errorMsg
+
+Stack Trace:
+$errorStack
+
+Full Exception:
+$($_ | Out-String)
+"@ | Set-Content $crashLog -Encoding UTF8
+    
+    # Show error to user
+    Write-Host "`n" -NoNewline
+    Write-Host "╔══════════════════════════════════════════════════════════════╗" -ForegroundColor Red
+    Write-Host "║                    FATAL ERROR                               ║" -ForegroundColor Red
+    Write-Host "╚══════════════════════════════════════════════════════════════╝" -ForegroundColor Red
+    Write-Host ""
+    Write-Host "  An unexpected error occurred:" -ForegroundColor Red
+    Write-Host "  $errorMsg" -ForegroundColor Yellow
+    Write-Host ""
+    Write-Host "  Crash log saved to:" -ForegroundColor Gray
+    Write-Host "  $crashLog" -ForegroundColor White
+    Write-Host ""
+    
+    # Try to show MessageBox if GUI assemblies are loaded
+    try {
+        Add-Type -AssemblyName PresentationFramework -ErrorAction SilentlyContinue
+        [System.Windows.MessageBox]::Show(
+            "Ein unerwarteter Fehler ist aufgetreten:`n`n$errorMsg`n`nCrash-Log: $crashLog",
+            "TGF Tuning Pack - Fehler",
+            "OK",
+            "Error"
+        ) | Out-Null
+    }
+    catch {
+        # GUI not available, console message already shown
+    }
+    
+    Write-Host "  Press Enter to exit..." -NoNewline
+    Read-Host
+    exit 1
+}
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# HARDCORE TOOLS CLI
+# ═══════════════════════════════════════════════════════════════════════════════
+
+function Show-HardcoreToolsCLI {
+    while ($true) {
+        Write-Host "`n╔════════════════════════════════════════════════════════════╗" -ForegroundColor Red
+        Write-Host "║           ☢️  HARDCORE TOOLS - EXPERTS ONLY!                 ║" -ForegroundColor Red
+        Write-Host "╠════════════════════════════════════════════════════════════╣" -ForegroundColor Red
+        Write-Host "║  [1] 🧠 CPU Topology Scanner                               ║" -ForegroundColor White
+        Write-Host "║  [2] 🎯 Interrupt Affinity Calculator                      ║" -ForegroundColor White
+        Write-Host "║  [3] ⚡ DPC Latency Check                                  ║" -ForegroundColor White
+        Write-Host "║  [4] 🔌 MSI-X Device Scanner                               ║" -ForegroundColor White
+        Write-Host "║  [5] 📊 CPU Power State Monitor                            ║" -ForegroundColor White
+        Write-Host "║  [6] 📝 Generate Full Hardcore Report                      ║" -ForegroundColor Yellow
+        Write-Host "╠════════════════════════════════════════════════════════════╣" -ForegroundColor Red
+        Write-Host "║  [7] ☢️  APPLY ALL HARDCORE TWEAKS (DANGEROUS!)             ║" -ForegroundColor Red
+        Write-Host "║  [0] Back                                                  ║" -ForegroundColor White
+        Write-Host "╚════════════════════════════════════════════════════════════╝" -ForegroundColor Red
+        
+        Write-Host "`nSelect option: " -NoNewline
+        $choice = Read-Host
+        
+        switch ($choice) {
+            "1" {
+                Write-Host "`n[*] Scanning CPU Topology..." -ForegroundColor Cyan
+                $topology = Get-TGFCPUTopology
+                Write-Host "`n  CPU: $($topology.Name)" -ForegroundColor White
+                Write-Host "  Vendor: $($topology.Vendor)" -ForegroundColor White
+                Write-Host "  Cores: $($topology.PhysicalCores) | Threads: $($topology.LogicalProcessors)" -ForegroundColor White
+                Write-Host "  Threadripper/HEDT: $($topology.IsThreadripper)" -ForegroundColor White
+                Write-Host "  Hybrid (P/E): $($topology.IsHybrid)" -ForegroundColor White
+                if ($topology.CCDs.Count -gt 0) {
+                    Write-Host "  CCDs: $($topology.CCDs.Count)" -ForegroundColor Magenta
+                    foreach ($ccd in $topology.CCDs) {
+                        Write-Host "    CCD$($ccd.Index): Cores $($ccd.StartCore)-$($ccd.EndCore)" -ForegroundColor Gray
+                    }
+                }
+            }
+            "2" {
+                Write-Host "`n[*] Calculating Affinity Recommendations..." -ForegroundColor Cyan
+                $recommendations = Get-TGFInterruptAffinityRecommendation
+                Write-Host "`n  Strategy: $($recommendations.Strategy)" -ForegroundColor Green
+                Write-Host "  $($recommendations.Description)" -ForegroundColor Gray
+                Write-Host "`n  USB/Mouse: $($recommendations.USB_Mouse.Mask)" -ForegroundColor White
+                Write-Host "    → $($recommendations.USB_Mouse.Reason)" -ForegroundColor Gray
+                Write-Host "  GPU: $($recommendations.GPU.Mask)" -ForegroundColor White
+                Write-Host "    → $($recommendations.GPU.Reason)" -ForegroundColor Gray
+                Write-Host "  NVMe: $($recommendations.NVMe.Mask)" -ForegroundColor White
+                Write-Host "    → $($recommendations.NVMe.Reason)" -ForegroundColor Gray
+                Write-Host "  Network: $($recommendations.Network.Mask)" -ForegroundColor White
+                Write-Host "    → $($recommendations.Network.Reason)" -ForegroundColor Gray
+            }
+            "3" {
+                Write-Host "`n[*] Running DPC Latency Check (10 samples)..." -ForegroundColor Cyan
+                $result = Get-TGFDPCLatencyCheck -SampleCount 10 -IntervalMs 100
+                $ratingColor = switch -Regex ($result.Rating) {
+                    "Excellent" { "Green" }
+                    "Good" { "Green" }
+                    "Acceptable" { "Yellow" }
+                    default { "Red" }
+                }
+                Write-Host "`n  Rating: $($result.Rating)" -ForegroundColor $ratingColor
+                Write-Host "  Average: $($result.Average) µs" -ForegroundColor White
+                Write-Host "  Maximum: $($result.Maximum) µs" -ForegroundColor White
+                Write-Host "  Interrupts/s: $($result.InterruptsPerSec)" -ForegroundColor White
+                if ($result.Issues.Count -gt 0) {
+                    Write-Host "`n  Issues:" -ForegroundColor Yellow
+                    foreach ($issue in $result.Issues) {
+                        Write-Host "    ⚠️ $issue" -ForegroundColor Yellow
+                    }
+                }
+            }
+            "4" {
+                Write-Host "`n[*] Scanning PCI devices for MSI-X..." -ForegroundColor Cyan
+                $devices = Get-TGFMSIXStatus
+                $critical = $devices | Where-Object { $_.Type -in @("GPU", "Storage", "Network", "USB") }
+                Write-Host "`n  Found $($devices.Count) PCI devices" -ForegroundColor White
+                Write-Host ""
+                foreach ($type in @("GPU", "Storage", "Network", "USB")) {
+                    $typeDevices = $devices | Where-Object { $_.Type -eq $type }
+                    if ($typeDevices) {
+                        Write-Host "  $type Devices:" -ForegroundColor Cyan
+                        foreach ($dev in $typeDevices) {
+                            $msiStatus = if ($dev.MSIEnabled) { "[MSI ON]" } else { "[MSI OFF]" }
+                            $color = if ($dev.MSIEnabled) { "Green" } else { "Yellow" }
+                            Write-Host "    $msiStatus $($dev.Name)" -ForegroundColor $color
+                        }
+                    }
+                }
+                $msiOff = @($critical | Where-Object { -not $_.MSIEnabled }).Count
+                if ($msiOff -gt 0) {
+                    Write-Host "`n  ⚠️ $msiOff critical devices have MSI disabled!" -ForegroundColor Yellow
+                }
+            }
+            "5" {
+                Write-Host "`n[*] Getting CPU Power State..." -ForegroundColor Cyan
+                $state = Get-TGFCPUPowerState
+                Write-Host "`n  Power Plan: $($state.PowerPlan)" -ForegroundColor White
+                Write-Host "  Average Frequency: $($state.AverageFrequency) MHz" -ForegroundColor White
+                Write-Host "  Min/Max: $($state.MinFrequency) - $($state.MaxFrequency) MHz" -ForegroundColor White
+                if ($state.Warning) {
+                    Write-Host "`n  ⚠️ $($state.Warning)" -ForegroundColor Yellow
+                }
+            }
+            "6" {
+                Write-Host "`n[*] Generating Full Hardcore Report..." -ForegroundColor Cyan
+                $report = Get-TGFHardcoreReport
+                $reportPath = Join-Path $env:TEMP "TGF_Hardcore_Report_$(Get-Date -Format 'yyyyMMdd_HHmmss').txt"
+                $reportText = $report | ConvertTo-Json -Depth 5
+                $reportText | Set-Content -Path $reportPath -Encoding UTF8
+                Write-Host "[+] Report saved to: $reportPath" -ForegroundColor Green
+                Start-Process notepad.exe $reportPath
+            }
+            "7" {
+                Write-Host "`n╔════════════════════════════════════════════════════════════╗" -ForegroundColor Red
+                Write-Host "║              ⚠️  WARNING: DANGEROUS OPERATION!              ║" -ForegroundColor Red
+                Write-Host "╠════════════════════════════════════════════════════════════╣" -ForegroundColor Red
+                Write-Host "║  This will apply ALL 33 hardcore tweaks including:         ║" -ForegroundColor Yellow
+                Write-Host "║  • Kernel scheduler modifications                          ║" -ForegroundColor Yellow
+                Write-Host "║  • Memory management changes                               ║" -ForegroundColor Yellow
+                Write-Host "║  • Security mitigation disabling (Spectre/Meltdown)        ║" -ForegroundColor Yellow
+                Write-Host "║  • VBS/HVCI disabling                                      ║" -ForegroundColor Yellow
+                Write-Host "║  • BCD boot configuration changes                          ║" -ForegroundColor Yellow
+                Write-Host "╠════════════════════════════════════════════════════════════╣" -ForegroundColor Red
+                Write-Host "║  ⚠️  ONLY for isolated gaming systems!                      ║" -ForegroundColor Red
+                Write-Host "║  ⚠️  Create a backup BEFORE proceeding!                     ║" -ForegroundColor Red
+                Write-Host "╚════════════════════════════════════════════════════════════╝" -ForegroundColor Red
+                
+                Write-Host "`n  Type 'HARDCORE' to confirm: " -NoNewline -ForegroundColor Yellow
+                $confirm = Read-Host
+                
+                if ($confirm -eq "HARDCORE") {
+                    Write-Host "`n[*] Applying ALL hardcore tweaks..." -ForegroundColor Red
+                    $catalog = Get-TGFTweakCatalog
+                    $hardcoreTweaks = $catalog | Where-Object { $_.Category -match "hardcore" }
+                    $applied = 0
+                    $failed = 0
+                    
+                    foreach ($tweak in $hardcoreTweaks) {
+                        Write-Host "  Applying: $($tweak.Name)..." -NoNewline
+                        try {
+                            $result = Invoke-TGFApply -Tweak $tweak -Silent
+                            if ($result.Success) {
+                                Write-Host " OK" -ForegroundColor Green
+                                $applied++
+                            } else {
+                                Write-Host " FAIL" -ForegroundColor Red
+                                $failed++
+                            }
+                        } catch {
+                            Write-Host " ERROR" -ForegroundColor Red
+                            $failed++
+                        }
+                    }
+                    
+                    Write-Host "`n[+] $applied tweaks applied, $failed failed" -ForegroundColor $(if ($failed -eq 0) { "Green" } else { "Yellow" })
+                    Write-Host "[!] REBOOT REQUIRED for changes to take effect!" -ForegroundColor Yellow
+                } else {
+                    Write-Host "`n  Operation cancelled." -ForegroundColor Gray
+                }
+            }
+            "0" { return }
+            default { Write-Host "Invalid option" -ForegroundColor Red }
+        }
+        
+        Write-Host "`nPress Enter to continue..." -NoNewline
+        Read-Host
+    }
+}

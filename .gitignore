@@ -1,0 +1,78 @@
+# Windows
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# PowerShell
+*.ps1xml
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# Build artifacts
+*.exe
+!TGF5.exe
+build/*.exe
+
+# Temporary files
+temp/
+tmp/
+*.tmp
+*.temp
+*.log
+
+# User data (local)
+%LOCALAPPDATA%/TGF5/
+
+# Test outputs
+tests/output/
+tests/*.log
+
+# Cache
+__pycache__/
+*.pyc
+.cache/
+
+# Node (if any web components)
+node_modules/
+package-lock.json
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Backup files
+*.bak
+*.backup
+*~
+
+# Development notes (keep Konzept)
+notes.txt
+todo.txt
+scratch/
+
+# Sensitive data
+*.key
+*.pem
+secrets/
+credentials/
+
+# Large media files (keep in src/Bilder)
+*.mp4
+*.avi
+*.mov
+
+# Archives
+*.zip
+*.rar
+*.7z
+*.tar.gz
+
+# Old/deprecated folders
+Tweak Vorschläge NEU/

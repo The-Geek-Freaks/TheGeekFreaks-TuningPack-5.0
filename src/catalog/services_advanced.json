@@ -1,0 +1,353 @@
+{
+  "category": "services",
+  "categoryName": "Services Advanced",
+  "categoryNameDE": "Dienste Erweitert",
+  "description": "Advanced Windows service optimization",
+  "descriptionDE": "Erweiterte Windows Dienst-Optimierung",
+  "tweaks": [
+    {
+      "id": "TGF-SVC-001",
+      "name": "Disable Connected Devices Platform Service",
+      "nameDE": "Connected Devices Platform Dienst deaktivieren",
+      "description": "Disable CDP for device sync",
+      "descriptionDE": "CDP für Gerätesynchronisation deaktivieren",
+      "category": "services",
+      "risk": "Fast",
+      "recommendation": "Recommended",
+      "tags": [
+        "service",
+        "sync",
+        "devices"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Stop-Service -Name 'CDPSvc' -Force -EA SilentlyContinue; Set-Service -Name 'CDPSvc' -StartupType Disabled -EA SilentlyContinue; Stop-Service -Name 'CDPUserSvc' -Force -EA SilentlyContinue",
+      "undoCommand": "Set-Service -Name 'CDPSvc' -StartupType Automatic -EA SilentlyContinue; Start-Service -Name 'CDPSvc' -EA SilentlyContinue",
+      "probeCommand": "(Get-Service -Name 'CDPSvc' -EA SilentlyContinue).StartType -eq 'Disabled'",
+      "confidence": "High",
+      "why": "Syncs devices across Microsoft account - disable if not using",
+      "whyDE": "Synchronisiert Geräte über Microsoft-Konto - deaktivieren wenn nicht genutzt",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-SVC-002",
+      "name": "Disable Downloaded Maps Manager",
+      "nameDE": "Heruntergeladene Karten Manager deaktivieren",
+      "description": "Disable offline maps download service",
+      "descriptionDE": "Offline-Karten-Download-Dienst deaktivieren",
+      "category": "services",
+      "risk": "Fast",
+      "recommendation": "Recommended",
+      "tags": [
+        "service",
+        "maps",
+        "download"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Stop-Service -Name 'MapsBroker' -Force -EA SilentlyContinue; Set-Service -Name 'MapsBroker' -StartupType Disabled -EA SilentlyContinue",
+      "undoCommand": "Set-Service -Name 'MapsBroker' -StartupType Automatic -EA SilentlyContinue",
+      "probeCommand": "(Get-Service -Name 'MapsBroker' -EA SilentlyContinue).StartType -eq 'Disabled'",
+      "confidence": "High",
+      "why": "Downloads maps in background",
+      "whyDE": "Lädt Karten im Hintergrund herunter",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-SVC-003",
+      "name": "Disable Geolocation Service",
+      "nameDE": "Geolocation Dienst deaktivieren",
+      "description": "Disable location tracking service",
+      "descriptionDE": "Standortverfolgung-Dienst deaktivieren",
+      "category": "services",
+      "risk": "Fast",
+      "recommendation": "Recommended",
+      "tags": [
+        "service",
+        "location",
+        "privacy"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Stop-Service -Name 'lfsvc' -Force -EA SilentlyContinue; Set-Service -Name 'lfsvc' -StartupType Disabled -EA SilentlyContinue",
+      "undoCommand": "Set-Service -Name 'lfsvc' -StartupType Manual -EA SilentlyContinue",
+      "probeCommand": "(Get-Service -Name 'lfsvc' -EA SilentlyContinue).StartType -eq 'Disabled'",
+      "confidence": "High",
+      "why": "Tracks your location - privacy concern",
+      "whyDE": "Verfolgt deinen Standort - Datenschutzbedenken",
+      "notes": "Some apps may not work correctly without location",
+      "notesDE": "Einige Apps funktionieren ohne Standort möglicherweise nicht korrekt",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-SVC-004",
+      "name": "Disable Retail Demo Service",
+      "nameDE": "Retail Demo Dienst deaktivieren",
+      "description": "Disable store demo mode service",
+      "descriptionDE": "Geschäfts-Demo-Modus Dienst deaktivieren",
+      "category": "services",
+      "risk": "Fast",
+      "recommendation": "Recommended",
+      "tags": [
+        "service",
+        "demo",
+        "retail"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Stop-Service -Name 'RetailDemo' -Force -EA SilentlyContinue; Set-Service -Name 'RetailDemo' -StartupType Disabled -EA SilentlyContinue",
+      "undoCommand": "Set-Service -Name 'RetailDemo' -StartupType Manual -EA SilentlyContinue",
+      "probeCommand": "(Get-Service -Name 'RetailDemo' -EA SilentlyContinue).StartType -eq 'Disabled'",
+      "confidence": "High",
+      "why": "Only for store display PCs",
+      "whyDE": "Nur für Geschäfts-Display-PCs",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-SVC-005",
+      "name": "Disable Windows Insider Service",
+      "nameDE": "Windows Insider Dienst deaktivieren",
+      "description": "Disable Windows Insider Program service",
+      "descriptionDE": "Windows Insider Programm Dienst deaktivieren",
+      "category": "services",
+      "risk": "Fast",
+      "recommendation": "Recommended",
+      "tags": [
+        "service",
+        "insider",
+        "updates"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Stop-Service -Name 'wisvc' -Force -EA SilentlyContinue; Set-Service -Name 'wisvc' -StartupType Disabled -EA SilentlyContinue",
+      "undoCommand": "Set-Service -Name 'wisvc' -StartupType Manual -EA SilentlyContinue",
+      "probeCommand": "(Get-Service -Name 'wisvc' -EA SilentlyContinue).StartType -eq 'Disabled'",
+      "confidence": "High",
+      "why": "Only needed if in Windows Insider program",
+      "whyDE": "Nur benötigt wenn im Windows Insider Programm",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-SVC-006",
+      "name": "Disable Windows Biometric Service",
+      "nameDE": "Windows Biometrie Dienst deaktivieren",
+      "description": "Disable fingerprint/face recognition service",
+      "descriptionDE": "Fingerabdruck/Gesichtserkennung Dienst deaktivieren",
+      "category": "services",
+      "risk": "Fast",
+      "recommendation": "Verify",
+      "tags": [
+        "service",
+        "biometric",
+        "security"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Stop-Service -Name 'WbioSrvc' -Force -EA SilentlyContinue; Set-Service -Name 'WbioSrvc' -StartupType Disabled -EA SilentlyContinue",
+      "undoCommand": "Set-Service -Name 'WbioSrvc' -StartupType Automatic -EA SilentlyContinue",
+      "probeCommand": "(Get-Service -Name 'WbioSrvc' -EA SilentlyContinue).StartType -eq 'Disabled'",
+      "confidence": "High",
+      "why": "Only if not using Windows Hello",
+      "whyDE": "Nur wenn Windows Hello nicht genutzt wird",
+      "notes": "DO NOT disable if using fingerprint or face login!",
+      "notesDE": "NICHT deaktivieren wenn Fingerabdruck oder Gesichts-Login genutzt wird!",
+      "beginnerSafe": false
+    },
+    {
+      "id": "TGF-SVC-007",
+      "name": "Disable Bluetooth Support Service",
+      "nameDE": "Bluetooth Support Dienst deaktivieren",
+      "description": "Disable Bluetooth if not using wireless devices",
+      "descriptionDE": "Bluetooth deaktivieren wenn keine drahtlosen Geräte genutzt werden",
+      "category": "services",
+      "risk": "Fast",
+      "recommendation": "Verify",
+      "tags": [
+        "service",
+        "bluetooth",
+        "wireless"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Stop-Service -Name 'bthserv' -Force -EA SilentlyContinue; Set-Service -Name 'bthserv' -StartupType Disabled -EA SilentlyContinue",
+      "undoCommand": "Set-Service -Name 'bthserv' -StartupType Manual -EA SilentlyContinue",
+      "probeCommand": "(Get-Service -Name 'bthserv' -EA SilentlyContinue).StartType -eq 'Disabled'",
+      "confidence": "High",
+      "why": "Saves resources if not using Bluetooth devices",
+      "whyDE": "Spart Ressourcen wenn keine Bluetooth-Geräte genutzt werden",
+      "notes": "DO NOT disable if using Bluetooth headset/controller!",
+      "notesDE": "NICHT deaktivieren wenn Bluetooth Headset/Controller genutzt wird!",
+      "beginnerSafe": false
+    },
+    {
+      "id": "TGF-SVC-008",
+      "name": "Disable Phone Service",
+      "nameDE": "Telefon Dienst deaktivieren",
+      "description": "Disable Your Phone companion service",
+      "descriptionDE": "Your Phone Begleiter-Dienst deaktivieren",
+      "category": "services",
+      "risk": "Fast",
+      "recommendation": "Recommended",
+      "tags": [
+        "service",
+        "phone",
+        "sync"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Stop-Service -Name 'PhoneSvc' -Force -EA SilentlyContinue; Set-Service -Name 'PhoneSvc' -StartupType Disabled -EA SilentlyContinue",
+      "undoCommand": "Set-Service -Name 'PhoneSvc' -StartupType Manual -EA SilentlyContinue",
+      "probeCommand": "(Get-Service -Name 'PhoneSvc' -EA SilentlyContinue).StartType -eq 'Disabled'",
+      "confidence": "High",
+      "why": "Only if not using Phone Link app",
+      "whyDE": "Nur wenn Phone Link App nicht genutzt wird",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-SVC-009",
+      "name": "Disable Tablet Input Service",
+      "nameDE": "Tablet Eingabe Dienst deaktivieren",
+      "description": "Disable touch/pen input service on desktops",
+      "descriptionDE": "Touch/Stift-Eingabe Dienst auf Desktops deaktivieren",
+      "category": "services",
+      "risk": "Fast",
+      "recommendation": "Verify",
+      "tags": [
+        "service",
+        "tablet",
+        "touch"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Stop-Service -Name 'TabletInputService' -Force -EA SilentlyContinue; Set-Service -Name 'TabletInputService' -StartupType Disabled -EA SilentlyContinue",
+      "undoCommand": "Set-Service -Name 'TabletInputService' -StartupType Manual -EA SilentlyContinue",
+      "probeCommand": "(Get-Service -Name 'TabletInputService' -EA SilentlyContinue).StartType -eq 'Disabled'",
+      "confidence": "High",
+      "why": "Not needed on non-touch devices",
+      "whyDE": "Nicht benötigt auf Geräten ohne Touchscreen",
+      "notes": "Keep enabled on touchscreen devices!",
+      "notesDE": "Auf Touchscreen-Geräten aktiviert lassen!",
+      "beginnerSafe": false
+    },
+    {
+      "id": "TGF-SVC-010",
+      "name": "Disable AllJoyn Router Service",
+      "nameDE": "AllJoyn Router Dienst deaktivieren",
+      "description": "Disable IoT device discovery service",
+      "descriptionDE": "IoT-Geräte-Erkennung Dienst deaktivieren",
+      "category": "services",
+      "risk": "Fast",
+      "recommendation": "Recommended",
+      "tags": [
+        "service",
+        "iot",
+        "alljoyn"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Stop-Service -Name 'AJRouter' -Force -EA SilentlyContinue; Set-Service -Name 'AJRouter' -StartupType Disabled -EA SilentlyContinue",
+      "undoCommand": "Set-Service -Name 'AJRouter' -StartupType Manual -EA SilentlyContinue",
+      "probeCommand": "(Get-Service -Name 'AJRouter' -EA SilentlyContinue).StartType -eq 'Disabled'",
+      "confidence": "High",
+      "why": "Rarely used IoT protocol",
+      "whyDE": "Selten genutztes IoT-Protokoll",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-SVC-011",
+      "name": "Disable Program Compatibility Assistant",
+      "nameDE": "Programmkompatibilitäts-Assistent deaktivieren",
+      "description": "Disable compatibility troubleshooting popups",
+      "descriptionDE": "Kompatibilitäts-Fehlerbehebung Popups deaktivieren",
+      "category": "services",
+      "risk": "Fast",
+      "recommendation": "Recommended",
+      "tags": [
+        "service",
+        "compatibility",
+        "popup"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Stop-Service -Name 'PcaSvc' -Force -EA SilentlyContinue; Set-Service -Name 'PcaSvc' -StartupType Disabled -EA SilentlyContinue",
+      "undoCommand": "Set-Service -Name 'PcaSvc' -StartupType Automatic -EA SilentlyContinue",
+      "probeCommand": "(Get-Service -Name 'PcaSvc' -EA SilentlyContinue).StartType -eq 'Disabled'",
+      "confidence": "High",
+      "why": "Annoying popups about compatibility",
+      "whyDE": "Nervige Popups über Kompatibilität",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-SVC-012",
+      "name": "Disable Touch Keyboard Service",
+      "nameDE": "Touch-Tastatur Dienst deaktivieren",
+      "description": "Disable on-screen keyboard service",
+      "descriptionDE": "Bildschirmtastatur-Dienst deaktivieren",
+      "category": "services",
+      "risk": "Fast",
+      "recommendation": "Verify",
+      "tags": [
+        "service",
+        "keyboard",
+        "touch"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Stop-Service -Name 'TouchInputService' -Force -EA SilentlyContinue; Set-Service -Name 'TouchInputService' -StartupType Disabled -EA SilentlyContinue",
+      "undoCommand": "Set-Service -Name 'TouchInputService' -StartupType Manual -EA SilentlyContinue",
+      "probeCommand": "(Get-Service -Name 'TouchInputService' -EA SilentlyContinue).StartType -eq 'Disabled'",
+      "confidence": "High",
+      "why": "Not needed on devices with physical keyboard",
+      "whyDE": "Nicht benötigt auf Geräten mit physischer Tastatur",
+      "beginnerSafe": false
+    }
+  ]
+}

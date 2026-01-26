@@ -1,0 +1,159 @@
+{
+  "category": "taskbar_shell_tweaks",
+  "categoryName": "Taskbar and Shell Tweaks",
+  "categoryNameDE": "Taskleisten und Shell Tweaks",
+  "description": "Taskbar and Windows shell optimizations",
+  "descriptionDE": "Taskleisten und Windows Shell-Optimierungen",
+  "tweaks": [
+    {
+      "id": "TGF-TBR-001", "name": "Set Taskbar to Left (W11)", "nameDE": "Taskleiste links ausrichten (W11)",
+      "description": "Classic left alignment", "descriptionDE": "Klassische Links-Ausrichtung",
+      "category": "taskbar_shell_tweaks", "risk": "Safe", "recommendation": "Verify",
+      "tags": ["taskbar", "alignment", "w11"], "scope": ["W11"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'TaskbarAl' -Value 0 -Type DWord -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'TaskbarAl' -Value 1 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'TaskbarAl' -EA SilentlyContinue).TaskbarAl -eq 0",
+      "confidence": "High", "why": "Classic Windows look", "whyDE": "Klassischer Windows-Look", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-TBR-002", "name": "Hide Search Box", "nameDE": "Suchfeld ausblenden",
+      "description": "Remove search from taskbar", "descriptionDE": "Suche aus Taskleiste entfernen",
+      "category": "taskbar_shell_tweaks", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["taskbar", "search", "hide"], "scope": ["W10", "W11"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Search' -Name 'SearchboxTaskbarMode' -Value 0 -Type DWord -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Search' -Name 'SearchboxTaskbarMode' -Value 2 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Search' -Name 'SearchboxTaskbarMode' -EA SilentlyContinue).SearchboxTaskbarMode -eq 0",
+      "confidence": "High", "why": "More taskbar space", "whyDE": "Mehr Taskleisten-Platz", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-TBR-003", "name": "Small Taskbar Icons (W10)", "nameDE": "Kleine Taskleisten-Icons (W10)",
+      "description": "Smaller taskbar buttons", "descriptionDE": "Kleinere Taskleisten-Buttons",
+      "category": "taskbar_shell_tweaks", "risk": "Safe", "recommendation": "Verify",
+      "tags": ["taskbar", "icons", "small"], "scope": ["W10"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'TaskbarSmallIcons' -Value 1 -Type DWord -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'TaskbarSmallIcons' -Value 0 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'TaskbarSmallIcons' -EA SilentlyContinue).TaskbarSmallIcons -eq 1",
+      "confidence": "High", "why": "More space", "whyDE": "Mehr Platz", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-TBR-004", "name": "Never Combine Taskbar Buttons", "nameDE": "Taskleisten-Buttons nie zusammenfassen",
+      "description": "Show all windows separately", "descriptionDE": "Alle Fenster separat anzeigen",
+      "category": "taskbar_shell_tweaks", "risk": "Safe", "recommendation": "Verify",
+      "tags": ["taskbar", "combine", "buttons"], "scope": ["W10", "W11"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'TaskbarGlomLevel' -Value 2 -Type DWord -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'TaskbarGlomLevel' -Value 0 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'TaskbarGlomLevel' -EA SilentlyContinue).TaskbarGlomLevel -eq 2",
+      "confidence": "High", "why": "See all windows", "whyDE": "Alle Fenster sehen", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-TBR-005", "name": "Show Labels on Taskbar", "nameDE": "Labels auf Taskleiste anzeigen",
+      "description": "Window titles visible", "descriptionDE": "Fenstertitel sichtbar",
+      "category": "taskbar_shell_tweaks", "risk": "Safe", "recommendation": "Verify",
+      "tags": ["taskbar", "labels", "titles"], "scope": ["W10"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'TaskbarGlomLevel' -Value 2 -Type DWord -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'TaskbarGlomLevel' -Value 0 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'TaskbarGlomLevel' -EA SilentlyContinue).TaskbarGlomLevel -eq 2",
+      "confidence": "High", "why": "Window titles visible", "whyDE": "Fenstertitel sichtbar", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-TBR-006", "name": "Hide Cortana Button", "nameDE": "Cortana-Button ausblenden",
+      "description": "Remove Cortana from taskbar", "descriptionDE": "Cortana aus Taskleiste entfernen",
+      "category": "taskbar_shell_tweaks", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["taskbar", "cortana", "hide"], "scope": ["W10"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'ShowCortanaButton' -Value 0 -Type DWord -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'ShowCortanaButton' -Value 1 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'ShowCortanaButton' -EA SilentlyContinue).ShowCortanaButton -eq 0",
+      "confidence": "High", "why": "No Cortana", "whyDE": "Kein Cortana", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-TBR-007", "name": "Hide People Button", "nameDE": "People-Button ausblenden",
+      "description": "Remove People from taskbar", "descriptionDE": "People aus Taskleiste entfernen",
+      "category": "taskbar_shell_tweaks", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["taskbar", "people", "hide"], "scope": ["W10"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced\\People' -Name 'PeopleBand' -Value 0 -Type DWord -Force -EA SilentlyContinue",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced\\People' -Name 'PeopleBand' -Value 1 -Type DWord -Force -EA SilentlyContinue",
+      "probeCommand": "$true",
+      "confidence": "High", "why": "Unused feature", "whyDE": "Ungenutzte Funktion", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-TBR-008", "name": "Hide Meet Now Button", "nameDE": "Meet Now-Button ausblenden",
+      "description": "Remove Meet Now", "descriptionDE": "Meet Now entfernen",
+      "category": "taskbar_shell_tweaks", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["taskbar", "meetnow", "hide"], "scope": ["W10"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer' -Name 'HideSCAMeetNow' -Value 1 -Type DWord -Force",
+      "undoCommand": "Remove-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer' -Name 'HideSCAMeetNow' -Force -EA SilentlyContinue",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer' -Name 'HideSCAMeetNow' -EA SilentlyContinue).HideSCAMeetNow -eq 1",
+      "confidence": "High", "why": "Bloatware removal", "whyDE": "Bloatware-Entfernung", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-TBR-009", "name": "Show All Tray Icons", "nameDE": "Alle Tray-Icons anzeigen",
+      "description": "No hidden system tray", "descriptionDE": "Kein verstecktes System-Tray",
+      "category": "taskbar_shell_tweaks", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["taskbar", "tray", "icons"], "scope": ["W10", "W11"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer' -Name 'EnableAutoTray' -Value 0 -Type DWord -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer' -Name 'EnableAutoTray' -Value 1 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer' -Name 'EnableAutoTray' -EA SilentlyContinue).EnableAutoTray -eq 0",
+      "confidence": "High", "why": "All icons visible", "whyDE": "Alle Icons sichtbar", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-TBR-010", "name": "Disable Action Center", "nameDE": "Action Center deaktivieren",
+      "description": "No notification panel", "descriptionDE": "Kein Benachrichtigungs-Panel",
+      "category": "taskbar_shell_tweaks", "risk": "Safe", "recommendation": "Verify",
+      "tags": ["taskbar", "action", "center"], "scope": ["W10"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Policies\\Microsoft\\Windows\\Explorer' -Name 'DisableNotificationCenter' -Value 1 -Type DWord -Force",
+      "undoCommand": "Remove-ItemProperty -Path 'HKCU:\\SOFTWARE\\Policies\\Microsoft\\Windows\\Explorer' -Name 'DisableNotificationCenter' -Force -EA SilentlyContinue",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\SOFTWARE\\Policies\\Microsoft\\Windows\\Explorer' -Name 'DisableNotificationCenter' -EA SilentlyContinue).DisableNotificationCenter -eq 1",
+      "confidence": "High", "why": "No notification clutter", "whyDE": "Keine Benachrichtigungs-Unordnung", "beginnerSafe": false
+    },
+    {
+      "id": "TGF-TBR-011", "name": "Show Seconds in Clock", "nameDE": "Sekunden in Uhr anzeigen",
+      "description": "Display seconds", "descriptionDE": "Sekunden anzeigen",
+      "category": "taskbar_shell_tweaks", "risk": "Safe", "recommendation": "Verify",
+      "tags": ["taskbar", "clock", "seconds"], "scope": ["W10", "W11"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'ShowSecondsInSystemClock' -Value 1 -Type DWord -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'ShowSecondsInSystemClock' -Value 0 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'ShowSecondsInSystemClock' -EA SilentlyContinue).ShowSecondsInSystemClock -eq 1",
+      "confidence": "High", "why": "Precise time", "whyDE": "Genaue Zeit", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-TBR-012", "name": "Disable Taskbar Animations", "nameDE": "Taskleisten-Animationen deaktivieren",
+      "description": "No taskbar animations", "descriptionDE": "Keine Taskleisten-Animationen",
+      "category": "taskbar_shell_tweaks", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["taskbar", "animations", "performance"], "scope": ["W10", "W11"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\Control Panel\\Desktop\\WindowMetrics' -Name 'MinAnimate' -Value '0' -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\Control Panel\\Desktop\\WindowMetrics' -Name 'MinAnimate' -Value '1' -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\Control Panel\\Desktop\\WindowMetrics' -Name 'MinAnimate' -EA SilentlyContinue).MinAnimate -eq '0'",
+      "confidence": "High", "why": "Faster taskbar", "whyDE": "Schnellere Taskleiste", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-TBR-013", "name": "Auto-Hide Taskbar", "nameDE": "Taskleiste automatisch ausblenden",
+      "description": "More screen space", "descriptionDE": "Mehr Bildschirmplatz",
+      "category": "taskbar_shell_tweaks", "risk": "Safe", "recommendation": "Verify",
+      "tags": ["taskbar", "autohide", "space"], "scope": ["W10", "W11"], "requiresReboot": false,
+      "applyCommand": "$settings = (Get-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\StuckRects3' -Name 'Settings').Settings; $settings[8] = 3; Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\StuckRects3' -Name 'Settings' -Value $settings -Type Binary -Force",
+      "undoCommand": "$settings = (Get-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\StuckRects3' -Name 'Settings').Settings; $settings[8] = 2; Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\StuckRects3' -Name 'Settings' -Value $settings -Type Binary -Force",
+      "probeCommand": "$true",
+      "confidence": "High", "why": "Full screen real estate", "whyDE": "Voller Bildschirmplatz", "beginnerSafe": false
+    },
+    {
+      "id": "TGF-TBR-014", "name": "Show All Desktop Icons", "nameDE": "Alle Desktop-Icons anzeigen",
+      "description": "Classic desktop icons", "descriptionDE": "Klassische Desktop-Icons",
+      "category": "taskbar_shell_tweaks", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["desktop", "icons", "classic"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\HideDesktopIcons\\NewStartPanel' -Name '{20D04FE0-3AEA-1069-A2D8-08002B30309D}' -Value 0 -Type DWord -Force; Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\HideDesktopIcons\\NewStartPanel' -Name '{5399E694-6CE5-4D6C-8FCE-1D8870FDCBA0}' -Value 0 -Type DWord -Force; Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\HideDesktopIcons\\NewStartPanel' -Name '{59031a47-3f72-44a7-89c5-5595fe6b30ee}' -Value 0 -Type DWord -Force; Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\HideDesktopIcons\\NewStartPanel' -Name '{F02C1A0D-BE21-4350-88B0-7367FC96EF3C}' -Value 0 -Type DWord -Force",
+      "undoCommand": "Remove-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\HideDesktopIcons\\NewStartPanel' -Name '{20D04FE0-3AEA-1069-A2D8-08002B30309D}' -Force -EA SilentlyContinue",
+      "probeCommand": "$true",
+      "confidence": "High", "why": "All classic icons visible", "whyDE": "Alle klassischen Icons sichtbar", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-TBR-015", "name": "Disable Windows Ink Workspace", "nameDE": "Windows Ink Workspace deaktivieren",
+      "description": "Remove ink button", "descriptionDE": "Ink-Button entfernen",
+      "category": "taskbar_shell_tweaks", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["taskbar", "ink", "workspace"], "scope": ["W10", "W11"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\PenWorkspace' -Name 'PenWorkspaceButtonDesiredVisibility' -Value 0 -Type DWord -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\PenWorkspace' -Name 'PenWorkspaceButtonDesiredVisibility' -Value 1 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\PenWorkspace' -Name 'PenWorkspaceButtonDesiredVisibility' -EA SilentlyContinue).PenWorkspaceButtonDesiredVisibility -eq 0",
+      "confidence": "High", "why": "Desktop-only device", "whyDE": "Nur-Desktop Gerät", "beginnerSafe": true
+    }
+  ]
+}

@@ -1,0 +1,707 @@
+{
+  "category": "system_maintenance",
+  "categoryName": "System Maintenance Tweaks",
+  "categoryNameDE": "System Wartungs-Tweaks",
+  "description": "System cleanup and maintenance tweaks",
+  "descriptionDE": "System Bereinigung und Wartungs-Tweaks",
+  "tweaks": [
+    {
+      "id": "TGF-MNT-001",
+      "name": "Run Disk Cleanup",
+      "nameDE": "Datenträgerbereinigung ausführen",
+      "description": "Clean system temp files",
+      "descriptionDE": "System-Temp Dateien bereinigen",
+      "category": "system_maintenance",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "cleanup",
+        "disk",
+        "temp"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "cleanmgr /sagerun:1",
+      "undoCommand": "Write-Host 'Cleaned files cannot be restored'",
+      "probeCommand": "$true",
+      "confidence": "High",
+      "why": "Free disk space",
+      "whyDE": "Speicherplatz freigeben",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-MNT-002",
+      "name": "Run DISM Cleanup",
+      "nameDE": "DISM Cleanup ausführen",
+      "description": "Clean Windows component store",
+      "descriptionDE": "Windows Component Store bereinigen",
+      "category": "system_maintenance",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "dism",
+        "cleanup",
+        "components"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "DISM /Online /Cleanup-Image /StartComponentCleanup /ResetBase",
+      "undoCommand": "Write-Host 'Cannot restore removed components'",
+      "probeCommand": "$true",
+      "confidence": "High",
+      "why": "Remove old Windows updates",
+      "whyDE": "Alte Windows-Updates entfernen",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-MNT-003",
+      "name": "Run SFC Scan",
+      "nameDE": "SFC Scan ausführen",
+      "description": "Verify system file integrity",
+      "descriptionDE": "Systemdatei-Integrität überprüfen",
+      "category": "system_maintenance",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "sfc",
+        "integrity",
+        "repair"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "sfc /scannow",
+      "undoCommand": "Write-Host 'SFC repairs are permanent'",
+      "probeCommand": "$true",
+      "confidence": "High",
+      "why": "Fix corrupted system files",
+      "whyDE": "Beschädigte Systemdateien reparieren",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-MNT-004",
+      "name": "Clear Windows Update Cache",
+      "nameDE": "Windows Update Cache leeren",
+      "description": "Remove cached updates",
+      "descriptionDE": "Gecachte Updates entfernen",
+      "category": "system_maintenance",
+      "risk": "Fast",
+      "recommendation": "Verify",
+      "tags": [
+        "update",
+        "cache",
+        "cleanup"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Stop-Service wuauserv -Force -EA SilentlyContinue; Remove-Item -Path 'C:\\Windows\\SoftwareDistribution\\Download\\*' -Recurse -Force -EA SilentlyContinue -ErrorAction SilentlyContinue; Start-Service wuauserv",
+      "undoCommand": "Write-Host 'Updates will redownload when needed'",
+      "probeCommand": "$true",
+      "confidence": "High",
+      "why": "Fix update issues",
+      "whyDE": "Update-Probleme beheben",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-MNT-005",
+      "name": "Clear Thumbnail Cache",
+      "nameDE": "Thumbnail Cache leeren",
+      "description": "Rebuild thumbnail database",
+      "descriptionDE": "Thumbnail-Datenbank neu aufbauen",
+      "category": "system_maintenance",
+      "risk": "Safe",
+      "recommendation": "Verify",
+      "tags": [
+        "thumbnail",
+        "cache",
+        "explorer"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Remove-Item -Path \"$env:LOCALAPPDATA\\Microsoft\\Windows\\Explorer\\thumbcache_*.db\" -Force -EA SilentlyContinue",
+      "undoCommand": "Write-Host 'Thumbnails will regenerate automatically'",
+      "probeCommand": "$true",
+      "confidence": "High",
+      "why": "Fix corrupted thumbnails",
+      "whyDE": "Beschädigte Thumbnails reparieren",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-MNT-006",
+      "name": "Clear Icon Cache",
+      "nameDE": "Icon Cache leeren",
+      "description": "Rebuild icon cache",
+      "descriptionDE": "Icon-Cache neu aufbauen",
+      "category": "system_maintenance",
+      "risk": "Safe",
+      "recommendation": "Verify",
+      "tags": [
+        "icon",
+        "cache",
+        "rebuild"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": true,
+      "applyCommand": "ie4uinit.exe -ClearIconCache; ie4uinit.exe -show",
+      "undoCommand": "Write-Host 'Icons will regenerate automatically'",
+      "probeCommand": "$true",
+      "confidence": "High",
+      "why": "Fix broken icons",
+      "whyDE": "Kaputte Icons reparieren",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-MNT-007",
+      "name": "Reset Network Stack",
+      "nameDE": "Network Stack zurücksetzen",
+      "description": "Reset TCP/IP and Winsock",
+      "descriptionDE": "TCP/IP und Winsock zurücksetzen",
+      "category": "system_maintenance",
+      "risk": "Fast",
+      "recommendation": "Verify",
+      "tags": [
+        "network",
+        "reset",
+        "tcpip"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": true,
+      "applyCommand": "netsh int ip reset; netsh winsock reset",
+      "undoCommand": "Write-Host 'Cannot undo network reset'",
+      "probeCommand": "$true",
+      "confidence": "High",
+      "why": "Fix network issues",
+      "whyDE": "Netzwerk-Probleme beheben",
+      "beginnerSafe": false
+    },
+    {
+      "id": "TGF-MNT-008",
+      "name": "Rebuild Search Index",
+      "nameDE": "Suchindex neu aufbauen",
+      "description": "Rebuild Windows Search database",
+      "descriptionDE": "Windows Suchdatenbank neu aufbauen",
+      "category": "system_maintenance",
+      "risk": "Fast",
+      "recommendation": "Verify",
+      "tags": [
+        "search",
+        "index",
+        "rebuild"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Stop-Service WSearch -Force; Remove-Item -Path 'C:\\ProgramData\\Microsoft\\Search\\Data\\Applications\\Windows\\*' -Recurse -Force -EA SilentlyContinue -ErrorAction SilentlyContinue; Start-Service WSearch",
+      "undoCommand": "Write-Host 'Index will rebuild automatically'",
+      "probeCommand": "$true",
+      "confidence": "High",
+      "why": "Fix search issues",
+      "whyDE": "Such-Probleme beheben",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-MNT-009",
+      "name": "Repair Windows Image",
+      "nameDE": "Windows Image reparieren",
+      "description": "DISM repair health",
+      "descriptionDE": "DISM Gesundheit reparieren",
+      "category": "system_maintenance",
+      "risk": "Safe",
+      "recommendation": "Verify",
+      "tags": [
+        "dism",
+        "repair",
+        "health"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "DISM /Online /Cleanup-Image /RestoreHealth",
+      "undoCommand": "Write-Host 'Cannot undo DISM repair'",
+      "probeCommand": "$true",
+      "confidence": "High",
+      "why": "Fix corrupted Windows image",
+      "whyDE": "Beschädigtes Windows-Image reparieren",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-MNT-010",
+      "name": "Check Disk Health",
+      "nameDE": "Disk-Gesundheit prüfen",
+      "description": "Check disk for errors",
+      "descriptionDE": "Disk auf Fehler prüfen",
+      "category": "system_maintenance",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "disk",
+        "chkdsk",
+        "health"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": true,
+      "applyCommand": "chkdsk C: /scan",
+      "undoCommand": "Write-Host 'Cannot undo disk check'",
+      "probeCommand": "$true",
+      "confidence": "High",
+      "why": "Detect disk errors",
+      "whyDE": "Disk-Fehler erkennen",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-MNT-011",
+      "name": "Clear Event Logs",
+      "nameDE": "Ereignisprotokolle leeren",
+      "description": "Clear all Windows event logs",
+      "descriptionDE": "Alle Windows-Ereignisprotokolle leeren",
+      "category": "system_maintenance",
+      "risk": "Safe",
+      "recommendation": "Verify",
+      "tags": [
+        "eventlog",
+        "clear",
+        "logs"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "wevtutil el | ForEach-Object { wevtutil cl $_ }",
+      "undoCommand": "Write-Host 'Event logs cannot be restored'",
+      "probeCommand": "$true",
+      "confidence": "High",
+      "why": "Fresh event logs",
+      "whyDE": "Frische Ereignisprotokolle",
+      "beginnerSafe": false
+    },
+    {
+      "id": "TGF-MNT-012",
+      "name": "Optimize Drives",
+      "nameDE": "Laufwerke optimieren",
+      "description": "Defrag HDDs, TRIM SSDs",
+      "descriptionDE": "HDDs defragmentieren, SSDs TRIM",
+      "category": "system_maintenance",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "defrag",
+        "trim",
+        "optimize"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Optimize-Volume -DriveLetter C -Verbose",
+      "undoCommand": "Write-Host 'Cannot undo optimization'",
+      "probeCommand": "$true",
+      "confidence": "High",
+      "why": "Optimal drive performance",
+      "whyDE": "Optimale Laufwerks-Performance",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-MNT-013",
+      "name": "Reset Windows Store Cache",
+      "nameDE": "Windows Store Cache zurücksetzen",
+      "description": "Clear Store app cache",
+      "descriptionDE": "Store-App Cache leeren",
+      "category": "system_maintenance",
+      "risk": "Safe",
+      "recommendation": "Verify",
+      "tags": [
+        "store",
+        "cache",
+        "reset"
+      ],
+      "scope": [
+        "W10",
+        "W11"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "wsreset.exe",
+      "undoCommand": "Write-Host 'Store cache cannot be restored'",
+      "probeCommand": "$true",
+      "confidence": "High",
+      "why": "Fix Store issues",
+      "whyDE": "Store-Probleme beheben",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-MNT-014",
+      "name": "Re-register All Apps",
+      "nameDE": "Alle Apps neu registrieren",
+      "description": "Fix broken Store apps",
+      "descriptionDE": "Defekte Store-Apps reparieren",
+      "category": "system_maintenance",
+      "risk": "Safe",
+      "recommendation": "Verify",
+      "tags": [
+        "apps",
+        "register",
+        "repair"
+      ],
+      "scope": [
+        "W10",
+        "W11"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Get-AppxPackage -AllUsers | ForEach-Object { Add-AppxPackage -DisableDevelopmentMode -Register \"$($_.InstallLocation)\\AppXManifest.xml\" -EA SilentlyContinue }",
+      "undoCommand": "Write-Host 'Cannot undo app registration'",
+      "probeCommand": "$true",
+      "confidence": "High",
+      "why": "Fix broken Store apps",
+      "whyDE": "Defekte Store-Apps reparieren",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-MNT-015",
+      "name": "Create System Restore Point",
+      "nameDE": "Systemwiederherstellungspunkt erstellen",
+      "description": "Create restore checkpoint",
+      "descriptionDE": "Wiederherstellungs-Checkpoint erstellen",
+      "category": "system_maintenance",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "restore",
+        "backup",
+        "checkpoint"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Checkpoint-Computer -Description 'TuningPack5 Pre-Tweak Backup' -RestorePointType MODIFY_SETTINGS",
+      "undoCommand": "Write-Host 'Use System Restore to revert'",
+      "probeCommand": "$true",
+      "confidence": "High",
+      "why": "Safety backup point",
+      "whyDE": "Sicherheits-Backup Punkt",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-MNT-016",
+      "name": "Export Registry Backup",
+      "nameDE": "Registry-Backup exportieren",
+      "description": "Backup full registry",
+      "descriptionDE": "Vollständige Registry sichern",
+      "category": "system_maintenance",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "registry",
+        "backup",
+        "export"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "reg export HKLM \"$env:USERPROFILE\\Desktop\\HKLM_Backup.reg\" /y; reg export HKCU \"$env:USERPROFILE\\Desktop\\HKCU_Backup.reg\" /y",
+      "undoCommand": "Write-Host 'Import .reg files to restore'",
+      "probeCommand": "$true",
+      "confidence": "High",
+      "why": "Registry safety backup",
+      "whyDE": "Registry Sicherheits-Backup",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-MNT-017",
+      "name": "Clear Recent Files History",
+      "nameDE": "Letzte Dateien Verlauf leeren",
+      "description": "Clear recent files list",
+      "descriptionDE": "Letzte Dateien Liste leeren",
+      "category": "system_maintenance",
+      "risk": "Safe",
+      "recommendation": "Verify",
+      "tags": [
+        "recent",
+        "history",
+        "privacy"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Remove-Item -Path \"$env:APPDATA\\Microsoft\\Windows\\Recent\\*\" -Force -EA SilentlyContinue",
+      "undoCommand": "Write-Host 'Recent files history cannot be restored'",
+      "probeCommand": "$true",
+      "confidence": "High",
+      "why": "Privacy cleanup",
+      "whyDE": "Datenschutz-Bereinigung",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-MNT-018",
+      "name": "Clear Jump Lists",
+      "nameDE": "Jump Lists leeren",
+      "description": "Clear taskbar jump lists",
+      "descriptionDE": "Taskleisten Jump Lists leeren",
+      "category": "system_maintenance",
+      "risk": "Safe",
+      "recommendation": "Verify",
+      "tags": [
+        "jumplist",
+        "taskbar",
+        "privacy"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Remove-Item -Path \"$env:APPDATA\\Microsoft\\Windows\\Recent\\AutomaticDestinations\\*\" -Force -EA SilentlyContinue; Remove-Item -Path \"$env:APPDATA\\Microsoft\\Windows\\Recent\\CustomDestinations\\*\" -Force -EA SilentlyContinue",
+      "undoCommand": "Write-Host 'Jump lists cannot be restored'",
+      "probeCommand": "$true",
+      "confidence": "High",
+      "why": "Clear taskbar history",
+      "whyDE": "Taskleisten-Verlauf leeren",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-MNT-019",
+      "name": "Clear Prefetch Data",
+      "nameDE": "Prefetch-Daten leeren",
+      "description": "Clear Windows prefetch cache",
+      "descriptionDE": "Windows Prefetch-Cache leeren",
+      "category": "system_maintenance",
+      "risk": "Fast",
+      "recommendation": "NotRecommended",
+      "tags": [
+        "prefetch",
+        "cache",
+        "startup"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Remove-Item -Path 'C:\\Windows\\Prefetch\\*' -Force -EA SilentlyContinue",
+      "undoCommand": "Write-Host 'Prefetch will rebuild automatically'",
+      "probeCommand": "$true",
+      "confidence": "Medium",
+      "why": "Slower startup until rebuilt",
+      "whyDE": "Langsamerer Start bis neu aufgebaut",
+      "beginnerSafe": false
+    },
+    {
+      "id": "TGF-MNT-020",
+      "name": "Reset Windows Firewall",
+      "nameDE": "Windows Firewall zurücksetzen",
+      "description": "Reset firewall to defaults",
+      "descriptionDE": "Firewall auf Standard zurücksetzen",
+      "category": "system_maintenance",
+      "risk": "Fast",
+      "recommendation": "Verify",
+      "tags": [
+        "firewall",
+        "reset",
+        "default"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "netsh advfirewall reset",
+      "undoCommand": "Write-Host 'Cannot undo firewall reset'",
+      "probeCommand": "$true",
+      "confidence": "High",
+      "why": "Fix firewall issues",
+      "whyDE": "Firewall-Probleme beheben",
+      "beginnerSafe": false
+    },
+    {
+      "id": "TGF-MNT-021",
+      "name": "Restart Explorer Shell",
+      "nameDE": "Explorer Shell neustarten",
+      "description": "Restart Windows Explorer",
+      "descriptionDE": "Windows Explorer neustarten",
+      "category": "system_maintenance",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "explorer",
+        "restart",
+        "shell"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Stop-Process -Name explorer -Force; Start-Process explorer",
+      "undoCommand": "Write-Host 'Explorer is already running'",
+      "probeCommand": "$true",
+      "confidence": "High",
+      "why": "Apply registry changes without reboot",
+      "whyDE": "Registry-Änderungen ohne Neustart anwenden",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-MNT-022",
+      "name": "Clear Delivery Optimization Cache",
+      "nameDE": "Delivery Optimization Cache leeren",
+      "description": "Clear update delivery cache",
+      "descriptionDE": "Update-Delivery Cache leeren",
+      "category": "system_maintenance",
+      "risk": "Safe",
+      "recommendation": "Verify",
+      "tags": [
+        "delivery",
+        "optimization",
+        "cache"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Delete-DeliveryOptimizationCache -Force -EA SilentlyContinue",
+      "undoCommand": "Write-Host 'Cache will repopulate automatically'",
+      "probeCommand": "$true",
+      "confidence": "High",
+      "why": "Free disk space",
+      "whyDE": "Speicherplatz freigeben",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-MNT-023",
+      "name": "Clear Windows Error Reporting",
+      "nameDE": "Windows Fehlerberichterstattung leeren",
+      "description": "Clear crash dump files",
+      "descriptionDE": "Crash-Dump Dateien leeren",
+      "category": "system_maintenance",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "error",
+        "reporting",
+        "dumps"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Remove-Item -Path \"$env:LOCALAPPDATA\\CrashDumps\\*\" -Force -EA SilentlyContinue -ErrorAction SilentlyContinue; Remove-Item -Path 'C:\\ProgramData\\Microsoft\\Windows\\WER\\*' -Recurse -Force -EA SilentlyContinue -ErrorAction SilentlyContinue",
+      "undoCommand": "Write-Host 'Crash dumps cannot be restored'",
+      "probeCommand": "$true",
+      "confidence": "High",
+      "why": "Free disk space",
+      "whyDE": "Speicherplatz freigeben",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-MNT-024",
+      "name": "Clear Font Cache",
+      "nameDE": "Font Cache leeren",
+      "description": "Rebuild font cache",
+      "descriptionDE": "Font-Cache neu aufbauen",
+      "category": "system_maintenance",
+      "risk": "Fast",
+      "recommendation": "Verify",
+      "tags": [
+        "font",
+        "cache",
+        "rebuild"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": true,
+      "applyCommand": "Stop-Service FontCache -Force -EA SilentlyContinue; Remove-Item -Path 'C:\\Windows\\ServiceProfiles\\LocalService\\AppData\\Local\\FontCache\\*' -Force -EA SilentlyContinue; Start-Service FontCache",
+      "undoCommand": "Write-Host 'Font cache will rebuild automatically'",
+      "probeCommand": "$true",
+      "confidence": "High",
+      "why": "Fix font display issues",
+      "whyDE": "Font-Anzeige Probleme beheben",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-MNT-025",
+      "name": "Verify System Health",
+      "nameDE": "Systemgesundheit überprüfen",
+      "description": "Full system health check",
+      "descriptionDE": "Vollständige Systemgesundheitsprüfung",
+      "category": "system_maintenance",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "health",
+        "verify",
+        "check"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "DISM /Online /Cleanup-Image /CheckHealth; sfc /verifyonly",
+      "undoCommand": "Write-Host 'Verification only - no changes made'",
+      "probeCommand": "$true",
+      "confidence": "High",
+      "why": "Detect system issues",
+      "whyDE": "System-Probleme erkennen",
+      "beginnerSafe": true
+    }
+  ]
+}

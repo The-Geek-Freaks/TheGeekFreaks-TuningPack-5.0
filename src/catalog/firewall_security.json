@@ -1,0 +1,351 @@
+{
+  "category": "firewall",
+  "categoryName": "Firewall & Security",
+  "categoryNameDE": "Firewall & Sicherheit",
+  "description": "Firewall hardening and security configuration",
+  "descriptionDE": "Firewall-Härtung und Sicherheitskonfiguration",
+  "tweaks": [
+    {
+      "id": "TGF-FW-001",
+      "name": "Block Inbound RPC (TCP 135)",
+      "nameDE": "Eingehend RPC blockieren (TCP 135)",
+      "description": "Block inbound RPC endpoint mapper",
+      "descriptionDE": "Eingehenden RPC Endpoint Mapper blockieren",
+      "category": "firewall",
+      "risk": "Fast",
+      "recommendation": "Recommended",
+      "tags": [
+        "firewall",
+        "security",
+        "rpc"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "netsh advfirewall firewall add rule name='TGF Block TCP 135' dir=in action=block protocol=TCP localport=135",
+      "undoCommand": "netsh advfirewall firewall delete rule name='TGF Block TCP 135'",
+      "probeCommand": "(netsh advfirewall firewall show rule name='TGF Block TCP 135' 2>$null) -match 'TGF'",
+      "confidence": "High",
+      "why": "RPC is a common attack vector - block if not using network services",
+      "whyDE": "RPC ist ein häufiger Angriffsvektor - blockieren wenn keine Netzwerkdienste genutzt werden",
+      "notes": "May break network printing and some enterprise features",
+      "notesDE": "Kann Netzwerkdruck und einige Enterprise-Funktionen beeinträchtigen",
+      "beginnerSafe": false
+    },
+    {
+      "id": "TGF-FW-002",
+      "name": "Block Inbound NetBIOS (TCP 137-139)",
+      "nameDE": "Eingehend NetBIOS blockieren (TCP 137-139)",
+      "description": "Block inbound NetBIOS name service",
+      "descriptionDE": "Eingehenden NetBIOS Namensdienst blockieren",
+      "category": "firewall",
+      "risk": "Fast",
+      "recommendation": "Recommended",
+      "tags": [
+        "firewall",
+        "security",
+        "netbios"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "netsh advfirewall firewall add rule name='TGF Block TCP 137-139' dir=in action=block protocol=TCP localport=137-139",
+      "undoCommand": "netsh advfirewall firewall delete rule name='TGF Block TCP 137-139'",
+      "probeCommand": "(netsh advfirewall firewall show rule name='TGF Block TCP 137-139' 2>$null) -match 'TGF'",
+      "confidence": "High",
+      "why": "Legacy protocol with security vulnerabilities",
+      "whyDE": "Veraltetes Protokoll mit Sicherheitslücken",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-FW-003",
+      "name": "Block Inbound SMB (TCP 445)",
+      "nameDE": "Eingehend SMB blockieren (TCP 445)",
+      "description": "Block inbound SMB file sharing",
+      "descriptionDE": "Eingehende SMB Dateifreigabe blockieren",
+      "category": "firewall",
+      "risk": "Fast",
+      "recommendation": "Verify",
+      "tags": [
+        "firewall",
+        "security",
+        "smb"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "netsh advfirewall firewall add rule name='TGF Block TCP 445' dir=in action=block protocol=TCP localport=445",
+      "undoCommand": "netsh advfirewall firewall delete rule name='TGF Block TCP 445'",
+      "probeCommand": "(netsh advfirewall firewall show rule name='TGF Block TCP 445' 2>$null) -match 'TGF'",
+      "confidence": "High",
+      "why": "SMB is targeted by ransomware - block if not sharing files",
+      "whyDE": "SMB wird von Ransomware angegriffen - blockieren wenn keine Dateien geteilt werden",
+      "notes": "Will break local network file sharing!",
+      "notesDE": "Wird lokale Netzwerk-Dateifreigabe beeinträchtigen!",
+      "beginnerSafe": false
+    },
+    {
+      "id": "TGF-FW-004",
+      "name": "Block Inbound RDP (TCP 3389)",
+      "nameDE": "Eingehend RDP blockieren (TCP 3389)",
+      "description": "Block inbound Remote Desktop connections",
+      "descriptionDE": "Eingehende Remote Desktop Verbindungen blockieren",
+      "category": "firewall",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "firewall",
+        "security",
+        "rdp"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "netsh advfirewall firewall add rule name='TGF Block TCP 3389' dir=in action=block protocol=TCP localport=3389",
+      "undoCommand": "netsh advfirewall firewall delete rule name='TGF Block TCP 3389'",
+      "probeCommand": "(netsh advfirewall firewall show rule name='TGF Block TCP 3389' 2>$null) -match 'TGF'",
+      "confidence": "High",
+      "why": "RDP is heavily targeted by attackers - block if not using remote access",
+      "whyDE": "RDP wird stark von Angreifern angegriffen - blockieren wenn kein Remote-Zugriff genutzt wird",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-FW-005",
+      "name": "Block Inbound WinRM (TCP 5985-5986)",
+      "nameDE": "Eingehend WinRM blockieren (TCP 5985-5986)",
+      "description": "Block inbound Windows Remote Management",
+      "descriptionDE": "Eingehende Windows Remote-Verwaltung blockieren",
+      "category": "firewall",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "firewall",
+        "security",
+        "winrm"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "netsh advfirewall firewall add rule name='TGF Block TCP 5985-5986' dir=in action=block protocol=TCP localport=5985-5986",
+      "undoCommand": "netsh advfirewall firewall delete rule name='TGF Block TCP 5985-5986'",
+      "probeCommand": "(netsh advfirewall firewall show rule name='TGF Block TCP 5985-5986' 2>$null) -match 'TGF'",
+      "confidence": "High",
+      "why": "WinRM is used for remote management attacks",
+      "whyDE": "WinRM wird für Remote-Management-Angriffe genutzt",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-FW-006",
+      "name": "Disable SMBv1 Protocol",
+      "nameDE": "SMBv1 Protokoll deaktivieren",
+      "description": "Disable legacy SMBv1 protocol (WannaCry vulnerability)",
+      "descriptionDE": "Veraltetes SMBv1 Protokoll deaktivieren (WannaCry Schwachstelle)",
+      "category": "firewall",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "security",
+        "smb",
+        "protocol"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": true,
+      "applyCommand": "Disable-WindowsOptionalFeature -Online -FeatureName 'SMB1Protocol' -NoRestart -ErrorAction SilentlyContinue",
+      "undoCommand": "Enable-WindowsOptionalFeature -Online -FeatureName 'SMB1Protocol' -NoRestart -ErrorAction SilentlyContinue",
+      "probeCommand": "(Get-WindowsOptionalFeature -Online -FeatureName 'SMB1Protocol' -ErrorAction SilentlyContinue).State -eq 'Disabled'",
+      "confidence": "High",
+      "why": "SMBv1 is exploited by WannaCry and other ransomware",
+      "whyDE": "SMBv1 wird von WannaCry und anderer Ransomware ausgenutzt",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-FW-007",
+      "name": "Disable Remote Assistance",
+      "nameDE": "Remote-Unterstützung deaktivieren",
+      "description": "Disable Windows Remote Assistance feature",
+      "descriptionDE": "Windows Remote-Unterstützung deaktivieren",
+      "category": "firewall",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "security",
+        "remote",
+        "assistance"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Remote Assistance' -Name 'fAllowToGetHelp' -Value 0 -Type DWord -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Remote Assistance' -Name 'fAllowToGetHelp' -Value 1 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Remote Assistance' -Name 'fAllowToGetHelp' -ErrorAction SilentlyContinue).fAllowToGetHelp",
+      "confidence": "High",
+      "why": "Reduces attack surface for remote exploits",
+      "whyDE": "Reduziert Angriffsfläche für Remote-Exploits",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-FW-008",
+      "name": "Enable Defender Controlled Folder Access",
+      "nameDE": "Defender Überwachter Ordnerzugriff aktivieren",
+      "description": "Enable ransomware protection for important folders",
+      "descriptionDE": "Ransomware-Schutz für wichtige Ordner aktivieren",
+      "category": "firewall",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "security",
+        "defender",
+        "ransomware"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-MpPreference -EnableControlledFolderAccess Enabled -ErrorAction SilentlyContinue",
+      "undoCommand": "Set-MpPreference -EnableControlledFolderAccess Disabled -ErrorAction SilentlyContinue",
+      "probeCommand": "(Get-MpPreference).EnableControlledFolderAccess -eq 1",
+      "confidence": "High",
+      "why": "Protects Documents/Desktop/etc from ransomware encryption",
+      "whyDE": "Schützt Dokumente/Desktop/etc vor Ransomware-Verschlüsselung",
+      "notes": "May block some legitimate apps - add exceptions as needed",
+      "notesDE": "Kann einige legitime Apps blockieren - bei Bedarf Ausnahmen hinzufügen",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-FW-009",
+      "name": "Enable Defender Network Protection",
+      "nameDE": "Defender Netzwerkschutz aktivieren",
+      "description": "Block connections to malicious domains",
+      "descriptionDE": "Verbindungen zu bösartigen Domains blockieren",
+      "category": "firewall",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "security",
+        "defender",
+        "network"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-MpPreference -EnableNetworkProtection Enabled -ErrorAction SilentlyContinue",
+      "undoCommand": "Set-MpPreference -EnableNetworkProtection Disabled -ErrorAction SilentlyContinue",
+      "probeCommand": "(Get-MpPreference).EnableNetworkProtection -eq 1",
+      "confidence": "High",
+      "why": "Blocks known malicious and phishing domains",
+      "whyDE": "Blockiert bekannte bösartige und Phishing-Domains",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-FW-010",
+      "name": "Enable Defender PUA Protection",
+      "nameDE": "Defender PUA-Schutz aktivieren",
+      "description": "Block potentially unwanted applications",
+      "descriptionDE": "Potenziell unerwünschte Anwendungen blockieren",
+      "category": "firewall",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "security",
+        "defender",
+        "pua"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-MpPreference -PUAProtection Enabled -ErrorAction SilentlyContinue",
+      "undoCommand": "Set-MpPreference -PUAProtection Disabled -ErrorAction SilentlyContinue",
+      "probeCommand": "(Get-MpPreference).PUAProtection -eq 1",
+      "confidence": "High",
+      "why": "Blocks adware, toolbars, and other unwanted software",
+      "whyDE": "Blockiert Adware, Toolbars und andere unerwünschte Software",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-FW-011",
+      "name": "Disable Autoplay/Autorun",
+      "nameDE": "Autoplay/Autorun deaktivieren",
+      "description": "Disable automatic execution from removable media",
+      "descriptionDE": "Automatische Ausführung von Wechselmedien deaktivieren",
+      "category": "firewall",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "security",
+        "autoplay",
+        "usb"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer' -Name 'NoDriveTypeAutoRun' -Value 255 -Type DWord -Force; Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\AutoplayHandlers' -Name 'DisableAutoplay' -Value 1 -Type DWord -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer' -Name 'NoDriveTypeAutoRun' -Value 145 -Type DWord -Force; Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\AutoplayHandlers' -Name 'DisableAutoplay' -Value 0 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer' -Name 'NoDriveTypeAutoRun' -ErrorAction SilentlyContinue).NoDriveTypeAutoRun",
+      "confidence": "High",
+      "why": "Prevents USB-based malware from auto-executing",
+      "whyDE": "Verhindert dass USB-basierte Malware automatisch ausgeführt wird",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-FW-012",
+      "name": "Enable Secure Boot Verification",
+      "nameDE": "Secure Boot Überprüfung aktivieren",
+      "description": "Ensure Secure Boot is properly configured",
+      "descriptionDE": "Sicherstellen dass Secure Boot richtig konfiguriert ist",
+      "category": "firewall",
+      "risk": "Fast",
+      "recommendation": "Recommended",
+      "tags": [
+        "security",
+        "boot",
+        "uefi"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Write-Host 'Secure Boot must be enabled in BIOS/UEFI. Current status:'; Confirm-SecureBootUEFI",
+      "undoCommand": "Write-Host 'Secure Boot settings are in BIOS/UEFI'",
+      "probeCommand": "Confirm-SecureBootUEFI",
+      "confidence": "High",
+      "why": "Protects against bootkit malware",
+      "whyDE": "Schützt gegen Bootkit-Malware",
+      "beginnerSafe": true
+    }
+  ]
+}

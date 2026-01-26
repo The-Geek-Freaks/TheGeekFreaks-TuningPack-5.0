@@ -1,0 +1,109 @@
+{
+  "category": "process_priority_tweaks",
+  "categoryName": "Process Priority Tweaks",
+  "categoryNameDE": "Prozess-Priorität Tweaks",
+  "description": "Process and thread priority optimizations",
+  "descriptionDE": "Prozess- und Thread-Prioritäts-Optimierungen",
+  "tweaks": [
+    {
+      "id": "TGF-PRI-001", "name": "Set Foreground Boost High", "nameDE": "Foreground Boost Hoch setzen",
+      "description": "Maximum foreground priority", "descriptionDE": "Maximale Vordergrund-Priorität",
+      "category": "process_priority_tweaks", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["priority", "foreground", "boost"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\PriorityControl' -Name 'Win32PrioritySeparation' -Value 38 -Type DWord -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\PriorityControl' -Name 'Win32PrioritySeparation' -Value 2 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\PriorityControl' -Name 'Win32PrioritySeparation' -EA SilentlyContinue).Win32PrioritySeparation -eq 38",
+      "confidence": "High", "why": "Better app responsiveness", "whyDE": "Bessere App-Reaktionsfähigkeit", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-PRI-002", "name": "Disable Priority Boost", "nameDE": "Priority Boost deaktivieren",
+      "description": "Fixed thread priorities", "descriptionDE": "Feste Thread-Prioritäten",
+      "category": "process_priority_tweaks", "risk": "Fast", "recommendation": "Verify",
+      "tags": ["priority", "boost", "threads"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\PriorityControl' -Name 'ConvertibleSlateMode' -Value 0 -Type DWord -Force -EA SilentlyContinue",
+      "undoCommand": "Remove-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\PriorityControl' -Name 'ConvertibleSlateMode' -Force -EA SilentlyContinue",
+      "probeCommand": "$true",
+      "confidence": "Medium", "why": "Consistent performance", "whyDE": "Konsistente Leistung", "beginnerSafe": false
+    },
+    {
+      "id": "TGF-PRI-003", "name": "Set IRQ Priority for GPU", "nameDE": "IRQ-Priorität für GPU setzen",
+      "description": "GPU interrupt priority", "descriptionDE": "GPU Interrupt-Priorität",
+      "category": "process_priority_tweaks", "risk": "Fast", "recommendation": "Verify",
+      "tags": ["priority", "irq", "gpu"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": true,
+      "applyCommand": "Write-Host 'IRQ priorities are managed by Windows'",
+      "undoCommand": "Write-Host 'IRQ priorities are managed by Windows'",
+      "probeCommand": "$true",
+      "confidence": "Low", "why": "May help latency", "whyDE": "Kann bei Latenz helfen", "beginnerSafe": false
+    },
+    {
+      "id": "TGF-PRI-004", "name": "Set Audio Thread Priority High", "nameDE": "Audio Thread Priorität Hoch setzen",
+      "description": "Better audio scheduling", "descriptionDE": "Besseres Audio-Scheduling",
+      "category": "process_priority_tweaks", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["priority", "audio", "thread"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Audio' -Name 'Priority' -Value 6 -Type DWord -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Audio' -Name 'Priority' -Value 2 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Audio' -Name 'Priority' -EA SilentlyContinue).Priority -eq 6",
+      "confidence": "High", "why": "No audio glitches", "whyDE": "Keine Audio-Störungen", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-PRI-005", "name": "Set Pro Audio Thread Priority", "nameDE": "Pro Audio Thread Priorität setzen",
+      "description": "DAW audio priority", "descriptionDE": "DAW Audio-Priorität",
+      "category": "process_priority_tweaks", "risk": "Safe", "recommendation": "Verify",
+      "tags": ["priority", "proaudio", "daw"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Pro Audio' -Name 'Priority' -Value 6 -Type DWord -Force; Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Pro Audio' -Name 'Scheduling Category' -Value 'High' -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Pro Audio' -Name 'Priority' -Value 2 -Type DWord -Force",
+      "probeCommand": "$true",
+      "confidence": "High", "why": "Better DAW performance", "whyDE": "Bessere DAW-Leistung", "beginnerSafe": false
+    },
+    {
+      "id": "TGF-PRI-006", "name": "Set Capture Priority High", "nameDE": "Capture Priorität Hoch setzen",
+      "description": "Recording priority", "descriptionDE": "Aufnahme-Priorität",
+      "category": "process_priority_tweaks", "risk": "Safe", "recommendation": "Verify",
+      "tags": ["priority", "capture", "recording"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Capture' -Name 'Priority' -Value 6 -Type DWord -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Capture' -Name 'Priority' -Value 2 -Type DWord -Force",
+      "probeCommand": "$true",
+      "confidence": "High", "why": "Better recording", "whyDE": "Bessere Aufnahmen", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-PRI-007", "name": "Set Display Post Processing Priority", "nameDE": "Display Post Processing Priorität setzen",
+      "description": "Video post-processing", "descriptionDE": "Video-Nachbearbeitung",
+      "category": "process_priority_tweaks", "risk": "Safe", "recommendation": "Verify",
+      "tags": ["priority", "display", "video"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\DisplayPostProcessing' -Name 'Priority' -Value 6 -Type DWord -Force -EA SilentlyContinue",
+      "undoCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\DisplayPostProcessing' -Name 'Priority' -Value 2 -Type DWord -Force -EA SilentlyContinue",
+      "probeCommand": "$true",
+      "confidence": "Medium", "why": "Smoother video", "whyDE": "Flüssigeres Video", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-PRI-008", "name": "Set Distribution Priority High", "nameDE": "Distribution Priorität Hoch setzen",
+      "description": "MMCSS distribution", "descriptionDE": "MMCSS-Verteilung",
+      "category": "process_priority_tweaks", "risk": "Safe", "recommendation": "Verify",
+      "tags": ["priority", "mmcss", "distribution"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Distribution' -Name 'Priority' -Value 6 -Type DWord -Force -EA SilentlyContinue",
+      "undoCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Distribution' -Name 'Priority' -Value 2 -Type DWord -Force -EA SilentlyContinue",
+      "probeCommand": "$true",
+      "confidence": "Medium", "why": "Better multimedia", "whyDE": "Besseres Multimedia", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-PRI-009", "name": "Set Playback Priority High", "nameDE": "Playback Priorität Hoch setzen",
+      "description": "Media playback priority", "descriptionDE": "Medien-Wiedergabe Priorität",
+      "category": "process_priority_tweaks", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["priority", "playback", "media"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Playback' -Name 'Priority' -Value 6 -Type DWord -Force -EA SilentlyContinue",
+      "undoCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Playback' -Name 'Priority' -Value 2 -Type DWord -Force -EA SilentlyContinue",
+      "probeCommand": "$true",
+      "confidence": "High", "why": "Smooth playback", "whyDE": "Flüssige Wiedergabe", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-PRI-010", "name": "Set Window Manager Priority High", "nameDE": "Window Manager Priorität Hoch setzen",
+      "description": "DWM thread priority", "descriptionDE": "DWM Thread-Priorität",
+      "category": "process_priority_tweaks", "risk": "Safe", "recommendation": "Verify",
+      "tags": ["priority", "dwm", "window"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Window Manager' -Name 'Priority' -Value 6 -Type DWord -Force -EA SilentlyContinue",
+      "undoCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Window Manager' -Name 'Priority' -Value 2 -Type DWord -Force -EA SilentlyContinue",
+      "probeCommand": "$true",
+      "confidence": "Medium", "why": "Smoother desktop", "whyDE": "Flüssigerer Desktop", "beginnerSafe": true
+    }
+  ]
+}

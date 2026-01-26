@@ -1,0 +1,435 @@
+{
+  "category": "responsiveness",
+  "categoryName": "System Responsiveness",
+  "categoryNameDE": "System-Reaktionszeit",
+  "description": "UI responsiveness and input delay optimization",
+  "descriptionDE": "UI-Reaktionszeit und Eingabeverzögerungs-Optimierung",
+  "tweaks": [
+    {
+      "id": "TGF-RSP-001",
+      "name": "Reduce Menu Show Delay",
+      "nameDE": "Menü-Anzeigeverzögerung reduzieren",
+      "description": "Set menu popup delay to 0ms",
+      "descriptionDE": "Menü-Popup-Verzögerung auf 0ms setzen",
+      "category": "responsiveness",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "responsiveness",
+        "menu",
+        "delay"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\Control Panel\\Desktop' -Name 'MenuShowDelay' -Value '0' -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\Control Panel\\Desktop' -Name 'MenuShowDelay' -Value '400' -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\Control Panel\\Desktop' -Name 'MenuShowDelay' -EA SilentlyContinue).MenuShowDelay",
+      "confidence": "High",
+      "why": "Menus appear instantly instead of with delay",
+      "whyDE": "Menüs erscheinen sofort statt mit Verzögerung",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-RSP-002",
+      "name": "Reduce Mouse Hover Time",
+      "nameDE": "Maus-Hover-Zeit reduzieren",
+      "description": "Reduce tooltip/hover delay to 10ms",
+      "descriptionDE": "Tooltip/Hover-Verzögerung auf 10ms reduzieren",
+      "category": "responsiveness",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "responsiveness",
+        "mouse",
+        "hover"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\Control Panel\\Mouse' -Name 'MouseHoverTime' -Value '10' -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\Control Panel\\Mouse' -Name 'MouseHoverTime' -Value '400' -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\Control Panel\\Mouse' -Name 'MouseHoverTime' -EA SilentlyContinue).MouseHoverTime",
+      "confidence": "High",
+      "why": "Tooltips appear faster on mouse hover",
+      "whyDE": "Tooltips erscheinen schneller bei Maus-Hover",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-RSP-003",
+      "name": "Win32PrioritySeparation Foreground Boost",
+      "nameDE": "Win32PrioritySeparation Vordergrund-Boost",
+      "description": "Prioritize foreground applications (gaming value)",
+      "descriptionDE": "Vordergrund-Anwendungen priorisieren (Gaming-Wert)",
+      "category": "responsiveness",
+      "risk": "Fast",
+      "recommendation": "Recommended",
+      "tags": [
+        "responsiveness",
+        "scheduler",
+        "priority"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": true,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\PriorityControl' -Name 'Win32PrioritySeparation' -Value 38 -Type DWord -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\PriorityControl' -Name 'Win32PrioritySeparation' -Value 2 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\PriorityControl' -Name 'Win32PrioritySeparation' -EA SilentlyContinue).Win32PrioritySeparation",
+      "confidence": "High",
+      "why": "Gives more CPU time to foreground apps/games",
+      "whyDE": "Gibt mehr CPU-Zeit an Vordergrund-Apps/Spiele",
+      "notes": "Value 38 (0x26) = short quantum, variable, foreground boost",
+      "notesDE": "Wert 38 (0x26) = kurzes Quantum, variabel, Vordergrund-Boost",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-RSP-004",
+      "name": "MMCSS SystemResponsiveness Gaming",
+      "nameDE": "MMCSS SystemResponsiveness Gaming",
+      "description": "Reserve 0% CPU for system tasks during multimedia",
+      "descriptionDE": "0% CPU für System-Tasks während Multimedia reservieren",
+      "category": "responsiveness",
+      "risk": "Fast",
+      "recommendation": "Recommended",
+      "tags": [
+        "responsiveness",
+        "mmcss",
+        "gaming"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile' -Name 'SystemResponsiveness' -Value 0 -Type DWord -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile' -Name 'SystemResponsiveness' -Value 20 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile' -Name 'SystemResponsiveness' -EA SilentlyContinue).SystemResponsiveness",
+      "confidence": "High",
+      "why": "Gives all CPU to games/multimedia - may starve background tasks",
+      "whyDE": "Gibt alle CPU an Spiele/Multimedia - kann Hintergrund-Tasks aushungern",
+      "beginnerSafe": false
+    },
+    {
+      "id": "TGF-RSP-005",
+      "name": "Disable Network Throttling Index",
+      "nameDE": "Netzwerk-Drosselungsindex deaktivieren",
+      "description": "Remove network throttling during multimedia playback",
+      "descriptionDE": "Netzwerk-Drosselung während Multimedia-Wiedergabe entfernen",
+      "category": "responsiveness",
+      "risk": "Fast",
+      "recommendation": "Recommended",
+      "tags": [
+        "responsiveness",
+        "network",
+        "throttling"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile' -Name 'NetworkThrottlingIndex' -Value 4294967295 -Type DWord -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile' -Name 'NetworkThrottlingIndex' -Value 10 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile' -Name 'NetworkThrottlingIndex' -EA SilentlyContinue).NetworkThrottlingIndex",
+      "confidence": "High",
+      "why": "Prevents network speed reduction during gaming/streaming",
+      "whyDE": "Verhindert Netzwerk-Geschwindigkeitsreduzierung während Gaming/Streaming",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-RSP-006",
+      "name": "Disable Reserved Storage",
+      "nameDE": "Reservierten Speicher deaktivieren",
+      "description": "Reclaim 7GB+ reserved for Windows Updates",
+      "descriptionDE": "7GB+ für Windows Updates reserviert zurückgewinnen",
+      "category": "responsiveness",
+      "risk": "Fast",
+      "recommendation": "Recommended",
+      "tags": [
+        "responsiveness",
+        "storage",
+        "disk"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": true,
+      "applyCommand": "dism /Online /Set-ReservedStorageState /State:Disabled",
+      "undoCommand": "dism /Online /Set-ReservedStorageState /State:Enabled",
+      "probeCommand": "(dism /Online /Get-ReservedStorageState 2>$null) -match 'Disabled'",
+      "confidence": "High",
+      "why": "Frees up 7GB+ of disk space",
+      "whyDE": "Gibt 7GB+ Speicherplatz frei",
+      "notes": "May cause update issues on low-space drives",
+      "notesDE": "Kann Update-Probleme bei wenig Speicherplatz verursachen",
+      "beginnerSafe": false
+    },
+    {
+      "id": "TGF-RSP-007",
+      "name": "Disable Storage Sense",
+      "nameDE": "Speicheroptimierung deaktivieren",
+      "description": "Prevent automatic file cleanup",
+      "descriptionDE": "Automatische Dateibereinigung verhindern",
+      "category": "responsiveness",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "responsiveness",
+        "storage",
+        "cleanup"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\StorageSense\\Parameters\\StoragePolicy' -Name '01' -Value 0 -Type DWord -Force -EA SilentlyContinue; New-Item -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\StorageSense\\Parameters\\StoragePolicy' -Force -EA SilentlyContinue | Out-Null; Set-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\StorageSense\\Parameters\\StoragePolicy' -Name '01' -Value 0 -Type DWord -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\StorageSense\\Parameters\\StoragePolicy' -Name '01' -Value 1 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\StorageSense\\Parameters\\StoragePolicy' -Name '01' -EA SilentlyContinue).'01' -eq 0",
+      "confidence": "High",
+      "why": "Prevents unexpected file deletion",
+      "whyDE": "Verhindert unerwartete Dateilöschung",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-RSP-008",
+      "name": "Disable Lock Screen Spotlight",
+      "nameDE": "Sperrbildschirm-Spotlight deaktivieren",
+      "description": "Remove Bing images and ads from lock screen",
+      "descriptionDE": "Bing-Bilder und Werbung vom Sperrbildschirm entfernen",
+      "category": "responsiveness",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "responsiveness",
+        "lockscreen",
+        "ads"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager' -Name 'RotatingLockScreenEnabled' -Value 0 -Type DWord -Force; Set-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager' -Name 'RotatingLockScreenOverlayEnabled' -Value 0 -Type DWord -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager' -Name 'RotatingLockScreenEnabled' -Value 1 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager' -Name 'RotatingLockScreenEnabled' -EA SilentlyContinue).RotatingLockScreenEnabled -eq 0",
+      "confidence": "High",
+      "why": "Faster lock screen, less data usage",
+      "whyDE": "Schnellerer Sperrbildschirm, weniger Datenverbrauch",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-RSP-009",
+      "name": "Show File Extensions",
+      "nameDE": "Dateierweiterungen anzeigen",
+      "description": "Always show file extensions in Explorer",
+      "descriptionDE": "Dateierweiterungen im Explorer immer anzeigen",
+      "category": "responsiveness",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "responsiveness",
+        "explorer",
+        "security"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'HideFileExt' -Value 0 -Type DWord -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'HideFileExt' -Value 1 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'HideFileExt' -EA SilentlyContinue).HideFileExt -eq 0",
+      "confidence": "High",
+      "why": "Security - see real file types to avoid malware",
+      "whyDE": "Sicherheit - echte Dateitypen sehen um Malware zu vermeiden",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-RSP-010",
+      "name": "Disable Search Box Web Suggestions",
+      "nameDE": "Suchfeld Web-Vorschläge deaktivieren",
+      "description": "Local search only - no web suggestions",
+      "descriptionDE": "Nur lokale Suche - keine Web-Vorschläge",
+      "category": "responsiveness",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "responsiveness",
+        "search",
+        "privacy"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "New-Item -Path 'HKCU:\\Software\\Policies\\Microsoft\\Windows\\Explorer' -Force -EA SilentlyContinue | Out-Null; Set-ItemProperty -Path 'HKCU:\\Software\\Policies\\Microsoft\\Windows\\Explorer' -Name 'DisableSearchBoxSuggestions' -Value 1 -Type DWord -Force",
+      "undoCommand": "Remove-ItemProperty -Path 'HKCU:\\Software\\Policies\\Microsoft\\Windows\\Explorer' -Name 'DisableSearchBoxSuggestions' -Force -EA SilentlyContinue",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\Software\\Policies\\Microsoft\\Windows\\Explorer' -Name 'DisableSearchBoxSuggestions' -EA SilentlyContinue).DisableSearchBoxSuggestions -eq 1",
+      "confidence": "High",
+      "why": "Faster local search, more privacy",
+      "whyDE": "Schnellere lokale Suche, mehr Privatsphäre",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-RSP-011",
+      "name": "Disable Cortana",
+      "nameDE": "Cortana deaktivieren",
+      "description": "Completely disable Cortana assistant",
+      "descriptionDE": "Cortana Assistent komplett deaktivieren",
+      "category": "responsiveness",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "responsiveness",
+        "cortana",
+        "assistant"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "New-Item -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\Windows Search' -Force -EA SilentlyContinue | Out-Null; Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\Windows Search' -Name 'AllowCortana' -Value 0 -Type DWord -Force; Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\Windows Search' -Name 'DisableWebSearch' -Value 1 -Type DWord -Force; Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\Windows Search' -Name 'AllowSearchToUseLocation' -Value 0 -Type DWord -Force; Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\Windows Search' -Name 'ConnectedSearchUseWeb' -Value 0 -Type DWord -Force",
+      "undoCommand": "Remove-Item -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\Windows Search' -Recurse -Force -EA SilentlyContinue",
+      "probeCommand": "(Get-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\Windows Search' -Name 'AllowCortana' -EA SilentlyContinue).AllowCortana -eq 0",
+      "confidence": "High",
+      "why": "Removes background Cortana process and web search",
+      "whyDE": "Entfernt Cortana-Hintergrundprozess und Websuche",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-RSP-012",
+      "name": "Disable Remote Registry Service",
+      "nameDE": "Remote-Registry Dienst deaktivieren",
+      "description": "Disable remote registry access",
+      "descriptionDE": "Remote-Registry-Zugriff deaktivieren",
+      "category": "responsiveness",
+      "risk": "Fast",
+      "recommendation": "Recommended",
+      "tags": [
+        "responsiveness",
+        "security",
+        "service"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Stop-Service -Name 'RemoteRegistry' -Force -EA SilentlyContinue; Set-Service -Name 'RemoteRegistry' -StartupType Disabled -EA SilentlyContinue",
+      "undoCommand": "Set-Service -Name 'RemoteRegistry' -StartupType Manual -EA SilentlyContinue",
+      "probeCommand": "(Get-Service -Name 'RemoteRegistry' -EA SilentlyContinue).StartType -eq 'Disabled'",
+      "confidence": "High",
+      "why": "Security - prevents remote registry access",
+      "whyDE": "Sicherheit - verhindert Remote-Registry-Zugriff",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-RSP-013",
+      "name": "Disable Windows Error Reporting",
+      "nameDE": "Windows Fehlerberichterstattung deaktivieren",
+      "description": "Disable crash report sending to Microsoft",
+      "descriptionDE": "Absturzbericht-Sendung an Microsoft deaktivieren",
+      "category": "responsiveness",
+      "risk": "Fast",
+      "recommendation": "Recommended",
+      "tags": [
+        "responsiveness",
+        "privacy",
+        "telemetry"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Stop-Service -Name 'WerSvc' -Force -EA SilentlyContinue; Set-Service -Name 'WerSvc' -StartupType Disabled -EA SilentlyContinue",
+      "undoCommand": "Set-Service -Name 'WerSvc' -StartupType Manual -EA SilentlyContinue",
+      "probeCommand": "(Get-Service -Name 'WerSvc' -EA SilentlyContinue).StartType -eq 'Disabled'",
+      "confidence": "High",
+      "why": "Privacy - stops sending crash data to Microsoft",
+      "whyDE": "Privatsphäre - stoppt Senden von Absturzdaten an Microsoft",
+      "notes": "May make debugging crashes harder",
+      "notesDE": "Kann Debuggen von Abstürzen erschweren",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-RSP-014",
+      "name": "Disable Fax Service",
+      "nameDE": "Fax-Dienst deaktivieren",
+      "description": "Disable legacy fax service",
+      "descriptionDE": "Veralteten Fax-Dienst deaktivieren",
+      "category": "responsiveness",
+      "risk": "Fast",
+      "recommendation": "Recommended",
+      "tags": [
+        "responsiveness",
+        "legacy",
+        "service"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Stop-Service -Name 'Fax' -Force -EA SilentlyContinue; Set-Service -Name 'Fax' -StartupType Disabled -EA SilentlyContinue",
+      "undoCommand": "Set-Service -Name 'Fax' -StartupType Manual -EA SilentlyContinue",
+      "probeCommand": "(Get-Service -Name 'Fax' -EA SilentlyContinue).StartType -eq 'Disabled'",
+      "confidence": "High",
+      "why": "Legacy service - nobody uses fax anymore",
+      "whyDE": "Veralteter Dienst - niemand nutzt mehr Fax",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-RSP-015",
+      "name": "Disable Windows Media Player Network Sharing",
+      "nameDE": "Windows Media Player Netzwerkfreigabe deaktivieren",
+      "description": "Disable DLNA media streaming service",
+      "descriptionDE": "DLNA-Medien-Streaming-Dienst deaktivieren",
+      "category": "responsiveness",
+      "risk": "Fast",
+      "recommendation": "Recommended",
+      "tags": [
+        "responsiveness",
+        "media",
+        "service"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Stop-Service -Name 'WMPNetworkSvc' -Force -EA SilentlyContinue; Set-Service -Name 'WMPNetworkSvc' -StartupType Disabled -EA SilentlyContinue",
+      "undoCommand": "Set-Service -Name 'WMPNetworkSvc' -StartupType Manual -EA SilentlyContinue",
+      "probeCommand": "(Get-Service -Name 'WMPNetworkSvc' -EA SilentlyContinue).StartType -eq 'Disabled'",
+      "confidence": "High",
+      "why": "Not needed unless streaming to TVs/devices",
+      "whyDE": "Nicht benötigt außer bei Streaming zu TVs/Geräten",
+      "beginnerSafe": true
+    }
+  ]
+}

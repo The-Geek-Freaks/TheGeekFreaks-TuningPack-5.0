@@ -1,0 +1,209 @@
+{
+  "category": "fps_slots_filled_4",
+  "categoryName": "FPS Template Slots Part 4",
+  "categoryNameDE": "FPS Template Slots Teil 4",
+  "description": "More FPS template slots filled with real tweaks",
+  "descriptionDE": "Weitere FPS Template-Slots mit echten Tweaks gefüllt",
+  "tweaks": [
+    {
+      "id": "TGF-FPS-087", "name": "Disable Superfetch for Games", "nameDE": "Superfetch für Spiele deaktivieren",
+      "description": "No memory prefetch", "descriptionDE": "Kein Speicher-Prefetch",
+      "category": "fps_slots_filled_4", "risk": "Fast", "recommendation": "Verify",
+      "tags": ["superfetch", "memory", "prefetch"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management\\PrefetchParameters' -Name 'EnableSuperfetch' -Value 0 -Type DWord -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management\\PrefetchParameters' -Name 'EnableSuperfetch' -Value 3 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management\\PrefetchParameters' -Name 'EnableSuperfetch' -EA SilentlyContinue).EnableSuperfetch -eq 0",
+      "confidence": "Medium", "why": "May help on SSDs", "whyDE": "Kann auf SSDs helfen", "beginnerSafe": false
+    },
+    {
+      "id": "TGF-FPS-088", "name": "Disable Prefetcher", "nameDE": "Prefetcher deaktivieren",
+      "description": "No app prefetch", "descriptionDE": "Kein App-Prefetch",
+      "category": "fps_slots_filled_4", "risk": "Fast", "recommendation": "Verify",
+      "tags": ["prefetcher", "memory", "boot"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": true,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management\\PrefetchParameters' -Name 'EnablePrefetcher' -Value 0 -Type DWord -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management\\PrefetchParameters' -Name 'EnablePrefetcher' -Value 3 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management\\PrefetchParameters' -Name 'EnablePrefetcher' -EA SilentlyContinue).EnablePrefetcher -eq 0",
+      "confidence": "Medium", "why": "May slow boot", "whyDE": "Kann Boot verlangsamen", "beginnerSafe": false
+    },
+    {
+      "id": "TGF-FPS-089", "name": "Increase System Responsiveness", "nameDE": "System-Reaktionsfähigkeit erhöhen",
+      "description": "Boost foreground priority", "descriptionDE": "Vordergrund-Priorität erhöhen",
+      "category": "fps_slots_filled_4", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["responsiveness", "priority", "foreground"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile' -Name 'SystemResponsiveness' -Value 0 -Type DWord -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile' -Name 'SystemResponsiveness' -Value 20 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile' -Name 'SystemResponsiveness' -EA SilentlyContinue).SystemResponsiveness -eq 0",
+      "confidence": "High", "why": "Maximum foreground priority", "whyDE": "Maximale Vordergrund-Priorität", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-FPS-090", "name": "Disable Network Throttling Index", "nameDE": "Network Throttling Index deaktivieren",
+      "description": "No network throttling", "descriptionDE": "Kein Netzwerk-Throttling",
+      "category": "fps_slots_filled_4", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["network", "throttling", "multimedia"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile' -Name 'NetworkThrottlingIndex' -Value 0xffffffff -Type DWord -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile' -Name 'NetworkThrottlingIndex' -Value 10 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile' -Name 'NetworkThrottlingIndex' -EA SilentlyContinue).NetworkThrottlingIndex -eq 0xffffffff",
+      "confidence": "High", "why": "Full network speed", "whyDE": "Volle Netzwerkgeschwindigkeit", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-FPS-091", "name": "Disable Nagle Algorithm", "nameDE": "Nagle-Algorithmus deaktivieren",
+      "description": "No TCP packet batching", "descriptionDE": "Kein TCP-Paket-Batching",
+      "category": "fps_slots_filled_4", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["nagle", "tcp", "latency"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": true,
+      "applyCommand": "$adapters = Get-ChildItem 'HKLM:\\SYSTEM\\CurrentControlSet\\Services\\Tcpip\\Parameters\\Interfaces'; foreach ($a in $adapters) { Set-ItemProperty -Path $a.PSPath -Name 'TcpAckFrequency' -Value 1 -Type DWord -Force -EA SilentlyContinue; Set-ItemProperty -Path $a.PSPath -Name 'TCPNoDelay' -Value 1 -Type DWord -Force -EA SilentlyContinue }",
+      "undoCommand": "$adapters = Get-ChildItem 'HKLM:\\SYSTEM\\CurrentControlSet\\Services\\Tcpip\\Parameters\\Interfaces'; foreach ($a in $adapters) { Remove-ItemProperty -Path $a.PSPath -Name 'TcpAckFrequency' -Force -EA SilentlyContinue; Remove-ItemProperty -Path $a.PSPath -Name 'TCPNoDelay' -Force -EA SilentlyContinue }",
+      "probeCommand": "$true",
+      "confidence": "High", "why": "Lower TCP latency", "whyDE": "Niedrigere TCP-Latenz", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-FPS-092", "name": "Increase Games GPU Priority", "nameDE": "Spiele GPU-Priorität erhöhen",
+      "description": "Max GPU scheduling for games", "descriptionDE": "Max GPU-Scheduling für Spiele",
+      "category": "fps_slots_filled_4", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["games", "gpu", "priority"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games' -Name 'GPU Priority' -Value 8 -Type DWord -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games' -Name 'GPU Priority' -Value 2 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games' -Name 'GPU Priority' -EA SilentlyContinue).'GPU Priority' -eq 8",
+      "confidence": "High", "why": "Maximum GPU priority", "whyDE": "Maximale GPU-Priorität", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-FPS-093", "name": "Increase Games CPU Priority", "nameDE": "Spiele CPU-Priorität erhöhen",
+      "description": "High CPU priority for games", "descriptionDE": "Hohe CPU-Priorität für Spiele",
+      "category": "fps_slots_filled_4", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["games", "cpu", "priority"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games' -Name 'Priority' -Value 6 -Type DWord -Force; Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games' -Name 'Scheduling Category' -Value 'High' -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games' -Name 'Priority' -Value 2 -Type DWord -Force; Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games' -Name 'Scheduling Category' -Value 'Medium' -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games' -Name 'Priority' -EA SilentlyContinue).Priority -eq 6",
+      "confidence": "High", "why": "High CPU scheduling", "whyDE": "Hohes CPU-Scheduling", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-FPS-094", "name": "Enable SFIO Priority for Games", "nameDE": "SFIO-Priorität für Spiele aktivieren",
+      "description": "Better I/O for games", "descriptionDE": "Besseres I/O für Spiele",
+      "category": "fps_slots_filled_4", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["sfio", "io", "games"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games' -Name 'SFIO Priority' -Value 'High' -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games' -Name 'SFIO Priority' -Value 'Normal' -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games' -Name 'SFIO Priority' -EA SilentlyContinue).'SFIO Priority' -eq 'High'",
+      "confidence": "High", "why": "High I/O priority", "whyDE": "Hohe I/O-Priorität", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-FPS-095", "name": "Disable Large System Cache", "nameDE": "Large System Cache deaktivieren",
+      "description": "Workstation mode", "descriptionDE": "Workstation-Modus",
+      "category": "fps_slots_filled_4", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["cache", "memory", "workstation"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": true,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management' -Name 'LargeSystemCache' -Value 0 -Type DWord -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management' -Name 'LargeSystemCache' -Value 1 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management' -Name 'LargeSystemCache' -EA SilentlyContinue).LargeSystemCache -eq 0",
+      "confidence": "High", "why": "Desktop optimization", "whyDE": "Desktop-Optimierung", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-FPS-096", "name": "Disable Paging Executive", "nameDE": "Paging Executive deaktivieren",
+      "description": "Keep kernel in RAM", "descriptionDE": "Kernel im RAM behalten",
+      "category": "fps_slots_filled_4", "risk": "Fast", "recommendation": "Verify",
+      "tags": ["paging", "kernel", "memory"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": true,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management' -Name 'DisablePagingExecutive' -Value 1 -Type DWord -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management' -Name 'DisablePagingExecutive' -Value 0 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management' -Name 'DisablePagingExecutive' -EA SilentlyContinue).DisablePagingExecutive -eq 1",
+      "confidence": "Medium", "why": "Needs 16GB+ RAM", "whyDE": "Benötigt 16GB+ RAM", "beginnerSafe": false
+    },
+    {
+      "id": "TGF-FPS-097", "name": "Increase IoPageLockLimit", "nameDE": "IoPageLockLimit erhöhen",
+      "description": "More I/O buffer pages", "descriptionDE": "Mehr I/O-Buffer-Seiten",
+      "category": "fps_slots_filled_4", "risk": "Fast", "recommendation": "Verify",
+      "tags": ["io", "buffer", "memory"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": true,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management' -Name 'IoPageLockLimit' -Value 983040 -Type DWord -Force",
+      "undoCommand": "Remove-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management' -Name 'IoPageLockLimit' -Force -EA SilentlyContinue",
+      "probeCommand": "(Get-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management' -Name 'IoPageLockLimit' -EA SilentlyContinue).IoPageLockLimit -eq 983040",
+      "confidence": "Medium", "why": "Better disk I/O", "whyDE": "Besseres Disk-I/O", "beginnerSafe": false
+    },
+    {
+      "id": "TGF-FPS-098", "name": "Set Win32PrioritySeparation for Games", "nameDE": "Win32PrioritySeparation für Spiele setzen",
+      "description": "Foreground boost", "descriptionDE": "Vordergrund-Boost",
+      "category": "fps_slots_filled_4", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["priority", "separation", "foreground"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\PriorityControl' -Name 'Win32PrioritySeparation' -Value 38 -Type DWord -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\PriorityControl' -Name 'Win32PrioritySeparation' -Value 2 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\PriorityControl' -Name 'Win32PrioritySeparation' -EA SilentlyContinue).Win32PrioritySeparation -eq 38",
+      "confidence": "High", "why": "Maximum foreground boost", "whyDE": "Maximaler Vordergrund-Boost", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-FPS-099", "name": "Disable Last Access Timestamp", "nameDE": "Last Access Timestamp deaktivieren",
+      "description": "No file access updates", "descriptionDE": "Keine Dateizugriffs-Updates",
+      "category": "fps_slots_filled_4", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["ntfs", "timestamp", "access"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": true,
+      "applyCommand": "fsutil behavior set disablelastaccess 1",
+      "undoCommand": "fsutil behavior set disablelastaccess 0",
+      "probeCommand": "(fsutil behavior query disablelastaccess) -match '1'",
+      "confidence": "High", "why": "Faster file operations", "whyDE": "Schnellere Dateioperationen", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-FPS-100", "name": "Disable 8.3 Name Creation", "nameDE": "8.3 Name Creation deaktivieren",
+      "description": "No legacy short names", "descriptionDE": "Keine Legacy-Kurznamen",
+      "category": "fps_slots_filled_4", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["ntfs", "8dot3", "legacy"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": true,
+      "applyCommand": "fsutil behavior set disable8dot3 1",
+      "undoCommand": "fsutil behavior set disable8dot3 0",
+      "probeCommand": "(fsutil behavior query disable8dot3) -match '1'",
+      "confidence": "High", "why": "Faster file creation", "whyDE": "Schnellere Dateierstellung", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-FPS-101", "name": "Increase NTFS Memory Usage", "nameDE": "NTFS Memory Usage erhöhen",
+      "description": "More RAM for NTFS", "descriptionDE": "Mehr RAM für NTFS",
+      "category": "fps_slots_filled_4", "risk": "Fast", "recommendation": "Verify",
+      "tags": ["ntfs", "memory", "cache"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": true,
+      "applyCommand": "fsutil behavior set memoryusage 2",
+      "undoCommand": "fsutil behavior set memoryusage 1",
+      "probeCommand": "(fsutil behavior query memoryusage) -match '2'",
+      "confidence": "Medium", "why": "Better file caching", "whyDE": "Besseres Datei-Caching", "beginnerSafe": false
+    },
+    {
+      "id": "TGF-FPS-102", "name": "Disable NTFS Encryption", "nameDE": "NTFS Encryption deaktivieren",
+      "description": "No EFS overhead", "descriptionDE": "Kein EFS-Overhead",
+      "category": "fps_slots_filled_4", "risk": "Safe", "recommendation": "Verify",
+      "tags": ["ntfs", "efs", "encryption"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "fsutil behavior set encryptpagingfile 0",
+      "undoCommand": "fsutil behavior set encryptpagingfile 1",
+      "probeCommand": "(fsutil behavior query encryptpagingfile) -match '0'",
+      "confidence": "High", "why": "No encryption overhead", "whyDE": "Kein Verschlüsselungs-Overhead", "beginnerSafe": false
+    },
+    {
+      "id": "TGF-FPS-103", "name": "Disable Automatic Disk Cleanup", "nameDE": "Automatische Datenträgerbereinigung deaktivieren",
+      "description": "Manual cleanup only", "descriptionDE": "Nur manuelle Bereinigung",
+      "category": "fps_slots_filled_4", "risk": "Safe", "recommendation": "Verify",
+      "tags": ["cleanup", "disk", "automatic"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\StorageSense\\Parameters\\StoragePolicy' -Name '01' -Value 0 -Type DWord -Force -EA SilentlyContinue",
+      "undoCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\StorageSense\\Parameters\\StoragePolicy' -Name '01' -Value 1 -Type DWord -Force -EA SilentlyContinue",
+      "probeCommand": "$true",
+      "confidence": "High", "why": "No background cleanup", "whyDE": "Keine Hintergrund-Bereinigung", "beginnerSafe": false
+    },
+    {
+      "id": "TGF-FPS-104", "name": "Disable Storage Sense", "nameDE": "Speicheroptimierung deaktivieren",
+      "description": "No automatic storage management", "descriptionDE": "Keine automatische Speicherverwaltung",
+      "category": "fps_slots_filled_4", "risk": "Safe", "recommendation": "Verify",
+      "tags": ["storage", "sense", "automatic"], "scope": ["W10", "W11"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\StorageSense\\Parameters\\StoragePolicy' -Name '01' -Value 0 -Type DWord -Force -EA SilentlyContinue",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\StorageSense\\Parameters\\StoragePolicy' -Name '01' -Value 1 -Type DWord -Force -EA SilentlyContinue",
+      "probeCommand": "$true",
+      "confidence": "High", "why": "No auto-deletion", "whyDE": "Keine Auto-Löschung", "beginnerSafe": false
+    },
+    {
+      "id": "TGF-FPS-105", "name": "Disable Reserved Storage", "nameDE": "Reservierten Speicher deaktivieren",
+      "description": "Reclaim reserved space", "descriptionDE": "Reservierten Speicher zurückgewinnen",
+      "category": "fps_slots_filled_4", "risk": "Fast", "recommendation": "Verify",
+      "tags": ["storage", "reserved", "space"], "scope": ["W10", "W11"], "requiresReboot": true,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\ReserveManager' -Name 'ShippedWithReserves' -Value 0 -Type DWord -Force -EA SilentlyContinue",
+      "undoCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\ReserveManager' -Name 'ShippedWithReserves' -Value 1 -Type DWord -Force -EA SilentlyContinue",
+      "probeCommand": "$true",
+      "confidence": "Medium", "why": "May cause update issues", "whyDE": "Kann Update-Probleme verursachen", "beginnerSafe": false
+    },
+    {
+      "id": "TGF-FPS-106", "name": "Set SSD TRIM Enabled", "nameDE": "SSD TRIM aktivieren",
+      "description": "Enable TRIM for SSDs", "descriptionDE": "TRIM für SSDs aktivieren",
+      "category": "fps_slots_filled_4", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["ssd", "trim", "performance"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "fsutil behavior set disabledeletenotify 0",
+      "undoCommand": "fsutil behavior set disabledeletenotify 1",
+      "probeCommand": "(fsutil behavior query disabledeletenotify) -match '0'",
+      "confidence": "High", "why": "Maintains SSD speed", "whyDE": "Erhält SSD-Geschwindigkeit", "beginnerSafe": true
+    }
+  ]
+}

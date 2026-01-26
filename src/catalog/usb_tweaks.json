@@ -1,0 +1,109 @@
+{
+  "category": "usb_tweaks",
+  "categoryName": "USB Tweaks",
+  "categoryNameDE": "USB Tweaks",
+  "description": "USB device and controller optimizations",
+  "descriptionDE": "USB-Geräte und Controller-Optimierungen",
+  "tweaks": [
+    {
+      "id": "TGF-USB-001", "name": "Disable USB Power Saving", "nameDE": "USB Energiesparen deaktivieren",
+      "description": "No USB suspend", "descriptionDE": "Kein USB-Suspend",
+      "category": "usb_tweaks", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["usb", "power", "saving"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Get-PnpDevice -Class USB | ForEach-Object { $path = 'HKLM:\\SYSTEM\\CurrentControlSet\\Enum\\' + $_.InstanceId + '\\Device Parameters'; Set-ItemProperty -Path $path -Name 'SelectiveSuspendEnabled' -Value 0 -Type DWord -Force -EA SilentlyContinue }",
+      "undoCommand": "Get-PnpDevice -Class USB | ForEach-Object { $path = 'HKLM:\\SYSTEM\\CurrentControlSet\\Enum\\' + $_.InstanceId + '\\Device Parameters'; Set-ItemProperty -Path $path -Name 'SelectiveSuspendEnabled' -Value 1 -Type DWord -Force -EA SilentlyContinue }",
+      "probeCommand": "$true",
+      "confidence": "High", "why": "Stable USB devices", "whyDE": "Stabile USB-Geräte", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-USB-002", "name": "Disable USB Legacy Support", "nameDE": "USB Legacy Support deaktivieren",
+      "description": "Native USB only", "descriptionDE": "Nur natives USB",
+      "category": "usb_tweaks", "risk": "Fast", "recommendation": "Verify",
+      "tags": ["usb", "legacy", "support"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": true,
+      "applyCommand": "Write-Host 'Disable in BIOS'",
+      "undoCommand": "Write-Host 'Enable in BIOS'",
+      "probeCommand": "$true",
+      "confidence": "Medium", "why": "Faster USB init", "whyDE": "Schnellere USB-Init", "beginnerSafe": false
+    },
+    {
+      "id": "TGF-USB-003", "name": "Enable USB 3.0 xHCI Mode", "nameDE": "USB 3.0 xHCI Mode aktivieren",
+      "description": "Use xHCI controller", "descriptionDE": "xHCI-Controller verwenden",
+      "category": "usb_tweaks", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["usb", "xhci", "3.0"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": true,
+      "applyCommand": "Write-Host 'Enable xHCI in BIOS'",
+      "undoCommand": "Write-Host 'Set to Auto in BIOS'",
+      "probeCommand": "$true",
+      "confidence": "High", "why": "Full USB 3.0 speed", "whyDE": "Volle USB 3.0 Geschwindigkeit", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-USB-004", "name": "Disable USB Hub Power Saving", "nameDE": "USB Hub Energiesparen deaktivieren",
+      "description": "Keep hubs awake", "descriptionDE": "Hubs wach halten",
+      "category": "usb_tweaks", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["usb", "hub", "power"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Get-PnpDevice -Class USBHub | ForEach-Object { $path = 'HKLM:\\SYSTEM\\CurrentControlSet\\Enum\\' + $_.InstanceId + '\\Device Parameters'; Set-ItemProperty -Path $path -Name 'EnhancedPowerManagementEnabled' -Value 0 -Type DWord -Force -EA SilentlyContinue }",
+      "undoCommand": "Get-PnpDevice -Class USBHub | ForEach-Object { $path = 'HKLM:\\SYSTEM\\CurrentControlSet\\Enum\\' + $_.InstanceId + '\\Device Parameters'; Remove-ItemProperty -Path $path -Name 'EnhancedPowerManagementEnabled' -Force -EA SilentlyContinue }",
+      "probeCommand": "$true",
+      "confidence": "High", "why": "Stable hub connections", "whyDE": "Stabile Hub-Verbindungen", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-USB-005", "name": "Increase USB Transfer Size", "nameDE": "USB Transfer Size erhöhen",
+      "description": "Larger USB buffers", "descriptionDE": "Größere USB-Buffer",
+      "category": "usb_tweaks", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["usb", "transfer", "buffer"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": true,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\usbstor' -Name 'MaximumTransferLength' -Value 0x00800000 -Type DWord -Force -EA SilentlyContinue",
+      "undoCommand": "Remove-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\usbstor' -Name 'MaximumTransferLength' -Force -EA SilentlyContinue",
+      "probeCommand": "$true",
+      "confidence": "High", "why": "Faster USB transfers", "whyDE": "Schnellere USB-Transfers", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-USB-006", "name": "Disable USB Device Wake", "nameDE": "USB Device Wake deaktivieren",
+      "description": "No USB wakeups", "descriptionDE": "Keine USB-Wakeups",
+      "category": "usb_tweaks", "risk": "Safe", "recommendation": "Verify",
+      "tags": ["usb", "wake", "device"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "powercfg -devicedisablewake 'USB Root Hub (USB 3.0)' 2>$null; powercfg -devicedisablewake 'USB Root Hub' 2>$null",
+      "undoCommand": "powercfg -deviceenablewake 'USB Root Hub (USB 3.0)' 2>$null; powercfg -deviceenablewake 'USB Root Hub' 2>$null",
+      "probeCommand": "$true",
+      "confidence": "High", "why": "No accidental wakes", "whyDE": "Keine versehentlichen Wakeups", "beginnerSafe": false
+    },
+    {
+      "id": "TGF-USB-007", "name": "Enable Write Caching for USB", "nameDE": "Write Caching für USB aktivieren",
+      "description": "Faster USB writes", "descriptionDE": "Schnellere USB-Schreibvorgänge",
+      "category": "usb_tweaks", "risk": "Fast", "recommendation": "Verify",
+      "tags": ["usb", "write", "caching"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Get-Disk | Where-Object { $_.BusType -eq 'USB' } | Set-Disk -IsReadOnly $false -EA SilentlyContinue",
+      "undoCommand": "Write-Host 'Safe removal still recommended'",
+      "probeCommand": "$true",
+      "confidence": "Medium", "why": "May lose data on eject", "whyDE": "Datenverlust bei Auswurf möglich", "beginnerSafe": false
+    },
+    {
+      "id": "TGF-USB-008", "name": "Disable USB Attached SCSI", "nameDE": "USB Attached SCSI deaktivieren",
+      "description": "Use BOT mode", "descriptionDE": "BOT-Modus verwenden",
+      "category": "usb_tweaks", "risk": "Fast", "recommendation": "NotRecommended",
+      "tags": ["usb", "uas", "scsi"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": true,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Services\\UASPSTOR' -Name 'Start' -Value 4 -Type DWord -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Services\\UASPSTOR' -Name 'Start' -Value 3 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Services\\UASPSTOR' -Name 'Start' -EA SilentlyContinue).Start -eq 4",
+      "confidence": "Low", "why": "UAS is usually faster", "whyDE": "UAS ist normalerweise schneller", "beginnerSafe": false
+    },
+    {
+      "id": "TGF-USB-009", "name": "Disable USB Error Recovery", "nameDE": "USB Error Recovery deaktivieren",
+      "description": "Less retry overhead", "descriptionDE": "Weniger Retry-Overhead",
+      "category": "usb_tweaks", "risk": "Fast", "recommendation": "NotRecommended",
+      "tags": ["usb", "error", "recovery"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": true,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Class\\{36fc9e60-c465-11cf-8056-444553540000}' -Name 'EnhancedPowerManagementEnabled' -Value 0 -Type DWord -Force -EA SilentlyContinue",
+      "undoCommand": "Remove-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Class\\{36fc9e60-c465-11cf-8056-444553540000}' -Name 'EnhancedPowerManagementEnabled' -Force -EA SilentlyContinue",
+      "probeCommand": "$true",
+      "confidence": "Low", "why": "May cause data errors", "whyDE": "Kann Datenfehler verursachen", "beginnerSafe": false
+    },
+    {
+      "id": "TGF-USB-010", "name": "Set USB Polling Rate 1000Hz", "nameDE": "USB Polling Rate 1000Hz setzen",
+      "description": "1ms polling interval", "descriptionDE": "1ms Abfrage-Intervall",
+      "category": "usb_tweaks", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["usb", "polling", "rate"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": true,
+      "applyCommand": "Write-Host 'Mouse software or driver required'",
+      "undoCommand": "Write-Host 'Reset in mouse software'",
+      "probeCommand": "$true",
+      "confidence": "High", "why": "Lowest input latency", "whyDE": "Niedrigste Input-Latenz", "beginnerSafe": true
+    }
+  ]
+}

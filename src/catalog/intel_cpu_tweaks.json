@@ -1,0 +1,288 @@
+{
+  "category": "intel_cpu_tweaks",
+  "categoryName": "Intel CPU Tweaks",
+  "categoryNameDE": "Intel CPU Tweaks",
+  "description": "Intel-specific CPU optimizations",
+  "descriptionDE": "Intel-spezifische CPU-Optimierungen",
+  "tweaks": [
+    {
+      "id": "TGF-INTL-001",
+      "name": "Disable Intel Speed Shift (EPP)",
+      "nameDE": "Intel Speed Shift (EPP) deaktivieren",
+      "description": "Full CPU control",
+      "descriptionDE": "Volle CPU-Kontrolle",
+      "category": "intel_cpu_tweaks",
+      "risk": "Fast",
+      "recommendation": "Verify",
+      "tags": [
+        "intel",
+        "speedshift",
+        "epp"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": true,
+      "applyCommand": "powercfg -setacvalueindex scheme_current sub_processor PERFEPP 0; powercfg -setactive scheme_current",
+      "undoCommand": "powercfg -setacvalueindex scheme_current sub_processor PERFEPP 100; powercfg -setactive scheme_current",
+      "probeCommand": "$true",
+      "confidence": "Medium",
+      "why": "Maximum CPU performance",
+      "whyDE": "Maximale CPU-Leistung",
+      "beginnerSafe": false
+    },
+    {
+      "id": "TGF-INTL-002",
+      "name": "Set Intel Turbo Boost Max 3.0",
+      "nameDE": "Intel Turbo Boost Max 3.0 setzen",
+      "description": "Enable ITBM3",
+      "descriptionDE": "ITBM3 aktivieren",
+      "category": "intel_cpu_tweaks",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "intel",
+        "turbo",
+        "boost"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "powercfg -setacvalueindex scheme_current sub_processor PERFBOOSTMODE 2; powercfg -setactive scheme_current",
+      "undoCommand": "powercfg -setacvalueindex scheme_current sub_processor PERFBOOSTMODE 0; powercfg -setactive scheme_current",
+      "probeCommand": "$true",
+      "confidence": "High",
+      "why": "Maximum turbo frequency",
+      "whyDE": "Maximale Turbo-Frequenz",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-INTL-003",
+      "name": "Disable C-States",
+      "nameDE": "C-States deaktivieren",
+      "description": "No CPU idle states",
+      "descriptionDE": "Keine CPU-Idle-States",
+      "category": "intel_cpu_tweaks",
+      "risk": "Fast",
+      "recommendation": "Verify",
+      "tags": [
+        "intel",
+        "cstates",
+        "idle"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "powercfg -setacvalueindex scheme_current sub_processor IDLESTATEMAX 0; powercfg -setactive scheme_current",
+      "undoCommand": "powercfg -setacvalueindex scheme_current sub_processor IDLESTATEMAX 100; powercfg -setactive scheme_current",
+      "probeCommand": "$true",
+      "confidence": "Medium",
+      "why": "No wakeup latency",
+      "whyDE": "Keine Aufwach-Latenz",
+      "beginnerSafe": false
+    },
+    {
+      "id": "TGF-INTL-004",
+      "name": "Disable Intel SpeedStep",
+      "nameDE": "Intel SpeedStep deaktivieren",
+      "description": "Fixed CPU frequency",
+      "descriptionDE": "Feste CPU-Frequenz",
+      "category": "intel_cpu_tweaks",
+      "risk": "Fast",
+      "recommendation": "NotRecommended",
+      "tags": [
+        "intel",
+        "speedstep",
+        "frequency"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": true,
+      "applyCommand": "powercfg -setacvalueindex scheme_current sub_processor PROCTHROTTLEMIN 100; powercfg -setacvalueindex scheme_current sub_processor PROCTHROTTLEMAX 100; powercfg -setactive scheme_current",
+      "undoCommand": "powercfg -setacvalueindex scheme_current sub_processor PROCTHROTTLEMIN 5; powercfg -setacvalueindex scheme_current sub_processor PROCTHROTTLEMAX 100; powercfg -setactive scheme_current",
+      "probeCommand": "$true",
+      "confidence": "Low",
+      "why": "High power consumption",
+      "whyDE": "Hoher Stromverbrauch",
+      "beginnerSafe": false
+    },
+    {
+      "id": "TGF-INTL-005",
+      "name": "Disable Intel Thermal Throttling",
+      "nameDE": "Intel Thermal Throttling deaktivieren",
+      "description": "No thermal limits",
+      "descriptionDE": "Keine thermischen Limits",
+      "category": "intel_cpu_tweaks",
+      "risk": "Experimental",
+      "recommendation": "NotRecommended",
+      "tags": [
+        "intel",
+        "thermal",
+        "throttling"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Power\\PowerThrottling' -Name 'PowerThrottlingOff' -Value 1 -Type DWord -Force -EA SilentlyContinue",
+      "undoCommand": "Remove-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Power\\PowerThrottling' -Name 'PowerThrottlingOff' -Force -EA SilentlyContinue",
+      "probeCommand": "$true",
+      "confidence": "Low",
+      "why": "Risk of overheating",
+      "whyDE": "Überhitzungsgefahr",
+      "beginnerSafe": false
+    },
+    {
+      "id": "TGF-INTL-006",
+      "name": "Set Performance E-Cores (12th Gen+)",
+      "nameDE": "Performance E-Cores setzen (12. Gen+)",
+      "description": "Optimize hybrid cores",
+      "descriptionDE": "Hybrid-Kerne optimieren",
+      "category": "intel_cpu_tweaks",
+      "risk": "Safe",
+      "recommendation": "Verify",
+      "tags": [
+        "intel",
+        "ecores",
+        "hybrid"
+      ],
+      "scope": [
+        "W10",
+        "W11"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "powercfg -setacvalueindex scheme_current sub_processor HETEROPOLICY 2; powercfg -setactive scheme_current",
+      "undoCommand": "powercfg -setacvalueindex scheme_current sub_processor HETEROPOLICY 0; powercfg -setactive scheme_current",
+      "probeCommand": "$true",
+      "confidence": "Medium",
+      "why": "Better core scheduling",
+      "whyDE": "Bessere Kern-Planung",
+      "beginnerSafe": false
+    },
+    {
+      "id": "TGF-INTL-007",
+      "name": "Disable Intel Management Engine",
+      "nameDE": "Intel Management Engine deaktivieren",
+      "description": "Stop IME service",
+      "descriptionDE": "IME-Service stoppen",
+      "category": "intel_cpu_tweaks",
+      "risk": "Fast",
+      "recommendation": "Verify",
+      "tags": [
+        "intel",
+        "ime",
+        "service"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Stop-Service -Name 'jhi_service' -Force -EA SilentlyContinue; Set-Service -Name 'jhi_service' -StartupType Disabled -EA SilentlyContinue",
+      "undoCommand": "Set-Service -Name 'jhi_service' -StartupType Manual -EA SilentlyContinue",
+      "probeCommand": "(Get-Service -Name 'jhi_service' -EA SilentlyContinue).StartType -eq 'Disabled'",
+      "confidence": "Medium",
+      "why": "Security and performance",
+      "whyDE": "Sicherheit und Leistung",
+      "beginnerSafe": false
+    },
+    {
+      "id": "TGF-INTL-008",
+      "name": "Disable Intel DSA Service",
+      "nameDE": "Intel DSA Service deaktivieren",
+      "description": "Stop driver update service",
+      "descriptionDE": "Treiber-Update-Service stoppen",
+      "category": "intel_cpu_tweaks",
+      "risk": "Fast",
+      "recommendation": "Recommended",
+      "tags": [
+        "intel",
+        "dsa",
+        "update"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Stop-Service -Name 'DSAService' -Force -EA SilentlyContinue; Set-Service -Name 'DSAService' -StartupType Disabled -EA SilentlyContinue",
+      "undoCommand": "Set-Service -Name 'DSAService' -StartupType Automatic -EA SilentlyContinue",
+      "probeCommand": "(Get-Service -Name 'DSAService' -EA SilentlyContinue).StartType -eq 'Disabled'",
+      "confidence": "High",
+      "why": "Manual driver updates",
+      "whyDE": "Manuelle Treiber-Updates",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-INTL-009",
+      "name": "Disable Intel HECI Service",
+      "nameDE": "Intel HECI Service deaktivieren",
+      "description": "Stop management interface",
+      "descriptionDE": "Management-Interface stoppen",
+      "category": "intel_cpu_tweaks",
+      "risk": "Fast",
+      "recommendation": "Verify",
+      "tags": [
+        "intel",
+        "heci",
+        "management"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Stop-Service -Name 'IntelAudioService' -Force -EA SilentlyContinue; Set-Service -Name 'IntelAudioService' -StartupType Disabled -EA SilentlyContinue",
+      "undoCommand": "Set-Service -Name 'IntelAudioService' -StartupType Automatic -EA SilentlyContinue",
+      "probeCommand": "(Get-Service -Name 'IntelAudioService' -EA SilentlyContinue).StartType -eq 'Disabled'",
+      "confidence": "Medium",
+      "why": "May affect some features",
+      "whyDE": "Kann einige Funktionen beeinflussen",
+      "beginnerSafe": false
+    },
+    {
+      "id": "TGF-INTL-010",
+      "name": "Set Intel P-State Performance",
+      "nameDE": "Intel P-State Performance setzen",
+      "description": "Maximum P-state",
+      "descriptionDE": "Maximaler P-State",
+      "category": "intel_cpu_tweaks",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "intel",
+        "pstate",
+        "performance"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "powercfg -setacvalueindex scheme_current sub_processor PERFEPP 0; powercfg -setactive scheme_current",
+      "undoCommand": "powercfg -setacvalueindex scheme_current sub_processor PERFEPP 50; powercfg -setactive scheme_current",
+      "probeCommand": "$true",
+      "confidence": "High",
+      "why": "Maximum CPU frequency",
+      "whyDE": "Maximale CPU-Frequenz",
+      "beginnerSafe": true
+    }
+  ]
+}

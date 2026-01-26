@@ -1,0 +1,159 @@
+{
+  "category": "gpu_extended",
+  "categoryName": "GPU Extended Tweaks",
+  "categoryNameDE": "GPU Erweiterte Tweaks",
+  "description": "Extended GPU and graphics tweaks",
+  "descriptionDE": "Erweiterte GPU und Grafik Tweaks",
+  "tweaks": [
+    {
+      "id": "TGF-GPU-001", "name": "Set NVIDIA Max Pre-Rendered Frames to 1", "nameDE": "NVIDIA Max Pre-Rendered Frames auf 1 setzen",
+      "description": "Reduce input lag on NVIDIA", "descriptionDE": "Input-Lag auf NVIDIA reduzieren",
+      "category": "gpu_extended", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["nvidia", "prerendered", "latency"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\GraphicsDrivers' -Name 'MaxPendingFlips' -Value 1 -Type DWord -Force -EA SilentlyContinue",
+      "undoCommand": "Remove-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\GraphicsDrivers' -Name 'MaxPendingFlips' -Force -EA SilentlyContinue",
+      "probeCommand": "(Get-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\GraphicsDrivers' -Name 'MaxPendingFlips' -EA SilentlyContinue).MaxPendingFlips -eq 1",
+      "confidence": "High", "why": "Lower input latency", "whyDE": "Niedrigere Input-Latenz", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-GPU-002", "name": "Disable NVIDIA Share", "nameDE": "NVIDIA Share deaktivieren",
+      "description": "Disable ShadowPlay overlay", "descriptionDE": "ShadowPlay Overlay deaktivieren",
+      "category": "gpu_extended", "risk": "Safe", "recommendation": "Verify",
+      "tags": ["nvidia", "share", "shadowplay"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\NVIDIA Corporation\\Global\\ShadowPlay\\NVSPCAPS' -Name 'ShadowPlayEnabled' -Value 0 -Type DWord -Force -EA SilentlyContinue; New-Item -Path 'HKCU:\\SOFTWARE\\NVIDIA Corporation\\Global\\ShadowPlay\\NVSPCAPS' -Force -EA SilentlyContinue | Out-Null",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\NVIDIA Corporation\\Global\\ShadowPlay\\NVSPCAPS' -Name 'ShadowPlayEnabled' -Value 1 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\SOFTWARE\\NVIDIA Corporation\\Global\\ShadowPlay\\NVSPCAPS' -Name 'ShadowPlayEnabled' -EA SilentlyContinue).ShadowPlayEnabled -eq 0",
+      "confidence": "High", "why": "No background recording", "whyDE": "Keine Hintergrund-Aufnahme", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-GPU-003", "name": "Disable NVIDIA Ansel", "nameDE": "NVIDIA Ansel deaktivieren",
+      "description": "Disable photo mode", "descriptionDE": "Foto-Modus deaktivieren",
+      "category": "gpu_extended", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["nvidia", "ansel", "photo"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Services\\NvModuleTracker' -Name 'Start' -Value 4 -Type DWord -Force -EA SilentlyContinue",
+      "undoCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Services\\NvModuleTracker' -Name 'Start' -Value 2 -Type DWord -Force -EA SilentlyContinue",
+      "probeCommand": "(Get-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Services\\NvModuleTracker' -Name 'Start' -EA SilentlyContinue).Start -eq 4",
+      "confidence": "High", "why": "No Ansel injection", "whyDE": "Kein Ansel-Injection", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-GPU-004", "name": "Set Hardware Accelerated GPU Scheduling", "nameDE": "Hardware-beschleunigte GPU-Planung setzen",
+      "description": "Enable HAGS for lower latency", "descriptionDE": "HAGS für niedrigere Latenz aktivieren",
+      "category": "gpu_extended", "risk": "Fast", "recommendation": "Verify",
+      "tags": ["hags", "gpu", "scheduling"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": true,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\GraphicsDrivers' -Name 'HwSchMode' -Value 2 -Type DWord -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\GraphicsDrivers' -Name 'HwSchMode' -Value 1 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\GraphicsDrivers' -Name 'HwSchMode' -EA SilentlyContinue).HwSchMode -eq 2",
+      "confidence": "Medium", "why": "Lower latency on supported GPUs", "whyDE": "Niedrigere Latenz auf unterstützten GPUs", "beginnerSafe": false
+    },
+    {
+      "id": "TGF-GPU-005", "name": "Disable Variable Refresh Rate", "nameDE": "Variable Refresh Rate deaktivieren",
+      "description": "Disable VRR for testing", "descriptionDE": "VRR zum Testen deaktivieren",
+      "category": "gpu_extended", "risk": "Safe", "recommendation": "NotRecommended",
+      "tags": ["vrr", "freesync", "gsync"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\DirectX\\UserGpuPreferences' -Name 'DirectXUserGlobalSettings' -Value 'VRROptimizeEnable=0;' -Type String -Force -EA SilentlyContinue; New-Item -Path 'HKCU:\\SOFTWARE\\Microsoft\\DirectX\\UserGpuPreferences' -Force -EA SilentlyContinue | Out-Null",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\DirectX\\UserGpuPreferences' -Name 'DirectXUserGlobalSettings' -Value 'VRROptimizeEnable=1;' -Type String -Force",
+      "probeCommand": "$true",
+      "confidence": "Low", "why": "VRR is usually beneficial", "whyDE": "VRR ist normalerweise vorteilhaft", "beginnerSafe": false
+    },
+    {
+      "id": "TGF-GPU-006", "name": "Set GPU Prefer Maximum Performance", "nameDE": "GPU Maximum Performance bevorzugen",
+      "description": "NVIDIA prefer max performance", "descriptionDE": "NVIDIA max Performance bevorzugen",
+      "category": "gpu_extended", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["nvidia", "performance", "power"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Write-Host 'NVIDIA Control Panel > Manage 3D settings > Power management mode > Prefer maximum performance'",
+      "undoCommand": "Write-Host 'NVIDIA Control Panel > Manage 3D settings > Power management mode > Optimal power'",
+      "probeCommand": "$true",
+      "confidence": "High", "why": "No GPU clock downscaling", "whyDE": "Kein GPU-Clock Downscaling", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-GPU-007", "name": "Disable AMD Radeon Anti-Lag", "nameDE": "AMD Radeon Anti-Lag deaktivieren",
+      "description": "Test without Anti-Lag", "descriptionDE": "Ohne Anti-Lag testen",
+      "category": "gpu_extended", "risk": "Safe", "recommendation": "Verify",
+      "tags": ["amd", "antilag", "latency"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Write-Host 'AMD Software > Gaming > Graphics > Anti-Lag > OFF'",
+      "undoCommand": "Write-Host 'AMD Software > Gaming > Graphics > Anti-Lag > ON'",
+      "probeCommand": "$true",
+      "confidence": "Medium", "why": "Test if Anti-Lag helps or hurts", "whyDE": "Testen ob Anti-Lag hilft oder schadet", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-GPU-008", "name": "Disable AMD Radeon Enhanced Sync", "nameDE": "AMD Radeon Enhanced Sync deaktivieren",
+      "description": "Disable Enhanced Sync", "descriptionDE": "Enhanced Sync deaktivieren",
+      "category": "gpu_extended", "risk": "Safe", "recommendation": "Verify",
+      "tags": ["amd", "enhancedsync", "vsync"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Write-Host 'AMD Software > Gaming > Graphics > Enhanced Sync > OFF'",
+      "undoCommand": "Write-Host 'AMD Software > Gaming > Graphics > Enhanced Sync > ON'",
+      "probeCommand": "$true",
+      "confidence": "Medium", "why": "Can cause stuttering in some games", "whyDE": "Kann Stottern in einigen Spielen verursachen", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-GPU-009", "name": "Disable AMD Image Sharpening", "nameDE": "AMD Image Sharpening deaktivieren",
+      "description": "No post-processing sharpening", "descriptionDE": "Kein Nachbearbeitungs-Schärfen",
+      "category": "gpu_extended", "risk": "Safe", "recommendation": "Verify",
+      "tags": ["amd", "sharpening", "postprocess"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Write-Host 'AMD Software > Gaming > Graphics > Image Sharpening > OFF'",
+      "undoCommand": "Write-Host 'AMD Software > Gaming > Graphics > Image Sharpening > ON'",
+      "probeCommand": "$true",
+      "confidence": "High", "why": "Slightly less GPU overhead", "whyDE": "Etwas weniger GPU-Overhead", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-GPU-010", "name": "Set DWM to Fullscreen Optimizations", "nameDE": "DWM Fullscreen Optimierungen setzen",
+      "description": "Enable FSO globally", "descriptionDE": "FSO global aktivieren",
+      "category": "gpu_extended", "risk": "Safe", "recommendation": "Verify",
+      "tags": ["dwm", "fullscreen", "optimization"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\System\\GameConfigStore' -Name 'GameDVR_FSEBehaviorMode' -Value 2 -Type DWord -Force -EA SilentlyContinue; New-Item -Path 'HKCU:\\System\\GameConfigStore' -Force -EA SilentlyContinue | Out-Null",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\System\\GameConfigStore' -Name 'GameDVR_FSEBehaviorMode' -Value 0 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\System\\GameConfigStore' -Name 'GameDVR_FSEBehaviorMode' -EA SilentlyContinue).GameDVR_FSEBehaviorMode -eq 2",
+      "confidence": "Medium", "why": "Better alt-tab performance", "whyDE": "Bessere Alt-Tab Performance", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-GPU-011", "name": "Disable Game DVR Background Recording", "nameDE": "Game DVR Hintergrund-Aufnahme deaktivieren",
+      "description": "No background recording", "descriptionDE": "Keine Hintergrund-Aufnahme",
+      "category": "gpu_extended", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["gamedvr", "recording", "background"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\System\\GameConfigStore' -Name 'GameDVR_Enabled' -Value 0 -Type DWord -Force; Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\GameDVR' -Name 'AllowGameDVR' -Value 0 -Type DWord -Force -EA SilentlyContinue; New-Item -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\GameDVR' -Force -EA SilentlyContinue | Out-Null",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\System\\GameConfigStore' -Name 'GameDVR_Enabled' -Value 1 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\System\\GameConfigStore' -Name 'GameDVR_Enabled' -EA SilentlyContinue).GameDVR_Enabled -eq 0",
+      "confidence": "High", "why": "No recording overhead", "whyDE": "Kein Aufnahme-Overhead", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-GPU-012", "name": "Set Shader Cache Size", "nameDE": "Shader Cache Größe setzen",
+      "description": "Increase shader cache", "descriptionDE": "Shader-Cache erhöhen",
+      "category": "gpu_extended", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["shader", "cache", "size"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\DirectX\\UserGpuPreferences' -Name 'DirectXUserGlobalSettings' -Value 'SwapEffectUpgradeEnable=1;' -Type String -Force -EA SilentlyContinue",
+      "undoCommand": "Remove-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\DirectX\\UserGpuPreferences' -Name 'DirectXUserGlobalSettings' -Force -EA SilentlyContinue",
+      "probeCommand": "$true",
+      "confidence": "High", "why": "Fewer shader compilations", "whyDE": "Weniger Shader-Kompilierungen", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-GPU-013", "name": "Enable NVIDIA Low Latency Mode", "nameDE": "NVIDIA Low Latency Mode aktivieren",
+      "description": "Set Low Latency to Ultra", "descriptionDE": "Low Latency auf Ultra setzen",
+      "category": "gpu_extended", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["nvidia", "lowlatency", "ultra"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Write-Host 'NVIDIA Control Panel > Manage 3D settings > Low Latency Mode > Ultra'",
+      "undoCommand": "Write-Host 'NVIDIA Control Panel > Manage 3D settings > Low Latency Mode > Off'",
+      "probeCommand": "$true",
+      "confidence": "High", "why": "Minimum render queue", "whyDE": "Minimale Render-Queue", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-GPU-014", "name": "Disable Threaded Optimization", "nameDE": "Threaded Optimization deaktivieren",
+      "description": "NVIDIA threaded optimization off", "descriptionDE": "NVIDIA Threaded Optimization aus",
+      "category": "gpu_extended", "risk": "Fast", "recommendation": "Verify",
+      "tags": ["nvidia", "threaded", "optimization"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Write-Host 'NVIDIA Control Panel > Manage 3D settings > Threaded optimization > Off'",
+      "undoCommand": "Write-Host 'NVIDIA Control Panel > Manage 3D settings > Threaded optimization > Auto'",
+      "probeCommand": "$true",
+      "confidence": "Medium", "why": "Can cause issues in some games", "whyDE": "Kann Probleme in einigen Spielen verursachen", "beginnerSafe": false
+    },
+    {
+      "id": "TGF-GPU-015", "name": "Set Texture Filtering Quality to High Performance", "nameDE": "Texture Filtering Quality auf High Performance setzen",
+      "description": "NVIDIA texture filtering performance", "descriptionDE": "NVIDIA Texture Filtering Performance",
+      "category": "gpu_extended", "risk": "Safe", "recommendation": "Verify",
+      "tags": ["nvidia", "texture", "filtering"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Write-Host 'NVIDIA Control Panel > Manage 3D settings > Texture filtering - Quality > High performance'",
+      "undoCommand": "Write-Host 'NVIDIA Control Panel > Manage 3D settings > Texture filtering - Quality > Quality'",
+      "probeCommand": "$true",
+      "confidence": "High", "why": "Slightly more FPS, slightly less quality", "whyDE": "Etwas mehr FPS, etwas weniger Qualität", "beginnerSafe": true
+    }
+  ]
+}

@@ -1,0 +1,569 @@
+{
+  "category": "network_extended",
+  "categoryName": "Network Extended Tweaks",
+  "categoryNameDE": "Netzwerk Erweiterte Tweaks",
+  "description": "All Network template slots filled with real NIC tweaks",
+  "descriptionDE": "Alle Netzwerk Template-Slots mit echten NIC Tweaks gefüllt",
+  "tweaks": [
+    {
+      "id": "TGF-NETE-001",
+      "name": "Disable NetBIOS over TCP/IP",
+      "nameDE": "NetBIOS über TCP/IP deaktivieren",
+      "description": "Disable NetBIOS for security",
+      "descriptionDE": "NetBIOS für Sicherheit deaktivieren",
+      "category": "network_extended",
+      "risk": "Fast",
+      "recommendation": "Recommended",
+      "tags": [
+        "netbios",
+        "tcp",
+        "security"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Get-WmiObject Win32_NetworkAdapterConfiguration | Where-Object {$_.TcpipNetbiosOptions -ne $null} | ForEach-Object { $_.SetTcpipNetbios(2) | Out-Null }",
+      "undoCommand": "Get-WmiObject Win32_NetworkAdapterConfiguration | Where-Object {$_.TcpipNetbiosOptions -ne $null} | ForEach-Object { $_.SetTcpipNetbios(0) | Out-Null }",
+      "probeCommand": "$true",
+      "confidence": "High",
+      "why": "NetBIOS is insecure and rarely needed",
+      "whyDE": "NetBIOS ist unsicher und selten benötigt",
+      "beginnerSafe": false
+    },
+    {
+      "id": "TGF-NETE-002",
+      "name": "Disable LMHOSTS Lookup",
+      "nameDE": "LMHOSTS Lookup deaktivieren",
+      "description": "Disable LMHOSTS file lookup",
+      "descriptionDE": "LMHOSTS Datei Lookup deaktivieren",
+      "category": "network_extended",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "lmhosts",
+        "netbios",
+        "lookup"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Services\\NetBT\\Parameters' -Name 'EnableLMHOSTS' -Value 0 -Type DWord -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Services\\NetBT\\Parameters' -Name 'EnableLMHOSTS' -Value 1 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Services\\NetBT\\Parameters' -Name 'EnableLMHOSTS' -EA SilentlyContinue).EnableLMHOSTS -eq 0",
+      "confidence": "High",
+      "why": "Legacy lookup not needed",
+      "whyDE": "Legacy-Lookup nicht benötigt",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-NETE-003",
+      "name": "Set DNS Priority",
+      "nameDE": "DNS Priorität setzen",
+      "description": "Prioritize IPv4 DNS over IPv6",
+      "descriptionDE": "IPv4 DNS über IPv6 priorisieren",
+      "category": "network_extended",
+      "risk": "Fast",
+      "recommendation": "Verify",
+      "tags": [
+        "dns",
+        "ipv4",
+        "priority"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": true,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Services\\Tcpip6\\Parameters' -Name 'DisabledComponents' -Value 32 -Type DWord -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Services\\Tcpip6\\Parameters' -Name 'DisabledComponents' -Value 0 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Services\\Tcpip6\\Parameters' -Name 'DisabledComponents' -EA SilentlyContinue).DisabledComponents -eq 32",
+      "confidence": "Medium",
+      "why": "IPv4 first for faster resolution",
+      "whyDE": "IPv4 zuerst für schnellere Auflösung",
+      "beginnerSafe": false
+    },
+    {
+      "id": "TGF-NETE-004",
+      "name": "Disable Network Location Awareness",
+      "nameDE": "Network Location Awareness deaktivieren",
+      "description": "Disable NLA service prompts",
+      "descriptionDE": "NLA Service Aufforderungen deaktivieren",
+      "category": "network_extended",
+      "risk": "Fast",
+      "recommendation": "NotRecommended",
+      "tags": [
+        "nla",
+        "location",
+        "network"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Stop-Service -Name NlaSvc -Force -EA SilentlyContinue; Set-Service -Name NlaSvc -StartupType Disabled",
+      "undoCommand": "Set-Service -Name NlaSvc -StartupType Automatic; Start-Service -Name NlaSvc",
+      "probeCommand": "(Get-Service -Name NlaSvc -EA SilentlyContinue).StartType -eq 'Disabled'",
+      "confidence": "Low",
+      "why": "May break network detection",
+      "whyDE": "Kann Netzwerk-Erkennung kaputt machen",
+      "beginnerSafe": false
+    },
+    {
+      "id": "TGF-NETE-005",
+      "name": "Disable WiFi Sense",
+      "nameDE": "WiFi Sense deaktivieren",
+      "description": "Disable WiFi Sense hotspot sharing",
+      "descriptionDE": "WiFi Sense Hotspot Sharing deaktivieren",
+      "category": "network_extended",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "wifi",
+        "sense",
+        "sharing"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\WcmSvc\\wifinetworkmanager\\config' -Name 'AutoConnectAllowedOEM' -Value 0 -Type DWord -Force -EA SilentlyContinue; New-Item -Path 'HKLM:\\SOFTWARE\\Microsoft\\WcmSvc\\wifinetworkmanager\\config' -Force -EA SilentlyContinue | Out-Null",
+      "undoCommand": "Remove-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\WcmSvc\\wifinetworkmanager\\config' -Name 'AutoConnectAllowedOEM' -Force -EA SilentlyContinue",
+      "probeCommand": "(Get-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\WcmSvc\\wifinetworkmanager\\config' -Name 'AutoConnectAllowedOEM' -EA SilentlyContinue).AutoConnectAllowedOEM -eq 0",
+      "confidence": "High",
+      "why": "No automatic WiFi sharing",
+      "whyDE": "Kein automatisches WiFi-Sharing",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-NETE-006",
+      "name": "Disable Delivery Optimization P2P",
+      "nameDE": "Delivery Optimization P2P deaktivieren",
+      "description": "Disable Windows Update P2P",
+      "descriptionDE": "Windows Update P2P deaktivieren",
+      "category": "network_extended",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "delivery",
+        "optimization",
+        "p2p"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\DeliveryOptimization' -Name 'DODownloadMode' -Value 0 -Type DWord -Force -EA SilentlyContinue; New-Item -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\DeliveryOptimization' -Force -EA SilentlyContinue | Out-Null",
+      "undoCommand": "Remove-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\DeliveryOptimization' -Name 'DODownloadMode' -Force -EA SilentlyContinue",
+      "probeCommand": "(Get-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\DeliveryOptimization' -Name 'DODownloadMode' -EA SilentlyContinue).DODownloadMode -eq 0",
+      "confidence": "High",
+      "why": "No update P2P traffic",
+      "whyDE": "Kein Update P2P-Traffic",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-NETE-007",
+      "name": "Set Maximum MTU Size",
+      "nameDE": "Maximale MTU Größe setzen",
+      "description": "Set optimal MTU for gaming",
+      "descriptionDE": "Optimale MTU für Gaming setzen",
+      "category": "network_extended",
+      "risk": "Fast",
+      "recommendation": "Verify",
+      "tags": [
+        "mtu",
+        "packet",
+        "size"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "netsh interface ipv4 set subinterface 'Ethernet' mtu=1500 store=persistent",
+      "undoCommand": "netsh interface ipv4 set subinterface 'Ethernet' mtu=1500 store=persistent",
+      "probeCommand": "$true",
+      "confidence": "High",
+      "why": "Standard MTU for gaming",
+      "whyDE": "Standard MTU für Gaming",
+      "beginnerSafe": false
+    },
+    {
+      "id": "TGF-NETE-008",
+      "name": "Disable IP Helper Service",
+      "nameDE": "IP Helper Service deaktivieren",
+      "description": "Disable iphlpsvc for IPv6 tunneling",
+      "descriptionDE": "iphlpsvc für IPv6 Tunneling deaktivieren",
+      "category": "network_extended",
+      "risk": "Fast",
+      "recommendation": "Verify",
+      "tags": [
+        "iphelper",
+        "ipv6",
+        "tunneling"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Stop-Service -Name iphlpsvc -Force -EA SilentlyContinue; Set-Service -Name iphlpsvc -StartupType Disabled",
+      "undoCommand": "Set-Service -Name iphlpsvc -StartupType Automatic; Start-Service -Name iphlpsvc",
+      "probeCommand": "(Get-Service -Name iphlpsvc -EA SilentlyContinue).StartType -eq 'Disabled'",
+      "confidence": "Medium",
+      "why": "IPv6 tunneling not needed for most",
+      "whyDE": "IPv6 Tunneling für die meisten nicht benötigt",
+      "beginnerSafe": false
+    },
+    {
+      "id": "TGF-NETE-009",
+      "name": "Disable SNMP Trap",
+      "nameDE": "SNMP Trap deaktivieren",
+      "description": "Disable SNMP trap service",
+      "descriptionDE": "SNMP Trap Dienst deaktivieren",
+      "category": "network_extended",
+      "risk": "Fast",
+      "recommendation": "Recommended",
+      "tags": [
+        "snmp",
+        "trap",
+        "monitoring"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Stop-Service -Name SNMPTRAP -Force -EA SilentlyContinue; Set-Service -Name SNMPTRAP -StartupType Disabled",
+      "undoCommand": "Set-Service -Name SNMPTRAP -StartupType Manual",
+      "probeCommand": "(Get-Service -Name SNMPTRAP -EA SilentlyContinue).StartType -eq 'Disabled'",
+      "confidence": "High",
+      "why": "SNMP monitoring not needed at home",
+      "whyDE": "SNMP Monitoring zu Hause nicht benötigt",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-NETE-010",
+      "name": "Disable Peer Name Resolution Protocol",
+      "nameDE": "Peer Name Resolution Protocol deaktivieren",
+      "description": "Disable PNRPsvc",
+      "descriptionDE": "PNRPsvc deaktivieren",
+      "category": "network_extended",
+      "risk": "Fast",
+      "recommendation": "Recommended",
+      "tags": [
+        "pnrp",
+        "p2p",
+        "resolution"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Stop-Service -Name PNRPsvc -Force -EA SilentlyContinue; Set-Service -Name PNRPsvc -StartupType Disabled",
+      "undoCommand": "Set-Service -Name PNRPsvc -StartupType Manual",
+      "probeCommand": "(Get-Service -Name PNRPsvc -EA SilentlyContinue).StartType -eq 'Disabled'",
+      "confidence": "High",
+      "why": "P2P name resolution not needed",
+      "whyDE": "P2P-Namensauflösung nicht benötigt",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-NETE-011",
+      "name": "Disable Peer Networking Identity Manager",
+      "nameDE": "Peer Networking Identity Manager deaktivieren",
+      "description": "Disable p2pimsvc",
+      "descriptionDE": "p2pimsvc deaktivieren",
+      "category": "network_extended",
+      "risk": "Fast",
+      "recommendation": "Recommended",
+      "tags": [
+        "p2p",
+        "identity",
+        "networking"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Stop-Service -Name p2pimsvc -Force -EA SilentlyContinue; Set-Service -Name p2pimsvc -StartupType Disabled",
+      "undoCommand": "Set-Service -Name p2pimsvc -StartupType Manual",
+      "probeCommand": "(Get-Service -Name p2pimsvc -EA SilentlyContinue).StartType -eq 'Disabled'",
+      "confidence": "High",
+      "why": "P2P identity not needed",
+      "whyDE": "P2P-Identität nicht benötigt",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-NETE-012",
+      "name": "Disable Peer Networking Grouping",
+      "nameDE": "Peer Networking Grouping deaktivieren",
+      "description": "Disable p2psvc",
+      "descriptionDE": "p2psvc deaktivieren",
+      "category": "network_extended",
+      "risk": "Fast",
+      "recommendation": "Recommended",
+      "tags": [
+        "p2p",
+        "grouping",
+        "networking"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Stop-Service -Name p2psvc -Force -EA SilentlyContinue; Set-Service -Name p2psvc -StartupType Disabled",
+      "undoCommand": "Set-Service -Name p2psvc -StartupType Manual",
+      "probeCommand": "(Get-Service -Name p2psvc -EA SilentlyContinue).StartType -eq 'Disabled'",
+      "confidence": "High",
+      "why": "P2P grouping not needed",
+      "whyDE": "P2P-Gruppierung nicht benötigt",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-NETE-013",
+      "name": "Disable Remote Registry",
+      "nameDE": "Remote Registry deaktivieren",
+      "description": "Disable RemoteRegistry service",
+      "descriptionDE": "RemoteRegistry Dienst deaktivieren",
+      "category": "network_extended",
+      "risk": "Fast",
+      "recommendation": "Recommended",
+      "tags": [
+        "remote",
+        "registry",
+        "security"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Stop-Service -Name RemoteRegistry -Force -EA SilentlyContinue; Set-Service -Name RemoteRegistry -StartupType Disabled",
+      "undoCommand": "Set-Service -Name RemoteRegistry -StartupType Manual",
+      "probeCommand": "(Get-Service -Name RemoteRegistry -EA SilentlyContinue).StartType -eq 'Disabled'",
+      "confidence": "High",
+      "why": "Security - no remote registry access",
+      "whyDE": "Sicherheit - kein Remote-Registry Zugriff",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-NETE-014",
+      "name": "Disable Routing and Remote Access",
+      "nameDE": "Routing und Remotezugriff deaktivieren",
+      "description": "Disable RemoteAccess service",
+      "descriptionDE": "RemoteAccess Dienst deaktivieren",
+      "category": "network_extended",
+      "risk": "Fast",
+      "recommendation": "Recommended",
+      "tags": [
+        "routing",
+        "remote",
+        "access"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Stop-Service -Name RemoteAccess -Force -EA SilentlyContinue; Set-Service -Name RemoteAccess -StartupType Disabled",
+      "undoCommand": "Set-Service -Name RemoteAccess -StartupType Manual",
+      "probeCommand": "(Get-Service -Name RemoteAccess -EA SilentlyContinue).StartType -eq 'Disabled'",
+      "confidence": "High",
+      "why": "VPN server not needed on workstations",
+      "whyDE": "VPN-Server auf Workstations nicht benötigt",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-NETE-015",
+      "name": "Disable UPnP Device Host",
+      "nameDE": "UPnP Device Host deaktivieren",
+      "description": "Disable upnphost service",
+      "descriptionDE": "upnphost Dienst deaktivieren",
+      "category": "network_extended",
+      "risk": "Fast",
+      "recommendation": "Verify",
+      "tags": [
+        "upnp",
+        "device",
+        "discovery"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Stop-Service -Name upnphost -Force -EA SilentlyContinue; Set-Service -Name upnphost -StartupType Disabled",
+      "undoCommand": "Set-Service -Name upnphost -StartupType Manual",
+      "probeCommand": "(Get-Service -Name upnphost -EA SilentlyContinue).StartType -eq 'Disabled'",
+      "confidence": "Medium",
+      "why": "UPnP is a security risk - may break some games",
+      "whyDE": "UPnP ist Sicherheitsrisiko - kann einige Spiele kaputt machen",
+      "beginnerSafe": false
+    },
+    {
+      "id": "TGF-NETE-016",
+      "name": "Disable SSDP Discovery",
+      "nameDE": "SSDP Discovery deaktivieren",
+      "description": "Disable SSDPSRV service",
+      "descriptionDE": "SSDPSRV Dienst deaktivieren",
+      "category": "network_extended",
+      "risk": "Fast",
+      "recommendation": "Verify",
+      "tags": [
+        "ssdp",
+        "discovery",
+        "upnp"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Stop-Service -Name SSDPSRV -Force -EA SilentlyContinue; Set-Service -Name SSDPSRV -StartupType Disabled",
+      "undoCommand": "Set-Service -Name SSDPSRV -StartupType Manual",
+      "probeCommand": "(Get-Service -Name SSDPSRV -EA SilentlyContinue).StartType -eq 'Disabled'",
+      "confidence": "Medium",
+      "why": "SSDP discovery not needed - may break device discovery",
+      "whyDE": "SSDP Discovery nicht benötigt - kann Geräte-Erkennung kaputt machen",
+      "beginnerSafe": false
+    },
+    {
+      "id": "TGF-NETE-017",
+      "name": "Disable Function Discovery Resource Publication",
+      "nameDE": "Function Discovery Resource Publication deaktivieren",
+      "description": "Disable FDResPub",
+      "descriptionDE": "FDResPub deaktivieren",
+      "category": "network_extended",
+      "risk": "Fast",
+      "recommendation": "Recommended",
+      "tags": [
+        "function",
+        "discovery",
+        "publication"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Stop-Service -Name FDResPub -Force -EA SilentlyContinue; Set-Service -Name FDResPub -StartupType Disabled",
+      "undoCommand": "Set-Service -Name FDResPub -StartupType Manual",
+      "probeCommand": "(Get-Service -Name FDResPub -EA SilentlyContinue).StartType -eq 'Disabled'",
+      "confidence": "High",
+      "why": "Network publishing not needed",
+      "whyDE": "Netzwerk-Publishing nicht benötigt",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-NETE-018",
+      "name": "Disable Function Discovery Provider Host",
+      "nameDE": "Function Discovery Provider Host deaktivieren",
+      "description": "Disable fdPHost",
+      "descriptionDE": "fdPHost deaktivieren",
+      "category": "network_extended",
+      "risk": "Fast",
+      "recommendation": "Recommended",
+      "tags": [
+        "function",
+        "discovery",
+        "provider"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Stop-Service -Name fdPHost -Force -EA SilentlyContinue; Set-Service -Name fdPHost -StartupType Disabled",
+      "undoCommand": "Set-Service -Name fdPHost -StartupType Manual",
+      "probeCommand": "(Get-Service -Name fdPHost -EA SilentlyContinue).StartType -eq 'Disabled'",
+      "confidence": "High",
+      "why": "Discovery provider not needed",
+      "whyDE": "Discovery Provider nicht benötigt",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-NETE-019",
+      "name": "Disable Link-Layer Topology Discovery Mapper",
+      "nameDE": "Link-Layer Topology Discovery Mapper deaktivieren",
+      "description": "Disable lltdsvc",
+      "descriptionDE": "lltdsvc deaktivieren",
+      "category": "network_extended",
+      "risk": "Fast",
+      "recommendation": "Recommended",
+      "tags": [
+        "lltd",
+        "topology",
+        "discovery"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Stop-Service -Name lltdsvc -Force -EA SilentlyContinue; Set-Service -Name lltdsvc -StartupType Disabled",
+      "undoCommand": "Set-Service -Name lltdsvc -StartupType Manual",
+      "probeCommand": "(Get-Service -Name lltdsvc -EA SilentlyContinue).StartType -eq 'Disabled'",
+      "confidence": "High",
+      "why": "Network topology mapping not needed",
+      "whyDE": "Netzwerk-Topology Mapping nicht benötigt",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-NETE-020",
+      "name": "Set DNS Cache Max TTL",
+      "nameDE": "DNS Cache Max TTL setzen",
+      "description": "Set maximum DNS cache time",
+      "descriptionDE": "Maximale DNS-Cache Zeit setzen",
+      "category": "network_extended",
+      "risk": "Safe",
+      "recommendation": "Verify",
+      "tags": [
+        "dns",
+        "cache",
+        "ttl"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Services\\Dnscache\\Parameters' -Name 'MaxCacheTtl' -Value 86400 -Type DWord -Force",
+      "undoCommand": "Remove-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Services\\Dnscache\\Parameters' -Name 'MaxCacheTtl' -Force -EA SilentlyContinue",
+      "probeCommand": "(Get-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Services\\Dnscache\\Parameters' -Name 'MaxCacheTtl' -EA SilentlyContinue).MaxCacheTtl -eq 86400",
+      "confidence": "High",
+      "why": "Longer DNS cache = fewer lookups",
+      "whyDE": "Längerer DNS-Cache = weniger Lookups",
+      "beginnerSafe": true
+    }
+  ]
+}

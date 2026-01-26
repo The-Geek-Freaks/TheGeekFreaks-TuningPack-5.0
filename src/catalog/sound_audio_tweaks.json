@@ -1,0 +1,287 @@
+{
+  "category": "sound_audio_tweaks",
+  "categoryName": "Sound and Audio Tweaks",
+  "categoryNameDE": "Sound und Audio Tweaks",
+  "description": "Audio and sound optimizations",
+  "descriptionDE": "Audio und Sound-Optimierungen",
+  "tweaks": [
+    {
+      "id": "TGF-SND-001",
+      "name": "Disable System Sounds",
+      "nameDE": "System-Sounds deaktivieren",
+      "description": "Silent Windows",
+      "descriptionDE": "Stummes Windows",
+      "category": "sound_audio_tweaks",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "sound",
+        "system",
+        "silent"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\AppEvents\\Schemes' -Name '(Default)' -Value '.None' -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\AppEvents\\Schemes' -Name '(Default)' -Value '.Default' -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\AppEvents\\Schemes' -Name '(Default)' -EA SilentlyContinue).'(Default)' -eq '.None'",
+      "confidence": "High",
+      "why": "No distractions",
+      "whyDE": "Keine Ablenkungen",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-SND-002",
+      "name": "Disable Navigation Sounds",
+      "nameDE": "Navigations-Sounds deaktivieren",
+      "description": "No browser sounds",
+      "descriptionDE": "Keine Browser-Sounds",
+      "category": "sound_audio_tweaks",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "sound",
+        "navigation",
+        "browser"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\AppEvents\\Schemes\\Apps\\Explorer\\Navigating\\.Current' -Name '(Default)' -Value '' -Force -EA SilentlyContinue",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\AppEvents\\Schemes\\Apps\\Explorer\\Navigating\\.Current' -Name '(Default)' -Value 'C:\\Windows\\Media\\Windows Navigation Start.wav' -Force -EA SilentlyContinue",
+      "probeCommand": "$true",
+      "confidence": "High",
+      "why": "Quiet browsing",
+      "whyDE": "Ruhiges Browsen",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-SND-003",
+      "name": "Disable Beep Sound",
+      "nameDE": "Beep-Sound deaktivieren",
+      "description": "No system beeps",
+      "descriptionDE": "Keine System-Pieptöne",
+      "category": "sound_audio_tweaks",
+      "risk": "Fast",
+      "recommendation": "Recommended",
+      "tags": [
+        "sound",
+        "beep",
+        "system"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Stop-Service -Name 'Beep' -Force -EA SilentlyContinue; Set-Service -Name 'Beep' -StartupType Disabled -EA SilentlyContinue",
+      "undoCommand": "Set-Service -Name 'Beep' -StartupType Manual -EA SilentlyContinue",
+      "probeCommand": "(Get-Service -Name 'Beep' -EA SilentlyContinue).StartType -eq 'Disabled'",
+      "confidence": "High",
+      "why": "No annoying beeps",
+      "whyDE": "Keine nervigen Pieptöne",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-SND-004",
+      "name": "Set Audio to Exclusive Mode",
+      "nameDE": "Audio auf Exclusive Mode setzen",
+      "description": "Better audio quality",
+      "descriptionDE": "Bessere Audioqualität",
+      "category": "sound_audio_tweaks",
+      "risk": "Safe",
+      "recommendation": "Verify",
+      "tags": [
+        "audio",
+        "exclusive",
+        "quality"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Get-ChildItem 'HKCU:\\SOFTWARE\\Microsoft\\Multimedia\\Audio' -Recurse -EA SilentlyContinue | ForEach-Object { Set-ItemProperty -Path $_.PSPath -Name 'ExclusiveModeEnabled' -Value 1 -Type DWord -Force -EA SilentlyContinue }",
+      "undoCommand": "Get-ChildItem 'HKCU:\\SOFTWARE\\Microsoft\\Multimedia\\Audio' -Recurse -EA SilentlyContinue | ForEach-Object { Set-ItemProperty -Path $_.PSPath -Name 'ExclusiveModeEnabled' -Value 0 -Type DWord -Force -EA SilentlyContinue }",
+      "probeCommand": "$true",
+      "confidence": "Medium",
+      "why": "May cause issues",
+      "whyDE": "Kann Probleme verursachen",
+      "beginnerSafe": false
+    },
+    {
+      "id": "TGF-SND-005",
+      "name": "Disable Audio Enhancements",
+      "nameDE": "Audio-Verbesserungen deaktivieren",
+      "description": "Raw audio output",
+      "descriptionDE": "Roh-Audio-Ausgabe",
+      "category": "sound_audio_tweaks",
+      "risk": "Safe",
+      "recommendation": "Verify",
+      "tags": [
+        "audio",
+        "enhancements",
+        "raw"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Get-ChildItem 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\MMDevices\\Audio\\Render' -Recurse -EA SilentlyContinue | ForEach-Object { Set-ItemProperty -Path $_.PSPath -Name '{24dbb0fc-9311-4b3d-9cf0-18ff155639d4},0' -Value 0 -Type DWord -Force -EA SilentlyContinue }",
+      "undoCommand": "Get-ChildItem 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\MMDevices\\Audio\\Render' -Recurse -EA SilentlyContinue | ForEach-Object { Set-ItemProperty -Path $_.PSPath -Name '{24dbb0fc-9311-4b3d-9cf0-18ff155639d4},0' -Value 1 -Type DWord -Force -EA SilentlyContinue }",
+      "probeCommand": "$true",
+      "confidence": "Medium",
+      "why": "Pure audio signal",
+      "whyDE": "Reines Audio-Signal",
+      "beginnerSafe": false
+    },
+    {
+      "id": "TGF-SND-006",
+      "name": "Disable Spatial Sound",
+      "nameDE": "Spatial Sound deaktivieren",
+      "description": "No virtual surround",
+      "descriptionDE": "Kein virtuelles Surround",
+      "category": "sound_audio_tweaks",
+      "risk": "Safe",
+      "recommendation": "Verify",
+      "tags": [
+        "audio",
+        "spatial",
+        "surround"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Get-ChildItem 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\MMDevices\\Audio\\Render' -Recurse -EA SilentlyContinue | ForEach-Object { Set-ItemProperty -Path $_.PSPath -Name '{e4870e26-3cc5-4cd2-ba46-ca0a9a70ed04},0' -Value '' -Type String -Force -EA SilentlyContinue }",
+      "undoCommand": "Write-Host 'Enable manually in Sound settings'",
+      "probeCommand": "$true",
+      "confidence": "High",
+      "why": "Native audio format",
+      "whyDE": "Natives Audio-Format",
+      "beginnerSafe": false
+    },
+    {
+      "id": "TGF-SND-007",
+      "name": "Set Sample Rate to 48000Hz",
+      "nameDE": "Sample Rate auf 48000Hz setzen",
+      "description": "Standard high quality",
+      "descriptionDE": "Standard hohe Qualität",
+      "category": "sound_audio_tweaks",
+      "risk": "Safe",
+      "recommendation": "Verify",
+      "tags": [
+        "audio",
+        "sample",
+        "rate"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Write-Host 'Set manually in Sound Control Panel'",
+      "undoCommand": "Write-Host 'Set manually in Sound Control Panel'",
+      "probeCommand": "$true",
+      "confidence": "Medium",
+      "why": "Higher sample rate",
+      "whyDE": "Höhere Sample-Rate",
+      "beginnerSafe": false
+    },
+    {
+      "id": "TGF-SND-008",
+      "name": "Disable Sound Communications Ducking",
+      "nameDE": "Sound Communications Ducking deaktivieren",
+      "description": "No volume reduction",
+      "descriptionDE": "Keine Lautstärke-Reduzierung",
+      "category": "sound_audio_tweaks",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "audio",
+        "ducking",
+        "communications"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Multimedia\\Audio' -Name 'UserDuckingPreference' -Value 3 -Type DWord -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Multimedia\\Audio' -Name 'UserDuckingPreference' -Value 0 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Multimedia\\Audio' -Name 'UserDuckingPreference' -EA SilentlyContinue).UserDuckingPreference -eq 3",
+      "confidence": "High",
+      "why": "Constant audio volume",
+      "whyDE": "Konstante Audio-Lautstärke",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-SND-009",
+      "name": "Disable Loudness Equalization",
+      "nameDE": "Loudness Equalization deaktivieren",
+      "description": "No volume normalization",
+      "descriptionDE": "Keine Lautstärke-Normalisierung",
+      "category": "sound_audio_tweaks",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "audio",
+        "loudness",
+        "equalization"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Get-ChildItem 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\MMDevices\\Audio\\Render' -Recurse -EA SilentlyContinue | ForEach-Object { Set-ItemProperty -Path $_.PSPath -Name '{fc52a749-4be9-4510-896e-966ba6525980},3' -Value 0 -Type DWord -Force -EA SilentlyContinue }",
+      "undoCommand": "Get-ChildItem 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\MMDevices\\Audio\\Render' -Recurse -EA SilentlyContinue | ForEach-Object { Set-ItemProperty -Path $_.PSPath -Name '{fc52a749-4be9-4510-896e-966ba6525980},3' -Value 1 -Type DWord -Force -EA SilentlyContinue }",
+      "probeCommand": "$true",
+      "confidence": "High",
+      "why": "Natural dynamics",
+      "whyDE": "Natürliche Dynamik",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-SND-010",
+      "name": "Disable Voice Isolation",
+      "nameDE": "Voice Isolation deaktivieren",
+      "description": "No AI voice processing",
+      "descriptionDE": "Keine KI-Sprachverarbeitung",
+      "category": "sound_audio_tweaks",
+      "risk": "Safe",
+      "recommendation": "Verify",
+      "tags": [
+        "audio",
+        "voice",
+        "isolation"
+      ],
+      "scope": [
+        "W11"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Capture' -Name 'VoiceIsolationEnabled' -Value 0 -Type DWord -Force -EA SilentlyContinue",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Capture' -Name 'VoiceIsolationEnabled' -Value 1 -Type DWord -Force -EA SilentlyContinue",
+      "probeCommand": "$true",
+      "confidence": "High",
+      "why": "Natural mic input",
+      "whyDE": "Natürliches Mikrofon-Input",
+      "beginnerSafe": false
+    }
+  ]
+}

@@ -1,0 +1,355 @@
+{
+  "category": "debloat",
+  "categoryName": "Debloat & Services",
+  "categoryNameDE": "Debloat & Dienste",
+  "description": "Service optimization and system cleanup tweaks",
+  "descriptionDE": "Dienst-Optimierung und System-Bereinigung",
+  "tweaks": [
+    {
+      "id": "TGF-DEB-001",
+      "name": "Disable DiagTrack Service (Telemetry)",
+      "nameDE": "DiagTrack Dienst deaktivieren (Telemetrie)",
+      "description": "Disable Connected User Experiences and Telemetry service",
+      "descriptionDE": "Connected User Experiences und Telemetrie-Dienst deaktivieren",
+      "category": "debloat",
+      "risk": "Fast",
+      "recommendation": "Recommended",
+      "tags": [
+        "service",
+        "telemetry",
+        "privacy"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Stop-Service -Name 'DiagTrack' -Force -ErrorAction SilentlyContinue; Set-Service -Name 'DiagTrack' -StartupType Disabled",
+      "undoCommand": "Set-Service -Name 'DiagTrack' -StartupType Automatic; Start-Service -Name 'DiagTrack' -ErrorAction SilentlyContinue",
+      "probeCommand": "(Get-Service -Name 'DiagTrack' -ErrorAction SilentlyContinue).StartType",
+      "confidence": "High",
+      "why": "Main telemetry collection service - disabling reduces data sent to Microsoft",
+      "whyDE": "Haupt-Telemetrie-Sammeldienst - Deaktivierung reduziert gesendete Daten an Microsoft",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-DEB-002",
+      "name": "Disable Fax Service",
+      "nameDE": "Fax-Dienst deaktivieren",
+      "description": "Disable Windows Fax service (legacy)",
+      "descriptionDE": "Windows Fax-Dienst deaktivieren (veraltet)",
+      "category": "debloat",
+      "risk": "Fast",
+      "recommendation": "Recommended",
+      "tags": [
+        "service",
+        "legacy",
+        "debloat"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Stop-Service -Name 'Fax' -Force -ErrorAction SilentlyContinue; Set-Service -Name 'Fax' -StartupType Disabled -ErrorAction SilentlyContinue",
+      "undoCommand": "Set-Service -Name 'Fax' -StartupType Manual -ErrorAction SilentlyContinue",
+      "probeCommand": "(Get-Service -Name 'Fax' -ErrorAction SilentlyContinue).StartType",
+      "confidence": "High",
+      "why": "Legacy service rarely used - safe to disable",
+      "whyDE": "Veralteter Dienst der selten genutzt wird - sicher zu deaktivieren",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-DEB-003",
+      "name": "Disable Xbox Game Save Service",
+      "nameDE": "Xbox Game Save Dienst deaktivieren",
+      "description": "Disable Xbox cloud save sync service",
+      "descriptionDE": "Xbox Cloud-Speicherstand-Sync-Dienst deaktivieren",
+      "category": "debloat",
+      "risk": "Fast",
+      "recommendation": "Verify",
+      "tags": [
+        "service",
+        "xbox",
+        "gaming"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Stop-Service -Name 'XblGameSave' -Force -ErrorAction SilentlyContinue; Set-Service -Name 'XblGameSave' -StartupType Disabled -ErrorAction SilentlyContinue",
+      "undoCommand": "Set-Service -Name 'XblGameSave' -StartupType Manual -ErrorAction SilentlyContinue",
+      "probeCommand": "(Get-Service -Name 'XblGameSave' -ErrorAction SilentlyContinue).StartType",
+      "confidence": "High",
+      "why": "Only needed if using Xbox cloud saves - disable if not using Xbox",
+      "whyDE": "Nur benötigt wenn Xbox Cloud-Saves genutzt werden - deaktivieren wenn kein Xbox",
+      "notes": "Keep enabled if you use Xbox Game Pass cloud saves",
+      "notesDE": "Aktiviert lassen wenn du Xbox Game Pass Cloud-Saves nutzt",
+      "beginnerSafe": false
+    },
+    {
+      "id": "TGF-DEB-004",
+      "name": "Disable Xbox Accessory Management Service",
+      "nameDE": "Xbox Zubehör-Verwaltungsdienst deaktivieren",
+      "description": "Disable Xbox controller management service",
+      "descriptionDE": "Xbox Controller-Verwaltungsdienst deaktivieren",
+      "category": "debloat",
+      "risk": "Fast",
+      "recommendation": "Verify",
+      "tags": [
+        "service",
+        "xbox",
+        "controller"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Stop-Service -Name 'XboxGipSvc' -Force -ErrorAction SilentlyContinue; Set-Service -Name 'XboxGipSvc' -StartupType Disabled -ErrorAction SilentlyContinue",
+      "undoCommand": "Set-Service -Name 'XboxGipSvc' -StartupType Manual -ErrorAction SilentlyContinue",
+      "probeCommand": "(Get-Service -Name 'XboxGipSvc' -ErrorAction SilentlyContinue).StartType",
+      "confidence": "High",
+      "why": "Only needed for Xbox controllers - keep enabled if using Xbox controller",
+      "whyDE": "Nur für Xbox-Controller benötigt - aktiviert lassen wenn Xbox-Controller genutzt wird",
+      "notes": "DO NOT disable if you use an Xbox controller!",
+      "notesDE": "NICHT deaktivieren wenn du einen Xbox-Controller nutzt!",
+      "beginnerSafe": false
+    },
+    {
+      "id": "TGF-DEB-005",
+      "name": "Disable Maps Broker Service",
+      "nameDE": "Maps Broker Dienst deaktivieren",
+      "description": "Disable offline maps download service",
+      "descriptionDE": "Offline-Karten-Download-Dienst deaktivieren",
+      "category": "debloat",
+      "risk": "Fast",
+      "recommendation": "Recommended",
+      "tags": [
+        "service",
+        "maps",
+        "debloat"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Stop-Service -Name 'MapsBroker' -Force -ErrorAction SilentlyContinue; Set-Service -Name 'MapsBroker' -StartupType Disabled -ErrorAction SilentlyContinue",
+      "undoCommand": "Set-Service -Name 'MapsBroker' -StartupType Automatic -ErrorAction SilentlyContinue",
+      "probeCommand": "(Get-Service -Name 'MapsBroker' -ErrorAction SilentlyContinue).StartType",
+      "confidence": "High",
+      "why": "Downloads offline maps in background - rarely needed",
+      "whyDE": "Lädt Offline-Karten im Hintergrund herunter - selten benötigt",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-DEB-006",
+      "name": "Disable Windows Media Player Network Sharing",
+      "nameDE": "Windows Media Player Netzwerkfreigabe deaktivieren",
+      "description": "Disable WMP network sharing service",
+      "descriptionDE": "WMP Netzwerkfreigabe-Dienst deaktivieren",
+      "category": "debloat",
+      "risk": "Fast",
+      "recommendation": "Recommended",
+      "tags": [
+        "service",
+        "media",
+        "network"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Stop-Service -Name 'WMPNetworkSvc' -Force -ErrorAction SilentlyContinue; Set-Service -Name 'WMPNetworkSvc' -StartupType Disabled -ErrorAction SilentlyContinue",
+      "undoCommand": "Set-Service -Name 'WMPNetworkSvc' -StartupType Manual -ErrorAction SilentlyContinue",
+      "probeCommand": "(Get-Service -Name 'WMPNetworkSvc' -ErrorAction SilentlyContinue).StartType",
+      "confidence": "High",
+      "why": "Shares media over network - security risk if not needed",
+      "whyDE": "Teilt Medien über Netzwerk - Sicherheitsrisiko wenn nicht benötigt",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-DEB-007",
+      "name": "Disable Windows Error Reporting",
+      "nameDE": "Windows Fehlerberichterstattung deaktivieren",
+      "description": "Disable Windows Error Reporting service",
+      "descriptionDE": "Windows Fehlerberichterstattungs-Dienst deaktivieren",
+      "category": "debloat",
+      "risk": "Fast",
+      "recommendation": "Recommended",
+      "tags": [
+        "service",
+        "telemetry",
+        "error"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Stop-Service -Name 'WerSvc' -Force -ErrorAction SilentlyContinue; Set-Service -Name 'WerSvc' -StartupType Disabled",
+      "undoCommand": "Set-Service -Name 'WerSvc' -StartupType Manual; Start-Service -Name 'WerSvc' -ErrorAction SilentlyContinue",
+      "probeCommand": "(Get-Service -Name 'WerSvc' -ErrorAction SilentlyContinue).StartType",
+      "confidence": "High",
+      "why": "Sends crash reports to Microsoft - disable for privacy",
+      "whyDE": "Sendet Absturzberichte an Microsoft - für Privatsphäre deaktivieren",
+      "notes": "May make debugging crashes harder",
+      "notesDE": "Kann Fehlersuche bei Abstürzen erschweren",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-DEB-008",
+      "name": "Disable Print Spooler (No Printer)",
+      "nameDE": "Druckerwarteschlange deaktivieren (Kein Drucker)",
+      "description": "Disable Print Spooler if no printer is connected",
+      "descriptionDE": "Druckerwarteschlange deaktivieren wenn kein Drucker verbunden",
+      "category": "debloat",
+      "risk": "Fast",
+      "recommendation": "Verify",
+      "tags": [
+        "service",
+        "printer",
+        "security"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Stop-Service -Name 'Spooler' -Force -ErrorAction SilentlyContinue; Set-Service -Name 'Spooler' -StartupType Disabled",
+      "undoCommand": "Set-Service -Name 'Spooler' -StartupType Automatic; Start-Service -Name 'Spooler' -ErrorAction SilentlyContinue",
+      "probeCommand": "(Get-Service -Name 'Spooler' -ErrorAction SilentlyContinue).StartType",
+      "confidence": "High",
+      "why": "Print Spooler has had security vulnerabilities - disable if no printer",
+      "whyDE": "Druckerwarteschlange hatte Sicherheitslücken - deaktivieren wenn kein Drucker",
+      "notes": "DO NOT disable if you need to print!",
+      "notesDE": "NICHT deaktivieren wenn du drucken musst!",
+      "beginnerSafe": false
+    },
+    {
+      "id": "TGF-DEB-009",
+      "name": "Disable Storage Sense Auto-Clean",
+      "nameDE": "Speicheroptimierung Auto-Clean deaktivieren",
+      "description": "Prevent automatic cleanup of files by Storage Sense",
+      "descriptionDE": "Automatische Datei-Bereinigung durch Speicheroptimierung verhindern",
+      "category": "debloat",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "storage",
+        "cleanup",
+        "control"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\StorageSense\\Parameters\\StoragePolicy' -Name '01' -Value 0 -Type DWord -Force -ErrorAction SilentlyContinue",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\StorageSense\\Parameters\\StoragePolicy' -Name '01' -Value 1 -Type DWord -Force -ErrorAction SilentlyContinue",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\StorageSense\\Parameters\\StoragePolicy' -Name '01' -ErrorAction SilentlyContinue).'01'",
+      "confidence": "High",
+      "why": "Prevents unexpected file deletion by Windows",
+      "whyDE": "Verhindert unerwartetes Löschen von Dateien durch Windows",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-DEB-010",
+      "name": "Disable Reserved Storage",
+      "nameDE": "Reservierten Speicher deaktivieren",
+      "description": "Disable Windows reserved storage (7GB+ space)",
+      "descriptionDE": "Windows reservierten Speicher deaktivieren (7GB+ Platz)",
+      "category": "debloat",
+      "risk": "Experimental",
+      "recommendation": "Verify",
+      "tags": [
+        "storage",
+        "space",
+        "updates"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "dism /Online /Set-ReservedStorageState /State:Disabled",
+      "undoCommand": "dism /Online /Set-ReservedStorageState /State:Enabled",
+      "probeCommand": "(dism /Online /Get-ReservedStorageState) -match 'Disabled'",
+      "confidence": "Medium",
+      "why": "Frees up 7GB+ of reserved space for updates",
+      "whyDE": "Gibt 7GB+ reservierten Speicher für Updates frei",
+      "notes": "May cause update issues if disk is too full",
+      "notesDE": "Kann Update-Probleme verursachen wenn Festplatte zu voll",
+      "beginnerSafe": false
+    },
+    {
+      "id": "TGF-DEB-011",
+      "name": "Show File Extensions",
+      "nameDE": "Dateiendungen anzeigen",
+      "description": "Show file extensions in Explorer for security",
+      "descriptionDE": "Dateiendungen im Explorer für Sicherheit anzeigen",
+      "category": "debloat",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "explorer",
+        "security",
+        "ui"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'HideFileExt' -Value 0 -Type DWord -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'HideFileExt' -Value 1 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'HideFileExt' -ErrorAction SilentlyContinue).HideFileExt",
+      "confidence": "High",
+      "why": "Helps identify malicious files (e.g. document.pdf.exe)",
+      "whyDE": "Hilft bösartige Dateien zu erkennen (z.B. dokument.pdf.exe)",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-DEB-012",
+      "name": "Disable Lockscreen Spotlight",
+      "nameDE": "Lockscreen Spotlight deaktivieren",
+      "description": "Disable rotating lockscreen images from Microsoft",
+      "descriptionDE": "Rotierende Sperrbildschirm-Bilder von Microsoft deaktivieren",
+      "category": "debloat",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "lockscreen",
+        "privacy",
+        "ui"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager' -Name 'RotatingLockScreenEnabled' -Value 0 -Type DWord -Force; Set-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager' -Name 'RotatingLockScreenOverlayEnabled' -Value 0 -Type DWord -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager' -Name 'RotatingLockScreenEnabled' -Value 1 -Type DWord -Force; Set-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager' -Name 'RotatingLockScreenOverlayEnabled' -Value 1 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager' -Name 'RotatingLockScreenEnabled' -ErrorAction SilentlyContinue).RotatingLockScreenEnabled",
+      "confidence": "High",
+      "why": "Reduces cloud content and bandwidth usage",
+      "whyDE": "Reduziert Cloud-Inhalte und Bandbreitennutzung",
+      "beginnerSafe": true
+    }
+  ]
+}

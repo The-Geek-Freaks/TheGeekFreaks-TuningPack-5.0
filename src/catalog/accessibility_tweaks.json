@@ -1,0 +1,159 @@
+{
+  "category": "accessibility_tweaks",
+  "categoryName": "Accessibility and QoL Tweaks",
+  "categoryNameDE": "Barrierefreiheit und QoL Tweaks",
+  "description": "Quality of life and accessibility settings",
+  "descriptionDE": "Lebensqualität und Barrierefreiheits-Einstellungen",
+  "tweaks": [
+    {
+      "id": "TGF-ACC-001", "name": "Disable Sticky Keys", "nameDE": "Sticky Keys deaktivieren",
+      "description": "No Shift key prompt", "descriptionDE": "Keine Shift-Taste Aufforderung",
+      "category": "accessibility_tweaks", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["sticky", "keys", "accessibility"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\Control Panel\\Accessibility\\StickyKeys' -Name 'Flags' -Value '506' -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\Control Panel\\Accessibility\\StickyKeys' -Name 'Flags' -Value '510' -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\Control Panel\\Accessibility\\StickyKeys' -Name 'Flags' -EA SilentlyContinue).Flags -eq '506'",
+      "confidence": "High", "why": "No gaming interruptions", "whyDE": "Keine Gaming-Unterbrechungen", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-ACC-002", "name": "Disable Toggle Keys", "nameDE": "Toggle Keys deaktivieren",
+      "description": "No toggle key sounds", "descriptionDE": "Keine Toggle-Key Sounds",
+      "category": "accessibility_tweaks", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["toggle", "keys", "sound"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\Control Panel\\Accessibility\\ToggleKeys' -Name 'Flags' -Value '58' -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\Control Panel\\Accessibility\\ToggleKeys' -Name 'Flags' -Value '62' -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\Control Panel\\Accessibility\\ToggleKeys' -Name 'Flags' -EA SilentlyContinue).Flags -eq '58'",
+      "confidence": "High", "why": "No beep sounds", "whyDE": "Keine Piep-Töne", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-ACC-003", "name": "Disable Filter Keys", "nameDE": "Filter Keys deaktivieren",
+      "description": "No key repeat delay", "descriptionDE": "Keine Tasten-Wiederholungsverzögerung",
+      "category": "accessibility_tweaks", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["filter", "keys", "delay"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\Control Panel\\Accessibility\\Keyboard Response' -Name 'Flags' -Value '122' -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\Control Panel\\Accessibility\\Keyboard Response' -Name 'Flags' -Value '126' -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\Control Panel\\Accessibility\\Keyboard Response' -Name 'Flags' -EA SilentlyContinue).Flags -eq '122'",
+      "confidence": "High", "why": "Normal key response", "whyDE": "Normale Tastenantwort", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-ACC-004", "name": "Disable High Contrast Shortcut", "nameDE": "High Contrast Shortcut deaktivieren",
+      "description": "No Alt+Shift+Print prompt", "descriptionDE": "Keine Alt+Shift+Print Aufforderung",
+      "category": "accessibility_tweaks", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["contrast", "shortcut", "accessibility"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\Control Panel\\Accessibility\\HighContrast' -Name 'Flags' -Value '122' -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\Control Panel\\Accessibility\\HighContrast' -Name 'Flags' -Value '126' -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\Control Panel\\Accessibility\\HighContrast' -Name 'Flags' -EA SilentlyContinue).Flags -eq '122'",
+      "confidence": "High", "why": "No accidental activation", "whyDE": "Keine versehentliche Aktivierung", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-ACC-005", "name": "Disable Mouse Keys", "nameDE": "Mouse Keys deaktivieren",
+      "description": "No numpad mouse control", "descriptionDE": "Keine NumPad-Maussteuerung",
+      "category": "accessibility_tweaks", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["mouse", "keys", "numpad"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\Control Panel\\Accessibility\\MouseKeys' -Name 'Flags' -Value '58' -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\Control Panel\\Accessibility\\MouseKeys' -Name 'Flags' -Value '62' -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\Control Panel\\Accessibility\\MouseKeys' -Name 'Flags' -EA SilentlyContinue).Flags -eq '58'",
+      "confidence": "High", "why": "NumPad for numbers", "whyDE": "NumPad für Zahlen", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-ACC-006", "name": "Disable Narrator", "nameDE": "Narrator deaktivieren",
+      "description": "Stop screen reader", "descriptionDE": "Bildschirmleser stoppen",
+      "category": "accessibility_tweaks", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["narrator", "screen", "reader"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Narrator\\NoRoam' -Name 'WinEnterLaunchEnabled' -Value 0 -Type DWord -Force -EA SilentlyContinue",
+      "undoCommand": "Remove-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Narrator\\NoRoam' -Name 'WinEnterLaunchEnabled' -Force -EA SilentlyContinue",
+      "probeCommand": "$true",
+      "confidence": "High", "why": "No accidental launch", "whyDE": "Kein versehentlicher Start", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-ACC-007", "name": "Disable Magnifier", "nameDE": "Magnifier deaktivieren",
+      "description": "Stop magnifier shortcut", "descriptionDE": "Magnifier-Shortcut stoppen",
+      "category": "accessibility_tweaks", "risk": "Safe", "recommendation": "Verify",
+      "tags": ["magnifier", "zoom", "accessibility"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\ScreenMagnifier' -Name 'RunningState' -Value 0 -Type DWord -Force -EA SilentlyContinue",
+      "undoCommand": "Remove-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\ScreenMagnifier' -Name 'RunningState' -Force -EA SilentlyContinue",
+      "probeCommand": "$true",
+      "confidence": "High", "why": "No zoom overlay", "whyDE": "Kein Zoom-Overlay", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-ACC-008", "name": "Reduce Keyboard Repeat Delay", "nameDE": "Tastatur-Wiederholungsverzögerung reduzieren",
+      "description": "Faster key repeat", "descriptionDE": "Schnellere Tastenwiederholung",
+      "category": "accessibility_tweaks", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["keyboard", "repeat", "delay"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": true,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\Control Panel\\Keyboard' -Name 'KeyboardDelay' -Value '0' -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\Control Panel\\Keyboard' -Name 'KeyboardDelay' -Value '1' -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\Control Panel\\Keyboard' -Name 'KeyboardDelay' -EA SilentlyContinue).KeyboardDelay -eq '0'",
+      "confidence": "High", "why": "Faster typing response", "whyDE": "Schnellere Tipp-Antwort", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-ACC-009", "name": "Maximize Keyboard Repeat Speed", "nameDE": "Tastatur-Wiederholungsgeschwindigkeit maximieren",
+      "description": "Fastest key repeat", "descriptionDE": "Schnellste Tastenwiederholung",
+      "category": "accessibility_tweaks", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["keyboard", "repeat", "speed"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": true,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\Control Panel\\Keyboard' -Name 'KeyboardSpeed' -Value '31' -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\Control Panel\\Keyboard' -Name 'KeyboardSpeed' -Value '15' -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\Control Panel\\Keyboard' -Name 'KeyboardSpeed' -EA SilentlyContinue).KeyboardSpeed -eq '31'",
+      "confidence": "High", "why": "Maximum repeat speed", "whyDE": "Maximale Wiederholungsgeschwindigkeit", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-ACC-010", "name": "Disable Sound Sentry", "nameDE": "Sound Sentry deaktivieren",
+      "description": "No visual sound alerts", "descriptionDE": "Keine visuellen Sound-Alerts",
+      "category": "accessibility_tweaks", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["sound", "sentry", "visual"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\Control Panel\\Accessibility\\SoundSentry' -Name 'Flags' -Value '0' -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\Control Panel\\Accessibility\\SoundSentry' -Name 'Flags' -Value '2' -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\Control Panel\\Accessibility\\SoundSentry' -Name 'Flags' -EA SilentlyContinue).Flags -eq '0'",
+      "confidence": "High", "why": "No screen flash", "whyDE": "Kein Bildschirm-Flash", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-ACC-011", "name": "Disable Cursor Blink", "nameDE": "Cursor-Blinken deaktivieren",
+      "description": "Static cursor", "descriptionDE": "Statischer Cursor",
+      "category": "accessibility_tweaks", "risk": "Safe", "recommendation": "Verify",
+      "tags": ["cursor", "blink", "caret"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\Control Panel\\Desktop' -Name 'CursorBlinkRate' -Value '-1' -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\Control Panel\\Desktop' -Name 'CursorBlinkRate' -Value '530' -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\Control Panel\\Desktop' -Name 'CursorBlinkRate' -EA SilentlyContinue).CursorBlinkRate -eq '-1'",
+      "confidence": "High", "why": "No blinking", "whyDE": "Kein Blinken", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-ACC-012", "name": "Increase Scrollbar Size", "nameDE": "Scrollbar-Größe erhöhen",
+      "description": "Wider scrollbars", "descriptionDE": "Breitere Scrollbars",
+      "category": "accessibility_tweaks", "risk": "Safe", "recommendation": "Verify",
+      "tags": ["scrollbar", "size", "ui"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": true,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\Control Panel\\Desktop\\WindowMetrics' -Name 'ScrollWidth' -Value '-400' -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\Control Panel\\Desktop\\WindowMetrics' -Name 'ScrollWidth' -Value '-255' -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\Control Panel\\Desktop\\WindowMetrics' -Name 'ScrollWidth' -EA SilentlyContinue).ScrollWidth -eq '-400'",
+      "confidence": "High", "why": "Easier scrolling", "whyDE": "Einfacheres Scrollen", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-ACC-013", "name": "Disable Auto-Arrange Icons", "nameDE": "Auto-Arrange Icons deaktivieren",
+      "description": "Manual icon placement", "descriptionDE": "Manuelle Icon-Platzierung",
+      "category": "accessibility_tweaks", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["icons", "arrange", "desktop"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\Shell\\Bags\\1\\Desktop' -Name 'FFlags' -Value 1075839520 -Type DWord -Force -EA SilentlyContinue",
+      "undoCommand": "Remove-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\Shell\\Bags\\1\\Desktop' -Name 'FFlags' -Force -EA SilentlyContinue",
+      "probeCommand": "$true",
+      "confidence": "High", "why": "Custom icon layout", "whyDE": "Benutzerdefiniertes Icon-Layout", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-ACC-014", "name": "Show Desktop Icons", "nameDE": "Desktop-Icons anzeigen",
+      "description": "Ensure icons visible", "descriptionDE": "Sicherstellen dass Icons sichtbar",
+      "category": "accessibility_tweaks", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["desktop", "icons", "visible"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'HideIcons' -Value 0 -Type DWord -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'HideIcons' -Value 1 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'HideIcons' -EA SilentlyContinue).HideIcons -eq 0",
+      "confidence": "High", "why": "Desktop icons visible", "whyDE": "Desktop-Icons sichtbar", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-ACC-015", "name": "Disable Snap Assist", "nameDE": "Snap Assist deaktivieren",
+      "description": "No window snap suggestions", "descriptionDE": "Keine Fenster-Snap-Vorschläge",
+      "category": "accessibility_tweaks", "risk": "Safe", "recommendation": "Verify",
+      "tags": ["snap", "assist", "windows"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'SnapAssist' -Value 0 -Type DWord -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'SnapAssist' -Value 1 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'SnapAssist' -EA SilentlyContinue).SnapAssist -eq 0",
+      "confidence": "High", "why": "Manual window placement", "whyDE": "Manuelle Fensterplatzierung", "beginnerSafe": false
+    }
+  ]
+}

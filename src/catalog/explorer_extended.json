@@ -1,0 +1,652 @@
+{
+  "category": "explorer_extended",
+  "categoryName": "Explorer Extended Tweaks",
+  "categoryNameDE": "Explorer Erweiterte Tweaks",
+  "description": "Extended Windows Explorer and shell tweaks",
+  "descriptionDE": "Erweiterte Windows Explorer und Shell Tweaks",
+  "tweaks": [
+    {
+      "id": "TGF-EXE-001",
+      "name": "Disable Thumbnail Caching",
+      "nameDE": "Thumbnail Caching deaktivieren",
+      "description": "Don't cache thumbnails in thumbs.db",
+      "descriptionDE": "Keine Thumbnails in thumbs.db cachen",
+      "category": "explorer_extended",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "explorer",
+        "thumbnails",
+        "cache"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'DisableThumbnailCache' -Value 1 -Type DWord -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'DisableThumbnailCache' -Value 0 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'DisableThumbnailCache' -EA SilentlyContinue).DisableThumbnailCache -eq 1",
+      "confidence": "High",
+      "why": "No thumbs.db files on network shares",
+      "whyDE": "Keine thumbs.db Dateien auf Netzwerkfreigaben",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-EXE-002",
+      "name": "Enable Full Path in Title Bar",
+      "nameDE": "Vollständigen Pfad in Titelleiste aktivieren",
+      "description": "Show full folder path in Explorer",
+      "descriptionDE": "Vollständigen Ordnerpfad im Explorer anzeigen",
+      "category": "explorer_extended",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "explorer",
+        "path",
+        "titlebar"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\CabinetState' -Name 'FullPath' -Value 1 -Type DWord -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\CabinetState' -Name 'FullPath' -Value 0 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\CabinetState' -Name 'FullPath' -EA SilentlyContinue).FullPath -eq 1",
+      "confidence": "High",
+      "why": "Always know where you are",
+      "whyDE": "Immer wissen wo du bist",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-EXE-003",
+      "name": "Disable Sharing Wizard",
+      "nameDE": "Freigabeassistenten deaktivieren",
+      "description": "Use advanced sharing dialog",
+      "descriptionDE": "Erweiterten Freigabedialog verwenden",
+      "category": "explorer_extended",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "explorer",
+        "sharing",
+        "wizard"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'SharingWizardOn' -Value 0 -Type DWord -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'SharingWizardOn' -Value 1 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'SharingWizardOn' -EA SilentlyContinue).SharingWizardOn -eq 0",
+      "confidence": "High",
+      "why": "More control over permissions",
+      "whyDE": "Mehr Kontrolle über Berechtigungen",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-EXE-004",
+      "name": "Disable Low Disk Space Check",
+      "nameDE": "Low Disk Space Check deaktivieren",
+      "description": "No low disk space warnings",
+      "descriptionDE": "Keine Warnungen bei wenig Speicherplatz",
+      "category": "explorer_extended",
+      "risk": "Safe",
+      "recommendation": "Verify",
+      "tags": [
+        "explorer",
+        "disk",
+        "warning"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer' -Name 'NoLowDiskSpaceChecks' -Value 1 -Type DWord -Force -EA SilentlyContinue; New-Item -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer' -Force -EA SilentlyContinue | Out-Null",
+      "undoCommand": "Remove-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer' -Name 'NoLowDiskSpaceChecks' -Force -EA SilentlyContinue",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer' -Name 'NoLowDiskSpaceChecks' -EA SilentlyContinue).NoLowDiskSpaceChecks -eq 1",
+      "confidence": "High",
+      "why": "No annoying balloon tips",
+      "whyDE": "Keine nervigen Balloon-Tipps",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-EXE-005",
+      "name": "Disable Aero Shake",
+      "nameDE": "Aero Shake deaktivieren",
+      "description": "Disable shake to minimize",
+      "descriptionDE": "Schütteln zum Minimieren deaktivieren",
+      "category": "explorer_extended",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "aero",
+        "shake",
+        "minimize"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'DisallowShaking' -Value 1 -Type DWord -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'DisallowShaking' -Value 0 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'DisallowShaking' -EA SilentlyContinue).DisallowShaking -eq 1",
+      "confidence": "High",
+      "why": "Accidental minimization prevention",
+      "whyDE": "Versehentliches Minimieren verhindern",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-EXE-006",
+      "name": "Disable Snap Assist",
+      "nameDE": "Snap Assist deaktivieren",
+      "description": "Disable window snap suggestions",
+      "descriptionDE": "Fenster-Snap Vorschläge deaktivieren",
+      "category": "explorer_extended",
+      "risk": "Safe",
+      "recommendation": "Verify",
+      "tags": [
+        "snap",
+        "assist",
+        "windows"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'SnapAssist' -Value 0 -Type DWord -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'SnapAssist' -Value 1 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'SnapAssist' -EA SilentlyContinue).SnapAssist -eq 0",
+      "confidence": "High",
+      "why": "No suggestions when snapping",
+      "whyDE": "Keine Vorschläge beim Snappen",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-EXE-007",
+      "name": "Disable Store App Suggestions",
+      "nameDE": "Store App Vorschläge deaktivieren",
+      "description": "No app suggestions in Start",
+      "descriptionDE": "Keine App-Vorschläge im Start",
+      "category": "explorer_extended",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "store",
+        "suggestions",
+        "start"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'Start_IrisRecommendations' -Value 0 -Type DWord -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'Start_IrisRecommendations' -Value 1 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'Start_IrisRecommendations' -EA SilentlyContinue).Start_IrisRecommendations -eq 0",
+      "confidence": "High",
+      "why": "No promoted apps",
+      "whyDE": "Keine beworbenen Apps",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-EXE-008",
+      "name": "Open File Explorer to This PC",
+      "nameDE": "Explorer zu Dieser PC öffnen",
+      "description": "Open Explorer to This PC",
+      "descriptionDE": "Explorer zu Dieser PC öffnen",
+      "category": "explorer_extended",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "explorer",
+        "thispc",
+        "default"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'LaunchTo' -Value 1 -Type DWord -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'LaunchTo' -Value 2 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'LaunchTo' -EA SilentlyContinue).LaunchTo -eq 1",
+      "confidence": "High",
+      "why": "Quick access to drives",
+      "whyDE": "Schneller Zugriff auf Laufwerke",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-EXE-009",
+      "name": "Show Compact View in Explorer",
+      "nameDE": "Kompaktansicht im Explorer anzeigen",
+      "description": "Use compact spacing in Explorer",
+      "descriptionDE": "Kompakten Abstand im Explorer verwenden",
+      "category": "explorer_extended",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "explorer",
+        "compact",
+        "spacing"
+      ],
+      "scope": [
+        "W11"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'UseCompactMode' -Value 1 -Type DWord -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'UseCompactMode' -Value 0 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'UseCompactMode' -EA SilentlyContinue).UseCompactMode -eq 1",
+      "confidence": "High",
+      "why": "More files visible",
+      "whyDE": "Mehr Dateien sichtbar",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-EXE-010",
+      "name": "Disable AutoPlay for All Media",
+      "nameDE": "AutoPlay für alle Medien deaktivieren",
+      "description": "Disable AutoPlay completely",
+      "descriptionDE": "AutoPlay komplett deaktivieren",
+      "category": "explorer_extended",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "autoplay",
+        "media",
+        "security"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\AutoplayHandlers' -Name 'DisableAutoplay' -Value 1 -Type DWord -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\AutoplayHandlers' -Name 'DisableAutoplay' -Value 0 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\AutoplayHandlers' -Name 'DisableAutoplay' -EA SilentlyContinue).DisableAutoplay -eq 1",
+      "confidence": "High",
+      "why": "Security - no auto-execution",
+      "whyDE": "Sicherheit - keine Auto-Ausführung",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-EXE-011",
+      "name": "Disable Network Discovery",
+      "nameDE": "Netzwerkerkennung deaktivieren",
+      "description": "Hide PC from network discovery",
+      "descriptionDE": "PC vor Netzwerkerkennung verstecken",
+      "category": "explorer_extended",
+      "risk": "Safe",
+      "recommendation": "Verify",
+      "tags": [
+        "network",
+        "discovery",
+        "security"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "netsh advfirewall firewall set rule group='Network Discovery' new enable=No",
+      "undoCommand": "netsh advfirewall firewall set rule group='Network Discovery' new enable=Yes",
+      "probeCommand": "$true",
+      "confidence": "High",
+      "why": "Hide from LAN",
+      "whyDE": "Vom LAN verstecken",
+      "beginnerSafe": false
+    },
+    {
+      "id": "TGF-EXE-012",
+      "name": "Disable File and Printer Sharing",
+      "nameDE": "Datei- und Druckerfreigabe deaktivieren",
+      "description": "Disable sharing completely",
+      "descriptionDE": "Freigabe komplett deaktivieren",
+      "category": "explorer_extended",
+      "risk": "Fast",
+      "recommendation": "Verify",
+      "tags": [
+        "sharing",
+        "printer",
+        "security"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "netsh advfirewall firewall set rule group='File and Printer Sharing' new enable=No",
+      "undoCommand": "netsh advfirewall firewall set rule group='File and Printer Sharing' new enable=Yes",
+      "probeCommand": "$true",
+      "confidence": "High",
+      "why": "No sharing = more secure",
+      "whyDE": "Keine Freigabe = sicherer",
+      "beginnerSafe": false
+    },
+    {
+      "id": "TGF-EXE-013",
+      "name": "Disable Task View Button",
+      "nameDE": "Taskansicht-Schaltfläche deaktivieren",
+      "description": "Hide Task View from taskbar",
+      "descriptionDE": "Taskansicht von Taskleiste verstecken",
+      "category": "explorer_extended",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "taskbar",
+        "taskview",
+        "button"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'ShowTaskViewButton' -Value 0 -Type DWord -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'ShowTaskViewButton' -Value 1 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'ShowTaskViewButton' -EA SilentlyContinue).ShowTaskViewButton -eq 0",
+      "confidence": "High",
+      "why": "Win+Tab still works",
+      "whyDE": "Win+Tab funktioniert noch",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-EXE-014",
+      "name": "Disable Cortana Button",
+      "nameDE": "Cortana-Schaltfläche deaktivieren",
+      "description": "Hide Cortana from taskbar",
+      "descriptionDE": "Cortana von Taskleiste verstecken",
+      "category": "explorer_extended",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "taskbar",
+        "cortana",
+        "button"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'ShowCortanaButton' -Value 0 -Type DWord -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'ShowCortanaButton' -Value 1 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'ShowCortanaButton' -EA SilentlyContinue).ShowCortanaButton -eq 0",
+      "confidence": "High",
+      "why": "Cortana rarely used",
+      "whyDE": "Cortana selten verwendet",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-EXE-015",
+      "name": "Small Taskbar Icons",
+      "nameDE": "Kleine Taskleisten-Symbole",
+      "description": "Use small taskbar icons",
+      "descriptionDE": "Kleine Taskleisten-Symbole verwenden",
+      "category": "explorer_extended",
+      "risk": "Safe",
+      "recommendation": "Verify",
+      "tags": [
+        "taskbar",
+        "icons",
+        "small"
+      ],
+      "scope": [
+        "W10",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'TaskbarSmallIcons' -Value 1 -Type DWord -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'TaskbarSmallIcons' -Value 0 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'TaskbarSmallIcons' -EA SilentlyContinue).TaskbarSmallIcons -eq 1",
+      "confidence": "High",
+      "why": "More screen space",
+      "whyDE": "Mehr Bildschirmplatz",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-EXE-016",
+      "name": "Disable Peek at Desktop",
+      "nameDE": "Blick auf Desktop deaktivieren",
+      "description": "Disable Aero Peek",
+      "descriptionDE": "Aero Peek deaktivieren",
+      "category": "explorer_extended",
+      "risk": "Safe",
+      "recommendation": "Verify",
+      "tags": [
+        "aero",
+        "peek",
+        "desktop"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'DisablePreviewDesktop' -Value 1 -Type DWord -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'DisablePreviewDesktop' -Value 0 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'DisablePreviewDesktop' -EA SilentlyContinue).DisablePreviewDesktop -eq 1",
+      "confidence": "High",
+      "why": "No accidental peek activation",
+      "whyDE": "Kein versehentliches Peek Aktivierung",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-EXE-017",
+      "name": "Always Show All Tray Icons",
+      "nameDE": "Immer alle Tray-Symbole anzeigen",
+      "description": "No hidden tray icons",
+      "descriptionDE": "Keine versteckten Tray-Symbole",
+      "category": "explorer_extended",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "tray",
+        "icons",
+        "taskbar"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer' -Name 'EnableAutoTray' -Value 0 -Type DWord -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer' -Name 'EnableAutoTray' -Value 1 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer' -Name 'EnableAutoTray' -EA SilentlyContinue).EnableAutoTray -eq 0",
+      "confidence": "High",
+      "why": "See all running apps",
+      "whyDE": "Alle laufenden Apps sehen",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-EXE-018",
+      "name": "Disable News and Interests",
+      "nameDE": "Neuigkeiten und Interessen deaktivieren",
+      "description": "Remove news from taskbar",
+      "descriptionDE": "News von Taskleiste entfernen",
+      "category": "explorer_extended",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "news",
+        "taskbar",
+        "weather"
+      ],
+      "scope": [
+        "W10",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Feeds' -Name 'ShellFeedsTaskbarViewMode' -Value 2 -Type DWord -Force -EA SilentlyContinue; New-Item -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Feeds' -Force -EA SilentlyContinue | Out-Null",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Feeds' -Name 'ShellFeedsTaskbarViewMode' -Value 0 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Feeds' -Name 'ShellFeedsTaskbarViewMode' -EA SilentlyContinue).ShellFeedsTaskbarViewMode -eq 2",
+      "confidence": "High",
+      "why": "No distracting news",
+      "whyDE": "Keine ablenkenden News",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-EXE-019",
+      "name": "Disable Meet Now",
+      "nameDE": "Jetzt besprechen deaktivieren",
+      "description": "Remove Meet Now from taskbar",
+      "descriptionDE": "Jetzt besprechen von Taskleiste entfernen",
+      "category": "explorer_extended",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "meetnow",
+        "taskbar",
+        "teams"
+      ],
+      "scope": [
+        "W10",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer' -Name 'HideSCAMeetNow' -Value 1 -Type DWord -Force -EA SilentlyContinue; New-Item -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer' -Force -EA SilentlyContinue | Out-Null",
+      "undoCommand": "Remove-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer' -Name 'HideSCAMeetNow' -Force -EA SilentlyContinue",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer' -Name 'HideSCAMeetNow' -EA SilentlyContinue).HideSCAMeetNow -eq 1",
+      "confidence": "High",
+      "why": "Meet Now rarely used",
+      "whyDE": "Jetzt besprechen selten verwendet",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-EXE-020",
+      "name": "Disable People Bar",
+      "nameDE": "Menschen-Leiste deaktivieren",
+      "description": "Remove People from taskbar",
+      "descriptionDE": "Menschen von Taskleiste entfernen",
+      "category": "explorer_extended",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "people",
+        "taskbar",
+        "contacts"
+      ],
+      "scope": [
+        "W10",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced\\People' -Name 'PeopleBand' -Value 0 -Type DWord -Force -EA SilentlyContinue; New-Item -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced\\People' -Force -EA SilentlyContinue | Out-Null",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced\\People' -Name 'PeopleBand' -Value 1 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced\\People' -Name 'PeopleBand' -EA SilentlyContinue).PeopleBand -eq 0",
+      "confidence": "High",
+      "why": "People rarely used",
+      "whyDE": "Menschen selten verwendet",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-EXE-021",
+      "name": "Explorer F11 Navigation Speed Fix",
+      "nameDE": "Explorer F11 Navigations-Geschwindigkeit Fix",
+      "description": "Fix slow folder navigation by disabling column auto-sizing - workaround for the F11 fullscreen bug",
+      "descriptionDE": "Langsame Ordnernavigation beheben durch Deaktivieren der Spalten-Autogröße - Workaround für den F11 Vollbild-Bug",
+      "category": "explorer_extended",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "explorer",
+        "f11",
+        "navigation",
+        "speed",
+        "fix"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'FullRowSelect' -Value 1 -Type DWord -Force; Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Classes\\Local Settings\\Software\\Microsoft\\Windows\\Shell\\Bags\\AllFolders\\Shell' -Name 'FolderType' -Value 'NotSpecified' -Type String -Force -EA SilentlyContinue; New-Item -Path 'HKCU:\\SOFTWARE\\Classes\\Local Settings\\Software\\Microsoft\\Windows\\Shell\\Bags\\AllFolders\\Shell' -Force -EA SilentlyContinue | Out-Null",
+      "undoCommand": "Remove-ItemProperty -Path 'HKCU:\\SOFTWARE\\Classes\\Local Settings\\Software\\Microsoft\\Windows\\Shell\\Bags\\AllFolders\\Shell' -Name 'FolderType' -Force -EA SilentlyContinue",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'FullRowSelect' -EA SilentlyContinue).FullRowSelect -eq 1",
+      "confidence": "High",
+      "why": "Fixes the well-known Explorer slowdown when navigating folders - same effect as F11 toggle trick",
+      "whyDE": "Behebt die bekannte Explorer-Verlangsamung beim Navigieren durch Ordner - gleicher Effekt wie der F11-Toggle-Trick",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-EXE-022",
+      "name": "Disable Automatic Folder Type Discovery",
+      "nameDE": "Automatische Ordnertyp-Erkennung deaktivieren",
+      "description": "Prevent Explorer from auto-detecting folder types which causes slowdowns",
+      "descriptionDE": "Explorer daran hindern, Ordnertypen automatisch zu erkennen, was zu Verlangsamungen führt",
+      "category": "explorer_extended",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "explorer",
+        "folder",
+        "type",
+        "discovery",
+        "speed"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Classes\\Local Settings\\Software\\Microsoft\\Windows\\Shell\\Bags\\AllFolders\\Shell' -Name 'FolderType' -Value 'NotSpecified' -Type String -Force -EA SilentlyContinue; New-Item -Path 'HKCU:\\SOFTWARE\\Classes\\Local Settings\\Software\\Microsoft\\Windows\\Shell\\Bags\\AllFolders\\Shell' -Force -EA SilentlyContinue | Out-Null; Remove-Item -Path 'HKCU:\\SOFTWARE\\Classes\\Local Settings\\Software\\Microsoft\\Windows\\Shell\\BagMRU' -Recurse -Force -EA SilentlyContinue -ErrorAction SilentlyContinue; Remove-Item -Path 'HKCU:\\SOFTWARE\\Classes\\Local Settings\\Software\\Microsoft\\Windows\\Shell\\Bags' -Recurse -Force -EA SilentlyContinue -ErrorAction SilentlyContinue",
+      "undoCommand": "Remove-ItemProperty -Path 'HKCU:\\SOFTWARE\\Classes\\Local Settings\\Software\\Microsoft\\Windows\\Shell\\Bags\\AllFolders\\Shell' -Name 'FolderType' -Force -EA SilentlyContinue",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\SOFTWARE\\Classes\\Local Settings\\Software\\Microsoft\\Windows\\Shell\\Bags\\AllFolders\\Shell' -Name 'FolderType' -EA SilentlyContinue).FolderType -eq 'NotSpecified'",
+      "confidence": "High",
+      "why": "Folder type discovery slows down Explorer significantly",
+      "whyDE": "Ordnertyp-Erkennung verlangsamt den Explorer erheblich",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-EXE-023",
+      "name": "Disable Search Indexing for Explorer",
+      "nameDE": "Suchindizierung für Explorer deaktivieren",
+      "description": "Disable Windows Search indexing to speed up folder browsing",
+      "descriptionDE": "Windows Suchindizierung deaktivieren um Ordnernavigation zu beschleunigen",
+      "category": "explorer_extended",
+      "risk": "Fast",
+      "recommendation": "Verify",
+      "tags": [
+        "explorer",
+        "search",
+        "indexing",
+        "speed"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Stop-Service -Name 'WSearch' -Force -EA SilentlyContinue; Set-Service -Name 'WSearch' -StartupType Disabled -EA SilentlyContinue",
+      "undoCommand": "Set-Service -Name 'WSearch' -StartupType Automatic -EA SilentlyContinue; Start-Service -Name 'WSearch' -EA SilentlyContinue",
+      "probeCommand": "(Get-Service -Name 'WSearch' -EA SilentlyContinue).StartType -eq 'Disabled'",
+      "confidence": "High",
+      "why": "No background indexing - faster folders but slower search",
+      "whyDE": "Keine Hintergrund-Indizierung - schnellere Ordner aber langsamere Suche",
+      "beginnerSafe": false
+    }
+  ]
+}

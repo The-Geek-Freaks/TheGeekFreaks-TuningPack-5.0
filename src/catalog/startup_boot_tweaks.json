@@ -1,0 +1,429 @@
+{
+  "category": "startup_boot_tweaks",
+  "categoryName": "Startup and Boot Tweaks",
+  "categoryNameDE": "Startup und Boot Tweaks",
+  "description": "System startup and boot optimizations",
+  "descriptionDE": "System-Startup und Boot-Optimierungen",
+  "tweaks": [
+    {
+      "id": "TGF-BOOT-001",
+      "name": "Enable Boot Log",
+      "nameDE": "Boot Log aktivieren",
+      "description": "Log boot process",
+      "descriptionDE": "Boot-Prozess protokollieren",
+      "category": "startup_boot_tweaks",
+      "risk": "Safe",
+      "recommendation": "Verify",
+      "tags": [
+        "boot",
+        "log",
+        "debug"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": true,
+      "applyCommand": "bcdedit /set {current} bootlog Yes",
+      "undoCommand": "bcdedit /set {current} bootlog No",
+      "probeCommand": "(bcdedit /enum {current}) -match 'bootlog.*Yes'",
+      "confidence": "High",
+      "why": "Debug boot issues",
+      "whyDE": "Boot-Probleme debuggen",
+      "beginnerSafe": false
+    },
+    {
+      "id": "TGF-BOOT-002",
+      "name": "Disable Boot GUI",
+      "nameDE": "Boot GUI deaktivieren",
+      "description": "No loading animation",
+      "descriptionDE": "Keine Lade-Animation",
+      "category": "startup_boot_tweaks",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "boot",
+        "gui",
+        "animation"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": true,
+      "applyCommand": "bcdedit /set {current} quietboot Yes",
+      "undoCommand": "bcdedit /set {current} quietboot No",
+      "probeCommand": "(bcdedit /enum {current}) -match 'quietboot.*Yes'",
+      "confidence": "High",
+      "why": "Faster visual boot",
+      "whyDE": "Schnellerer visueller Boot",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-BOOT-003",
+      "name": "Set Boot Menu Timeout to 0",
+      "nameDE": "Boot-Menü Timeout auf 0 setzen",
+      "description": "No boot menu delay",
+      "descriptionDE": "Keine Boot-Menü Verzögerung",
+      "category": "startup_boot_tweaks",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "boot",
+        "menu",
+        "timeout"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": true,
+      "applyCommand": "bcdedit /timeout 0",
+      "undoCommand": "bcdedit /timeout 30",
+      "probeCommand": "(bcdedit /enum {bootmgr}) -match 'timeout.*0'",
+      "confidence": "High",
+      "why": "Instant boot",
+      "whyDE": "Sofortiger Boot",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-BOOT-004",
+      "name": "Disable Startup Delay",
+      "nameDE": "Startup Delay deaktivieren",
+      "description": "No app startup wait",
+      "descriptionDE": "Kein App-Startup-Warten",
+      "category": "startup_boot_tweaks",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "startup",
+        "delay",
+        "apps"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": true,
+      "applyCommand": "New-Item -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Serialize' -Force | Out-Null; Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Serialize' -Name 'StartupDelayInMSec' -Value 0 -Type DWord -Force",
+      "undoCommand": "Remove-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Serialize' -Name 'StartupDelayInMSec' -Force -EA SilentlyContinue",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Serialize' -Name 'StartupDelayInMSec' -EA SilentlyContinue).StartupDelayInMSec -eq 0",
+      "confidence": "High",
+      "why": "Faster app startup",
+      "whyDE": "Schnellerer App-Startup",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-BOOT-005",
+      "name": "Disable Windows Startup Sound",
+      "nameDE": "Windows Startup Sound deaktivieren",
+      "description": "No boot sound",
+      "descriptionDE": "Kein Boot-Sound",
+      "category": "startup_boot_tweaks",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "startup",
+        "sound",
+        "audio"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Authentication\\LogonUI\\BootAnimation' -Name 'DisableStartupSound' -Value 1 -Type DWord -Force -EA SilentlyContinue",
+      "undoCommand": "Remove-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Authentication\\LogonUI\\BootAnimation' -Name 'DisableStartupSound' -Force -EA SilentlyContinue",
+      "probeCommand": "$true",
+      "confidence": "High",
+      "why": "Silent boot",
+      "whyDE": "Stiller Boot",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-BOOT-006",
+      "name": "Disable Lock Screen",
+      "nameDE": "Sperrbildschirm deaktivieren",
+      "description": "Skip lock screen",
+      "descriptionDE": "Sperrbildschirm überspringen",
+      "category": "startup_boot_tweaks",
+      "risk": "Safe",
+      "recommendation": "Verify",
+      "tags": [
+        "lock",
+        "screen",
+        "login"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "New-Item -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\Personalization' -Force | Out-Null; Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\Personalization' -Name 'NoLockScreen' -Value 1 -Type DWord -Force",
+      "undoCommand": "Remove-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\Personalization' -Name 'NoLockScreen' -Force -EA SilentlyContinue",
+      "probeCommand": "(Get-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\Personalization' -Name 'NoLockScreen' -EA SilentlyContinue).NoLockScreen -eq 1",
+      "confidence": "High",
+      "why": "Faster login",
+      "whyDE": "Schnellerer Login",
+      "beginnerSafe": false
+    },
+    {
+      "id": "TGF-BOOT-007",
+      "name": "Enable Verbose Boot Status",
+      "nameDE": "Verbose Boot Status aktivieren",
+      "description": "Show boot messages",
+      "descriptionDE": "Boot-Nachrichten anzeigen",
+      "category": "startup_boot_tweaks",
+      "risk": "Safe",
+      "recommendation": "Verify",
+      "tags": [
+        "boot",
+        "verbose",
+        "status"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": true,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System' -Name 'VerboseStatus' -Value 1 -Type DWord -Force",
+      "undoCommand": "Remove-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System' -Name 'VerboseStatus' -Force -EA SilentlyContinue",
+      "probeCommand": "(Get-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System' -Name 'VerboseStatus' -EA SilentlyContinue).VerboseStatus -eq 1",
+      "confidence": "High",
+      "why": "See what's loading",
+      "whyDE": "Sehen was lädt",
+      "beginnerSafe": false
+    },
+    {
+      "id": "TGF-BOOT-008",
+      "name": "Disable First Logon Animation",
+      "nameDE": "First Logon Animation deaktivieren",
+      "description": "No setup animation",
+      "descriptionDE": "Keine Setup-Animation",
+      "category": "startup_boot_tweaks",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "logon",
+        "animation",
+        "first"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System' -Name 'EnableFirstLogonAnimation' -Value 0 -Type DWord -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System' -Name 'EnableFirstLogonAnimation' -Value 1 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System' -Name 'EnableFirstLogonAnimation' -EA SilentlyContinue).EnableFirstLogonAnimation -eq 0",
+      "confidence": "High",
+      "why": "Faster first login",
+      "whyDE": "Schnellerer erster Login",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-BOOT-009",
+      "name": "Disable Login Background Image",
+      "nameDE": "Login Hintergrundbild deaktivieren",
+      "description": "Solid color login",
+      "descriptionDE": "Einfarbiger Login",
+      "category": "startup_boot_tweaks",
+      "risk": "Safe",
+      "recommendation": "Verify",
+      "tags": [
+        "login",
+        "background",
+        "image"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\System' -Name 'DisableLogonBackgroundImage' -Value 1 -Type DWord -Force",
+      "undoCommand": "Remove-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\System' -Name 'DisableLogonBackgroundImage' -Force -EA SilentlyContinue",
+      "probeCommand": "(Get-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\System' -Name 'DisableLogonBackgroundImage' -EA SilentlyContinue).DisableLogonBackgroundImage -eq 1",
+      "confidence": "High",
+      "why": "Faster rendering",
+      "whyDE": "Schnelleres Rendering",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-BOOT-010",
+      "name": "Auto-Login Without Password",
+      "nameDE": "Auto-Login ohne Passwort",
+      "description": "Skip password entry",
+      "descriptionDE": "Passwort-Eingabe überspringen",
+      "category": "startup_boot_tweaks",
+      "risk": "Experimental",
+      "recommendation": "NotRecommended",
+      "tags": [
+        "login",
+        "auto",
+        "password"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": true,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Winlogon' -Name 'AutoAdminLogon' -Value '1' -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Winlogon' -Name 'AutoAdminLogon' -Value '0' -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Winlogon' -Name 'AutoAdminLogon' -EA SilentlyContinue).AutoAdminLogon -eq '1'",
+      "confidence": "Medium",
+      "why": "Security risk",
+      "whyDE": "Sicherheitsrisiko",
+      "beginnerSafe": false
+    },
+    {
+      "id": "TGF-BOOT-011",
+      "name": "Increase Boot Processor Count",
+      "nameDE": "Boot Prozessor-Anzahl erhöhen",
+      "description": "Use all cores for boot",
+      "descriptionDE": "Alle Kerne für Boot nutzen",
+      "category": "startup_boot_tweaks",
+      "risk": "Experimental",
+      "recommendation": "Recommended",
+      "tags": [
+        "boot",
+        "processor",
+        "cores"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": true,
+      "applyCommand": "$cores = (Get-WmiObject -Class Win32_Processor).NumberOfLogicalProcessors; bcdedit /set {current} numproc $cores",
+      "undoCommand": "bcdedit /deletevalue {current} numproc",
+      "probeCommand": "$true",
+      "confidence": "High",
+      "why": "Faster multi-core boot",
+      "whyDE": "Schnellerer Multi-Core Boot",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-BOOT-012",
+      "name": "Disable Ctrl+Alt+Del Requirement",
+      "nameDE": "Ctrl+Alt+Del Anforderung deaktivieren",
+      "description": "No CTRL+ALT+DEL at login",
+      "descriptionDE": "Kein CTRL+ALT+DEL beim Login",
+      "category": "startup_boot_tweaks",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "login",
+        "cad",
+        "security"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System' -Name 'DisableCAD' -Value 1 -Type DWord -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System' -Name 'DisableCAD' -Value 0 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System' -Name 'DisableCAD' -EA SilentlyContinue).DisableCAD -eq 1",
+      "confidence": "High",
+      "why": "Faster login",
+      "whyDE": "Schnellerer Login",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-BOOT-013",
+      "name": "Disable Last Username Display",
+      "nameDE": "Letzten Benutzernamen nicht anzeigen",
+      "description": "Hide last user",
+      "descriptionDE": "Letzten Benutzer ausblenden",
+      "category": "startup_boot_tweaks",
+      "risk": "Safe",
+      "recommendation": "Verify",
+      "tags": [
+        "login",
+        "username",
+        "privacy"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System' -Name 'DontDisplayLastUserName' -Value 1 -Type DWord -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System' -Name 'DontDisplayLastUserName' -Value 0 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System' -Name 'DontDisplayLastUserName' -EA SilentlyContinue).DontDisplayLastUserName -eq 1",
+      "confidence": "High",
+      "why": "Privacy at login",
+      "whyDE": "Privatsphäre beim Login",
+      "beginnerSafe": false
+    },
+    {
+      "id": "TGF-BOOT-014",
+      "name": "Enable Auto-Logon Count",
+      "nameDE": "Auto-Logon Zähler aktivieren",
+      "description": "Auto-login N times",
+      "descriptionDE": "Auto-Login N mal",
+      "category": "startup_boot_tweaks",
+      "risk": "Experimental",
+      "recommendation": "NotRecommended",
+      "tags": [
+        "login",
+        "auto",
+        "count"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Winlogon' -Name 'AutoLogonCount' -Value 99 -Type DWord -Force",
+      "undoCommand": "Remove-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Winlogon' -Name 'AutoLogonCount' -Force -EA SilentlyContinue",
+      "probeCommand": "$true",
+      "confidence": "Low",
+      "why": "Security risk",
+      "whyDE": "Sicherheitsrisiko",
+      "beginnerSafe": false
+    },
+    {
+      "id": "TGF-BOOT-015",
+      "name": "Disable Shutdown Event Tracker",
+      "nameDE": "Shutdown Event Tracker deaktivieren",
+      "description": "No shutdown reason prompt",
+      "descriptionDE": "Keine Shutdown-Grund Aufforderung",
+      "category": "startup_boot_tweaks",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "shutdown",
+        "event",
+        "tracker"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "New-Item -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows NT\\Reliability' -Force | Out-Null; Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows NT\\Reliability' -Name 'ShutdownReasonOn' -Value 0 -Type DWord -Force",
+      "undoCommand": "Remove-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows NT\\Reliability' -Name 'ShutdownReasonOn' -Force -EA SilentlyContinue",
+      "probeCommand": "(Get-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows NT\\Reliability' -Name 'ShutdownReasonOn' -EA SilentlyContinue).ShutdownReasonOn -eq 0",
+      "confidence": "High",
+      "why": "Quick shutdown",
+      "whyDE": "Schnelles Herunterfahren",
+      "beginnerSafe": true
+    }
+  ]
+}

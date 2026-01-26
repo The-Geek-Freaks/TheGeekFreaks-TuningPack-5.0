@@ -1,0 +1,429 @@
+{
+  "category": "disk_storage",
+  "categoryName": "Disk & Storage Tweaks",
+  "categoryNameDE": "Disk & Speicher Tweaks",
+  "description": "SSD, HDD and storage optimization tweaks",
+  "descriptionDE": "SSD, HDD und Speicher-Optimierungs Tweaks",
+  "tweaks": [
+    {
+      "id": "TGF-DSK-001",
+      "name": "Enable TRIM for SSDs",
+      "nameDE": "TRIM für SSDs aktivieren",
+      "description": "Ensure TRIM is enabled",
+      "descriptionDE": "Sicherstellen dass TRIM aktiviert ist",
+      "category": "disk_storage",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "ssd",
+        "trim",
+        "performance"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "fsutil behavior set disabledeletenotify 0",
+      "undoCommand": "fsutil behavior set disabledeletenotify 1",
+      "probeCommand": "(fsutil behavior query disabledeletenotify) -match 'NTFS DisableDeleteNotify = 0'",
+      "confidence": "High",
+      "why": "SSD maintains performance over time",
+      "whyDE": "SSD behält Performance über Zeit",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-DSK-002",
+      "name": "Disable Last Access Timestamp",
+      "nameDE": "Last Access Timestamp deaktivieren",
+      "description": "No last access time updates",
+      "descriptionDE": "Keine Last-Access Time Updates",
+      "category": "disk_storage",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "ntfs",
+        "timestamp",
+        "performance"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": true,
+      "applyCommand": "fsutil behavior set disablelastaccess 1",
+      "undoCommand": "fsutil behavior set disablelastaccess 0",
+      "probeCommand": "(fsutil behavior query disablelastaccess) -match 'DisableLastAccess = 1'",
+      "confidence": "High",
+      "why": "Reduces writes on every file access",
+      "whyDE": "Reduziert Schreibvorgänge bei jedem Dateizugriff",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-DSK-003",
+      "name": "Disable 8.3 Short Names",
+      "nameDE": "8.3 Short Names deaktivieren",
+      "description": "No DOS-style short names",
+      "descriptionDE": "Keine DOS-Stil Kurznamen",
+      "category": "disk_storage",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "ntfs",
+        "shortnames",
+        "legacy"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": true,
+      "applyCommand": "fsutil behavior set disable8dot3 1",
+      "undoCommand": "fsutil behavior set disable8dot3 0",
+      "probeCommand": "(fsutil behavior query disable8dot3) -match 'disable8dot3 = 1'",
+      "confidence": "High",
+      "why": "No legacy filename generation",
+      "whyDE": "Keine Legacy-Dateinamen Generierung",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-DSK-004",
+      "name": "Increase NTFS Memory Usage",
+      "nameDE": "NTFS Memory Usage erhöhen",
+      "description": "More RAM for NTFS caching",
+      "descriptionDE": "Mehr RAM für NTFS-Caching",
+      "category": "disk_storage",
+      "risk": "Fast",
+      "recommendation": "Verify",
+      "tags": [
+        "ntfs",
+        "memory",
+        "cache"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": true,
+      "applyCommand": "fsutil behavior set memoryusage 2",
+      "undoCommand": "fsutil behavior set memoryusage 1",
+      "probeCommand": "(fsutil behavior query memoryusage) -match 'memoryusage = 2'",
+      "confidence": "Medium",
+      "why": "Better file system caching",
+      "whyDE": "Besseres Dateisystem-Caching",
+      "beginnerSafe": false
+    },
+    {
+      "id": "TGF-DSK-005",
+      "name": "Disable NTFS Encryption",
+      "nameDE": "NTFS Encryption deaktivieren",
+      "description": "Disable EFS encryption",
+      "descriptionDE": "EFS Verschlüsselung deaktivieren",
+      "category": "disk_storage",
+      "risk": "Safe",
+      "recommendation": "Verify",
+      "tags": [
+        "ntfs",
+        "efs",
+        "encryption"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "fsutil behavior set encryptpagingfile 0",
+      "undoCommand": "fsutil behavior set encryptpagingfile 1",
+      "probeCommand": "(fsutil behavior query encryptpagingfile) -match 'encryptpagingfile = 0'",
+      "confidence": "High",
+      "why": "No encryption overhead",
+      "whyDE": "Kein Verschlüsselungs-Overhead",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-DSK-006",
+      "name": "Set Write Cache Policy",
+      "nameDE": "Write Cache Policy setzen",
+      "description": "Enable write caching on disks",
+      "descriptionDE": "Write Caching auf Disks aktivieren",
+      "category": "disk_storage",
+      "risk": "Fast",
+      "recommendation": "Recommended",
+      "tags": [
+        "disk",
+        "write",
+        "cache"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Write-Host 'Device Manager > Disk drives > Properties > Policies > Enable write caching'",
+      "undoCommand": "Write-Host 'Device Manager > Disk drives > Properties > Policies > Disable write caching'",
+      "probeCommand": "$true",
+      "confidence": "High",
+      "why": "Faster writes - UPS recommended",
+      "whyDE": "Schnellere Schreibvorgänge - USV empfohlen",
+      "beginnerSafe": false
+    },
+    {
+      "id": "TGF-DSK-007",
+      "name": "Disable Disk Write Cache Buffer Flushing",
+      "nameDE": "Disk Write Cache Buffer Flushing deaktivieren",
+      "description": "No forced cache flushes",
+      "descriptionDE": "Keine erzwungenen Cache-Flushes",
+      "category": "disk_storage",
+      "risk": "Experimental",
+      "recommendation": "NotRecommended",
+      "tags": [
+        "disk",
+        "cache",
+        "flushing"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Write-Host 'Device Manager > Disk drives > Properties > Policies > Turn off Windows write-cache buffer flushing'",
+      "undoCommand": "Write-Host 'Device Manager > Disk drives > Properties > Policies > Enable buffer flushing'",
+      "probeCommand": "$true",
+      "confidence": "Low",
+      "why": "Data loss risk on power failure",
+      "whyDE": "Datenverlust-Risiko bei Stromausfall",
+      "beginnerSafe": false
+    },
+    {
+      "id": "TGF-DSK-008",
+      "name": "Disable Windows Indexing on Game Drive",
+      "nameDE": "Windows Indexierung auf Game-Drive deaktivieren",
+      "description": "No indexing on game files",
+      "descriptionDE": "Keine Indexierung von Game-Dateien",
+      "category": "disk_storage",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "indexing",
+        "games",
+        "drive"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Write-Host 'Game Drive Properties > Uncheck Allow files on this drive to have contents indexed'",
+      "undoCommand": "Write-Host 'Game Drive Properties > Check Allow indexing'",
+      "probeCommand": "$true",
+      "confidence": "High",
+      "why": "Less background I/O",
+      "whyDE": "Weniger Hintergrund-I/O",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-DSK-009",
+      "name": "Disable Disk Defragmentation on SSDs",
+      "nameDE": "Disk Defragmentierung auf SSDs deaktivieren",
+      "description": "No defrag on solid state drives",
+      "descriptionDE": "Kein Defrag auf Solid State Drives",
+      "category": "disk_storage",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "ssd",
+        "defrag",
+        "optimization"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Write-Host 'Windows should auto-detect SSDs - verify in Defragment and Optimize Drives'",
+      "undoCommand": "Write-Host 'Enable scheduled optimization in Defragment and Optimize Drives'",
+      "probeCommand": "$true",
+      "confidence": "High",
+      "why": "SSDs don't need defragmentation",
+      "whyDE": "SSDs brauchen keine Defragmentierung",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-DSK-010",
+      "name": "Set NVMe Queue Depth",
+      "nameDE": "NVMe Queue Depth setzen",
+      "description": "Optimize NVMe queue depth",
+      "descriptionDE": "NVMe Queue Depth optimieren",
+      "category": "disk_storage",
+      "risk": "Fast",
+      "recommendation": "Verify",
+      "tags": [
+        "nvme",
+        "queue",
+        "depth"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": true,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Services\\stornvme\\Parameters\\Device' -Name 'IoLatencyThreshold' -Value 50 -Type DWord -Force -EA SilentlyContinue; New-Item -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Services\\stornvme\\Parameters\\Device' -Force -EA SilentlyContinue | Out-Null",
+      "undoCommand": "Remove-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Services\\stornvme\\Parameters\\Device' -Name 'IoLatencyThreshold' -Force -EA SilentlyContinue",
+      "probeCommand": "$true",
+      "confidence": "Medium",
+      "why": "Optimized NVMe latency threshold",
+      "whyDE": "Optimierter NVMe Latenz-Schwellenwert",
+      "beginnerSafe": false
+    },
+    {
+      "id": "TGF-DSK-011",
+      "name": "Disable Disk Compression",
+      "nameDE": "Disk Compression deaktivieren",
+      "description": "No NTFS compression",
+      "descriptionDE": "Keine NTFS-Kompression",
+      "category": "disk_storage",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "ntfs",
+        "compression",
+        "cpu"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Write-Host 'Do not compress files on fast drives - uses CPU'",
+      "undoCommand": "Write-Host 'Enable compression in folder properties if needed'",
+      "probeCommand": "$true",
+      "confidence": "High",
+      "why": "No CPU overhead for compression",
+      "whyDE": "Kein CPU-Overhead für Kompression",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-DSK-012",
+      "name": "Move Pagefile to Separate Drive",
+      "nameDE": "Pagefile auf separates Laufwerk verschieben",
+      "description": "Pagefile on dedicated drive",
+      "descriptionDE": "Pagefile auf dediziertem Laufwerk",
+      "category": "disk_storage",
+      "risk": "Fast",
+      "recommendation": "Verify",
+      "tags": [
+        "pagefile",
+        "drive",
+        "virtual"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": true,
+      "applyCommand": "Write-Host 'System Properties > Advanced > Performance Settings > Advanced > Virtual Memory > Change'",
+      "undoCommand": "Write-Host 'System Properties > Advanced > Performance Settings > Advanced > Virtual Memory > System managed'",
+      "probeCommand": "$true",
+      "confidence": "Medium",
+      "why": "Separate I/O from game drive",
+      "whyDE": "Separate I/O vom Game-Laufwerk",
+      "beginnerSafe": false
+    },
+    {
+      "id": "TGF-DSK-013",
+      "name": "Set Pagefile to Fixed Size",
+      "nameDE": "Pagefile auf feste Größe setzen",
+      "description": "No dynamic pagefile sizing",
+      "descriptionDE": "Keine dynamische Pagefile-Größe",
+      "category": "disk_storage",
+      "risk": "Fast",
+      "recommendation": "Verify",
+      "tags": [
+        "pagefile",
+        "size",
+        "fixed"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": true,
+      "applyCommand": "Write-Host 'Set Initial and Maximum to 1.5x RAM, e.g., 24GB for 16GB RAM'",
+      "undoCommand": "Write-Host 'Set to System managed size'",
+      "probeCommand": "$true",
+      "confidence": "Medium",
+      "why": "No fragmentation from resizing",
+      "whyDE": "Keine Fragmentierung durch Größenänderung",
+      "beginnerSafe": false
+    },
+    {
+      "id": "TGF-DSK-014",
+      "name": "Disable Hibernation",
+      "nameDE": "Ruhezustand deaktivieren",
+      "description": "Remove hiberfil.sys",
+      "descriptionDE": "hiberfil.sys entfernen",
+      "category": "disk_storage",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "hibernate",
+        "disk",
+        "space"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "powercfg -h off",
+      "undoCommand": "powercfg -h on",
+      "probeCommand": "-not (Test-Path 'C:\\hiberfil.sys')",
+      "confidence": "High",
+      "why": "Frees RAM-sized disk space",
+      "whyDE": "Gibt RAM-großen Speicherplatz frei",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-DSK-015",
+      "name": "Clear Temporary Files",
+      "nameDE": "Temporäre Dateien löschen",
+      "description": "Clean temp directories",
+      "descriptionDE": "Temp-Verzeichnisse bereinigen",
+      "category": "disk_storage",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "temp",
+        "cleanup",
+        "disk"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Remove-Item -Path \"$env:TEMP\\*\" -Recurse -Force -EA SilentlyContinue -ErrorAction SilentlyContinue; Remove-Item -Path 'C:\\Windows\\Temp\\*' -Recurse -Force -EA SilentlyContinue -ErrorAction SilentlyContinue",
+      "undoCommand": "Write-Host 'Temp files cannot be restored'",
+      "probeCommand": "$true",
+      "confidence": "High",
+      "why": "Free disk space",
+      "whyDE": "Speicherplatz freigeben",
+      "beginnerSafe": true
+    }
+  ]
+}

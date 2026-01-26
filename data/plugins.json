@@ -1,0 +1,26 @@
+[
+  {
+    "id": "gaming-boost",
+    "name": "Gaming Boost Pro",
+    "version": "1.0.0",
+    "description": "Erweiterte Gaming-Optimierungen",
+    "author": "TheGeekFreaks",
+    "category": "Performance"
+  },
+  {
+    "id": "privacy-shield",
+    "name": "Privacy Shield",
+    "version": "1.2.0",
+    "description": "Erweiterte Datenschutz-Tweaks",
+    "author": "TheGeekFreaks",
+    "category": "Privacy"
+  },
+  {
+    "id": "network-turbo",
+    "name": "Network Turbo",
+    "version": "0.9.0",
+    "description": "Netzwerk-Latenz Optimierungen",
+    "author": "TheGeekFreaks",
+    "category": "Network"
+  }
+]

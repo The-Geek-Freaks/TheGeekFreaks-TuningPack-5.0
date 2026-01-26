@@ -1,0 +1,429 @@
+{
+  "category": "browser_web",
+  "categoryName": "Browser & Web Tweaks",
+  "categoryNameDE": "Browser & Web Tweaks",
+  "description": "Browser and web optimization tweaks",
+  "descriptionDE": "Browser und Web-Optimierungs Tweaks",
+  "tweaks": [
+    {
+      "id": "TGF-WEB-001",
+      "name": "Disable Edge Prelaunch",
+      "nameDE": "Edge Prelaunch deaktivieren",
+      "description": "No Edge background preload",
+      "descriptionDE": "Kein Edge Hintergrund-Preload",
+      "category": "browser_web",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "edge",
+        "prelaunch",
+        "background"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "New-Item -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\MicrosoftEdge\\Main' -Force -EA SilentlyContinue | Out-Null; Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\MicrosoftEdge\\Main' -Name 'AllowPrelaunch' -Value 0 -Type DWord -Force",
+      "undoCommand": "Remove-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\MicrosoftEdge\\Main' -Name 'AllowPrelaunch' -Force -EA SilentlyContinue",
+      "probeCommand": "(Get-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\MicrosoftEdge\\Main' -Name 'AllowPrelaunch' -EA SilentlyContinue).AllowPrelaunch -eq 0",
+      "confidence": "High",
+      "why": "No Edge RAM usage when not using",
+      "whyDE": "Kein Edge RAM-Verbrauch wenn nicht verwendet",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-WEB-002",
+      "name": "Disable Edge Startup Boost",
+      "nameDE": "Edge Startup Boost deaktivieren",
+      "description": "No Edge at Windows startup",
+      "descriptionDE": "Kein Edge bei Windows-Start",
+      "category": "browser_web",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "edge",
+        "startup",
+        "boost"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Edge' -Name 'StartupBoostEnabled' -Value 0 -Type DWord -Force -EA SilentlyContinue; New-Item -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Edge' -Force -EA SilentlyContinue | Out-Null",
+      "undoCommand": "Remove-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Edge' -Name 'StartupBoostEnabled' -Force -EA SilentlyContinue",
+      "probeCommand": "(Get-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Edge' -Name 'StartupBoostEnabled' -EA SilentlyContinue).StartupBoostEnabled -eq 0",
+      "confidence": "High",
+      "why": "Faster Windows boot",
+      "whyDE": "Schnellerer Windows-Boot",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-WEB-003",
+      "name": "Disable Edge Collections",
+      "nameDE": "Edge Collections deaktivieren",
+      "description": "No Edge collections feature",
+      "descriptionDE": "Keine Edge Collections-Feature",
+      "category": "browser_web",
+      "risk": "Safe",
+      "recommendation": "Verify",
+      "tags": [
+        "edge",
+        "collections",
+        "feature"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Edge' -Name 'EdgeCollectionsEnabled' -Value 0 -Type DWord -Force -EA SilentlyContinue",
+      "undoCommand": "Remove-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Edge' -Name 'EdgeCollectionsEnabled' -Force -EA SilentlyContinue",
+      "probeCommand": "(Get-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Edge' -Name 'EdgeCollectionsEnabled' -EA SilentlyContinue).EdgeCollectionsEnabled -eq 0",
+      "confidence": "High",
+      "why": "Less bloat in Edge",
+      "whyDE": "Weniger Bloat in Edge",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-WEB-004",
+      "name": "Disable Edge Shopping Features",
+      "nameDE": "Edge Shopping-Features deaktivieren",
+      "description": "No shopping assistant",
+      "descriptionDE": "Kein Shopping-Assistent",
+      "category": "browser_web",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "edge",
+        "shopping",
+        "coupons"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Edge' -Name 'EdgeShoppingAssistantEnabled' -Value 0 -Type DWord -Force -EA SilentlyContinue",
+      "undoCommand": "Remove-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Edge' -Name 'EdgeShoppingAssistantEnabled' -Force -EA SilentlyContinue",
+      "probeCommand": "(Get-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Edge' -Name 'EdgeShoppingAssistantEnabled' -EA SilentlyContinue).EdgeShoppingAssistantEnabled -eq 0",
+      "confidence": "High",
+      "why": "No annoying shopping popups",
+      "whyDE": "Keine nervigen Shopping-Popups",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-WEB-005",
+      "name": "Disable Edge Sidebar",
+      "nameDE": "Edge Seitenleiste deaktivieren",
+      "description": "No Edge sidebar panel",
+      "descriptionDE": "Kein Edge Seitenleisten-Panel",
+      "category": "browser_web",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "edge",
+        "sidebar",
+        "panel"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Edge' -Name 'HubsSidebarEnabled' -Value 0 -Type DWord -Force -EA SilentlyContinue",
+      "undoCommand": "Remove-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Edge' -Name 'HubsSidebarEnabled' -Force -EA SilentlyContinue",
+      "probeCommand": "(Get-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Edge' -Name 'HubsSidebarEnabled' -EA SilentlyContinue).HubsSidebarEnabled -eq 0",
+      "confidence": "High",
+      "why": "More browsing space",
+      "whyDE": "Mehr Browsing-Platz",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-WEB-006",
+      "name": "Set DNS to Cloudflare",
+      "nameDE": "DNS auf Cloudflare setzen",
+      "description": "Use Cloudflare DNS",
+      "descriptionDE": "Cloudflare DNS verwenden",
+      "category": "browser_web",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "dns",
+        "cloudflare",
+        "fast"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Get-NetAdapter | Where-Object {$_.Status -eq 'Up'} | ForEach-Object { Set-DnsClientServerAddress -InterfaceIndex $_.ifIndex -ServerAddresses ('1.1.1.1','1.0.0.1') }",
+      "undoCommand": "Get-NetAdapter | Where-Object {$_.Status -eq 'Up'} | ForEach-Object { Set-DnsClientServerAddress -InterfaceIndex $_.ifIndex -ResetServerAddresses }",
+      "probeCommand": "(Get-DnsClientServerAddress -AddressFamily IPv4 | Select-Object -First 1).ServerAddresses -contains '1.1.1.1'",
+      "confidence": "High",
+      "why": "Fast DNS resolution",
+      "whyDE": "Schnelle DNS-Auflösung",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-WEB-007",
+      "name": "Set DNS to Google",
+      "nameDE": "DNS auf Google setzen",
+      "description": "Use Google DNS",
+      "descriptionDE": "Google DNS verwenden",
+      "category": "browser_web",
+      "risk": "Safe",
+      "recommendation": "Verify",
+      "tags": [
+        "dns",
+        "google",
+        "fast"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Get-NetAdapter | Where-Object {$_.Status -eq 'Up'} | ForEach-Object { Set-DnsClientServerAddress -InterfaceIndex $_.ifIndex -ServerAddresses ('8.8.8.8','8.8.4.4') }",
+      "undoCommand": "Get-NetAdapter | Where-Object {$_.Status -eq 'Up'} | ForEach-Object { Set-DnsClientServerAddress -InterfaceIndex $_.ifIndex -ResetServerAddresses }",
+      "probeCommand": "(Get-DnsClientServerAddress -AddressFamily IPv4 | Select-Object -First 1).ServerAddresses -contains '8.8.8.8'",
+      "confidence": "High",
+      "why": "Reliable DNS",
+      "whyDE": "Zuverlässiger DNS",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-WEB-008",
+      "name": "Enable DNS over HTTPS",
+      "nameDE": "DNS over HTTPS aktivieren",
+      "description": "Encrypted DNS queries",
+      "descriptionDE": "Verschlüsselte DNS-Anfragen",
+      "category": "browser_web",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "dns",
+        "doh",
+        "encrypted"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-DnsClientDohServerAddress -ServerAddress '1.1.1.1' -DohTemplate 'https://cloudflare-dns.com/dns-query' -AllowFallbackToUdp $true -AutoUpgrade $true -EA SilentlyContinue",
+      "undoCommand": "Remove-DnsClientDohServerAddress -ServerAddress '1.1.1.1' -EA SilentlyContinue",
+      "probeCommand": "$true",
+      "confidence": "High",
+      "why": "Encrypted DNS for privacy",
+      "whyDE": "Verschlüsselter DNS für Datenschutz",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-WEB-009",
+      "name": "Flush DNS Cache",
+      "nameDE": "DNS Cache leeren",
+      "description": "Clear DNS resolver cache",
+      "descriptionDE": "DNS-Resolver Cache leeren",
+      "category": "browser_web",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "dns",
+        "cache",
+        "flush"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "ipconfig /flushdns; Clear-DnsClientCache",
+      "undoCommand": "Write-Host 'DNS cache will repopulate automatically'",
+      "probeCommand": "$true",
+      "confidence": "High",
+      "why": "Fresh DNS lookups",
+      "whyDE": "Frische DNS-Lookups",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-WEB-010",
+      "name": "Disable WebRTC in Edge",
+      "nameDE": "WebRTC in Edge deaktivieren",
+      "description": "No WebRTC IP leaks",
+      "descriptionDE": "Keine WebRTC IP-Leaks",
+      "category": "browser_web",
+      "risk": "Fast",
+      "recommendation": "Verify",
+      "tags": [
+        "webrtc",
+        "privacy",
+        "ip"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Write-Host 'Edge: edge://flags > WebRTC Anonymize Local IPs > Enabled'",
+      "undoCommand": "Write-Host 'Edge: edge://flags > WebRTC Anonymize Local IPs > Default'",
+      "probeCommand": "$true",
+      "confidence": "High",
+      "why": "VPN IP protection",
+      "whyDE": "VPN IP-Schutz",
+      "beginnerSafe": false
+    },
+    {
+      "id": "TGF-WEB-011",
+      "name": "Disable Chrome Software Reporter",
+      "nameDE": "Chrome Software Reporter deaktivieren",
+      "description": "No Chrome cleanup tool",
+      "descriptionDE": "Kein Chrome Cleanup-Tool",
+      "category": "browser_web",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "chrome",
+        "reporter",
+        "cleanup"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "New-Item -Path \"$env:LOCALAPPDATA\\Google\\Chrome\\User Data\\SwReporter\" -ItemType Directory -Force -EA SilentlyContinue | Out-Null; icacls \"$env:LOCALAPPDATA\\Google\\Chrome\\User Data\\SwReporter\" /deny Everyone:F",
+      "undoCommand": "icacls \"$env:LOCALAPPDATA\\Google\\Chrome\\User Data\\SwReporter\" /reset",
+      "probeCommand": "$true",
+      "confidence": "High",
+      "why": "No background scanning",
+      "whyDE": "Kein Hintergrund-Scanning",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-WEB-012",
+      "name": "Disable Chrome Metrics",
+      "nameDE": "Chrome Metrics deaktivieren",
+      "description": "No Chrome telemetry",
+      "descriptionDE": "Keine Chrome-Telemetrie",
+      "category": "browser_web",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "chrome",
+        "metrics",
+        "telemetry"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\Google\\Chrome' -Name 'MetricsReportingEnabled' -Value 0 -Type DWord -Force -EA SilentlyContinue; New-Item -Path 'HKLM:\\SOFTWARE\\Policies\\Google\\Chrome' -Force -EA SilentlyContinue | Out-Null",
+      "undoCommand": "Remove-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\Google\\Chrome' -Name 'MetricsReportingEnabled' -Force -EA SilentlyContinue",
+      "probeCommand": "(Get-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\Google\\Chrome' -Name 'MetricsReportingEnabled' -EA SilentlyContinue).MetricsReportingEnabled -eq 0",
+      "confidence": "High",
+      "why": "No usage data sent",
+      "whyDE": "Keine Nutzungsdaten gesendet",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-WEB-013",
+      "name": "Enable Hardware Acceleration in Browsers",
+      "nameDE": "Hardware-Beschleunigung in Browsern aktivieren",
+      "description": "GPU rendering for browsers",
+      "descriptionDE": "GPU-Rendering für Browser",
+      "category": "browser_web",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "browser",
+        "gpu",
+        "acceleration"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Write-Host 'Browser Settings > System > Use hardware acceleration when available > ON'",
+      "undoCommand": "Write-Host 'Browser Settings > System > Use hardware acceleration when available > OFF'",
+      "probeCommand": "$true",
+      "confidence": "High",
+      "why": "Faster page rendering",
+      "whyDE": "Schnelleres Seiten-Rendering",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-WEB-014",
+      "name": "Clear Browser Cache",
+      "nameDE": "Browser-Cache leeren",
+      "description": "Clear cached web data",
+      "descriptionDE": "Gecachte Web-Daten leeren",
+      "category": "browser_web",
+      "risk": "Safe",
+      "recommendation": "Verify",
+      "tags": [
+        "browser",
+        "cache",
+        "clear"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Remove-Item -Path \"$env:LOCALAPPDATA\\Google\\Chrome\\User Data\\Default\\Cache\\*\" -Recurse -Force -EA SilentlyContinue -ErrorAction SilentlyContinue; Remove-Item -Path \"$env:LOCALAPPDATA\\Microsoft\\Edge\\User Data\\Default\\Cache\\*\" -Recurse -Force -EA SilentlyContinue -ErrorAction SilentlyContinue",
+      "undoCommand": "Write-Host 'Cache will repopulate automatically'",
+      "probeCommand": "$true",
+      "confidence": "High",
+      "why": "Fresh web content",
+      "whyDE": "Frischer Web-Content",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-WEB-015",
+      "name": "Disable Browser Notifications",
+      "nameDE": "Browser-Benachrichtigungen deaktivieren",
+      "description": "Block all web notifications",
+      "descriptionDE": "Alle Web-Benachrichtigungen blockieren",
+      "category": "browser_web",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "browser",
+        "notifications",
+        "block"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Write-Host 'Browser Settings > Privacy > Notifications > Block all'",
+      "undoCommand": "Write-Host 'Browser Settings > Privacy > Notifications > Ask'",
+      "probeCommand": "$true",
+      "confidence": "High",
+      "why": "No web push spam",
+      "whyDE": "Kein Web-Push Spam",
+      "beginnerSafe": true
+    }
+  ]
+}

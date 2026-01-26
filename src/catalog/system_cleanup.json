@@ -1,0 +1,293 @@
+{
+  "category": "cleanup",
+  "categoryName": "System Cleanup",
+  "categoryNameDE": "Systembereinigung",
+  "description": "Disk cleanup and system maintenance tweaks",
+  "descriptionDE": "Festplattenbereinigung und Systemwartungs-Tweaks",
+  "tweaks": [
+    {
+      "id": "TGF-CLN-001",
+      "name": "Clear Windows Temp Files",
+      "nameDE": "Windows Temp-Dateien löschen",
+      "description": "Remove Windows temporary files",
+      "descriptionDE": "Windows temporäre Dateien entfernen",
+      "category": "cleanup",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "cleanup",
+        "temp",
+        "disk"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Remove-Item -Path \"$env:TEMP\\*\" -Recurse -Force -EA SilentlyContinue -ErrorAction SilentlyContinue; Remove-Item -Path \"$env:SystemRoot\\Temp\\*\" -Recurse -Force -EA SilentlyContinue -ErrorAction SilentlyContinue",
+      "undoCommand": "Write-Host 'Temp files cannot be restored'",
+      "probeCommand": "$true",
+      "confidence": "High",
+      "why": "Frees disk space from temporary files",
+      "whyDE": "Gibt Speicherplatz von temporären Dateien frei",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-CLN-002",
+      "name": "Clear Windows Update Cache",
+      "nameDE": "Windows Update Cache löschen",
+      "description": "Remove downloaded Windows Update files",
+      "descriptionDE": "Heruntergeladene Windows Update Dateien entfernen",
+      "category": "cleanup",
+      "risk": "Fast",
+      "recommendation": "Recommended",
+      "tags": [
+        "cleanup",
+        "update",
+        "cache"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Stop-Service -Name 'wuauserv' -Force -EA SilentlyContinue; Remove-Item -Path \"$env:SystemRoot\\SoftwareDistribution\\Download\\*\" -Recurse -Force -EA SilentlyContinue -ErrorAction SilentlyContinue; Start-Service -Name 'wuauserv' -EA SilentlyContinue",
+      "undoCommand": "Write-Host 'Cache will be recreated automatically'",
+      "probeCommand": "$true",
+      "confidence": "High",
+      "why": "Update cache can grow very large",
+      "whyDE": "Update-Cache kann sehr groß werden",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-CLN-003",
+      "name": "Clear Thumbnail Cache",
+      "nameDE": "Thumbnail-Cache löschen",
+      "description": "Remove Explorer thumbnail cache files",
+      "descriptionDE": "Explorer Thumbnail-Cache Dateien entfernen",
+      "category": "cleanup",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "cleanup",
+        "thumbnails",
+        "explorer"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Remove-Item -Path \"$env:LOCALAPPDATA\\Microsoft\\Windows\\Explorer\\thumbcache_*.db\" -Force -EA SilentlyContinue",
+      "undoCommand": "Write-Host 'Thumbnails will be regenerated'",
+      "probeCommand": "$true",
+      "confidence": "High",
+      "why": "Fixes corrupt thumbnails and frees space",
+      "whyDE": "Repariert korrupte Thumbnails und gibt Speicherplatz frei",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-CLN-004",
+      "name": "Clear Icon Cache",
+      "nameDE": "Icon-Cache löschen",
+      "description": "Remove Windows icon cache for fixing icon issues",
+      "descriptionDE": "Windows Icon-Cache entfernen um Icon-Probleme zu beheben",
+      "category": "cleanup",
+      "risk": "Safe",
+      "recommendation": "Verify",
+      "tags": [
+        "cleanup",
+        "icons",
+        "cache"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": true,
+      "applyCommand": "Remove-Item -Path \"$env:LOCALAPPDATA\\IconCache.db\" -Force -EA SilentlyContinue; Remove-Item -Path \"$env:LOCALAPPDATA\\Microsoft\\Windows\\Explorer\\iconcache_*.db\" -Force -EA SilentlyContinue",
+      "undoCommand": "Write-Host 'Icons will be regenerated after reboot'",
+      "probeCommand": "$true",
+      "confidence": "High",
+      "why": "Fixes broken or wrong icons",
+      "whyDE": "Repariert kaputte oder falsche Icons",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-CLN-005",
+      "name": "Clear DNS Cache",
+      "nameDE": "DNS-Cache löschen",
+      "description": "Flush DNS resolver cache",
+      "descriptionDE": "DNS-Resolver-Cache leeren",
+      "category": "cleanup",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "cleanup",
+        "dns",
+        "network"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "ipconfig /flushdns",
+      "undoCommand": "Write-Host 'DNS cache rebuilds automatically'",
+      "probeCommand": "$true",
+      "confidence": "High",
+      "why": "Fixes DNS resolution issues",
+      "whyDE": "Behebt DNS-Auflösungsprobleme",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-CLN-006",
+      "name": "Clear Prefetch Data",
+      "nameDE": "Prefetch-Daten löschen",
+      "description": "Remove prefetch files (SSD only)",
+      "descriptionDE": "Prefetch-Dateien entfernen (nur SSD)",
+      "category": "cleanup",
+      "risk": "Fast",
+      "recommendation": "Verify",
+      "tags": [
+        "cleanup",
+        "prefetch",
+        "ssd"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Remove-Item -Path \"$env:SystemRoot\\Prefetch\\*\" -Force -EA SilentlyContinue",
+      "undoCommand": "Write-Host 'Prefetch will be regenerated'",
+      "probeCommand": "$true",
+      "confidence": "High",
+      "why": "Not needed on SSDs - frees space",
+      "whyDE": "Nicht benötigt auf SSDs - gibt Speicherplatz frei",
+      "notes": "May slow first app launch temporarily",
+      "notesDE": "Kann ersten App-Start vorübergehend verlangsamen",
+      "beginnerSafe": false
+    },
+    {
+      "id": "TGF-CLN-007",
+      "name": "Clear Event Logs",
+      "nameDE": "Ereignisprotokolle löschen",
+      "description": "Clear Windows Event Viewer logs",
+      "descriptionDE": "Windows Ereignisanzeige-Protokolle löschen",
+      "category": "cleanup",
+      "risk": "Fast",
+      "recommendation": "Verify",
+      "tags": [
+        "cleanup",
+        "eventlog",
+        "logs"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "wevtutil el | ForEach-Object { wevtutil cl $_ 2>$null }",
+      "undoCommand": "Write-Host 'Event logs cannot be restored'",
+      "probeCommand": "$true",
+      "confidence": "High",
+      "why": "Clears old event logs to free space",
+      "whyDE": "Löscht alte Ereignisprotokolle um Speicherplatz freizugeben",
+      "notes": "May make troubleshooting harder",
+      "notesDE": "Kann Fehlerbehebung erschweren",
+      "beginnerSafe": false
+    },
+    {
+      "id": "TGF-CLN-008",
+      "name": "Run Disk Cleanup Silently",
+      "nameDE": "Datenträgerbereinigung still ausführen",
+      "description": "Run Windows Disk Cleanup with all options",
+      "descriptionDE": "Windows Datenträgerbereinigung mit allen Optionen ausführen",
+      "category": "cleanup",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "cleanup",
+        "disk",
+        "cleanup"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "cleanmgr /sagerun:1",
+      "undoCommand": "Write-Host 'Cleaned files cannot be restored'",
+      "probeCommand": "$true",
+      "confidence": "High",
+      "why": "Comprehensive disk cleanup",
+      "whyDE": "Umfassende Festplattenbereinigung",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-CLN-009",
+      "name": "Clear Delivery Optimization Cache",
+      "nameDE": "Übermittlungsoptimierung-Cache löschen",
+      "description": "Remove Windows Update delivery optimization files",
+      "descriptionDE": "Windows Update Übermittlungsoptimierung-Dateien entfernen",
+      "category": "cleanup",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "cleanup",
+        "delivery",
+        "update"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Delete-DeliveryOptimizationCache -Force -EA SilentlyContinue",
+      "undoCommand": "Write-Host 'Cache will be recreated'",
+      "probeCommand": "$true",
+      "confidence": "High",
+      "why": "P2P update cache can grow large",
+      "whyDE": "P2P-Update-Cache kann groß werden",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-CLN-010",
+      "name": "Clear Font Cache",
+      "nameDE": "Schriftarten-Cache löschen",
+      "description": "Rebuild Windows font cache",
+      "descriptionDE": "Windows Schriftarten-Cache neu erstellen",
+      "category": "cleanup",
+      "risk": "Fast",
+      "recommendation": "Verify",
+      "tags": [
+        "cleanup",
+        "fonts",
+        "cache"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": true,
+      "applyCommand": "Stop-Service -Name 'FontCache' -Force -EA SilentlyContinue; Remove-Item -Path \"$env:SystemRoot\\ServiceProfiles\\LocalService\\AppData\\Local\\FontCache\\*\" -Recurse -Force -EA SilentlyContinue -ErrorAction SilentlyContinue; Start-Service -Name 'FontCache' -EA SilentlyContinue",
+      "undoCommand": "Write-Host 'Font cache will be regenerated'",
+      "probeCommand": "$true",
+      "confidence": "High",
+      "why": "Fixes font rendering issues",
+      "whyDE": "Behebt Schriftarten-Darstellungsprobleme",
+      "beginnerSafe": true
+    }
+  ]
+}

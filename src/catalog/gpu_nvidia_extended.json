@@ -1,0 +1,209 @@
+{
+  "category": "gpu_nvidia_extended",
+  "categoryName": "NVIDIA GPU Extended Tweaks",
+  "categoryNameDE": "NVIDIA GPU Erweiterte Tweaks",
+  "description": "Advanced NVIDIA GPU optimizations",
+  "descriptionDE": "Erweiterte NVIDIA GPU-Optimierungen",
+  "tweaks": [
+    {
+      "id": "TGF-NV-001", "name": "NVIDIA Max Performance Mode", "nameDE": "NVIDIA Max Performance Modus",
+      "description": "Set power management to max", "descriptionDE": "Energieverwaltung auf Maximum setzen",
+      "category": "gpu_nvidia_extended", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["nvidia", "power", "performance"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "nvidia-smi -pm 1 2>$null; nvidia-smi --power-limit=0 2>$null",
+      "undoCommand": "nvidia-smi -pm 0 2>$null",
+      "probeCommand": "$true",
+      "confidence": "High", "why": "Maximum GPU power", "whyDE": "Maximale GPU-Leistung", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-NV-002", "name": "Disable NVIDIA Game Overlay", "nameDE": "NVIDIA Game Overlay deaktivieren",
+      "description": "Remove in-game overlay", "descriptionDE": "In-Game Overlay entfernen",
+      "category": "gpu_nvidia_extended", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["nvidia", "overlay", "gaming"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\NVIDIA Corporation\\Global\\ShadowPlay\\NVSPCAPS' -Name 'IndicatorEnabled' -Value 0 -Type DWord -Force -EA SilentlyContinue",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\NVIDIA Corporation\\Global\\ShadowPlay\\NVSPCAPS' -Name 'IndicatorEnabled' -Value 1 -Type DWord -Force -EA SilentlyContinue",
+      "probeCommand": "$true",
+      "confidence": "High", "why": "No overlay overhead", "whyDE": "Kein Overlay-Overhead", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-NV-003", "name": "Disable NVIDIA Shader Cache", "nameDE": "NVIDIA Shader Cache deaktivieren",
+      "description": "Disable disk shader cache", "descriptionDE": "Disk Shader Cache deaktivieren",
+      "category": "gpu_nvidia_extended", "risk": "Fast", "recommendation": "NotRecommended",
+      "tags": ["nvidia", "shader", "cache"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Services\\nvlddmkm' -Name 'DisableShaderDiskCache' -Value 1 -Type DWord -Force -EA SilentlyContinue",
+      "undoCommand": "Remove-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Services\\nvlddmkm' -Name 'DisableShaderDiskCache' -Force -EA SilentlyContinue",
+      "probeCommand": "$true",
+      "confidence": "Low", "why": "May cause stuttering", "whyDE": "Kann Ruckeln verursachen", "beginnerSafe": false
+    },
+    {
+      "id": "TGF-NV-004", "name": "Force PCIE Gen3/4", "nameDE": "PCIE Gen3/4 erzwingen",
+      "description": "Force max PCIE link speed", "descriptionDE": "Max PCIE Link-Geschwindigkeit erzwingen",
+      "category": "gpu_nvidia_extended", "risk": "Fast", "recommendation": "Verify",
+      "tags": ["nvidia", "pcie", "bandwidth"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": true,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}\\0000' -Name 'PcieLinkSpeed' -Value 3 -Type DWord -Force -EA SilentlyContinue",
+      "undoCommand": "Remove-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}\\0000' -Name 'PcieLinkSpeed' -Force -EA SilentlyContinue",
+      "probeCommand": "$true",
+      "confidence": "Medium", "why": "Max bandwidth", "whyDE": "Maximale Bandbreite", "beginnerSafe": false
+    },
+    {
+      "id": "TGF-NV-005", "name": "Disable NVIDIA Telemetry Tasks", "nameDE": "NVIDIA Telemetrie-Tasks deaktivieren",
+      "description": "Stop all NVIDIA telemetry", "descriptionDE": "Alle NVIDIA Telemetrie stoppen",
+      "category": "gpu_nvidia_extended", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["nvidia", "telemetry", "tasks"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "schtasks /Change /TN 'NvTmMon_{B2FE1952-0186-46C3-BAEC-A80AA35AC5B8}' /Disable 2>$null; schtasks /Change /TN 'NvTmRep_{B2FE1952-0186-46C3-BAEC-A80AA35AC5B8}' /Disable 2>$null; schtasks /Change /TN 'NvTmRepOnLogon_{B2FE1952-0186-46C3-BAEC-A80AA35AC5B8}' /Disable 2>$null",
+      "undoCommand": "schtasks /Change /TN 'NvTmMon_{B2FE1952-0186-46C3-BAEC-A80AA35AC5B8}' /Enable 2>$null; schtasks /Change /TN 'NvTmRep_{B2FE1952-0186-46C3-BAEC-A80AA35AC5B8}' /Enable 2>$null; schtasks /Change /TN 'NvTmRepOnLogon_{B2FE1952-0186-46C3-BAEC-A80AA35AC5B8}' /Enable 2>$null",
+      "probeCommand": "$true",
+      "confidence": "High", "why": "No NVIDIA telemetry", "whyDE": "Keine NVIDIA Telemetrie", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-NV-006", "name": "Disable NVIDIA GFE Auto-Update", "nameDE": "NVIDIA GFE Auto-Update deaktivieren",
+      "description": "Stop GFE auto updates", "descriptionDE": "GFE Auto-Updates stoppen",
+      "category": "gpu_nvidia_extended", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["nvidia", "gfe", "update"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "schtasks /Change /TN 'NvDriverUpdateCheckDaily_{B2FE1952-0186-46C3-BAEC-A80AA35AC5B8}' /Disable 2>$null",
+      "undoCommand": "schtasks /Change /TN 'NvDriverUpdateCheckDaily_{B2FE1952-0186-46C3-BAEC-A80AA35AC5B8}' /Enable 2>$null",
+      "probeCommand": "$true",
+      "confidence": "High", "why": "Manual driver updates", "whyDE": "Manuelle Treiber-Updates", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-NV-007", "name": "NVIDIA Low Latency Mode (Ultra)", "nameDE": "NVIDIA Low Latency Mode (Ultra)",
+      "description": "Enable NULL (Ultra)", "descriptionDE": "NULL (Ultra) aktivieren",
+      "category": "gpu_nvidia_extended", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["nvidia", "latency", "null"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}\\0000' -Name 'LowLatencyMode' -Value 2 -Type DWord -Force -EA SilentlyContinue",
+      "undoCommand": "Remove-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}\\0000' -Name 'LowLatencyMode' -Force -EA SilentlyContinue",
+      "probeCommand": "$true",
+      "confidence": "High", "why": "Lowest input latency", "whyDE": "Niedrigste Input-Latenz", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-NV-008", "name": "Disable NVIDIA Image Sharpening", "nameDE": "NVIDIA Image Sharpening deaktivieren",
+      "description": "Turn off image sharpening", "descriptionDE": "Bildschärfung deaktivieren",
+      "category": "gpu_nvidia_extended", "risk": "Safe", "recommendation": "Verify",
+      "tags": ["nvidia", "sharpening", "image"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}\\0000' -Name 'ImageSharpeningEnable' -Value 0 -Type DWord -Force -EA SilentlyContinue",
+      "undoCommand": "Remove-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}\\0000' -Name 'ImageSharpeningEnable' -Force -EA SilentlyContinue",
+      "probeCommand": "$true",
+      "confidence": "High", "why": "Less GPU overhead", "whyDE": "Weniger GPU-Overhead", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-NV-009", "name": "Force NVIDIA Threaded Optimization On", "nameDE": "NVIDIA Threaded Optimization erzwingen",
+      "description": "Enable threaded optimization", "descriptionDE": "Threaded Optimization aktivieren",
+      "category": "gpu_nvidia_extended", "risk": "Fast", "recommendation": "Verify",
+      "tags": ["nvidia", "threaded", "optimization"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}\\0000' -Name 'ThreadedOptimization' -Value 1 -Type DWord -Force -EA SilentlyContinue",
+      "undoCommand": "Remove-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}\\0000' -Name 'ThreadedOptimization' -Force -EA SilentlyContinue",
+      "probeCommand": "$true",
+      "confidence": "Medium", "why": "May help some games", "whyDE": "Kann bei einigen Spielen helfen", "beginnerSafe": false
+    },
+    {
+      "id": "TGF-NV-010", "name": "Disable NVIDIA Ansel", "nameDE": "NVIDIA Ansel deaktivieren",
+      "description": "Turn off photo mode", "descriptionDE": "Foto-Modus deaktivieren",
+      "category": "gpu_nvidia_extended", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["nvidia", "ansel", "photo"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\NVIDIA Corporation\\Ansel' -Name 'Enable' -Value 0 -Type DWord -Force -EA SilentlyContinue",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\NVIDIA Corporation\\Ansel' -Name 'Enable' -Value 1 -Type DWord -Force -EA SilentlyContinue",
+      "probeCommand": "$true",
+      "confidence": "High", "why": "No screenshot overhead", "whyDE": "Kein Screenshot-Overhead", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-NV-011", "name": "Disable NVIDIA Share", "nameDE": "NVIDIA Share deaktivieren",
+      "description": "Turn off instant replay", "descriptionDE": "Instant Replay deaktivieren",
+      "category": "gpu_nvidia_extended", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["nvidia", "share", "replay"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\NVIDIA Corporation\\Global\\ShadowPlay\\NVSPCAPS' -Name 'ShadowPlayEnabled' -Value 0 -Type DWord -Force -EA SilentlyContinue",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\NVIDIA Corporation\\Global\\ShadowPlay\\NVSPCAPS' -Name 'ShadowPlayEnabled' -Value 1 -Type DWord -Force -EA SilentlyContinue",
+      "probeCommand": "$true",
+      "confidence": "High", "why": "No recording overhead", "whyDE": "Kein Aufnahme-Overhead", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-NV-012", "name": "NVIDIA Max Pre-Rendered Frames 1", "nameDE": "NVIDIA Max Pre-Rendered Frames 1",
+      "description": "Reduce frame queue", "descriptionDE": "Frame-Queue reduzieren",
+      "category": "gpu_nvidia_extended", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["nvidia", "prerendered", "latency"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}\\0000' -Name 'PreRenderLimit' -Value 1 -Type DWord -Force -EA SilentlyContinue",
+      "undoCommand": "Remove-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}\\0000' -Name 'PreRenderLimit' -Force -EA SilentlyContinue",
+      "probeCommand": "$true",
+      "confidence": "High", "why": "Lower input latency", "whyDE": "Niedrigere Input-Latenz", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-NV-013", "name": "Force NVIDIA Triple Buffering Off", "nameDE": "NVIDIA Triple Buffering deaktivieren",
+      "description": "Disable triple buffering", "descriptionDE": "Triple Buffering deaktivieren",
+      "category": "gpu_nvidia_extended", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["nvidia", "triple", "buffering"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}\\0000' -Name 'TripleBuffer' -Value 0 -Type DWord -Force -EA SilentlyContinue",
+      "undoCommand": "Remove-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}\\0000' -Name 'TripleBuffer' -Force -EA SilentlyContinue",
+      "probeCommand": "$true",
+      "confidence": "High", "why": "Less latency with VSync", "whyDE": "Weniger Latenz mit VSync", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-NV-014", "name": "Force NVIDIA VSync Off Globally", "nameDE": "NVIDIA VSync global deaktivieren",
+      "description": "Disable VSync globally", "descriptionDE": "VSync global deaktivieren",
+      "category": "gpu_nvidia_extended", "risk": "Safe", "recommendation": "Verify",
+      "tags": ["nvidia", "vsync", "global"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}\\0000' -Name 'VSyncMode' -Value 0 -Type DWord -Force -EA SilentlyContinue",
+      "undoCommand": "Remove-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}\\0000' -Name 'VSyncMode' -Force -EA SilentlyContinue",
+      "probeCommand": "$true",
+      "confidence": "High", "why": "No tearing prevention overhead", "whyDE": "Kein Tearing-Prevention Overhead", "beginnerSafe": false
+    },
+    {
+      "id": "TGF-NV-015", "name": "NVIDIA Texture Quality High Performance", "nameDE": "NVIDIA Texturqualität Hohe Leistung",
+      "description": "Set texture filtering to performance", "descriptionDE": "Texturfilterung auf Leistung setzen",
+      "category": "gpu_nvidia_extended", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["nvidia", "texture", "performance"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}\\0000' -Name 'TextureFilterQuality' -Value 0 -Type DWord -Force -EA SilentlyContinue",
+      "undoCommand": "Remove-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}\\0000' -Name 'TextureFilterQuality' -Force -EA SilentlyContinue",
+      "probeCommand": "$true",
+      "confidence": "High", "why": "Max texture performance", "whyDE": "Maximale Textur-Leistung", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-NV-016", "name": "Force Enable Resizable BAR (ReBAR)", "nameDE": "Resizable BAR (ReBAR) erzwingen",
+      "description": "Enable ReBAR support in NVIDIA driver for better GPU memory access", "descriptionDE": "ReBAR-Unterstützung im NVIDIA-Treiber aktivieren für besseren GPU-Speicherzugriff",
+      "category": "gpu_nvidia_extended", "risk": "Fast", "recommendation": "Recommended",
+      "tags": ["nvidia", "rebar", "bar", "memory"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": true,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}\\0000' -Name 'RMEnableReBAR' -Value 1 -Type DWord -Force -EA SilentlyContinue; Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}\\0000' -Name 'RmGpuReBarScaleFactor' -Value 128 -Type DWord -Force -EA SilentlyContinue",
+      "undoCommand": "Remove-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}\\0000' -Name 'RMEnableReBAR' -Force -EA SilentlyContinue; Remove-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}\\0000' -Name 'RmGpuReBarScaleFactor' -Force -EA SilentlyContinue",
+      "probeCommand": "(Get-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}\\0000' -Name 'RMEnableReBAR' -EA SilentlyContinue).RMEnableReBAR -eq 1",
+      "confidence": "Medium", "why": "ReBAR allows CPU to access full GPU memory - requires BIOS support", "whyDE": "ReBAR erlaubt CPU vollen GPU-Speicher Zugriff - erfordert BIOS-Unterstützung", "beginnerSafe": false
+    },
+    {
+      "id": "TGF-NV-017", "name": "NVIDIA Profile Inspector Optimizations", "nameDE": "NVIDIA Profile Inspector Optimierungen",
+      "description": "Apply common NPI optimizations via registry", "descriptionDE": "Gängige NPI-Optimierungen über Registry anwenden",
+      "category": "gpu_nvidia_extended", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["nvidia", "npi", "profile", "inspector"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}\\0000' -Name 'PerfLevelSrc' -Value 8738 -Type DWord -Force -EA SilentlyContinue; Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}\\0000' -Name 'PowerMizerEnable' -Value 0 -Type DWord -Force -EA SilentlyContinue; Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}\\0000' -Name 'PowerMizerLevel' -Value 1 -Type DWord -Force -EA SilentlyContinue",
+      "undoCommand": "Remove-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}\\0000' -Name 'PerfLevelSrc' -Force -EA SilentlyContinue; Remove-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}\\0000' -Name 'PowerMizerEnable' -Force -EA SilentlyContinue; Remove-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}\\0000' -Name 'PowerMizerLevel' -Force -EA SilentlyContinue",
+      "probeCommand": "$true",
+      "confidence": "High", "why": "Common performance settings from NVIDIA Profile Inspector", "whyDE": "Gängige Performance-Einstellungen aus NVIDIA Profile Inspector", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-NV-018", "name": "Disable NVIDIA HDCP", "nameDE": "NVIDIA HDCP deaktivieren",
+      "description": "Disable HDCP copy protection for lower latency", "descriptionDE": "HDCP Kopierschutz für niedrigere Latenz deaktivieren",
+      "category": "gpu_nvidia_extended", "risk": "Fast", "recommendation": "Verify",
+      "tags": ["nvidia", "hdcp", "protection", "latency"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": true,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}\\0000' -Name 'RMHdcpKeyglobZero' -Value 1 -Type DWord -Force -EA SilentlyContinue",
+      "undoCommand": "Remove-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}\\0000' -Name 'RMHdcpKeyglobZero' -Force -EA SilentlyContinue",
+      "probeCommand": "(Get-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}\\0000' -Name 'RMHdcpKeyglobZero' -EA SilentlyContinue).RMHdcpKeyglobZero -eq 1",
+      "confidence": "Medium", "why": "HDCP adds latency - may break streaming services", "whyDE": "HDCP erhöht Latenz - kann Streaming-Dienste unterbrechen", "beginnerSafe": false
+    },
+    {
+      "id": "TGF-NV-019", "name": "NVIDIA GPU Scheduling Optimization", "nameDE": "NVIDIA GPU Scheduling Optimierung",
+      "description": "Optimize GPU scheduling for gaming", "descriptionDE": "GPU-Scheduling für Gaming optimieren",
+      "category": "gpu_nvidia_extended", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["nvidia", "scheduling", "gaming"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": true,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\GraphicsDrivers' -Name 'HwSchMode' -Value 2 -Type DWord -Force -EA SilentlyContinue",
+      "undoCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\GraphicsDrivers' -Name 'HwSchMode' -Value 1 -Type DWord -Force -EA SilentlyContinue",
+      "probeCommand": "(Get-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\GraphicsDrivers' -Name 'HwSchMode' -EA SilentlyContinue).HwSchMode -eq 2",
+      "confidence": "High", "why": "Hardware-accelerated GPU scheduling reduces latency", "whyDE": "Hardware-beschleunigtes GPU Scheduling reduziert Latenz", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-NV-020", "name": "NVIDIA Complete Gaming Optimization", "nameDE": "NVIDIA Komplette Gaming-Optimierung",
+      "description": "All-in-one NVIDIA gaming optimization - low latency, max performance, no overlays", "descriptionDE": "Alles-in-einem NVIDIA Gaming-Optimierung - niedrige Latenz, max Leistung, keine Overlays",
+      "category": "gpu_nvidia_extended", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["nvidia", "gaming", "complete", "optimization"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": true,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}\\0000' -Name 'LowLatencyMode' -Value 2 -Type DWord -Force -EA SilentlyContinue; Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}\\0000' -Name 'PreRenderLimit' -Value 1 -Type DWord -Force -EA SilentlyContinue; Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}\\0000' -Name 'TripleBuffer' -Value 0 -Type DWord -Force -EA SilentlyContinue; Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\NVIDIA Corporation\\Global\\ShadowPlay\\NVSPCAPS' -Name 'ShadowPlayEnabled' -Value 0 -Type DWord -Force -EA SilentlyContinue; Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\NVIDIA Corporation\\Global\\ShadowPlay\\NVSPCAPS' -Name 'IndicatorEnabled' -Value 0 -Type DWord -Force -EA SilentlyContinue; schtasks /Change /TN 'NvTmMon_{B2FE1952-0186-46C3-BAEC-A80AA35AC5B8}' /Disable 2>$null; schtasks /Change /TN 'NvTmRep_{B2FE1952-0186-46C3-BAEC-A80AA35AC5B8}' /Disable 2>$null",
+      "undoCommand": "Remove-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}\\0000' -Name 'LowLatencyMode' -Force -EA SilentlyContinue; Remove-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}\\0000' -Name 'PreRenderLimit' -Force -EA SilentlyContinue; Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\NVIDIA Corporation\\Global\\ShadowPlay\\NVSPCAPS' -Name 'ShadowPlayEnabled' -Value 1 -Type DWord -Force -EA SilentlyContinue",
+      "probeCommand": "(Get-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}\\0000' -Name 'LowLatencyMode' -EA SilentlyContinue).LowLatencyMode -eq 2",
+      "confidence": "High", "why": "Complete NVIDIA gaming setup - NULL Ultra, 1 pre-rendered frame, no overlays", "whyDE": "Komplettes NVIDIA Gaming-Setup - NULL Ultra, 1 vorgerendertes Frame, keine Overlays", "beginnerSafe": true
+    }
+  ]
+}

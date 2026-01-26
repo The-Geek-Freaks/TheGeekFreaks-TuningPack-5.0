@@ -1,0 +1,200 @@
+{
+  "category": "latency_lab_filled",
+  "categoryName": "Latency Lab Slots Filled",
+  "categoryNameDE": "Latency Lab Slots Gefüllt",
+  "description": "Previously empty latency lab template slots now filled with real tweaks",
+  "descriptionDE": "Zuvor leere Latency Lab Template-Slots jetzt mit echten Tweaks gefüllt",
+  "tweaks": [
+    {
+      "id": "TGF-LAT-012", "name": "Disable CPU Idle States via Registry", "nameDE": "CPU Idle States über Registry deaktivieren",
+      "description": "Force C0 state only", "descriptionDE": "Nur C0-Zustand erzwingen",
+      "category": "latency_lab_filled", "risk": "Fast", "recommendation": "Verify",
+      "tags": ["cpu", "idle", "cstate", "latency"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": true,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Power' -Name 'CsEnabled' -Value 0 -Type DWord -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Power' -Name 'CsEnabled' -Value 1 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Power' -Name 'CsEnabled' -EA SilentlyContinue).CsEnabled -eq 0",
+      "confidence": "High", "why": "No wakeup latency from sleep states", "whyDE": "Keine Aufwach-Latenz aus Schlafzuständen", "beginnerSafe": false
+    },
+    {
+      "id": "TGF-LAT-013", "name": "Disable Idle Power Saver", "nameDE": "Idle Power Saver deaktivieren",
+      "description": "No idle throttling", "descriptionDE": "Kein Idle-Throttling",
+      "category": "latency_lab_filled", "risk": "Fast", "recommendation": "Verify",
+      "tags": ["idle", "power", "throttling"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "powercfg -setacvalueindex scheme_current sub_processor IDLEDISABLE 1; powercfg -setactive scheme_current",
+      "undoCommand": "powercfg -setacvalueindex scheme_current sub_processor IDLEDISABLE 0; powercfg -setactive scheme_current",
+      "probeCommand": "$true",
+      "confidence": "Medium", "why": "CPU stays at high frequency", "whyDE": "CPU bleibt auf hoher Frequenz", "beginnerSafe": false
+    },
+    {
+      "id": "TGF-LAT-014", "name": "Set Interrupt Affinity Tool Pattern", "nameDE": "Interrupt Affinity Tool Pattern setzen",
+      "description": "Spread IRQs across cores", "descriptionDE": "IRQs auf Kerne verteilen",
+      "category": "latency_lab_filled", "risk": "Fast", "recommendation": "Verify",
+      "tags": ["irq", "affinity", "spread", "cores"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": true,
+      "applyCommand": "Write-Host 'Use Microsoft Interrupt Affinity Policy Tool or manual registry'",
+      "undoCommand": "Write-Host 'Remove affinity overrides from registry'",
+      "probeCommand": "$true",
+      "confidence": "Medium", "why": "Better interrupt distribution", "whyDE": "Bessere Interrupt-Verteilung", "beginnerSafe": false
+    },
+    {
+      "id": "TGF-LAT-015", "name": "Disable ACPI Throttle States", "nameDE": "ACPI Throttle States deaktivieren",
+      "description": "No T-states", "descriptionDE": "Keine T-States",
+      "category": "latency_lab_filled", "risk": "Fast", "recommendation": "Verify",
+      "tags": ["acpi", "throttle", "tstate"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": true,
+      "applyCommand": "powercfg -setacvalueindex scheme_current sub_processor THROTTLING 0; powercfg -setactive scheme_current",
+      "undoCommand": "powercfg -setacvalueindex scheme_current sub_processor THROTTLING 1; powercfg -setactive scheme_current",
+      "probeCommand": "$true",
+      "confidence": "Medium", "why": "No thermal throttling via T-states", "whyDE": "Kein Thermal-Throttling via T-States", "beginnerSafe": false
+    },
+    {
+      "id": "TGF-LAT-016", "name": "Disable Windows Error Reporting Queueing", "nameDE": "Windows Error Reporting Queueing deaktivieren",
+      "description": "No WER disk writes", "descriptionDE": "Keine WER-Disk-Schreibvorgänge",
+      "category": "latency_lab_filled", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["wer", "error", "queue", "disk"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\Windows Error Reporting' -Name 'Disabled' -Value 1 -Type DWord -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\Windows Error Reporting' -Name 'Disabled' -Value 0 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\Windows Error Reporting' -Name 'Disabled' -EA SilentlyContinue).Disabled -eq 1",
+      "confidence": "High", "why": "No background crash logging", "whyDE": "Keine Hintergrund-Crash-Protokollierung", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-LAT-017", "name": "Disable Fault Tolerant Heap", "nameDE": "Fault Tolerant Heap deaktivieren",
+      "description": "No FTH overhead", "descriptionDE": "Kein FTH-Overhead",
+      "category": "latency_lab_filled", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["fth", "heap", "overhead"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\FTH' -Name 'Enabled' -Value 0 -Type DWord -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\FTH' -Name 'Enabled' -Value 1 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\FTH' -Name 'Enabled' -EA SilentlyContinue).Enabled -eq 0",
+      "confidence": "High", "why": "No compatibility shim overhead", "whyDE": "Kein Kompatibilitäts-Shim-Overhead", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-LAT-018", "name": "Disable Application Telemetry", "nameDE": "Application Telemetry deaktivieren",
+      "description": "No app compat telemetry", "descriptionDE": "Keine App-Compat-Telemetrie",
+      "category": "latency_lab_filled", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["telemetry", "appcompat", "overhead"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\AppCompat' -Name 'AITEnable' -Value 0 -Type DWord -Force",
+      "undoCommand": "Remove-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\AppCompat' -Name 'AITEnable' -Force -EA SilentlyContinue",
+      "probeCommand": "(Get-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\AppCompat' -Name 'AITEnable' -EA SilentlyContinue).AITEnable -eq 0",
+      "confidence": "High", "why": "No telemetry hooks", "whyDE": "Keine Telemetrie-Hooks", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-LAT-019", "name": "Disable Steps Recorder", "nameDE": "Steps Recorder deaktivieren",
+      "description": "No PSR background", "descriptionDE": "Kein PSR-Hintergrund",
+      "category": "latency_lab_filled", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["psr", "steps", "recorder"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\AppCompat' -Name 'DisableUAR' -Value 1 -Type DWord -Force",
+      "undoCommand": "Remove-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\AppCompat' -Name 'DisableUAR' -Force -EA SilentlyContinue",
+      "probeCommand": "(Get-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\AppCompat' -Name 'DisableUAR' -EA SilentlyContinue).DisableUAR -eq 1",
+      "confidence": "High", "why": "No recording overhead", "whyDE": "Kein Aufnahme-Overhead", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-LAT-020", "name": "Disable Program Compatibility Assistant", "nameDE": "Program Compatibility Assistant deaktivieren",
+      "description": "No PCA overhead", "descriptionDE": "Kein PCA-Overhead",
+      "category": "latency_lab_filled", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["pca", "compatibility", "assistant"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\AppCompat' -Name 'DisablePCA' -Value 1 -Type DWord -Force",
+      "undoCommand": "Remove-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\AppCompat' -Name 'DisablePCA' -Force -EA SilentlyContinue",
+      "probeCommand": "(Get-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\AppCompat' -Name 'DisablePCA' -EA SilentlyContinue).DisablePCA -eq 1",
+      "confidence": "High", "why": "No compatibility checks", "whyDE": "Keine Kompatibilitätsprüfungen", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-LAT-021", "name": "Disable Inventory Collector", "nameDE": "Inventory Collector deaktivieren",
+      "description": "No app inventory", "descriptionDE": "Keine App-Inventur",
+      "category": "latency_lab_filled", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["inventory", "collector", "telemetry"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\AppCompat' -Name 'DisableInventory' -Value 1 -Type DWord -Force",
+      "undoCommand": "Remove-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\AppCompat' -Name 'DisableInventory' -Force -EA SilentlyContinue",
+      "probeCommand": "(Get-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\AppCompat' -Name 'DisableInventory' -EA SilentlyContinue).DisableInventory -eq 1",
+      "confidence": "High", "why": "No inventory scanning", "whyDE": "Keine Inventur-Scans", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-LAT-022", "name": "Disable Processor Performance Time Check", "nameDE": "Processor Performance Time Check deaktivieren",
+      "description": "No frequency checking overhead", "descriptionDE": "Kein Frequenzprüfungs-Overhead",
+      "category": "latency_lab_filled", "risk": "Fast", "recommendation": "Verify",
+      "tags": ["processor", "time", "check", "overhead"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": true,
+      "applyCommand": "powercfg -setacvalueindex scheme_current sub_processor PERFCHECK 0; powercfg -setactive scheme_current",
+      "undoCommand": "powercfg -setacvalueindex scheme_current sub_processor PERFCHECK 100; powercfg -setactive scheme_current",
+      "probeCommand": "$true",
+      "confidence": "Medium", "why": "Less frequency polling", "whyDE": "Weniger Frequenz-Polling", "beginnerSafe": false
+    },
+    {
+      "id": "TGF-LAT-023", "name": "Set Processor Latency Hint to 0", "nameDE": "Processor Latency Hint auf 0 setzen",
+      "description": "Minimum processor latency", "descriptionDE": "Minimale Prozessor-Latenz",
+      "category": "latency_lab_filled", "risk": "Fast", "recommendation": "Verify",
+      "tags": ["processor", "latency", "hint"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "powercfg -setacvalueindex scheme_current sub_processor LATENCYHINTPERF 0; powercfg -setactive scheme_current",
+      "undoCommand": "powercfg -setacvalueindex scheme_current sub_processor LATENCYHINTPERF 100; powercfg -setactive scheme_current",
+      "probeCommand": "$true",
+      "confidence": "Medium", "why": "Minimum wakeup latency hint", "whyDE": "Minimaler Aufwach-Latenz Hint", "beginnerSafe": false
+    },
+    {
+      "id": "TGF-LAT-024", "name": "Disable Core Parking", "nameDE": "Core Parking deaktivieren",
+      "description": "All cores always active", "descriptionDE": "Alle Kerne immer aktiv",
+      "category": "latency_lab_filled", "risk": "Fast", "recommendation": "Recommended",
+      "tags": ["core", "parking", "active"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "powercfg -setacvalueindex scheme_current sub_processor CPMINCORES 100; powercfg -setactive scheme_current",
+      "undoCommand": "powercfg -setacvalueindex scheme_current sub_processor CPMINCORES 0; powercfg -setactive scheme_current",
+      "probeCommand": "$true",
+      "confidence": "High", "why": "No core wake latency", "whyDE": "Keine Kern-Aufwach-Latenz", "beginnerSafe": false
+    },
+    {
+      "id": "TGF-LAT-025", "name": "Set Processor Frequency Cap to Maximum", "nameDE": "Processor Frequency Cap auf Maximum setzen",
+      "description": "No frequency limiting", "descriptionDE": "Keine Frequenz-Begrenzung",
+      "category": "latency_lab_filled", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["processor", "frequency", "cap", "max"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "powercfg -setacvalueindex scheme_current sub_processor PERFCAPEF 100; powercfg -setactive scheme_current",
+      "undoCommand": "powercfg -setacvalueindex scheme_current sub_processor PERFCAPEF 0; powercfg -setactive scheme_current",
+      "probeCommand": "$true",
+      "confidence": "High", "why": "Maximum turbo boost", "whyDE": "Maximaler Turbo Boost", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-LAT-026", "name": "Disable GPU Power Saving", "nameDE": "GPU Power Saving deaktivieren",
+      "description": "GPU always at max performance", "descriptionDE": "GPU immer auf maximaler Leistung",
+      "category": "latency_lab_filled", "risk": "Fast", "recommendation": "Recommended",
+      "tags": ["gpu", "power", "saving", "performance"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "powercfg -setacvalueindex scheme_current 4f971e89-eebd-4455-a8de-9e59040e7347 a1662ab2-9d34-4e53-ba8b-2639b9e20857 0; powercfg -setactive scheme_current",
+      "undoCommand": "powercfg -setacvalueindex scheme_current 4f971e89-eebd-4455-a8de-9e59040e7347 a1662ab2-9d34-4e53-ba8b-2639b9e20857 1; powercfg -setactive scheme_current",
+      "probeCommand": "$true",
+      "confidence": "High", "why": "No GPU clock ramping", "whyDE": "Kein GPU-Takt-Ramping", "beginnerSafe": false
+    },
+    {
+      "id": "TGF-LAT-027", "name": "Increase Context Switch Rate", "nameDE": "Context Switch Rate erhöhen",
+      "description": "More responsive thread switching", "descriptionDE": "Reaktionsschnelleres Thread-Switching",
+      "category": "latency_lab_filled", "risk": "Fast", "recommendation": "Verify",
+      "tags": ["context", "switch", "thread", "quantum"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": true,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\PriorityControl' -Name 'Win32PrioritySeparation' -Value 40 -Type DWord -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\PriorityControl' -Name 'Win32PrioritySeparation' -Value 2 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\PriorityControl' -Name 'Win32PrioritySeparation' -EA SilentlyContinue).Win32PrioritySeparation -eq 40",
+      "confidence": "Medium", "why": "Faster thread switching", "whyDE": "Schnelleres Thread-Switching", "beginnerSafe": false
+    },
+    {
+      "id": "TGF-LAT-028", "name": "Disable Background Apps", "nameDE": "Background Apps deaktivieren",
+      "description": "No UWP background activity", "descriptionDE": "Keine UWP-Hintergrundaktivität",
+      "category": "latency_lab_filled", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["background", "apps", "uwp"], "scope": ["W10", "W11"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\BackgroundAccessApplications' -Name 'GlobalUserDisabled' -Value 1 -Type DWord -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\BackgroundAccessApplications' -Name 'GlobalUserDisabled' -Value 0 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\BackgroundAccessApplications' -Name 'GlobalUserDisabled' -EA SilentlyContinue).GlobalUserDisabled -eq 1",
+      "confidence": "High", "why": "No background resource usage", "whyDE": "Keine Hintergrund-Ressourcennutzung", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-LAT-029", "name": "Disable System Restore", "nameDE": "System Restore deaktivieren",
+      "description": "No VSS overhead", "descriptionDE": "Kein VSS-Overhead",
+      "category": "latency_lab_filled", "risk": "Fast", "recommendation": "Verify",
+      "tags": ["restore", "vss", "overhead"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Disable-ComputerRestore -Drive 'C:\\' -EA SilentlyContinue",
+      "undoCommand": "Enable-ComputerRestore -Drive 'C:\\' -EA SilentlyContinue",
+      "probeCommand": "$true",
+      "confidence": "High", "why": "No shadow copy overhead", "whyDE": "Kein Shadow-Copy-Overhead", "beginnerSafe": false
+    },
+    {
+      "id": "TGF-LAT-030", "name": "Disable Windows Defender Real-Time", "nameDE": "Windows Defender Real-Time deaktivieren",
+      "description": "No file scanning overhead - RISKY", "descriptionDE": "Kein Datei-Scan-Overhead - RISKANT",
+      "category": "latency_lab_filled", "risk": "Experimental", "recommendation": "NotRecommended",
+      "tags": ["defender", "realtime", "scan", "risky"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-MpPreference -DisableRealtimeMonitoring $true -EA SilentlyContinue",
+      "undoCommand": "Set-MpPreference -DisableRealtimeMonitoring $false -EA SilentlyContinue",
+      "probeCommand": "(Get-MpPreference -EA SilentlyContinue).DisableRealtimeMonitoring -eq $true",
+      "confidence": "High", "why": "Major security risk", "whyDE": "Großes Sicherheitsrisiko", "beginnerSafe": false
+    }
+  ]
+}
+

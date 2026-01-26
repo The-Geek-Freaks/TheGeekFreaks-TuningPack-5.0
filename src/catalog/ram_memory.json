@@ -1,0 +1,159 @@
+{
+  "category": "ram_memory",
+  "categoryName": "RAM & Memory Tweaks",
+  "categoryNameDE": "RAM & Speicher Tweaks",
+  "description": "RAM, virtual memory and memory management tweaks",
+  "descriptionDE": "RAM, virtueller Speicher und Speicherverwaltungs-Tweaks",
+  "tweaks": [
+    {
+      "id": "TGF-RAM-001", "name": "Disable Memory Compression", "nameDE": "Memory Compression deaktivieren",
+      "description": "No RAM compression for lower latency", "descriptionDE": "Keine RAM-Kompression für niedrigere Latenz",
+      "category": "ram_memory", "risk": "Fast", "recommendation": "Verify",
+      "tags": ["memory", "compression", "latency"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": true,
+      "applyCommand": "Disable-MMAgent -MemoryCompression",
+      "undoCommand": "Enable-MMAgent -MemoryCompression",
+      "probeCommand": "(Get-MMAgent).MemoryCompression -eq $false",
+      "confidence": "High", "why": "No CPU overhead for compression", "whyDE": "Kein CPU-Overhead für Kompression", "beginnerSafe": false
+    },
+    {
+      "id": "TGF-RAM-002", "name": "Disable Page Combining", "nameDE": "Page Combining deaktivieren",
+      "description": "No memory page deduplication", "descriptionDE": "Keine Memory Page Deduplizierung",
+      "category": "ram_memory", "risk": "Fast", "recommendation": "Verify",
+      "tags": ["memory", "pages", "combining"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": true,
+      "applyCommand": "Disable-MMAgent -PageCombining",
+      "undoCommand": "Enable-MMAgent -PageCombining",
+      "probeCommand": "(Get-MMAgent).PageCombining -eq $false",
+      "confidence": "High", "why": "No latency from deduplication", "whyDE": "Keine Latenz von Deduplizierung", "beginnerSafe": false
+    },
+    {
+      "id": "TGF-RAM-003", "name": "Enable Application Pre-Launch", "nameDE": "Application Pre-Launch aktivieren",
+      "description": "Prefetch app data", "descriptionDE": "App-Daten vorladen",
+      "category": "ram_memory", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["memory", "prelaunch", "prefetch"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Enable-MMAgent -ApplicationPreLaunch",
+      "undoCommand": "Disable-MMAgent -ApplicationPreLaunch",
+      "probeCommand": "(Get-MMAgent).ApplicationPreLaunch -eq $true",
+      "confidence": "High", "why": "Faster app startup", "whyDE": "Schnellerer App-Start", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-RAM-004", "name": "Set Large System Cache", "nameDE": "Large System Cache setzen",
+      "description": "Optimize for file server", "descriptionDE": "Für Dateiserver optimieren",
+      "category": "ram_memory", "risk": "Fast", "recommendation": "NotRecommended",
+      "tags": ["memory", "cache", "system"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": true,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management' -Name 'LargeSystemCache' -Value 1 -Type DWord -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management' -Name 'LargeSystemCache' -Value 0 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management' -Name 'LargeSystemCache' -EA SilentlyContinue).LargeSystemCache -eq 1",
+      "confidence": "Low", "why": "Usually worse for gaming - test only", "whyDE": "Normalerweise schlechter für Gaming - nur testen", "beginnerSafe": false
+    },
+    {
+      "id": "TGF-RAM-005", "name": "Clear Standby List on Low Memory", "nameDE": "Standby List bei wenig Speicher leeren",
+      "description": "Auto-clear standby memory", "descriptionDE": "Standby-Speicher automatisch leeren",
+      "category": "ram_memory", "risk": "Safe", "recommendation": "Verify",
+      "tags": ["memory", "standby", "clear"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Write-Host 'Use ISLC (Intelligent Standby List Cleaner) from Wagnardsoft'",
+      "undoCommand": "Write-Host 'Uninstall ISLC'",
+      "probeCommand": "$true",
+      "confidence": "High", "why": "Prevent stutters from standby list full", "whyDE": "Stottern durch volle Standby-Liste verhindern", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-RAM-006", "name": "Set Second Level Data Cache Size", "nameDE": "Second Level Data Cache Size setzen",
+      "description": "Inform Windows of L2 cache", "descriptionDE": "Windows über L2-Cache informieren",
+      "category": "ram_memory", "risk": "Safe", "recommendation": "Verify",
+      "tags": ["memory", "cache", "l2"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": true,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management' -Name 'SecondLevelDataCache' -Value 1024 -Type DWord -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management' -Name 'SecondLevelDataCache' -Value 0 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management' -Name 'SecondLevelDataCache' -EA SilentlyContinue).SecondLevelDataCache -eq 1024",
+      "confidence": "Low", "why": "Windows usually detects correctly", "whyDE": "Windows erkennt normalerweise korrekt", "beginnerSafe": false
+    },
+    {
+      "id": "TGF-RAM-007", "name": "Set IO Page Lock Limit", "nameDE": "IO Page Lock Limit setzen",
+      "description": "More RAM for I/O operations", "descriptionDE": "Mehr RAM für I/O-Operationen",
+      "category": "ram_memory", "risk": "Fast", "recommendation": "Verify",
+      "tags": ["memory", "io", "pagelimit"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": true,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management' -Name 'IoPageLockLimit' -Value 983040 -Type DWord -Force",
+      "undoCommand": "Remove-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management' -Name 'IoPageLockLimit' -Force -EA SilentlyContinue",
+      "probeCommand": "(Get-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management' -Name 'IoPageLockLimit' -EA SilentlyContinue).IoPageLockLimit -eq 983040",
+      "confidence": "Medium", "why": "More RAM for disk I/O", "whyDE": "Mehr RAM für Disk-I/O", "beginnerSafe": false
+    },
+    {
+      "id": "TGF-RAM-008", "name": "Disable Paging Executive", "nameDE": "Paging Executive deaktivieren",
+      "description": "Keep kernel in RAM", "descriptionDE": "Kernel im RAM halten",
+      "category": "ram_memory", "risk": "Fast", "recommendation": "Recommended",
+      "tags": ["memory", "kernel", "paging"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": true,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management' -Name 'DisablePagingExecutive' -Value 1 -Type DWord -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management' -Name 'DisablePagingExecutive' -Value 0 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management' -Name 'DisablePagingExecutive' -EA SilentlyContinue).DisablePagingExecutive -eq 1",
+      "confidence": "High", "why": "Kernel always in fast RAM", "whyDE": "Kernel immer in schnellem RAM", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-RAM-009", "name": "Enable Contiguous Memory Allocation", "nameDE": "Contiguous Memory Allocation aktivieren",
+      "description": "Better memory allocation", "descriptionDE": "Bessere Speicher-Allokation",
+      "category": "ram_memory", "risk": "Safe", "recommendation": "Verify",
+      "tags": ["memory", "allocation", "contiguous"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": true,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management' -Name 'ContigFileGranularity' -Value 4096 -Type DWord -Force",
+      "undoCommand": "Remove-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management' -Name 'ContigFileGranularity' -Force -EA SilentlyContinue",
+      "probeCommand": "$true",
+      "confidence": "Medium", "why": "Better memory layout", "whyDE": "Besseres Speicher-Layout", "beginnerSafe": false
+    },
+    {
+      "id": "TGF-RAM-010", "name": "Set Heap Segment Reserve", "nameDE": "Heap Segment Reserve setzen",
+      "description": "Larger heap segments", "descriptionDE": "Größere Heap-Segmente",
+      "category": "ram_memory", "risk": "Fast", "recommendation": "Verify",
+      "tags": ["memory", "heap", "reserve"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": true,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management' -Name 'PoolUsageMaximum' -Value 60 -Type DWord -Force",
+      "undoCommand": "Remove-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management' -Name 'PoolUsageMaximum' -Force -EA SilentlyContinue",
+      "probeCommand": "$true",
+      "confidence": "Medium", "why": "More room for pool allocations", "whyDE": "Mehr Platz für Pool-Allokationen", "beginnerSafe": false
+    },
+    {
+      "id": "TGF-RAM-011", "name": "Set System Cache Working Set", "nameDE": "System Cache Working Set setzen",
+      "description": "Limit system cache RAM", "descriptionDE": "System-Cache RAM limitieren",
+      "category": "ram_memory", "risk": "Fast", "recommendation": "Verify",
+      "tags": ["memory", "cache", "workingset"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management' -Name 'SystemCacheDirtyPageThreshold' -Value 0 -Type DWord -Force",
+      "undoCommand": "Remove-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management' -Name 'SystemCacheDirtyPageThreshold' -Force -EA SilentlyContinue",
+      "probeCommand": "$true",
+      "confidence": "Medium", "why": "More RAM for applications", "whyDE": "Mehr RAM für Anwendungen", "beginnerSafe": false
+    },
+    {
+      "id": "TGF-RAM-012", "name": "Clear Page File at Shutdown", "nameDE": "Page File bei Shutdown leeren",
+      "description": "Clear pagefile on shutdown", "descriptionDE": "Pagefile beim Herunterfahren leeren",
+      "category": "ram_memory", "risk": "Safe", "recommendation": "Verify",
+      "tags": ["memory", "pagefile", "security"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management' -Name 'ClearPageFileAtShutdown' -Value 1 -Type DWord -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management' -Name 'ClearPageFileAtShutdown' -Value 0 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management' -Name 'ClearPageFileAtShutdown' -EA SilentlyContinue).ClearPageFileAtShutdown -eq 1",
+      "confidence": "High", "why": "Security - no data in pagefile", "whyDE": "Sicherheit - keine Daten in Pagefile", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-RAM-013", "name": "Set Working Set Trim Threshold", "nameDE": "Working Set Trim Threshold setzen",
+      "description": "Less aggressive memory trimming", "descriptionDE": "Weniger aggressives Memory-Trimming",
+      "category": "ram_memory", "risk": "Fast", "recommendation": "Verify",
+      "tags": ["memory", "workingset", "trim"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": true,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management\\PrefetchParameters' -Name 'EnablePrefetcher' -Value 0 -Type DWord -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management\\PrefetchParameters' -Name 'EnablePrefetcher' -Value 3 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management\\PrefetchParameters' -Name 'EnablePrefetcher' -EA SilentlyContinue).EnablePrefetcher -eq 0",
+      "confidence": "Medium", "why": "May help on SSDs", "whyDE": "Kann auf SSDs helfen", "beginnerSafe": false
+    },
+    {
+      "id": "TGF-RAM-014", "name": "Disable Superfetch for SSDs", "nameDE": "Superfetch für SSDs deaktivieren",
+      "description": "No prefetch on fast storage", "descriptionDE": "Kein Prefetch auf schnellem Speicher",
+      "category": "ram_memory", "risk": "Fast", "recommendation": "Verify",
+      "tags": ["memory", "superfetch", "ssd"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": true,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management\\PrefetchParameters' -Name 'EnableSuperfetch' -Value 0 -Type DWord -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management\\PrefetchParameters' -Name 'EnableSuperfetch' -Value 3 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management\\PrefetchParameters' -Name 'EnableSuperfetch' -EA SilentlyContinue).EnableSuperfetch -eq 0",
+      "confidence": "Medium", "why": "SSDs don't benefit from prefetch", "whyDE": "SSDs profitieren nicht von Prefetch", "beginnerSafe": false
+    },
+    {
+      "id": "TGF-RAM-015", "name": "Set Non Paged Pool Quota", "nameDE": "Non Paged Pool Quota setzen",
+      "description": "More non-paged pool memory", "descriptionDE": "Mehr Non-Paged Pool Speicher",
+      "category": "ram_memory", "risk": "Fast", "recommendation": "Verify",
+      "tags": ["memory", "pool", "nonpaged"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": true,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management' -Name 'NonPagedPoolQuota' -Value 0 -Type DWord -Force",
+      "undoCommand": "Remove-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management' -Name 'NonPagedPoolQuota' -Force -EA SilentlyContinue",
+      "probeCommand": "$true",
+      "confidence": "Medium", "why": "Dynamic non-paged pool sizing", "whyDE": "Dynamische Non-Paged Pool Größe", "beginnerSafe": false
+    }
+  ]
+}

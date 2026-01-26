@@ -1,0 +1,310 @@
+{
+  "category": "gpu",
+  "categoryName": "GPU & Graphics",
+  "categoryNameDE": "GPU & Grafik",
+  "description": "GPU optimization and graphics driver tweaks",
+  "descriptionDE": "GPU-Optimierung und Grafiktreiber-Tweaks",
+  "tweaks": [
+    {
+      "id": "TGF-GPU-001",
+      "name": "Disable MPO (Multi-Plane Overlay) - Stutter Fix",
+      "nameDE": "MPO deaktivieren (Multi-Plane Overlay) - Ruckler-Fix",
+      "description": "Disable MPO to fix stuttering on some GPU/driver combos",
+      "descriptionDE": "MPO deaktivieren um Ruckler bei einigen GPU/Treiber-Kombinationen zu beheben",
+      "category": "gpu",
+      "risk": "Experimental",
+      "recommendation": "Verify",
+      "tags": [
+        "gpu",
+        "mpo",
+        "stutter",
+        "fix"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": true,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\Dwm' -Name 'OverlayTestMode' -Value 5 -Type DWord -Force",
+      "undoCommand": "Remove-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\Dwm' -Name 'OverlayTestMode' -ErrorAction SilentlyContinue",
+      "probeCommand": "(Get-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\Dwm' -Name 'OverlayTestMode' -ErrorAction SilentlyContinue).OverlayTestMode",
+      "confidence": "Medium",
+      "why": "MPO can cause stutter/flicker with certain GPU drivers - test carefully",
+      "whyDE": "MPO kann Ruckler/Flackern mit bestimmten GPU-Treibern verursachen - sorgfältig testen",
+      "notes": "Known to fix stutter in some games. May increase GPU usage slightly.",
+      "notesDE": "Bekannt für Behebung von Ruckler in einigen Spielen. Kann GPU-Nutzung leicht erhöhen.",
+      "beginnerSafe": false
+    },
+    {
+      "id": "TGF-GPU-002",
+      "name": "Enable Hardware Accelerated GPU Scheduling (HAGS)",
+      "nameDE": "Hardware-beschleunigte GPU-Planung aktivieren (HAGS)",
+      "description": "Enable HAGS for potentially better frame pacing",
+      "descriptionDE": "HAGS für potenziell besseres Frame-Pacing aktivieren",
+      "category": "gpu",
+      "risk": "Fast",
+      "recommendation": "Verify",
+      "tags": [
+        "gpu",
+        "hags",
+        "scheduling"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": true,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\GraphicsDrivers' -Name 'HwSchMode' -Value 2 -Type DWord -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\GraphicsDrivers' -Name 'HwSchMode' -Value 1 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\GraphicsDrivers' -Name 'HwSchMode' -ErrorAction SilentlyContinue).HwSchMode",
+      "confidence": "High",
+      "why": "HAGS offloads GPU scheduling to GPU - results vary by hardware",
+      "whyDE": "HAGS überträgt GPU-Planung an GPU - Ergebnisse variieren je nach Hardware",
+      "notes": "Benchmark with your specific GPU and games",
+      "notesDE": "Mit deiner spezifischen GPU und Spielen benchmarken",
+      "beginnerSafe": false
+    },
+    {
+      "id": "TGF-GPU-003",
+      "name": "Disable Fullscreen Optimizations System-Wide",
+      "nameDE": "Vollbild-Optimierungen systemweit deaktivieren",
+      "description": "Disable FSO for all applications system-wide",
+      "descriptionDE": "FSO für alle Anwendungen systemweit deaktivieren",
+      "category": "gpu",
+      "risk": "Fast",
+      "recommendation": "Verify",
+      "tags": [
+        "gpu",
+        "fullscreen",
+        "fso"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\System\\GameConfigStore' -Name 'GameDVR_FSEBehaviorMode' -Value 2 -Type DWord -Force; Set-ItemProperty -Path 'HKCU:\\System\\GameConfigStore' -Name 'GameDVR_HonorUserFSEBehaviorMode' -Value 1 -Type DWord -Force; Set-ItemProperty -Path 'HKCU:\\System\\GameConfigStore' -Name 'GameDVR_FSEBehavior' -Value 2 -Type DWord -Force; Set-ItemProperty -Path 'HKCU:\\System\\GameConfigStore' -Name 'GameDVR_DXGIHonorFSEWindowsCompatible' -Value 1 -Type DWord -Force",
+      "undoCommand": "Remove-ItemProperty -Path 'HKCU:\\System\\GameConfigStore' -Name 'GameDVR_FSEBehaviorMode' -ErrorAction SilentlyContinue; Remove-ItemProperty -Path 'HKCU:\\System\\GameConfigStore' -Name 'GameDVR_HonorUserFSEBehaviorMode' -ErrorAction SilentlyContinue; Remove-ItemProperty -Path 'HKCU:\\System\\GameConfigStore' -Name 'GameDVR_FSEBehavior' -ErrorAction SilentlyContinue; Remove-ItemProperty -Path 'HKCU:\\System\\GameConfigStore' -Name 'GameDVR_DXGIHonorFSEWindowsCompatible' -ErrorAction SilentlyContinue",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\System\\GameConfigStore' -Name 'GameDVR_FSEBehaviorMode' -ErrorAction SilentlyContinue).GameDVR_FSEBehaviorMode",
+      "confidence": "High",
+      "why": "FSO can add input lag in some games - test per title",
+      "whyDE": "FSO kann Input-Lag in einigen Spielen hinzufügen - pro Spiel testen",
+      "beginnerSafe": false
+    },
+    {
+      "id": "TGF-GPU-004",
+      "name": "Set GPU Priority to Maximum (NVIDIA)",
+      "nameDE": "GPU-Priorität auf Maximum setzen (NVIDIA)",
+      "description": "Increase GPU scheduling priority for NVIDIA cards",
+      "descriptionDE": "GPU-Planungspriorität für NVIDIA-Karten erhöhen",
+      "category": "gpu",
+      "risk": "Fast",
+      "recommendation": "Recommended",
+      "tags": [
+        "gpu",
+        "nvidia",
+        "priority"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games' -Name 'GPU Priority' -Value 8 -Type DWord -Force; Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games' -Name 'Priority' -Value 6 -Type DWord -Force; Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games' -Name 'Scheduling Category' -Value 'High' -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games' -Name 'GPU Priority' -Value 2 -Type DWord -Force; Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games' -Name 'Priority' -Value 2 -Type DWord -Force; Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games' -Name 'Scheduling Category' -Value 'Medium' -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games' -Name 'GPU Priority' -ErrorAction SilentlyContinue).'GPU Priority'",
+      "confidence": "High",
+      "why": "Higher GPU priority for games via MMCSS",
+      "whyDE": "Höhere GPU-Priorität für Spiele via MMCSS",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-GPU-005",
+      "name": "Disable Desktop Composition Timeout",
+      "nameDE": "Desktop-Komposition-Timeout deaktivieren",
+      "description": "Prevent DWM composition timeout for better stability",
+      "descriptionDE": "DWM Komposition-Timeout für bessere Stabilität verhindern",
+      "category": "gpu",
+      "risk": "Fast",
+      "recommendation": "Recommended",
+      "tags": [
+        "gpu",
+        "dwm",
+        "stability"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\GraphicsDrivers' -Name 'TdrLevel' -Value 0 -Type DWord -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\GraphicsDrivers' -Name 'TdrLevel' -Value 3 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\GraphicsDrivers' -Name 'TdrLevel' -ErrorAction SilentlyContinue).TdrLevel",
+      "confidence": "Medium",
+      "why": "Prevents driver recovery timeout - use if experiencing TDR crashes",
+      "whyDE": "Verhindert Treiber-Wiederherstellungs-Timeout - verwenden bei TDR-Abstürzen",
+      "notes": "May cause longer hangs instead of recovery if GPU truly crashes",
+      "notesDE": "Kann längere Hänger statt Wiederherstellung verursachen wenn GPU wirklich abstürzt",
+      "beginnerSafe": false
+    },
+    {
+      "id": "TGF-GPU-006",
+      "name": "Enable MSI Mode for GPU (Performance)",
+      "nameDE": "MSI-Modus für GPU aktivieren (Performance)",
+      "description": "Enable Message Signaled Interrupts for GPU",
+      "descriptionDE": "Message Signaled Interrupts für GPU aktivieren",
+      "category": "gpu",
+      "risk": "Fast",
+      "recommendation": "Recommended",
+      "tags": [
+        "gpu",
+        "msi",
+        "interrupts",
+        "latency"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": true,
+      "applyCommand": "$gpuDevices = Get-PnpDevice -Class Display | Where-Object {$_.Status -eq 'OK'}; foreach ($gpu in $gpuDevices) { $path = \"HKLM:\\SYSTEM\\CurrentControlSet\\Enum\\$($gpu.InstanceId)\\Device Parameters\\Interrupt Management\\MessageSignaledInterruptProperties\"; if (-not (Test-Path $path)) { New-Item -Path $path -Force | Out-Null }; Set-ItemProperty -Path $path -Name 'MSISupported' -Value 1 -Type DWord -Force }",
+      "undoCommand": "$gpuDevices = Get-PnpDevice -Class Display | Where-Object {$_.Status -eq 'OK'}; foreach ($gpu in $gpuDevices) { $path = \"HKLM:\\SYSTEM\\CurrentControlSet\\Enum\\$($gpu.InstanceId)\\Device Parameters\\Interrupt Management\\MessageSignaledInterruptProperties\"; if (Test-Path $path) { Set-ItemProperty -Path $path -Name 'MSISupported' -Value 0 -Type DWord -Force }}",
+      "probeCommand": "$gpu = Get-PnpDevice -Class Display | Where-Object {$_.Status -eq 'OK'} | Select-Object -First 1; $path = \"HKLM:\\SYSTEM\\CurrentControlSet\\Enum\\$($gpu.InstanceId)\\Device Parameters\\Interrupt Management\\MessageSignaledInterruptProperties\"; (Get-ItemProperty -Path $path -Name 'MSISupported' -ErrorAction SilentlyContinue).MSISupported",
+      "confidence": "High",
+      "why": "MSI reduces interrupt latency compared to line-based interrupts",
+      "whyDE": "MSI reduziert Interrupt-Latenz im Vergleich zu linienbasierten Interrupts",
+      "notes": "Most modern GPUs already use MSI by default",
+      "notesDE": "Die meisten modernen GPUs verwenden MSI bereits standardmäßig",
+      "beginnerSafe": false
+    },
+    {
+      "id": "TGF-GPU-007",
+      "name": "Force P-State 0 (Max Performance) NVIDIA",
+      "nameDE": "P-State 0 erzwingen (Max Performance) NVIDIA",
+      "description": "Force NVIDIA GPU to stay at maximum performance state",
+      "descriptionDE": "NVIDIA GPU zwingen auf maximalem Performance-State zu bleiben",
+      "category": "gpu",
+      "risk": "Experimental",
+      "recommendation": "Verify",
+      "tags": [
+        "gpu",
+        "nvidia",
+        "pstate",
+        "performance"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "nvidia-smi -pm 1 2>$null; nvidia-smi --lock-gpu-clocks=0,9999 2>$null",
+      "undoCommand": "nvidia-smi --reset-gpu-clocks 2>$null; nvidia-smi -pm 0 2>$null",
+      "probeCommand": "(nvidia-smi --query-gpu=persistence_mode --format=csv,noheader 2>$null) -eq 'Enabled'",
+      "confidence": "Medium",
+      "why": "Prevents GPU clock fluctuations for consistent performance",
+      "whyDE": "Verhindert GPU-Taktschwankungen für konsistente Performance",
+      "notes": "Increases power consumption and heat. Desktop only!",
+      "notesDE": "Erhöht Stromverbrauch und Wärme. Nur Desktop!",
+      "beginnerSafe": false
+    },
+    {
+      "id": "TGF-GPU-008",
+      "name": "Enable ReBAR / Resizable BAR",
+      "nameDE": "ReBAR / Resizable BAR aktivieren",
+      "description": "Enable Resizable BAR if supported by GPU and motherboard",
+      "descriptionDE": "Resizable BAR aktivieren wenn von GPU und Mainboard unterstützt",
+      "category": "gpu",
+      "risk": "Fast",
+      "recommendation": "Verify",
+      "tags": [
+        "gpu",
+        "rebar",
+        "pcie",
+        "performance"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": true,
+      "applyCommand": "Write-Host 'ReBAR must be enabled in BIOS. Check GPU driver settings for SAM/ReBAR option.'",
+      "undoCommand": "Write-Host 'Disable ReBAR in BIOS if needed.'",
+      "probeCommand": "$info = nvidia-smi --query-gpu=bar1.memory.total --format=csv,noheader 2>$null; if ($info) { [int]($info -replace '[^0-9]','') -gt 256 } else { $false }",
+      "confidence": "High",
+      "why": "ReBAR allows CPU full access to GPU VRAM - can improve performance 5-10%",
+      "whyDE": "ReBAR erlaubt CPU vollen Zugriff auf GPU VRAM - kann Performance 5-10% verbessern",
+      "notes": "Requires BIOS support and compatible GPU (RTX 30+, RX 6000+)",
+      "notesDE": "Erfordert BIOS-Unterstützung und kompatible GPU (RTX 30+, RX 6000+)",
+      "beginnerSafe": false
+    },
+    {
+      "id": "TGF-GPU-009",
+      "name": "Disable NVIDIA Telemetry Services",
+      "nameDE": "NVIDIA Telemetrie-Dienste deaktivieren",
+      "description": "Disable NVIDIA telemetry background services",
+      "descriptionDE": "NVIDIA Telemetrie-Hintergrunddienste deaktivieren",
+      "category": "gpu",
+      "risk": "Fast",
+      "recommendation": "Recommended",
+      "tags": [
+        "gpu",
+        "nvidia",
+        "telemetry",
+        "privacy"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "$services = @('NvTelemetryContainer', 'NVDisplay.ContainerLocalSystem'); foreach ($svc in $services) { Stop-Service -Name $svc -Force -ErrorAction SilentlyContinue; Set-Service -Name $svc -StartupType Disabled -ErrorAction SilentlyContinue }",
+      "undoCommand": "$services = @('NvTelemetryContainer', 'NVDisplay.ContainerLocalSystem'); foreach ($svc in $services) { Set-Service -Name $svc -StartupType Automatic -ErrorAction SilentlyContinue; Start-Service -Name $svc -ErrorAction SilentlyContinue }",
+      "probeCommand": "(Get-Service -Name 'NvTelemetryContainer' -ErrorAction SilentlyContinue).StartType",
+      "confidence": "High",
+      "why": "Reduces background activity and data collection",
+      "whyDE": "Reduziert Hintergrundaktivität und Datensammlung",
+      "notes": "May break GeForce Experience features",
+      "notesDE": "Kann GeForce Experience Funktionen beeinträchtigen",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-GPU-010",
+      "name": "Set High Performance GPU for All Apps",
+      "nameDE": "Hochleistungs-GPU für alle Apps setzen",
+      "description": "Force all applications to use high performance GPU",
+      "descriptionDE": "Alle Anwendungen zwingen Hochleistungs-GPU zu verwenden",
+      "category": "gpu",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "gpu",
+        "power",
+        "performance"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\DirectX\\UserGpuPreferences' -Name 'DirectXUserGlobalSettings' -Value 'GpuPreference=2;' -Force -ErrorAction SilentlyContinue",
+      "undoCommand": "Remove-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\DirectX\\UserGpuPreferences' -Name 'DirectXUserGlobalSettings' -ErrorAction SilentlyContinue",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\DirectX\\UserGpuPreferences' -Name 'DirectXUserGlobalSettings' -ErrorAction SilentlyContinue).DirectXUserGlobalSettings",
+      "confidence": "Medium",
+      "why": "Ensures all apps use dedicated GPU instead of integrated",
+      "whyDE": "Stellt sicher dass alle Apps dedizierte GPU statt integrierter verwenden",
+      "notes": "Useful for laptops with hybrid graphics",
+      "notesDE": "Nützlich für Laptops mit Hybrid-Grafik",
+      "beginnerSafe": true
+    }
+  ]
+}

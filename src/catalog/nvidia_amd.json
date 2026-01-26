@@ -1,0 +1,293 @@
+{
+  "category": "gpu_vendor",
+  "categoryName": "NVIDIA & AMD Specific",
+  "categoryNameDE": "NVIDIA & AMD Spezifisch",
+  "description": "Vendor-specific GPU optimizations",
+  "descriptionDE": "Herstellerspezifische GPU-Optimierungen",
+  "tweaks": [
+    {
+      "id": "TGF-NV-001",
+      "name": "Force ReBAR (NVIDIA)",
+      "nameDE": "ReBAR erzwingen (NVIDIA)",
+      "description": "Force enable Resizable BAR for NVIDIA GPUs",
+      "descriptionDE": "Resizable BAR für NVIDIA GPUs erzwingen",
+      "category": "gpu_vendor",
+      "risk": "Fast",
+      "recommendation": "Recommended",
+      "tags": [
+        "nvidia",
+        "rebar",
+        "gpu"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": true,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}\\0000' -Name 'RMEnableResizableBAR' -Value 1 -Type DWord -Force -EA SilentlyContinue",
+      "undoCommand": "Remove-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}\\0000' -Name 'RMEnableResizableBAR' -Force -EA SilentlyContinue",
+      "probeCommand": "(Get-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}\\0000' -Name 'RMEnableResizableBAR' -EA SilentlyContinue).RMEnableResizableBAR -eq 1",
+      "confidence": "Medium",
+      "why": "ReBAR can improve performance 5-15% in supported games",
+      "whyDE": "ReBAR kann Performance 5-15% in unterstützten Spielen verbessern",
+      "notes": "Requires BIOS support and RTX 30/40 series",
+      "notesDE": "Erfordert BIOS-Unterstützung und RTX 30/40 Serie",
+      "beginnerSafe": false
+    },
+    {
+      "id": "TGF-NV-002",
+      "name": "Disable NVIDIA Telemetry Service",
+      "nameDE": "NVIDIA Telemetrie-Dienst deaktivieren",
+      "description": "Stop NVIDIA from collecting usage data",
+      "descriptionDE": "NVIDIA am Sammeln von Nutzungsdaten hindern",
+      "category": "gpu_vendor",
+      "risk": "Fast",
+      "recommendation": "Recommended",
+      "tags": [
+        "nvidia",
+        "telemetry",
+        "privacy"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Stop-Service -Name 'NvTelemetryContainer' -Force -EA SilentlyContinue; Set-Service -Name 'NvTelemetryContainer' -StartupType Disabled -EA SilentlyContinue",
+      "undoCommand": "Set-Service -Name 'NvTelemetryContainer' -StartupType Automatic -EA SilentlyContinue",
+      "probeCommand": "(Get-Service -Name 'NvTelemetryContainer' -EA SilentlyContinue).StartType -eq 'Disabled'",
+      "confidence": "High",
+      "why": "Stops NVIDIA from collecting driver/game usage data",
+      "whyDE": "Stoppt NVIDIA vom Sammeln von Treiber/Spiel-Nutzungsdaten",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-NV-003",
+      "name": "NVIDIA Max Power Mode",
+      "nameDE": "NVIDIA Max Power Modus",
+      "description": "Set NVIDIA power management to maximum performance",
+      "descriptionDE": "NVIDIA Energieverwaltung auf maximale Leistung setzen",
+      "category": "gpu_vendor",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "nvidia",
+        "power",
+        "performance"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Write-Host 'Set via NVIDIA Control Panel > 3D Settings > Power Management Mode > Prefer Maximum Performance'",
+      "undoCommand": "Write-Host 'Set via NVIDIA Control Panel > 3D Settings > Power Management Mode > Optimal Power'",
+      "probeCommand": "$true",
+      "confidence": "High",
+      "why": "Prevents GPU from downclocking during gaming",
+      "whyDE": "Verhindert dass GPU während Gaming heruntertaktet",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-NV-004",
+      "name": "NVIDIA Low Latency Mode",
+      "nameDE": "NVIDIA Niedrige Latenz Modus",
+      "description": "Enable NVIDIA Reflex/Low Latency mode globally",
+      "descriptionDE": "NVIDIA Reflex/Niedrige Latenz Modus global aktivieren",
+      "category": "gpu_vendor",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "nvidia",
+        "latency",
+        "reflex"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Write-Host 'Set via NVIDIA Control Panel > 3D Settings > Low Latency Mode > Ultra'",
+      "undoCommand": "Write-Host 'Set via NVIDIA Control Panel > 3D Settings > Low Latency Mode > Off'",
+      "probeCommand": "$true",
+      "confidence": "High",
+      "why": "Reduces input lag by limiting pre-rendered frames",
+      "whyDE": "Reduziert Input-Lag durch Begrenzen vor-gerenderter Frames",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-NV-005",
+      "name": "AMD SAM (Smart Access Memory)",
+      "nameDE": "AMD SAM (Smart Access Memory)",
+      "description": "Enable AMD Smart Access Memory",
+      "descriptionDE": "AMD Smart Access Memory aktivieren",
+      "category": "gpu_vendor",
+      "risk": "Fast",
+      "recommendation": "Recommended",
+      "tags": [
+        "amd",
+        "sam",
+        "rebar"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": true,
+      "applyCommand": "Write-Host 'Enable SAM in BIOS/UEFI - requires AMD Ryzen 5000+ and RX 6000+ GPU'",
+      "undoCommand": "Write-Host 'Disable SAM in BIOS/UEFI'",
+      "probeCommand": "$true",
+      "confidence": "High",
+      "why": "SAM can improve performance 5-15% in supported games",
+      "whyDE": "SAM kann Performance 5-15% in unterstützten Spielen verbessern",
+      "beginnerSafe": false
+    },
+    {
+      "id": "TGF-NV-006",
+      "name": "AMD Anti-Lag",
+      "nameDE": "AMD Anti-Lag",
+      "description": "Enable AMD Anti-Lag for lower input latency",
+      "descriptionDE": "AMD Anti-Lag für niedrigere Eingabelatenz aktivieren",
+      "category": "gpu_vendor",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "amd",
+        "latency",
+        "antilag"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Write-Host 'Enable via AMD Radeon Software > Gaming > Anti-Lag'",
+      "undoCommand": "Write-Host 'Disable via AMD Radeon Software > Gaming > Anti-Lag'",
+      "probeCommand": "$true",
+      "confidence": "High",
+      "why": "Reduces input lag similar to NVIDIA Reflex",
+      "whyDE": "Reduziert Input-Lag ähnlich wie NVIDIA Reflex",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-NV-007",
+      "name": "Disable NVIDIA Container Processes",
+      "nameDE": "NVIDIA Container-Prozesse deaktivieren",
+      "description": "Disable unnecessary NVIDIA background processes",
+      "descriptionDE": "Unnötige NVIDIA-Hintergrundprozesse deaktivieren",
+      "category": "gpu_vendor",
+      "risk": "Fast",
+      "recommendation": "Verify",
+      "tags": [
+        "nvidia",
+        "background",
+        "processes"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Stop-Service -Name 'NVDisplay.ContainerLocalSystem' -Force -EA SilentlyContinue; Set-Service -Name 'NVDisplay.ContainerLocalSystem' -StartupType Manual -EA SilentlyContinue",
+      "undoCommand": "Set-Service -Name 'NVDisplay.ContainerLocalSystem' -StartupType Automatic -EA SilentlyContinue; Start-Service -Name 'NVDisplay.ContainerLocalSystem' -EA SilentlyContinue",
+      "probeCommand": "(Get-Service -Name 'NVDisplay.ContainerLocalSystem' -EA SilentlyContinue).StartType -eq 'Manual'",
+      "confidence": "Medium",
+      "why": "Reduces background CPU usage from NVIDIA processes",
+      "whyDE": "Reduziert Hintergrund-CPU-Nutzung von NVIDIA-Prozessen",
+      "notes": "May break some NVIDIA Control Panel features",
+      "notesDE": "Kann einige NVIDIA Control Panel Funktionen kaputt machen",
+      "beginnerSafe": false
+    },
+    {
+      "id": "TGF-NV-008",
+      "name": "AMD Radeon Chill Disable",
+      "nameDE": "AMD Radeon Chill deaktivieren",
+      "description": "Disable Radeon Chill frame rate limiting",
+      "descriptionDE": "Radeon Chill Bildrate-Begrenzung deaktivieren",
+      "category": "gpu_vendor",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "amd",
+        "chill",
+        "framerate"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Write-Host 'Disable via AMD Radeon Software > Gaming > Radeon Chill'",
+      "undoCommand": "Write-Host 'Enable via AMD Radeon Software > Gaming > Radeon Chill'",
+      "probeCommand": "$true",
+      "confidence": "High",
+      "why": "Chill limits FPS when not much is happening - disable for max FPS",
+      "whyDE": "Chill begrenzt FPS wenn wenig passiert - deaktivieren für max FPS",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-NV-009",
+      "name": "NVIDIA Shader Cache Size",
+      "nameDE": "NVIDIA Shader Cache Größe",
+      "description": "Increase NVIDIA shader cache size for less stuttering",
+      "descriptionDE": "NVIDIA Shader Cache Größe für weniger Stottern erhöhen",
+      "category": "gpu_vendor",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "nvidia",
+        "shader",
+        "cache"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Write-Host 'Set via NVIDIA Control Panel > 3D Settings > Shader Cache Size > Unlimited or 10GB'",
+      "undoCommand": "Write-Host 'Set via NVIDIA Control Panel > 3D Settings > Shader Cache Size > Driver Default'",
+      "probeCommand": "$true",
+      "confidence": "High",
+      "why": "Larger shader cache = less recompilation stuttering",
+      "whyDE": "Größerer Shader Cache = weniger Rekompilierungs-Stottern",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-NV-010",
+      "name": "Disable AMD ReLive",
+      "nameDE": "AMD ReLive deaktivieren",
+      "description": "Disable AMD recording/streaming feature",
+      "descriptionDE": "AMD Aufnahme/Streaming-Feature deaktivieren",
+      "category": "gpu_vendor",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "amd",
+        "relive",
+        "recording"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Write-Host 'Disable via AMD Radeon Software > Settings > General > ReLive'",
+      "undoCommand": "Write-Host 'Enable via AMD Radeon Software > Settings > General > ReLive'",
+      "probeCommand": "$true",
+      "confidence": "High",
+      "why": "Recording uses GPU resources even when not actively recording",
+      "whyDE": "Aufnahme verwendet GPU-Ressourcen auch wenn nicht aktiv aufgenommen wird",
+      "beginnerSafe": true
+    }
+  ]
+}

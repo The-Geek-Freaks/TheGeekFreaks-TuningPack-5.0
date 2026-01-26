@@ -1,0 +1,431 @@
+{
+  "category": "security",
+  "categoryName": "Security Hardening",
+  "categoryNameDE": "Sicherheitshärtung",
+  "description": "Security tweaks for power users",
+  "descriptionDE": "Sicherheits-Tweaks für Power-User",
+  "tweaks": [
+    {
+      "id": "TGF-SEC-001",
+      "name": "Disable Remote Assistance",
+      "nameDE": "Remoteunterstützung deaktivieren",
+      "description": "Disable Windows Remote Assistance",
+      "descriptionDE": "Windows Remoteunterstützung deaktivieren",
+      "category": "security",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "security",
+        "remote",
+        "assistance"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Remote Assistance' -Name 'fAllowToGetHelp' -Value 0 -Type DWord -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Remote Assistance' -Name 'fAllowToGetHelp' -Value 1 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Remote Assistance' -Name 'fAllowToGetHelp' -EA SilentlyContinue).fAllowToGetHelp -eq 0",
+      "confidence": "High",
+      "why": "Reduces attack surface",
+      "whyDE": "Reduziert Angriffsfläche",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-SEC-002",
+      "name": "Disable Remote Desktop",
+      "nameDE": "Remotedesktop deaktivieren",
+      "description": "Disable RDP if not needed",
+      "descriptionDE": "RDP deaktivieren wenn nicht benötigt",
+      "category": "security",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "security",
+        "rdp",
+        "remote"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Terminal Server' -Name 'fDenyTSConnections' -Value 1 -Type DWord -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Terminal Server' -Name 'fDenyTSConnections' -Value 0 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Terminal Server' -Name 'fDenyTSConnections' -EA SilentlyContinue).fDenyTSConnections -eq 1",
+      "confidence": "High",
+      "why": "RDP is common attack vector",
+      "whyDE": "RDP ist häufiger Angriffsvektor",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-SEC-003",
+      "name": "Disable SMBv1",
+      "nameDE": "SMBv1 deaktivieren",
+      "description": "Disable vulnerable SMB version 1",
+      "descriptionDE": "Verwundbares SMB Version 1 deaktivieren",
+      "category": "security",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "security",
+        "smb",
+        "network"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": true,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Services\\LanmanServer\\Parameters' -Name 'SMB1' -Value 0 -Type DWord -Force; Disable-WindowsOptionalFeature -Online -FeatureName SMB1Protocol -NoRestart -EA SilentlyContinue",
+      "undoCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Services\\LanmanServer\\Parameters' -Name 'SMB1' -Value 1 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Services\\LanmanServer\\Parameters' -Name 'SMB1' -EA SilentlyContinue).SMB1 -eq 0",
+      "confidence": "High",
+      "why": "SMBv1 has critical vulnerabilities (WannaCry)",
+      "whyDE": "SMBv1 hat kritische Schwachstellen (WannaCry)",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-SEC-004",
+      "name": "Disable AutoRun",
+      "nameDE": "AutoRun deaktivieren",
+      "description": "Disable autorun for all drives",
+      "descriptionDE": "AutoRun für alle Laufwerke deaktivieren",
+      "category": "security",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "security",
+        "autorun",
+        "usb"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer' -Name 'NoDriveTypeAutoRun' -Value 255 -Type DWord -Force; Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer' -Name 'NoDriveTypeAutoRun' -Value 255 -Type DWord -Force",
+      "undoCommand": "Remove-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer' -Name 'NoDriveTypeAutoRun' -Force -EA SilentlyContinue",
+      "probeCommand": "(Get-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer' -Name 'NoDriveTypeAutoRun' -EA SilentlyContinue).NoDriveTypeAutoRun -eq 255",
+      "confidence": "High",
+      "why": "Prevents USB malware auto-execution",
+      "whyDE": "Verhindert USB-Malware Auto-Ausführung",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-SEC-005",
+      "name": "Disable AutoPlay",
+      "nameDE": "AutoPlay deaktivieren",
+      "description": "Disable autoplay for all media",
+      "descriptionDE": "AutoPlay für alle Medien deaktivieren",
+      "category": "security",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "security",
+        "autoplay",
+        "media"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\AutoplayHandlers' -Name 'DisableAutoplay' -Value 1 -Type DWord -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\AutoplayHandlers' -Name 'DisableAutoplay' -Value 0 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\AutoplayHandlers' -Name 'DisableAutoplay' -EA SilentlyContinue).DisableAutoplay -eq 1",
+      "confidence": "High",
+      "why": "Additional protection against malicious media",
+      "whyDE": "Zusätzlicher Schutz gegen schädliche Medien",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-SEC-006",
+      "name": "Disable Windows Script Host",
+      "nameDE": "Windows Script Host deaktivieren",
+      "description": "Block VBS/JS script execution",
+      "descriptionDE": "VBS/JS Skript-Ausführung blockieren",
+      "category": "security",
+      "risk": "Fast",
+      "recommendation": "Verify",
+      "tags": [
+        "security",
+        "wsh",
+        "scripts"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows Script Host\\Settings' -Name 'Enabled' -Value 0 -Type DWord -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows Script Host\\Settings' -Name 'Enabled' -Value 1 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows Script Host\\Settings' -Name 'Enabled' -EA SilentlyContinue).Enabled -eq 0",
+      "confidence": "High",
+      "why": "Blocks common malware vector (.vbs/.js files)",
+      "whyDE": "Blockiert häufigen Malware-Vektor (.vbs/.js Dateien)",
+      "notes": "May break some legitimate scripts",
+      "notesDE": "Kann einige legitime Skripte kaputt machen",
+      "beginnerSafe": false
+    },
+    {
+      "id": "TGF-SEC-007",
+      "name": "Disable PowerShell v2",
+      "nameDE": "PowerShell v2 deaktivieren",
+      "description": "Disable legacy PowerShell engine",
+      "descriptionDE": "Legacy PowerShell Engine deaktivieren",
+      "category": "security",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "security",
+        "powershell",
+        "legacy"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Disable-WindowsOptionalFeature -Online -FeatureName MicrosoftWindowsPowerShellV2Root -NoRestart -EA SilentlyContinue",
+      "undoCommand": "Enable-WindowsOptionalFeature -Online -FeatureName MicrosoftWindowsPowerShellV2Root -NoRestart -EA SilentlyContinue",
+      "probeCommand": "(Get-WindowsOptionalFeature -Online -FeatureName MicrosoftWindowsPowerShellV2Root -EA SilentlyContinue).State -eq 'Disabled'",
+      "confidence": "High",
+      "why": "PSv2 bypasses security logging",
+      "whyDE": "PSv2 umgeht Sicherheits-Logging",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-SEC-008",
+      "name": "Enable PowerShell Script Block Logging",
+      "nameDE": "PowerShell Script Block Logging aktivieren",
+      "description": "Log all PowerShell script execution",
+      "descriptionDE": "Alle PowerShell-Skript-Ausführungen loggen",
+      "category": "security",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "security",
+        "powershell",
+        "logging"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "New-Item -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\PowerShell\\ScriptBlockLogging' -Force -EA SilentlyContinue | Out-Null; Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\PowerShell\\ScriptBlockLogging' -Name 'EnableScriptBlockLogging' -Value 1 -Type DWord -Force",
+      "undoCommand": "Remove-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\PowerShell\\ScriptBlockLogging' -Name 'EnableScriptBlockLogging' -Force -EA SilentlyContinue",
+      "probeCommand": "(Get-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\PowerShell\\ScriptBlockLogging' -Name 'EnableScriptBlockLogging' -EA SilentlyContinue).EnableScriptBlockLogging -eq 1",
+      "confidence": "High",
+      "why": "Detects malicious PowerShell activity",
+      "whyDE": "Erkennt bösartige PowerShell-Aktivität",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-SEC-009",
+      "name": "Disable WinRM",
+      "nameDE": "WinRM deaktivieren",
+      "description": "Disable Windows Remote Management",
+      "descriptionDE": "Windows Remote Management deaktivieren",
+      "category": "security",
+      "risk": "Fast",
+      "recommendation": "Recommended",
+      "tags": [
+        "security",
+        "winrm",
+        "remote"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Stop-Service -Name WinRM -Force -EA SilentlyContinue; Set-Service -Name WinRM -StartupType Disabled",
+      "undoCommand": "Set-Service -Name WinRM -StartupType Manual",
+      "probeCommand": "(Get-Service -Name WinRM -EA SilentlyContinue).StartType -eq 'Disabled'",
+      "confidence": "High",
+      "why": "WinRM allows remote command execution",
+      "whyDE": "WinRM erlaubt Remote-Befehlsausführung",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-SEC-010",
+      "name": "Disable LLMNR",
+      "nameDE": "LLMNR deaktivieren",
+      "description": "Disable Link-Local Multicast Name Resolution",
+      "descriptionDE": "Link-Local Multicast Name Resolution deaktivieren",
+      "category": "security",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "security",
+        "llmnr",
+        "network"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "New-Item -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows NT\\DNSClient' -Force -EA SilentlyContinue | Out-Null; Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows NT\\DNSClient' -Name 'EnableMulticast' -Value 0 -Type DWord -Force",
+      "undoCommand": "Remove-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows NT\\DNSClient' -Name 'EnableMulticast' -Force -EA SilentlyContinue",
+      "probeCommand": "(Get-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows NT\\DNSClient' -Name 'EnableMulticast' -EA SilentlyContinue).EnableMulticast -eq 0",
+      "confidence": "High",
+      "why": "LLMNR can be exploited for credential theft",
+      "whyDE": "LLMNR kann für Credential-Diebstahl ausgenutzt werden",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-SEC-011",
+      "name": "Disable WPAD",
+      "nameDE": "WPAD deaktivieren",
+      "description": "Disable Web Proxy Auto-Discovery",
+      "descriptionDE": "Web Proxy Auto-Discovery deaktivieren",
+      "category": "security",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "security",
+        "wpad",
+        "proxy"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Internet Settings\\Wpad' -Name 'WpadOverride' -Value 1 -Type DWord -Force -EA SilentlyContinue; New-Item -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Internet Settings\\Wpad' -Force -EA SilentlyContinue | Out-Null",
+      "undoCommand": "Remove-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Internet Settings\\Wpad' -Name 'WpadOverride' -Force -EA SilentlyContinue",
+      "probeCommand": "$true",
+      "confidence": "High",
+      "why": "WPAD can redirect traffic through malicious proxy",
+      "whyDE": "WPAD kann Traffic durch bösartigen Proxy umleiten",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-SEC-012",
+      "name": "Disable Windows Ink Workspace",
+      "nameDE": "Windows Ink Workspace deaktivieren",
+      "description": "Disable pen and touch features",
+      "descriptionDE": "Stift- und Touch-Features deaktivieren",
+      "category": "security",
+      "risk": "Safe",
+      "recommendation": "Verify",
+      "tags": [
+        "security",
+        "ink",
+        "tablet"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "New-Item -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\WindowsInkWorkspace' -Force -EA SilentlyContinue | Out-Null; Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\WindowsInkWorkspace' -Name 'AllowWindowsInkWorkspace' -Value 0 -Type DWord -Force",
+      "undoCommand": "Remove-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\WindowsInkWorkspace' -Name 'AllowWindowsInkWorkspace' -Force -EA SilentlyContinue",
+      "probeCommand": "(Get-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\WindowsInkWorkspace' -Name 'AllowWindowsInkWorkspace' -EA SilentlyContinue).AllowWindowsInkWorkspace -eq 0",
+      "confidence": "High",
+      "why": "Not needed on desktop PCs",
+      "whyDE": "Nicht benötigt auf Desktop-PCs",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-SEC-013",
+      "name": "Disable Clipboard History",
+      "nameDE": "Zwischenablage-Verlauf deaktivieren",
+      "description": "Don't store clipboard history",
+      "descriptionDE": "Zwischenablage-Verlauf nicht speichern",
+      "category": "security",
+      "risk": "Safe",
+      "recommendation": "Verify",
+      "tags": [
+        "security",
+        "clipboard",
+        "privacy"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Clipboard' -Name 'EnableClipboardHistory' -Value 0 -Type DWord -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Clipboard' -Name 'EnableClipboardHistory' -Value 1 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Clipboard' -Name 'EnableClipboardHistory' -EA SilentlyContinue).EnableClipboardHistory -eq 0",
+      "confidence": "High",
+      "why": "Passwords may be stored in clipboard history",
+      "whyDE": "Passwörter könnten im Zwischenablage-Verlauf gespeichert sein",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-SEC-014",
+      "name": "Disable Clipboard Sync",
+      "nameDE": "Zwischenablage-Sync deaktivieren",
+      "description": "Don't sync clipboard across devices",
+      "descriptionDE": "Zwischenablage nicht geräteübergreifend synchronisieren",
+      "category": "security",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "security",
+        "clipboard",
+        "sync"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Clipboard' -Name 'CloudClipboardAutomaticUpload' -Value 0 -Type DWord -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Clipboard' -Name 'CloudClipboardAutomaticUpload' -Value 1 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Clipboard' -Name 'CloudClipboardAutomaticUpload' -EA SilentlyContinue).CloudClipboardAutomaticUpload -eq 0",
+      "confidence": "High",
+      "why": "Clipboard data should not leave the PC",
+      "whyDE": "Zwischenablage-Daten sollten den PC nicht verlassen",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-SEC-015",
+      "name": "Disable Activity History",
+      "nameDE": "Aktivitätsverlauf deaktivieren",
+      "description": "Don't track user activity",
+      "descriptionDE": "Benutzeraktivität nicht verfolgen",
+      "category": "security",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "security",
+        "activity",
+        "privacy"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\System' -Name 'EnableActivityFeed' -Value 0 -Type DWord -Force; Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\System' -Name 'PublishUserActivities' -Value 0 -Type DWord -Force; Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\System' -Name 'UploadUserActivities' -Value 0 -Type DWord -Force",
+      "undoCommand": "Remove-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\System' -Name 'EnableActivityFeed' -Force -EA SilentlyContinue; Remove-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\System' -Name 'PublishUserActivities' -Force -EA SilentlyContinue",
+      "probeCommand": "(Get-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\System' -Name 'EnableActivityFeed' -EA SilentlyContinue).EnableActivityFeed -eq 0",
+      "confidence": "High",
+      "why": "Activity history sent to Microsoft",
+      "whyDE": "Aktivitätsverlauf wird an Microsoft gesendet",
+      "beginnerSafe": true
+    }
+  ]
+}

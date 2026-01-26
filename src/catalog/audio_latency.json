@@ -1,0 +1,295 @@
+{
+  "category": "audio_latency",
+  "categoryName": "Audio Latency Tweaks",
+  "categoryNameDE": "Audio Latenz Tweaks",
+  "description": "Audio latency optimizations for gaming and production",
+  "descriptionDE": "Audio-Latenz-Optimierungen für Gaming und Produktion",
+  "tweaks": [
+    {
+      "id": "TGF-AUD-001",
+      "name": "Set Audio Exclusive Mode Priority",
+      "nameDE": "Audio Exclusive Mode Priority setzen",
+      "description": "High priority for exclusive audio",
+      "descriptionDE": "Hohe Priorität für exklusives Audio",
+      "category": "audio_latency",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "audio",
+        "exclusive",
+        "priority",
+        "wasapi"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Audio' -Name 'Priority' -Value 6 -Type DWord -Force; Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Audio' -Name 'Scheduling Category' -Value 'High' -Force; Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Audio' -Name 'SFIO Priority' -Value 'High' -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Audio' -Name 'Priority' -Value 2 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Audio' -Name 'Priority' -EA SilentlyContinue).Priority -eq 6",
+      "confidence": "High",
+      "why": "Lower audio latency",
+      "whyDE": "Niedrigere Audio-Latenz",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-AUD-002",
+      "name": "Set Pro Audio Task Priority",
+      "nameDE": "Pro Audio Task Priority setzen",
+      "description": "DAW-level audio priority",
+      "descriptionDE": "DAW-Level Audio-Priorität",
+      "category": "audio_latency",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "audio",
+        "proaudio",
+        "daw",
+        "priority"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Pro Audio' -Name 'Priority' -Value 6 -Type DWord -Force; Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Pro Audio' -Name 'Scheduling Category' -Value 'High' -Force; Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Pro Audio' -Name 'SFIO Priority' -Value 'High' -Force; Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Pro Audio' -Name 'Background Only' -Value 'False' -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Pro Audio' -Name 'Priority' -Value 2 -Type DWord -Force",
+      "probeCommand": "$true",
+      "confidence": "High",
+      "why": "Best for DAWs",
+      "whyDE": "Am besten für DAWs",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-AUD-003",
+      "name": "Increase Audio DPC Latency Tolerance",
+      "nameDE": "Audio DPC Latency Tolerance erhöhen",
+      "description": "Reduce audio glitches",
+      "descriptionDE": "Audio-Glitches reduzieren",
+      "category": "audio_latency",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "audio",
+        "dpc",
+        "latency",
+        "glitch"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile' -Name 'LazyModeTimeout' -Value 25000 -Type DWord -Force -EA SilentlyContinue",
+      "undoCommand": "Remove-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile' -Name 'LazyModeTimeout' -Force -EA SilentlyContinue",
+      "probeCommand": "$true",
+      "confidence": "High",
+      "why": "More DPC tolerance",
+      "whyDE": "Mehr DPC-Toleranz",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-AUD-004",
+      "name": "Disable Audio Enhancements Globally",
+      "nameDE": "Audio Enhancements Global deaktivieren",
+      "description": "No audio processing overhead",
+      "descriptionDE": "Kein Audio-Verarbeitungs-Overhead",
+      "category": "audio_latency",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "audio",
+        "enhancements",
+        "processing"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Get-ChildItem 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\MMDevices\\Audio\\Render' -Recurse -EA SilentlyContinue | ForEach-Object { Set-ItemProperty -Path $_.PSPath -Name '{1da5d803-d492-4edd-8c23-e0c0ffee7f0e},5' -Value 1 -Type DWord -Force -EA SilentlyContinue }",
+      "undoCommand": "Get-ChildItem 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\MMDevices\\Audio\\Render' -Recurse -EA SilentlyContinue | ForEach-Object { Set-ItemProperty -Path $_.PSPath -Name '{1da5d803-d492-4edd-8c23-e0c0ffee7f0e},5' -Value 0 -Type DWord -Force -EA SilentlyContinue }",
+      "probeCommand": "$true",
+      "confidence": "High",
+      "why": "Raw audio output",
+      "whyDE": "Roh-Audio-Ausgabe",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-AUD-005",
+      "name": "Set Audio Buffer to Minimum",
+      "nameDE": "Audio Buffer auf Minimum setzen",
+      "description": "Lowest possible buffer size",
+      "descriptionDE": "Kleinstmögliche Buffer-Größe",
+      "category": "audio_latency",
+      "risk": "Fast",
+      "recommendation": "Verify",
+      "tags": [
+        "audio",
+        "buffer",
+        "latency"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Write-Host 'Set in Audio Control Panel or DAW settings'",
+      "undoCommand": "Write-Host 'Reset in Audio Control Panel or DAW settings'",
+      "probeCommand": "$true",
+      "confidence": "Medium",
+      "why": "May cause audio glitches",
+      "whyDE": "Kann Audio-Glitches verursachen",
+      "beginnerSafe": false
+    },
+    {
+      "id": "TGF-AUD-006",
+      "name": "Disable Audio Ducking",
+      "nameDE": "Audio Ducking deaktivieren",
+      "description": "No volume reduction during calls",
+      "descriptionDE": "Keine Lautstärke-Reduzierung bei Anrufen",
+      "category": "audio_latency",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "audio",
+        "ducking",
+        "volume"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Multimedia\\Audio' -Name 'UserDuckingPreference' -Value 3 -Type DWord -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Multimedia\\Audio' -Name 'UserDuckingPreference' -Value 0 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Multimedia\\Audio' -Name 'UserDuckingPreference' -EA SilentlyContinue).UserDuckingPreference -eq 3",
+      "confidence": "High",
+      "why": "Consistent volume",
+      "whyDE": "Konsistente Lautstärke",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-AUD-007",
+      "name": "Stop Windows Audio Enhancement Services",
+      "nameDE": "Windows Audio Enhancement Services stoppen",
+      "description": "Disable APO effects processing",
+      "descriptionDE": "APO-Effektverarbeitung deaktivieren",
+      "category": "audio_latency",
+      "risk": "Fast",
+      "recommendation": "Verify",
+      "tags": [
+        "audio",
+        "apo",
+        "effects",
+        "services"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": true,
+      "applyCommand": "Stop-Service -Name 'AudioEndpointBuilder' -Force -EA SilentlyContinue; Restart-Service -Name 'Audiosrv' -Force -EA SilentlyContinue",
+      "undoCommand": "Restart-Service -Name 'AudioEndpointBuilder' -Force -EA SilentlyContinue; Restart-Service -Name 'Audiosrv' -Force -EA SilentlyContinue",
+      "probeCommand": "$true",
+      "confidence": "Medium",
+      "why": "May break some audio",
+      "whyDE": "Kann Audio brechen",
+      "beginnerSafe": false
+    },
+    {
+      "id": "TGF-AUD-008",
+      "name": "Set Sample Rate to 48000Hz",
+      "nameDE": "Sample Rate auf 48000Hz setzen",
+      "description": "Standard game audio rate",
+      "descriptionDE": "Standard Spiel-Audio-Rate",
+      "category": "audio_latency",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "audio",
+        "sample",
+        "rate",
+        "48000"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Write-Host 'Set in Sound Control Panel - Device Properties - Advanced'",
+      "undoCommand": "Write-Host 'Reset in Sound Control Panel'",
+      "probeCommand": "$true",
+      "confidence": "High",
+      "why": "Matches game audio",
+      "whyDE": "Passt zu Spiel-Audio",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-AUD-009",
+      "name": "Set Bit Depth to 24-bit",
+      "nameDE": "Bit Depth auf 24-bit setzen",
+      "description": "Higher audio quality",
+      "descriptionDE": "Höhere Audio-Qualität",
+      "category": "audio_latency",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "audio",
+        "bit",
+        "depth",
+        "quality"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Write-Host 'Set in Sound Control Panel - Device Properties - Advanced'",
+      "undoCommand": "Write-Host 'Reset in Sound Control Panel'",
+      "probeCommand": "$true",
+      "confidence": "High",
+      "why": "Better dynamic range",
+      "whyDE": "Besserer Dynamikbereich",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-AUD-010",
+      "name": "Disable Audio Service Recovery",
+      "nameDE": "Audio Service Recovery deaktivieren",
+      "description": "No automatic audio restart",
+      "descriptionDE": "Kein automatischer Audio-Neustart",
+      "category": "audio_latency",
+      "risk": "Fast",
+      "recommendation": "NotRecommended",
+      "tags": [
+        "audio",
+        "service",
+        "recovery"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "sc.exe failure Audiosrv reset= 0 actions= //",
+      "undoCommand": "sc.exe failure Audiosrv reset= 86400 actions= restart/60000/restart/60000/restart/60000",
+      "probeCommand": "$true",
+      "confidence": "Medium",
+      "why": "No auto-recovery on crash",
+      "whyDE": "Keine Auto-Recovery bei Crash",
+      "beginnerSafe": false
+    }
+  ]
+}

@@ -1,0 +1,159 @@
+{
+  "category": "cpu_extended",
+  "categoryName": "CPU Extended Tweaks",
+  "categoryNameDE": "CPU Erweiterte Tweaks",
+  "description": "Extended CPU and processor optimization tweaks",
+  "descriptionDE": "Erweiterte CPU und Prozessor-Optimierungs Tweaks",
+  "tweaks": [
+    {
+      "id": "TGF-CPU-001", "name": "Disable Core Parking", "nameDE": "Core Parking deaktivieren",
+      "description": "Keep all CPU cores active", "descriptionDE": "Alle CPU-Kerne aktiv halten",
+      "category": "cpu_extended", "risk": "Fast", "recommendation": "Verify",
+      "tags": ["cpu", "coreparking", "power"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "powercfg -setacvalueindex scheme_current sub_processor CPMINCORES 100; powercfg -setactive scheme_current",
+      "undoCommand": "powercfg -setacvalueindex scheme_current sub_processor CPMINCORES 5; powercfg -setactive scheme_current",
+      "probeCommand": "$true",
+      "confidence": "Medium", "why": "No latency from waking parked cores", "whyDE": "Keine Latenz vom Aufwecken geparkter Kerne", "beginnerSafe": false
+    },
+    {
+      "id": "TGF-CPU-002", "name": "Set Processor Performance Boost Mode", "nameDE": "Processor Performance Boost Mode setzen",
+      "description": "Enable aggressive turbo boost", "descriptionDE": "Aggressiven Turbo Boost aktivieren",
+      "category": "cpu_extended", "risk": "Fast", "recommendation": "Recommended",
+      "tags": ["cpu", "boost", "turbo"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "powercfg -setacvalueindex scheme_current sub_processor PERFBOOSTMODE 2; powercfg -setactive scheme_current",
+      "undoCommand": "powercfg -setacvalueindex scheme_current sub_processor PERFBOOSTMODE 0; powercfg -setactive scheme_current",
+      "probeCommand": "$true",
+      "confidence": "High", "why": "Maximum turbo boost frequency", "whyDE": "Maximale Turbo-Boost Frequenz", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-CPU-003", "name": "Set Processor Performance Increase Threshold", "nameDE": "Processor Performance Increase Threshold setzen",
+      "description": "Lower threshold to boost", "descriptionDE": "Niedrigerer Schwellenwert zum Boosten",
+      "category": "cpu_extended", "risk": "Fast", "recommendation": "Verify",
+      "tags": ["cpu", "threshold", "frequency"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "powercfg -setacvalueindex scheme_current sub_processor PERFINCTHRESHOLD 10; powercfg -setactive scheme_current",
+      "undoCommand": "powercfg -setacvalueindex scheme_current sub_processor PERFINCTHRESHOLD 70; powercfg -setactive scheme_current",
+      "probeCommand": "$true",
+      "confidence": "Medium", "why": "Earlier frequency boost", "whyDE": "Frühere Frequenz-Erhöhung", "beginnerSafe": false
+    },
+    {
+      "id": "TGF-CPU-004", "name": "Set Processor Performance Decrease Threshold", "nameDE": "Processor Performance Decrease Threshold setzen",
+      "description": "Higher threshold to downclock", "descriptionDE": "Höherer Schwellenwert zum Downclocking",
+      "category": "cpu_extended", "risk": "Fast", "recommendation": "Verify",
+      "tags": ["cpu", "threshold", "frequency"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "powercfg -setacvalueindex scheme_current sub_processor PERFDECTHRESHOLD 5; powercfg -setactive scheme_current",
+      "undoCommand": "powercfg -setacvalueindex scheme_current sub_processor PERFDECTHRESHOLD 60; powercfg -setactive scheme_current",
+      "probeCommand": "$true",
+      "confidence": "Medium", "why": "Stay boosted longer", "whyDE": "Länger geboostet bleiben", "beginnerSafe": false
+    },
+    {
+      "id": "TGF-CPU-005", "name": "Set Processor Performance Increase Policy", "nameDE": "Processor Performance Increase Policy setzen",
+      "description": "Rocket/instant frequency increase", "descriptionDE": "Rocket/sofortige Frequenz-Erhöhung",
+      "category": "cpu_extended", "risk": "Fast", "recommendation": "Verify",
+      "tags": ["cpu", "policy", "frequency"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "powercfg -setacvalueindex scheme_current sub_processor PERFINCPOL 2; powercfg -setactive scheme_current",
+      "undoCommand": "powercfg -setacvalueindex scheme_current sub_processor PERFINCPOL 0; powercfg -setactive scheme_current",
+      "probeCommand": "$true",
+      "confidence": "Medium", "why": "Instant frequency jump", "whyDE": "Sofortiger Frequenz-Sprung", "beginnerSafe": false
+    },
+    {
+      "id": "TGF-CPU-006", "name": "Set Processor Performance Decrease Policy", "nameDE": "Processor Performance Decrease Policy setzen",
+      "description": "Slow frequency decrease", "descriptionDE": "Langsame Frequenz-Verringerung",
+      "category": "cpu_extended", "risk": "Fast", "recommendation": "Verify",
+      "tags": ["cpu", "policy", "frequency"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "powercfg -setacvalueindex scheme_current sub_processor PERFDECPOL 1; powercfg -setactive scheme_current",
+      "undoCommand": "powercfg -setacvalueindex scheme_current sub_processor PERFDECPOL 0; powercfg -setactive scheme_current",
+      "probeCommand": "$true",
+      "confidence": "Medium", "why": "Slow frequency ramp-down", "whyDE": "Langsame Frequenz-Absenkung", "beginnerSafe": false
+    },
+    {
+      "id": "TGF-CPU-007", "name": "Set Processor Idle Disable", "nameDE": "Processor Idle deaktivieren",
+      "description": "No C-states for lowest latency", "descriptionDE": "Keine C-States für niedrigste Latenz",
+      "category": "cpu_extended", "risk": "Experimental", "recommendation": "NotRecommended",
+      "tags": ["cpu", "idle", "cstates"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "powercfg -setacvalueindex scheme_current sub_processor IDLEDISABLE 1; powercfg -setactive scheme_current",
+      "undoCommand": "powercfg -setacvalueindex scheme_current sub_processor IDLEDISABLE 0; powercfg -setactive scheme_current",
+      "probeCommand": "$true",
+      "confidence": "Low", "why": "Massive power consumption - extreme only", "whyDE": "Massiver Stromverbrauch - nur extrem", "beginnerSafe": false
+    },
+    {
+      "id": "TGF-CPU-008", "name": "Disable Intel Speed Shift (EPP)", "nameDE": "Intel Speed Shift (EPP) deaktivieren",
+      "description": "OS controls frequency", "descriptionDE": "OS kontrolliert Frequenz",
+      "category": "cpu_extended", "risk": "Experimental", "recommendation": "Verify",
+      "tags": ["intel", "speedshift", "epp"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "powercfg -setacvalueindex scheme_current sub_processor PERFEPP 0; powercfg -setactive scheme_current",
+      "undoCommand": "powercfg -setacvalueindex scheme_current sub_processor PERFEPP 50; powercfg -setactive scheme_current",
+      "probeCommand": "$true",
+      "confidence": "Low", "why": "Speed Shift usually better - test only", "whyDE": "Speed Shift normalerweise besser - nur testen", "beginnerSafe": false
+    },
+    {
+      "id": "TGF-CPU-009", "name": "Set AMD Preferred Cores", "nameDE": "AMD Preferred Cores setzen",
+      "description": "Use AMD preferred core order", "descriptionDE": "AMD bevorzugte Kern-Reihenfolge verwenden",
+      "category": "cpu_extended", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["amd", "preferredcores", "scheduling"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Write-Host 'Enable in BIOS: AMD Core Performance Boost and Preferred Core'",
+      "undoCommand": "Write-Host 'Disable in BIOS: AMD Preferred Core'",
+      "probeCommand": "$true",
+      "confidence": "High", "why": "Best cores used for single-thread", "whyDE": "Beste Kerne für Single-Thread verwendet", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-CPU-010", "name": "Set AMD SMT Mode", "nameDE": "AMD SMT Mode setzen",
+      "description": "Enable/disable SMT", "descriptionDE": "SMT aktivieren/deaktivieren",
+      "category": "cpu_extended", "risk": "Fast", "recommendation": "Verify",
+      "tags": ["amd", "smt", "threads"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": true,
+      "applyCommand": "Write-Host 'BIOS: SMT Mode = Auto (usually best with SMT enabled)'",
+      "undoCommand": "Write-Host 'BIOS: SMT Mode = Auto'",
+      "probeCommand": "$true",
+      "confidence": "High", "why": "More threads usually better for gaming", "whyDE": "Mehr Threads normalerweise besser für Gaming", "beginnerSafe": false
+    },
+    {
+      "id": "TGF-CPU-011", "name": "Set Intel Hyper-Threading", "nameDE": "Intel Hyper-Threading setzen",
+      "description": "Enable/disable HT", "descriptionDE": "HT aktivieren/deaktivieren",
+      "category": "cpu_extended", "risk": "Fast", "recommendation": "Verify",
+      "tags": ["intel", "hyperthreading", "threads"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": true,
+      "applyCommand": "Write-Host 'BIOS: Hyper-Threading = Enabled (usually best)'",
+      "undoCommand": "Write-Host 'BIOS: Hyper-Threading = Enabled'",
+      "probeCommand": "$true",
+      "confidence": "High", "why": "More threads for multitasking", "whyDE": "Mehr Threads für Multitasking", "beginnerSafe": false
+    },
+    {
+      "id": "TGF-CPU-012", "name": "Enable XMP/DOCP Profile", "nameDE": "XMP/DOCP Profil aktivieren",
+      "description": "Enable RAM overclocking profile", "descriptionDE": "RAM-Übertaktungs Profil aktivieren",
+      "category": "cpu_extended", "risk": "Fast", "recommendation": "Recommended",
+      "tags": ["xmp", "docp", "ram"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": true,
+      "applyCommand": "Write-Host 'BIOS: Enable XMP (Intel) or DOCP/EXPO (AMD) profile'",
+      "undoCommand": "Write-Host 'BIOS: Disable XMP/DOCP'",
+      "probeCommand": "$true",
+      "confidence": "High", "why": "Run RAM at advertised speed", "whyDE": "RAM auf beworbener Geschwindigkeit laufen lassen", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-CPU-013", "name": "Disable C-States in BIOS", "nameDE": "C-States im BIOS deaktivieren",
+      "description": "No CPU power states", "descriptionDE": "Keine CPU-Power States",
+      "category": "cpu_extended", "risk": "Experimental", "recommendation": "NotRecommended",
+      "tags": ["bios", "cstates", "power"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": true,
+      "applyCommand": "Write-Host 'BIOS: Global C-State Control = Disabled'",
+      "undoCommand": "Write-Host 'BIOS: Global C-State Control = Enabled'",
+      "probeCommand": "$true",
+      "confidence": "Low", "why": "High power consumption - extreme only", "whyDE": "Hoher Stromverbrauch - nur extrem", "beginnerSafe": false
+    },
+    {
+      "id": "TGF-CPU-014", "name": "Set Game Affinity to Physical Cores", "nameDE": "Game Affinity auf Physical Cores setzen",
+      "description": "Pin game to physical cores", "descriptionDE": "Spiel auf physische Kerne pinnen",
+      "category": "cpu_extended", "risk": "Fast", "recommendation": "Verify",
+      "tags": ["affinity", "cores", "gaming"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Write-Host 'Task Manager > Game process > Set Affinity > Select physical cores only'",
+      "undoCommand": "Write-Host 'Task Manager > Game process > Set Affinity > Select all'",
+      "probeCommand": "$true",
+      "confidence": "Medium", "why": "Some games prefer physical cores", "whyDE": "Einige Spiele bevorzugen physische Kerne", "beginnerSafe": false
+    },
+    {
+      "id": "TGF-CPU-015", "name": "Disable Efficiency Cores for Gaming", "nameDE": "Efficiency Cores für Gaming deaktivieren",
+      "description": "Intel 12th+ gen E-core disable", "descriptionDE": "Intel 12.+ Gen E-Core deaktivieren",
+      "category": "cpu_extended", "risk": "Fast", "recommendation": "NotRecommended",
+      "tags": ["intel", "ecores", "hybrid"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": true,
+      "applyCommand": "Write-Host 'BIOS: Active E-Cores = 0 (test only - usually worse)'",
+      "undoCommand": "Write-Host 'BIOS: Active E-Cores = All'",
+      "probeCommand": "$true",
+      "confidence": "Low", "why": "Usually worse - Scroll Lock scheduler", "whyDE": "Normalerweise schlechter - Scroll Lock Scheduler", "beginnerSafe": false
+    }
+  ]
+}

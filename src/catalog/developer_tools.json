@@ -1,0 +1,159 @@
+{
+  "category": "developer_tools",
+  "categoryName": "Developer Tools Tweaks",
+  "categoryNameDE": "Entwickler-Tools Tweaks",
+  "description": "Developer mode and debugging tweaks",
+  "descriptionDE": "Entwicklermodus und Debugging Tweaks",
+  "tweaks": [
+    {
+      "id": "TGF-DEV-001", "name": "Enable Developer Mode", "nameDE": "Entwicklermodus aktivieren",
+      "description": "Enable Windows Developer Mode", "descriptionDE": "Windows Entwicklermodus aktivieren",
+      "category": "developer_tools", "risk": "Safe", "recommendation": "Verify",
+      "tags": ["developer", "mode", "sideload"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\AppModelUnlock' -Name 'AllowDevelopmentWithoutDevLicense' -Value 1 -Type DWord -Force; Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\AppModelUnlock' -Name 'AllowAllTrustedApps' -Value 1 -Type DWord -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\AppModelUnlock' -Name 'AllowDevelopmentWithoutDevLicense' -Value 0 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\AppModelUnlock' -Name 'AllowDevelopmentWithoutDevLicense' -EA SilentlyContinue).AllowDevelopmentWithoutDevLicense -eq 1",
+      "confidence": "High", "why": "Sideload apps without Store", "whyDE": "Apps ohne Store sideloaden", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-DEV-002", "name": "Enable PowerShell Scripts", "nameDE": "PowerShell Skripte aktivieren",
+      "description": "Allow local PowerShell scripts", "descriptionDE": "Lokale PowerShell Skripte erlauben",
+      "category": "developer_tools", "risk": "Fast", "recommendation": "Recommended",
+      "tags": ["powershell", "scripts", "execution"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-ExecutionPolicy RemoteSigned -Scope CurrentUser -Force",
+      "undoCommand": "Set-ExecutionPolicy Restricted -Scope CurrentUser -Force",
+      "probeCommand": "(Get-ExecutionPolicy -Scope CurrentUser) -eq 'RemoteSigned'",
+      "confidence": "High", "why": "Run local scripts", "whyDE": "Lokale Skripte ausführen", "beginnerSafe": false
+    },
+    {
+      "id": "TGF-DEV-003", "name": "Show Hidden Files", "nameDE": "Versteckte Dateien anzeigen",
+      "description": "Show hidden files in Explorer", "descriptionDE": "Versteckte Dateien im Explorer anzeigen",
+      "category": "developer_tools", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["explorer", "hidden", "files"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'Hidden' -Value 1 -Type DWord -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'Hidden' -Value 2 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'Hidden' -EA SilentlyContinue).Hidden -eq 1",
+      "confidence": "High", "why": "See all files", "whyDE": "Alle Dateien sehen", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-DEV-004", "name": "Show File Extensions", "nameDE": "Dateiendungen anzeigen",
+      "description": "Show extensions in Explorer", "descriptionDE": "Endungen im Explorer anzeigen",
+      "category": "developer_tools", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["explorer", "extensions", "files"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'HideFileExt' -Value 0 -Type DWord -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'HideFileExt' -Value 1 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'HideFileExt' -EA SilentlyContinue).HideFileExt -eq 0",
+      "confidence": "High", "why": "Know real file types", "whyDE": "Echte Dateitypen kennen", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-DEV-005", "name": "Add Open Command Here", "nameDE": "Eingabeaufforderung hier öffnen hinzufügen",
+      "description": "CMD here in context menu", "descriptionDE": "CMD hier im Kontextmenü",
+      "category": "developer_tools", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["context", "cmd", "terminal"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "New-Item -Path 'HKCR:\\Directory\\Background\\shell\\cmd' -Force | Out-Null; Set-ItemProperty -Path 'HKCR:\\Directory\\Background\\shell\\cmd' -Name '(Default)' -Value 'Open command window here' -Force; New-Item -Path 'HKCR:\\Directory\\Background\\shell\\cmd\\command' -Force | Out-Null; Set-ItemProperty -Path 'HKCR:\\Directory\\Background\\shell\\cmd\\command' -Name '(Default)' -Value 'cmd.exe /s /k pushd \"%V\"' -Force",
+      "undoCommand": "Remove-Item -Path 'HKCR:\\Directory\\Background\\shell\\cmd' -Recurse -Force -EA SilentlyContinue",
+      "probeCommand": "Test-Path 'HKCR:\\Directory\\Background\\shell\\cmd'",
+      "confidence": "High", "why": "Quick terminal access", "whyDE": "Schneller Terminal-Zugriff", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-DEV-006", "name": "Enable Windows Subsystem for Linux", "nameDE": "Windows Subsystem für Linux aktivieren",
+      "description": "Enable WSL feature", "descriptionDE": "WSL-Feature aktivieren",
+      "category": "developer_tools", "risk": "Safe", "recommendation": "Verify",
+      "tags": ["wsl", "linux", "subsystem"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": true,
+      "applyCommand": "dism.exe /online /enable-feature /featurename:Microsoft-Windows-Subsystem-Linux /all /norestart",
+      "undoCommand": "dism.exe /online /disable-feature /featurename:Microsoft-Windows-Subsystem-Linux /norestart",
+      "probeCommand": "(Get-WindowsOptionalFeature -Online -FeatureName Microsoft-Windows-Subsystem-Linux -EA SilentlyContinue).State -eq 'Enabled'",
+      "confidence": "High", "why": "Run Linux on Windows", "whyDE": "Linux auf Windows ausführen", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-DEV-007", "name": "Enable Virtual Machine Platform", "nameDE": "Virtual Machine Platform aktivieren",
+      "description": "Enable VM Platform for WSL2", "descriptionDE": "VM Platform für WSL2 aktivieren",
+      "category": "developer_tools", "risk": "Safe", "recommendation": "Verify",
+      "tags": ["vm", "platform", "wsl2"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": true,
+      "applyCommand": "dism.exe /online /enable-feature /featurename:VirtualMachinePlatform /all /norestart",
+      "undoCommand": "dism.exe /online /disable-feature /featurename:VirtualMachinePlatform /norestart",
+      "probeCommand": "(Get-WindowsOptionalFeature -Online -FeatureName VirtualMachinePlatform -EA SilentlyContinue).State -eq 'Enabled'",
+      "confidence": "High", "why": "WSL2 with full Linux kernel", "whyDE": "WSL2 mit vollem Linux-Kernel", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-DEV-008", "name": "Enable Hyper-V", "nameDE": "Hyper-V aktivieren",
+      "description": "Enable Hyper-V virtualization", "descriptionDE": "Hyper-V Virtualisierung aktivieren",
+      "category": "developer_tools", "risk": "Fast", "recommendation": "Verify",
+      "tags": ["hyperv", "virtualization", "vm"], "scope": ["W10", "W11"], "requiresReboot": true,
+      "applyCommand": "Enable-WindowsOptionalFeature -Online -FeatureName Microsoft-Hyper-V -All -NoRestart",
+      "undoCommand": "Disable-WindowsOptionalFeature -Online -FeatureName Microsoft-Hyper-V -NoRestart",
+      "probeCommand": "(Get-WindowsOptionalFeature -Online -FeatureName Microsoft-Hyper-V -EA SilentlyContinue).State -eq 'Enabled'",
+      "confidence": "High", "why": "Run VMs natively", "whyDE": "VMs nativ ausführen", "beginnerSafe": false
+    },
+    {
+      "id": "TGF-DEV-009", "name": "Enable Windows Sandbox", "nameDE": "Windows Sandbox aktivieren",
+      "description": "Enable disposable VM", "descriptionDE": "Einweg-VM aktivieren",
+      "category": "developer_tools", "risk": "Safe", "recommendation": "Verify",
+      "tags": ["sandbox", "isolation", "testing"], "scope": ["W10", "W11"], "requiresReboot": true,
+      "applyCommand": "Enable-WindowsOptionalFeature -Online -FeatureName Containers-DisposableClientVM -All -NoRestart",
+      "undoCommand": "Disable-WindowsOptionalFeature -Online -FeatureName Containers-DisposableClientVM -NoRestart",
+      "probeCommand": "(Get-WindowsOptionalFeature -Online -FeatureName Containers-DisposableClientVM -EA SilentlyContinue).State -eq 'Enabled'",
+      "confidence": "High", "why": "Test untrusted software safely", "whyDE": "Nicht vertrauenswürdige Software sicher testen", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-DEV-010", "name": "Set UTF-8 as Default", "nameDE": "UTF-8 als Standard setzen",
+      "description": "Use UTF-8 for console", "descriptionDE": "UTF-8 für Konsole verwenden",
+      "category": "developer_tools", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["utf8", "encoding", "console"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": true,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Nls\\CodePage' -Name 'ACP' -Value '65001' -Type String -Force; Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Nls\\CodePage' -Name 'OEMCP' -Value '65001' -Type String -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Nls\\CodePage' -Name 'ACP' -Value '1252' -Type String -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Nls\\CodePage' -Name 'ACP' -EA SilentlyContinue).ACP -eq '65001'",
+      "confidence": "High", "why": "Proper Unicode support", "whyDE": "Richtige Unicode-Unterstützung", "beginnerSafe": false
+    },
+    {
+      "id": "TGF-DEV-011", "name": "Enable Long Path Support", "nameDE": "Long Path Support aktivieren",
+      "description": "Allow paths > 260 chars", "descriptionDE": "Pfade > 260 Zeichen erlauben",
+      "category": "developer_tools", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["paths", "long", "filesystem"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": true,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\FileSystem' -Name 'LongPathsEnabled' -Value 1 -Type DWord -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\FileSystem' -Name 'LongPathsEnabled' -Value 0 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\FileSystem' -Name 'LongPathsEnabled' -EA SilentlyContinue).LongPathsEnabled -eq 1",
+      "confidence": "High", "why": "Node.js and git need long paths", "whyDE": "Node.js und git brauchen lange Pfade", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-DEV-012", "name": "Set Git Core Autocrlf", "nameDE": "Git Core Autocrlf setzen",
+      "description": "Configure line endings", "descriptionDE": "Zeilenenden konfigurieren",
+      "category": "developer_tools", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["git", "autocrlf", "lineendings"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "git config --global core.autocrlf true",
+      "undoCommand": "git config --global --unset core.autocrlf",
+      "probeCommand": "(git config --global core.autocrlf) -eq 'true'",
+      "confidence": "High", "why": "Windows line endings handled", "whyDE": "Windows Zeilenenden behandelt", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-DEV-013", "name": "Install Windows Terminal", "nameDE": "Windows Terminal installieren",
+      "description": "Modern terminal emulator", "descriptionDE": "Moderner Terminal-Emulator",
+      "category": "developer_tools", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["terminal", "wt", "console"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "winget install Microsoft.WindowsTerminal --accept-source-agreements --accept-package-agreements -h",
+      "undoCommand": "winget uninstall Microsoft.WindowsTerminal",
+      "probeCommand": "$null -ne (Get-Command wt.exe -EA SilentlyContinue)",
+      "confidence": "High", "why": "Tabs, themes, GPU rendering", "whyDE": "Tabs, Themes, GPU-Rendering", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-DEV-014", "name": "Install PowerShell 7", "nameDE": "PowerShell 7 installieren",
+      "description": "Modern cross-platform PowerShell", "descriptionDE": "Modernes plattformübergreifendes PowerShell",
+      "category": "developer_tools", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["powershell", "pwsh", "core"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "winget install Microsoft.PowerShell --accept-source-agreements --accept-package-agreements -h",
+      "undoCommand": "winget uninstall Microsoft.PowerShell",
+      "probeCommand": "$null -ne (Get-Command pwsh.exe -EA SilentlyContinue)",
+      "confidence": "High", "why": "Modern PowerShell features", "whyDE": "Moderne PowerShell-Features", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-DEV-015", "name": "Install Visual Studio Code", "nameDE": "Visual Studio Code installieren",
+      "description": "Popular code editor", "descriptionDE": "Beliebter Code-Editor",
+      "category": "developer_tools", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["vscode", "editor", "development"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "winget install Microsoft.VisualStudioCode --accept-source-agreements --accept-package-agreements -h",
+      "undoCommand": "winget uninstall Microsoft.VisualStudioCode",
+      "probeCommand": "$null -ne (Get-Command code.cmd -EA SilentlyContinue)",
+      "confidence": "High", "why": "Excellent dev environment", "whyDE": "Ausgezeichnete Dev-Umgebung", "beginnerSafe": true
+    }
+  ]
+}

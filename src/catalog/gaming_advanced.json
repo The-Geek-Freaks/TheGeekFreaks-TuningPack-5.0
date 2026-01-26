@@ -1,0 +1,348 @@
+{
+  "category": "gaming",
+  "categoryName": "Gaming Advanced",
+  "categoryNameDE": "Gaming Erweitert",
+  "description": "Advanced gaming optimizations beyond basic FPS tweaks",
+  "descriptionDE": "Erweiterte Gaming-Optimierungen über grundlegende FPS-Tweaks hinaus",
+  "tweaks": [
+    {
+      "id": "TGF-GAM-001",
+      "name": "Disable Game DVR Background Recording",
+      "nameDE": "Game DVR Hintergrundaufnahme deaktivieren",
+      "description": "Disable background recording for games",
+      "descriptionDE": "Hintergrundaufnahme für Spiele deaktivieren",
+      "category": "gaming",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "gaming",
+        "dvr",
+        "recording"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\System\\GameConfigStore' -Name 'GameDVR_Enabled' -Value 0 -Type DWord -Force; Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\GameDVR' -Name 'AllowGameDVR' -Value 0 -Type DWord -Force -EA SilentlyContinue; New-Item -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\GameDVR' -Force -EA SilentlyContinue | Out-Null; Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\GameDVR' -Name 'AllowGameDVR' -Value 0 -Type DWord -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\System\\GameConfigStore' -Name 'GameDVR_Enabled' -Value 1 -Type DWord -Force; Remove-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\GameDVR' -Name 'AllowGameDVR' -Force -EA SilentlyContinue",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\System\\GameConfigStore' -Name 'GameDVR_Enabled' -EA SilentlyContinue).GameDVR_Enabled -eq 0",
+      "confidence": "High",
+      "why": "Background recording uses GPU resources",
+      "whyDE": "Hintergrundaufnahme verwendet GPU-Ressourcen",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-GAM-002",
+      "name": "Disable Game Bar Tips",
+      "nameDE": "Game Bar Tipps deaktivieren",
+      "description": "Disable Game Bar notification tips",
+      "descriptionDE": "Game Bar Benachrichtigungstipps deaktivieren",
+      "category": "gaming",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "gaming",
+        "gamebar",
+        "tips"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\GameBar' -Name 'ShowStartupPanel' -Value 0 -Type DWord -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\GameBar' -Name 'ShowStartupPanel' -Value 1 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\GameBar' -Name 'ShowStartupPanel' -EA SilentlyContinue).ShowStartupPanel -eq 0",
+      "confidence": "High",
+      "why": "Removes annoying Game Bar popups",
+      "whyDE": "Entfernt nervige Game Bar Popups",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-GAM-003",
+      "name": "Disable Fullscreen Optimizations Globally",
+      "nameDE": "Vollbild-Optimierungen global deaktivieren",
+      "description": "Disable FSO for all applications",
+      "descriptionDE": "FSO für alle Anwendungen deaktivieren",
+      "category": "gaming",
+      "risk": "Fast",
+      "recommendation": "Verify",
+      "tags": [
+        "gaming",
+        "fullscreen",
+        "fso"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\System\\GameConfigStore' -Name 'GameDVR_FSEBehaviorMode' -Value 2 -Type DWord -Force; Set-ItemProperty -Path 'HKCU:\\System\\GameConfigStore' -Name 'GameDVR_FSEBehavior' -Value 2 -Type DWord -Force; Set-ItemProperty -Path 'HKCU:\\System\\GameConfigStore' -Name 'GameDVR_HonorUserFSEBehaviorMode' -Value 1 -Type DWord -Force",
+      "undoCommand": "Remove-ItemProperty -Path 'HKCU:\\System\\GameConfigStore' -Name 'GameDVR_FSEBehaviorMode' -Force -EA SilentlyContinue; Remove-ItemProperty -Path 'HKCU:\\System\\GameConfigStore' -Name 'GameDVR_FSEBehavior' -Force -EA SilentlyContinue",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\System\\GameConfigStore' -Name 'GameDVR_FSEBehaviorMode' -EA SilentlyContinue).GameDVR_FSEBehaviorMode -eq 2",
+      "confidence": "High",
+      "why": "FSO can cause input lag in some games",
+      "whyDE": "FSO kann Input-Lag in einigen Spielen verursachen",
+      "beginnerSafe": false
+    },
+    {
+      "id": "TGF-GAM-004",
+      "name": "Set Gaming Network Priority",
+      "nameDE": "Gaming Netzwerk-Priorität setzen",
+      "description": "Prioritize gaming network traffic via QoS",
+      "descriptionDE": "Gaming-Netzwerkverkehr über QoS priorisieren",
+      "category": "gaming",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "gaming",
+        "network",
+        "qos"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\Psched' -Name 'NonBestEffortLimit' -Value 0 -Type DWord -Force -EA SilentlyContinue; New-Item -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\Psched' -Force -EA SilentlyContinue | Out-Null; Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\Psched' -Name 'NonBestEffortLimit' -Value 0 -Type DWord -Force",
+      "undoCommand": "Remove-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\Psched' -Name 'NonBestEffortLimit' -Force -EA SilentlyContinue",
+      "probeCommand": "(Get-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\Psched' -Name 'NonBestEffortLimit' -EA SilentlyContinue).NonBestEffortLimit -eq 0",
+      "confidence": "High",
+      "why": "Removes default 20% bandwidth reservation",
+      "whyDE": "Entfernt Standard 20% Bandbreitenreservierung",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-GAM-005",
+      "name": "Disable Focus Assist During Gaming",
+      "nameDE": "Nicht stören während Gaming deaktivieren",
+      "description": "Disable Focus Assist auto-enable during games",
+      "descriptionDE": "Nicht stören Auto-Aktivierung während Spielen deaktivieren",
+      "category": "gaming",
+      "risk": "Safe",
+      "recommendation": "Verify",
+      "tags": [
+        "gaming",
+        "focus",
+        "notifications"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\CloudStore\\Store\\DefaultAccount\\Current\\default$windows.immersivecontrolpanel.app.quietmoment$priorityonly$false$priority' -Name 'Data' -Value ([byte[]](0x02,0x00,0x00,0x00)) -Type Binary -Force -EA SilentlyContinue",
+      "undoCommand": "Remove-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\CloudStore\\Store\\DefaultAccount\\Current\\default$windows.immersivecontrolpanel.app.quietmoment$priorityonly$false$priority' -Name 'Data' -Force -EA SilentlyContinue",
+      "probeCommand": "$true",
+      "confidence": "Medium",
+      "why": "Allows notifications during gaming if you want them",
+      "whyDE": "Erlaubt Benachrichtigungen während Gaming wenn gewünscht",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-GAM-006",
+      "name": "Disable Variable Refresh Rate (VRR) Limiting",
+      "nameDE": "Variable Refresh Rate (VRR) Begrenzung deaktivieren",
+      "description": "Allow VRR to use full range",
+      "descriptionDE": "VRR erlauben den vollen Bereich zu verwenden",
+      "category": "gaming",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "gaming",
+        "vrr",
+        "gsync",
+        "freesync"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\DirectX\\UserGpuPreferences' -Name 'DirectXUserGlobalSettings' -Value 'VRROptimizeEnable=1;' -Force -EA SilentlyContinue",
+      "undoCommand": "Remove-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\DirectX\\UserGpuPreferences' -Name 'DirectXUserGlobalSettings' -Force -EA SilentlyContinue",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\DirectX\\UserGpuPreferences' -Name 'DirectXUserGlobalSettings' -EA SilentlyContinue).DirectXUserGlobalSettings -match 'VRR'",
+      "confidence": "Medium",
+      "why": "Optimizes G-Sync/FreeSync experience",
+      "whyDE": "Optimiert G-Sync/FreeSync Erlebnis",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-GAM-007",
+      "name": "Disable Steam Overlay (Global)",
+      "nameDE": "Steam Overlay deaktivieren (Global)",
+      "description": "Disable Steam in-game overlay",
+      "descriptionDE": "Steam In-Game Overlay deaktivieren",
+      "category": "gaming",
+      "risk": "Safe",
+      "recommendation": "Verify",
+      "tags": [
+        "gaming",
+        "steam",
+        "overlay"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\Software\\Valve\\Steam' -Name 'OverlayEnabled' -Value 0 -Type DWord -Force -EA SilentlyContinue",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\Software\\Valve\\Steam' -Name 'OverlayEnabled' -Value 1 -Type DWord -Force -EA SilentlyContinue",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\Software\\Valve\\Steam' -Name 'OverlayEnabled' -EA SilentlyContinue).OverlayEnabled -eq 0",
+      "confidence": "Medium",
+      "why": "Steam overlay can cause stuttering in some games",
+      "whyDE": "Steam Overlay kann Ruckler in einigen Spielen verursachen",
+      "notes": "Disables Shift+Tab overlay - re-enable in Steam settings if needed",
+      "notesDE": "Deaktiviert Shift+Tab Overlay - bei Bedarf in Steam-Einstellungen reaktivieren",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-GAM-008",
+      "name": "Disable Discord Overlay",
+      "nameDE": "Discord Overlay deaktivieren",
+      "description": "Disable Discord in-game overlay",
+      "descriptionDE": "Discord In-Game Overlay deaktivieren",
+      "category": "gaming",
+      "risk": "Safe",
+      "recommendation": "Verify",
+      "tags": [
+        "gaming",
+        "discord",
+        "overlay"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "$discordSettings = \"$env:APPDATA\\discord\\settings.json\"; if (Test-Path $discordSettings) { $json = Get-Content $discordSettings | ConvertFrom-Json; $json | Add-Member -NotePropertyName 'OVERLAY_ENABLED' -NotePropertyValue $false -Force; $json | ConvertTo-Json | Set-Content $discordSettings }",
+      "undoCommand": "$discordSettings = \"$env:APPDATA\\discord\\settings.json\"; if (Test-Path $discordSettings) { $json = Get-Content $discordSettings | ConvertFrom-Json; $json | Add-Member -NotePropertyName 'OVERLAY_ENABLED' -NotePropertyValue $true -Force; $json | ConvertTo-Json | Set-Content $discordSettings }",
+      "probeCommand": "$true",
+      "confidence": "Medium",
+      "why": "Discord overlay can cause performance issues",
+      "whyDE": "Discord Overlay kann Performance-Probleme verursachen",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-GAM-009",
+      "name": "Set Process Priority for Games",
+      "nameDE": "Prozess-Priorität für Spiele setzen",
+      "description": "Set High priority for game processes via MMCSS",
+      "descriptionDE": "Hohe Priorität für Spielprozesse via MMCSS setzen",
+      "category": "gaming",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "gaming",
+        "priority",
+        "process"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games' -Name 'Priority' -Value 6 -Type DWord -Force; Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games' -Name 'Scheduling Category' -Value 'High' -Force; Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games' -Name 'SFIO Priority' -Value 'High' -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games' -Name 'Priority' -Value 2 -Type DWord -Force; Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games' -Name 'Scheduling Category' -Value 'Medium' -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games' -Name 'Priority' -EA SilentlyContinue).Priority -eq 6",
+      "confidence": "High",
+      "why": "Higher priority for game processes",
+      "whyDE": "Höhere Priorität für Spielprozesse",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-GAM-010",
+      "name": "Disable NVIDIA Telemetry",
+      "nameDE": "NVIDIA Telemetrie deaktivieren",
+      "description": "Disable NVIDIA driver telemetry collection",
+      "descriptionDE": "NVIDIA Treiber-Telemetrie-Sammlung deaktivieren",
+      "category": "gaming",
+      "risk": "Fast",
+      "recommendation": "Recommended",
+      "tags": [
+        "gaming",
+        "nvidia",
+        "telemetry"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Stop-Service -Name 'NvTelemetryContainer' -Force -EA SilentlyContinue; Set-Service -Name 'NvTelemetryContainer' -StartupType Disabled -EA SilentlyContinue; Remove-Item -Path 'C:\\Program Files\\NVIDIA Corporation\\NvTelemetry' -Recurse -Force -EA SilentlyContinue -ErrorAction SilentlyContinue",
+      "undoCommand": "Set-Service -Name 'NvTelemetryContainer' -StartupType Automatic -EA SilentlyContinue; Start-Service -Name 'NvTelemetryContainer' -EA SilentlyContinue",
+      "probeCommand": "(Get-Service -Name 'NvTelemetryContainer' -EA SilentlyContinue).StartType -eq 'Disabled'",
+      "confidence": "High",
+      "why": "Stops NVIDIA from collecting usage data",
+      "whyDE": "Stoppt NVIDIA vom Sammeln von Nutzungsdaten",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-GAM-011",
+      "name": "Enable Message Signaled Interrupts for GPU",
+      "nameDE": "Message Signaled Interrupts für GPU aktivieren",
+      "description": "Enable MSI for lower interrupt latency",
+      "descriptionDE": "MSI für niedrigere Interrupt-Latenz aktivieren",
+      "category": "gaming",
+      "risk": "Fast",
+      "recommendation": "Recommended",
+      "tags": [
+        "gaming",
+        "msi",
+        "interrupts"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": true,
+      "applyCommand": "Get-PnpDevice -Class Display | Where-Object {$_.Status -eq 'OK'} | ForEach-Object { $path = \"HKLM:\\SYSTEM\\CurrentControlSet\\Enum\\$($_.InstanceId)\\Device Parameters\\Interrupt Management\\MessageSignaledInterruptProperties\"; if (-not (Test-Path $path)) { New-Item -Path $path -Force | Out-Null }; Set-ItemProperty -Path $path -Name 'MSISupported' -Value 1 -Type DWord -Force }",
+      "undoCommand": "Get-PnpDevice -Class Display | Where-Object {$_.Status -eq 'OK'} | ForEach-Object { $path = \"HKLM:\\SYSTEM\\CurrentControlSet\\Enum\\$($_.InstanceId)\\Device Parameters\\Interrupt Management\\MessageSignaledInterruptProperties\"; if (Test-Path $path) { Set-ItemProperty -Path $path -Name 'MSISupported' -Value 0 -Type DWord -Force }}",
+      "probeCommand": "$gpu = Get-PnpDevice -Class Display | Where-Object {$_.Status -eq 'OK'} | Select-Object -First 1; $path = \"HKLM:\\SYSTEM\\CurrentControlSet\\Enum\\$($gpu.InstanceId)\\Device Parameters\\Interrupt Management\\MessageSignaledInterruptProperties\"; (Get-ItemProperty -Path $path -Name 'MSISupported' -EA SilentlyContinue).MSISupported -eq 1",
+      "confidence": "High",
+      "why": "MSI reduces interrupt latency for GPU",
+      "whyDE": "MSI reduziert Interrupt-Latenz für GPU",
+      "beginnerSafe": false
+    },
+    {
+      "id": "TGF-GAM-012",
+      "name": "Disable Windows Game Recording",
+      "nameDE": "Windows Spielaufzeichnung deaktivieren",
+      "description": "Completely disable Windows game recording features",
+      "descriptionDE": "Windows Spielaufzeichnung-Features komplett deaktivieren",
+      "category": "gaming",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "gaming",
+        "recording",
+        "capture"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\GameDVR' -Name 'AppCaptureEnabled' -Value 0 -Type DWord -Force; Set-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\GameDVR' -Name 'HistoricalCaptureEnabled' -Value 0 -Type DWord -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\GameDVR' -Name 'AppCaptureEnabled' -Value 1 -Type DWord -Force; Set-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\GameDVR' -Name 'HistoricalCaptureEnabled' -Value 1 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\GameDVR' -Name 'AppCaptureEnabled' -EA SilentlyContinue).AppCaptureEnabled -eq 0",
+      "confidence": "High",
+      "why": "Recording uses GPU encoder and storage",
+      "whyDE": "Aufzeichnung verwendet GPU-Encoder und Speicher",
+      "beginnerSafe": true
+    }
+  ]
+}

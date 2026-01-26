@@ -1,0 +1,159 @@
+{
+  "category": "hosts_blocking",
+  "categoryName": "Hosts File Blocking Tweaks",
+  "categoryNameDE": "Hosts-Datei Blocking Tweaks",
+  "description": "Block telemetry and ads via hosts file",
+  "descriptionDE": "Telemetrie und Werbung über Hosts-Datei blockieren",
+  "tweaks": [
+    {
+      "id": "TGF-HST-001", "name": "Block Microsoft Telemetry Hosts", "nameDE": "Microsoft Telemetrie-Hosts blockieren",
+      "description": "Block telemetry domains", "descriptionDE": "Telemetrie-Domains blockieren",
+      "category": "hosts_blocking", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["hosts", "telemetry", "blocking"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "$hosts = @('0.0.0.0 telemetry.microsoft.com','0.0.0.0 vortex.data.microsoft.com','0.0.0.0 vortex-win.data.microsoft.com','0.0.0.0 settings-win.data.microsoft.com','0.0.0.0 watson.telemetry.microsoft.com','0.0.0.0 watson.microsoft.com'); $hostsPath = \"$env:windir\\System32\\drivers\\etc\\hosts\"; $hosts | ForEach-Object { if (-not (Select-String -Path $hostsPath -Pattern $_ -SimpleMatch -Quiet)) { Add-Content -Path $hostsPath -Value $_ } }",
+      "undoCommand": "$hostsPath = \"$env:windir\\System32\\drivers\\etc\\hosts\"; $content = Get-Content $hostsPath | Where-Object { $_ -notmatch 'telemetry|vortex|watson' }; Set-Content -Path $hostsPath -Value $content",
+      "probeCommand": "Select-String -Path \"$env:windir\\System32\\drivers\\etc\\hosts\" -Pattern 'telemetry.microsoft.com' -SimpleMatch -Quiet",
+      "confidence": "High", "why": "Block telemetry at DNS level", "whyDE": "Telemetrie auf DNS-Ebene blockieren", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-HST-002", "name": "Block Microsoft Ads Hosts", "nameDE": "Microsoft Werbungs-Hosts blockieren",
+      "description": "Block MS ad domains", "descriptionDE": "MS Werbe-Domains blockieren",
+      "category": "hosts_blocking", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["hosts", "ads", "blocking"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "$hosts = @('0.0.0.0 ads.msn.com','0.0.0.0 ads1.msads.net','0.0.0.0 ads1.msn.com','0.0.0.0 a.ads1.msn.com','0.0.0.0 a.ads2.msn.com','0.0.0.0 bingads.microsoft.com'); $hostsPath = \"$env:windir\\System32\\drivers\\etc\\hosts\"; $hosts | ForEach-Object { if (-not (Select-String -Path $hostsPath -Pattern $_ -SimpleMatch -Quiet)) { Add-Content -Path $hostsPath -Value $_ } }",
+      "undoCommand": "$hostsPath = \"$env:windir\\System32\\drivers\\etc\\hosts\"; $content = Get-Content $hostsPath | Where-Object { $_ -notmatch 'ads.*msn|msads|bingads' }; Set-Content -Path $hostsPath -Value $content",
+      "probeCommand": "Select-String -Path \"$env:windir\\System32\\drivers\\etc\\hosts\" -Pattern 'ads.msn.com' -SimpleMatch -Quiet",
+      "confidence": "High", "why": "Block MS ads", "whyDE": "MS-Werbung blockieren", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-HST-003", "name": "Block Bing Telemetry", "nameDE": "Bing Telemetrie blockieren",
+      "description": "Block Bing tracking", "descriptionDE": "Bing-Tracking blockieren",
+      "category": "hosts_blocking", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["hosts", "bing", "tracking"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "$hosts = @('0.0.0.0 telemetry.appex.bing.net','0.0.0.0 any.edge.bing.com'); $hostsPath = \"$env:windir\\System32\\drivers\\etc\\hosts\"; $hosts | ForEach-Object { if (-not (Select-String -Path $hostsPath -Pattern $_ -SimpleMatch -Quiet)) { Add-Content -Path $hostsPath -Value $_ } }",
+      "undoCommand": "$hostsPath = \"$env:windir\\System32\\drivers\\etc\\hosts\"; $content = Get-Content $hostsPath | Where-Object { $_ -notmatch 'bing.net|edge.bing' }; Set-Content -Path $hostsPath -Value $content",
+      "probeCommand": "Select-String -Path \"$env:windir\\System32\\drivers\\etc\\hosts\" -Pattern 'telemetry.appex.bing.net' -SimpleMatch -Quiet",
+      "confidence": "High", "why": "Block Bing tracking", "whyDE": "Bing-Tracking blockieren", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-HST-004", "name": "Block Windows Feedback", "nameDE": "Windows Feedback blockieren",
+      "description": "Block feedback domains", "descriptionDE": "Feedback-Domains blockieren",
+      "category": "hosts_blocking", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["hosts", "feedback", "blocking"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "$hosts = @('0.0.0.0 feedback.windows.com','0.0.0.0 feedback.microsoft-hohm.com','0.0.0.0 feedback.search.microsoft.com'); $hostsPath = \"$env:windir\\System32\\drivers\\etc\\hosts\"; $hosts | ForEach-Object { if (-not (Select-String -Path $hostsPath -Pattern $_ -SimpleMatch -Quiet)) { Add-Content -Path $hostsPath -Value $_ } }",
+      "undoCommand": "$hostsPath = \"$env:windir\\System32\\drivers\\etc\\hosts\"; $content = Get-Content $hostsPath | Where-Object { $_ -notmatch 'feedback' }; Set-Content -Path $hostsPath -Value $content",
+      "probeCommand": "Select-String -Path \"$env:windir\\System32\\drivers\\etc\\hosts\" -Pattern 'feedback.windows.com' -SimpleMatch -Quiet",
+      "confidence": "High", "why": "No feedback telemetry", "whyDE": "Keine Feedback-Telemetrie", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-HST-005", "name": "Block DiagTrack Domains", "nameDE": "DiagTrack-Domains blockieren",
+      "description": "Block diagnostic tracking", "descriptionDE": "Diagnose-Tracking blockieren",
+      "category": "hosts_blocking", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["hosts", "diagtrack", "blocking"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "$hosts = @('0.0.0.0 df.telemetry.microsoft.com','0.0.0.0 oca.telemetry.microsoft.com','0.0.0.0 sqm.telemetry.microsoft.com','0.0.0.0 sqm.df.telemetry.microsoft.com'); $hostsPath = \"$env:windir\\System32\\drivers\\etc\\hosts\"; $hosts | ForEach-Object { if (-not (Select-String -Path $hostsPath -Pattern $_ -SimpleMatch -Quiet)) { Add-Content -Path $hostsPath -Value $_ } }",
+      "undoCommand": "$hostsPath = \"$env:windir\\System32\\drivers\\etc\\hosts\"; $content = Get-Content $hostsPath | Where-Object { $_ -notmatch 'df.telemetry|oca.telemetry|sqm' }; Set-Content -Path $hostsPath -Value $content",
+      "probeCommand": "Select-String -Path \"$env:windir\\System32\\drivers\\etc\\hosts\" -Pattern 'df.telemetry.microsoft.com' -SimpleMatch -Quiet",
+      "confidence": "High", "why": "Block diagnostic uploads", "whyDE": "Diagnose-Uploads blockieren", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-HST-006", "name": "Block NCSI Connectivity Check", "nameDE": "NCSI Connectivity Check blockieren",
+      "description": "Block network check", "descriptionDE": "Netzwerk-Check blockieren",
+      "category": "hosts_blocking", "risk": "Fast", "recommendation": "Verify",
+      "tags": ["hosts", "ncsi", "connectivity"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "$hosts = @('0.0.0.0 msftncsi.com','0.0.0.0 www.msftncsi.com','0.0.0.0 ipv6.msftncsi.com'); $hostsPath = \"$env:windir\\System32\\drivers\\etc\\hosts\"; $hosts | ForEach-Object { if (-not (Select-String -Path $hostsPath -Pattern $_ -SimpleMatch -Quiet)) { Add-Content -Path $hostsPath -Value $_ } }",
+      "undoCommand": "$hostsPath = \"$env:windir\\System32\\drivers\\etc\\hosts\"; $content = Get-Content $hostsPath | Where-Object { $_ -notmatch 'msftncsi' }; Set-Content -Path $hostsPath -Value $content",
+      "probeCommand": "Select-String -Path \"$env:windir\\System32\\drivers\\etc\\hosts\" -Pattern 'msftncsi.com' -SimpleMatch -Quiet",
+      "confidence": "Medium", "why": "May show no internet icon", "whyDE": "Kann kein Internet-Icon zeigen", "beginnerSafe": false
+    },
+    {
+      "id": "TGF-HST-007", "name": "Block Skype Telemetry", "nameDE": "Skype Telemetrie blockieren",
+      "description": "Block Skype tracking", "descriptionDE": "Skype-Tracking blockieren",
+      "category": "hosts_blocking", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["hosts", "skype", "telemetry"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "$hosts = @('0.0.0.0 apps.skype.com','0.0.0.0 pricelist.skype.com','0.0.0.0 ui.skype.com'); $hostsPath = \"$env:windir\\System32\\drivers\\etc\\hosts\"; $hosts | ForEach-Object { if (-not (Select-String -Path $hostsPath -Pattern $_ -SimpleMatch -Quiet)) { Add-Content -Path $hostsPath -Value $_ } }",
+      "undoCommand": "$hostsPath = \"$env:windir\\System32\\drivers\\etc\\hosts\"; $content = Get-Content $hostsPath | Where-Object { $_ -notmatch 'skype.com' }; Set-Content -Path $hostsPath -Value $content",
+      "probeCommand": "Select-String -Path \"$env:windir\\System32\\drivers\\etc\\hosts\" -Pattern 'apps.skype.com' -SimpleMatch -Quiet",
+      "confidence": "High", "why": "Block Skype ads/telemetry", "whyDE": "Skype-Werbung/Telemetrie blockieren", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-HST-008", "name": "Block Double Click Ads", "nameDE": "Double Click Werbung blockieren",
+      "description": "Block Google ad network", "descriptionDE": "Google Werbenetzwerk blockieren",
+      "category": "hosts_blocking", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["hosts", "doubleclick", "ads"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "$hosts = @('0.0.0.0 ad.doubleclick.net','0.0.0.0 s0.2mdn.net','0.0.0.0 static.2mdn.net'); $hostsPath = \"$env:windir\\System32\\drivers\\etc\\hosts\"; $hosts | ForEach-Object { if (-not (Select-String -Path $hostsPath -Pattern $_ -SimpleMatch -Quiet)) { Add-Content -Path $hostsPath -Value $_ } }",
+      "undoCommand": "$hostsPath = \"$env:windir\\System32\\drivers\\etc\\hosts\"; $content = Get-Content $hostsPath | Where-Object { $_ -notmatch 'doubleclick|2mdn' }; Set-Content -Path $hostsPath -Value $content",
+      "probeCommand": "Select-String -Path \"$env:windir\\System32\\drivers\\etc\\hosts\" -Pattern 'ad.doubleclick.net' -SimpleMatch -Quiet",
+      "confidence": "High", "why": "Block Google ads", "whyDE": "Google-Werbung blockieren", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-HST-009", "name": "Block AppNexus Tracking", "nameDE": "AppNexus Tracking blockieren",
+      "description": "Block ad exchange", "descriptionDE": "Ad-Exchange blockieren",
+      "category": "hosts_blocking", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["hosts", "appnexus", "tracking"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "$hosts = @('0.0.0.0 adnexus.net','0.0.0.0 adnxs.com','0.0.0.0 m.adnxs.com','0.0.0.0 secure.adnxs.com'); $hostsPath = \"$env:windir\\System32\\drivers\\etc\\hosts\"; $hosts | ForEach-Object { if (-not (Select-String -Path $hostsPath -Pattern $_ -SimpleMatch -Quiet)) { Add-Content -Path $hostsPath -Value $_ } }",
+      "undoCommand": "$hostsPath = \"$env:windir\\System32\\drivers\\etc\\hosts\"; $content = Get-Content $hostsPath | Where-Object { $_ -notmatch 'adnexus|adnxs' }; Set-Content -Path $hostsPath -Value $content",
+      "probeCommand": "Select-String -Path \"$env:windir\\System32\\drivers\\etc\\hosts\" -Pattern 'adnexus.net' -SimpleMatch -Quiet",
+      "confidence": "High", "why": "Block ad exchange", "whyDE": "Ad-Exchange blockieren", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-HST-010", "name": "Block Akamai Ad Servers", "nameDE": "Akamai Werbeserver blockieren",
+      "description": "Block Akamai CDN ads", "descriptionDE": "Akamai CDN-Werbung blockieren",
+      "category": "hosts_blocking", "risk": "Fast", "recommendation": "Verify",
+      "tags": ["hosts", "akamai", "ads"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "$hosts = @('0.0.0.0 aka-cdn-ns.adtech.de'); $hostsPath = \"$env:windir\\System32\\drivers\\etc\\hosts\"; $hosts | ForEach-Object { if (-not (Select-String -Path $hostsPath -Pattern $_ -SimpleMatch -Quiet)) { Add-Content -Path $hostsPath -Value $_ } }",
+      "undoCommand": "$hostsPath = \"$env:windir\\System32\\drivers\\etc\\hosts\"; $content = Get-Content $hostsPath | Where-Object { $_ -notmatch 'adtech.de' }; Set-Content -Path $hostsPath -Value $content",
+      "probeCommand": "Select-String -Path \"$env:windir\\System32\\drivers\\etc\\hosts\" -Pattern 'adtech.de' -SimpleMatch -Quiet",
+      "confidence": "Medium", "why": "May break some content", "whyDE": "Kann einige Inhalte brechen", "beginnerSafe": false
+    },
+    {
+      "id": "TGF-HST-011", "name": "Block MSN Tracking", "nameDE": "MSN Tracking blockieren",
+      "description": "Block MSN telemetry", "descriptionDE": "MSN-Telemetrie blockieren",
+      "category": "hosts_blocking", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["hosts", "msn", "tracking"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "$hosts = @('0.0.0.0 g.msn.com','0.0.0.0 h1.msn.com','0.0.0.0 h2.msn.com','0.0.0.0 ac3.msn.com','0.0.0.0 flex.msn.com','0.0.0.0 preview.msn.com','0.0.0.0 live.rads.msn.com','0.0.0.0 rad.msn.com'); $hostsPath = \"$env:windir\\System32\\drivers\\etc\\hosts\"; $hosts | ForEach-Object { if (-not (Select-String -Path $hostsPath -Pattern $_ -SimpleMatch -Quiet)) { Add-Content -Path $hostsPath -Value $_ } }",
+      "undoCommand": "$hostsPath = \"$env:windir\\System32\\drivers\\etc\\hosts\"; $content = Get-Content $hostsPath | Where-Object { $_ -notmatch 'msn.com' }; Set-Content -Path $hostsPath -Value $content",
+      "probeCommand": "Select-String -Path \"$env:windir\\System32\\drivers\\etc\\hosts\" -Pattern 'g.msn.com' -SimpleMatch -Quiet",
+      "confidence": "High", "why": "Block MSN tracking", "whyDE": "MSN-Tracking blockieren", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-HST-012", "name": "Block Windows Update Telemetry", "nameDE": "Windows Update Telemetrie blockieren",
+      "description": "Block update tracking", "descriptionDE": "Update-Tracking blockieren",
+      "category": "hosts_blocking", "risk": "Fast", "recommendation": "NotRecommended",
+      "tags": ["hosts", "update", "telemetry"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "$hosts = @('0.0.0.0 statsfe1.ws.microsoft.com','0.0.0.0 statsfe2.ws.microsoft.com'); $hostsPath = \"$env:windir\\System32\\drivers\\etc\\hosts\"; $hosts | ForEach-Object { if (-not (Select-String -Path $hostsPath -Pattern $_ -SimpleMatch -Quiet)) { Add-Content -Path $hostsPath -Value $_ } }",
+      "undoCommand": "$hostsPath = \"$env:windir\\System32\\drivers\\etc\\hosts\"; $content = Get-Content $hostsPath | Where-Object { $_ -notmatch 'statsfe' }; Set-Content -Path $hostsPath -Value $content",
+      "probeCommand": "Select-String -Path \"$env:windir\\System32\\drivers\\etc\\hosts\" -Pattern 'statsfe1.ws.microsoft.com' -SimpleMatch -Quiet",
+      "confidence": "Medium", "why": "May affect updates", "whyDE": "Kann Updates beeinflussen", "beginnerSafe": false
+    },
+    {
+      "id": "TGF-HST-013", "name": "Block Compat Exchange", "nameDE": "Compat Exchange blockieren",
+      "description": "Block compatibility telemetry", "descriptionDE": "Kompatibilitäts-Telemetrie blockieren",
+      "category": "hosts_blocking", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["hosts", "compatibility", "telemetry"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "$hosts = @('0.0.0.0 compatexchange.cloudapp.net'); $hostsPath = \"$env:windir\\System32\\drivers\\etc\\hosts\"; $hosts | ForEach-Object { if (-not (Select-String -Path $hostsPath -Pattern $_ -SimpleMatch -Quiet)) { Add-Content -Path $hostsPath -Value $_ } }",
+      "undoCommand": "$hostsPath = \"$env:windir\\System32\\drivers\\etc\\hosts\"; $content = Get-Content $hostsPath | Where-Object { $_ -notmatch 'compatexchange' }; Set-Content -Path $hostsPath -Value $content",
+      "probeCommand": "Select-String -Path \"$env:windir\\System32\\drivers\\etc\\hosts\" -Pattern 'compatexchange' -SimpleMatch -Quiet",
+      "confidence": "High", "why": "No compat uploads", "whyDE": "Keine Compat-Uploads", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-HST-014", "name": "Block Diagnostics Support", "nameDE": "Diagnostics Support blockieren",
+      "description": "Block diagnostics domain", "descriptionDE": "Diagnostik-Domain blockieren",
+      "category": "hosts_blocking", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["hosts", "diagnostics", "support"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "$hosts = @('0.0.0.0 diagnostics.support.microsoft.com'); $hostsPath = \"$env:windir\\System32\\drivers\\etc\\hosts\"; $hosts | ForEach-Object { if (-not (Select-String -Path $hostsPath -Pattern $_ -SimpleMatch -Quiet)) { Add-Content -Path $hostsPath -Value $_ } }",
+      "undoCommand": "$hostsPath = \"$env:windir\\System32\\drivers\\etc\\hosts\"; $content = Get-Content $hostsPath | Where-Object { $_ -notmatch 'diagnostics.support' }; Set-Content -Path $hostsPath -Value $content",
+      "probeCommand": "Select-String -Path \"$env:windir\\System32\\drivers\\etc\\hosts\" -Pattern 'diagnostics.support' -SimpleMatch -Quiet",
+      "confidence": "High", "why": "No diagnostics uploads", "whyDE": "Keine Diagnostik-Uploads", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-HST-015", "name": "Block Corp STS Telemetry", "nameDE": "Corp STS Telemetrie blockieren",
+      "description": "Block corporate telemetry", "descriptionDE": "Corporate Telemetrie blockieren",
+      "category": "hosts_blocking", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["hosts", "corp", "telemetry"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "$hosts = @('0.0.0.0 corp.sts.microsoft.com','0.0.0.0 corpext.msitadfs.glbdns2.microsoft.com'); $hostsPath = \"$env:windir\\System32\\drivers\\etc\\hosts\"; $hosts | ForEach-Object { if (-not (Select-String -Path $hostsPath -Pattern $_ -SimpleMatch -Quiet)) { Add-Content -Path $hostsPath -Value $_ } }",
+      "undoCommand": "$hostsPath = \"$env:windir\\System32\\drivers\\etc\\hosts\"; $content = Get-Content $hostsPath | Where-Object { $_ -notmatch 'corp.sts|corpext' }; Set-Content -Path $hostsPath -Value $content",
+      "probeCommand": "Select-String -Path \"$env:windir\\System32\\drivers\\etc\\hosts\" -Pattern 'corp.sts.microsoft.com' -SimpleMatch -Quiet",
+      "confidence": "High", "why": "No corp telemetry", "whyDE": "Keine Corp-Telemetrie", "beginnerSafe": true
+    }
+  ]
+}

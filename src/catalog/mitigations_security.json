@@ -1,0 +1,242 @@
+{
+  "category": "mitigations",
+  "categoryName": "CPU Mitigations & Security",
+  "categoryNameDE": "CPU Mitigationen & Sicherheit",
+  "description": "CPU security mitigations that affect performance",
+  "descriptionDE": "CPU-Sicherheitsmitigationen die Performance beeinflussen",
+  "tweaks": [
+    {
+      "id": "TGF-MIT-001",
+      "name": "Disable Spectre/Meltdown Mitigations",
+      "nameDE": "Spectre/Meltdown Mitigationen deaktivieren",
+      "description": "Disable CPU vulnerability mitigations for performance",
+      "descriptionDE": "CPU-Schwachstellen-Mitigationen für Performance deaktivieren",
+      "category": "mitigations",
+      "risk": "Experimental",
+      "recommendation": "NotRecommended",
+      "tags": [
+        "mitigations",
+        "cpu",
+        "security",
+        "performance"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": true,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management' -Name 'FeatureSettingsOverride' -Value 3 -Type DWord -Force; Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management' -Name 'FeatureSettingsOverrideMask' -Value 3 -Type DWord -Force",
+      "undoCommand": "Remove-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management' -Name 'FeatureSettingsOverride' -Force -EA SilentlyContinue; Remove-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management' -Name 'FeatureSettingsOverrideMask' -Force -EA SilentlyContinue",
+      "probeCommand": "(Get-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management' -Name 'FeatureSettingsOverride' -EA SilentlyContinue).FeatureSettingsOverride -eq 3",
+      "confidence": "High",
+      "why": "Can improve CPU performance by 5-30% but reduces security",
+      "whyDE": "Kann CPU-Performance um 5-30% verbessern aber reduziert Sicherheit",
+      "notes": "⚠️ SECURITY RISK - Only for isolated gaming PCs!",
+      "notesDE": "⚠️ SICHERHEITSRISIKO - Nur für isolierte Gaming-PCs!",
+      "beginnerSafe": false
+    },
+    {
+      "id": "TGF-MIT-002",
+      "name": "Disable Hyper-V (if not using VMs)",
+      "nameDE": "Hyper-V deaktivieren (wenn keine VMs genutzt)",
+      "description": "Disable Hyper-V hypervisor for better gaming performance",
+      "descriptionDE": "Hyper-V Hypervisor für bessere Gaming-Performance deaktivieren",
+      "category": "mitigations",
+      "risk": "Experimental",
+      "recommendation": "Verify",
+      "tags": [
+        "mitigations",
+        "hyperv",
+        "virtualization"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": true,
+      "applyCommand": "bcdedit /set hypervisorlaunchtype off",
+      "undoCommand": "bcdedit /set hypervisorlaunchtype auto",
+      "probeCommand": "(bcdedit /enum | Select-String 'hypervisorlaunchtype') -match 'Off'",
+      "confidence": "High",
+      "why": "Hyper-V adds overhead even when not using VMs",
+      "whyDE": "Hyper-V fügt Overhead hinzu auch wenn keine VMs genutzt werden",
+      "notes": "Will break WSL2, Docker, and Windows Sandbox!",
+      "notesDE": "Wird WSL2, Docker und Windows Sandbox kaputt machen!",
+      "beginnerSafe": false
+    },
+    {
+      "id": "TGF-MIT-003",
+      "name": "Disable Core Isolation/Memory Integrity",
+      "nameDE": "Kernisolierung/Speicherintegrität deaktivieren",
+      "description": "Disable Virtualization Based Security features",
+      "descriptionDE": "Virtualisierungsbasierte Sicherheitsfunktionen deaktivieren",
+      "category": "mitigations",
+      "risk": "Fast",
+      "recommendation": "Verify",
+      "tags": [
+        "mitigations",
+        "vbs",
+        "security"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": true,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\DeviceGuard\\Scenarios\\HypervisorEnforcedCodeIntegrity' -Name 'Enabled' -Value 0 -Type DWord -Force -EA SilentlyContinue; New-Item -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\DeviceGuard\\Scenarios\\HypervisorEnforcedCodeIntegrity' -Force -EA SilentlyContinue | Out-Null; Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\DeviceGuard\\Scenarios\\HypervisorEnforcedCodeIntegrity' -Name 'Enabled' -Value 0 -Type DWord -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\DeviceGuard\\Scenarios\\HypervisorEnforcedCodeIntegrity' -Name 'Enabled' -Value 1 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\DeviceGuard\\Scenarios\\HypervisorEnforcedCodeIntegrity' -Name 'Enabled' -EA SilentlyContinue).Enabled -eq 0",
+      "confidence": "High",
+      "why": "VBS/HVCI can reduce gaming performance by 5-15%",
+      "whyDE": "VBS/HVCI kann Gaming-Performance um 5-15% reduzieren",
+      "notes": "Reduces kernel protection - security trade-off",
+      "notesDE": "Reduziert Kernel-Schutz - Sicherheits-Kompromiss",
+      "beginnerSafe": false
+    },
+    {
+      "id": "TGF-MIT-004",
+      "name": "Disable Credential Guard",
+      "nameDE": "Credential Guard deaktivieren",
+      "description": "Disable virtualization-based credential protection",
+      "descriptionDE": "Virtualisierungsbasierten Anmeldeinformationsschutz deaktivieren",
+      "category": "mitigations",
+      "risk": "Fast",
+      "recommendation": "NotRecommended",
+      "tags": [
+        "mitigations",
+        "credentials",
+        "security"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": true,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\LSA' -Name 'LsaCfgFlags' -Value 0 -Type DWord -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\LSA' -Name 'LsaCfgFlags' -Value 1 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\LSA' -Name 'LsaCfgFlags' -EA SilentlyContinue).LsaCfgFlags -eq 0",
+      "confidence": "High",
+      "why": "Reduces VBS overhead but removes credential protection",
+      "whyDE": "Reduziert VBS-Overhead aber entfernt Anmeldeinformationsschutz",
+      "beginnerSafe": false
+    },
+    {
+      "id": "TGF-MIT-005",
+      "name": "Disable CFG (Control Flow Guard)",
+      "nameDE": "CFG (Control Flow Guard) deaktivieren",
+      "description": "Disable exploit protection CFG globally",
+      "descriptionDE": "Exploit-Schutz CFG global deaktivieren",
+      "category": "mitigations",
+      "risk": "Experimental",
+      "recommendation": "NotRecommended",
+      "tags": [
+        "mitigations",
+        "cfg",
+        "exploit"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": true,
+      "applyCommand": "Set-ProcessMitigation -System -Disable CFG -EA SilentlyContinue",
+      "undoCommand": "Set-ProcessMitigation -System -Enable CFG -EA SilentlyContinue",
+      "probeCommand": "$true",
+      "confidence": "Medium",
+      "why": "CFG has minimal performance impact but is a security feature",
+      "whyDE": "CFG hat minimalen Performance-Einfluss aber ist ein Sicherheits-Feature",
+      "beginnerSafe": false
+    },
+    {
+      "id": "TGF-MIT-006",
+      "name": "Disable Data Execution Prevention",
+      "nameDE": "Datenausführungsverhinderung deaktivieren",
+      "description": "Disable DEP for all programs (dangerous!)",
+      "descriptionDE": "DEP für alle Programme deaktivieren (gefährlich!)",
+      "category": "mitigations",
+      "risk": "Experimental",
+      "recommendation": "NotRecommended",
+      "tags": [
+        "mitigations",
+        "dep",
+        "security"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": true,
+      "applyCommand": "bcdedit /set nx AlwaysOff",
+      "undoCommand": "bcdedit /set nx OptIn",
+      "probeCommand": "(bcdedit /enum | Select-String 'nx') -match 'AlwaysOff'",
+      "confidence": "High",
+      "why": "⚠️ EXTREME SECURITY RISK - Only for testing!",
+      "whyDE": "⚠️ EXTREMES SICHERHEITSRISIKO - Nur zum Testen!",
+      "notes": "Makes system vulnerable to buffer overflow attacks!",
+      "notesDE": "Macht System anfällig für Buffer-Overflow-Angriffe!",
+      "beginnerSafe": false
+    },
+    {
+      "id": "TGF-MIT-007",
+      "name": "Disable ASLR",
+      "nameDE": "ASLR deaktivieren",
+      "description": "Disable Address Space Layout Randomization",
+      "descriptionDE": "Adressraumlayout-Randomisierung deaktivieren",
+      "category": "mitigations",
+      "risk": "Experimental",
+      "recommendation": "NotRecommended",
+      "tags": [
+        "mitigations",
+        "aslr",
+        "security"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": true,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel' -Name 'MitigationOptions' -Value ([byte[]](0x22,0x22,0x22,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00)) -Type Binary -Force",
+      "undoCommand": "Remove-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel' -Name 'MitigationOptions' -Force -EA SilentlyContinue",
+      "probeCommand": "$true",
+      "confidence": "Low",
+      "why": "⚠️ EXTREME SECURITY RISK - Makes exploits easier!",
+      "whyDE": "⚠️ EXTREMES SICHERHEITSRISIKO - Macht Exploits einfacher!",
+      "beginnerSafe": false
+    },
+    {
+      "id": "TGF-MIT-008",
+      "name": "Check Current Mitigation Status",
+      "nameDE": "Aktuellen Mitigationsstatus prüfen",
+      "description": "Display current CPU mitigation status",
+      "descriptionDE": "Aktuellen CPU-Mitigationsstatus anzeigen",
+      "category": "mitigations",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "mitigations",
+        "status",
+        "info"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Get-SpeculationControlSettings | Format-List",
+      "undoCommand": "Write-Host 'This is just a check - no changes made'",
+      "probeCommand": "$true",
+      "confidence": "High",
+      "why": "Shows current protection status for informed decisions",
+      "whyDE": "Zeigt aktuellen Schutzstatus für informierte Entscheidungen",
+      "beginnerSafe": true
+    }
+  ]
+}

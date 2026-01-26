@@ -1,0 +1,765 @@
+{
+  "category": "fps_slots_filled_2",
+  "categoryName": "FPS Template Slots Part 2",
+  "categoryNameDE": "FPS Template Slots Teil 2",
+  "description": "More FPS template slots filled with real tweaks",
+  "descriptionDE": "Weitere FPS Template-Slots mit echten Tweaks gefüllt",
+  "tweaks": [
+    {
+      "id": "TGF-FPS-036",
+      "name": "Disable Windows Camera Frame Server",
+      "nameDE": "Windows Camera Frame Server deaktivieren",
+      "description": "Stop camera service",
+      "descriptionDE": "Kamera-Service stoppen",
+      "category": "fps_slots_filled_2",
+      "risk": "Fast",
+      "recommendation": "Verify",
+      "tags": [
+        "camera",
+        "frame",
+        "server"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Stop-Service -Name 'FrameServer' -Force -EA SilentlyContinue; Set-Service -Name 'FrameServer' -StartupType Disabled -EA SilentlyContinue",
+      "undoCommand": "Set-Service -Name 'FrameServer' -StartupType Manual -EA SilentlyContinue",
+      "probeCommand": "(Get-Service -Name 'FrameServer' -EA SilentlyContinue).StartType -eq 'Disabled'",
+      "confidence": "High",
+      "why": "Only if no webcam needed",
+      "whyDE": "Nur wenn keine Webcam benötigt",
+      "beginnerSafe": false
+    },
+    {
+      "id": "TGF-FPS-037",
+      "name": "Disable Windows Image Acquisition",
+      "nameDE": "Windows Image Acquisition deaktivieren",
+      "description": "Stop scanner service",
+      "descriptionDE": "Scanner-Service stoppen",
+      "category": "fps_slots_filled_2",
+      "risk": "Fast",
+      "recommendation": "Verify",
+      "tags": [
+        "scanner",
+        "wia",
+        "image"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Stop-Service -Name 'stisvc' -Force -EA SilentlyContinue; Set-Service -Name 'stisvc' -StartupType Disabled -EA SilentlyContinue",
+      "undoCommand": "Set-Service -Name 'stisvc' -StartupType Manual -EA SilentlyContinue",
+      "probeCommand": "(Get-Service -Name 'stisvc' -EA SilentlyContinue).StartType -eq 'Disabled'",
+      "confidence": "High",
+      "why": "Only if no scanner",
+      "whyDE": "Nur wenn kein Scanner",
+      "beginnerSafe": false
+    },
+    {
+      "id": "TGF-FPS-038",
+      "name": "Disable Windows Media Player Network Sharing",
+      "nameDE": "Windows Media Player Network Sharing deaktivieren",
+      "description": "Stop DLNA sharing",
+      "descriptionDE": "DLNA-Sharing stoppen",
+      "category": "fps_slots_filled_2",
+      "risk": "Fast",
+      "recommendation": "Recommended",
+      "tags": [
+        "wmp",
+        "dlna",
+        "sharing"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Stop-Service -Name 'WMPNetworkSvc' -Force -EA SilentlyContinue; Set-Service -Name 'WMPNetworkSvc' -StartupType Disabled -EA SilentlyContinue",
+      "undoCommand": "Set-Service -Name 'WMPNetworkSvc' -StartupType Manual -EA SilentlyContinue",
+      "probeCommand": "(Get-Service -Name 'WMPNetworkSvc' -EA SilentlyContinue).StartType -eq 'Disabled'",
+      "confidence": "High",
+      "why": "No media streaming to TV",
+      "whyDE": "Kein Media-Streaming zu TV",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-FPS-039",
+      "name": "Disable Parental Controls",
+      "nameDE": "Parental Controls deaktivieren",
+      "description": "Stop family safety",
+      "descriptionDE": "Familiensicherheit stoppen",
+      "category": "fps_slots_filled_2",
+      "risk": "Fast",
+      "recommendation": "Recommended",
+      "tags": [
+        "parental",
+        "controls",
+        "family"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Stop-Service -Name 'WpcMonSvc' -Force -EA SilentlyContinue; Set-Service -Name 'WpcMonSvc' -StartupType Disabled -EA SilentlyContinue",
+      "undoCommand": "Set-Service -Name 'WpcMonSvc' -StartupType Manual -EA SilentlyContinue",
+      "probeCommand": "(Get-Service -Name 'WpcMonSvc' -EA SilentlyContinue).StartType -eq 'Disabled'",
+      "confidence": "High",
+      "why": "Adult user - no monitoring",
+      "whyDE": "Erwachsener Nutzer - keine Überwachung",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-FPS-040",
+      "name": "Disable Secondary Logon",
+      "nameDE": "Secondary Logon deaktivieren",
+      "description": "Stop run as different user",
+      "descriptionDE": "Als anderer Benutzer ausführen stoppen",
+      "category": "fps_slots_filled_2",
+      "risk": "Fast",
+      "recommendation": "Verify",
+      "tags": [
+        "logon",
+        "runas",
+        "secondary"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Stop-Service -Name 'seclogon' -Force -EA SilentlyContinue; Set-Service -Name 'seclogon' -StartupType Disabled -EA SilentlyContinue",
+      "undoCommand": "Set-Service -Name 'seclogon' -StartupType Manual -EA SilentlyContinue",
+      "probeCommand": "(Get-Service -Name 'seclogon' -EA SilentlyContinue).StartType -eq 'Disabled'",
+      "confidence": "High",
+      "why": "Single user system",
+      "whyDE": "Einzelbenutzer-System",
+      "beginnerSafe": false
+    },
+    {
+      "id": "TGF-FPS-041",
+      "name": "Disable Windows Error Reporting Service",
+      "nameDE": "Windows Error Reporting Service deaktivieren",
+      "description": "Stop crash reports to MS",
+      "descriptionDE": "Crash-Reports an MS stoppen",
+      "category": "fps_slots_filled_2",
+      "risk": "Fast",
+      "recommendation": "Recommended",
+      "tags": [
+        "error",
+        "reporting",
+        "crash"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Stop-Service -Name 'WerSvc' -Force -EA SilentlyContinue; Set-Service -Name 'WerSvc' -StartupType Disabled -EA SilentlyContinue",
+      "undoCommand": "Set-Service -Name 'WerSvc' -StartupType Manual -EA SilentlyContinue",
+      "probeCommand": "(Get-Service -Name 'WerSvc' -EA SilentlyContinue).StartType -eq 'Disabled'",
+      "confidence": "High",
+      "why": "No crash reports sent",
+      "whyDE": "Keine Crash-Reports gesendet",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-FPS-042",
+      "name": "Disable Xbox Live Auth Manager",
+      "nameDE": "Xbox Live Auth Manager deaktivieren",
+      "description": "Stop Xbox authentication",
+      "descriptionDE": "Xbox-Authentifizierung stoppen",
+      "category": "fps_slots_filled_2",
+      "risk": "Fast",
+      "recommendation": "Verify",
+      "tags": [
+        "xbox",
+        "live",
+        "auth"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Stop-Service -Name 'XblAuthManager' -Force -EA SilentlyContinue; Set-Service -Name 'XblAuthManager' -StartupType Disabled -EA SilentlyContinue",
+      "undoCommand": "Set-Service -Name 'XblAuthManager' -StartupType Manual -EA SilentlyContinue",
+      "probeCommand": "(Get-Service -Name 'XblAuthManager' -EA SilentlyContinue).StartType -eq 'Disabled'",
+      "confidence": "High",
+      "why": "No Xbox Live needed",
+      "whyDE": "Kein Xbox Live benötigt",
+      "beginnerSafe": false
+    },
+    {
+      "id": "TGF-FPS-043",
+      "name": "Disable Xbox Live Game Save",
+      "nameDE": "Xbox Live Game Save deaktivieren",
+      "description": "Stop Xbox cloud saves",
+      "descriptionDE": "Xbox Cloud-Saves stoppen",
+      "category": "fps_slots_filled_2",
+      "risk": "Fast",
+      "recommendation": "Verify",
+      "tags": [
+        "xbox",
+        "save",
+        "cloud"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Stop-Service -Name 'XblGameSave' -Force -EA SilentlyContinue; Set-Service -Name 'XblGameSave' -StartupType Disabled -EA SilentlyContinue",
+      "undoCommand": "Set-Service -Name 'XblGameSave' -StartupType Manual -EA SilentlyContinue",
+      "probeCommand": "(Get-Service -Name 'XblGameSave' -EA SilentlyContinue).StartType -eq 'Disabled'",
+      "confidence": "High",
+      "why": "No Xbox cloud saves",
+      "whyDE": "Keine Xbox Cloud-Saves",
+      "beginnerSafe": false
+    },
+    {
+      "id": "TGF-FPS-044",
+      "name": "Disable Xbox Live Networking Service",
+      "nameDE": "Xbox Live Networking Service deaktivieren",
+      "description": "Stop Xbox networking",
+      "descriptionDE": "Xbox-Networking stoppen",
+      "category": "fps_slots_filled_2",
+      "risk": "Fast",
+      "recommendation": "Verify",
+      "tags": [
+        "xbox",
+        "networking",
+        "live"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Stop-Service -Name 'XboxNetApiSvc' -Force -EA SilentlyContinue; Set-Service -Name 'XboxNetApiSvc' -StartupType Disabled -EA SilentlyContinue",
+      "undoCommand": "Set-Service -Name 'XboxNetApiSvc' -StartupType Manual -EA SilentlyContinue",
+      "probeCommand": "(Get-Service -Name 'XboxNetApiSvc' -EA SilentlyContinue).StartType -eq 'Disabled'",
+      "confidence": "High",
+      "why": "No Xbox multiplayer",
+      "whyDE": "Kein Xbox-Multiplayer",
+      "beginnerSafe": false
+    },
+    {
+      "id": "TGF-FPS-045",
+      "name": "Disable Windows Connect Now",
+      "nameDE": "Windows Connect Now deaktivieren",
+      "description": "Stop network discovery",
+      "descriptionDE": "Netzwerk-Discovery stoppen",
+      "category": "fps_slots_filled_2",
+      "risk": "Fast",
+      "recommendation": "Recommended",
+      "tags": [
+        "connect",
+        "discovery",
+        "network"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Stop-Service -Name 'wcncsvc' -Force -EA SilentlyContinue; Set-Service -Name 'wcncsvc' -StartupType Disabled -EA SilentlyContinue",
+      "undoCommand": "Set-Service -Name 'wcncsvc' -StartupType Manual -EA SilentlyContinue",
+      "probeCommand": "(Get-Service -Name 'wcncsvc' -EA SilentlyContinue).StartType -eq 'Disabled'",
+      "confidence": "High",
+      "why": "No WPS needed",
+      "whyDE": "Kein WPS benötigt",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-FPS-046",
+      "name": "Disable Windows Mobile Hotspot Service",
+      "nameDE": "Windows Mobile Hotspot Service deaktivieren",
+      "description": "Stop mobile hotspot",
+      "descriptionDE": "Mobilen Hotspot stoppen",
+      "category": "fps_slots_filled_2",
+      "risk": "Fast",
+      "recommendation": "Recommended",
+      "tags": [
+        "hotspot",
+        "mobile",
+        "sharing"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Stop-Service -Name 'icssvc' -Force -EA SilentlyContinue; Set-Service -Name 'icssvc' -StartupType Disabled -EA SilentlyContinue",
+      "undoCommand": "Set-Service -Name 'icssvc' -StartupType Manual -EA SilentlyContinue",
+      "probeCommand": "(Get-Service -Name 'icssvc' -EA SilentlyContinue).StartType -eq 'Disabled'",
+      "confidence": "High",
+      "why": "Desktop - no hotspot",
+      "whyDE": "Desktop - kein Hotspot",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-FPS-047",
+      "name": "Disable Network Connected Devices Auto-Setup",
+      "nameDE": "Network Connected Devices Auto-Setup deaktivieren",
+      "description": "Stop NCD auto-setup",
+      "descriptionDE": "NCD Auto-Setup stoppen",
+      "category": "fps_slots_filled_2",
+      "risk": "Fast",
+      "recommendation": "Recommended",
+      "tags": [
+        "ncd",
+        "autosetup",
+        "devices"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Stop-Service -Name 'NcdAutoSetup' -Force -EA SilentlyContinue; Set-Service -Name 'NcdAutoSetup' -StartupType Disabled -EA SilentlyContinue",
+      "undoCommand": "Set-Service -Name 'NcdAutoSetup' -StartupType Manual -EA SilentlyContinue",
+      "probeCommand": "(Get-Service -Name 'NcdAutoSetup' -EA SilentlyContinue).StartType -eq 'Disabled'",
+      "confidence": "High",
+      "why": "Manual device setup",
+      "whyDE": "Manuelles Geräte-Setup",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-FPS-048",
+      "name": "Disable Shared PC Account Manager",
+      "nameDE": "Shared PC Account Manager deaktivieren",
+      "description": "Stop shared PC mode",
+      "descriptionDE": "Shared PC-Modus stoppen",
+      "category": "fps_slots_filled_2",
+      "risk": "Fast",
+      "recommendation": "Recommended",
+      "tags": [
+        "shared",
+        "pc",
+        "account"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Stop-Service -Name 'shpamsvc' -Force -EA SilentlyContinue; Set-Service -Name 'shpamsvc' -StartupType Disabled -EA SilentlyContinue",
+      "undoCommand": "Set-Service -Name 'shpamsvc' -StartupType Manual -EA SilentlyContinue",
+      "probeCommand": "(Get-Service -Name 'shpamsvc' -EA SilentlyContinue).StartType -eq 'Disabled'",
+      "confidence": "High",
+      "why": "Personal PC",
+      "whyDE": "Persönlicher PC",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-FPS-049",
+      "name": "Disable Peer Name Resolution Protocol",
+      "nameDE": "Peer Name Resolution Protocol deaktivieren",
+      "description": "Stop PNRP service",
+      "descriptionDE": "PNRP-Service stoppen",
+      "category": "fps_slots_filled_2",
+      "risk": "Fast",
+      "recommendation": "Recommended",
+      "tags": [
+        "pnrp",
+        "peer",
+        "resolution"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Stop-Service -Name 'PNRPsvc' -Force -EA SilentlyContinue; Set-Service -Name 'PNRPsvc' -StartupType Disabled -EA SilentlyContinue",
+      "undoCommand": "Set-Service -Name 'PNRPsvc' -StartupType Manual -EA SilentlyContinue",
+      "probeCommand": "(Get-Service -Name 'PNRPsvc' -EA SilentlyContinue).StartType -eq 'Disabled'",
+      "confidence": "High",
+      "why": "Legacy P2P protocol",
+      "whyDE": "Legacy P2P-Protokoll",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-FPS-050",
+      "name": "Disable Peer Networking Identity Manager",
+      "nameDE": "Peer Networking Identity Manager deaktivieren",
+      "description": "Stop P2P identity",
+      "descriptionDE": "P2P-Identity stoppen",
+      "category": "fps_slots_filled_2",
+      "risk": "Fast",
+      "recommendation": "Recommended",
+      "tags": [
+        "peer",
+        "identity",
+        "networking"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Stop-Service -Name 'p2pimsvc' -Force -EA SilentlyContinue; Set-Service -Name 'p2pimsvc' -StartupType Disabled -EA SilentlyContinue",
+      "undoCommand": "Set-Service -Name 'p2pimsvc' -StartupType Manual -EA SilentlyContinue",
+      "probeCommand": "(Get-Service -Name 'p2pimsvc' -EA SilentlyContinue).StartType -eq 'Disabled'",
+      "confidence": "High",
+      "why": "Legacy P2P",
+      "whyDE": "Legacy P2P",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-FPS-051",
+      "name": "Disable Peer Networking Grouping",
+      "nameDE": "Peer Networking Grouping deaktivieren",
+      "description": "Stop P2P grouping",
+      "descriptionDE": "P2P-Grouping stoppen",
+      "category": "fps_slots_filled_2",
+      "risk": "Fast",
+      "recommendation": "Recommended",
+      "tags": [
+        "peer",
+        "grouping",
+        "networking"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Stop-Service -Name 'p2psvc' -Force -EA SilentlyContinue; Set-Service -Name 'p2psvc' -StartupType Disabled -EA SilentlyContinue",
+      "undoCommand": "Set-Service -Name 'p2psvc' -StartupType Manual -EA SilentlyContinue",
+      "probeCommand": "(Get-Service -Name 'p2psvc' -EA SilentlyContinue).StartType -eq 'Disabled'",
+      "confidence": "High",
+      "why": "Legacy P2P",
+      "whyDE": "Legacy P2P",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-FPS-052",
+      "name": "Disable UPnP Device Host",
+      "nameDE": "UPnP Device Host deaktivieren",
+      "description": "Stop UPnP service",
+      "descriptionDE": "UPnP-Service stoppen",
+      "category": "fps_slots_filled_2",
+      "risk": "Fast",
+      "recommendation": "Verify",
+      "tags": [
+        "upnp",
+        "device",
+        "network"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Stop-Service -Name 'upnphost' -Force -EA SilentlyContinue; Set-Service -Name 'upnphost' -StartupType Disabled -EA SilentlyContinue",
+      "undoCommand": "Set-Service -Name 'upnphost' -StartupType Manual -EA SilentlyContinue",
+      "probeCommand": "(Get-Service -Name 'upnphost' -EA SilentlyContinue).StartType -eq 'Disabled'",
+      "confidence": "Medium",
+      "why": "May break some apps",
+      "whyDE": "Kann einige Apps brechen",
+      "beginnerSafe": false
+    },
+    {
+      "id": "TGF-FPS-053",
+      "name": "Disable SSDP Discovery",
+      "nameDE": "SSDP Discovery deaktivieren",
+      "description": "Stop network discovery",
+      "descriptionDE": "Netzwerk-Discovery stoppen",
+      "category": "fps_slots_filled_2",
+      "risk": "Fast",
+      "recommendation": "Verify",
+      "tags": [
+        "ssdp",
+        "discovery",
+        "upnp"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Stop-Service -Name 'SSDPSRV' -Force -EA SilentlyContinue; Set-Service -Name 'SSDPSRV' -StartupType Disabled -EA SilentlyContinue",
+      "undoCommand": "Set-Service -Name 'SSDPSRV' -StartupType Manual -EA SilentlyContinue",
+      "probeCommand": "(Get-Service -Name 'SSDPSRV' -EA SilentlyContinue).StartType -eq 'Disabled'",
+      "confidence": "High",
+      "why": "Less network traffic",
+      "whyDE": "Weniger Netzwerk-Traffic",
+      "beginnerSafe": false
+    },
+    {
+      "id": "TGF-FPS-054",
+      "name": "Disable Function Discovery Provider Host",
+      "nameDE": "Function Discovery Provider Host deaktivieren",
+      "description": "Stop FD provider",
+      "descriptionDE": "FD-Provider stoppen",
+      "category": "fps_slots_filled_2",
+      "risk": "Fast",
+      "recommendation": "Verify",
+      "tags": [
+        "fdphost",
+        "discovery",
+        "network"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Stop-Service -Name 'fdPHost' -Force -EA SilentlyContinue; Set-Service -Name 'fdPHost' -StartupType Disabled -EA SilentlyContinue",
+      "undoCommand": "Set-Service -Name 'fdPHost' -StartupType Manual -EA SilentlyContinue",
+      "probeCommand": "(Get-Service -Name 'fdPHost' -EA SilentlyContinue).StartType -eq 'Disabled'",
+      "confidence": "High",
+      "why": "Less discovery overhead",
+      "whyDE": "Weniger Discovery-Overhead",
+      "beginnerSafe": false
+    },
+    {
+      "id": "TGF-FPS-055",
+      "name": "Disable Function Discovery Resource Publication",
+      "nameDE": "Function Discovery Resource Publication deaktivieren",
+      "description": "Stop FD publication",
+      "descriptionDE": "FD-Publication stoppen",
+      "category": "fps_slots_filled_2",
+      "risk": "Fast",
+      "recommendation": "Verify",
+      "tags": [
+        "fdrespub",
+        "publication",
+        "network"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Stop-Service -Name 'FDResPub' -Force -EA SilentlyContinue; Set-Service -Name 'FDResPub' -StartupType Disabled -EA SilentlyContinue",
+      "undoCommand": "Set-Service -Name 'FDResPub' -StartupType Manual -EA SilentlyContinue",
+      "probeCommand": "(Get-Service -Name 'FDResPub' -EA SilentlyContinue).StartType -eq 'Disabled'",
+      "confidence": "High",
+      "why": "Not sharing this PC",
+      "whyDE": "Diesen PC nicht teilen",
+      "beginnerSafe": false
+    },
+    {
+      "id": "TGF-FPS-056",
+      "name": "Disable IP Helper",
+      "nameDE": "IP Helper deaktivieren",
+      "description": "Stop IPv6 tunneling",
+      "descriptionDE": "IPv6-Tunneling stoppen",
+      "category": "fps_slots_filled_2",
+      "risk": "Fast",
+      "recommendation": "Verify",
+      "tags": [
+        "iphelper",
+        "ipv6",
+        "tunnel"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Stop-Service -Name 'iphlpsvc' -Force -EA SilentlyContinue; Set-Service -Name 'iphlpsvc' -StartupType Disabled -EA SilentlyContinue",
+      "undoCommand": "Set-Service -Name 'iphlpsvc' -StartupType Automatic -EA SilentlyContinue; Start-Service -Name 'iphlpsvc' -EA SilentlyContinue",
+      "probeCommand": "(Get-Service -Name 'iphlpsvc' -EA SilentlyContinue).StartType -eq 'Disabled'",
+      "confidence": "Medium",
+      "why": "May break some IPv6",
+      "whyDE": "Kann einiges IPv6 brechen",
+      "beginnerSafe": false
+    },
+    {
+      "id": "TGF-FPS-057",
+      "name": "Disable SNMP Trap",
+      "nameDE": "SNMP Trap deaktivieren",
+      "description": "Stop SNMP traps",
+      "descriptionDE": "SNMP-Traps stoppen",
+      "category": "fps_slots_filled_2",
+      "risk": "Fast",
+      "recommendation": "Recommended",
+      "tags": [
+        "snmp",
+        "trap",
+        "monitoring"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Stop-Service -Name 'SNMPTRAP' -Force -EA SilentlyContinue; Set-Service -Name 'SNMPTRAP' -StartupType Disabled -EA SilentlyContinue",
+      "undoCommand": "Set-Service -Name 'SNMPTRAP' -StartupType Manual -EA SilentlyContinue",
+      "probeCommand": "(Get-Service -Name 'SNMPTRAP' -EA SilentlyContinue).StartType -eq 'Disabled'",
+      "confidence": "High",
+      "why": "Enterprise monitoring only",
+      "whyDE": "Nur Enterprise-Monitoring",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-FPS-058",
+      "name": "Disable Routing and Remote Access",
+      "nameDE": "Routing and Remote Access deaktivieren",
+      "description": "Stop RRAS service",
+      "descriptionDE": "RRAS-Service stoppen",
+      "category": "fps_slots_filled_2",
+      "risk": "Fast",
+      "recommendation": "Recommended",
+      "tags": [
+        "routing",
+        "rras",
+        "vpn"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Stop-Service -Name 'RemoteAccess' -Force -EA SilentlyContinue; Set-Service -Name 'RemoteAccess' -StartupType Disabled -EA SilentlyContinue",
+      "undoCommand": "Set-Service -Name 'RemoteAccess' -StartupType Manual -EA SilentlyContinue",
+      "probeCommand": "(Get-Service -Name 'RemoteAccess' -EA SilentlyContinue).StartType -eq 'Disabled'",
+      "confidence": "High",
+      "why": "Not a router",
+      "whyDE": "Kein Router",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-FPS-059",
+      "name": "Disable WinRM Service",
+      "nameDE": "WinRM Service deaktivieren",
+      "description": "Stop remote management",
+      "descriptionDE": "Remote-Management stoppen",
+      "category": "fps_slots_filled_2",
+      "risk": "Fast",
+      "recommendation": "Recommended",
+      "tags": [
+        "winrm",
+        "remote",
+        "management"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Stop-Service -Name 'WinRM' -Force -EA SilentlyContinue; Set-Service -Name 'WinRM' -StartupType Disabled -EA SilentlyContinue",
+      "undoCommand": "Set-Service -Name 'WinRM' -StartupType Manual -EA SilentlyContinue",
+      "probeCommand": "(Get-Service -Name 'WinRM' -EA SilentlyContinue).StartType -eq 'Disabled'",
+      "confidence": "High",
+      "why": "No remote management",
+      "whyDE": "Kein Remote-Management",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-FPS-060",
+      "name": "Disable Link-Layer Topology Discovery Mapper",
+      "nameDE": "Link-Layer Topology Discovery Mapper deaktivieren",
+      "description": "Stop LLTD mapper",
+      "descriptionDE": "LLTD-Mapper stoppen",
+      "category": "fps_slots_filled_2",
+      "risk": "Fast",
+      "recommendation": "Recommended",
+      "tags": [
+        "lltd",
+        "topology",
+        "discovery"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Stop-Service -Name 'lltdsvc' -Force -EA SilentlyContinue; Set-Service -Name 'lltdsvc' -StartupType Disabled -EA SilentlyContinue",
+      "undoCommand": "Set-Service -Name 'lltdsvc' -StartupType Manual -EA SilentlyContinue",
+      "probeCommand": "(Get-Service -Name 'lltdsvc' -EA SilentlyContinue).StartType -eq 'Disabled'",
+      "confidence": "High",
+      "why": "No network mapping needed",
+      "whyDE": "Kein Netzwerk-Mapping benötigt",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-FPS-061",
+      "name": "Disable Hyper-V Services",
+      "nameDE": "Hyper-V Services deaktivieren",
+      "description": "Stop all Hyper-V services",
+      "descriptionDE": "Alle Hyper-V Services stoppen",
+      "category": "fps_slots_filled_2",
+      "risk": "Fast",
+      "recommendation": "Recommended",
+      "tags": [
+        "hyperv",
+        "vm",
+        "virtualization"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": true,
+      "applyCommand": "Get-Service -Name '*vmickvp*','*vmicguestinterface*','*vmicshutdown*','*vmicheartbeat*','*vmicvmsession*','*vmicrdv*','*vmictimesync*','*vmicvss*','HvHost' -EA SilentlyContinue | Stop-Service -Force -EA SilentlyContinue; Get-Service -Name '*vmickvp*','*vmicguestinterface*','*vmicshutdown*','*vmicheartbeat*','*vmicvmsession*','*vmicrdv*','*vmictimesync*','*vmicvss*','HvHost' -EA SilentlyContinue | Set-Service -StartupType Disabled -EA SilentlyContinue",
+      "undoCommand": "Get-Service -Name '*vmickvp*','*vmicguestinterface*','*vmicshutdown*','*vmicheartbeat*','*vmicvmsession*','*vmicrdv*','*vmictimesync*','*vmicvss*','HvHost' -EA SilentlyContinue | Set-Service -StartupType Manual -EA SilentlyContinue",
+      "probeCommand": "$true",
+      "confidence": "High",
+      "why": "Not running VMs",
+      "whyDE": "Keine VMs ausführen",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-FPS-062",
+      "name": "Disable QWAVE Service",
+      "nameDE": "QWAVE Service deaktivieren",
+      "description": "Stop QoS for audio/video",
+      "descriptionDE": "QoS für Audio/Video stoppen",
+      "category": "fps_slots_filled_2",
+      "risk": "Fast",
+      "recommendation": "Verify",
+      "tags": [
+        "qwave",
+        "qos",
+        "multimedia"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Stop-Service -Name 'QWAVE' -Force -EA SilentlyContinue; Set-Service -Name 'QWAVE' -StartupType Disabled -EA SilentlyContinue",
+      "undoCommand": "Set-Service -Name 'QWAVE' -StartupType Manual -EA SilentlyContinue",
+      "probeCommand": "(Get-Service -Name 'QWAVE' -EA SilentlyContinue).StartType -eq 'Disabled'",
+      "confidence": "High",
+      "why": "May affect VR audio",
+      "whyDE": "Kann VR-Audio beeinflussen",
+      "beginnerSafe": false
+    }
+  ]
+}

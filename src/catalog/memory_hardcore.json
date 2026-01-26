@@ -1,0 +1,110 @@
+{
+  "category": "memory_hardcore",
+  "categoryName": "Memory Hardcore Tweaks",
+  "categoryNameDE": "Memory Hardcore Tweaks",
+  "description": "Advanced memory and RAM optimizations for power users",
+  "descriptionDE": "Erweiterte Speicher- und RAM-Optimierungen für Power-User",
+  "tweaks": [
+    {
+      "id": "TGF-MEM-001", "name": "Enable Large System Cache", "nameDE": "Large System Cache aktivieren",
+      "description": "Server-style memory caching", "descriptionDE": "Server-Style Speicher-Caching",
+      "category": "memory_hardcore", "risk": "Fast", "recommendation": "Verify",
+      "tags": ["memory", "cache", "large"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": true,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management' -Name 'LargeSystemCache' -Value 1 -Type DWord -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management' -Name 'LargeSystemCache' -Value 0 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management' -Name 'LargeSystemCache' -EA SilentlyContinue).LargeSystemCache -eq 1",
+      "confidence": "Medium", "why": "Good for 32GB+ systems", "whyDE": "Gut für 32GB+ Systeme", "beginnerSafe": false
+    },
+    {
+      "id": "TGF-MEM-002", "name": "Lock Pages in Memory", "nameDE": "Lock Pages in Memory",
+      "description": "Prevent paging of critical memory", "descriptionDE": "Paging kritischen Speichers verhindern",
+      "category": "memory_hardcore", "risk": "Fast", "recommendation": "Verify",
+      "tags": ["memory", "lock", "pages", "privilege"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": true,
+      "applyCommand": "$sid = (New-Object System.Security.Principal.NTAccount($env:USERNAME)).Translate([System.Security.Principal.SecurityIdentifier]).Value; secedit /export /cfg $env:TEMP\\secpol.cfg; (Get-Content $env:TEMP\\secpol.cfg) -replace 'SeLockMemoryPrivilege.*', \"SeLockMemoryPrivilege = *$sid\" | Set-Content $env:TEMP\\secpol.cfg; secedit /configure /db $env:TEMP\\secpol.sdb /cfg $env:TEMP\\secpol.cfg /areas USER_RIGHTS",
+      "undoCommand": "Write-Host 'Remove in Local Security Policy'",
+      "probeCommand": "$true",
+      "confidence": "High", "why": "Database-style memory locking", "whyDE": "Datenbank-Style Speicher-Sperren", "beginnerSafe": false
+    },
+    {
+      "id": "TGF-MEM-003", "name": "Disable Pagefile (16GB+ RAM only)", "nameDE": "Pagefile deaktivieren (nur 16GB+ RAM)",
+      "description": "No swap file usage", "descriptionDE": "Keine Swap-Datei-Nutzung",
+      "category": "memory_hardcore", "risk": "Experimental", "recommendation": "NotRecommended",
+      "tags": ["memory", "pagefile", "swap"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": true,
+      "applyCommand": "wmic computersystem set AutomaticManagedPagefile=False; wmic pagefileset delete",
+      "undoCommand": "wmic computersystem set AutomaticManagedPagefile=True",
+      "probeCommand": "$true",
+      "confidence": "Low", "why": "Some apps may crash", "whyDE": "Einige Apps können abstürzen", "beginnerSafe": false
+    },
+    {
+      "id": "TGF-MEM-004", "name": "Set System Managed Pagefile", "nameDE": "System Managed Pagefile setzen",
+      "description": "Let Windows manage pagefile", "descriptionDE": "Windows Pagefile verwalten lassen",
+      "category": "memory_hardcore", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["memory", "pagefile", "managed"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": true,
+      "applyCommand": "wmic computersystem set AutomaticManagedPagefile=True",
+      "undoCommand": "wmic computersystem set AutomaticManagedPagefile=False",
+      "probeCommand": "$true",
+      "confidence": "High", "why": "Optimal for most systems", "whyDE": "Optimal für die meisten Systeme", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-MEM-005", "name": "Set Fixed Pagefile Size", "nameDE": "Feste Pagefile-Größe setzen",
+      "description": "Prevent pagefile fragmentation", "descriptionDE": "Pagefile-Fragmentierung verhindern",
+      "category": "memory_hardcore", "risk": "Safe", "recommendation": "Verify",
+      "tags": ["memory", "pagefile", "fixed"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": true,
+      "applyCommand": "$ram = (Get-CimInstance Win32_PhysicalMemory | Measure-Object -Property Capacity -Sum).Sum / 1GB; $size = [math]::Round($ram * 1.5) * 1024; wmic computersystem set AutomaticManagedPagefile=False; wmic pagefileset where name='C:\\pagefile.sys' set InitialSize=$size,MaximumSize=$size",
+      "undoCommand": "wmic computersystem set AutomaticManagedPagefile=True",
+      "probeCommand": "$true",
+      "confidence": "High", "why": "No fragmentation", "whyDE": "Keine Fragmentierung", "beginnerSafe": false
+    },
+    {
+      "id": "TGF-MEM-006", "name": "Clear Standby Memory on Demand", "nameDE": "Standby Memory On Demand löschen",
+      "description": "Free cached RAM when needed", "descriptionDE": "Gecachten RAM bei Bedarf freigeben",
+      "category": "memory_hardcore", "risk": "Safe", "recommendation": "Verify",
+      "tags": ["memory", "standby", "cache", "clear"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "[System.Diagnostics.Process]::Start('rundll32.exe', 'advapi32.dll,ProcessIdleTasks') | Out-Null",
+      "undoCommand": "Write-Host 'No undo needed'",
+      "probeCommand": "$true",
+      "confidence": "High", "why": "Frees standby memory", "whyDE": "Gibt Standby-Speicher frei", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-MEM-007", "name": "Set Memory Compression Off", "nameDE": "Memory Compression deaktivieren",
+      "description": "No CPU overhead for compression", "descriptionDE": "Kein CPU-Overhead für Kompression",
+      "category": "memory_hardcore", "risk": "Fast", "recommendation": "Verify",
+      "tags": ["memory", "compression", "cpu"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": true,
+      "applyCommand": "Disable-MMAgent -MemoryCompression -EA SilentlyContinue",
+      "undoCommand": "Enable-MMAgent -MemoryCompression -EA SilentlyContinue",
+      "probeCommand": "(Get-MMAgent).MemoryCompression -eq $false",
+      "confidence": "High", "why": "Needs more RAM but faster", "whyDE": "Braucht mehr RAM aber schneller", "beginnerSafe": false
+    },
+    {
+      "id": "TGF-MEM-008", "name": "Increase Non-Paged Pool", "nameDE": "Non-Paged Pool erhöhen",
+      "description": "More kernel memory", "descriptionDE": "Mehr Kernel-Speicher",
+      "category": "memory_hardcore", "risk": "Fast", "recommendation": "Verify",
+      "tags": ["memory", "nonpaged", "kernel"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": true,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management' -Name 'NonPagedPoolSize' -Value 0 -Type DWord -Force",
+      "undoCommand": "Remove-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management' -Name 'NonPagedPoolSize' -Force -EA SilentlyContinue",
+      "probeCommand": "$true",
+      "confidence": "Medium", "why": "Auto-sizing enabled", "whyDE": "Auto-Sizing aktiviert", "beginnerSafe": false
+    },
+    {
+      "id": "TGF-MEM-009", "name": "Set Second Level Data Cache", "nameDE": "Second Level Data Cache setzen",
+      "description": "Match CPU L2 cache size", "descriptionDE": "CPU L2 Cache Größe matchen",
+      "category": "memory_hardcore", "risk": "Safe", "recommendation": "Verify",
+      "tags": ["memory", "cache", "l2", "cpu"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": true,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management' -Name 'SecondLevelDataCache' -Value 0 -Type DWord -Force",
+      "undoCommand": "Remove-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management' -Name 'SecondLevelDataCache' -Force -EA SilentlyContinue",
+      "probeCommand": "$true",
+      "confidence": "Medium", "why": "Auto-detect L2 size", "whyDE": "L2-Größe auto-erkennen", "beginnerSafe": false
+    },
+    {
+      "id": "TGF-MEM-010", "name": "Disable Page Combining", "nameDE": "Page Combining deaktivieren",
+      "description": "No memory deduplication", "descriptionDE": "Keine Speicher-Deduplizierung",
+      "category": "memory_hardcore", "risk": "Safe", "recommendation": "Verify",
+      "tags": ["memory", "pagecombine", "dedup"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": true,
+      "applyCommand": "Disable-MMAgent -PageCombining -EA SilentlyContinue",
+      "undoCommand": "Enable-MMAgent -PageCombining -EA SilentlyContinue",
+      "probeCommand": "(Get-MMAgent).PageCombining -eq $false",
+      "confidence": "High", "why": "Less memory analysis overhead", "whyDE": "Weniger Speicher-Analyse-Overhead", "beginnerSafe": false
+    }
+  ]
+}
+

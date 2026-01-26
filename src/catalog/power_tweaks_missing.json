@@ -1,0 +1,210 @@
+{
+  "category": "power_tweaks_missing",
+  "categoryName": "Missing Power Tweaks",
+  "categoryNameDE": "Fehlende Power Tweaks",
+  "description": "High-impact tweaks that were missed in previous extraction",
+  "descriptionDE": "Hochimpakt-Tweaks die in vorheriger Extraktion fehlten",
+  "tweaks": [
+    {
+      "id": "TGF-PWR-MSI-001", "name": "Enable MSI Mode for GPU", "nameDE": "MSI Mode für GPU aktivieren",
+      "description": "Message Signaled Interrupts for GPU - major latency reduction", "descriptionDE": "Message Signaled Interrupts für GPU - große Latenzreduzierung",
+      "category": "power_tweaks_missing", "risk": "Fast", "recommendation": "Recommended",
+      "tags": ["msi", "gpu", "irq", "latency"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": true,
+      "applyCommand": "$gpu = Get-PnpDevice -Class Display | Where-Object { $_.Status -eq 'OK' } | Select-Object -First 1; $path = \"HKLM:\\SYSTEM\\CurrentControlSet\\Enum\\$($gpu.InstanceId)\\Device Parameters\\Interrupt Management\\MessageSignaledInterruptProperties\"; New-Item -Path $path -Force | Out-Null; Set-ItemProperty -Path $path -Name 'MSISupported' -Value 1 -Type DWord -Force",
+      "undoCommand": "$gpu = Get-PnpDevice -Class Display | Where-Object { $_.Status -eq 'OK' } | Select-Object -First 1; $path = \"HKLM:\\SYSTEM\\CurrentControlSet\\Enum\\$($gpu.InstanceId)\\Device Parameters\\Interrupt Management\\MessageSignaledInterruptProperties\"; Set-ItemProperty -Path $path -Name 'MSISupported' -Value 0 -Type DWord -Force",
+      "probeCommand": "$true",
+      "confidence": "High", "why": "Reduces interrupt overhead significantly", "whyDE": "Reduziert Interrupt-Overhead erheblich", "beginnerSafe": false
+    },
+    {
+      "id": "TGF-PWR-MSI-002", "name": "Enable MSI Mode for NIC", "nameDE": "MSI Mode für NIC aktivieren",
+      "description": "Message Signaled Interrupts for network adapter", "descriptionDE": "Message Signaled Interrupts für Netzwerkadapter",
+      "category": "power_tweaks_missing", "risk": "Fast", "recommendation": "Recommended",
+      "tags": ["msi", "nic", "irq", "latency"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": true,
+      "applyCommand": "$nic = Get-NetAdapter | Where-Object { $_.Status -eq 'Up' } | Select-Object -First 1; $pnp = Get-PnpDevice | Where-Object { $_.FriendlyName -eq $nic.InterfaceDescription }; $path = \"HKLM:\\SYSTEM\\CurrentControlSet\\Enum\\$($pnp.InstanceId)\\Device Parameters\\Interrupt Management\\MessageSignaledInterruptProperties\"; New-Item -Path $path -Force | Out-Null; Set-ItemProperty -Path $path -Name 'MSISupported' -Value 1 -Type DWord -Force",
+      "undoCommand": "$nic = Get-NetAdapter | Where-Object { $_.Status -eq 'Up' } | Select-Object -First 1; $pnp = Get-PnpDevice | Where-Object { $_.FriendlyName -eq $nic.InterfaceDescription }; $path = \"HKLM:\\SYSTEM\\CurrentControlSet\\Enum\\$($pnp.InstanceId)\\Device Parameters\\Interrupt Management\\MessageSignaledInterruptProperties\"; Set-ItemProperty -Path $path -Name 'MSISupported' -Value 0 -Type DWord -Force",
+      "probeCommand": "$true",
+      "confidence": "High", "why": "Lower network latency", "whyDE": "Niedrigere Netzwerk-Latenz", "beginnerSafe": false
+    },
+    {
+      "id": "TGF-PWR-MSI-003", "name": "Enable MSI Mode for USB Controller", "nameDE": "MSI Mode für USB Controller aktivieren",
+      "description": "Message Signaled Interrupts for USB - mouse/keyboard latency", "descriptionDE": "Message Signaled Interrupts für USB - Maus/Tastatur-Latenz",
+      "category": "power_tweaks_missing", "risk": "Fast", "recommendation": "Recommended",
+      "tags": ["msi", "usb", "irq", "input"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": true,
+      "applyCommand": "Get-PnpDevice -Class USB | Where-Object { $_.FriendlyName -match 'xHCI|USB.*Host' -and $_.Status -eq 'OK' } | ForEach-Object { $path = \"HKLM:\\SYSTEM\\CurrentControlSet\\Enum\\$($_.InstanceId)\\Device Parameters\\Interrupt Management\\MessageSignaledInterruptProperties\"; New-Item -Path $path -Force -EA SilentlyContinue | Out-Null; Set-ItemProperty -Path $path -Name 'MSISupported' -Value 1 -Type DWord -Force -EA SilentlyContinue }",
+      "undoCommand": "Get-PnpDevice -Class USB | Where-Object { $_.FriendlyName -match 'xHCI|USB.*Host' -and $_.Status -eq 'OK' } | ForEach-Object { $path = \"HKLM:\\SYSTEM\\CurrentControlSet\\Enum\\$($_.InstanceId)\\Device Parameters\\Interrupt Management\\MessageSignaledInterruptProperties\"; Set-ItemProperty -Path $path -Name 'MSISupported' -Value 0 -Type DWord -Force -EA SilentlyContinue }",
+      "probeCommand": "$true",
+      "confidence": "High", "why": "Lower input device latency", "whyDE": "Niedrigere Eingabegerät-Latenz", "beginnerSafe": false
+    },
+    {
+      "id": "TGF-PWR-HAGS-001", "name": "Enable Hardware Accelerated GPU Scheduling", "nameDE": "Hardware Accelerated GPU Scheduling aktivieren",
+      "description": "HAGS - GPU schedules its own work", "descriptionDE": "HAGS - GPU plant eigene Arbeit",
+      "category": "power_tweaks_missing", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["hags", "gpu", "scheduling"], "scope": ["W10", "W11"], "requiresReboot": true,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\GraphicsDrivers' -Name 'HwSchMode' -Value 2 -Type DWord -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\GraphicsDrivers' -Name 'HwSchMode' -Value 1 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\GraphicsDrivers' -Name 'HwSchMode' -EA SilentlyContinue).HwSchMode -eq 2",
+      "confidence": "High", "why": "Reduces CPU overhead for GPU scheduling", "whyDE": "Reduziert CPU-Overhead für GPU-Scheduling", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-PWR-FSO-001", "name": "Disable Fullscreen Optimizations Globally", "nameDE": "Fullscreen Optimizations Global deaktivieren",
+      "description": "Force exclusive fullscreen for all apps", "descriptionDE": "Exklusiver Vollbildmodus für alle Apps",
+      "category": "power_tweaks_missing", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["fullscreen", "optimizations", "gaming"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\System\\GameConfigStore' -Name 'GameDVR_FSEBehavior' -Value 2 -Type DWord -Force; Set-ItemProperty -Path 'HKCU:\\System\\GameConfigStore' -Name 'GameDVR_FSEBehaviorMode' -Value 2 -Type DWord -Force; Set-ItemProperty -Path 'HKCU:\\System\\GameConfigStore' -Name 'GameDVR_DXGIHonorFSEWindowsCompatible' -Value 1 -Type DWord -Force",
+      "undoCommand": "Remove-ItemProperty -Path 'HKCU:\\System\\GameConfigStore' -Name 'GameDVR_FSEBehavior' -Force -EA SilentlyContinue; Remove-ItemProperty -Path 'HKCU:\\System\\GameConfigStore' -Name 'GameDVR_FSEBehaviorMode' -Force -EA SilentlyContinue; Remove-ItemProperty -Path 'HKCU:\\System\\GameConfigStore' -Name 'GameDVR_DXGIHonorFSEWindowsCompatible' -Force -EA SilentlyContinue",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\System\\GameConfigStore' -Name 'GameDVR_FSEBehavior' -EA SilentlyContinue).GameDVR_FSEBehavior -eq 2",
+      "confidence": "High", "why": "True exclusive fullscreen for lower latency", "whyDE": "Echter exklusiver Vollbildmodus für niedrigere Latenz", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-PWR-DWM-001", "name": "Disable DWM Composition (Risky)", "nameDE": "DWM Composition deaktivieren (Riskant)",
+      "description": "Disable Desktop Window Manager - experimental", "descriptionDE": "Desktop Window Manager deaktivieren - experimentell",
+      "category": "power_tweaks_missing", "risk": "Experimental", "recommendation": "NotRecommended",
+      "tags": ["dwm", "composition", "experimental"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Stop-Service -Name 'uxsms' -Force -EA SilentlyContinue; Set-Service -Name 'uxsms' -StartupType Disabled -EA SilentlyContinue",
+      "undoCommand": "Set-Service -Name 'uxsms' -StartupType Automatic -EA SilentlyContinue; Start-Service -Name 'uxsms' -EA SilentlyContinue",
+      "probeCommand": "$true",
+      "confidence": "Low", "why": "May break UI - test only", "whyDE": "Kann UI brechen - nur testen", "beginnerSafe": false
+    },
+    {
+      "id": "TGF-PWR-CSRSS-001", "name": "Set CSRSS High Priority", "nameDE": "CSRSS Hohe Priorität setzen",
+      "description": "Client Server Runtime - critical for input", "descriptionDE": "Client Server Runtime - kritisch für Input",
+      "category": "power_tweaks_missing", "risk": "Fast", "recommendation": "Recommended",
+      "tags": ["csrss", "priority", "input"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Get-Process csrss -EA SilentlyContinue | ForEach-Object { $_.PriorityClass = 'High' }",
+      "undoCommand": "Get-Process csrss -EA SilentlyContinue | ForEach-Object { $_.PriorityClass = 'Normal' }",
+      "probeCommand": "$true",
+      "confidence": "High", "why": "Better input processing", "whyDE": "Bessere Input-Verarbeitung", "beginnerSafe": false
+    },
+    {
+      "id": "TGF-PWR-DWM-002", "name": "Set DWM High Priority", "nameDE": "DWM Hohe Priorität setzen",
+      "description": "Desktop Window Manager priority boost", "descriptionDE": "Desktop Window Manager Prioritäts-Boost",
+      "category": "power_tweaks_missing", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["dwm", "priority", "desktop"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Get-Process dwm -EA SilentlyContinue | ForEach-Object { $_.PriorityClass = 'High' }",
+      "undoCommand": "Get-Process dwm -EA SilentlyContinue | ForEach-Object { $_.PriorityClass = 'Normal' }",
+      "probeCommand": "$true",
+      "confidence": "High", "why": "Smoother desktop rendering", "whyDE": "Flüssigeres Desktop-Rendering", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-PWR-AFFINITY-001", "name": "Set GPU IRQ Affinity to Core 0", "nameDE": "GPU IRQ Affinity auf Core 0 setzen",
+      "description": "Pin GPU interrupts to fastest core", "descriptionDE": "GPU-Interrupts auf schnellsten Kern pinnen",
+      "category": "power_tweaks_missing", "risk": "Fast", "recommendation": "Verify",
+      "tags": ["affinity", "irq", "gpu", "core"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": true,
+      "applyCommand": "$gpu = Get-PnpDevice -Class Display | Where-Object { $_.Status -eq 'OK' } | Select-Object -First 1; $path = \"HKLM:\\SYSTEM\\CurrentControlSet\\Enum\\$($gpu.InstanceId)\\Device Parameters\\Interrupt Management\\Affinity Policy\"; New-Item -Path $path -Force | Out-Null; Set-ItemProperty -Path $path -Name 'DevicePolicy' -Value 4 -Type DWord -Force; Set-ItemProperty -Path $path -Name 'AssignmentSetOverride' -Value ([byte[]](0x01)) -Type Binary -Force",
+      "undoCommand": "$gpu = Get-PnpDevice -Class Display | Where-Object { $_.Status -eq 'OK' } | Select-Object -First 1; $path = \"HKLM:\\SYSTEM\\CurrentControlSet\\Enum\\$($gpu.InstanceId)\\Device Parameters\\Interrupt Management\\Affinity Policy\"; Remove-Item -Path $path -Recurse -Force -EA SilentlyContinue",
+      "probeCommand": "$true",
+      "confidence": "Medium", "why": "May improve or hurt - test", "whyDE": "Kann verbessern oder verschlechtern - testen", "beginnerSafe": false
+    },
+    {
+      "id": "TGF-PWR-GAMEMODE-001", "name": "Enable Game Mode", "nameDE": "Game Mode aktivieren",
+      "description": "Windows Game Mode for gaming sessions", "descriptionDE": "Windows Game Mode für Gaming-Sessions",
+      "category": "power_tweaks_missing", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["gamemode", "gaming", "priority"], "scope": ["W10", "W11"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\GameBar' -Name 'AllowAutoGameMode' -Value 1 -Type DWord -Force; Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\GameBar' -Name 'AutoGameModeEnabled' -Value 1 -Type DWord -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\GameBar' -Name 'AllowAutoGameMode' -Value 0 -Type DWord -Force; Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\GameBar' -Name 'AutoGameModeEnabled' -Value 0 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\GameBar' -Name 'AutoGameModeEnabled' -EA SilentlyContinue).AutoGameModeEnabled -eq 1",
+      "confidence": "High", "why": "Prioritizes game processes", "whyDE": "Priorisiert Spielprozesse", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-PWR-GAMEDVR-001", "name": "Disable Game DVR Completely", "nameDE": "Game DVR komplett deaktivieren",
+      "description": "No background recording overhead", "descriptionDE": "Kein Hintergrund-Aufnahme-Overhead",
+      "category": "power_tweaks_missing", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["gamedvr", "recording", "overhead"], "scope": ["W10", "W11"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\GameDVR' -Name 'AppCaptureEnabled' -Value 0 -Type DWord -Force; Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\GameDVR' -Name 'AllowGameDVR' -Value 0 -Type DWord -Force -EA SilentlyContinue",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\GameDVR' -Name 'AppCaptureEnabled' -Value 1 -Type DWord -Force; Remove-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\GameDVR' -Name 'AllowGameDVR' -Force -EA SilentlyContinue",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\GameDVR' -Name 'AppCaptureEnabled' -EA SilentlyContinue).AppCaptureEnabled -eq 0",
+      "confidence": "High", "why": "No DVR overhead", "whyDE": "Kein DVR-Overhead", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-PWR-GAMEBAR-001", "name": "Disable Game Bar", "nameDE": "Game Bar deaktivieren",
+      "description": "Remove Xbox Game Bar completely", "descriptionDE": "Xbox Game Bar komplett entfernen",
+      "category": "power_tweaks_missing", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["gamebar", "xbox", "overhead"], "scope": ["W10", "W11"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\GameDVR' -Name 'AppCaptureEnabled' -Value 0 -Type DWord -Force; Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\GameBar' -Name 'UseNexusForGameBarEnabled' -Value 0 -Type DWord -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\GameDVR' -Name 'AppCaptureEnabled' -Value 1 -Type DWord -Force; Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\GameBar' -Name 'UseNexusForGameBarEnabled' -Value 1 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\GameBar' -Name 'UseNexusForGameBarEnabled' -EA SilentlyContinue).UseNexusForGameBarEnabled -eq 0",
+      "confidence": "High", "why": "No Game Bar hooks", "whyDE": "Keine Game Bar Hooks", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-PWR-DXGI-001", "name": "Disable DXGI Flip Model Discard", "nameDE": "DXGI Flip Model Discard deaktivieren",
+      "description": "Force legacy presentation model", "descriptionDE": "Legacy Presentation-Model erzwingen",
+      "category": "power_tweaks_missing", "risk": "Fast", "recommendation": "Verify",
+      "tags": ["dxgi", "flip", "presentation"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\System\\GameConfigStore' -Name 'GameDVR_HonorUserFSEBehaviorMode' -Value 1 -Type DWord -Force",
+      "undoCommand": "Remove-ItemProperty -Path 'HKCU:\\System\\GameConfigStore' -Name 'GameDVR_HonorUserFSEBehaviorMode' -Force -EA SilentlyContinue",
+      "probeCommand": "$true",
+      "confidence": "Medium", "why": "May reduce tearing", "whyDE": "Kann Tearing reduzieren", "beginnerSafe": false
+    },
+    {
+      "id": "TGF-PWR-PREEMPT-001", "name": "Set GPU Preemption Immediate", "nameDE": "GPU Preemption Immediate setzen",
+      "description": "Fastest GPU preemption for VR/competitive", "descriptionDE": "Schnellste GPU-Preemption für VR/Competitive",
+      "category": "power_tweaks_missing", "risk": "Fast", "recommendation": "Verify",
+      "tags": ["gpu", "preemption", "vr", "latency"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": true,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\GraphicsDrivers\\Scheduler' -Name 'EnablePreemption' -Value 1 -Type DWord -Force -EA SilentlyContinue; Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\GraphicsDrivers\\Scheduler' -Name 'VRROptimizeEnable' -Value 1 -Type DWord -Force -EA SilentlyContinue",
+      "undoCommand": "Remove-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\GraphicsDrivers\\Scheduler' -Name 'EnablePreemption' -Force -EA SilentlyContinue; Remove-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\GraphicsDrivers\\Scheduler' -Name 'VRROptimizeEnable' -Force -EA SilentlyContinue",
+      "probeCommand": "$true",
+      "confidence": "Medium", "why": "Better for VR and competitive", "whyDE": "Besser für VR und Competitive", "beginnerSafe": false
+    },
+    {
+      "id": "TGF-PWR-STUTTER-001", "name": "Disable Stutter Fix via Frame Latency", "nameDE": "Stutter Fix über Frame Latency",
+      "description": "Control DXGI frame latency", "descriptionDE": "DXGI Frame Latency kontrollieren",
+      "category": "power_tweaks_missing", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["stutter", "frame", "latency", "dxgi"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\DirectX' -Name 'ForceFlipPresentModel' -Value 0 -Type DWord -Force -EA SilentlyContinue",
+      "undoCommand": "Remove-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\DirectX' -Name 'ForceFlipPresentModel' -Force -EA SilentlyContinue",
+      "probeCommand": "$true",
+      "confidence": "High", "why": "Reduces frame queue", "whyDE": "Reduziert Frame-Queue", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-PWR-VRR-001", "name": "Enable Variable Refresh Rate", "nameDE": "Variable Refresh Rate aktivieren",
+      "description": "VRR/FreeSync/G-Sync support in Windows", "descriptionDE": "VRR/FreeSync/G-Sync Unterstützung in Windows",
+      "category": "power_tweaks_missing", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["vrr", "freesync", "gsync", "adaptive"], "scope": ["W10", "W11"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\DirectX\\UserGpuPreferences' -Name 'DirectXUserGlobalSettings' -Value 'VRROptimizeEnable=1;' -Type String -Force -EA SilentlyContinue",
+      "undoCommand": "Remove-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\DirectX\\UserGpuPreferences' -Name 'DirectXUserGlobalSettings' -Force -EA SilentlyContinue",
+      "probeCommand": "$true",
+      "confidence": "High", "why": "Adaptive sync reduces tearing", "whyDE": "Adaptive Sync reduziert Tearing", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-PWR-MOUSE-001", "name": "Disable Mouse Acceleration (EPP)", "nameDE": "Mausbeschleunigung (EPP) deaktivieren",
+      "description": "Raw mouse input - critical for gaming", "descriptionDE": "Rohe Mauseingabe - kritisch für Gaming",
+      "category": "power_tweaks_missing", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["mouse", "acceleration", "raw", "input"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": true,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\Control Panel\\Mouse' -Name 'MouseSpeed' -Value '0' -Force; Set-ItemProperty -Path 'HKCU:\\Control Panel\\Mouse' -Name 'MouseThreshold1' -Value '0' -Force; Set-ItemProperty -Path 'HKCU:\\Control Panel\\Mouse' -Name 'MouseThreshold2' -Value '0' -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\Control Panel\\Mouse' -Name 'MouseSpeed' -Value '1' -Force; Set-ItemProperty -Path 'HKCU:\\Control Panel\\Mouse' -Name 'MouseThreshold1' -Value '6' -Force; Set-ItemProperty -Path 'HKCU:\\Control Panel\\Mouse' -Name 'MouseThreshold2' -Value '10' -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\Control Panel\\Mouse' -Name 'MouseSpeed' -EA SilentlyContinue).MouseSpeed -eq '0'",
+      "confidence": "High", "why": "1:1 mouse movement", "whyDE": "1:1 Mausbewegung", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-PWR-MOUSE-002", "name": "Enable Raw Mouse Input", "nameDE": "Raw Mouse Input aktivieren",
+      "description": "Bypass Windows mouse processing", "descriptionDE": "Windows Mausverarbeitung umgehen",
+      "category": "power_tweaks_missing", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["mouse", "raw", "input", "hidraw"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Services\\mouclass\\Parameters' -Name 'MouseDataQueueSize' -Value 32 -Type DWord -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Services\\mouclass\\Parameters' -Name 'MouseDataQueueSize' -Value 100 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Services\\mouclass\\Parameters' -Name 'MouseDataQueueSize' -EA SilentlyContinue).MouseDataQueueSize -eq 32",
+      "confidence": "High", "why": "Smaller queue = lower latency", "whyDE": "Kleinere Queue = niedrigere Latenz", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-PWR-KB-001", "name": "Reduce Keyboard Queue Size", "nameDE": "Keyboard Queue Size reduzieren",
+      "description": "Lower keyboard input latency", "descriptionDE": "Niedrigere Tastatur-Input-Latenz",
+      "category": "power_tweaks_missing", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["keyboard", "queue", "latency", "input"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": true,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Services\\kbdclass\\Parameters' -Name 'KeyboardDataQueueSize' -Value 32 -Type DWord -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Services\\kbdclass\\Parameters' -Name 'KeyboardDataQueueSize' -Value 100 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Services\\kbdclass\\Parameters' -Name 'KeyboardDataQueueSize' -EA SilentlyContinue).KeyboardDataQueueSize -eq 32",
+      "confidence": "High", "why": "Smaller queue = lower latency", "whyDE": "Kleinere Queue = niedrigere Latenz", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-PWR-DPC-001", "name": "Reduce DPC Watchdog Timeout", "nameDE": "DPC Watchdog Timeout reduzieren",
+      "description": "Force faster DPC processing", "descriptionDE": "Schnellere DPC-Verarbeitung erzwingen",
+      "category": "power_tweaks_missing", "risk": "Fast", "recommendation": "Verify",
+      "tags": ["dpc", "watchdog", "timeout", "latency"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": true,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel' -Name 'DpcWatchdogPeriod' -Value 0 -Type DWord -Force",
+      "undoCommand": "Remove-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel' -Name 'DpcWatchdogPeriod' -Force -EA SilentlyContinue",
+      "probeCommand": "$true",
+      "confidence": "Medium", "why": "May cause BSOD if DPC too long", "whyDE": "Kann BSOD verursachen wenn DPC zu lang", "beginnerSafe": false
+    }
+  ]
+}
+

@@ -1,0 +1,569 @@
+{
+  "category": "underground_extended",
+  "categoryName": "Underground Extended Tweaks",
+  "categoryNameDE": "Underground Erweiterte Tweaks",
+  "description": "All Underground template slots filled with real obscure tweaks",
+  "descriptionDE": "Alle Underground Template-Slots mit echten obskuren Tweaks gefüllt",
+  "tweaks": [
+    {
+      "id": "TGF-UGX-001",
+      "name": "Disable Windows Search Indexer",
+      "nameDE": "Windows Search Indexer deaktivieren",
+      "description": "Disable search indexing completely",
+      "descriptionDE": "Such-Indexierung komplett deaktivieren",
+      "category": "underground_extended",
+      "risk": "Fast",
+      "recommendation": "Verify",
+      "tags": [
+        "search",
+        "indexer",
+        "disk"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Stop-Service -Name WSearch -Force -EA SilentlyContinue; Set-Service -Name WSearch -StartupType Disabled",
+      "undoCommand": "Set-Service -Name WSearch -StartupType Automatic; Start-Service -Name WSearch",
+      "probeCommand": "(Get-Service -Name WSearch -EA SilentlyContinue).StartType -eq 'Disabled'",
+      "confidence": "High",
+      "why": "No disk I/O from indexing - slower search",
+      "whyDE": "Kein Disk I/O von Indexierung - langsamere Suche",
+      "beginnerSafe": false
+    },
+    {
+      "id": "TGF-UGX-002",
+      "name": "Disable Compatibility Telemetry",
+      "nameDE": "Compatibility Telemetry deaktivieren",
+      "description": "Disable CompatTelRunner.exe",
+      "descriptionDE": "CompatTelRunner.exe deaktivieren",
+      "category": "underground_extended",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "telemetry",
+        "compatibility",
+        "runner"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Disable-ScheduledTask -TaskName '\\Microsoft\\Windows\\Application Experience\\Microsoft Compatibility Appraiser' -EA SilentlyContinue",
+      "undoCommand": "Enable-ScheduledTask -TaskName '\\Microsoft\\Windows\\Application Experience\\Microsoft Compatibility Appraiser' -EA SilentlyContinue",
+      "probeCommand": "(Get-ScheduledTask -TaskName 'Microsoft Compatibility Appraiser' -EA SilentlyContinue).State -eq 'Disabled'",
+      "confidence": "High",
+      "why": "No compatibility telemetry scans",
+      "whyDE": "Keine Kompatibilitäts-Telemetrie Scans",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-UGX-003",
+      "name": "Disable Program Data Updater",
+      "nameDE": "Program Data Updater deaktivieren",
+      "description": "Disable ProgramDataUpdater task",
+      "descriptionDE": "ProgramDataUpdater Task deaktivieren",
+      "category": "underground_extended",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "telemetry",
+        "updater",
+        "task"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Disable-ScheduledTask -TaskName '\\Microsoft\\Windows\\Application Experience\\ProgramDataUpdater' -EA SilentlyContinue",
+      "undoCommand": "Enable-ScheduledTask -TaskName '\\Microsoft\\Windows\\Application Experience\\ProgramDataUpdater' -EA SilentlyContinue",
+      "probeCommand": "(Get-ScheduledTask -TaskName 'ProgramDataUpdater' -EA SilentlyContinue).State -eq 'Disabled'",
+      "confidence": "High",
+      "why": "No program data collection",
+      "whyDE": "Keine Programmdaten-Sammlung",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-UGX-004",
+      "name": "Disable Customer Experience Improvement",
+      "nameDE": "Customer Experience Improvement deaktivieren",
+      "description": "Disable CEIP consolidator task",
+      "descriptionDE": "CEIP Consolidator Task deaktivieren",
+      "category": "underground_extended",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "ceip",
+        "telemetry",
+        "consolidator"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Disable-ScheduledTask -TaskName '\\Microsoft\\Windows\\Customer Experience Improvement Program\\Consolidator' -EA SilentlyContinue",
+      "undoCommand": "Enable-ScheduledTask -TaskName '\\Microsoft\\Windows\\Customer Experience Improvement Program\\Consolidator' -EA SilentlyContinue",
+      "probeCommand": "(Get-ScheduledTask -TaskName 'Consolidator' -EA SilentlyContinue).State -eq 'Disabled'",
+      "confidence": "High",
+      "why": "No CEIP data consolidation",
+      "whyDE": "Keine CEIP-Daten Konsolidierung",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-UGX-005",
+      "name": "Disable USB CEIP",
+      "nameDE": "USB CEIP deaktivieren",
+      "description": "Disable USB telemetry task",
+      "descriptionDE": "USB Telemetrie Task deaktivieren",
+      "category": "underground_extended",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "usb",
+        "ceip",
+        "telemetry"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Disable-ScheduledTask -TaskName '\\Microsoft\\Windows\\Customer Experience Improvement Program\\UsbCeip' -EA SilentlyContinue",
+      "undoCommand": "Enable-ScheduledTask -TaskName '\\Microsoft\\Windows\\Customer Experience Improvement Program\\UsbCeip' -EA SilentlyContinue",
+      "probeCommand": "(Get-ScheduledTask -TaskName 'UsbCeip' -EA SilentlyContinue).State -eq 'Disabled'",
+      "confidence": "High",
+      "why": "No USB telemetry",
+      "whyDE": "Keine USB-Telemetrie",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-UGX-006",
+      "name": "Disable Disk Diagnostic Data Collector",
+      "nameDE": "Disk Diagnostic Data Collector deaktivieren",
+      "description": "Disable DiskDiagnosticDataCollector",
+      "descriptionDE": "DiskDiagnosticDataCollector deaktivieren",
+      "category": "underground_extended",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "disk",
+        "diagnostic",
+        "collector"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Disable-ScheduledTask -TaskName '\\Microsoft\\Windows\\DiskDiagnostic\\Microsoft-Windows-DiskDiagnosticDataCollector' -EA SilentlyContinue",
+      "undoCommand": "Enable-ScheduledTask -TaskName '\\Microsoft\\Windows\\DiskDiagnostic\\Microsoft-Windows-DiskDiagnosticDataCollector' -EA SilentlyContinue",
+      "probeCommand": "(Get-ScheduledTask -TaskName 'Microsoft-Windows-DiskDiagnosticDataCollector' -EA SilentlyContinue).State -eq 'Disabled'",
+      "confidence": "High",
+      "why": "No disk diagnostic data",
+      "whyDE": "Keine Disk-Diagnosedaten",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-UGX-007",
+      "name": "Disable Maps Toast Task",
+      "nameDE": "Maps Toast Task deaktivieren",
+      "description": "Disable MapsToastTask",
+      "descriptionDE": "MapsToastTask deaktivieren",
+      "category": "underground_extended",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "maps",
+        "toast",
+        "notification"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Disable-ScheduledTask -TaskName '\\Microsoft\\Windows\\Maps\\MapsToastTask' -EA SilentlyContinue",
+      "undoCommand": "Enable-ScheduledTask -TaskName '\\Microsoft\\Windows\\Maps\\MapsToastTask' -EA SilentlyContinue",
+      "probeCommand": "(Get-ScheduledTask -TaskName 'MapsToastTask' -EA SilentlyContinue).State -eq 'Disabled'",
+      "confidence": "High",
+      "why": "No Maps notifications",
+      "whyDE": "Keine Maps-Benachrichtigungen",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-UGX-008",
+      "name": "Disable Maps Update Task",
+      "nameDE": "Maps Update Task deaktivieren",
+      "description": "Disable MapsUpdateTask",
+      "descriptionDE": "MapsUpdateTask deaktivieren",
+      "category": "underground_extended",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "maps",
+        "update",
+        "offline"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Disable-ScheduledTask -TaskName '\\Microsoft\\Windows\\Maps\\MapsUpdateTask' -EA SilentlyContinue",
+      "undoCommand": "Enable-ScheduledTask -TaskName '\\Microsoft\\Windows\\Maps\\MapsUpdateTask' -EA SilentlyContinue",
+      "probeCommand": "(Get-ScheduledTask -TaskName 'MapsUpdateTask' -EA SilentlyContinue).State -eq 'Disabled'",
+      "confidence": "High",
+      "why": "No offline maps updates",
+      "whyDE": "Keine Offline-Karten Updates",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-UGX-009",
+      "name": "Disable Family Safety Monitor",
+      "nameDE": "Family Safety Monitor deaktivieren",
+      "description": "Disable FamilySafetyMonitor",
+      "descriptionDE": "FamilySafetyMonitor deaktivieren",
+      "category": "underground_extended",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "family",
+        "safety",
+        "monitor"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Disable-ScheduledTask -TaskName '\\Microsoft\\Windows\\Shell\\FamilySafetyMonitor' -EA SilentlyContinue",
+      "undoCommand": "Enable-ScheduledTask -TaskName '\\Microsoft\\Windows\\Shell\\FamilySafetyMonitor' -EA SilentlyContinue",
+      "probeCommand": "(Get-ScheduledTask -TaskName 'FamilySafetyMonitor' -EA SilentlyContinue).State -eq 'Disabled'",
+      "confidence": "High",
+      "why": "No family safety monitoring",
+      "whyDE": "Kein Family Safety Monitoring",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-UGX-010",
+      "name": "Disable Family Safety Refresh",
+      "nameDE": "Family Safety Refresh deaktivieren",
+      "description": "Disable FamilySafetyRefreshTask",
+      "descriptionDE": "FamilySafetyRefreshTask deaktivieren",
+      "category": "underground_extended",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "family",
+        "safety",
+        "refresh"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Disable-ScheduledTask -TaskName '\\Microsoft\\Windows\\Shell\\FamilySafetyRefreshTask' -EA SilentlyContinue",
+      "undoCommand": "Enable-ScheduledTask -TaskName '\\Microsoft\\Windows\\Shell\\FamilySafetyRefreshTask' -EA SilentlyContinue",
+      "probeCommand": "(Get-ScheduledTask -TaskName 'FamilySafetyRefreshTask' -EA SilentlyContinue).State -eq 'Disabled'",
+      "confidence": "High",
+      "why": "No family safety refresh",
+      "whyDE": "Kein Family Safety Refresh",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-UGX-011",
+      "name": "Disable Speech Model Download",
+      "nameDE": "Speech Model Download deaktivieren",
+      "description": "Disable SpeechModelDownloadTask",
+      "descriptionDE": "SpeechModelDownloadTask deaktivieren",
+      "category": "underground_extended",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "speech",
+        "model",
+        "download"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Disable-ScheduledTask -TaskName '\\Microsoft\\Windows\\Speech\\SpeechModelDownloadTask' -EA SilentlyContinue",
+      "undoCommand": "Enable-ScheduledTask -TaskName '\\Microsoft\\Windows\\Speech\\SpeechModelDownloadTask' -EA SilentlyContinue",
+      "probeCommand": "(Get-ScheduledTask -TaskName 'SpeechModelDownloadTask' -EA SilentlyContinue).State -eq 'Disabled'",
+      "confidence": "High",
+      "why": "No speech model downloads",
+      "whyDE": "Keine Sprachmodell-Downloads",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-UGX-012",
+      "name": "Disable XblGameSave Task",
+      "nameDE": "XblGameSave Task deaktivieren",
+      "description": "Disable XblGameSaveTask",
+      "descriptionDE": "XblGameSaveTask deaktivieren",
+      "category": "underground_extended",
+      "risk": "Safe",
+      "recommendation": "Verify",
+      "tags": [
+        "xbox",
+        "gamesave",
+        "cloud"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Disable-ScheduledTask -TaskName '\\Microsoft\\XblGameSave\\XblGameSaveTask' -EA SilentlyContinue",
+      "undoCommand": "Enable-ScheduledTask -TaskName '\\Microsoft\\XblGameSave\\XblGameSaveTask' -EA SilentlyContinue",
+      "probeCommand": "(Get-ScheduledTask -TaskName 'XblGameSaveTask' -EA SilentlyContinue).State -eq 'Disabled'",
+      "confidence": "High",
+      "why": "No Xbox cloud saves - only if not using Xbox",
+      "whyDE": "Keine Xbox Cloud-Saves - nur wenn Xbox nicht verwendet wird",
+      "beginnerSafe": false
+    },
+    {
+      "id": "TGF-UGX-013",
+      "name": "Disable Maintenance Tasks",
+      "nameDE": "Wartungsaufgaben deaktivieren",
+      "description": "Disable automatic maintenance",
+      "descriptionDE": "Automatische Wartung deaktivieren",
+      "category": "underground_extended",
+      "risk": "Fast",
+      "recommendation": "Verify",
+      "tags": [
+        "maintenance",
+        "automatic",
+        "scheduled"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Schedule\\Maintenance' -Name 'MaintenanceDisabled' -Value 1 -Type DWord -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Schedule\\Maintenance' -Name 'MaintenanceDisabled' -Value 0 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Schedule\\Maintenance' -Name 'MaintenanceDisabled' -EA SilentlyContinue).MaintenanceDisabled -eq 1",
+      "confidence": "Medium",
+      "why": "No automatic maintenance during gaming",
+      "whyDE": "Keine automatische Wartung während Gaming",
+      "beginnerSafe": false
+    },
+    {
+      "id": "TGF-UGX-014",
+      "name": "Disable Defrag Schedule",
+      "nameDE": "Defrag Zeitplan deaktivieren",
+      "description": "Disable scheduled defragmentation",
+      "descriptionDE": "Geplante Defragmentierung deaktivieren",
+      "category": "underground_extended",
+      "risk": "Safe",
+      "recommendation": "Verify",
+      "tags": [
+        "defrag",
+        "schedule",
+        "disk"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Disable-ScheduledTask -TaskName '\\Microsoft\\Windows\\Defrag\\ScheduledDefrag' -EA SilentlyContinue",
+      "undoCommand": "Enable-ScheduledTask -TaskName '\\Microsoft\\Windows\\Defrag\\ScheduledDefrag' -EA SilentlyContinue",
+      "probeCommand": "(Get-ScheduledTask -TaskName 'ScheduledDefrag' -EA SilentlyContinue).State -eq 'Disabled'",
+      "confidence": "High",
+      "why": "SSDs don't need defrag - manual TRIM",
+      "whyDE": "SSDs brauchen kein Defrag - manuelles TRIM",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-UGX-015",
+      "name": "Disable Storage Sense",
+      "nameDE": "Storage Sense deaktivieren",
+      "description": "Disable automatic storage cleanup",
+      "descriptionDE": "Automatische Speicherbereinigung deaktivieren",
+      "category": "underground_extended",
+      "risk": "Safe",
+      "recommendation": "Verify",
+      "tags": [
+        "storage",
+        "sense",
+        "cleanup"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\StorageSense\\Parameters\\StoragePolicy' -Name '01' -Value 0 -Type DWord -Force -EA SilentlyContinue; New-Item -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\StorageSense\\Parameters\\StoragePolicy' -Force -EA SilentlyContinue | Out-Null",
+      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\StorageSense\\Parameters\\StoragePolicy' -Name '01' -Value 1 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\StorageSense\\Parameters\\StoragePolicy' -Name '01' -EA SilentlyContinue).'01' -eq 0",
+      "confidence": "High",
+      "why": "Manual cleanup control",
+      "whyDE": "Manuelle Bereinigungskontrolle",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-UGX-016",
+      "name": "Disable Reserved Storage",
+      "nameDE": "Reserved Storage deaktivieren",
+      "description": "Disable Windows reserved storage",
+      "descriptionDE": "Windows Reserved Storage deaktivieren",
+      "category": "underground_extended",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "reserved",
+        "storage",
+        "disk"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": true,
+      "applyCommand": "DISM /Online /Set-ReservedStorageState /State:Disabled",
+      "undoCommand": "DISM /Online /Set-ReservedStorageState /State:Enabled",
+      "probeCommand": "$true",
+      "confidence": "High",
+      "why": "Frees 7GB disk space",
+      "whyDE": "Gibt 7GB Speicherplatz frei",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-UGX-017",
+      "name": "Set SvcHost Split Threshold",
+      "nameDE": "SvcHost Split Threshold setzen",
+      "description": "Reduce service host process splitting",
+      "descriptionDE": "Service Host Prozess-Splitting reduzieren",
+      "category": "underground_extended",
+      "risk": "Fast",
+      "recommendation": "Verify",
+      "tags": [
+        "svchost",
+        "split",
+        "memory"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": true,
+      "applyCommand": "$ram = (Get-CimInstance Win32_PhysicalMemory | Measure-Object -Property Capacity -Sum).Sum / 1KB; Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control' -Name 'SvcHostSplitThresholdInKB' -Value $ram -Type DWord -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control' -Name 'SvcHostSplitThresholdInKB' -Value 380000 -Type DWord -Force",
+      "probeCommand": "$true",
+      "confidence": "High",
+      "why": "Fewer svchost processes = less overhead",
+      "whyDE": "Weniger svchost Prozesse = weniger Overhead",
+      "beginnerSafe": false
+    },
+    {
+      "id": "TGF-UGX-018",
+      "name": "Disable Nvidia Telemetry Container",
+      "nameDE": "Nvidia Telemetry Container deaktivieren",
+      "description": "Disable NvTelemetry",
+      "descriptionDE": "NvTelemetry deaktivieren",
+      "category": "underground_extended",
+      "risk": "Fast",
+      "recommendation": "Recommended",
+      "tags": [
+        "nvidia",
+        "telemetry",
+        "container"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Stop-Service -Name NvTelemetryContainer -Force -EA SilentlyContinue; Set-Service -Name NvTelemetryContainer -StartupType Disabled -EA SilentlyContinue",
+      "undoCommand": "Set-Service -Name NvTelemetryContainer -StartupType Automatic -EA SilentlyContinue",
+      "probeCommand": "(Get-Service -Name NvTelemetryContainer -EA SilentlyContinue).StartType -eq 'Disabled'",
+      "confidence": "High",
+      "why": "No NVIDIA telemetry",
+      "whyDE": "Keine NVIDIA-Telemetrie",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-UGX-019",
+      "name": "Disable AMD Crash Defender",
+      "nameDE": "AMD Crash Defender deaktivieren",
+      "description": "Disable AMD Crash Defender service",
+      "descriptionDE": "AMD Crash Defender Dienst deaktivieren",
+      "category": "underground_extended",
+      "risk": "Fast",
+      "recommendation": "Recommended",
+      "tags": [
+        "amd",
+        "crash",
+        "defender"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Stop-Service -Name 'AMD Crash Defender Service' -Force -EA SilentlyContinue; Set-Service -Name 'AMD Crash Defender Service' -StartupType Disabled -EA SilentlyContinue",
+      "undoCommand": "Set-Service -Name 'AMD Crash Defender Service' -StartupType Automatic -EA SilentlyContinue",
+      "probeCommand": "(Get-Service -Name 'AMD Crash Defender Service' -EA SilentlyContinue).StartType -eq 'Disabled'",
+      "confidence": "High",
+      "why": "AMD crash reporting not needed",
+      "whyDE": "AMD Crash Reporting nicht benötigt",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-UGX-020",
+      "name": "Disable Intel Driver Update",
+      "nameDE": "Intel Driver Update deaktivieren",
+      "description": "Disable Intel driver auto-update",
+      "descriptionDE": "Intel Treiber Auto-Update deaktivieren",
+      "category": "underground_extended",
+      "risk": "Fast",
+      "recommendation": "Recommended",
+      "tags": [
+        "intel",
+        "driver",
+        "update"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Stop-Service -Name 'Intel(R) Driver & Support Assistant Service' -Force -EA SilentlyContinue; Set-Service -Name 'Intel(R) Driver & Support Assistant Service' -StartupType Disabled -EA SilentlyContinue",
+      "undoCommand": "Set-Service -Name 'Intel(R) Driver & Support Assistant Service' -StartupType Automatic -EA SilentlyContinue",
+      "probeCommand": "(Get-Service -Name 'Intel(R) Driver & Support Assistant Service' -EA SilentlyContinue).StartType -eq 'Disabled'",
+      "confidence": "High",
+      "why": "Manual driver updates preferred",
+      "whyDE": "Manuelle Treiber-Updates bevorzugt",
+      "beginnerSafe": true
+    }
+  ]
+}

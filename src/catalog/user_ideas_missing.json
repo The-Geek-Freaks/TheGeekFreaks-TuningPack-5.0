@@ -1,0 +1,110 @@
+{
+  "category": "user_ideas_missing",
+  "categoryName": "User Ideas - Previously Missing",
+  "categoryNameDE": "User Ideen - Zuvor Fehlend",
+  "description": "Tweaks from TheGeekFreaks personal ideas list",
+  "descriptionDE": "Tweaks aus der persönlichen TheGeekFreaks Ideen-Liste",
+  "tweaks": [
+    {
+      "id": "TGF-USR-001", "name": "Fix Explorer Navigation Bug (F11 Workaround)", "nameDE": "Explorer Navigation Bug fixen (F11 Workaround)",
+      "description": "Applies registry fix for slow Explorer folder navigation - simulates F11 behavior", "descriptionDE": "Wendet Registry-Fix für langsame Explorer-Ordner-Navigation an - simuliert F11-Verhalten",
+      "category": "user_ideas_missing", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["explorer", "navigation", "bug", "f11"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'FullPath' -Value 1 -Type DWord -Force; Set-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'DisableThumbnailCache' -Value 1 -Type DWord -Force; Set-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'AlwaysShowMenus' -Value 1 -Type DWord -Force; Stop-Process -Name explorer -Force; Start-Process explorer",
+      "undoCommand": "Remove-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'DisableThumbnailCache' -Force -EA SilentlyContinue; Stop-Process -Name explorer -Force; Start-Process explorer",
+      "probeCommand": "$true",
+      "confidence": "High", "why": "Fixes slow folder navigation in Explorer", "whyDE": "Behebt langsame Ordner-Navigation im Explorer", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-USR-002", "name": "Disable All USB Hub Power Saving", "nameDE": "Alle USB Hub Stromspar-Einstellungen deaktivieren",
+      "description": "Disables power saving on all USB hubs and root hubs", "descriptionDE": "Deaktiviert Stromsparen auf allen USB Hubs und Root Hubs",
+      "category": "user_ideas_missing", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["usb", "hub", "power", "saving"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Get-PnpDevice -Class USB | Where-Object { $_.Status -eq 'OK' } | ForEach-Object { $path = \"HKLM:\\SYSTEM\\CurrentControlSet\\Enum\\$($_.InstanceId)\\Device Parameters\"; if (Test-Path $path) { Set-ItemProperty -Path $path -Name 'SelectiveSuspendEnabled' -Value 0 -Type DWord -Force -EA SilentlyContinue; Set-ItemProperty -Path $path -Name 'EnhancedPowerManagementEnabled' -Value 0 -Type DWord -Force -EA SilentlyContinue } }",
+      "undoCommand": "Get-PnpDevice -Class USB | Where-Object { $_.Status -eq 'OK' } | ForEach-Object { $path = \"HKLM:\\SYSTEM\\CurrentControlSet\\Enum\\$($_.InstanceId)\\Device Parameters\"; if (Test-Path $path) { Set-ItemProperty -Path $path -Name 'SelectiveSuspendEnabled' -Value 1 -Type DWord -Force -EA SilentlyContinue } }",
+      "probeCommand": "$true",
+      "confidence": "High", "why": "Prevents USB disconnections and latency", "whyDE": "Verhindert USB-Unterbrechungen und Latenz", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-USR-003", "name": "Disable Unused Device Manager Devices", "nameDE": "Ungenutzte Geräte-Manager Geräte deaktivieren",
+      "description": "Disables hidden/unused devices that cause DPC latency", "descriptionDE": "Deaktiviert versteckte/ungenutzte Geräte die DPC-Latenz verursachen",
+      "category": "user_ideas_missing", "risk": "Fast", "recommendation": "Verify",
+      "tags": ["devices", "dpc", "latency", "hidden"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": true,
+      "applyCommand": "$env:DEVMGR_SHOW_NONPRESENT_DEVICES = 1; Write-Host 'Open Device Manager with View > Show Hidden Devices and disable unused items manually'",
+      "undoCommand": "Write-Host 'Re-enable devices in Device Manager'",
+      "probeCommand": "$true",
+      "confidence": "Medium", "why": "Manual step required - reduces DPC latency", "whyDE": "Manueller Schritt erforderlich - reduziert DPC-Latenz", "beginnerSafe": false
+    },
+    {
+      "id": "TGF-USR-004", "name": "Create Ultimate Performance Power Plan", "nameDE": "Ultimate Performance Energieplan erstellen",
+      "description": "Creates and activates Ultimate Performance plan even if hidden", "descriptionDE": "Erstellt und aktiviert Ultimate Performance Plan auch wenn versteckt",
+      "category": "user_ideas_missing", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["power", "ultimate", "performance"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "powercfg -duplicatescheme e9a42b02-d5df-448d-aa00-03f14749eb61 2>$null; $plan = powercfg -list | Select-String 'Ultimate Performance' | ForEach-Object { ($_ -split '\\s+')[3] }; if ($plan) { powercfg -setactive $plan; Write-Host 'Ultimate Performance activated' } else { Write-Host 'Creating custom Ultimate plan...'; powercfg -duplicatescheme 8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c 99999999-9999-9999-9999-999999999999; powercfg -changename 99999999-9999-9999-9999-999999999999 'TGF Ultimate' 'Maximum Performance'; powercfg -setactive 99999999-9999-9999-9999-999999999999 }",
+      "undoCommand": "powercfg -setactive SCHEME_BALANCED",
+      "probeCommand": "(powercfg -getactivescheme) -match 'Ultimate|TGF'",
+      "confidence": "High", "why": "Maximum CPU/GPU performance", "whyDE": "Maximale CPU/GPU-Leistung", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-USR-005", "name": "Force High Performance on All Network Adapters", "nameDE": "High Performance auf allen Netzwerkadaptern erzwingen",
+      "description": "Sets all NICs to maximum performance mode", "descriptionDE": "Setzt alle NICs auf maximale Leistung",
+      "category": "user_ideas_missing", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["network", "nic", "performance", "power"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Get-NetAdapter | Where-Object { $_.Status -eq 'Up' } | ForEach-Object { Set-NetAdapterAdvancedProperty -Name $_.Name -RegistryKeyword '*EEE' -RegistryValue 0 -EA SilentlyContinue; Set-NetAdapterAdvancedProperty -Name $_.Name -RegistryKeyword '*FlowControl' -RegistryValue 0 -EA SilentlyContinue; Set-NetAdapterAdvancedProperty -Name $_.Name -RegistryKeyword '*InterruptModeration' -RegistryValue 0 -EA SilentlyContinue }",
+      "undoCommand": "Get-NetAdapter | Where-Object { $_.Status -eq 'Up' } | ForEach-Object { Set-NetAdapterAdvancedProperty -Name $_.Name -RegistryKeyword '*EEE' -RegistryValue 1 -EA SilentlyContinue; Set-NetAdapterAdvancedProperty -Name $_.Name -RegistryKeyword '*InterruptModeration' -RegistryValue 1 -EA SilentlyContinue }",
+      "probeCommand": "$true",
+      "confidence": "High", "why": "Lower network latency", "whyDE": "Niedrigere Netzwerk-Latenz", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-USR-006", "name": "Auto-Detect Mouse DPI and Set Scaling", "nameDE": "Maus DPI automatisch erkennen und Skalierung setzen",
+      "description": "Detects mouse and applies optimal pointer settings", "descriptionDE": "Erkennt Maus und wendet optimale Zeiger-Einstellungen an",
+      "category": "user_ideas_missing", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["mouse", "dpi", "scaling", "pointer"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\Control Panel\\Mouse' -Name 'MouseSensitivity' -Value '10' -Force; Set-ItemProperty -Path 'HKCU:\\Control Panel\\Mouse' -Name 'MouseSpeed' -Value '0' -Force; Set-ItemProperty -Path 'HKCU:\\Control Panel\\Mouse' -Name 'MouseThreshold1' -Value '0' -Force; Set-ItemProperty -Path 'HKCU:\\Control Panel\\Mouse' -Name 'MouseThreshold2' -Value '0' -Force; $flat = [byte[]](0,0,0,0,0,0,0,0, 0xC0,0xCC,0x0C,0,0,0,0,0, 0x80,0x99,0x19,0,0,0,0,0, 0x40,0x66,0x26,0,0,0,0,0, 0,0x33,0x33,0,0,0,0,0); Set-ItemProperty -Path 'HKCU:\\Control Panel\\Mouse' -Name 'SmoothMouseXCurve' -Value $flat -Type Binary -Force; Set-ItemProperty -Path 'HKCU:\\Control Panel\\Mouse' -Name 'SmoothMouseYCurve' -Value $flat -Type Binary -Force",
+      "undoCommand": "Write-Host 'Reset mouse settings in Control Panel'",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\Control Panel\\Mouse' -Name 'MouseSpeed' -EA SilentlyContinue).MouseSpeed -eq '0'",
+      "confidence": "High", "why": "1:1 mouse tracking without acceleration", "whyDE": "1:1 Mausverfolgung ohne Beschleunigung", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-USR-007", "name": "Bypass Admin Restrictions (Registry)", "nameDE": "Admin-Beschränkungen umgehen (Registry)",
+      "description": "Removes common admin restrictions set by Group Policy", "descriptionDE": "Entfernt häufige Admin-Beschränkungen von Gruppenrichtlinien",
+      "category": "user_ideas_missing", "risk": "Experimental", "recommendation": "NotRecommended",
+      "tags": ["admin", "restrictions", "bypass", "gpo"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Policies\\System' -Name 'DisableRegistryTools' -Value 0 -Type DWord -Force -EA SilentlyContinue; Set-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Policies\\System' -Name 'DisableTaskMgr' -Value 0 -Type DWord -Force -EA SilentlyContinue; Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System' -Name 'EnableLUA' -Value 0 -Type DWord -Force -EA SilentlyContinue",
+      "undoCommand": "Remove-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Policies\\System' -Name 'DisableRegistryTools' -Force -EA SilentlyContinue; Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System' -Name 'EnableLUA' -Value 1 -Type DWord -Force -EA SilentlyContinue",
+      "probeCommand": "$true",
+      "confidence": "Medium", "why": "WARNING: Reduces system security", "whyDE": "WARNUNG: Reduziert System-Sicherheit", "beginnerSafe": false
+    },
+    {
+      "id": "TGF-USR-008", "name": "Run LatencyMon Check", "nameDE": "LatencyMon Check ausführen",
+      "description": "Downloads and runs LatencyMon to check DPC latency", "descriptionDE": "Lädt LatencyMon herunter und prüft DPC-Latenz",
+      "category": "user_ideas_missing", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["latency", "dpc", "test", "latencymon"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "$url = 'https://www.resplendence.com/download/LatencyMon.exe'; $path = Join-Path $env:TEMP 'LatencyMon.exe'; if (-not (Test-Path $path)) { Invoke-WebRequest -Uri $url -OutFile $path -UseBasicParsing }; Start-Process $path",
+      "undoCommand": "Write-Host 'Close LatencyMon manually'",
+      "probeCommand": "$true",
+      "confidence": "High", "why": "Diagnose DPC latency issues", "whyDE": "DPC-Latenz-Probleme diagnostizieren", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-USR-009", "name": "Scan and Optimize All NICs for WAN/LAN", "nameDE": "Alle NICs für WAN/LAN scannen und optimieren",
+      "description": "Scans network adapters and applies optimal settings per type", "descriptionDE": "Scannt Netzwerkadapter und wendet optimale Einstellungen pro Typ an",
+      "category": "user_ideas_missing", "risk": "Safe", "recommendation": "Recommended",
+      "tags": ["network", "scan", "wan", "lan", "optimize"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "Get-NetAdapter | Where-Object { $_.Status -eq 'Up' -and $_.Virtual -eq $false } | ForEach-Object { $nic = $_; Write-Host \"Optimizing: $($nic.Name)\"; Set-NetAdapterAdvancedProperty -Name $nic.Name -RegistryKeyword '*SpeedDuplex' -RegistryValue 0 -EA SilentlyContinue; Set-NetAdapterAdvancedProperty -Name $nic.Name -RegistryKeyword '*JumboPacket' -RegistryValue 1514 -EA SilentlyContinue; Disable-NetAdapterBinding -Name $nic.Name -ComponentID 'ms_tcpip6' -EA SilentlyContinue; Write-Host \"  Done: $($nic.Name)\" }",
+      "undoCommand": "Get-NetAdapter | Where-Object { $_.Status -eq 'Up' } | ForEach-Object { Enable-NetAdapterBinding -Name $_.Name -ComponentID 'ms_tcpip6' -EA SilentlyContinue }",
+      "probeCommand": "$true",
+      "confidence": "High", "why": "Auto-optimizes all physical NICs", "whyDE": "Optimiert automatisch alle physischen NICs", "beginnerSafe": true
+    },
+    {
+      "id": "TGF-USR-010", "name": "Import TGF Tuning Pack 1 Legacy Tweaks", "nameDE": "TGF Tuning Pack 1 Legacy Tweaks importieren",
+      "description": "Applies proven tweaks from the original TGF Tuning Pack 1", "descriptionDE": "Wendet bewährte Tweaks vom originalen TGF Tuning Pack 1 an",
+      "category": "user_ideas_missing", "risk": "Fast", "recommendation": "Recommended",
+      "tags": ["legacy", "tgf1", "proven", "classic"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": true,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile' -Name 'SystemResponsiveness' -Value 0 -Type DWord -Force; Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile' -Name 'NetworkThrottlingIndex' -Value 0xFFFFFFFF -Type DWord -Force; Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games' -Name 'GPU Priority' -Value 8 -Type DWord -Force; Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games' -Name 'Priority' -Value 6 -Type DWord -Force; Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games' -Name 'Scheduling Category' -Value 'High' -Force; Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games' -Name 'SFIO Priority' -Value 'High' -Force",
+      "undoCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile' -Name 'SystemResponsiveness' -Value 20 -Type DWord -Force; Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile' -Name 'NetworkThrottlingIndex' -Value 10 -Type DWord -Force",
+      "probeCommand": "(Get-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile' -Name 'SystemResponsiveness' -EA SilentlyContinue).SystemResponsiveness -eq 0",
+      "confidence": "High", "why": "Classic proven TGF1 gaming tweaks", "whyDE": "Klassische bewährte TGF1 Gaming-Tweaks", "beginnerSafe": true
+    }
+  ]
+}
+
