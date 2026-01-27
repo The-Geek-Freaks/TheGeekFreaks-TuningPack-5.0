@@ -4,7 +4,7 @@
 .SYNOPSIS
     TGF Tuning Pack 5.0 - CDN Manager
 .DESCRIPTION
-    Manages FTP uploads/downloads to cdn.thegeekfreaks.de for plugins, updates, and news.
+    Manages HTTP requests to tp5.tgfsense.work for plugins, updates, and news.
 .NOTES
     Author: TheGeekFreaks Team
     Version: 5.0.0
@@ -315,174 +315,7 @@ function Get-TGFCDNConfig {
     throw "CDN config not found at: $script:ConfigPath"
 }
 
-# Get FTP credentials (from env vars or credential store)
-function Get-TGFCDNCredentials {
-    param(
-        [switch]$Prompt
-    )
-    
-    $config = Get-TGFCDNConfig
-    
-    # Try environment variables first
-    $user = $env:TGF_CDN_USER
-    $pass = $env:TGF_CDN_PASS
-    
-    if ($user -and $pass) {
-        return @{
-            Username = $user
-            Password = $pass
-        }
-    }
-    
-    # Try Windows Credential Manager (CredentialManager module or native cmdkey)
-    try {
-        # Try CredentialManager module if available
-        if (Get-Command Get-StoredCredential -ErrorAction SilentlyContinue) {
-            $cred = Get-StoredCredential -Target "TGF5_CDN" -ErrorAction SilentlyContinue
-            if ($cred) {
-                return @{
-                    Username = $cred.UserName
-                    Password = $cred.GetNetworkCredential().Password
-                }
-            }
-        }
-        # Note: Native credential reading via P/Invoke not implemented
-        # Users should set TGF_CDN_USER and TGF_CDN_PASS environment variables
-    } catch {
-        Write-Warning "Credential Manager access failed: $_"
-    }
-    
-    # Prompt if requested
-    if ($Prompt) {
-        $credential = Get-Credential -Message "Enter CDN credentials for $($config.cdn.host)"
-        if ($credential) {
-            return @{
-                Username = $credential.UserName
-                Password = $credential.GetNetworkCredential().Password
-            }
-        }
-    }
-    
-    return $null
-}
-
-# Store credentials securely
-function Set-TGFCDNCredentials {
-    param(
-        [Parameter(Mandatory)]
-        [string]$Username,
-        
-        [Parameter(Mandatory)]
-        [SecureString]$Password
-    )
-    
-    # Store in environment for current session
-    $env:TGF_CDN_USER = $Username
-    $env:TGF_CDN_PASS = [Runtime.InteropServices.Marshal]::PtrToStringAuto(
-        [Runtime.InteropServices.Marshal]::SecureStringToBSTR($Password)
-    )
-    
-    Write-Host "Credentials stored for current session." -ForegroundColor Green
-    Write-Host "To persist, set TGF_CDN_USER and TGF_CDN_PASS as system environment variables." -ForegroundColor Yellow
-}
-
-# Test FTP connection
-function Test-TGFCDNConnection {
-    [CmdletBinding()]
-    param()
-    
-    $config = Get-TGFCDNConfig
-    $creds = Get-TGFCDNCredentials -Prompt
-    
-    if (-not $creds) {
-        return @{
-            Success = $false
-            Error = "No credentials available"
-        }
-    }
-    
-    try {
-        $ftpUri = "ftp://$($config.cdn.host)$($config.cdn.basePath)/"
-        $request = [System.Net.FtpWebRequest]::Create($ftpUri)
-        $request.Method = [System.Net.WebRequestMethods+Ftp]::ListDirectory
-        $request.Credentials = New-Object System.Net.NetworkCredential($creds.Username, $creds.Password)
-        $request.Timeout = 10000
-        
-        $response = $request.GetResponse()
-        $response.Close()
-        
-        Write-Host "[+] CDN connection successful!" -ForegroundColor Green
-        return @{
-            Success = $true
-            Host = $config.cdn.host
-            Path = $config.cdn.basePath
-        }
-    }
-    catch {
-        Write-Host "[-] CDN connection failed: $($_.Exception.Message)" -ForegroundColor Red
-        return @{
-            Success = $false
-            Error = $_.Exception.Message
-        }
-    }
-}
-
-# Upload file to CDN
-function Send-TGFCDNFile {
-    [CmdletBinding()]
-    param(
-        [Parameter(Mandatory)]
-        [string]$LocalPath,
-        
-        [Parameter(Mandatory)]
-        [string]$RemotePath
-    )
-    
-    $config = Get-TGFCDNConfig
-    $creds = Get-TGFCDNCredentials
-    
-    if (-not $creds) {
-        throw "No CDN credentials available. Run Set-TGFCDNCredentials first."
-    }
-    
-    if (-not (Test-Path $LocalPath)) {
-        throw "Local file not found: $LocalPath"
-    }
-    
-    try {
-        $ftpUri = "ftp://$($config.cdn.host)$($config.cdn.basePath)$RemotePath"
-        $request = [System.Net.FtpWebRequest]::Create($ftpUri)
-        $request.Method = [System.Net.WebRequestMethods+Ftp]::UploadFile
-        $request.Credentials = New-Object System.Net.NetworkCredential($creds.Username, $creds.Password)
-        $request.UseBinary = $true
-        $request.UsePassive = $true
-        
-        $fileContent = [System.IO.File]::ReadAllBytes($LocalPath)
-        $request.ContentLength = $fileContent.Length
-        
-        $requestStream = $request.GetRequestStream()
-        $requestStream.Write($fileContent, 0, $fileContent.Length)
-        $requestStream.Close()
-        
-        $response = $request.GetResponse()
-        $status = $response.StatusDescription
-        $response.Close()
-        
-        Write-Host "[+] Uploaded: $RemotePath" -ForegroundColor Green
-        return @{
-            Success = $true
-            RemotePath = $RemotePath
-            Status = $status
-        }
-    }
-    catch {
-        Write-Host "[-] Upload failed: $($_.Exception.Message)" -ForegroundColor Red
-        return @{
-            Success = $false
-            Error = $_.Exception.Message
-        }
-    }
-}
+# NOTE: Legacy FTP functions removed - using REST API via APIClient.ps1
 
 # Download file from CDN (public HTTPS)
 function Get-TGFCDNFile {
@@ -593,54 +426,8 @@ function Get-TGFPluginManifest {
     }
 }
 
-# Get news from CDN
-function Get-TGFNews {
-    [CmdletBinding()]
-    param(
-        [switch]$Force
-    )
-    
-    $config = Get-TGFCDNConfig
-    $cacheTimeout = if ($config.newsManifest.cacheTimeout) { $config.newsManifest.cacheTimeout } else { 300 }
-    
-    # Use cache unless forced
-    if (-not $Force) {
-        $cachePath = Join-Path $script:CacheDir "news.json"
-        if (Test-Path $cachePath) {
-            $cacheAge = (Get-Date) - (Get-Item $cachePath).LastWriteTime
-            if ($cacheAge.TotalSeconds -lt $cacheTimeout) {
-                try {
-                    $cached = Get-Content $cachePath -Raw -Encoding UTF8 | ConvertFrom-Json
-                    return $cached
-                } catch {
-                    Write-Warning "News cache corrupted, fetching fresh data."
-                }
-            }
-        }
-    }
-    
-    # Fetch with retry/backoff
-    try {
-        $news = Invoke-TGFWebRequest -Uri $config.newsManifest.url `
-            -CacheKey "news" -CacheTTLSec $cacheTimeout -MaxRetries 3 -TimeoutSec 15
-        
-        # Validate array of news items
-        if ($news -is [array]) {
-            foreach ($item in $news) {
-                $validation = Test-TGFSchema -Object $item -Schema $script:Schemas.NewsItem
-                if (-not $validation.Valid) {
-                    Write-Warning "News item schema invalid: $($validation.Errors -join '; ')"
-                }
-            }
-        }
-        
-        return $news
-    }
-    catch {
-        Write-Warning "Failed to fetch news: $_"
-        return $null
-    }
-}
+# NOTE: Get-TGFNews is defined in UpdateManager.ps1 (canonical source)
+# Removed duplicate function to avoid conflicts
 
 # Check for updates
 function Test-TGFUpdate {
@@ -743,13 +530,8 @@ function Initialize-TGFCDNStructure {
 if ($MyInvocation.MyCommand.ScriptBlock.Module) {
     Export-ModuleMember -Function @(
         'Get-TGFCDNConfig',
-        'Get-TGFCDNCredentials',
-        'Set-TGFCDNCredentials',
-        'Test-TGFCDNConnection',
-        'Send-TGFCDNFile',
         'Get-TGFCDNFile',
         'Get-TGFPluginManifest',
-        'Get-TGFNews',
         'Test-TGFUpdate',
         'Initialize-TGFCDNStructure',
         'Invoke-TGFWebRequest',

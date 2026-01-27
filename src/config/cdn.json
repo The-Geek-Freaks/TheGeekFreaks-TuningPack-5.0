@@ -1,35 +1,29 @@
 {
   "cdn": {
-    "name": "TheGeekFreaks CDN",
+    "name": "TGF5 CDN",
     "description": "Official CDN for TGF Tuning Pack 5.0 plugins and updates",
-    "protocol": "ftp",
-    "host": "cdn.thegeekfreaks.de",
-    "basePath": "/Download/Tweaks/TuningPack5",
-    "publicUrl": "https://cdn.thegeekfreaks.de/Download/Tweaks/TuningPack5",
+    "protocol": "https",
+    "host": "tp5.tgfsense.work",
+    "basePath": "",
+    "publicUrl": "https://tp5.tgfsense.work",
     "endpoints": {
       "plugins": "/plugins",
       "updates": "/updates",
       "manifests": "/manifests",
       "news": "/news",
       "profiles": "/profiles"
-    },
-    "auth": {
-      "type": "credentials",
-      "usernameEnvVar": "TGF_CDN_USER",
-      "passwordEnvVar": "TGF_CDN_PASS",
-      "note": "Set environment variables TGF_CDN_USER and TGF_CDN_PASS for upload access"
     }
   },
   "pluginManifest": {
-    "url": "https://cdn.thegeekfreaks.de/Download/Tweaks/TuningPack5/manifests/plugins.json",
+    "url": "https://tp5.tgfsense.work/plugins",
     "cacheTimeout": 3600
   },
   "newsManifest": {
-    "url": "https://cdn.thegeekfreaks.de/Download/Tweaks/TuningPack5/news/latest.json",
+    "url": "https://tp5.tgfsense.work/news",
     "cacheTimeout": 1800
   },
   "updateManifest": {
-    "url": "https://cdn.thegeekfreaks.de/Download/Tweaks/TuningPack5/updates/version.json",
+    "url": "https://tp5.tgfsense.work/updates/version.json",
     "cacheTimeout": 7200
   }
 }

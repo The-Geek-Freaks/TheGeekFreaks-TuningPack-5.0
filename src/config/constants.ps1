@@ -141,4 +141,7 @@ function Get-TGFConstant {
 # Shorthand alias
 Set-Alias -Name tgfc -Value Get-TGFConstant -Scope Script
 
-Export-ModuleMember -Function Get-TGFConstant -Variable TGFConstants
+# Export functions (only when loaded as module)
+if ($MyInvocation.MyCommand.ScriptBlock.Module) {
+    Export-ModuleMember -Function Get-TGFConstant -Variable TGFConstants
+}

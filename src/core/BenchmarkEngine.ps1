@@ -185,21 +185,14 @@ function New-TGFSecureObfuscated {
     return $b64 -replace '=','@' -replace '/','$' -replace '\+','#'
 }
 
-# Multi-layer obfuscated credentials
-# Generated with New-TGFSecureObfuscated - DO NOT decode manually
-$script:_H = "I4jJF7adFmgYv8pZ8uFTNhjy85c@"  # Host
-$script:_U = "PomLBQ@@"                        # User
-$script:_P = "Z5#GF7TNQXYbmQ@@"                 # Pass
+# REMOVED: FTP credentials - now using secure HMAC-SHA256 API
+# See src/core/APIClient.ps1 for the new secure implementation
 #endregion
 
 # Configuration
 $script:BenchmarkConfig = @{
     ResultsPath = Join-Path $env:LOCALAPPDATA "TGF5\benchmarks"
-    LeaderboardUrl = "https://cdn.thegeekfreaks.de/Download/Tweaks/TuningPack5/leaderboard"
-    FtpHost = { Get-TGFSecureDeobfuscated $script:_H }
-    FtpUser = { Get-TGFSecureDeobfuscated $script:_U }
-    FtpPass = { Get-TGFSecureDeobfuscated $script:_P }
-    FtpPath = "/Download/Tweaks/TuningPack5/leaderboard"
+    LeaderboardUrl = "https://tp5.tgfsense.work/leaderboard"
 }
 
 # Progress callback for UI updates
@@ -222,47 +215,8 @@ function Update-BenchmarkProgress {
 }
 
 #region Anti-Cheat / Unique Identifier
-
-function Get-TGFUniqueHardwareId {
-    <#
-    .SYNOPSIS
-        Generate unique hardware fingerprint to prevent cheating
-    #>
-    $components = @()
-    
-    # CPU ID
-    try {
-        $cpu = Get-CimInstance Win32_Processor | Select-Object -First 1
-        $components += $cpu.ProcessorId
-    } catch { $components += "CPU_UNKNOWN" }
-    
-    # Motherboard Serial
-    try {
-        $mb = Get-CimInstance Win32_BaseBoard | Select-Object -First 1
-        $components += $mb.SerialNumber
-    } catch { $components += "MB_UNKNOWN" }
-    
-    # BIOS Serial
-    try {
-        $bios = Get-CimInstance Win32_BIOS | Select-Object -First 1
-        $components += $bios.SerialNumber
-    } catch { $components += "BIOS_UNKNOWN" }
-    
-    # Disk Serial (boot drive)
-    try {
-        $disk = Get-CimInstance Win32_DiskDrive | Where-Object { $_.Index -eq 0 } | Select-Object -First 1
-        $components += $disk.SerialNumber
-    } catch { $components += "DISK_UNKNOWN" }
-    
-    # Create hash from components
-    $combined = $components -join "|"
-    $sha256 = [System.Security.Cryptography.SHA256]::Create()
-    $bytes = [System.Text.Encoding]::UTF8.GetBytes($combined)
-    $hash = $sha256.ComputeHash($bytes)
-    $hashString = [BitConverter]::ToString($hash) -replace '-', ''
-    
-    return $hashString.Substring(0, 16)  # Short unique ID
-}
+# NOTE: Get-TGFUniqueHardwareId is defined in APIClient.ps1 (canonical source)
+# This region uses the function from APIClient.ps1 for consistency
 
 function Get-TGFUserSettings {
     <#
@@ -927,8 +881,8 @@ function Compare-TGFBenchmarks {
 function Get-TGFLeaderboard {
     <#
     .SYNOPSIS
-        Fetch leaderboard from FTP/CDN - scans all benchmark files
-        Each hardware ID only appears once (latest entry)
+        Fetch leaderboard via secure API (HMAC-SHA256)
+        Wrapper for Get-TGFLeaderboardAPI from APIClient.ps1
     #>
     param(
         [int]$Top = 50,
@@ -936,106 +890,34 @@ function Get-TGFLeaderboard {
         [string]$SortBy = "Total"
     )
     
-    $entriesHash = @{}  # Use hashtable to ensure one entry per hardware ID
-    
     try {
-        # List files via FTP (deobfuscate credentials)
-        $ftpHost = & $script:BenchmarkConfig.FtpHost
-        $ftpUser = & $script:BenchmarkConfig.FtpUser
-        $ftpPass = & $script:BenchmarkConfig.FtpPass
-        $ftpPath = "/Download/Tweaks/TuningPack5/leaderboard/"
+        # Use new secure API
+        $apiResult = Get-TGFLeaderboardAPI -Limit $Top
         
-        Write-Host "[Leaderboard] Connecting to FTP..." -ForegroundColor Cyan
-        
-        $ftpRequest = [System.Net.FtpWebRequest]::Create("ftp://$ftpHost$ftpPath")
-        $ftpRequest.Method = [System.Net.WebRequestMethods+Ftp]::ListDirectory
-        $ftpRequest.Credentials = New-Object System.Net.NetworkCredential($ftpUser, $ftpPass)
-        $ftpRequest.UsePassive = $true
-        $ftpRequest.KeepAlive = $false
-        
-        $response = $ftpRequest.GetResponse()
-        $reader = New-Object System.IO.StreamReader($response.GetResponseStream())
-        $allFiles = $reader.ReadToEnd()
-        $reader.Close()
-        $response.Close()
-        
-        Write-Host "[Leaderboard] Files found: $allFiles" -ForegroundColor Gray
-        
-        $fileList = $allFiles -split "`r?`n" | Where-Object { $_ -match "benchmark_.*\.json$" -or $_ -match "\.json$" }
-        
-        Write-Host "[Leaderboard] Benchmark files: $($fileList.Count)" -ForegroundColor Cyan
-        
-        # Download each benchmark file via HTTPS
-        foreach ($file in $fileList) {
-            $fileName = $file.Trim()
-            if (-not $fileName -or $fileName -notmatch "\.json$") { continue }
+        if ($apiResult.Success -and $apiResult.Data.entries) {
+            $entries = @($apiResult.Data.entries)
             
-            try {
-                $fileUrl = "https://cdn.thegeekfreaks.de/Download/Tweaks/TuningPack5/leaderboard/$fileName"
-                Write-Host "[Leaderboard] Fetching: $fileUrl" -ForegroundColor Gray
-                $entry = Invoke-TGFWebRequest -Uri $fileUrl -TimeoutSec 10 -MaxRetries 1
-                
-                if (-not $entry.hardwareId) { continue }
-                
-                # Calculate delta if both before and after exist
-                $deltaScore = 0
-                $hasDelta = $false
-                if ($entry.beforeScore -gt 0 -and $entry.afterScore -gt 0) {
-                    $deltaScore = $entry.afterScore - $entry.beforeScore
-                    $hasDelta = $true
+            # Add ranks and awards
+            $rank = 1
+            foreach ($entry in $entries) {
+                $entry.rank = $rank
+                $deltaScore = if ($entry.afterScore -and $entry.beforeScore) { $entry.afterScore - $entry.beforeScore } else { 0 }
+                $hasDelta = $deltaScore -gt 0
+                $entry.award = Get-TGFBenchmarkAward -Rank $rank -HasDelta $hasDelta -DeltaScore $deltaScore
+                $rank++
+            }
+            
+            return @{ 
+                Success = $true
+                Data = @{
+                    entries = $entries
+                    totalCount = $entries.Count
+                    sortedBy = $SortBy
                 }
-                
-                # Only keep latest entry per hardware ID (overwrites older)
-                $entriesHash[$entry.hardwareId] = @{
-                    id = $entry.hardwareId
-                    nickname = $entry.nickname
-                    totalScore = [int]$entry.totalScore
-                    beforeScore = [int]$entry.beforeScore
-                    afterScore = [int]$entry.afterScore
-                    deltaScore = $deltaScore
-                    hasDelta = $hasDelta
-                    systemInfo = $entry.systemInfo
-                    appliedTweaks = $entry.appliedTweaks
-                    shareTweaks = $entry.shareTweaks
-                    timestamp = $entry.timestamp
-                }
-                
-                Write-Host "[Leaderboard] Added: $($entry.nickname) - $($entry.totalScore)" -ForegroundColor Green
-            } catch {
-                Write-Warning "Failed to fetch $fileName : $_"
             }
         }
         
-        # Convert hashtable to array
-        $entries = @($entriesHash.Values)
-        
-        Write-Host "[Leaderboard] Total unique entries: $($entries.Count)" -ForegroundColor Cyan
-        
-        # Sort entries
-        switch ($SortBy) {
-            "Delta" { $entries = $entries | Where-Object { $_.hasDelta } | Sort-Object -Property deltaScore -Descending }
-            default { $entries = $entries | Sort-Object -Property totalScore -Descending }
-        }
-        
-        # Take top N
-        $entries = @($entries | Select-Object -First $Top)
-        
-        # Add ranks and awards
-        $rank = 1
-        foreach ($entry in $entries) {
-            $entry.rank = $rank
-            $entry.award = Get-TGFBenchmarkAward -Rank $rank -HasDelta $entry.hasDelta -DeltaScore $entry.deltaScore
-            $rank++
-        }
-        
-        return @{ 
-            Success = $true
-            Data = @{
-                entries = $entries
-                totalCount = $entries.Count
-                sortedBy = $SortBy
-            }
-        }
+        return @{ Success = $false; Error = $apiResult.Error; Data = @{ entries = @() } }
     } catch {
         Write-Warning "Failed to fetch leaderboard: $_"
         return @{ Success = $false; Error = $_.Exception.Message; Data = @{ entries = @() } }
@@ -1109,13 +991,15 @@ function Get-TGFBenchmarkAward {
 function Submit-TGFBenchmark {
     <#
     .SYNOPSIS
-        Submit benchmark result to leaderboard via FTP
+        Submit benchmark result to leaderboard via secure API (HMAC-SHA256)
+        Wrapper for Submit-TGFLeaderboardAPI from APIClient.ps1
     #>
     param(
         [Parameter(Mandatory)]
         [hashtable]$BenchmarkResult,
         [string]$Nickname,
-        [switch]$ShareTweaks
+        [switch]$ShareTweaks,
+        [hashtable]$ProfileData
     )
     
     # Get or prompt for nickname
@@ -1149,12 +1033,6 @@ function Submit-TGFBenchmark {
         $existingScores.afterScore = $BenchmarkResult.TotalScore
     }
     
-    # Calculate delta
-    $deltaScore = 0
-    if ($existingScores.beforeScore -gt 0 -and $existingScores.afterScore -gt 0) {
-        $deltaScore = $existingScores.afterScore - $existingScores.beforeScore
-    }
-    
     $submission = @{
         id = $BenchmarkResult.Id
         hardwareId = $hardwareId
@@ -1165,7 +1043,6 @@ function Submit-TGFBenchmark {
         totalScore = $BenchmarkResult.TotalScore
         beforeScore = $existingScores.beforeScore
         afterScore = $existingScores.afterScore
-        deltaScore = $deltaScore
         appliedTweaks = if ($ShareTweaks) { $BenchmarkResult.AppliedTweaks } else { @() }
         shareTweaks = $ShareTweaks.IsPresent
         version = "5.0.0"
@@ -1174,121 +1051,31 @@ function Submit-TGFBenchmark {
     try {
         # Save locally first (always works)
         $localPath = Join-Path $script:BenchmarkConfig.ResultsPath "my_score.json"
+        New-Item -Path (Split-Path $localPath) -ItemType Directory -Force -ErrorAction SilentlyContinue | Out-Null
         $submission | ConvertTo-Json -Depth 10 | Set-Content $localPath -Encoding UTF8
         
         # Save nickname for future uploads
         Set-TGFBenchmarkNickname -Nickname $Nickname | Out-Null
         
-        # Try FTP Upload (deobfuscate credentials)
-        $ftpHost = & $script:BenchmarkConfig.FtpHost
-        $ftpUser = & $script:BenchmarkConfig.FtpUser
-        $ftpPass = & $script:BenchmarkConfig.FtpPass
+        # Use new secure API for upload
+        $apiResult = Submit-TGFLeaderboardAPI -BenchmarkResult $BenchmarkResult -Nickname $Nickname -ShareTweaks:$ShareTweaks
         
-        # Upload directly to leaderboard folder (simpler path)
-        $ftpUri = "ftp://$ftpHost/Download/Tweaks/TuningPack5/leaderboard/benchmark_$hardwareId.json"
-        
-        try {
-            $ftpRequest = [System.Net.FtpWebRequest]::Create($ftpUri)
-            $ftpRequest.Method = [System.Net.WebRequestMethods+Ftp]::UploadFile
-            $ftpRequest.Credentials = New-Object System.Net.NetworkCredential($ftpUser, $ftpPass)
-            $ftpRequest.UseBinary = $true
-            $ftpRequest.UsePassive = $true
-            $ftpRequest.KeepAlive = $false
-            
-            $jsonBytes = [System.Text.Encoding]::UTF8.GetBytes(($submission | ConvertTo-Json -Depth 10))
-            $ftpRequest.ContentLength = $jsonBytes.Length
-            
-            $requestStream = $ftpRequest.GetRequestStream()
-            $requestStream.Write($jsonBytes, 0, $jsonBytes.Length)
-            $requestStream.Close()
-            
-            $response = $ftpRequest.GetResponse()
-            Write-Host "FTP Upload successful: $($response.StatusDescription)" -ForegroundColor Green
-            $response.Close()
-            
-            # Now update the central leaderboard.json
-            try {
-                # Download current leaderboard
-                $lbUrl = "https://cdn.thegeekfreaks.de/Download/Tweaks/TuningPack5/leaderboard.json"
-                $lbResp = Invoke-WebRequest -Uri $lbUrl -UseBasicParsing -TimeoutSec 10 -ErrorAction Stop
-                $lbData = $lbResp.Content | ConvertFrom-Json
-                
-                # Get or create entries array
-                $entries = @()
-                if ($lbData.entries) { $entries = @($lbData.entries) }
-                
-                # Create new entry for leaderboard
-                # Get CPU/GPU from result or fetch fresh if missing
-                $cpuName = $BenchmarkResult.SystemInfo.CPU
-                $gpuName = $BenchmarkResult.SystemInfo.GPU
-                if (-not $cpuName -or -not $gpuName) {
-                    try {
-                        $freshInfo = Get-TGFSystemInfo
-                        if (-not $cpuName) { $cpuName = $freshInfo.CPU }
-                        if (-not $gpuName) { $gpuName = $freshInfo.GPU }
-                    } catch { }
-                }
-                
-                $newEntry = @{
-                    nickname = $Nickname
-                    score = $BenchmarkResult.TotalScore
-                    cpu = $cpuName
-                    gpu = $gpuName
-                    tweaks = if ($ShareTweaks -and $BenchmarkResult.AppliedTweaks) { $BenchmarkResult.AppliedTweaks.Count } else { 0 }
-                    date = (Get-Date).ToString("yyyy-MM-dd")
-                    hardwareId = $hardwareId
-                }
-                
-                # Remove existing entry for this hardware ID (update instead of duplicate)
-                $entries = @($entries | Where-Object { $_.hardwareId -ne $hardwareId })
-                
-                # Add new entry
-                $entries += $newEntry
-                
-                # Sort by score descending and keep top 100
-                $entries = @($entries | Sort-Object -Property { if ($_.score) { [int]$_.score } else { 0 } } -Descending | Select-Object -First 100)
-                
-                # Create updated leaderboard
-                $updatedLB = @{ entries = $entries }
-                $lbJson = $updatedLB | ConvertTo-Json -Depth 10
-                
-                # Upload updated leaderboard.json
-                $lbFtpUri = "ftp://$ftpHost/Download/Tweaks/TuningPack5/leaderboard.json"
-                $lbRequest = [System.Net.FtpWebRequest]::Create($lbFtpUri)
-                $lbRequest.Method = [System.Net.WebRequestMethods+Ftp]::UploadFile
-                $lbRequest.Credentials = New-Object System.Net.NetworkCredential($ftpUser, $ftpPass)
-                $lbRequest.UseBinary = $true
-                $lbRequest.UsePassive = $true
-                $lbRequest.KeepAlive = $false
-                
-                $lbBytes = [System.Text.Encoding]::UTF8.GetBytes($lbJson)
-                $lbRequest.ContentLength = $lbBytes.Length
-                
-                $lbStream = $lbRequest.GetRequestStream()
-                $lbStream.Write($lbBytes, 0, $lbBytes.Length)
-                $lbStream.Close()
-                
-                $lbResponse = $lbRequest.GetResponse()
-                Write-Host "Leaderboard updated: $($lbResponse.StatusDescription)" -ForegroundColor Green
-                $lbResponse.Close()
-            } catch {
-                Write-Warning "Could not update central leaderboard: $_"
-            }
-            
+        if ($apiResult.Success) {
             return @{ 
                 Success = $true
-                Rank = "Uploaded!"
-                Message = "Score uploaded successfully!"
+                Rank = $apiResult.Rank
+                Message = $apiResult.Message
                 HardwareId = $hardwareId
             }
-        } catch {
-            Write-Warning "FTP Upload failed: $_ - Score saved locally instead"
+        } else {
+            # API failed - score saved locally
             return @{ 
                 Success = $true
                 Rank = "Local"
-                Message = "Score saved locally (FTP unavailable)"
+                Message = "Score saved locally (API unavailable)"
                 HardwareId = $hardwareId
                 LocalOnly = $true
+                Error = $apiResult.Error
             }
         }
     } catch {

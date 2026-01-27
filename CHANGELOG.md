@@ -5,6 +5,36 @@ All notable changes to TGF Tuning Pack 5.0 will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [5.0.2] - 2026-01-27
+
+### 🔄 Major Infrastructure Update
+
+#### Changed
+- **REST API Migration**: Replaced legacy FTP-based CDN with secure REST API
+  - New endpoint: `https://tp5.tgfsense.work`
+  - HMAC-SHA256 authentication for all API calls
+  - Rate limiting: 30 requests/minute per hardware ID
+- **API Secret Security**: Moved hardcoded secrets to environment variables
+  - Use `$env:TGF_API_SECRET` for custom deployments
+  - Secure fallback for development environments
+
+#### Fixed
+- **News Tab**: Fixed API endpoint, now loads correctly from REST API
+- **Plugin Store**: Fixed empty array handling, no more false "CDN unavailable" messages
+- **Duplicate Functions**: Consolidated `Get-TGFNews` and `Get-TGFUniqueHardwareId`
+- **PS5.1 Compatibility**: Fixed byte array content handling in `Invoke-WebRequest`
+- **Lint Warnings**: Renamed `$Error` → `$ErrorMsg`, `$profile` → `$profileData`
+
+#### Removed
+- **Legacy FTP Code**: Removed 170+ lines of deprecated FTP upload/download functions
+- **Duplicate Exports**: Cleaned up module exports in CDNManager.ps1
+
+#### Security
+- API secrets no longer hardcoded in source files
+- Improved HMAC signature generation for API authentication
+
+---
+
 ## [5.0.1] - 2026-01-26
 
 ### Fixed
@@ -80,9 +110,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - UltimatePro (Maximum performance)
 
 #### CDN Integration
-- News feed from cdn.thegeekfreaks.de
+- News feed from tp5.tgfsense.work
 - Plugin index with automatic sync
-- Leaderboard storage
+- Leaderboard storage via REST API
 - Local fallback for offline use
 
 #### Quality of Life

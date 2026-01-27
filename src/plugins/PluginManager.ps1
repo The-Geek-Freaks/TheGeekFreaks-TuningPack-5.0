@@ -15,22 +15,21 @@ $script:ModuleRoot = Split-Path -Parent $PSScriptRoot
 
 # Import CDNManager for robust web requests
 . (Join-Path $script:ModuleRoot "core\CDNManager.ps1")
+# Import APIClient for REST API access
+. (Join-Path $script:ModuleRoot "core\APIClient.ps1")
 
 # Configuration
 $script:PluginConfig = @{
     InstalledPath = Join-Path $env:LOCALAPPDATA "TGF5\plugins\installed"
     CachePath = Join-Path $env:LOCALAPPDATA "TGF5\plugins\cache"
     ManifestFile = "plugin.json"
-    # CDN Configuration
-    CDNBaseUrl = "https://cdn.thegeekfreaks.de/Download/Tweaks/TuningPack5"
-    PluginIndexUrl = "https://cdn.thegeekfreaks.de/Download/Tweaks/TuningPack5/plugins/index.json"
-    PluginsUrl = "https://cdn.thegeekfreaks.de/Download/Tweaks/TuningPack5/plugins"
-    UpdatesUrl = "https://cdn.thegeekfreaks.de/Download/Tweaks/TuningPack5/updates"
-    NewsUrl = "https://cdn.thegeekfreaks.de/Download/Tweaks/TuningPack5/news"
-    # Fallback to GitHub
-    GitHubRepo = "TheGeekFreaks/TGF5-Community-Plugins"
-    GitHubBranch = "main"
-    GitHubIndexUrl = "https://raw.githubusercontent.com/TheGeekFreaks/TGF5-Community-Plugins/main/index.json"
+    # REST API & CDN (same server)
+    APIBaseUrl = "https://tp5.tgfsense.work"
+    CDNBaseUrl = "https://tp5.tgfsense.work"
+    PluginsUrl = "https://tp5.tgfsense.work/plugins"
+    PluginIndexUrl = "https://tp5.tgfsense.work/plugins/index.json"
+    UpdatesUrl = "https://tp5.tgfsense.work/updates"
+    NewsUrl = "https://tp5.tgfsense.work/news"
 }
 
 # Plugin manifest class
@@ -53,7 +52,7 @@ class TGFPlugin {
     [string]$Homepage
     [string]$Repository
     [string[]]$Dependencies
-    [hashtable[]]$Tweaks
+    [object[]]$Tweaks  # PSCustomObject from JSON
     [bool]$Enabled
     [datetime]$InstalledDate
 }
@@ -74,13 +73,20 @@ function Initialize-PluginEnvironment {
 # Get list of installed plugins
 function Get-InstalledPlugins {
     $plugins = @()
-    $installedPath = $script:PluginConfig.InstalledPath
     
-    if (Test-Path $installedPath) {
+    # Ensure InstalledPath is set (fallback if config not loaded)
+    $installedPath = if ($script:PluginConfig -and $script:PluginConfig.InstalledPath) {
+        $script:PluginConfig.InstalledPath
+    } else {
+        Join-Path $env:LOCALAPPDATA "TGF5\plugins\installed"
+    }
+    
+    if ($installedPath -and (Test-Path $installedPath)) {
         $pluginDirs = Get-ChildItem -Path $installedPath -Directory
+        $manifestFile = if ($script:PluginConfig -and $script:PluginConfig.ManifestFile) { $script:PluginConfig.ManifestFile } else { "plugin.json" }
         
         foreach ($dir in $pluginDirs) {
-            $manifestPath = Join-Path $dir.FullName $script:PluginConfig.ManifestFile
+            $manifestPath = Join-Path $dir.FullName $manifestFile
             
             if (Test-Path $manifestPath) {
                 try {
@@ -116,55 +122,73 @@ function Get-InstalledPlugins {
     return $plugins
 }
 
-# Fetch available plugins from CDN/GitHub with retry and caching
+# Fetch available plugins from REST API with fallback to CDN
 function Get-AvailablePlugins {
     param(
-        [switch]$ForceRefresh
+        [switch]$ForceRefresh,
+        [string]$Category = "all",
+        [string]$SortBy = "downloads",
+        [string]$Search = ""
     )
     
-    Write-Host "[*] Fetching plugin index..." -ForegroundColor Cyan
+    Write-Host "[*] Fetching plugin store..." -ForegroundColor Cyan
     
-    # Try CDN first with robust request (retry, backoff, caching)
+    # Try REST API first (primary source)
+    try {
+        $apiResult = Get-TGFPluginStoreAPI -Category $Category -SortBy $SortBy -Search $Search
+        
+        if ($apiResult.Success -and $null -ne $apiResult.Plugins) {
+            $pluginCount = @($apiResult.Plugins).Count
+            Write-Host "[+] Loaded $pluginCount plugins from API" -ForegroundColor Green
+            return @{
+                plugins = $apiResult.Plugins
+                totalCount = $apiResult.TotalCount
+                categories = $apiResult.Categories
+                source = "api"
+            }
+        }
+    }
+    catch {
+        Write-Host "[*] REST API unavailable, trying CDN..." -ForegroundColor Yellow
+    }
+    
+    # Fallback to CDN static index
     try {
         $response = Invoke-TGFWebRequest -Uri $script:PluginConfig.PluginIndexUrl `
-            -CacheKey "plugin-index" -CacheTTLSec 3600 -MaxRetries 2 -TimeoutSec 10
+            -CacheKey "plugin-index-cdn" -CacheTTLSec 3600 -MaxRetries 2 -TimeoutSec 10
         
         if ($response) {
+            Write-Host "[+] Loaded plugins from CDN" -ForegroundColor Green
+            $response | Add-Member -NotePropertyName "source" -NotePropertyValue "cdn" -Force
             return $response
         }
     }
     catch {
-        Write-Host "[*] CDN unavailable, trying GitHub fallback..." -ForegroundColor Yellow
-    }
-    
-    # Fallback to GitHub
-    try {
-        $response = Invoke-TGFWebRequest -Uri $script:PluginConfig.GitHubIndexUrl `
-            -CacheKey "plugin-index-gh" -CacheTTLSec 3600 -MaxRetries 2 -TimeoutSec 10
-        
-        if ($response) {
-            return $response
-        }
-    }
-    catch {
-        Write-Host "[*] GitHub unavailable, using local index..." -ForegroundColor Yellow
+        Write-Host "[*] CDN unavailable, using local index..." -ForegroundColor Yellow
     }
     
     # Fallback to local
-    $localIndexPath = Join-Path $script:ModuleRoot "data\plugins\index.json"
+    if ($script:ModuleRoot) {
+        $localIndexPath = Join-Path $script:ModuleRoot "data\plugins\index.json"
+    } else {
+        $localIndexPath = Join-Path (Split-Path -Parent $PSScriptRoot) "data\plugins\index.json"
+    }
     if (Test-Path $localIndexPath) {
         try {
-            return Get-Content $localIndexPath -Raw -Encoding UTF8 | ConvertFrom-Json
+            $local = Get-Content $localIndexPath -Raw -Encoding UTF8 | ConvertFrom-Json
+            Write-Host "[+] Loaded plugins from local index" -ForegroundColor Green
+            $local | Add-Member -NotePropertyName "source" -NotePropertyValue "local" -Force
+            return $local
         }
         catch {
             Write-Warning "Local plugin index corrupted"
         }
     }
     
-    return @{ plugins = @() }
+    return @{ plugins = @(); source = "none" }
 }
 
-# Install a plugin from GitHub
+# Install a plugin from CDN
 function Install-TGFPlugin {
     param(
         [Parameter(Mandatory)]
@@ -468,6 +492,220 @@ MIT
     return $pluginDir
 }
 
+#region Plugin Runtime - Mod-like execution
+
+# Loaded plugin instances (runtime state)
+$script:LoadedPlugins = @{}
+
+function Import-TGFPlugin {
+    <#
+    .SYNOPSIS
+        Load and initialize a plugin for execution
+    .DESCRIPTION
+        Loads main.ps1, calls Initialize-Plugin, and registers the plugin for runtime use
+    #>
+    param(
+        [Parameter(Mandatory)]
+        [string]$PluginId
+    )
+    
+    $installedPath = Join-Path $script:PluginConfig.InstalledPath $PluginId
+    $manifestPath = Join-Path $installedPath "plugin.json"
+    $mainScript = Join-Path $installedPath "main.ps1"
+    
+    if (-not (Test-Path $manifestPath)) {
+        return @{ Success = $false; Error = "Plugin not installed: $PluginId" }
+    }
+    
+    try {
+        $manifest = Get-Content $manifestPath -Raw | ConvertFrom-Json
+        
+        if ($manifest.enabled -eq $false) {
+            return @{ Success = $false; Error = "Plugin is disabled" }
+        }
+        
+        # Check if main.ps1 exists (for mod-like plugins)
+        $hasMainScript = Test-Path $mainScript
+        
+        $pluginInstance = @{
+            Id = $PluginId
+            Manifest = $manifest
+            Path = $installedPath
+            HasMainScript = $hasMainScript
+            Initialized = $false
+            Actions = @()
+            UIPanel = $null
+        }
+        
+        # Load and initialize main.ps1 if exists
+        if ($hasMainScript) {
+            try {
+                # Create isolated scope for plugin
+                $pluginScope = [scriptblock]::Create((Get-Content $mainScript -Raw))
+                
+                # Store script block for later execution
+                $pluginInstance.ScriptBlock = $pluginScope
+                $pluginInstance.ScriptPath = $mainScript
+                
+                # Try to get plugin info (actions, etc.)
+                Push-Location $installedPath
+                . $mainScript
+                
+                if (Get-Command "Get-PluginInfo" -ErrorAction SilentlyContinue) {
+                    $info = Get-PluginInfo
+                    $pluginInstance.Actions = $info.Actions
+                    $pluginInstance.Config = $info.Config
+                }
+                
+                if (Get-Command "Initialize-Plugin" -ErrorAction SilentlyContinue) {
+                    $initResult = Initialize-Plugin
+                    $pluginInstance.Initialized = $initResult.Success -eq $true
+                }
+                
+                Pop-Location
+            } catch {
+                Pop-Location
+                Write-Warning "Plugin initialization failed: $_"
+                $pluginInstance.InitError = $_.Exception.Message
+            }
+        }
+        
+        # Store in loaded plugins
+        $script:LoadedPlugins[$PluginId] = $pluginInstance
+        
+        return @{
+            Success = $true
+            PluginId = $PluginId
+            HasMainScript = $hasMainScript
+            Actions = $pluginInstance.Actions
+            Initialized = $pluginInstance.Initialized
+        }
+    } catch {
+        return @{ Success = $false; Error = $_.Exception.Message }
+    }
+}
+
+function Invoke-TGFPluginAction {
+    <#
+    .SYNOPSIS
+        Execute a plugin action
+    .DESCRIPTION
+        Calls Invoke-PluginAction in the plugin's context with the specified action
+    #>
+    param(
+        [Parameter(Mandatory)]
+        [string]$PluginId,
+        
+        [Parameter(Mandatory)]
+        [string]$Action,
+        
+        [hashtable]$Parameters = @{},
+        
+        [switch]$DryRun
+    )
+    
+    # Check if plugin is loaded
+    if (-not $script:LoadedPlugins.ContainsKey($PluginId)) {
+        $loadResult = Import-TGFPlugin -PluginId $PluginId
+        if (-not $loadResult.Success) {
+            return $loadResult
+        }
+    }
+    
+    $plugin = $script:LoadedPlugins[$PluginId]
+    
+    if (-not $plugin.HasMainScript) {
+        return @{ Success = $false; Error = "Plugin has no main.ps1 - tweaks only" }
+    }
+    
+    try {
+        Push-Location $plugin.Path
+        . $plugin.ScriptPath
+        
+        $params = $Parameters.Clone()
+        $params['Action'] = $Action
+        $params['DryRun'] = $DryRun.IsPresent
+        
+        if (Get-Command "Invoke-PluginAction" -ErrorAction SilentlyContinue) {
+            $result = Invoke-PluginAction -Parameters $params
+            Pop-Location
+            return $result
+        } else {
+            Pop-Location
+            return @{ Success = $false; Error = "Plugin missing Invoke-PluginAction function" }
+        }
+    } catch {
+        Pop-Location
+        return @{ Success = $false; Error = $_.Exception.Message }
+    }
+}
+
+function Get-TGFPluginUI {
+    <#
+    .SYNOPSIS
+        Get custom UI panel from plugin (if available)
+    .DESCRIPTION
+        Calls Get-PluginUI in the plugin's context to get a WPF panel
+    #>
+    param(
+        [Parameter(Mandatory)]
+        [string]$PluginId
+    )
+    
+    if (-not $script:LoadedPlugins.ContainsKey($PluginId)) {
+        $loadResult = Import-TGFPlugin -PluginId $PluginId
+        if (-not $loadResult.Success) { return $null }
+    }
+    
+    $plugin = $script:LoadedPlugins[$PluginId]
+    
+    if (-not $plugin.HasMainScript) { return $null }
+    
+    try {
+        Push-Location $plugin.Path
+        . $plugin.ScriptPath
+        
+        if (Get-Command "Get-PluginUI" -ErrorAction SilentlyContinue) {
+            $ui = Get-PluginUI
+            Pop-Location
+            return $ui
+        }
+        Pop-Location
+        return $null
+    } catch {
+        Pop-Location
+        return $null
+    }
+}
+
+function Get-LoadedPlugins {
+    return $script:LoadedPlugins
+}
+
+function Initialize-AllPlugins {
+    <#
+    .SYNOPSIS
+        Load and initialize all enabled plugins
+    #>
+    $installed = Get-InstalledPlugins
+    $results = @()
+    
+    foreach ($plugin in $installed) {
+        if ($plugin.Enabled) {
+            $result = Import-TGFPlugin -PluginId $plugin.Id
+            $results += @{
+                PluginId = $plugin.Id
+                Success = $result.Success
+                HasActions = ($result.Actions.Count -gt 0)
+            }
+        }
+    }
+    
+    return $results
+}
+
+#endregion
+
 # Initialize on load
 Initialize-PluginEnvironment
 
@@ -482,6 +720,11 @@ if ($MyInvocation.MyCommand.ScriptBlock.Module) {
         'Get-PluginTweaks',
         'Get-PluginUpdates',
         'Test-PluginSignature',
-        'New-TGFPluginTemplate'
+        'New-TGFPluginTemplate',
+        'Import-TGFPlugin',
+        'Invoke-TGFPluginAction',
+        'Get-TGFPluginUI',
+        'Get-LoadedPlugins',
+        'Initialize-AllPlugins'
     )
 }

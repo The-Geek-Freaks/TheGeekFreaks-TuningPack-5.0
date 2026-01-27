@@ -631,21 +631,24 @@ function Install-TGFAllRuntimes {
     return $results
 }
 
-Export-ModuleMember -Function @(
-    'Test-TGFWinGet',
-    'Test-TGFChocolatey',
-    'Get-TGFPackageManagerStatus',
-    'Install-TGFWinGet',
-    'Install-TGFChocolatey',
-    'Install-TGFApp',
-    'Install-TGFAppBatch',
-    'Get-TGFAppCatalog',
-    'Get-TGFInstalledApps',
-    'Get-TGFDNSProviders',
-    'Set-TGFDNSProvider',
-    'Reset-TGFDNSToDefault',
-    'Get-TGFCurrentDNS',
-    'Get-TGFRuntimes',
-    'Install-TGFRuntime',
-    'Install-TGFAllRuntimes'
-)
+# Export functions (only when loaded as module)
+if ($MyInvocation.MyCommand.ScriptBlock.Module) {
+    Export-ModuleMember -Function @(
+        'Test-TGFWinGet',
+        'Test-TGFChocolatey',
+        'Get-TGFPackageManagerStatus',
+        'Install-TGFWinGet',
+        'Install-TGFChocolatey',
+        'Install-TGFApp',
+        'Install-TGFAppBatch',
+        'Get-TGFAppCatalog',
+        'Get-TGFInstalledApps',
+        'Get-TGFDNSProviders',
+        'Set-TGFDNSProvider',
+        'Reset-TGFDNSToDefault',
+        'Get-TGFCurrentDNS',
+        'Get-TGFRuntimes',
+        'Install-TGFRuntime',
+        'Install-TGFAllRuntimes'
+    )
+}

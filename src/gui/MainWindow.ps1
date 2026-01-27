@@ -28,6 +28,7 @@ $script:ModuleRoot = Split-Path -Parent $PSScriptRoot
 . (Join-Path $script:ModuleRoot "core\SetupWizard.ps1")
 . (Join-Path $script:ModuleRoot "core\CDNManager.ps1")
 . (Join-Path $script:ModuleRoot "core\AdvancedTools.ps1")
+. (Join-Path $script:ModuleRoot "core\APIClient.ps1")
 . (Join-Path $script:ModuleRoot "plugins\PluginManager.ps1")
 
 # Reset CDN circuit breaker on GUI start (clear any previous failures)
@@ -572,6 +573,7 @@ $XAML = @"
                                     <Button x:Name="BtnCreateBackup" Content="💾 Backup" Margin="5" ToolTip="Registry-Backup erstellen"/>
                                     <Button x:Name="BtnRestorePoint" Content="🔄 Wiederherstellungspunkt" Margin="5" ToolTip="Windows Wiederherstellungspunkt erstellen"/>
                                     <Button x:Name="BtnStartWizard" Content="🧙 Easy Wizard" Margin="5" Background="#9333ea"/>
+                                    <Button x:Name="BtnCheckAppUpdate" Content="🔄 Update prüfen" Margin="5" Background="#3b82f6" ToolTip="Auf neue Version prüfen"/>
                                 </WrapPanel>
                             </StackPanel>
                         </Border>
@@ -748,11 +750,28 @@ $XAML = @"
                         <RowDefinition Height="*"/>
                     </Grid.RowDefinitions>
                     
-                    <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,20">
-                        <Button x:Name="BtnRefreshPlugins" Content="🔄 Refresh" Margin="0,0,10,0"/>
-                        <Button x:Name="BtnBrowseStore" Content="🛒 Community Store" Margin="0,0,10,0"/>
-                        <Button x:Name="BtnCheckUpdates" Content="📥 Check Updates" Margin="0,0,10,0"/>
-                        <Button x:Name="BtnCreatePlugin" Content="➕ Create Plugin" Background="#9333ea"/>
+                    <StackPanel Grid.Row="0" Margin="0,0,0,20">
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                            <Button x:Name="BtnRefreshPlugins" Content="🔄 Refresh" Margin="0,0,10,0"/>
+                            <Button x:Name="BtnBrowseStore" Content="🛒 Community Store" Margin="0,0,10,0"/>
+                            <Button x:Name="BtnCheckUpdates" Content="📥 Check Updates" Margin="0,0,10,0"/>
+                            <Button x:Name="BtnCreatePlugin" Content="➕ Create Plugin" Margin="0,0,10,0" Background="#9333ea"/>
+                            <Button x:Name="BtnSubmitPlugin" Content="📤 Plugin einreichen" Background="#f59e0b" Foreground="White"/>
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="Kategorie:" Foreground="$($script:theme.TextSecondary)" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                            <ComboBox x:Name="PluginCategoryFilter" Width="180" Margin="0,0,15,0">
+                                <ComboBoxItem Content="🗂️ Alle Kategorien" IsSelected="True" Tag="all"/>
+                            </ComboBox>
+                            <TextBlock Text="Sortierung:" Foreground="$($script:theme.TextSecondary)" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                            <ComboBox x:Name="PluginSortOrder" Width="150" Margin="0,0,15,0">
+                                <ComboBoxItem Content="📥 Downloads" IsSelected="True" Tag="downloads"/>
+                                <ComboBoxItem Content="🆕 Neueste" Tag="newest"/>
+                                <ComboBoxItem Content="🔤 Name" Tag="name"/>
+                            </ComboBox>
+                            <TextBox x:Name="PluginSearchBox" Width="200" Background="#1e1e1e" Foreground="White" Padding="8,5" ToolTip="Suchen..."/>
+                            <Button x:Name="BtnPluginSearch" Content="🔍" Margin="5,0,0,0" Padding="8,5"/>
+                        </StackPanel>
                     </StackPanel>
                     
                     <Grid Grid.Row="1">
@@ -772,7 +791,7 @@ $XAML = @"
                         
                         <Border Grid.Column="1" Background="$($script:theme.SecondaryBg)" CornerRadius="10" Padding="20" Margin="10,0,0,0" BorderBrush="$($script:theme.BorderColor)" BorderThickness="1">
                             <StackPanel>
-                                <TextBlock Text="🌐 Verfügbar aus Community" Foreground="$($script:theme.TextPrimary)" FontSize="16" FontWeight="Bold" Margin="0,0,0,15"/>
+                                <TextBlock Text="🌐 Community Store" Foreground="$($script:theme.TextPrimary)" FontSize="16" FontWeight="Bold" Margin="0,0,0,15"/>
                                 <ListBox x:Name="AvailablePluginsList" Height="400" Background="Transparent">
                                     <ListBoxItem Foreground="$($script:theme.TextSecondary)">Klicke 'Community Store' zum Stöbern</ListBoxItem>
                                 </ListBox>
@@ -782,11 +801,9 @@ $XAML = @"
                 </Grid>
             </TabItem>
             
-            <!-- Profile Manager Tab - Now contains sub-tabs -->
+            <!-- Profile Manager Tab -->
             <TabItem x:Name="TabProfileManager" Header="💼 Profil Manager">
                 <TabControl x:Name="ProfileManagerSubTabs" Background="Transparent" BorderThickness="0" Margin="10">
-                    
-                    <!-- Sub-Tab: Vordefinierte Profile (moved from old Profiles tab) -->
                     <TabItem Header="📦 Vordefinierte Profile">
                         <ScrollViewer VerticalScrollBarVisibility="Auto">
                             <Grid Margin="20">
@@ -2172,6 +2189,124 @@ function Show-ModeSelectionDialog {
     return $script:SelectedMode
 }
 
+function Show-PluginRatingDialog {
+    param(
+        [Parameter(Mandatory)]
+        [string]$PluginId,
+        [hashtable]$Controls
+    )
+    
+    $script:SelectedRating = 0
+    
+    $ratingXaml = @"
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Plugin bewerten" Height="280" Width="400"
+        WindowStartupLocation="CenterScreen" ResizeMode="NoResize"
+        Background="#1a1a2e">
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+        
+        <TextBlock Grid.Row="0" Text=" Plugin bewerten" Foreground="White" FontSize="18" FontWeight="Bold" HorizontalAlignment="Center" Margin="0,0,0,15"/>
+        
+        <TextBlock Grid.Row="1" Text="Wie bewertest du dieses Plugin?" Foreground="#9ca3af" FontSize="12" HorizontalAlignment="Center" Margin="0,0,0,10"/>
+        
+        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,10,0,15">
+            <Button x:Name="Star1" Content="" FontSize="32" Background="Transparent" Foreground="#6b7280" BorderThickness="0" Padding="5" Cursor="Hand"/>
+            <Button x:Name="Star2" Content="" FontSize="32" Background="Transparent" Foreground="#6b7280" BorderThickness="0" Padding="5" Cursor="Hand"/>
+            <Button x:Name="Star3" Content="" FontSize="32" Background="Transparent" Foreground="#6b7280" BorderThickness="0" Padding="5" Cursor="Hand"/>
+            <Button x:Name="Star4" Content="" FontSize="32" Background="Transparent" Foreground="#6b7280" BorderThickness="0" Padding="5" Cursor="Hand"/>
+            <Button x:Name="Star5" Content="" FontSize="32" Background="Transparent" Foreground="#6b7280" BorderThickness="0" Padding="5" Cursor="Hand"/>
+        </StackPanel>
+        
+        <TextBlock Grid.Row="3" x:Name="RatingLabel" Text="" Foreground="#fbbf24" FontSize="14" HorizontalAlignment="Center" VerticalAlignment="Top"/>
+        
+        <StackPanel Grid.Row="4" Orientation="Horizontal" HorizontalAlignment="Center">
+            <Button x:Name="BtnCancel" Content="Abbrechen" Padding="20,8" Background="#374151" Foreground="White" BorderThickness="0" Margin="0,0,10,0"/>
+            <Button x:Name="BtnSubmit" Content="Bewertung senden" Padding="20,8" Background="#9333ea" Foreground="White" BorderThickness="0" IsEnabled="False"/>
+        </StackPanel>
+    </Grid>
+</Window>
+"@
+    
+    $reader = [System.Xml.XmlReader]::Create([System.IO.StringReader]::new($ratingXaml))
+    $ratingWindow = [Windows.Markup.XamlReader]::Load($reader)
+    
+    $stars = @(
+        $ratingWindow.FindName('Star1'),
+        $ratingWindow.FindName('Star2'),
+        $ratingWindow.FindName('Star3'),
+        $ratingWindow.FindName('Star4'),
+        $ratingWindow.FindName('Star5')
+    )
+    $ratingLabel = $ratingWindow.FindName('RatingLabel')
+    $btnSubmit = $ratingWindow.FindName('BtnSubmit')
+    $btnCancel = $ratingWindow.FindName('BtnCancel')
+    
+    $ratingLabels = @("", "Schlecht", "Geht so", "Gut", "Sehr gut", "Ausgezeichnet!")
+    $brushYellow = [System.Windows.Media.BrushConverter]::new().ConvertFromString("#fbbf24")
+    $brushGray = [System.Windows.Media.BrushConverter]::new().ConvertFromString("#6b7280")
+    
+    # Star click handlers
+    for ($i = 0; $i -lt 5; $i++) {
+        $starIndex = $i + 1
+        $stars[$i].Tag = $starIndex
+        $stars[$i].Add_Click({
+            param($s, $e)
+            $clickedRating = $s.Tag
+            $script:SelectedRating = $clickedRating
+            
+            # Update star display
+            for ($j = 0; $j -lt 5; $j++) {
+                if ($j -lt $clickedRating) {
+                    $stars[$j].Content = ""
+                    $stars[$j].Foreground = $brushYellow
+                } else {
+                    $stars[$j].Content = ""
+                    $stars[$j].Foreground = $brushGray
+                }
+            }
+            
+            $ratingLabel.Text = $ratingLabels[$clickedRating]
+            $btnSubmit.IsEnabled = $true
+        }.GetNewClosure())
+    }
+    
+    $btnCancel.Add_Click({ $ratingWindow.Close() })
+    
+    $btnSubmit.Add_Click({
+        if ($script:SelectedRating -gt 0) {
+            $ratingWindow.Close()
+            
+            # Submit rating via API
+            try {
+                $result = Submit-TGFPluginRatingAPI -PluginId $PluginId -Rating $script:SelectedRating
+                if ($result.Success) {
+                    $Controls['StatusText'].Text = " Bewertung gesendet! Neuer Durchschnitt: $($result.NewAverage)"
+                    [System.Windows.MessageBox]::Show(
+                        "Danke für deine Bewertung!`n`nNeuer Durchschnitt: $($result.NewAverage) Sterne`nGesamt: $($result.TotalRatings) Bewertungen",
+                        "Bewertung gesendet",
+                        "OK",
+                        "Information"
+                    )
+                } else {
+                    $Controls['StatusText'].Text = " Bewertung fehlgeschlagen: $($result.Error)"
+                }
+            } catch {
+                $Controls['StatusText'].Text = " Fehler: $_"
+            }
+        }
+    }.GetNewClosure())
+    
+    $ratingWindow.ShowDialog() | Out-Null
+}
+
 function Show-SetupWizardGUI {
     param([string]$Lang = "de")
     
@@ -2450,12 +2585,13 @@ function Start-TGFGui {
     $controlNames = @(
         'ModeLabel', 'LanguageSelector', 'HelpBtn', 'SettingsBtn', 'ThemeToggle', 'LogoImage',
         'SysOS', 'SysCPU', 'SysGPU', 'SysRAM',
-        'BtnQuickGaming', 'BtnQuickPrivacy', 'BtnQuickDebloat', 'BtnCreateBackup', 'BtnRestorePoint', 'BtnStartWizard',
+        'BtnQuickGaming', 'BtnQuickPrivacy', 'BtnQuickDebloat', 'BtnCreateBackup', 'BtnRestorePoint', 'BtnStartWizard', 'BtnCheckAppUpdate',
         'RecentChangesList', 'TweakSearch', 'CategoryList', 'TweakList',
         'BtnSelectAll', 'BtnDeselectAll', 'BtnDryRun', 'BtnApplySelected', 'BtnRollbackAll',
         'BtnProfileSanft2', 'BtnProfileGaming2', 'BtnProfilePrivacy2', 'BtnProfileAudio2',
         'BtnProfileLatency2', 'BtnProfileDebloat2', 'BtnProfileWorkstation2', 'BtnProfileUltimate2',
-        'BtnRefreshPlugins', 'BtnBrowseStore', 'BtnCheckUpdates', 'BtnCreatePlugin',
+        'BtnRefreshPlugins', 'BtnBrowseStore', 'BtnCheckUpdates', 'BtnCreatePlugin', 'BtnSubmitPlugin',
+        'PluginCategoryFilter', 'PluginSortOrder', 'PluginSearchBox', 'BtnPluginSearch',
         'InstalledPluginsList', 'AvailablePluginsList',
         'ActiveProfileText', 'BtnExportCurrentProfile', 'BtnImportProfile', 'BtnCreateNewProfile',
         'BtnRefreshCustomProfiles', 'CustomProfilesList', 'LeaderboardProfilesList',
@@ -3009,10 +3145,10 @@ function Start-TGFGui {
     
     # Helper for leaderboard error display
     function New-LeaderboardError {
-        param([string]$Message, [string]$Error = "")
+        param([string]$Message, [string]$ErrorMsg = "")
         
         $errorText = New-Object System.Windows.Controls.TextBlock
-        $fullMsg = if ($Error) { "$Message`n`nFehler: $Error" } else { $Message }
+        $fullMsg = if ($ErrorMsg) { "$Message`n`nFehler: $ErrorMsg" } else { $Message }
         $errorText.Text = $fullMsg
         $errorText.Foreground = $script:BrushConverter.ConvertFromString("#6b7280")
         $errorText.HorizontalAlignment = "Center"
@@ -3206,6 +3342,45 @@ function Start-TGFGui {
                 $controls['StatusText'].Text = "Fehler: $_"
                 Write-Warning "Wizard error: $_"
             }
+        })
+    })
+    
+    # App Update Check button
+    $controls['BtnCheckAppUpdate'].Add_Click({
+        $controls['StatusText'].Text = "🔄 Prüfe auf Updates..."
+        $controls['BtnCheckAppUpdate'].IsEnabled = $false
+        $Window.Dispatcher.BeginInvoke([Action]{
+            try {
+                $currentVersion = "5.0.0"
+                $response = Invoke-WebRequest -Uri "https://tp5.tgfsense.work/updates/check?version=$currentVersion" -UseBasicParsing -TimeoutSec 10
+                $updateInfo = $response.Content | ConvertFrom-Json
+                
+                if ($updateInfo.success -and $updateInfo.updateAvailable) {
+                    $changelog = if ($updateInfo.changelog) { ($updateInfo.changelog | Select-Object -First 5) -join "`n• " } else { "" }
+                    $msg = "🎉 Neue Version verfügbar!`n`n"
+                    $msg += "Aktuelle Version: $currentVersion`n"
+                    $msg += "Neue Version: $($updateInfo.latestVersion)`n"
+                    $msg += "Veröffentlicht: $($updateInfo.releaseDate)`n"
+                    if ($updateInfo.fileSize) { $msg += "Größe: $($updateInfo.fileSize)`n" }
+                    if ($changelog) { $msg += "`nÄnderungen:`n• $changelog`n" }
+                    $msg += "`nJetzt herunterladen?"
+                    
+                    $result = [System.Windows.MessageBox]::Show($msg, "Update verfügbar", "YesNo", "Information")
+                    if ($result -eq "Yes" -and $updateInfo.downloadUrl) {
+                        Start-Process $updateInfo.downloadUrl
+                        $controls['StatusText'].Text = "Download gestartet..."
+                    } else {
+                        $controls['StatusText'].Text = "Update übersprungen"
+                    }
+                } else {
+                    [System.Windows.MessageBox]::Show("Du verwendest bereits die neueste Version ($currentVersion)!", "Kein Update", "OK", "Information")
+                    $controls['StatusText'].Text = "✅ Keine Updates verfügbar"
+                }
+            } catch {
+                $controls['StatusText'].Text = "❌ Update-Check fehlgeschlagen"
+                [System.Windows.MessageBox]::Show("Update-Server nicht erreichbar.`n`nFehler: $_", "Fehler", "OK", "Error")
+            }
+            $controls['BtnCheckAppUpdate'].IsEnabled = $true
         })
     })
     
@@ -3441,109 +3616,72 @@ function Start-TGFGui {
         $controls['StatusText'].Text = "Lade neueste News..."
         $controls['BtnRefreshNews'].IsEnabled = $false
         
-        # Use background job to avoid UI freeze
-        $script:NewsJob = Start-Job -ScriptBlock {
-            param($url, $localPath)
+        # Direct API call via Dispatcher (no background job issues)
+        $Window.Dispatcher.BeginInvoke([Action]{
             try {
-                $response = Invoke-WebRequest -Uri $url -TimeoutSec 5 -ErrorAction Stop
-                return [System.Text.Encoding]::UTF8.GetString($response.Content)
-            } catch {
-                if (Test-Path $localPath) {
-                    return Get-Content $localPath -Raw -Encoding UTF8
-                }
-                return $null
-            }
-        } -ArgumentList "https://cdn.thegeekfreaks.de/Download/Tweaks/TuningPack5/news/latest.json", (Join-Path $script:ModuleRoot "data\news\latest.json")
-        
-        # Timer to check job completion
-        $script:NewsTimer = New-Object System.Windows.Threading.DispatcherTimer
-        $script:NewsTimer.Interval = [TimeSpan]::FromMilliseconds(200)
-        $script:NewsControls = $controls
-        $script:NewsTimer.Add_Tick({
-            if ($script:NewsJob.State -eq 'Completed' -or $script:NewsJob.State -eq 'Failed') {
-                $script:NewsTimer.Stop()
-                $script:NewsControls['BtnRefreshNews'].IsEnabled = $true
+                $url = "https://tp5.tgfsense.work/news"
+                $response = Invoke-WebRequest -Uri $url -UseBasicParsing -TimeoutSec 10 -ErrorAction Stop
+                $newsResponse = $response.Content | ConvertFrom-Json
+                $newsItems = if ($newsResponse.items) { $newsResponse.items } else { $newsResponse }
                 
-                $jsonStr = Receive-Job -Job $script:NewsJob -ErrorAction SilentlyContinue
-                Remove-Job -Job $script:NewsJob -Force -ErrorAction SilentlyContinue
-                
-                if (-not $jsonStr) {
-                    $script:NewsControls['StatusText'].Text = "News nicht verfügbar"
-                    return
-                }
-                
-                try {
-                    $news = $jsonStr | ConvertFrom-Json
+                if ($newsItems -and $controls['NewsContainer']) {
+                    $controls['NewsContainer'].Children.Clear()
+                    $isDE = $script:CurrentLang -eq "de"
                     
-                    if (-not $news -or -not $news.items) {
-                        $script:NewsControls['StatusText'].Text = "Keine News verfügbar"
-                        return
-                    }
-                    
-                    $script:NewsControls['NewsContainer'].Children.Clear()
-                    foreach ($item in $news.items) {
-                        $newsCard = New-Object System.Windows.Controls.Border
-                        $newsCard.Background = $script:BrushConverter.ConvertFromString("#1e1e1e")
-                        $newsCard.CornerRadius = New-Object System.Windows.CornerRadius(8)
-                        $newsCard.Padding = New-Object System.Windows.Thickness(15)
-                        $newsCard.Margin = New-Object System.Windows.Thickness(0,0,0,10)
+                    foreach ($item in ($newsItems | Select-Object -First 10)) {
+                        $card = New-Object System.Windows.Controls.Border
+                        $card.Background = $script:BrushConverter.ConvertFromString("#1e1e1e")
+                        $card.CornerRadius = New-Object System.Windows.CornerRadius(8)
+                        $card.Padding = New-Object System.Windows.Thickness(15)
+                        $card.Margin = New-Object System.Windows.Thickness(0,0,0,10)
+                        
+                        $badgeColor = switch ($item.type) {
+                            "RELEASE" { "#ec4899" }
+                            "UPDATE" { "#3b82f6" }
+                            "FEATURE" { "#22c55e" }
+                            "INFO" { "#8b5cf6" }
+                            "WARNING" { "#f59e0b" }
+                            default { "#9333ea" }
+                        }
+                        $card.BorderBrush = $script:BrushConverter.ConvertFromString($badgeColor)
+                        $card.BorderThickness = New-Object System.Windows.Thickness(0,0,0,3)
                         
                         $stack = New-Object System.Windows.Controls.StackPanel
                         
-                        # Category badge
-                        if ($item.category) {
-                            $catBadge = New-Object System.Windows.Controls.Border
-                            $catColor = switch ($item.category) {
-                                "release" { "#22c55e" }
-                                "feature" { "#3b82f6" }
-                                "upcoming" { "#f59e0b" }
-                                "community" { "#9333ea" }
-                                default { "#6b7280" }
-                            }
-                            $catBadge.Background = $script:BrushConverter.ConvertFromString($catColor)
-                            $catBadge.CornerRadius = New-Object System.Windows.CornerRadius(4)
-                            $catBadge.Padding = New-Object System.Windows.Thickness(8,2,8,2)
-                            $catBadge.HorizontalAlignment = "Left"
-                            $catBadge.Margin = New-Object System.Windows.Thickness(0,0,0,8)
-                            $catText = New-Object System.Windows.Controls.TextBlock
-                            $catText.Text = $item.category.ToUpper()
-                            $catText.FontSize = 10
-                            $catText.FontWeight = "Bold"
-                            $catText.Foreground = [System.Windows.Media.Brushes]::White
-                            $catBadge.Child = $catText
-                            $stack.Children.Add($catBadge)
-                        }
-                        
+                        $titleText = if ($isDE -and $item.titleDE) { $item.titleDE } elseif ($item.title) { $item.title } else { "News" }
+                        $iconText = if ($item.icon) { "$($item.icon) " } else { "" }
                         $title = New-Object System.Windows.Controls.TextBlock
-                        $title.Text = $item.title
+                        $title.Text = "$iconText$titleText"
+                        $title.Foreground = $script:BrushConverter.ConvertFromString($badgeColor)
                         $title.FontWeight = "Bold"
-                        $title.FontSize = 14
-                        $title.Foreground = [System.Windows.Media.Brushes]::White
+                        $title.FontSize = 16
                         $stack.Children.Add($title)
                         
                         $date = New-Object System.Windows.Controls.TextBlock
                         $date.Text = $item.date
-                        $date.Foreground = $script:BrushConverter.ConvertFromString("#9ca3af")
+                        $date.Foreground = $script:BrushConverter.ConvertFromString("#6b7280")
                         $date.FontSize = 11
-                        $date.Margin = New-Object System.Windows.Thickness(0,3,0,8)
+                        $date.Margin = New-Object System.Windows.Thickness(0,5,0,0)
                         $stack.Children.Add($date)
                         
-                        $content = New-Object System.Windows.Controls.TextBlock
-                        $content.Text = $item.content
-                        $content.TextWrapping = "Wrap"
-                        $content.Foreground = $script:BrushConverter.ConvertFromString("#e5e7eb")
-                        $stack.Children.Add($content)
+                        $contentText = if ($isDE -and $item.content) { $item.content } elseif ($item.contentEN) { $item.contentEN } else { $item.content }
+                        $desc = New-Object System.Windows.Controls.TextBlock
+                        $desc.Text = $contentText
+                        $desc.Foreground = $script:BrushConverter.ConvertFromString("#d1d5db")
+                        $desc.TextWrapping = "Wrap"
+                        $desc.Margin = New-Object System.Windows.Thickness(0,8,0,0)
+                        $stack.Children.Add($desc)
                         
-                        $newsCard.Child = $stack
-                        $script:NewsControls['NewsContainer'].Children.Add($newsCard)
+                        $card.Child = $stack
+                        $controls['NewsContainer'].Children.Add($card)
                     }
-                    $script:NewsControls['StatusText'].Text = "News geladen ($($news.items.Count))"
-                } catch {
-                    $script:NewsControls['StatusText'].Text = "News-Fehler"
+                    $controls['StatusText'].Text = "$($newsItems.Count) News geladen (API)"
                 }
+            } catch {
+                $controls['StatusText'].Text = "News: Offline - $_"
             }
+            $controls['BtnRefreshNews'].IsEnabled = $true
         })
-        $script:NewsTimer.Start()
     })
     
     # Language Selector - Real-time switching
@@ -3890,17 +4028,14 @@ function Start-TGFGui {
         $lbList.Children.Clear()
         
         try {
-            $url = "https://cdn.thegeekfreaks.de/Download/Tweaks/TuningPack5/leaderboard.json"
-            $webResp = Invoke-WebRequest -Uri $url -UseBasicParsing -TimeoutSec 10 -ErrorAction Stop
-            $content = $webResp.Content
-            if ($content -is [byte[]]) { $content = [System.Text.Encoding]::UTF8.GetString($content) }
-            if ($content -and $content.Length -gt 0 -and $content[0] -eq [char]0xFEFF) { $content = $content.Substring(1) }
-            $response = $content | ConvertFrom-Json
+            # Use new secure API
+            $apiResult = Get-TGFLeaderboardAPI -Limit 100
             
             # Get entries array
             $entries = @()
-            if ($response.entries) { $entries = @($response.entries) }
-            elseif ($response -is [array]) { $entries = @($response) }
+            if ($apiResult.Success -and $apiResult.Data.entries) { 
+                $entries = @($apiResult.Data.entries) 
+            }
             
             if ($entries.Count -eq 0) {
                 $emptyText = New-Object System.Windows.Controls.TextBlock
@@ -3989,7 +4124,6 @@ function Start-TGFGui {
                 $scoreVal = if ($entry.score) { $entry.score } elseif ($entry.totalScore) { $entry.totalScore } else { 0 }
                 $scoreText.Text = "{0:N0}" -f $scoreVal
                 $scoreText.Foreground = "#a855f7"
-                $scoreText.FontWeight = "Bold"
                 $scoreText.FontSize = 14
                 $scoreText.VerticalAlignment = "Center"
                 [System.Windows.Controls.Grid]::SetColumn($scoreText, 2)
@@ -3998,6 +4132,79 @@ function Start-TGFGui {
                 $grid.Children.Add($nameText)
                 $grid.Children.Add($scoreText)
                 $item.Child = $grid
+                
+                # Store entry data for context menu
+                $item.Tag = $entry
+                
+                # Add context menu for profile import
+                $contextMenu = New-Object System.Windows.Controls.ContextMenu
+                
+                # Import profile menu item
+                $menuImport = New-Object System.Windows.Controls.MenuItem
+                $menuImport.Header = "📥 Profil importieren"
+                $menuImport.Tag = $entry
+                $menuImport.IsEnabled = ($entry.shareTweaks -eq $true -and $entry.tweakIds -and $entry.tweakIds.Count -gt 0)
+                if (-not $menuImport.IsEnabled) {
+                    $menuImport.Header = "📥 Profil nicht verfügbar"
+                }
+                $menuImport.Add_Click({
+                    param($menuSender, $e)
+                    $entryData = $menuSender.Tag
+                    if ($entryData.tweakIds -and $entryData.tweakIds.Count -gt 0) {
+                        $result = [System.Windows.MessageBox]::Show(
+                            "Profil von '$($entryData.nickname)' importieren?`n`nScore: $($entryData.score)`nTweaks: $($entryData.tweakIds.Count)`nCPU: $($entryData.cpu)`nGPU: $($entryData.gpu)",
+                            "Profil importieren",
+                            "YesNo",
+                            "Question"
+                        )
+                        if ($result -eq "Yes") {
+                            try {
+                                $profileName = "LB_$($entryData.nickname)_$($entryData.score)"
+                                $profilePath = Join-Path $env:LOCALAPPDATA "TGF5\profiles\$profileName.json"
+                                $profileDir = Split-Path $profilePath
+                                if (-not (Test-Path $profileDir)) { New-Item -Path $profileDir -ItemType Directory -Force | Out-Null }
+                                
+                                $profileData = @{
+                                    name = $profileName
+                                    description = "Importiert von Leaderboard - Score: $($entryData.score)"
+                                    author = $entryData.nickname
+                                    tweaks = $entryData.tweakIds
+                                    importedAt = (Get-Date).ToString("o")
+                                    source = "leaderboard"
+                                    originalScore = $entryData.score
+                                    hardware = @{ cpu = $entryData.cpu; gpu = $entryData.gpu }
+                                }
+                                $profileData | ConvertTo-Json -Depth 10 | Set-Content $profilePath -Encoding UTF8
+                                [System.Windows.MessageBox]::Show("Profil '$profileName' wurde gespeichert!`n`nDu findest es unter 'Profile'.", "Import erfolgreich", "OK", "Information")
+                            } catch {
+                                [System.Windows.MessageBox]::Show("Import fehlgeschlagen: $_", "Fehler", "OK", "Error")
+                            }
+                        }
+                    } else {
+                        [System.Windows.MessageBox]::Show("Dieser Benutzer hat seine Tweaks nicht geteilt.", "Nicht verfügbar", "OK", "Warning")
+                    }
+                })
+                $contextMenu.Items.Add($menuImport)
+                
+                # Show details menu item
+                $menuDetails = New-Object System.Windows.Controls.MenuItem
+                $menuDetails.Header = "ℹ️ Details anzeigen"
+                $menuDetails.Tag = $entry
+                $menuDetails.Add_Click({
+                    param($sender, $e)
+                    $entryData = $sender.Tag
+                    $tweakInfo = if ($entryData.shareTweaks -and $entryData.tweakIds) { "$($entryData.tweakIds.Count) Tweaks geteilt" } else { "Tweaks nicht geteilt" }
+                    [System.Windows.MessageBox]::Show(
+                        "Nickname: $($entryData.nickname)`nScore: $($entryData.score)`n`nCPU: $($entryData.cpu)`nGPU: $($entryData.gpu)`n`nBefore: $($entryData.beforeScore)`nAfter: $($entryData.afterScore)`n`n$tweakInfo`n`nDatum: $($entryData.date)",
+                        "Leaderboard Details",
+                        "OK",
+                        "Information"
+                    )
+                })
+                $contextMenu.Items.Add($menuDetails)
+                
+                $item.ContextMenu = $contextMenu
+                $item.Cursor = [System.Windows.Input.Cursors]::Hand
                 
                 $lbList.Children.Add($item)
                 $rank++
@@ -4031,10 +4238,6 @@ function Start-TGFGui {
             return
         }
         
-        if (-not (Get-Command Submit-TGFBenchmark -EA SilentlyContinue)) {
-            . "$script:ModuleRoot\core\BenchmarkEngine.ps1"
-        }
-        
         # Always show nickname input dialog so user can change it
         $userSettings = $null
         try { $userSettings = Get-TGFUserSettings } catch { }
@@ -4066,29 +4269,17 @@ function Start-TGFGui {
         )
         
         if ($result -eq "Yes") {
-            $controls['StatusText'].Text = "Lade Score hoch..."
+            $controls['StatusText'].Text = "Lade Score hoch (API)..."
             try {
-                # Include profile data with benchmark submission
-                $profileData = $null
-                if ($shareTweaks) {
-                    try {
-                        $profileData = Get-TGFBenchmarkProfileData
-                    } catch { }
-                }
-                
-                $upload = Submit-TGFBenchmark -BenchmarkResult $script:LastBenchmarkResult -Nickname $nickname -ShareTweaks:$shareTweaks -ProfileData $profileData
+                # Use new secure API for upload
+                $upload = Submit-TGFLeaderboardAPI -BenchmarkResult $script:LastBenchmarkResult -Nickname $nickname -ShareTweaks:$shareTweaks
                 
                 if ($upload.Success) {
-                    if ($upload.LocalOnly) {
-                        [System.Windows.MessageBox]::Show("Score lokal gespeichert!`n`nFTP-Server nicht erreichbar.`nDein Score wurde unter:`n%LOCALAPPDATA%\TGF5\benchmarks\my_score.json`ngespeichert.", "Lokal gespeichert", "OK", "Information")
-                        $controls['StatusText'].Text = "Score lokal gespeichert"
-                    } else {
-                        [System.Windows.MessageBox]::Show("Score hochgeladen!`nHardware-ID: $($upload.HardwareId)", "Upload erfolgreich", "OK", "Information")
-                        $controls['StatusText'].Text = "Score hochgeladen!"
-                        # Refresh leaderboard after successful upload
-                        Start-Sleep -Milliseconds 500
-                        & $script:LoadSystemLeaderboard
-                    }
+                    [System.Windows.MessageBox]::Show("Score hochgeladen!`nRang: $($upload.Rank)`nHardware-ID: $($upload.HardwareId)", "Upload erfolgreich", "OK", "Information")
+                    $controls['StatusText'].Text = "Score hochgeladen! Rang: $($upload.Rank)"
+                    # Refresh leaderboard after successful upload
+                    Start-Sleep -Milliseconds 500
+                    & $script:LoadSystemLeaderboard
                 } else {
                     [System.Windows.MessageBox]::Show("Upload fehlgeschlagen: $($upload.Error)", "Fehler", "OK", "Error")
                     $controls['StatusText'].Text = "Upload fehlgeschlagen"
@@ -4558,6 +4749,60 @@ function Start-TGFGui {
                         $descText.Foreground = $script:BrushConverter.ConvertFromString("#e5e7eb")
                         $stack.Children.Add($descText)
                         
+                        # Rating Stars Display
+                        $ratingPanel = New-Object System.Windows.Controls.StackPanel
+                        $ratingPanel.Orientation = "Horizontal"
+                        $ratingPanel.Margin = New-Object System.Windows.Thickness(0,8,0,0)
+                        
+                        # Star display
+                        $avgRating = if ($plugin.rating) { [math]::Round($plugin.rating, 1) } else { 0 }
+                        $totalRatings = if ($plugin.totalRatings) { $plugin.totalRatings } else { 0 }
+                        
+                        for ($i = 1; $i -le 5; $i++) {
+                            $star = New-Object System.Windows.Controls.TextBlock
+                            if ($i -le [math]::Floor($avgRating)) {
+                                $star.Text = "★"
+                                $star.Foreground = $script:BrushConverter.ConvertFromString("#fbbf24")
+                            } elseif ($i -le [math]::Ceiling($avgRating) -and ($avgRating % 1) -ge 0.5) {
+                                $star.Text = "★"
+                                $star.Foreground = $script:BrushConverter.ConvertFromString("#fbbf24")
+                            } else {
+                                $star.Text = "☆"
+                                $star.Foreground = $script:BrushConverter.ConvertFromString("#6b7280")
+                            }
+                            $star.FontSize = 14
+                            $star.Margin = New-Object System.Windows.Thickness(0,0,2,0)
+                            $ratingPanel.Children.Add($star)
+                        }
+                        
+                        # Rating text
+                        $ratingText = New-Object System.Windows.Controls.TextBlock
+                        $ratingText.Text = " $avgRating ($totalRatings)"
+                        $ratingText.FontSize = 11
+                        $ratingText.Foreground = $script:BrushConverter.ConvertFromString("#9ca3af")
+                        $ratingText.VerticalAlignment = "Center"
+                        $ratingPanel.Children.Add($ratingText)
+                        
+                        # Rate button
+                        $rateBtn = New-Object System.Windows.Controls.Button
+                        $rateBtn.Content = "⭐ Bewerten"
+                        $rateBtn.FontSize = 10
+                        $rateBtn.Padding = New-Object System.Windows.Thickness(8,2,8,2)
+                        $rateBtn.Margin = New-Object System.Windows.Thickness(10,0,0,0)
+                        $rateBtn.Background = $script:BrushConverter.ConvertFromString("#374151")
+                        $rateBtn.Foreground = [System.Windows.Media.Brushes]::White
+                        $rateBtn.BorderThickness = New-Object System.Windows.Thickness(0)
+                        $rateBtn.Cursor = [System.Windows.Input.Cursors]::Hand
+                        $rateBtn.Tag = $plugin.id
+                        $rateBtn.Add_Click({
+                            param($sender, $e)
+                            $pluginId = $sender.Tag
+                            Show-PluginRatingDialog -PluginId $pluginId -Controls $controls
+                        }.GetNewClosure())
+                        $ratingPanel.Children.Add($rateBtn)
+                        
+                        $stack.Children.Add($ratingPanel)
+                        
                         # Tags
                         if ($plugin.tags -and $plugin.tags.Count -gt 0) {
                             $tagsPanel = New-Object System.Windows.Controls.WrapPanel
@@ -4577,6 +4822,37 @@ function Start-TGFGui {
                             }
                             $stack.Children.Add($tagsPanel)
                         }
+                        
+                        # Install Button
+                        $installBtn = New-Object System.Windows.Controls.Button
+                        $installBtn.Tag = $plugin.id
+                        $installBtn.Margin = New-Object System.Windows.Thickness(0,10,0,0)
+                        $installBtn.Padding = New-Object System.Windows.Thickness(15,8,15,8)
+                        $installBtn.BorderThickness = New-Object System.Windows.Thickness(0)
+                        $installBtn.Cursor = [System.Windows.Input.Cursors]::Hand
+                        if ($plugin.status -eq "available" -or $plugin.status -eq "beta") {
+                            $installBtn.Content = "📥 Installieren"
+                            $installBtn.Background = $script:BrushConverter.ConvertFromString("#22c55e")
+                            $installBtn.Foreground = [System.Windows.Media.Brushes]::White
+                            $installBtn.Add_Click({
+                                param($btnSender, $ev)
+                                $plugId = $btnSender.Tag
+                                $controls['StatusText'].Text = "Installiere $plugId..."
+                                try {
+                                    $res = Install-TGFPlugin -PluginId $plugId
+                                    if ($res.Success) {
+                                        [System.Windows.MessageBox]::Show("Plugin installiert! Neustart empfohlen.", "OK", "OK", "Information")
+                                        $controls['StatusText'].Text = "Plugin installiert!"
+                                    } else { $controls['StatusText'].Text = "Fehler: $($res.Reason)" }
+                                } catch { $controls['StatusText'].Text = "Fehler: $_" }
+                            }.GetNewClosure())
+                        } else {
+                            $installBtn.Content = "🔒 Bald verfügbar"
+                            $installBtn.Background = $script:BrushConverter.ConvertFromString("#4b5563")
+                            $installBtn.Foreground = $script:BrushConverter.ConvertFromString("#9ca3af")
+                            $installBtn.IsEnabled = $false
+                        }
+                        $stack.Children.Add($installBtn)
                         
                         $pluginCard.Child = $stack
                         $controls['AvailablePluginsList'].Items.Add($pluginCard)
@@ -4957,6 +5233,90 @@ Das Manifest sagt TGF5 alles über dein Plugin:
         $controls['StatusText'].Text = "Plugin-Dokumentation geöffnet"
     })
     
+    # Submit Plugin button - upload ZIP to API
+    $controls['BtnSubmitPlugin'].Add_Click({
+        $controls['StatusText'].Text = "Plugin einreichen..."
+        
+        # Open file dialog for ZIP selection
+        Add-Type -AssemblyName System.Windows.Forms
+        $openDialog = New-Object System.Windows.Forms.OpenFileDialog
+        $openDialog.Title = "Plugin ZIP-Datei auswählen"
+        $openDialog.Filter = "ZIP-Dateien (*.zip)|*.zip"
+        $openDialog.InitialDirectory = [Environment]::GetFolderPath("Desktop")
+        
+        if ($openDialog.ShowDialog() -eq "OK") {
+            $zipPath = $openDialog.FileName
+            $fileInfo = Get-Item $zipPath
+            
+            # Check file size (max 20MB)
+            if ($fileInfo.Length -gt 20MB) {
+                [System.Windows.MessageBox]::Show("Die Datei ist zu groß!`nMaximale Größe: 20 MB`nDeine Datei: $([math]::Round($fileInfo.Length / 1MB, 2)) MB", "Datei zu groß", "OK", "Warning")
+                $controls['StatusText'].Text = "Upload abgebrochen - Datei zu groß"
+                return
+            }
+            
+            # Ask for plugin metadata
+            $pluginId = [Microsoft.VisualBasic.Interaction]::InputBox("Plugin-ID eingeben (z.B. mein-plugin):", "Plugin einreichen", "")
+            if (-not $pluginId) {
+                $controls['StatusText'].Text = "Upload abgebrochen"
+                return
+            }
+            
+            $pluginName = [Microsoft.VisualBasic.Interaction]::InputBox("Plugin-Name eingeben:", "Plugin einreichen", "")
+            if (-not $pluginName) {
+                $controls['StatusText'].Text = "Upload abgebrochen"
+                return
+            }
+            
+            $pluginDesc = [Microsoft.VisualBasic.Interaction]::InputBox("Kurze Beschreibung:", "Plugin einreichen", "")
+            
+            # Submit metadata first
+            try {
+                $controls['StatusText'].Text = "Sende Metadaten..."
+                $metaResult = Submit-TGFPluginAPI -Id $pluginId -Name $pluginName -Description $pluginDesc
+                
+                if (-not $metaResult.Success) {
+                    [System.Windows.MessageBox]::Show("Fehler beim Senden der Metadaten:`n$($metaResult.Error)", "Fehler", "OK", "Error")
+                    $controls['StatusText'].Text = "Upload fehlgeschlagen"
+                    return
+                }
+                
+                # Upload ZIP file
+                $controls['StatusText'].Text = "Lade ZIP hoch..."
+                $uploadResult = Submit-TGFPluginZipAPI -PluginId $pluginId -ZipPath $zipPath
+                
+                if ($uploadResult.Success) {
+                    [System.Windows.MessageBox]::Show("Plugin erfolgreich eingereicht!`n`nDein Plugin wird von uns geprüft und`nbei Freigabe im Store veröffentlicht.`n`nSubmission-ID: $($uploadResult.SubmissionId)", "Erfolg", "OK", "Information")
+                    $controls['StatusText'].Text = "Plugin eingereicht - wartet auf Review"
+                } else {
+                    [System.Windows.MessageBox]::Show("Fehler beim Hochladen:`n$($uploadResult.Error)", "Fehler", "OK", "Error")
+                    $controls['StatusText'].Text = "Upload fehlgeschlagen"
+                }
+            } catch {
+                [System.Windows.MessageBox]::Show("Fehler: $($_.Exception.Message)", "Fehler", "OK", "Error")
+                $controls['StatusText'].Text = "Upload fehlgeschlagen"
+            }
+        } else {
+            $controls['StatusText'].Text = "Bereit"
+        }
+    })
+    
+    # Plugin category filter and search handlers
+    $controls['PluginCategoryFilter'].Add_SelectionChanged({
+        # Trigger store refresh with new filter
+        $controls['BtnBrowseStore'].RaiseEvent((New-Object System.Windows.RoutedEventArgs([System.Windows.Controls.Button]::ClickEvent)))
+    })
+    
+    $controls['PluginSortOrder'].Add_SelectionChanged({
+        # Trigger store refresh with new sort
+        $controls['BtnBrowseStore'].RaiseEvent((New-Object System.Windows.RoutedEventArgs([System.Windows.Controls.Button]::ClickEvent)))
+    })
+    
+    $controls['BtnPluginSearch'].Add_Click({
+        # Trigger store refresh with search
+        $controls['BtnBrowseStore'].RaiseEvent((New-Object System.Windows.RoutedEventArgs([System.Windows.Controls.Button]::ClickEvent)))
+    })
+    
     # Tools Tab Button Handlers
     $toolsPath = Join-Path $script:ModuleRoot "tools"
     
@@ -5265,11 +5625,11 @@ Das Manifest sagt TGF5 alles über dein Plugin:
             $results = @{}
             
             # Test 1: TGF CDN
-            & $updateUI "[1/3] Teste TGF CDN..." "📡 Ping cdn.thegeekfreaks.de..."
+            & $updateUI "[1/3] Teste TGF CDN..." "📡 Ping tp5.tgfsense.work..."
             if ($controls['NetPingCDN']) { $controls['NetPingCDN'].Text = "⏳..." }
             [System.Windows.Forms.Application]::DoEvents()
             
-            $p = Test-Connection -ComputerName "cdn.thegeekfreaks.de" -Count 2 -ErrorAction SilentlyContinue
+            $p = Test-Connection -ComputerName "tp5.tgfsense.work" -Count 2 -ErrorAction SilentlyContinue
             $results.CDN = if ($p) { [math]::Round(($p | Measure-Object -Property ResponseTime -Average).Average, 1) } else { -1 }
             if ($controls['NetPingCDN']) { 
                 $controls['NetPingCDN'].Text = if ($results.CDN -ge 0) { "$($results.CDN) ms" } else { "❌" }
@@ -5770,26 +6130,13 @@ Das Manifest sagt TGF5 alles über dein Plugin:
         $netList.Children.Clear()
         
         try {
-            # Try CDN first, fallback to local
-            $response = $null
-            try {
-                $url = "https://cdn.thegeekfreaks.de/Download/Tweaks/TuningPack5/leaderboard_network.json"
-                $webResponse = Invoke-WebRequest -Uri $url -UseBasicParsing -TimeoutSec 5 -ErrorAction Stop
-                if ($webResponse.Content -and $webResponse.Content.Length -gt 10) {
-                    $response = $webResponse.Content | ConvertFrom-Json
-                }
-            } catch { }
-            
-            # Fallback to local
-            if (-not $response) {
-                $localPath = Join-Path $script:ModuleRoot "..\data\leaderboard_network.json"
-                if (Test-Path $localPath) {
-                    $response = Get-Content $localPath -Raw | ConvertFrom-Json
-                }
-            }
+            # Use new secure API
+            $apiResult = Get-TGFNetworkLeaderboardAPI -Limit 100
             
             $entries = @()
-            if ($response) { $entries = @($response) }
+            if ($apiResult.Success -and $apiResult.Data.entries) { 
+                $entries = @($apiResult.Data.entries) 
+            }
             
             if ($entries.Count -eq 0) {
                 $emptyText = New-Object System.Windows.Controls.TextBlock
@@ -5955,71 +6302,17 @@ Das Manifest sagt TGF5 alles über dein Plugin:
                 )
                 
                 if ($confirmResult -eq "Yes") {
-                    $controls['StatusText'].Text = "Lade Netzwerk-Score hoch..."
+                    $controls['StatusText'].Text = "Lade Netzwerk-Score hoch (API)..."
                     
-                    # Build network score data
-                    $networkScore = @{
-                        hardwareId = $hardwareId
-                        nickname = $nickname
-                        timestamp = (Get-Date).ToString("o")
-                        avgPing = $avgPing
-                        cdnPing = $script:LastNetworkBenchmark.CDN
-                        cfPing = $script:LastNetworkBenchmark.CF
-                        googlePing = $script:LastNetworkBenchmark.Google
-                        bestDns = $script:LastNetworkBenchmark.BestDNS
-                    }
+                    # Use new secure API for upload
+                    $upload = Submit-TGFNetworkLeaderboardAPI -Nickname $nickname -AvgPing $avgPing -CDNPing $script:LastNetworkBenchmark.CDN -CFPing $script:LastNetworkBenchmark.CF -GooglePing $script:LastNetworkBenchmark.Google -BestDNS $script:LastNetworkBenchmark.BestDNS
                     
-                    # Save locally
-                    $localPath = Join-Path $env:LOCALAPPDATA "TGF5\benchmarks\network_score.json"
-                    New-Item -Path (Split-Path $localPath) -ItemType Directory -Force -ErrorAction SilentlyContinue | Out-Null
-                    $networkScore | ConvertTo-Json | Set-Content $localPath -Encoding UTF8
-                    
-                    # FTP credentials
-                    $ftpHost = "cdn.thegeekfreaks.de"
-                    $ftpUser = "alex"
-                    $ftpPass = "Mel21isas!"
-                    
-                    # Update the central leaderboard_network.json on CDN
-                    try {
-                        $lbUrl = "https://cdn.thegeekfreaks.de/Download/Tweaks/TuningPack5/leaderboard_network.json"
-                        $lbResp = Invoke-WebRequest -Uri $lbUrl -UseBasicParsing -TimeoutSec 10 -ErrorAction Stop
-                        $entries = @($lbResp.Content | ConvertFrom-Json)
-                        
-                        # Create new entry
-                        $newEntry = @{
-                            nickname = $nickname
-                            avgPing = $avgPing
-                            timestamp = (Get-Date).ToString("o")
-                            hardwareId = $hardwareId
-                        }
-                        
-                        # Remove existing entry for this hardware ID
-                        $entries = @($entries | Where-Object { $_.hardwareId -ne $hardwareId })
-                        $entries += $newEntry
-                        
-                        # Sort by avgPing and keep top 50
-                        $entries = @($entries | Sort-Object { if ($_.avgPing) { [double]$_.avgPing } else { 9999 } } | Select-Object -First 50)
-                        
-                        # Upload updated leaderboard
-                        $lbFtpUri = "ftp://$ftpHost/Download/Tweaks/TuningPack5/leaderboard_network.json"
-                        $lbRequest = [System.Net.FtpWebRequest]::Create($lbFtpUri)
-                        $lbRequest.Method = [System.Net.WebRequestMethods+Ftp]::UploadFile
-                        $lbRequest.Credentials = [System.Net.NetworkCredential]::new($ftpUser, $ftpPass)
-                        $lbRequest.UseBinary = $true
-                        $lbRequest.UsePassive = $true
-                        
-                        $lbJson = $entries | ConvertTo-Json -Depth 5
-                        $lbBytes = [System.Text.Encoding]::UTF8.GetBytes($lbJson)
-                        $lbRequest.ContentLength = $lbBytes.Length
-                        $lbStream = $lbRequest.GetRequestStream()
-                        $lbStream.Write($lbBytes, 0, $lbBytes.Length)
-                        $lbStream.Close()
-                        
-                        [System.Windows.MessageBox]::Show("Netzwerk-Score hochgeladen!`n`nØ Ping: $avgPing ms", "Upload erfolgreich", "OK", "Information")
-                        $controls['StatusText'].Text = "Netzwerk-Score hochgeladen!"
-                    } catch {
-                        [System.Windows.MessageBox]::Show("Upload fehlgeschlagen: $($_.Exception.Message)`n`nScore lokal gespeichert.", "Upload Fehler", "OK", "Warning")
-                        $controls['StatusText'].Text = "Netzwerk-Score lokal gespeichert"
+                    if ($upload.Success) {
+                        [System.Windows.MessageBox]::Show("Netzwerk-Score hochgeladen!`nRang: $($upload.Rank)`nØ Ping: $avgPing ms", "Upload erfolgreich", "OK", "Information")
+                        $controls['StatusText'].Text = "Netzwerk-Score hochgeladen! Rang: $($upload.Rank)"
+                    } else {
+                        [System.Windows.MessageBox]::Show("Upload fehlgeschlagen: $($upload.Error)", "Upload Fehler", "OK", "Warning")
+                        $controls['StatusText'].Text = "Netzwerk-Score Upload fehlgeschlagen"
                     }
                     
                     # Refresh leaderboard display
@@ -6188,106 +6481,255 @@ Das Manifest sagt TGF5 alles über dein Plugin:
                 }, [System.Windows.Threading.DispatcherPriority]::Background)
             }
             
-            # PLUGINS TAB - Load plugins and store
-            elseif (($tabName -eq "TabPlugins" -or $tabHeader -match "Plugins") -and -not $script:PluginsLoaded) {
-                $script:PluginsLoaded = $true
+            # PLUGINS TAB - Load plugins and store (always refresh)
+            elseif ($tabName -eq "TabPlugins" -or $tabHeader -match "Plugins") {
                 $controls['StatusText'].Text = "Lade Plugins und Store..."
                 $Window.Dispatcher.BeginInvoke([Action]{
                     try {
-                        # Load installed plugins
+                        # Load installed plugins with mod-like UI
                         if ($controls['InstalledPluginsList']) {
                             $controls['InstalledPluginsList'].Items.Clear()
-                            $pluginPath = Join-Path $script:ModuleRoot "plugins\installed"
-                            if (Test-Path $pluginPath) {
-                                $plugins = Get-ChildItem $pluginPath -Directory -ErrorAction SilentlyContinue
-                                if ($plugins -and $plugins.Count -gt 0) {
-                                    foreach ($p in $plugins) {
-                                        $manifest = Join-Path $p.FullName "manifest.json"
-                                        if (Test-Path $manifest) {
-                                            $info = Get-Content $manifest -Raw | ConvertFrom-Json
-                                            $controls['InstalledPluginsList'].Items.Add("$($info.name) v$($info.version)")
+                            
+                            # Use new PluginManager to get installed plugins
+                            $installedPlugins = Get-InstalledPlugins
+                            
+                            if ($installedPlugins -and $installedPlugins.Count -gt 0) {
+                                foreach ($plugin in $installedPlugins) {
+                                    # Create plugin card
+                                    $pluginCard = New-Object System.Windows.Controls.Border
+                                    $pluginCard.Background = $script:BrushConverter.ConvertFromString("#1e1e1e")
+                                    $pluginCard.CornerRadius = New-Object System.Windows.CornerRadius(8)
+                                    $pluginCard.Padding = New-Object System.Windows.Thickness(12)
+                                    $pluginCard.Margin = New-Object System.Windows.Thickness(0,0,0,10)
+                                    $pluginCard.Tag = $plugin.Id
+                                    
+                                    $stack = New-Object System.Windows.Controls.StackPanel
+                                    
+                                    # Header with name and status
+                                    $headerPanel = New-Object System.Windows.Controls.DockPanel
+                                    $headerPanel.LastChildFill = $true
+                                    
+                                    # Enabled toggle
+                                    $enabledBadge = New-Object System.Windows.Controls.Border
+                                    $enabledColor = if ($plugin.Enabled) { "#22c55e" } else { "#6b7280" }
+                                    $enabledBadge.Background = $script:BrushConverter.ConvertFromString($enabledColor)
+                                    $enabledBadge.CornerRadius = New-Object System.Windows.CornerRadius(4)
+                                    $enabledBadge.Padding = New-Object System.Windows.Thickness(6,2,6,2)
+                                    $enabledBadge.Margin = New-Object System.Windows.Thickness(0,0,8,0)
+                                    [System.Windows.Controls.DockPanel]::SetDock($enabledBadge, "Right")
+                                    $enabledText = New-Object System.Windows.Controls.TextBlock
+                                    $enabledText.Text = if ($plugin.Enabled) { "AKTIV" } else { "DEAKTIVIERT" }
+                                    $enabledText.FontSize = 9
+                                    $enabledText.FontWeight = "Bold"
+                                    $enabledText.Foreground = [System.Windows.Media.Brushes]::White
+                                    $enabledBadge.Child = $enabledText
+                                    $headerPanel.Children.Add($enabledBadge)
+                                    
+                                    # Plugin name
+                                    $nameText = New-Object System.Windows.Controls.TextBlock
+                                    $pluginName = if ($script:CurrentLang -eq "de" -and $plugin.NameDE) { $plugin.NameDE } else { $plugin.Name }
+                                    $nameText.Text = "🔌 $pluginName v$($plugin.Version)"
+                                    $nameText.FontWeight = "Bold"
+                                    $nameText.FontSize = 14
+                                    $nameText.Foreground = [System.Windows.Media.Brushes]::White
+                                    $headerPanel.Children.Add($nameText)
+                                    $stack.Children.Add($headerPanel)
+                                    
+                                    # Author and category
+                                    $metaText = New-Object System.Windows.Controls.TextBlock
+                                    $metaText.Text = "von $($plugin.Author) • $($plugin.Category)"
+                                    $metaText.FontSize = 11
+                                    $metaText.Foreground = $script:BrushConverter.ConvertFromString("#9ca3af")
+                                    $metaText.Margin = New-Object System.Windows.Thickness(0,4,0,8)
+                                    $stack.Children.Add($metaText)
+                                    
+                                    # Description
+                                    $descText = New-Object System.Windows.Controls.TextBlock
+                                    $pluginDesc = if ($script:CurrentLang -eq "de" -and $plugin.DescriptionDE) { $plugin.DescriptionDE } else { $plugin.Description }
+                                    $descText.Text = $pluginDesc
+                                    $descText.TextWrapping = "Wrap"
+                                    $descText.FontSize = 12
+                                    $descText.Foreground = $script:BrushConverter.ConvertFromString("#e5e7eb")
+                                    $descText.Margin = New-Object System.Windows.Thickness(0,0,0,10)
+                                    $stack.Children.Add($descText)
+                                    
+                                    # Try to load plugin actions
+                                    $pluginId = $plugin.Id
+                                    try {
+                                        $loadResult = Import-TGFPlugin -PluginId $pluginId
+                                        if ($loadResult.Success -and $loadResult.Actions -and $loadResult.Actions.Count -gt 0) {
+                                            # Action buttons panel
+                                            $actionsLabel = New-Object System.Windows.Controls.TextBlock
+                                            $actionsLabel.Text = "Aktionen:"
+                                            $actionsLabel.FontSize = 11
+                                            $actionsLabel.Foreground = $script:BrushConverter.ConvertFromString("#9ca3af")
+                                            $actionsLabel.Margin = New-Object System.Windows.Thickness(0,0,0,6)
+                                            $stack.Children.Add($actionsLabel)
+                                            
+                                            $buttonPanel = New-Object System.Windows.Controls.WrapPanel
+                                            foreach ($action in $loadResult.Actions) {
+                                                $btn = New-Object System.Windows.Controls.Button
+                                                $actionName = if ($script:CurrentLang -eq "de" -and $action.NameDE) { $action.NameDE } else { $action.Name }
+                                                $btn.Content = $actionName
+                                                $btn.Padding = New-Object System.Windows.Thickness(10,5,10,5)
+                                                $btn.Margin = New-Object System.Windows.Thickness(0,0,6,6)
+                                                $riskColor = switch ($action.Risk) { "Safe" { "#22c55e" } "Fast" { "#f59e0b" } "Experimental" { "#ef4444" } default { "#3b82f6" } }
+                                                $btn.Background = $script:BrushConverter.ConvertFromString($riskColor)
+                                                $btn.Foreground = [System.Windows.Media.Brushes]::White
+                                                $btn.Tag = @{ PluginId = $pluginId; ActionId = $action.Id; ActionName = $actionName }
+                                                $btn.Add_Click({
+                                                    param($clickSender, $clickArgs)
+                                                    $actionInfo = $clickSender.Tag
+                                                    $confirmResult = [System.Windows.MessageBox]::Show(
+                                                        "Plugin-Aktion ausführen?`n`nPlugin: $($actionInfo.PluginId)`nAktion: $($actionInfo.ActionName)",
+                                                        "Plugin-Aktion",
+                                                        "YesNo",
+                                                        "Question"
+                                                    )
+                                                    if ($confirmResult -eq "Yes") {
+                                                        try {
+                                                            $script:LBControls['StatusText'].Text = "Führe Plugin-Aktion aus..."
+                                                            $execResult = Invoke-TGFPluginAction -PluginId $actionInfo.PluginId -Action $actionInfo.ActionId
+                                                            if ($execResult.Success) {
+                                                                $msg = "Aktion erfolgreich!`n`n$($execResult.Message)"
+                                                                if ($execResult.Changes) { $msg += "`n`nÄnderungen:`n$($execResult.Changes -join "`n")" }
+                                                                if ($execResult.Results) { $msg += "`n`nErgebnisse: $($execResult.Results | ConvertTo-Json -Compress)" }
+                                                                [System.Windows.MessageBox]::Show($msg, "Erfolg", "OK", "Information")
+                                                                $script:LBControls['StatusText'].Text = "Plugin-Aktion abgeschlossen"
+                                                            } else {
+                                                                [System.Windows.MessageBox]::Show("Fehler: $($execResult.Error)", "Fehler", "OK", "Error")
+                                                                $script:LBControls['StatusText'].Text = "Plugin-Aktion fehlgeschlagen"
+                                                            }
+                                                        } catch {
+                                                            [System.Windows.MessageBox]::Show("Ausführungsfehler: $_", "Fehler", "OK", "Error")
+                                                        }
+                                                    }
+                                                })
+                                                $buttonPanel.Children.Add($btn)
+                                            }
+                                            $stack.Children.Add($buttonPanel)
                                         }
-                                    }
-                                } else { $controls['InstalledPluginsList'].Items.Add("Keine Plugins installiert") }
-                            } else { $controls['InstalledPluginsList'].Items.Add("Keine Plugins installiert") }
+                                    } catch { }
+                                    
+                                    $pluginCard.Child = $stack
+                                    $controls['InstalledPluginsList'].Items.Add($pluginCard)
+                                }
+                            } else {
+                                $emptyItem = New-Object System.Windows.Controls.ListBoxItem
+                                $emptyItem.Content = "Keine Plugins installiert"
+                                $emptyItem.Foreground = $script:BrushConverter.ConvertFromString("#9ca3af")
+                                $controls['InstalledPluginsList'].Items.Add($emptyItem)
+                            }
                         }
                         
-                        # Load community store from CDN or local fallback
+                        # Load community store using Get-AvailablePlugins (API -> CDN -> GitHub -> Local)
                         if ($controls['AvailablePluginsList']) {
                             $controls['AvailablePluginsList'].Items.Clear()
                             $controls['AvailablePluginsList'].Items.Add("Lade Community Store...")
                             try {
-                                $storePlugins = $null
-                                # Try CDN first
-                                try {
-                                    $storeUrl = "https://cdn.thegeekfreaks.de/Download/Tweaks/TuningPack5/plugins.json"
-                                    $response = Invoke-WebRequest -Uri $storeUrl -UseBasicParsing -TimeoutSec 5 -ErrorAction Stop
-                                    $storePlugins = $response.Content | ConvertFrom-Json
-                                } catch {
-                                    # Fallback to local
-                                    $localStore = Join-Path $script:ModuleRoot "..\data\plugins.json"
-                                    if (Test-Path $localStore) {
-                                        $storePlugins = Get-Content $localStore -Raw | ConvertFrom-Json
-                                    }
-                                }
+                                # Use new PluginManager function with proper fallback chain
+                                $storeResponse = Get-AvailablePlugins
+                                $storePlugins = if ($storeResponse.plugins) { $storeResponse.plugins } else { @() }
+                                $storeSource = if ($storeResponse.source) { $storeResponse.source } else { "unknown" }
+                                
                                 $controls['AvailablePluginsList'].Items.Clear()
                                 if ($storePlugins -and $storePlugins.Count -gt 0) {
                                     foreach ($sp in $storePlugins) {
                                         $item = New-Object System.Windows.Controls.ListBoxItem
-                                        $item.Content = "$($sp.name) v$($sp.version) - $($sp.description)"
+                                        $spName = if ($script:CurrentLang -eq "de" -and $sp.nameDE) { $sp.nameDE } else { $sp.name }
+                                        $spDesc = if ($script:CurrentLang -eq "de" -and $sp.descriptionDE) { $sp.descriptionDE } else { $sp.description }
+                                        $item.Content = "$spName v$($sp.version) - $spDesc"
                                         $item.Foreground = $script:BrushConverter.ConvertFromString("#d1d5db")
                                         $item.Tag = $sp
                                         $controls['AvailablePluginsList'].Items.Add($item)
                                     }
+                                    $controls['StatusText'].Text = "$($storePlugins.Count) Plugins geladen ($storeSource)"
                                 } else {
                                     $controls['AvailablePluginsList'].Items.Add("Keine Plugins im Store verfuegbar")
+                                    $controls['StatusText'].Text = "Store leer ($storeSource)"
                                 }
                             } catch {
                                 $controls['AvailablePluginsList'].Items.Clear()
                                 $controls['AvailablePluginsList'].Items.Add("Store nicht erreichbar - Offline-Modus")
+                                $controls['StatusText'].Text = "Store Fehler: $_"
                             }
+                        } else {
+                            $controls['StatusText'].Text = "Plugins geladen"
                         }
-                        $controls['StatusText'].Text = "Plugins und Store geladen"
                     } catch { $controls['StatusText'].Text = "Plugins bereit" }
                 })
             }
             
-            # NEWS TAB - Load news
-            elseif (($tabName -eq "TabNews" -or $tabHeader -match "News|Neuigkeiten") -and -not $script:NewsLoaded) {
-                $script:NewsLoaded = $true
+            # NEWS TAB - Load news (always refresh)
+            elseif ($tabName -eq "TabNews" -or $tabHeader -match "News|Neuigkeiten") {
                 $controls['StatusText'].Text = "Lade News..."
                 $Window.Dispatcher.BeginInvoke([Action]{
                     try {
-                        $url = "https://cdn.thegeekfreaks.de/Download/Tweaks/TuningPack5/news.json"
-                        # Direct request to bypass circuit breaker issues
+                        $url = "https://tp5.tgfsense.work/news"
                         $response = Invoke-WebRequest -Uri $url -UseBasicParsing -TimeoutSec 10 -ErrorAction Stop
-                        $news = $response.Content | ConvertFrom-Json
-                        if ($news -and $controls['NewsContainer']) {
+                        $newsResponse = $response.Content | ConvertFrom-Json
+                        $newsItems = if ($newsResponse.items) { $newsResponse.items } else { $newsResponse }
+                        
+                        if ($newsItems -and $controls['NewsContainer']) {
                             $controls['NewsContainer'].Children.Clear()
-                            foreach ($item in ($news | Select-Object -First 5)) {
+                            $isDE = $script:CurrentLang -eq "de"
+                            
+                            foreach ($item in ($newsItems | Select-Object -First 10)) {
                                 $card = New-Object System.Windows.Controls.Border
                                 $card.Background = $script:BrushConverter.ConvertFromString("#1e1e1e")
                                 $card.CornerRadius = New-Object System.Windows.CornerRadius(8)
                                 $card.Padding = New-Object System.Windows.Thickness(15)
                                 $card.Margin = New-Object System.Windows.Thickness(0,0,0,10)
-                                $badgeColor = if ($item.color) { $item.color } else { "#9333ea" }
+                                
+                                # Color based on type
+                                $badgeColor = switch ($item.type) {
+                                    "RELEASE" { "#ec4899" }
+                                    "UPDATE" { "#3b82f6" }
+                                    "FEATURE" { "#22c55e" }
+                                    "INFO" { "#8b5cf6" }
+                                    "WARNING" { "#f59e0b" }
+                                    default { "#9333ea" }
+                                }
                                 $card.BorderBrush = $script:BrushConverter.ConvertFromString($badgeColor)
                                 $card.BorderThickness = New-Object System.Windows.Thickness(0,0,0,3)
+                                
                                 $stack = New-Object System.Windows.Controls.StackPanel
+                                
+                                # Icon + Title
+                                $titleText = if ($isDE -and $item.titleDE) { $item.titleDE } elseif ($item.title) { $item.title } else { "News" }
+                                $iconText = if ($item.icon) { "$($item.icon) " } else { "" }
                                 $title = New-Object System.Windows.Controls.TextBlock
-                                $title.Text = $item.title; $title.Foreground = [System.Windows.Media.Brushes]::White; $title.FontWeight = "Bold"; $title.FontSize = 16
+                                $title.Text = "$iconText$titleText"
+                                $title.Foreground = $script:BrushConverter.ConvertFromString($badgeColor)
+                                $title.FontWeight = "Bold"
+                                $title.FontSize = 16
                                 $stack.Children.Add($title)
+                                
+                                # Date
                                 $date = New-Object System.Windows.Controls.TextBlock
-                                $date.Text = $item.date; $date.Foreground = $script:BrushConverter.ConvertFromString("#6b7280"); $date.FontSize = 11; $date.Margin = New-Object System.Windows.Thickness(0,5,0,0)
+                                $date.Text = $item.date
+                                $date.Foreground = $script:BrushConverter.ConvertFromString("#6b7280")
+                                $date.FontSize = 11
+                                $date.Margin = New-Object System.Windows.Thickness(0,5,0,0)
                                 $stack.Children.Add($date)
+                                
+                                # Content
+                                $contentText = if ($isDE -and $item.content) { $item.content } elseif ($item.contentEN) { $item.contentEN } else { $item.content }
                                 $desc = New-Object System.Windows.Controls.TextBlock
-                                $desc.Text = $item.content; $desc.Foreground = $script:BrushConverter.ConvertFromString("#d1d5db"); $desc.TextWrapping = "Wrap"; $desc.Margin = New-Object System.Windows.Thickness(0,8,0,0)
+                                $desc.Text = $contentText
+                                $desc.Foreground = $script:BrushConverter.ConvertFromString("#d1d5db")
+                                $desc.TextWrapping = "Wrap"
+                                $desc.Margin = New-Object System.Windows.Thickness(0,8,0,0)
                                 $stack.Children.Add($desc)
-                                $card.Child = $stack; $controls['NewsContainer'].Children.Add($card)
+                                
+                                $card.Child = $stack
+                                $controls['NewsContainer'].Children.Add($card)
                             }
+                            $controls['StatusText'].Text = "$($newsItems.Count) News geladen"
                         }
-                        $controls['StatusText'].Text = "News geladen"
-                    } catch { $controls['StatusText'].Text = "News: Offline" }
+                    } catch {
+                        $controls['StatusText'].Text = "News: Offline - $_"
+                    }
                 })
             }
             

@@ -1,0 +1,38 @@
+[
+  {
+    "type": "RELEASE",
+    "icon": "NEW",
+    "title": "TGF Tuning Pack 5.0 Released!",
+    "titleDE": "TGF Tuning Pack 5.0 veröffentlicht!",
+    "date": "27. Januar 2026",
+    "content": "Die neueste Version des legendären TheGeekFreaks Tuning Packs ist da! Mit über 100 neuen Tweaks, automatischem Kompatibilitäts-Check, Benchmark-System und Community-Plugin-Support.",
+    "contentEN": "The latest version of the legendary TheGeekFreaks Tuning Pack is here! With over 100 new tweaks, automatic compatibility check, benchmark system and community plugin support."
+  },
+  {
+    "type": "FEATURE",
+    "icon": "UPDATE",
+    "title": "Neuer Kompatibilitäts-Check",
+    "titleEN": "New Compatibility Check",
+    "date": "24. Januar 2026",
+    "content": "Der neue automatische Kompatibilitäts-Check erkennt installierte Software wie Anti-Cheat, VR-Apps, Drucker und mehr. Inkompatible Tweaks werden automatisch rot markiert.",
+    "contentEN": "The new automatic compatibility check detects installed software like anti-cheat, VR apps, printers and more. Incompatible tweaks are automatically marked red."
+  },
+  {
+    "type": "FEATURE",
+    "icon": "BENCHMARK",
+    "title": "Benchmark und Leaderboard",
+    "titleEN": "Benchmark and Leaderboard",
+    "date": "24. Januar 2026",
+    "content": "Messe die Performance deines Systems vor und nach dem Tuning! Vergleiche deine Ergebnisse mit der Community im globalen Leaderboard.",
+    "contentEN": "Measure your system's performance before and after tuning! Compare your results with the community in the global leaderboard."
+  },
+  {
+    "type": "UPCOMING",
+    "icon": "SOON",
+    "title": "Community Plugins kommen bald!",
+    "titleEN": "Community Plugins coming soon!",
+    "date": "24. Januar 2026",
+    "content": "Bald kannst du eigene Tweaks erstellen und mit der Community teilen. Der Plugin-Store wird in der nächsten Version freigeschaltet.",
+    "contentEN": "Soon you can create your own tweaks and share them with the community. The plugin store will be unlocked in the next version."
+  }
+]

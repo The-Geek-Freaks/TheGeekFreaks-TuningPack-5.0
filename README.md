@@ -259,6 +259,30 @@ See `src/docs/PLUGIN_GUIDE.md` for full documentation.
 
 ## 🛠️ Configuration
 
+### Cloud Features & API
+
+TGF5 connects to a secure REST API for cloud features:
+
+| Feature | Endpoint | Description |
+|---------|----------|-------------|
+| 📰 News | `/news` | Latest updates and announcements |
+| 🏆 Leaderboard | `/leaderboard` | Global benchmark rankings |
+| 🔌 Plugins | `/plugins` | Community plugin store |
+| 🔄 Updates | `/updates` | Version check and changelogs |
+
+**API Base URL:** `https://tp5.tgfsense.work`
+
+#### Environment Variables (Optional)
+
+For custom deployments or development:
+
+```powershell
+# Custom API secret (optional - has secure fallback)
+$env:TGF_API_SECRET = "your-secret-key"
+```
+
+See `docs/API.md` for full API documentation.
+
 ### Profiles
 Pre-built optimization profiles for different use cases:
 

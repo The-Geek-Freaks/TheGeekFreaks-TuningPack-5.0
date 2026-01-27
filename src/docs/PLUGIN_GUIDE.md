@@ -1,11 +1,11 @@
-# 🔌 TGF TUNING PACK 5.0 - PLUGIN DEVELOPER GUIDE
+﻿# [+] TGF TUNING PACK 5.0 - PLUGIN DEVELOPER GUIDE
 ## 🇬🇧 ENGLISH | 🇩🇪 DEUTSCH
 
 ---
 
 # 🇬🇧 ENGLISH
 
-## 📁 PLUGIN STRUCTURE
+## [F] PLUGIN STRUCTURE
 
 Your plugin folder must contain these files:
 
@@ -250,7 +250,7 @@ Invoke-PluginAction -Parameters @{ Action = "optimize" }
 
 # 🇩🇪 DEUTSCH
 
-## 📁 PLUGIN-STRUKTUR
+## [F] PLUGIN-STRUKTUR
 
 Dein Plugin-Ordner muss diese Dateien enthalten:
 
@@ -323,7 +323,7 @@ Das Manifest sagt TGF5 alles über dein Plugin:
 
 ---
 
-## 💬 SUPPORT & COMMUNITY
+## [M] SUPPORT & COMMUNITY
 
 - **Discord:** discord.gg/thegeekfreaks
 - **Dokumentation:** thegeekfreaks.de/tgf5/plugins

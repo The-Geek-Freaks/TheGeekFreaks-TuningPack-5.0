@@ -39,6 +39,13 @@ param(
 $script:TGFRoot = $PSScriptRoot
 $script:Version = "5.0.0"
 
+# Import Requirements Check FIRST (before other modules that may fail)
+try {
+    . (Join-Path $TGFRoot "core\RequirementsCheck.ps1")
+} catch {
+    Write-Host "[!] RequirementsCheck.ps1 konnte nicht geladen werden: $_" -ForegroundColor Red
+}
+
 # Import core modules
 . (Join-Path $TGFRoot "core\TweakEngine.ps1")
 . (Join-Path $TGFRoot "core\SetupWizard.ps1")
@@ -46,6 +53,7 @@ $script:Version = "5.0.0"
 . (Join-Path $TGFRoot "core\AppInstaller.ps1")
 . (Join-Path $TGFRoot "core\AdvancedTools.ps1")
 . (Join-Path $TGFRoot "core\ProfileManager.ps1")
+. (Join-Path $TGFRoot "core\UpdateManager.ps1")
 . (Join-Path $TGFRoot "plugins\PluginManager.ps1")
 
 # Load language file
@@ -889,6 +897,24 @@ function Start-TGF {
         Show-Disclaimer
     }
     
+    # Comprehensive requirements check (first run or always)
+    if (Get-Command Test-TGF5Requirements -ErrorAction SilentlyContinue) {
+        $reqCheck = Test-TGF5Requirements -Silent
+        if (-not $reqCheck.CanRun) {
+            Show-RequirementsReport -Results $reqCheck
+            Write-Host ""
+            Write-Host "[?] Versuchen, fehlende Komponenten automatisch zu installieren? [Y/N]: " -NoNewline -ForegroundColor Yellow
+            $autoFix = Read-Host
+            if ($autoFix -match "^[Yy]") {
+                Invoke-RequirementsAutoFix -Results $reqCheck
+            }
+            Write-Host "`nPress Enter to exit..." -NoNewline
+            Read-Host
+            exit 1
+        }
+    }
+    
+    # Basic system info output
     if (-not (Test-SystemRequirements)) {
         Write-Host "`nPress Enter to exit..." -NoNewline
         Read-Host
