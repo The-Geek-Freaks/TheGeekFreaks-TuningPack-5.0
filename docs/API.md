@@ -203,7 +203,7 @@ GET /updates/check?version=5.0.2
   "success": true,
   "updateAvailable": true,
   "latestVersion": "5.0.3",
-  "downloadUrl": "https://github.com/TheGeekFreaks/TGF5/releases/latest",
+  "downloadUrl": "https://github.com/The-Geek-Freaks/TheGeekFreaks-TuningPack-5.0/releases/latest",
   "changelog": [
     "New feature X",
     "Fixed bug Y"

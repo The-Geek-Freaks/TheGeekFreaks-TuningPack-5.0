@@ -1,0 +1,25 @@
+=== TGF TUNING PACK 5.0.2 - VOLLSTÄNDIGE CODE-ANALYSE ===
+
+--- CORE MODULES ---
+[AdvancedTools] 1986 Zeilen, 36 Funktionen
+[APIClient] 917 Zeilen, 19 Funktionen
+[AppInstaller] 655 Zeilen, 16 Funktionen
+[BenchmarkEngine] 1177 Zeilen, 26 Funktionen
+[CDNManager] 544 Zeilen, 13 Funktionen
+[ProfileManager] 660 Zeilen, 11 Funktionen
+[RequirementsCheck] 435 Zeilen, 4 Funktionen
+[SetupWizard] 916 Zeilen, 8 Funktionen
+[StartupCheck] 358 Zeilen, 10 Funktionen
+[SystemProbe] 330 Zeilen, 11 Funktionen
+[TweakEngine] 1743 Zeilen, 33 Funktionen
+[UpdateManager] 469 Zeilen, 7 Funktionen
+
+--- TWEAK KATEGORIEN ---
+Tweak-Dateien gefunden: 0
+
+--- PLUGIN SYSTEM ---
+Plugin-Dateien: 1
+
+--- GUI KOMPONENTEN ---
+GUI-Dateien: 2
+

@@ -143,4 +143,4 @@ See: [TGF Tuning Pack 4.0](https://thegeekfreaks.de/tgf4)
 
 **Full Documentation:** [thegeekfreaks.de/tgf5](https://thegeekfreaks.de/tgf5)  
 **Discord:** [discord.gg/thegeekfreaks](https://discord.gg/thegeekfreaks)  
-**GitHub:** [github.com/TheGeekFreaks/TGF5-Tuning-Pack](https://github.com/TheGeekFreaks/TGF5-Tuning-Pack)
+**GitHub:** [github.com/The-Geek-Freaks/TheGeekFreaks-TuningPack-5.0](https://github.com/The-Geek-Freaks/TheGeekFreaks-TuningPack-5.0)

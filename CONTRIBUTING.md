@@ -139,7 +139,7 @@ By contributing, you agree that your contributions will be licensed under the pr
 ## Quick Links
 
 - **Discord**: [discord.gg/thegeekfreaks](https://tgf.click/discord)
-- **Issues**: [GitHub Issues](https://github.com/The-Geek-Freaks/TGF-Tuning-Pack/issues)
-- **Discussions**: [GitHub Discussions](https://github.com/The-Geek-Freaks/TGF-Tuning-Pack/discussions)
+- **Issues**: [GitHub Issues](https://github.com/The-Geek-Freaks/TheGeekFreaks-TuningPack-5.0/issues)
+- **Discussions**: [GitHub Discussions](https://github.com/The-Geek-Freaks/TheGeekFreaks-TuningPack-5.0/discussions)
 
 Thank you for contributing! 💜

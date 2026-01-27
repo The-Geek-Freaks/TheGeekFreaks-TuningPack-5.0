@@ -124,7 +124,7 @@ MyPlugin/
 2. Create a feature branch
 3. Submit a Pull Request
 
-**Bug Reports:** [GitHub Issues](https://github.com/TheGeekFreaks/TGF5-Tuning-Pack/issues)
+**Bug Reports:** [GitHub Issues](https://github.com/The-Geek-Freaks/TheGeekFreaks-TuningPack-5.0/issues)
 
 ---
 

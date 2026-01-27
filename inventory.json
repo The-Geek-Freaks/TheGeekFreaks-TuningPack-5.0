@@ -1,0 +1,836 @@
+{
+  "TotalTweaks": 0,
+  "TweakCategories": 0,
+  "CoreModules": [
+    {
+      "Module": "AdvancedTools",
+      "Lines": 1986,
+      "FunctionCount": 36,
+      "Functions": "Get-TGFScheduledTasks, Set-TGFScheduledTaskState, Get-TGFTelemetryTasks, Disable-TGFAllTelemetryTasks, Get-TGFFirewallRules, New-TGFFirewallRule, Remove-TGFFirewallRule, Set-TGFFirewallRuleState, Get-TGFTelemetryBlockRules, Add-TGFTelemetryBlockRules, Get-TGFPowerPlans, New-TGFPowerPlan, Set-TGFActivePowerPlan, Remove-TGFPowerPlan, Get-TGFPowerPlanPresets, Get-TGFNICVendor, Get-TGFNICProperties, Invoke-TGFUltraNICTuning, Get-TGFNICTuningReport, Get-TGFCPUTopology, Get-TGFAffinityMask, Get-TGFInterruptAffinityRecommendation, Set-TGFDeviceInterruptAffinity, Get-TGFHardcoreReport, Get-TGFDPCLatencyCheck, Get-TGFMSIXStatus, Get-TGFInterruptMap, Set-TGFDeviceMSI, Initialize-TGFMSRAccess, Get-TGFMSRInfo, Get-TGFCPUPowerState, Set-TGFCPUPowerTweak, Invoke-TGFKonamiCode, Invoke-TGFMatrixMode, Get-TGFSecretCredits, Invoke-TGFBenchmarkRickroll"
+    },
+    {
+      "Module": "APIClient",
+      "Lines": 917,
+      "FunctionCount": 19,
+      "Functions": "Get-TGFAPISignature, Get-TGFUniqueHardwareId, Invoke-TGFAPIRequest, Get-TGFLeaderboardAPI, Submit-TGFLeaderboardAPI, Get-TGFNetworkLeaderboardAPI, Submit-TGFNetworkLeaderboardAPI, Get-TGFProfilesAPI, Get-TGFProfileAPI, Submit-TGFProfileAPI, Get-TGFPluginsAPI, Get-TGFPluginAPI, Submit-TGFPluginAPI, Submit-TGFPluginZipAPI, Get-TGFPluginCategoriesAPI, Get-TGFPluginStoreAPI, Get-TGFPluginRatingAPI, Submit-TGFPluginRatingAPI, Test-TGFAPI"
+    },
+    {
+      "Module": "AppInstaller",
+      "Lines": 655,
+      "FunctionCount": 16,
+      "Functions": "Test-TGFWinGet, Test-TGFChocolatey, Get-TGFPackageManagerStatus, Install-TGFWinGet, Install-TGFChocolatey, Install-TGFApp, Install-TGFAppBatch, Get-TGFAppCatalog, Get-TGFInstalledApps, Get-TGFDNSProviders, Set-TGFDNSProvider, Reset-TGFDNSToDefault, Get-TGFCurrentDNS, Get-TGFRuntimes, Install-TGFRuntime, Install-TGFAllRuntimes"
+    },
+    {
+      "Module": "BenchmarkEngine",
+      "Lines": 1177,
+      "FunctionCount": 25,
+      "Functions": "Invoke-TGFParallel, Get-TGFStopwatch, Push-TGFStopwatch, Get-TGFDynamicKey, Invoke-TGFUnshuffle, Invoke-TGFMultiXor, Get-TGFSecureDeobfuscated, New-TGFSecureObfuscated, Set-BenchmarkProgressCallback, Update-BenchmarkProgress, Get-TGFUserSettings, Set-TGFBenchmarkNickname, Initialize-BenchmarkEnvironment, Test-CPUBenchmark, Test-GPUBenchmark, Test-DiskBenchmark, Test-RAMBenchmark, Test-LatencyBenchmark, Start-TGFBenchmark, Compare-TGFBenchmarks, Get-TGFLeaderboard, Get-TGFBenchmarkAward, Submit-TGFBenchmark, Get-TGFLeaderboardRank, Import-TGFLeaderboardProfile"
+    },
+    {
+      "Module": "CDNManager",
+      "Lines": 544,
+      "FunctionCount": 12,
+      "Functions": "Reset-TGFCircuitBreaker, Test-TGFCircuitBreaker, Update-TGFCircuitBreaker, Get-TGFCircuitBreakerStatus, Invoke-TGFWebRequest, Test-TGFSchema, Assert-TGFSchema, Get-TGFCDNConfig, Get-TGFCDNFile, Get-TGFPluginManifest, Test-TGFUpdate, Initialize-TGFCDNStructure"
+    },
+    {
+      "Module": "ProfileManager",
+      "Lines": 660,
+      "FunctionCount": 11,
+      "Functions": "New-TGFProfileTemplate, Get-TGFActiveProfile, Set-TGFActiveProfile, Export-TGFProfile, Import-TGFProfile, Invoke-TGFProfileFromData, Get-TGFCustomProfiles, Remove-TGFCustomProfile, New-TGFCustomProfile, Get-TGFBenchmarkProfileData, Import-TGFLeaderboardProfile"
+    },
+    {
+      "Module": "RequirementsCheck",
+      "Lines": 435,
+      "FunctionCount": 4,
+      "Functions": "Test-TGF5Requirements, Show-RequirementsReport, Invoke-RequirementsAutoFix, Get-TGF5RequirementsSummary"
+    },
+    {
+      "Module": "SetupWizard",
+      "Lines": 916,
+      "FunctionCount": 8,
+      "Functions": "Start-TGFWizard, Get-RecommendedProfile, Get-ExclusionsFromTags, Get-DynamicTweakSelection, Invoke-WizardDNSTest, Invoke-WizardNICTuning, Invoke-WizardPowerPlan, Get-WizardQuestionsForGUI"
+    },
+    {
+      "Module": "StartupCheck",
+      "Lines": 358,
+      "FunctionCount": 9,
+      "Functions": "Initialize-TGFDirectories, Write-StartupLog, Save-TGFSessionState, Get-TGFSessionState, Test-TGFBrokenTweaks, Repair-TGFBrokenTweaks, Get-TGFDebugLogs, Export-TGFDebugInfo, Invoke-TGFStartupCheck"
+    },
+    {
+      "Module": "SystemProbe",
+      "Lines": 330,
+      "FunctionCount": 11,
+      "Functions": "Get-GPUVendor, Get-StorageType, Get-SystemFormFactor, Get-CPUInfo, Get-RAMInfo, Get-NetworkInfo, Get-InstalledOptimizers, Get-WindowsFeaturesState, Invoke-FullSystemProbe, Get-TweakRecommendations, Export-SystemProbeReport"
+    },
+    {
+      "Module": "TweakEngine",
+      "Lines": 1743,
+      "FunctionCount": 31,
+      "Functions": "Get-TGFTweakIdSet, New-TGFStringBuilder, Invoke-TGFSafeCommand, Measure-TGFOperation, Get-TGFPerformanceReport, Reset-TGFPerformanceMetrics, Get-TGFCatalogChecksum, Test-TGFCatalogIntegrity, Update-TGFCatalogChecksums, Get-TGFTweakDependencies, Test-TGFTweakConflict, Find-TGFUnusedFunctions, Get-TGFCachedOSInfo, Initialize-TGFEnvironment, Write-TGFJournal, Invoke-TGFProbe, Invoke-TGFApply, Invoke-TGFUndo, New-TGFRestorePoint, Export-TGFRegistryBackup, Get-TGFSystemInfo, Get-TGFTweakCatalog, Invoke-TGFProfile, Test-TGFTweakIntegrity, Initialize-TGFLogging, Write-TGFLog, Get-TGFLogs, Get-TGFSystemCompatibility, Test-TGFTweakCompatibility, Optimize-TGFNetworkAdapters, Set-TGFMsiMode"
+    },
+    {
+      "Module": "UpdateManager",
+      "Lines": 469,
+      "FunctionCount": 7,
+      "Functions": "Get-TGFNews, ConvertFrom-TGFNewsMarkdown, Get-TGFUpdateInfo, Start-TGFUpdate, Invoke-TGFUpdateAndRestart, Get-TGFUpdateHistory, Restore-TGFVersion"
+    }
+  ],
+  "AllFunctions": [
+    {
+      "Function": "Get-TGFScheduledTasks",
+      "Module": "AdvancedTools"
+    },
+    {
+      "Function": "Set-TGFScheduledTaskState",
+      "Module": "AdvancedTools"
+    },
+    {
+      "Function": "Get-TGFTelemetryTasks",
+      "Module": "AdvancedTools"
+    },
+    {
+      "Function": "Disable-TGFAllTelemetryTasks",
+      "Module": "AdvancedTools"
+    },
+    {
+      "Function": "Get-TGFFirewallRules",
+      "Module": "AdvancedTools"
+    },
+    {
+      "Function": "New-TGFFirewallRule",
+      "Module": "AdvancedTools"
+    },
+    {
+      "Function": "Remove-TGFFirewallRule",
+      "Module": "AdvancedTools"
+    },
+    {
+      "Function": "Set-TGFFirewallRuleState",
+      "Module": "AdvancedTools"
+    },
+    {
+      "Function": "Get-TGFTelemetryBlockRules",
+      "Module": "AdvancedTools"
+    },
+    {
+      "Function": "Add-TGFTelemetryBlockRules",
+      "Module": "AdvancedTools"
+    },
+    {
+      "Function": "Get-TGFPowerPlans",
+      "Module": "AdvancedTools"
+    },
+    {
+      "Function": "New-TGFPowerPlan",
+      "Module": "AdvancedTools"
+    },
+    {
+      "Function": "Set-TGFActivePowerPlan",
+      "Module": "AdvancedTools"
+    },
+    {
+      "Function": "Remove-TGFPowerPlan",
+      "Module": "AdvancedTools"
+    },
+    {
+      "Function": "Get-TGFPowerPlanPresets",
+      "Module": "AdvancedTools"
+    },
+    {
+      "Function": "Get-TGFNICVendor",
+      "Module": "AdvancedTools"
+    },
+    {
+      "Function": "Get-TGFNICProperties",
+      "Module": "AdvancedTools"
+    },
+    {
+      "Function": "Invoke-TGFUltraNICTuning",
+      "Module": "AdvancedTools"
+    },
+    {
+      "Function": "Get-TGFNICTuningReport",
+      "Module": "AdvancedTools"
+    },
+    {
+      "Function": "Get-TGFCPUTopology",
+      "Module": "AdvancedTools"
+    },
+    {
+      "Function": "Get-TGFAffinityMask",
+      "Module": "AdvancedTools"
+    },
+    {
+      "Function": "Get-TGFInterruptAffinityRecommendation",
+      "Module": "AdvancedTools"
+    },
+    {
+      "Function": "Set-TGFDeviceInterruptAffinity",
+      "Module": "AdvancedTools"
+    },
+    {
+      "Function": "Get-TGFHardcoreReport",
+      "Module": "AdvancedTools"
+    },
+    {
+      "Function": "Get-TGFDPCLatencyCheck",
+      "Module": "AdvancedTools"
+    },
+    {
+      "Function": "Get-TGFMSIXStatus",
+      "Module": "AdvancedTools"
+    },
+    {
+      "Function": "Get-TGFInterruptMap",
+      "Module": "AdvancedTools"
+    },
+    {
+      "Function": "Set-TGFDeviceMSI",
+      "Module": "AdvancedTools"
+    },
+    {
+      "Function": "Initialize-TGFMSRAccess",
+      "Module": "AdvancedTools"
+    },
+    {
+      "Function": "Get-TGFMSRInfo",
+      "Module": "AdvancedTools"
+    },
+    {
+      "Function": "Get-TGFCPUPowerState",
+      "Module": "AdvancedTools"
+    },
+    {
+      "Function": "Set-TGFCPUPowerTweak",
+      "Module": "AdvancedTools"
+    },
+    {
+      "Function": "Invoke-TGFKonamiCode",
+      "Module": "AdvancedTools"
+    },
+    {
+      "Function": "Invoke-TGFMatrixMode",
+      "Module": "AdvancedTools"
+    },
+    {
+      "Function": "Get-TGFSecretCredits",
+      "Module": "AdvancedTools"
+    },
+    {
+      "Function": "Invoke-TGFBenchmarkRickroll",
+      "Module": "AdvancedTools"
+    },
+    {
+      "Function": "Get-TGFAPISignature",
+      "Module": "APIClient"
+    },
+    {
+      "Function": "Get-TGFUniqueHardwareId",
+      "Module": "APIClient"
+    },
+    {
+      "Function": "Invoke-TGFAPIRequest",
+      "Module": "APIClient"
+    },
+    {
+      "Function": "Get-TGFLeaderboardAPI",
+      "Module": "APIClient"
+    },
+    {
+      "Function": "Submit-TGFLeaderboardAPI",
+      "Module": "APIClient"
+    },
+    {
+      "Function": "Get-TGFNetworkLeaderboardAPI",
+      "Module": "APIClient"
+    },
+    {
+      "Function": "Submit-TGFNetworkLeaderboardAPI",
+      "Module": "APIClient"
+    },
+    {
+      "Function": "Get-TGFProfilesAPI",
+      "Module": "APIClient"
+    },
+    {
+      "Function": "Get-TGFProfileAPI",
+      "Module": "APIClient"
+    },
+    {
+      "Function": "Submit-TGFProfileAPI",
+      "Module": "APIClient"
+    },
+    {
+      "Function": "Get-TGFPluginsAPI",
+      "Module": "APIClient"
+    },
+    {
+      "Function": "Get-TGFPluginAPI",
+      "Module": "APIClient"
+    },
+    {
+      "Function": "Submit-TGFPluginAPI",
+      "Module": "APIClient"
+    },
+    {
+      "Function": "Submit-TGFPluginZipAPI",
+      "Module": "APIClient"
+    },
+    {
+      "Function": "Get-TGFPluginCategoriesAPI",
+      "Module": "APIClient"
+    },
+    {
+      "Function": "Get-TGFPluginStoreAPI",
+      "Module": "APIClient"
+    },
+    {
+      "Function": "Get-TGFPluginRatingAPI",
+      "Module": "APIClient"
+    },
+    {
+      "Function": "Submit-TGFPluginRatingAPI",
+      "Module": "APIClient"
+    },
+    {
+      "Function": "Test-TGFAPI",
+      "Module": "APIClient"
+    },
+    {
+      "Function": "Test-TGFWinGet",
+      "Module": "AppInstaller"
+    },
+    {
+      "Function": "Test-TGFChocolatey",
+      "Module": "AppInstaller"
+    },
+    {
+      "Function": "Get-TGFPackageManagerStatus",
+      "Module": "AppInstaller"
+    },
+    {
+      "Function": "Install-TGFWinGet",
+      "Module": "AppInstaller"
+    },
+    {
+      "Function": "Install-TGFChocolatey",
+      "Module": "AppInstaller"
+    },
+    {
+      "Function": "Install-TGFApp",
+      "Module": "AppInstaller"
+    },
+    {
+      "Function": "Install-TGFAppBatch",
+      "Module": "AppInstaller"
+    },
+    {
+      "Function": "Get-TGFAppCatalog",
+      "Module": "AppInstaller"
+    },
+    {
+      "Function": "Get-TGFInstalledApps",
+      "Module": "AppInstaller"
+    },
+    {
+      "Function": "Get-TGFDNSProviders",
+      "Module": "AppInstaller"
+    },
+    {
+      "Function": "Set-TGFDNSProvider",
+      "Module": "AppInstaller"
+    },
+    {
+      "Function": "Reset-TGFDNSToDefault",
+      "Module": "AppInstaller"
+    },
+    {
+      "Function": "Get-TGFCurrentDNS",
+      "Module": "AppInstaller"
+    },
+    {
+      "Function": "Get-TGFRuntimes",
+      "Module": "AppInstaller"
+    },
+    {
+      "Function": "Install-TGFRuntime",
+      "Module": "AppInstaller"
+    },
+    {
+      "Function": "Install-TGFAllRuntimes",
+      "Module": "AppInstaller"
+    },
+    {
+      "Function": "Invoke-TGFParallel",
+      "Module": "BenchmarkEngine"
+    },
+    {
+      "Function": "Get-TGFStopwatch",
+      "Module": "BenchmarkEngine"
+    },
+    {
+      "Function": "Push-TGFStopwatch",
+      "Module": "BenchmarkEngine"
+    },
+    {
+      "Function": "Get-TGFDynamicKey",
+      "Module": "BenchmarkEngine"
+    },
+    {
+      "Function": "Invoke-TGFUnshuffle",
+      "Module": "BenchmarkEngine"
+    },
+    {
+      "Function": "Invoke-TGFMultiXor",
+      "Module": "BenchmarkEngine"
+    },
+    {
+      "Function": "Get-TGFSecureDeobfuscated",
+      "Module": "BenchmarkEngine"
+    },
+    {
+      "Function": "New-TGFSecureObfuscated",
+      "Module": "BenchmarkEngine"
+    },
+    {
+      "Function": "Set-BenchmarkProgressCallback",
+      "Module": "BenchmarkEngine"
+    },
+    {
+      "Function": "Update-BenchmarkProgress",
+      "Module": "BenchmarkEngine"
+    },
+    {
+      "Function": "Get-TGFUserSettings",
+      "Module": "BenchmarkEngine"
+    },
+    {
+      "Function": "Set-TGFBenchmarkNickname",
+      "Module": "BenchmarkEngine"
+    },
+    {
+      "Function": "Initialize-BenchmarkEnvironment",
+      "Module": "BenchmarkEngine"
+    },
+    {
+      "Function": "Test-CPUBenchmark",
+      "Module": "BenchmarkEngine"
+    },
+    {
+      "Function": "Test-GPUBenchmark",
+      "Module": "BenchmarkEngine"
+    },
+    {
+      "Function": "Test-DiskBenchmark",
+      "Module": "BenchmarkEngine"
+    },
+    {
+      "Function": "Test-RAMBenchmark",
+      "Module": "BenchmarkEngine"
+    },
+    {
+      "Function": "Test-LatencyBenchmark",
+      "Module": "BenchmarkEngine"
+    },
+    {
+      "Function": "Start-TGFBenchmark",
+      "Module": "BenchmarkEngine"
+    },
+    {
+      "Function": "Compare-TGFBenchmarks",
+      "Module": "BenchmarkEngine"
+    },
+    {
+      "Function": "Get-TGFLeaderboard",
+      "Module": "BenchmarkEngine"
+    },
+    {
+      "Function": "Get-TGFBenchmarkAward",
+      "Module": "BenchmarkEngine"
+    },
+    {
+      "Function": "Submit-TGFBenchmark",
+      "Module": "BenchmarkEngine"
+    },
+    {
+      "Function": "Get-TGFLeaderboardRank",
+      "Module": "BenchmarkEngine"
+    },
+    {
+      "Function": "Import-TGFLeaderboardProfile",
+      "Module": "BenchmarkEngine"
+    },
+    {
+      "Function": "Reset-TGFCircuitBreaker",
+      "Module": "CDNManager"
+    },
+    {
+      "Function": "Test-TGFCircuitBreaker",
+      "Module": "CDNManager"
+    },
+    {
+      "Function": "Update-TGFCircuitBreaker",
+      "Module": "CDNManager"
+    },
+    {
+      "Function": "Get-TGFCircuitBreakerStatus",
+      "Module": "CDNManager"
+    },
+    {
+      "Function": "Invoke-TGFWebRequest",
+      "Module": "CDNManager"
+    },
+    {
+      "Function": "Test-TGFSchema",
+      "Module": "CDNManager"
+    },
+    {
+      "Function": "Assert-TGFSchema",
+      "Module": "CDNManager"
+    },
+    {
+      "Function": "Get-TGFCDNConfig",
+      "Module": "CDNManager"
+    },
+    {
+      "Function": "Get-TGFCDNFile",
+      "Module": "CDNManager"
+    },
+    {
+      "Function": "Get-TGFPluginManifest",
+      "Module": "CDNManager"
+    },
+    {
+      "Function": "Test-TGFUpdate",
+      "Module": "CDNManager"
+    },
+    {
+      "Function": "Initialize-TGFCDNStructure",
+      "Module": "CDNManager"
+    },
+    {
+      "Function": "New-TGFProfileTemplate",
+      "Module": "ProfileManager"
+    },
+    {
+      "Function": "Get-TGFActiveProfile",
+      "Module": "ProfileManager"
+    },
+    {
+      "Function": "Set-TGFActiveProfile",
+      "Module": "ProfileManager"
+    },
+    {
+      "Function": "Export-TGFProfile",
+      "Module": "ProfileManager"
+    },
+    {
+      "Function": "Import-TGFProfile",
+      "Module": "ProfileManager"
+    },
+    {
+      "Function": "Invoke-TGFProfileFromData",
+      "Module": "ProfileManager"
+    },
+    {
+      "Function": "Get-TGFCustomProfiles",
+      "Module": "ProfileManager"
+    },
+    {
+      "Function": "Remove-TGFCustomProfile",
+      "Module": "ProfileManager"
+    },
+    {
+      "Function": "New-TGFCustomProfile",
+      "Module": "ProfileManager"
+    },
+    {
+      "Function": "Get-TGFBenchmarkProfileData",
+      "Module": "ProfileManager"
+    },
+    {
+      "Function": "Import-TGFLeaderboardProfile",
+      "Module": "ProfileManager"
+    },
+    {
+      "Function": "Test-TGF5Requirements",
+      "Module": "RequirementsCheck"
+    },
+    {
+      "Function": "Show-RequirementsReport",
+      "Module": "RequirementsCheck"
+    },
+    {
+      "Function": "Invoke-RequirementsAutoFix",
+      "Module": "RequirementsCheck"
+    },
+    {
+      "Function": "Get-TGF5RequirementsSummary",
+      "Module": "RequirementsCheck"
+    },
+    {
+      "Function": "Start-TGFWizard",
+      "Module": "SetupWizard"
+    },
+    {
+      "Function": "Get-RecommendedProfile",
+      "Module": "SetupWizard"
+    },
+    {
+      "Function": "Get-ExclusionsFromTags",
+      "Module": "SetupWizard"
+    },
+    {
+      "Function": "Get-DynamicTweakSelection",
+      "Module": "SetupWizard"
+    },
+    {
+      "Function": "Invoke-WizardDNSTest",
+      "Module": "SetupWizard"
+    },
+    {
+      "Function": "Invoke-WizardNICTuning",
+      "Module": "SetupWizard"
+    },
+    {
+      "Function": "Invoke-WizardPowerPlan",
+      "Module": "SetupWizard"
+    },
+    {
+      "Function": "Get-WizardQuestionsForGUI",
+      "Module": "SetupWizard"
+    },
+    {
+      "Function": "Initialize-TGFDirectories",
+      "Module": "StartupCheck"
+    },
+    {
+      "Function": "Write-StartupLog",
+      "Module": "StartupCheck"
+    },
+    {
+      "Function": "Save-TGFSessionState",
+      "Module": "StartupCheck"
+    },
+    {
+      "Function": "Get-TGFSessionState",
+      "Module": "StartupCheck"
+    },
+    {
+      "Function": "Test-TGFBrokenTweaks",
+      "Module": "StartupCheck"
+    },
+    {
+      "Function": "Repair-TGFBrokenTweaks",
+      "Module": "StartupCheck"
+    },
+    {
+      "Function": "Get-TGFDebugLogs",
+      "Module": "StartupCheck"
+    },
+    {
+      "Function": "Export-TGFDebugInfo",
+      "Module": "StartupCheck"
+    },
+    {
+      "Function": "Invoke-TGFStartupCheck",
+      "Module": "StartupCheck"
+    },
+    {
+      "Function": "Get-GPUVendor",
+      "Module": "SystemProbe"
+    },
+    {
+      "Function": "Get-StorageType",
+      "Module": "SystemProbe"
+    },
+    {
+      "Function": "Get-SystemFormFactor",
+      "Module": "SystemProbe"
+    },
+    {
+      "Function": "Get-CPUInfo",
+      "Module": "SystemProbe"
+    },
+    {
+      "Function": "Get-RAMInfo",
+      "Module": "SystemProbe"
+    },
+    {
+      "Function": "Get-NetworkInfo",
+      "Module": "SystemProbe"
+    },
+    {
+      "Function": "Get-InstalledOptimizers",
+      "Module": "SystemProbe"
+    },
+    {
+      "Function": "Get-WindowsFeaturesState",
+      "Module": "SystemProbe"
+    },
+    {
+      "Function": "Invoke-FullSystemProbe",
+      "Module": "SystemProbe"
+    },
+    {
+      "Function": "Get-TweakRecommendations",
+      "Module": "SystemProbe"
+    },
+    {
+      "Function": "Export-SystemProbeReport",
+      "Module": "SystemProbe"
+    },
+    {
+      "Function": "Get-TGFTweakIdSet",
+      "Module": "TweakEngine"
+    },
+    {
+      "Function": "New-TGFStringBuilder",
+      "Module": "TweakEngine"
+    },
+    {
+      "Function": "Invoke-TGFSafeCommand",
+      "Module": "TweakEngine"
+    },
+    {
+      "Function": "Measure-TGFOperation",
+      "Module": "TweakEngine"
+    },
+    {
+      "Function": "Get-TGFPerformanceReport",
+      "Module": "TweakEngine"
+    },
+    {
+      "Function": "Reset-TGFPerformanceMetrics",
+      "Module": "TweakEngine"
+    },
+    {
+      "Function": "Get-TGFCatalogChecksum",
+      "Module": "TweakEngine"
+    },
+    {
+      "Function": "Test-TGFCatalogIntegrity",
+      "Module": "TweakEngine"
+    },
+    {
+      "Function": "Update-TGFCatalogChecksums",
+      "Module": "TweakEngine"
+    },
+    {
+      "Function": "Get-TGFTweakDependencies",
+      "Module": "TweakEngine"
+    },
+    {
+      "Function": "Test-TGFTweakConflict",
+      "Module": "TweakEngine"
+    },
+    {
+      "Function": "Find-TGFUnusedFunctions",
+      "Module": "TweakEngine"
+    },
+    {
+      "Function": "Get-TGFCachedOSInfo",
+      "Module": "TweakEngine"
+    },
+    {
+      "Function": "Initialize-TGFEnvironment",
+      "Module": "TweakEngine"
+    },
+    {
+      "Function": "Write-TGFJournal",
+      "Module": "TweakEngine"
+    },
+    {
+      "Function": "Invoke-TGFProbe",
+      "Module": "TweakEngine"
+    },
+    {
+      "Function": "Invoke-TGFApply",
+      "Module": "TweakEngine"
+    },
+    {
+      "Function": "Invoke-TGFUndo",
+      "Module": "TweakEngine"
+    },
+    {
+      "Function": "New-TGFRestorePoint",
+      "Module": "TweakEngine"
+    },
+    {
+      "Function": "Export-TGFRegistryBackup",
+      "Module": "TweakEngine"
+    },
+    {
+      "Function": "Get-TGFSystemInfo",
+      "Module": "TweakEngine"
+    },
+    {
+      "Function": "Get-TGFTweakCatalog",
+      "Module": "TweakEngine"
+    },
+    {
+      "Function": "Invoke-TGFProfile",
+      "Module": "TweakEngine"
+    },
+    {
+      "Function": "Test-TGFTweakIntegrity",
+      "Module": "TweakEngine"
+    },
+    {
+      "Function": "Initialize-TGFLogging",
+      "Module": "TweakEngine"
+    },
+    {
+      "Function": "Write-TGFLog",
+      "Module": "TweakEngine"
+    },
+    {
+      "Function": "Get-TGFLogs",
+      "Module": "TweakEngine"
+    },
+    {
+      "Function": "Get-TGFSystemCompatibility",
+      "Module": "TweakEngine"
+    },
+    {
+      "Function": "Test-TGFTweakCompatibility",
+      "Module": "TweakEngine"
+    },
+    {
+      "Function": "Optimize-TGFNetworkAdapters",
+      "Module": "TweakEngine"
+    },
+    {
+      "Function": "Set-TGFMsiMode",
+      "Module": "TweakEngine"
+    },
+    {
+      "Function": "Get-TGFNews",
+      "Module": "UpdateManager"
+    },
+    {
+      "Function": "ConvertFrom-TGFNewsMarkdown",
+      "Module": "UpdateManager"
+    },
+    {
+      "Function": "Get-TGFUpdateInfo",
+      "Module": "UpdateManager"
+    },
+    {
+      "Function": "Start-TGFUpdate",
+      "Module": "UpdateManager"
+    },
+    {
+      "Function": "Invoke-TGFUpdateAndRestart",
+      "Module": "UpdateManager"
+    },
+    {
+      "Function": "Get-TGFUpdateHistory",
+      "Module": "UpdateManager"
+    },
+    {
+      "Function": "Restore-TGFVersion",
+      "Module": "UpdateManager"
+    }
+  ]
+}
