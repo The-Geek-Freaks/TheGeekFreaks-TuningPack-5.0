@@ -99,18 +99,34 @@ function Show-Banner {
 
 # Show disclaimer
 function Show-Disclaimer {
+    $isDE = $Language -eq "de"
+    
+    $disclaimerTitle = if ($isDE) { "Haftungsausschluss" } else { "Disclaimer" }
+    $disclaimerText = if ($isDE) {
+        "Diese Software wird 'WIE SIE IST' ohne jegliche Garantie bereitgestellt."
+    } else {
+        "This software is provided 'AS IS' without any warranty."
+    }
+    
+    $point1 = if ($isDE) { "Erstellen Sie immer ein Backup/Wiederherstellungspunkt vor Änderungen" } else { "Always create a backup/restore point before making changes" }
+    $point2 = if ($isDE) { "Einige Tweaks können Systeminstabilität verursachen, wenn falsch verwendet" } else { "Some tweaks may cause system instability if misused" }
+    $point3 = if ($isDE) { "Experimentelle Tweaks sind nur für fortgeschrittene Benutzer" } else { "Experimental tweaks are for advanced users only" }
+    $point4 = if ($isDE) { "Die Autoren haften nicht für Schäden durch diese Software" } else { "The authors are not liable for any damage caused by this software" }
+    $prompt = if ($isDE) { "Akzeptieren Sie diese Bedingungen? [J/N]: " } else { "Do you accept these terms? [Y/N]: " }
+    $rejectMsg = if ($isDE) { "Sie müssen die Bedingungen akzeptieren, um diese Software zu nutzen." } else { "You must accept the terms to use this software." }
+    
     $disclaimer = @"
 
 ╔══════════════════════════════════════════════════════════════════════════════╗
-║                              $($script:Strings.legal.disclaimer)                              ║
+║                              $disclaimerTitle                              ║
 ╠══════════════════════════════════════════════════════════════════════════════╣
 ║                                                                              ║
-║  $($script:Strings.legal.disclaimerText -replace '(.{1,74})', '$1' -replace '\r?\n', "`n║  ")
+║  $disclaimerText
 ║                                                                              ║
-║  • Always create a backup/restore point before making changes                ║
-║  • Some tweaks may cause system instability if misused                       ║
-║  • Experimental tweaks are for advanced users only                           ║
-║  • The authors are not liable for any damage caused by this software         ║
+║  • $point1
+║  • $point2
+║  • $point3
+║  • $point4
 ║                                                                              ║
 ╚══════════════════════════════════════════════════════════════════════════════╝
 
@@ -118,11 +134,12 @@ function Show-Disclaimer {
     
     Write-Host $disclaimer -ForegroundColor Yellow
     
-    Write-Host "  Do you accept these terms? [Y/N]: " -ForegroundColor White -NoNewline
+    Write-Host "  $prompt" -ForegroundColor White -NoNewline
     $response = Read-Host
     
-    if ($response -notmatch "^[Yy]") {
-        Write-Host "`n  You must accept the terms to use this software." -ForegroundColor Red
+    $acceptPattern = if ($isDE) { "^[JjYy]" } else { "^[Yy]" }
+    if ($response -notmatch $acceptPattern) {
+        Write-Host "`n  $rejectMsg" -ForegroundColor Red
         exit 1
     }
     

@@ -13,6 +13,9 @@
 $script:APIRoot = $PSScriptRoot
 $script:ModuleRoot = Split-Path -Parent $PSScriptRoot
 
+# Import SecretManager for obfuscated API secret
+. (Join-Path $script:ModuleRoot "core\SecretManager.ps1")
+
 # API Configuration
 $script:APIConfig = @{
     BaseUrl = "https://tp5.tgfsense.work"
@@ -42,8 +45,8 @@ function Get-TGFAPISignature {
         [string]$Body = ""
     )
     
-    # App secret from environment variable (fallback for dev only)
-    $appSecret = if ($env:TGF_API_SECRET) { $env:TGF_API_SECRET } else { "TGF5-S3cr3t-K3y-2026-Pr0d" }
+    # Get API secret (obfuscated fallback)
+    $appSecret = Get-TGFAPISecret
     
     # Build message to sign (same format as PHP)
     $message = "{0}:{1}:{2}" -f $Timestamp, $HardwareId, $Body
@@ -658,8 +661,8 @@ function Submit-TGFPluginZipAPI {
         $hwId = Get-TGFUniqueHardwareId
         $timestamp = [DateTimeOffset]::UtcNow.ToUnixTimeSeconds()
         
-        # Build signature for upload (use same secret as Get-TGFAPISignature)
-        $appSecret = if ($env:TGF_API_SECRET) { $env:TGF_API_SECRET } else { "TGF5-S3cr3t-K3y-2026-Pr0d" }
+        # Build signature for upload (use obfuscated secret)
+        $appSecret = Get-TGFAPISecret
         $message = "{0}:{1}:{2}" -f $timestamp, $hwId, $PluginId
         $hmac = [System.Security.Cryptography.HMACSHA256]::new([System.Text.Encoding]::UTF8.GetBytes($appSecret))
         $hash = $hmac.ComputeHash([System.Text.Encoding]::UTF8.GetBytes($message))
