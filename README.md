@@ -6,7 +6,7 @@
   <p>🎯 <strong>1500+ Tweaks</strong> • <strong>101 Categories</strong> • <strong>90+ Compatibility Rules</strong> • <strong>Fully Reversible</strong></p>
   <p>Professional system optimization for gamers, streamers, content creators, and power users.</p>
 
-  ![Downloads](https://img.shields.io/github/downloads/The-Geek-Freaks/TGF-Tuning-Pack/total)
+  ![Downloads](https://img.shields.io/github/downloads/TheGeekFreaks-TuningPack-5.0/TGF-Tuning-Pack/total)
   ![Version](https://img.shields.io/badge/Version-5.0.0-purple)
   ![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011%20%7C%20LTSC-blue)
   ![PowerShell](https://img.shields.io/badge/PowerShell-5.1+-blue)
