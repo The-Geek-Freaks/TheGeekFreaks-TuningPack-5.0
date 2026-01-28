@@ -974,6 +974,50 @@ function Test-TGFTweakIntegrity {
     }
 }
 
+function Test-TGFTweakApplied {
+    <#
+    .SYNOPSIS
+        Checks if a specific tweak is currently applied based on journal state.
+    .DESCRIPTION
+        Reads the journal and determines if the last action for the given TweakId
+        was "Apply" with Success=true (not followed by an "Undo").
+    .PARAMETER TweakId
+        The unique identifier of the tweak to check.
+    .OUTPUTS
+        [bool] $true if tweak is applied, $false otherwise.
+    #>
+    [CmdletBinding()]
+    param(
+        [Parameter(Mandatory)]
+        [string]$TweakId
+    )
+    
+    $journalPath = $script:Config.JournalPath
+    if (-not (Test-Path $journalPath)) {
+        return $false
+    }
+    
+    try {
+        $entries = Get-Content $journalPath -ErrorAction Stop | 
+            ForEach-Object { 
+                try { $_ | ConvertFrom-Json } catch { $null } 
+            } | 
+            Where-Object { $_ -ne $null -and $_.TweakId -eq $TweakId -and $_.Success -eq $true }
+        
+        if (-not $entries -or $entries.Count -eq 0) {
+            return $false
+        }
+        
+        $lastEntry = $entries | Sort-Object { [datetime]$_.Timestamp } -Descending | Select-Object -First 1
+        
+        return ($lastEntry.Action -eq "Apply")
+    }
+    catch {
+        Write-TGFLog -Level "Warning" -Message "Test-TGFTweakApplied failed for $TweakId`: $_" -Component "TweakEngine"
+        return $false
+    }
+}
+
 # Logging System
 $script:LogPath = Join-Path $env:LOCALAPPDATA "TGF5\logs"
 $script:CurrentLogFile = $null
@@ -1732,6 +1776,7 @@ if ($MyInvocation.MyCommand.ScriptBlock.Module) {
         'Invoke-TGFProfile',
         'Write-TGFJournal',
         'Test-TGFTweakIntegrity',
+        'Test-TGFTweakApplied',
         'Write-TGFLog',
         'Get-TGFLogs',
         'Get-TGFSystemCompatibility',

@@ -1039,6 +1039,14 @@ function Start-TGFGui {
             $item.VerticalAlignment = "Center"
             $item.Margin = New-Object System.Windows.Thickness(10,0,0,0)
             $item.Style = $Window.FindResource("ToggleSwitch")
+            
+            # Set IsChecked based on actual tweak status (from journal)
+            try {
+                $item.IsChecked = Test-TGFTweakApplied -TweakId $tweak.Id
+            } catch {
+                $item.IsChecked = $false
+            }
+            
             [System.Windows.Controls.Grid]::SetColumn($item, 2)
             $itemGrid.Children.Add($item) | Out-Null
             
