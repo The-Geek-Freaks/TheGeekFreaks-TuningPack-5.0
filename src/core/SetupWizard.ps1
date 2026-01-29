@@ -197,7 +197,138 @@ function Start-TGFWizard {
     Write-Host ""
     Write-Host "  ╔══════════════════════════════════════════════════════════════╗" -ForegroundColor Cyan
     Write-Host "  ║        TGF TUNING PACK 5.0 - SETUP WIZARD                    ║" -ForegroundColor Cyan
-    Write-Host "  ║        15 Questions to Optimize Your System                  ║" -ForegroundColor Cyan
+    Write-Host "  ║        System Optimization for Everyone                      ║" -ForegroundColor Cyan
+    Write-Host "  ╚══════════════════════════════════════════════════════════════╝" -ForegroundColor Cyan
+    Write-Host ""
+    
+    # ═══════════════════════════════════════════════════════════════════════════
+    # 🥋 MODE SELECTION: Auto-Tuner vs Questions
+    # ═══════════════════════════════════════════════════════════════════════════
+    $modeQuestion = if ($Language -eq "de") {
+        "Wie moechtest du dein System optimieren?"
+    } else {
+        "How would you like to optimize your system?"
+    }
+    
+    $autoTitle = if ($Language -eq "de") { "Auto-Tuner (Empfohlen)" } else { "Auto-Tuner (Recommended)" }
+    $autoDesc = if ($Language -eq "de") {
+        "Scannt dein System automatisch und wendet die optimalen Tweaks an."
+    } else {
+        "Automatically scans your system and applies optimal tweaks."
+    }
+    
+    $questionsTitle = if ($Language -eq "de") { "Fragen-Wizard" } else { "Question Wizard" }
+    $questionsDesc = if ($Language -eq "de") {
+        "Beantworte 15 Fragen fuer eine personalisierte Optimierung."
+    } else {
+        "Answer 15 questions for personalized optimization."
+    }
+    
+    Write-Host "  $modeQuestion" -ForegroundColor Yellow
+    Write-Host "  ─────────────────────────────────────────────────────" -ForegroundColor DarkGray
+    Write-Host ""
+    Write-Host "  [1] 🥋 $autoTitle" -ForegroundColor Green
+    Write-Host "      $autoDesc" -ForegroundColor Gray
+    Write-Host "      ⏱️ " -NoNewline -ForegroundColor DarkGray
+    Write-Host $(if ($Language -eq "de") { "~3-5 Minuten | Vollautomatisch" } else { "~3-5 minutes | Fully automatic" }) -ForegroundColor DarkGray
+    Write-Host ""
+    Write-Host "  [2] 📝 $questionsTitle" -ForegroundColor Cyan
+    Write-Host "      $questionsDesc" -ForegroundColor Gray
+    Write-Host "      ⏱️ " -NoNewline -ForegroundColor DarkGray
+    Write-Host $(if ($Language -eq "de") { "~5-10 Minuten | Interaktiv" } else { "~5-10 minutes | Interactive" }) -ForegroundColor DarkGray
+    Write-Host ""
+    Write-Host "  " -NoNewline
+    Write-Host $(if ($Language -eq "de") { "Auswahl (1-2): " } else { "Select (1-2): " }) -NoNewline -ForegroundColor Cyan
+    $modeChoice = Read-Host
+    
+    # ═══════════════════════════════════════════════════════════════════════════
+    # Option 1: AUTO-TUNER (Smart Optimization)
+    # ═══════════════════════════════════════════════════════════════════════════
+    if ($modeChoice -eq "1") {
+        Write-Host ""
+        Write-Host "  ╔══════════════════════════════════════════════════════════════╗" -ForegroundColor Magenta
+        Write-Host "  ║     🥋 SMART OPTIMIZATION - AUTO-TUNER                       ║" -ForegroundColor Magenta
+        Write-Host "  ╚══════════════════════════════════════════════════════════════╝" -ForegroundColor Magenta
+        Write-Host ""
+        
+        $confirmText = if ($Language -eq "de") {
+            "Der Auto-Tuner wird jetzt:`n" +
+            "  • CPU, GPU, RAM und Speicher analysieren`n" +
+            "  • Netzwerkadapter scannen`n" +
+            "  • Installierte Software erkennen`n" +
+            "  • Optimale Tweaks automatisch anwenden`n" +
+            "  • Ein Backup erstellen`n`n" +
+            "Fortfahren? [J/N]: "
+        } else {
+            "The Auto-Tuner will now:`n" +
+            "  • Analyze CPU, GPU, RAM and storage`n" +
+            "  • Scan network adapters`n" +
+            "  • Detect installed software`n" +
+            "  • Apply optimal tweaks automatically`n" +
+            "  • Create a backup`n`n" +
+            "Continue? [Y/N]: "
+        }
+        
+        Write-Host $confirmText -ForegroundColor Yellow -NoNewline
+        $confirm = Read-Host
+        
+        if ($confirm -match "^[YyJj]") {
+            # Load SystemProbe
+            $probePath = Join-Path $script:WizardRoot "SystemProbe.ps1"
+            if (Test-Path $probePath) {
+                . $probePath
+            }
+            
+            # Run Smart Optimization with progress
+            $progressCallback = {
+                param($Phase, $Percent, $Detail)
+                Write-Host "  [$Percent%] $Phase - $Detail" -ForegroundColor Cyan
+            }
+            
+            $result = Invoke-TGFSmartOptimization -ProgressCallback $progressCallback
+            
+            Write-Host ""
+            if ($result.Success) {
+                Write-Host "  ╔══════════════════════════════════════════════════════════════╗" -ForegroundColor Green
+                Write-Host "  ║              ✅ OPTIMIZATION COMPLETE!                       ║" -ForegroundColor Green
+                Write-Host "  ╚══════════════════════════════════════════════════════════════╝" -ForegroundColor Green
+                Write-Host ""
+                Write-Host "  $(if ($Language -eq 'de') { 'Angewendete Tweaks' } else { 'Applied Tweaks' }): $($result.AppliedTweaks.Count)" -ForegroundColor White
+                Write-Host "  $(if ($Language -eq 'de') { 'Uebersprungen' } else { 'Skipped' }): $($result.SkippedTweaks.Count)" -ForegroundColor Gray
+                Write-Host ""
+                Write-Host "  $(if ($Language -eq 'de') { 'Erkannte Konfiguration' } else { 'Detected Configuration' }):" -ForegroundColor Yellow
+                foreach ($reason in $result.Profile.Reasons) {
+                    Write-Host "    • $reason" -ForegroundColor Gray
+                }
+                Write-Host ""
+                Write-Host "  $(if ($Language -eq 'de') { 'Backup gespeichert' } else { 'Backup saved' }): $($result.BackupPath)" -ForegroundColor DarkGray
+            } else {
+                Write-Host "  ╔══════════════════════════════════════════════════════════════╗" -ForegroundColor Red
+                Write-Host "  ║              ❌ ERRORS OCCURRED                              ║" -ForegroundColor Red
+                Write-Host "  ╚══════════════════════════════════════════════════════════════╝" -ForegroundColor Red
+                Write-Host ""
+                foreach ($err in $result.Errors) {
+                    Write-Host "  • $err" -ForegroundColor Red
+                }
+            }
+            
+            Write-Host ""
+            Write-Host "  $(if ($Language -eq 'de') { 'Druecke Enter zum Beenden...' } else { 'Press Enter to exit...' })" -ForegroundColor DarkGray
+            Read-Host
+            return $result
+        } else {
+            Write-Host ""
+            Write-Host "  $(if ($Language -eq 'de') { 'Abgebrochen.' } else { 'Cancelled.' })" -ForegroundColor Yellow
+            return @{ Success = $false; Cancelled = $true }
+        }
+    }
+    
+    # ═══════════════════════════════════════════════════════════════════════════
+    # Option 2: QUESTION WIZARD (Original flow)
+    # ═══════════════════════════════════════════════════════════════════════════
+    Write-Host ""
+    Write-Host "  ╔══════════════════════════════════════════════════════════════╗" -ForegroundColor Cyan
+    Write-Host "  ║        📝 QUESTION WIZARD - 15 QUESTIONS                     ║" -ForegroundColor Cyan
     Write-Host "  ╚══════════════════════════════════════════════════════════════╝" -ForegroundColor Cyan
     Write-Host ""
     

@@ -18,7 +18,7 @@
     .\launcher.ps1 -Language de
 .NOTES
     Author: TheGeekFreaks Team
-    Version: 5.0.0
+    Version: 5.0.3
 #>
 
 param(
@@ -37,7 +37,7 @@ param(
 
 # Script root
 $script:TGFRoot = $PSScriptRoot
-$script:Version = "5.0.0"
+$script:Version = "5.0.3"
 
 # Import Requirements Check FIRST (before other modules that may fail)
 try {

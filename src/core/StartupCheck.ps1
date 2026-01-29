@@ -289,7 +289,7 @@ SYSTEM INFORMATION:
 -------------------
 OS: $([System.Environment]::OSVersion.VersionString)
 Build: $([System.Environment]::OSVersion.Version.Build)
-Architecture: $([System.Environment]::Is64BitOperatingSystem ? 'x64' : 'x86')
+Architecture: $(if ([System.Environment]::Is64BitOperatingSystem) { 'x64' } else { 'x86' })
 PowerShell: $($PSVersionTable.PSVersion)
 Admin: $([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
 

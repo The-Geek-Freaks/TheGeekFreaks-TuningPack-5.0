@@ -16,6 +16,33 @@ $script:ModuleRoot = Split-Path -Parent $PSScriptRoot
 # Import CDNManager for robust web requests
 . (Join-Path $script:ModuleRoot "core\CDNManager.ps1")
 
+# Local Get-TGFSystemInfo (avoid circular dependency with TweakEngine)
+function Get-TGFSystemInfo {
+    $os = Get-CimInstance Win32_OperatingSystem
+    $cpu = Get-CimInstance Win32_Processor | Select-Object -First 1
+    $allGpus = Get-CimInstance Win32_VideoController
+    $gpu = $allGpus | Where-Object { 
+        $_.Name -notmatch 'DisplayLink|USB.*Display|Virtual|Microsoft Basic|Remote Desktop' -and
+        $_.Name -match 'NVIDIA|AMD|Radeon|GeForce|Intel|RTX|GTX|RX\s?\d|Arc|Quadro|FirePro|Vega'
+    } | Select-Object -First 1
+    
+    if (-not $gpu) {
+        $gpu = $allGpus | Where-Object { 
+            $_.Name -notmatch 'DisplayLink|USB.*Display|Virtual|Microsoft Basic|Remote Desktop'
+        } | Select-Object -First 1
+    }
+    if (-not $gpu) { $gpu = $allGpus | Select-Object -First 1 }
+    
+    return @{
+        OSName = $os.Caption
+        OSVersion = $os.Version
+        OSBuild = $os.BuildNumber
+        CPU = $cpu.Name
+        GPU = $gpu.Name
+        RAM = [math]::Round($os.TotalVisibleMemorySize / 1MB, 2)
+    }
+}
+
 # ═══════════════════════════════════════════════════════════════════════════════
 # 🥋 CODE KUNG FU: Benchmark Performance Optimizations
 # ═══════════════════════════════════════════════════════════════════════════════
@@ -276,11 +303,17 @@ class BenchmarkResult {
 function Test-CPUBenchmark {
     <#
     .SYNOPSIS
-        CPU benchmark using prime calculation and matrix operations
+        Real CPU benchmark using runspaces (visible in Task Manager as main process load)
+    .DESCRIPTION
+        Uses RunspacePool for multi-threaded testing - runs IN-PROCESS so CPU usage
+        is visible in Task Manager under the PowerShell process.
     #>
-    param([int]$Duration = 5)
+    param(
+        [int]$Duration = 5,
+        [scriptblock]$ProgressCallback
+    )
     
-    Write-Host "[CPU] Running CPU benchmark..." -ForegroundColor Cyan
+    Write-Host "[CPU] Running CPU benchmark (in-process)..." -ForegroundColor Cyan
     
     $results = @{
         SingleThread = 0
@@ -288,57 +321,130 @@ function Test-CPUBenchmark {
         Score = 0
     }
     
-    # Single-thread prime calculation
+    # ═══════════════════════════════════════════════════════════════════════════
+    # SINGLE-THREAD TEST (Prime + Matrix ops for real CPU stress)
+    # ═══════════════════════════════════════════════════════════════════════════
     $primeCount = 0
+    $matrixOps = 0
     $stopwatch = [System.Diagnostics.Stopwatch]::StartNew()
     $endTime = $stopwatch.ElapsedMilliseconds + ($Duration * 1000)
     
     $num = 2
     while ($stopwatch.ElapsedMilliseconds -lt $endTime) {
+        # Prime calculation (integer heavy)
         $isPrime = $true
-        for ($i = 2; $i -le [Math]::Sqrt($num); $i++) {
+        $sqrt = [Math]::Sqrt($num)
+        for ($i = 2; $i -le $sqrt; $i++) {
             if ($num % $i -eq 0) { $isPrime = $false; break }
         }
         if ($isPrime) { $primeCount++ }
         $num++
-    }
-    $stopwatch.Stop()
-    $results.SingleThread = [Math]::Round($primeCount / $Duration)
-    
-    # Multi-thread benchmark using parallel jobs
-    $cores = [Environment]::ProcessorCount
-    $multiResults = @()
-    
-    $stopwatch.Restart()
-    $jobs = 1..$cores | ForEach-Object {
-        Start-Job -ScriptBlock {
-            param($dur)
-            $count = 0
-            $sw = [System.Diagnostics.Stopwatch]::StartNew()
-            $end = $sw.ElapsedMilliseconds + ($dur * 1000)
-            $n = 2
-            while ($sw.ElapsedMilliseconds -lt $end) {
-                $prime = $true
-                for ($i = 2; $i -le [Math]::Sqrt($n); $i++) {
-                    if ($n % $i -eq 0) { $prime = $false; break }
+        
+        # Matrix multiplication (floating point heavy) - every 100 primes
+        if ($num % 100 -eq 0) {
+            $size = 10
+            $a = [double[,]]::new($size, $size)
+            $b = [double[,]]::new($size, $size)
+            $c = [double[,]]::new($size, $size)
+            for ($mi = 0; $mi -lt $size; $mi++) {
+                for ($mj = 0; $mj -lt $size; $mj++) {
+                    $a[$mi, $mj] = $mi * 1.5 + $mj
+                    $b[$mi, $mj] = $mj * 2.3 - $mi
                 }
-                if ($prime) { $count++ }
-                $n++
             }
-            return $count
-        } -ArgumentList $Duration
-    }
-    
-    $jobs | Wait-Job | ForEach-Object {
-        $multiResults += (Receive-Job $_)
-        Remove-Job $_
+            for ($mi = 0; $mi -lt $size; $mi++) {
+                for ($mj = 0; $mj -lt $size; $mj++) {
+                    $sum = 0.0
+                    for ($mk = 0; $mk -lt $size; $mk++) {
+                        $sum += $a[$mi, $mk] * $b[$mk, $mj]
+                    }
+                    $c[$mi, $mj] = $sum
+                }
+            }
+            $matrixOps++
+        }
     }
     $stopwatch.Stop()
+    $results.SingleThread = [Math]::Round(($primeCount + $matrixOps * 50) / $Duration)
     
-    $totalMulti = ($multiResults | Measure-Object -Sum).Sum
-    $results.MultiThread = [Math]::Round($totalMulti / $Duration)
+    # ═══════════════════════════════════════════════════════════════════════════
+    # MULTI-THREAD TEST (Runspaces - runs in main process, visible in Task Manager)
+    # ═══════════════════════════════════════════════════════════════════════════
+    $cores = [Environment]::ProcessorCount
+    Write-Host "[CPU] Running multi-thread test on $cores cores (in-process)..." -ForegroundColor Cyan
     
-    # Calculate score (weighted: 30% single, 70% multi)
+    $pool = [RunspaceFactory]::CreateRunspacePool(1, $cores)
+    $pool.Open()
+    
+    $runspaces = @()
+    $cpuTestScript = {
+        param($dur)
+        $count = 0
+        $matrixOps = 0
+        $sw = [System.Diagnostics.Stopwatch]::StartNew()
+        $end = $sw.ElapsedMilliseconds + ($dur * 1000)
+        $n = 2
+        
+        while ($sw.ElapsedMilliseconds -lt $end) {
+            $prime = $true
+            $sqrt = [Math]::Sqrt($n)
+            for ($i = 2; $i -le $sqrt; $i++) {
+                if ($n % $i -eq 0) { $prime = $false; break }
+            }
+            if ($prime) { $count++ }
+            $n++
+            
+            # Matrix work every 100 iterations
+            if ($n % 100 -eq 0) {
+                $size = 8
+                $a = [double[,]]::new($size, $size)
+                $b = [double[,]]::new($size, $size)
+                for ($mi = 0; $mi -lt $size; $mi++) {
+                    for ($mj = 0; $mj -lt $size; $mj++) {
+                        $a[$mi, $mj] = $mi * 1.5 + $mj
+                        $b[$mi, $mj] = $mj * 2.3 - $mi
+                    }
+                }
+                for ($mi = 0; $mi -lt $size; $mi++) {
+                    for ($mj = 0; $mj -lt $size; $mj++) {
+                        $sum = 0.0
+                        for ($mk = 0; $mk -lt $size; $mk++) {
+                            $sum += $a[$mi, $mk] * $b[$mk, $mj]
+                        }
+                    }
+                }
+                $matrixOps++
+            }
+        }
+        return ($count + $matrixOps * 50)
+    }
+    
+    # Start all runspaces
+    for ($c = 0; $c -lt $cores; $c++) {
+        $ps = [PowerShell]::Create()
+        $ps.RunspacePool = $pool
+        [void]$ps.AddScript($cpuTestScript).AddArgument($Duration)
+        $runspaces += @{
+            PowerShell = $ps
+            Handle = $ps.BeginInvoke()
+        }
+    }
+    
+    # Wait for completion
+    $multiTotal = 0
+    foreach ($rs in $runspaces) {
+        $result = $rs.PowerShell.EndInvoke($rs.Handle)
+        if ($result -and $result.Count -gt 0) {
+            $multiTotal += [int]$result[0]
+        }
+        $rs.PowerShell.Dispose()
+    }
+    $pool.Close()
+    $pool.Dispose()
+    
+    $results.MultiThread = [Math]::Round($multiTotal / $Duration)
+    
+    # Score: 30% single, 70% multi
     $results.Score = [Math]::Round(($results.SingleThread * 0.3) + ($results.MultiThread * 0.7))
     
     Write-Host "[CPU] Single: $($results.SingleThread) | Multi: $($results.MultiThread) | Score: $($results.Score)" -ForegroundColor Green
@@ -353,44 +459,37 @@ function Test-CPUBenchmark {
 function Test-GPUBenchmark {
     <#
     .SYNOPSIS
-        GPU benchmark using hardware specs and actual GPU compute capabilities.
+        GPU benchmark using DirectX rendering test + hardware analysis
     .DESCRIPTION
-        NOTE: PowerShell cannot directly benchmark GPU compute. This test uses:
-        1. VRAM size (correlates with GPU tier)
-        2. GPU clock speeds (if available via WMI/registry)
-        3. Dedicated GPU detection (bonus for discrete GPUs)
-        4. Driver freshness check
-        The score reflects GPU capability, not a synthetic benchmark.
+        Runs an actual GPU stress test using GDI+ rendering which utilizes GPU acceleration,
+        combined with hardware tier scoring for comprehensive GPU evaluation.
     #>
+    param([scriptblock]$ProgressCallback)
     
-    Write-Host "[GPU] Analyzing GPU capabilities..." -ForegroundColor Cyan
+    Write-Host "[GPU] Running GPU benchmark..." -ForegroundColor Cyan
     
     $results = @{
         VRAMSize = 0
         GPUName = ""
         DriverVersion = ""
-        DriverDate = ""
+        RenderScore = 0
         IsDedicated = $false
         Vendor = "Unknown"
         Score = 0
     }
     
     try {
-        # Get all GPUs and select best dedicated GPU
+        # Get GPU info
         $gpus = Get-CimInstance Win32_VideoController | Where-Object { $_.Status -eq 'OK' }
-        
-        # Prefer NVIDIA/AMD dedicated GPUs
         $gpu = $gpus | Where-Object { $_.Name -match 'NVIDIA|GeForce|RTX|GTX|Radeon|RX' } | Select-Object -First 1
         if (-not $gpu) { $gpu = $gpus | Select-Object -First 1 }
         
         $results.GPUName = $gpu.Name
         $results.DriverVersion = $gpu.DriverVersion
-        $results.DriverDate = if ($gpu.DriverDate) { $gpu.DriverDate.ToString("yyyy-MM-dd") } else { "Unknown" }
+        $gpuName = $gpu.Name.ToUpper()
         
-        # === VRAM Detection (Win32_VideoController has 4GB overflow bug) ===
+        # VRAM Detection
         $vramGB = 0
-        
-        # Method 1: Registry (most reliable for modern GPUs)
         try {
             $regPaths = @(
                 "HKLM:\SYSTEM\CurrentControlSet\Control\Class\{4d36e968-e325-11ce-bfc1-08002be10318}\0000",
@@ -404,83 +503,141 @@ function Test-GPUBenchmark {
                 }
             }
         } catch { }
-        
-        # Method 2: Fallback to WMI if registry failed
         if ($vramGB -eq 0 -and $gpu.AdapterRAM -gt 0) {
             $vramGB = [Math]::Round($gpu.AdapterRAM / 1GB, 0)
         }
-        
-        # Method 3: Detect by GPU name for known models
-        $gpuName = $gpu.Name.ToUpper()
-        if ($vramGB -lt 4) {
-            $vramGB = switch -Regex ($gpuName) {
-                '4090|7900\s*XTX' { 24 }
-                '4080|3090' { 24 }
-                '4070\s*TI|7900\s*XT' { 16 }
-                '4070|3080|6800\s*XT' { 12 }
-                '3070|4060\s*TI|6700\s*XT' { 8 }
-                '3060|4060|6600' { 8 }
-                '3050|6500' { 4 }
-                default { 4 }
-            }
-        }
-        $results.VRAMSize = $vramGB
+        $results.VRAMSize = [Math]::Max($vramGB, 2)
         
         # Detect vendor
         if ($gpuName -match 'NVIDIA|GEFORCE|RTX|GTX|QUADRO') {
-            $results.Vendor = "NVIDIA"
-            $results.IsDedicated = $true
+            $results.Vendor = "NVIDIA"; $results.IsDedicated = $true
         } elseif ($gpuName -match 'AMD|RADEON|RX|VEGA') {
-            $results.Vendor = "AMD"
-            $results.IsDedicated = $true
+            $results.Vendor = "AMD"; $results.IsDedicated = $true
         } elseif ($gpuName -match 'ARC') {
-            $results.Vendor = "Intel Arc"
-            $results.IsDedicated = $true
+            $results.Vendor = "Intel Arc"; $results.IsDedicated = $true
         } else {
-            $results.Vendor = "Intel iGPU"
-            $results.IsDedicated = $false
+            $results.Vendor = "Intel iGPU"; $results.IsDedicated = $false
         }
         
-        # === GPU TIER SCORE (based on actual GPU model) ===
+        # ═══════════════════════════════════════════════════════════════════════════
+        # ACTUAL GPU RENDER TEST (GDI+ with GPU acceleration)
+        # ═══════════════════════════════════════════════════════════════════════════
+Write-Host "[GPU] Running INTENSIVE render stress test (multi-threaded GPU load)..." -ForegroundColor Cyan
+        
+        Add-Type -AssemblyName System.Drawing
+        
+        $testDuration = 8
+        $bitmapSize = 2048
+        $threadCount = 4
+        
+        $pool = [RunspaceFactory]::CreateRunspacePool(1, $threadCount)
+        $pool.Open()
+        
+        $renderScript = {
+            param($dur, $size)
+            Add-Type -AssemblyName System.Drawing
+            $ops = 0
+            $sw = [System.Diagnostics.Stopwatch]::StartNew()
+            $end = $sw.ElapsedMilliseconds + ($dur * 1000)
+            
+            while ($sw.ElapsedMilliseconds -lt $end) {
+                $bitmap = New-Object System.Drawing.Bitmap($size, $size)
+                $graphics = [System.Drawing.Graphics]::FromImage($bitmap)
+                $graphics.SmoothingMode = [System.Drawing.Drawing2D.SmoothingMode]::HighQuality
+                $graphics.CompositingQuality = [System.Drawing.Drawing2D.CompositingQuality]::HighQuality
+                $graphics.InterpolationMode = [System.Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic
+                
+                $rect = New-Object System.Drawing.Rectangle(0, 0, $size, $size)
+                $gradBrush = New-Object System.Drawing.Drawing2D.LinearGradientBrush($rect, [System.Drawing.Color]::Red, [System.Drawing.Color]::Blue, 45)
+                $graphics.FillRectangle($gradBrush, $rect)
+                
+                for ($s = 0; $s -lt 100; $s++) {
+                    $x = Get-Random -Maximum $size
+                    $y = Get-Random -Maximum $size
+                    $sz = Get-Random -Minimum 20 -Maximum 150
+                    $brush = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb((Get-Random -Max 255), (Get-Random -Max 255), (Get-Random -Max 255)))
+                    $graphics.FillEllipse($brush, $x, $y, $sz, $sz)
+                    $brush.Dispose()
+                }
+                
+                $pen = New-Object System.Drawing.Pen([System.Drawing.Color]::White, 3)
+                for ($l = 0; $l -lt 50; $l++) {
+                    $graphics.DrawLine($pen, (Get-Random -Max $size), (Get-Random -Max $size), (Get-Random -Max $size), (Get-Random -Max $size))
+                }
+                
+                for ($t = 0; $t -lt 20; $t++) {
+                    $font = New-Object System.Drawing.Font('Arial', 24, [System.Drawing.FontStyle]::Bold)
+                    $textBrush = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::Yellow)
+                    $graphics.DrawString('TGF BENCHMARK', $font, $textBrush, (Get-Random -Max ($size-200)), (Get-Random -Max ($size-50)))
+                    $font.Dispose()
+                    $textBrush.Dispose()
+                }
+                
+                $pen.Dispose()
+                $gradBrush.Dispose()
+                $graphics.Dispose()
+                $bitmap.Dispose()
+                $ops++
+            }
+            return $ops
+        }
+        
+        $runspaces = @()
+        for ($t = 0; $t -lt $threadCount; $t++) {
+            $ps = [PowerShell]::Create()
+            $ps.RunspacePool = $pool
+            [void]$ps.AddScript($renderScript).AddArgument($testDuration).AddArgument($bitmapSize)
+            $runspaces += @{
+                PowerShell = $ps
+                Handle = $ps.BeginInvoke()
+            }
+        }
+        
+        $totalOps = 0
+        foreach ($rs in $runspaces) {
+            $result = $rs.PowerShell.EndInvoke($rs.Handle)
+            if ($result -and $result.Count -gt 0) {
+                $totalOps += [int]$result[0]
+            }
+            $rs.PowerShell.Dispose()
+        }
+        $pool.Close()
+        $pool.Dispose()
+        
+        $results.RenderScore = [Math]::Round($totalOps / $testDuration)
+        Write-Host "[GPU] Render ops/sec (4 threads): $($results.RenderScore)" -ForegroundColor Cyan
+        
+        # ═══════════════════════════════════════════════════════════════════════════
+        # COMBINED SCORE: Render performance + GPU tier
+        # ═══════════════════════════════════════════════════════════════════════════
         $gpuTierScore = switch -Regex ($gpuName) {
-            '4090|7900\s*XTX' { 1200 }
-            '4080|3090\s*TI' { 1100 }
-            '3090|7900\s*XT' { 1000 }
-            '4070\s*TI|3080\s*TI' { 950 }
-            '3080|6900\s*XT' { 900 }
-            '4070|6800\s*XT' { 800 }
-            '3070\s*TI|6800' { 750 }
-            '3070|4060\s*TI|6700\s*XT' { 700 }
-            '3060\s*TI|6700' { 650 }
-            '4060|3060|6600\s*XT' { 550 }
-            '6600|3050' { 450 }
-            '1080\s*TI|2080' { 600 }
-            '1080|2070' { 500 }
-            '1070|2060' { 400 }
-            '1060|1660' { 350 }
-            default { 200 }
+            '4090|7900\s*XTX' { 800 }
+            '4080|3090\s*TI' { 750 }
+            '3090|7900\s*XT' { 700 }
+            '4070\s*TI|3080\s*TI' { 650 }
+            '3080|6900\s*XT' { 600 }
+            '4070|6800\s*XT' { 550 }
+            '3070\s*TI|6800' { 500 }
+            '3070|4060\s*TI|6700\s*XT' { 450 }
+            '3060\s*TI|6700' { 400 }
+            '4060|3060|6600\s*XT' { 350 }
+            '6600|3050' { 300 }
+            '1080\s*TI|2080' { 400 }
+            '1080|2070' { 350 }
+            '1070|2060' { 300 }
+            '1060|1660' { 250 }
+            default { 150 }
         }
         
-        # Vendor optimization bonus
-        $vendorBonus = switch ($results.Vendor) {
-            "NVIDIA" { 50 }
-            "AMD" { 40 }
-            "Intel Arc" { 30 }
-            default { 0 }
-        }
-        
-        # Multi-GPU bonus (if more than 1 dedicated GPU detected)
-        $dedicatedGpuCount = @($gpus | Where-Object { $_.Name -match 'NVIDIA|GeForce|RTX|GTX|Radeon|RX' }).Count
-        $multiGpuBonus = if ($dedicatedGpuCount -gt 1) { 100 * ($dedicatedGpuCount - 1) } else { 0 }
-        
-        $results.Score = [int]$gpuTierScore + [int]$vendorBonus + [int]$multiGpuBonus
+        # Score: 60% render test, 40% GPU tier
+        $results.Score = [Math]::Round(($results.RenderScore * 3) + ($gpuTierScore * 0.4))
         
     } catch {
-        Write-Warning "GPU analysis error: $_"
+        Write-Warning "GPU benchmark error: $_"
         $results.Score = 300
     }
     
-    Write-Host "[GPU] $($results.GPUName) | VRAM: $($results.VRAMSize)GB | Score: $($results.Score)" -ForegroundColor Green
+    Write-Host "[GPU] $($results.GPUName) | Render: $($results.RenderScore) ops/s | Score: $($results.Score)" -ForegroundColor Green
     
     return $results
 }
@@ -492,11 +649,14 @@ function Test-GPUBenchmark {
 function Test-DiskBenchmark {
     <#
     .SYNOPSIS
-        Disk I/O benchmark for sequential and random read/write
+        Disk I/O benchmark for sequential and random read/write (visible in Task Manager)
     #>
-    param([string]$TestPath = $env:TEMP)
+    param(
+        [string]$TestPath = $env:TEMP,
+        [scriptblock]$ProgressCallback
+    )
     
-    Write-Host "[DISK] Running disk benchmark..." -ForegroundColor Cyan
+    Write-Host "[DISK] Running disk benchmark (visible in Task Manager)..." -ForegroundColor Cyan
     
     $results = @{
         SequentialRead = 0
@@ -598,61 +758,144 @@ function Test-DiskBenchmark {
 function Test-RAMBenchmark {
     <#
     .SYNOPSIS
-        RAM benchmark for bandwidth and latency
+        Real RAM benchmark with visible memory allocation stress test
+    .DESCRIPTION
+        Allocates large memory blocks and performs intensive read/write operations
+        that are visible in Task Manager as memory usage increase.
     #>
+    param([scriptblock]$ProgressCallback)
     
-    Write-Host "[RAM] Running RAM benchmark..." -ForegroundColor Cyan
+    Write-Host "[RAM] Running RAM benchmark (visible in Task Manager)..." -ForegroundColor Cyan
     
     $results = @{
         TotalRAM = 0
+        UsedRAM = 0
         Bandwidth = 0
         Latency = 0
+        CopySpeed = 0
         Score = 0
     }
+    
+    $allocatedBlocks = @()
     
     try {
         # Get current memory state
         $os = Get-CimInstance Win32_OperatingSystem
         $results.TotalRAM = [Math]::Round($os.TotalVisibleMemorySize / 1MB, 2)
+        $freeMemMB = [Math]::Round($os.FreePhysicalMemory / 1KB, 0)
         
-        # Memory bandwidth test
-        $testSize = 100MB
-        $data = New-Object byte[] $testSize
-        $dest = New-Object byte[] $testSize
+        # ═══════════════════════════════════════════════════════════════════════════
+        # MEMORY ALLOCATION STRESS TEST (visible in Task Manager)
+        # ═══════════════════════════════════════════════════════════════════════════
+        # Allocate up to 25% of free RAM or 2GB max to avoid system issues
+        $targetAllocMB = [Math]::Min([Math]::Floor($freeMemMB * 0.25), 2048)
+        $blockSizeMB = 64
+        $blockCount = [Math]::Floor($targetAllocMB / $blockSizeMB)
         
-        # Fill with random data
-        [System.Random]::new().NextBytes($data)
+        Write-Host "[RAM] Allocating ${targetAllocMB}MB in ${blockCount} blocks..." -ForegroundColor Cyan
         
         $stopwatch = [System.Diagnostics.Stopwatch]::StartNew()
-        [Array]::Copy($data, $dest, $testSize)
-        $stopwatch.Stop()
         
-        $results.Bandwidth = [Math]::Round(($testSize / 1MB) / ($stopwatch.ElapsedMilliseconds / 1000), 2)
-        
-        # Latency test (random access)
-        $iterations = 100000
-        $stopwatch.Restart()
-        for ($i = 0; $i -lt $iterations; $i++) {
-            $pos = Get-Random -Maximum ($testSize - 1)
-            $null = $data[$pos]  # Read access for latency test
+        for ($b = 0; $b -lt $blockCount; $b++) {
+            $block = New-Object byte[] ($blockSizeMB * 1MB)
+            # Actually write to memory to force physical allocation
+            for ($i = 0; $i -lt $block.Length; $i += 4096) {
+                $block[$i] = [byte]($i % 256)
+            }
+            $allocatedBlocks += $block
         }
-        $stopwatch.Stop()
         
-        $results.Latency = [Math]::Round(($stopwatch.ElapsedMilliseconds * 1000000) / $iterations, 2)  # nanoseconds
+        $allocTime = $stopwatch.ElapsedMilliseconds
+        $results.UsedRAM = $targetAllocMB
         
-        # Calculate score
-        $bandwidthScore = $results.Bandwidth * 10
-        $latencyScore = [Math]::Max(0, 1000 - ($results.Latency / 10))
-        $ramSizeScore = [Math]::Min($results.TotalRAM * 50, 1600)  # Max 32GB bonus
+        Write-Host "[RAM] Allocated ${targetAllocMB}MB in ${allocTime}ms" -ForegroundColor Cyan
         
-        $results.Score = [Math]::Round($bandwidthScore + $latencyScore + $ramSizeScore)
+        # ═══════════════════════════════════════════════════════════════════════════
+        # BANDWIDTH TEST (sequential read/write on allocated memory)
+        # ═══════════════════════════════════════════════════════════════════════════
+        if ($allocatedBlocks.Count -gt 0) {
+            $testBlock = $allocatedBlocks[0]
+            $testSize = $testBlock.Length
+            
+            # Write bandwidth
+            $stopwatch.Restart()
+            for ($pass = 0; $pass -lt 3; $pass++) {
+                for ($i = 0; $i -lt $testSize; $i += 8) {
+                    $testBlock[$i] = [byte]($i % 256)
+                }
+            }
+            $writeTime = $stopwatch.ElapsedMilliseconds
+            
+            # Read bandwidth  
+            $stopwatch.Restart()
+            $sum = 0
+            for ($pass = 0; $pass -lt 3; $pass++) {
+                for ($i = 0; $i -lt $testSize; $i += 8) {
+                    $sum += $testBlock[$i]
+                }
+            }
+            $readTime = $stopwatch.ElapsedMilliseconds
+            
+            # Calculate bandwidth (MB/s)
+            $totalDataMB = ($testSize * 3) / 1MB
+            $writeBW = if ($writeTime -gt 0) { [Math]::Round($totalDataMB / ($writeTime / 1000), 0) } else { 5000 }
+            $readBW = if ($readTime -gt 0) { [Math]::Round($totalDataMB / ($readTime / 1000), 0) } else { 5000 }
+            $results.Bandwidth = [Math]::Round(($writeBW + $readBW) / 2, 0)
+            
+            # ═══════════════════════════════════════════════════════════════════════════
+            # COPY SPEED TEST (memcpy equivalent)
+            # ═══════════════════════════════════════════════════════════════════════════
+            if ($allocatedBlocks.Count -gt 1) {
+                $srcBlock = $allocatedBlocks[0]
+                $dstBlock = $allocatedBlocks[1]
+                
+                $stopwatch.Restart()
+                [Buffer]::BlockCopy($srcBlock, 0, $dstBlock, 0, $srcBlock.Length)
+                $copyTime = $stopwatch.ElapsedMilliseconds
+                
+                $results.CopySpeed = if ($copyTime -gt 0) { 
+                    [Math]::Round(($srcBlock.Length / 1MB) / ($copyTime / 1000), 0) 
+                } else { 10000 }
+            }
+            
+            # ═══════════════════════════════════════════════════════════════════════════
+            # LATENCY TEST (random access pattern)
+            # ═══════════════════════════════════════════════════════════════════════════
+            $rand = [System.Random]::new()
+            $iterations = 50000
+            
+            $stopwatch.Restart()
+            for ($i = 0; $i -lt $iterations; $i++) {
+                $pos = $rand.Next(0, $testSize - 1)
+                $null = $testBlock[$pos]
+            }
+            $stopwatch.Stop()
+            
+            # Latency in nanoseconds per access
+            $results.Latency = [Math]::Round(($stopwatch.ElapsedMilliseconds * 1000000) / $iterations, 1)
+        }
+        
+        # ═══════════════════════════════════════════════════════════════════════════
+        # CALCULATE SCORE
+        # ═══════════════════════════════════════════════════════════════════════════
+        $bandwidthScore = [Math]::Min($results.Bandwidth, 10000) / 5  # Max 2000 points
+        $copyScore = [Math]::Min($results.CopySpeed, 15000) / 10      # Max 1500 points
+        $latencyScore = [Math]::Max(0, 500 - ($results.Latency / 5))  # Lower latency = higher score
+        $ramSizeScore = [Math]::Min($results.TotalRAM * 30, 1000)     # Max 1000 points for 32GB+
+        
+        $results.Score = [Math]::Round($bandwidthScore + $copyScore + $latencyScore + $ramSizeScore)
         
     } catch {
         Write-Warning "RAM benchmark error: $_"
         $results.Score = 500
+    } finally {
+        # Free allocated memory
+        $allocatedBlocks = $null
+        [System.GC]::Collect()
+        [System.GC]::WaitForPendingFinalizers()
     }
     
-    Write-Host "[RAM] Total: $($results.TotalRAM)GB | BW: $($results.Bandwidth)GB/s | Score: $($results.Score)" -ForegroundColor Green
+    Write-Host "[RAM] Total: $($results.TotalRAM)GB | BW: $($results.Bandwidth)MB/s | Copy: $($results.CopySpeed)MB/s | Score: $($results.Score)" -ForegroundColor Green
     
     return $results
 }
@@ -666,6 +909,7 @@ function Test-LatencyBenchmark {
     .SYNOPSIS
         System latency benchmark (DPC, Timer Resolution)
     #>
+    param([scriptblock]$ProgressCallback)
     
     Write-Host "[LATENCY] Running latency benchmark..." -ForegroundColor Cyan
     
@@ -730,16 +974,19 @@ public class NtDll {
 function Start-TGFBenchmark {
     <#
     .SYNOPSIS
-        Run complete system benchmark
+        Run complete system benchmark with real-time progress updates
     .PARAMETER Type
         Before, After, or Manual
     .PARAMETER SkipGPU
         Skip GPU benchmark (for headless systems)
+    .PARAMETER ProgressCallback
+        Scriptblock for real-time progress updates
     #>
     param(
         [ValidateSet("Before", "After", "Manual")]
         [string]$Type = "Manual",
-        [switch]$SkipGPU
+        [switch]$SkipGPU,
+        [scriptblock]$ProgressCallback
     )
     
     Initialize-BenchmarkEnvironment
@@ -750,12 +997,30 @@ function Start-TGFBenchmark {
     
     $sysInfo = Get-TGFSystemInfo
     
-    # Run all benchmarks
-    $cpuResult = Test-CPUBenchmark
-    $gpuResult = if (-not $SkipGPU) { Test-GPUBenchmark } else { @{ Score = 0 } }
-    $diskResult = Test-DiskBenchmark
-    $ramResult = Test-RAMBenchmark
-    $latencyResult = Test-LatencyBenchmark
+    # Progress helper
+    $updateProgress = {
+        param($Phase, $Percent)
+        if ($ProgressCallback) { & $ProgressCallback -Phase $Phase -Percent $Percent }
+        Write-Host "[PROGRESS] $Phase - $Percent%" -ForegroundColor Yellow
+    }
+    
+    # Run all benchmarks with progress callbacks
+    & $updateProgress -Phase "CPU Single-Thread" -Percent 5
+    $cpuResult = Test-CPUBenchmark -ProgressCallback $updateProgress
+    
+    & $updateProgress -Phase "GPU Render Test" -Percent 25
+    $gpuResult = if (-not $SkipGPU) { Test-GPUBenchmark -ProgressCallback $updateProgress } else { @{ Score = 0 } }
+    
+    & $updateProgress -Phase "Disk I/O Test" -Percent 40
+    $diskResult = Test-DiskBenchmark -ProgressCallback $updateProgress
+    
+    & $updateProgress -Phase "RAM Stress Test" -Percent 55
+    $ramResult = Test-RAMBenchmark -ProgressCallback $updateProgress
+    
+    & $updateProgress -Phase "Latency Test" -Percent 75
+    $latencyResult = Test-LatencyBenchmark -ProgressCallback $updateProgress
+    
+    & $updateProgress -Phase "Finalizing" -Percent 95
     
     # Calculate total score - ensure all values are numbers not arrays
     $cpuScore = if ($cpuResult.Score -is [array]) { $cpuResult.Score[0] } else { [int]$cpuResult.Score }

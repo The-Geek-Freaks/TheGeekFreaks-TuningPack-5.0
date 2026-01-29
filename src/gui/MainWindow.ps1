@@ -7,7 +7,7 @@
     Modern WPF-based graphical user interface for TGF Tuning Pack 5.0
 .NOTES
     Author: TheGeekFreaks Team - Alex
-    Version: 5.0.0
+    Version: 5.0.3
 #>
 
 param(
@@ -26,6 +26,7 @@ $script:ModuleRoot = Split-Path -Parent $PSScriptRoot
 # Import core modules
 . (Join-Path $script:ModuleRoot "core\SecretManager.ps1")
 . (Join-Path $script:ModuleRoot "core\TweakEngine.ps1")
+. (Join-Path $script:ModuleRoot "core\SystemProbe.ps1")
 . (Join-Path $script:ModuleRoot "core\SetupWizard.ps1")
 . (Join-Path $script:ModuleRoot "core\CDNManager.ps1")
 . (Join-Path $script:ModuleRoot "core\AdvancedTools.ps1")
@@ -395,11 +396,219 @@ function Show-PluginRatingDialog {
 function Show-SetupWizardGUI {
     param([string]$Lang = "de")
     
+    $bannerPath = Join-Path (Split-Path $script:ModuleRoot -Parent) "docs\banner.png"
+    
+    # ═══════════════════════════════════════════════════════════════════════════
+    # 🥋 MODE SELECTION DIALOG: Auto-Tuner vs Questions
+    # ═══════════════════════════════════════════════════════════════════════════
+    $modeTitle = if ($Lang -eq "de") { "Setup Wizard - Modus wählen" } else { "Setup Wizard - Select Mode" }
+    $modeQuestion = if ($Lang -eq "de") { "Wie möchtest du dein System optimieren?" } else { "How would you like to optimize your system?" }
+    $autoLabel = if ($Lang -eq "de") { "🥋 Auto-Tuner (Empfohlen)" } else { "🥋 Auto-Tuner (Recommended)" }
+    $autoDesc = if ($Lang -eq "de") { 
+        "Scannt CPU, GPU, RAM, Netzwerk und Software automatisch.`nWendet die optimalen Tweaks für dein System an.`n⏱️ ~3-5 Minuten | 🛡️ Sicher | 🔄 Backup inkl."
+    } else { 
+        "Automatically scans CPU, GPU, RAM, network and software.`nApplies optimal tweaks for your system.`n⏱️ ~3-5 minutes | 🛡️ Safe | 🔄 Backup incl."
+    }
+    $questionsLabel = if ($Lang -eq "de") { "📝 Fragen-Wizard" } else { "📝 Question Wizard" }
+    $questionsDesc = if ($Lang -eq "de") { 
+        "Beantworte 15 Fragen für eine personalisierte Optimierung.`nMehr Kontrolle über jeden einzelnen Tweak.`n⏱️ ~5-10 Minuten | Interaktiv"
+    } else { 
+        "Answer 15 questions for personalized optimization.`nMore control over each individual tweak.`n⏱️ ~5-10 minutes | Interactive"
+    }
+    $selectBtnText = if ($Lang -eq "de") { "Auswählen" } else { "Select" }
+    
+    $modeXaml = @"
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="$modeTitle" Height="480" Width="600"
+        WindowStartupLocation="CenterScreen" ResizeMode="NoResize"
+        Background="$($script:theme.PrimaryBg)">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+        
+        <!-- Header -->
+        <Border Grid.Row="0" Padding="30,25">
+            <Border.Background>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                    <GradientStop Color="#7c3aed" Offset="0"/>
+                    <GradientStop Color="#db2777" Offset="1"/>
+                </LinearGradientBrush>
+            </Border.Background>
+            <StackPanel>
+                <TextBlock Text="🥋 TGF TUNING PACK 5.0" Foreground="White" FontSize="24" FontWeight="Bold"/>
+                <TextBlock Text="$modeQuestion" Foreground="#e0e0e0" FontSize="14" Margin="0,8,0,0"/>
+            </StackPanel>
+        </Border>
+        
+        <!-- Options -->
+        <StackPanel Grid.Row="1" Margin="30,20">
+            <!-- Auto-Tuner Option -->
+            <RadioButton x:Name="OptAuto" GroupName="Mode" IsChecked="True" Margin="0,0,0,15">
+                <RadioButton.Template>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Border x:Name="border" Background="$($script:theme.SecondaryBg)" CornerRadius="12" Padding="20" BorderThickness="2" BorderBrush="Transparent" Cursor="Hand">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <Border Grid.Column="0" Width="24" Height="24" CornerRadius="12" BorderThickness="2" BorderBrush="#9333ea" Margin="0,0,15,0" VerticalAlignment="Top">
+                                    <Ellipse x:Name="check" Width="12" Height="12" Fill="#9333ea" Visibility="Collapsed"/>
+                                </Border>
+                                <StackPanel Grid.Column="1">
+                                    <TextBlock Text="$autoLabel" Foreground="#4ade80" FontSize="18" FontWeight="Bold"/>
+                                    <TextBlock Text="$autoDesc" Foreground="#9ca3af" FontSize="12" TextWrapping="Wrap" Margin="0,8,0,0"/>
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="border" Property="BorderBrush" Value="#9333ea"/>
+                                <Setter TargetName="check" Property="Visibility" Value="Visible"/>
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="border" Property="Background" Value="#374151"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </RadioButton.Template>
+            </RadioButton>
+            
+            <!-- Questions Option -->
+            <RadioButton x:Name="OptQuestions" GroupName="Mode" Margin="0,0,0,20">
+                <RadioButton.Template>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Border x:Name="border" Background="$($script:theme.SecondaryBg)" CornerRadius="12" Padding="20" BorderThickness="2" BorderBrush="Transparent" Cursor="Hand">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <Border Grid.Column="0" Width="24" Height="24" CornerRadius="12" BorderThickness="2" BorderBrush="#3b82f6" Margin="0,0,15,0" VerticalAlignment="Top">
+                                    <Ellipse x:Name="check" Width="12" Height="12" Fill="#3b82f6" Visibility="Collapsed"/>
+                                </Border>
+                                <StackPanel Grid.Column="1">
+                                    <TextBlock Text="$questionsLabel" Foreground="#60a5fa" FontSize="18" FontWeight="Bold"/>
+                                    <TextBlock Text="$questionsDesc" Foreground="#9ca3af" FontSize="12" TextWrapping="Wrap" Margin="0,8,0,0"/>
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="border" Property="BorderBrush" Value="#3b82f6"/>
+                                <Setter TargetName="check" Property="Visibility" Value="Visible"/>
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="border" Property="Background" Value="#374151"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </RadioButton.Template>
+            </RadioButton>
+            
+            <!-- Select Button -->
+            <Button x:Name="BtnSelect" Content="$selectBtnText ➡" HorizontalAlignment="Right" Padding="30,12" Background="#9333ea" Foreground="White" FontSize="14" FontWeight="Bold" BorderThickness="0" Cursor="Hand"/>
+        </StackPanel>
+    </Grid>
+</Window>
+"@
+    
+    $modeReader = [System.Xml.XmlReader]::Create([System.IO.StringReader]::new($modeXaml))
+    $modeWindow = [Windows.Markup.XamlReader]::Load($modeReader)
+    
+    $script:SelectedMode = "auto"
+    
+    $modeWindow.FindName('BtnSelect').Add_Click({
+        if ($modeWindow.FindName('OptAuto').IsChecked) {
+            $script:SelectedMode = "auto"
+        } else {
+            $script:SelectedMode = "questions"
+        }
+        $modeWindow.Close()
+    })
+    
+    $modeWindow.ShowDialog() | Out-Null
+    
+    # ═══════════════════════════════════════════════════════════════════════════
+    # AUTO-TUNER MODE: Run Smart Optimization
+    # ═══════════════════════════════════════════════════════════════════════════
+    if ($script:SelectedMode -eq "auto") {
+        # Load SystemProbe
+        $probePath = Join-Path $script:ModuleRoot "core\SystemProbe.ps1"
+        if (Test-Path $probePath) {
+            . $probePath
+        }
+        
+        # Show progress dialog
+        $progressTitle = if ($Lang -eq "de") { "🥋 Smart Optimization läuft..." } else { "🥋 Smart Optimization running..." }
+        $result = [System.Windows.MessageBox]::Show(
+            $(if ($Lang -eq "de") {
+                "Der Auto-Tuner wird jetzt dein System scannen und optimieren.`n`n" +
+                "• CPU, GPU, RAM und Speicher analysieren`n" +
+                "• Netzwerkadapter optimieren`n" +
+                "• Installierte Software erkennen`n" +
+                "• Optimale Tweaks anwenden`n" +
+                "• Backup erstellen`n`n" +
+                "Dies kann 3-5 Minuten dauern. Fortfahren?"
+            } else {
+                "The Auto-Tuner will now scan and optimize your system.`n`n" +
+                "• Analyze CPU, GPU, RAM and storage`n" +
+                "• Optimize network adapters`n" +
+                "• Detect installed software`n" +
+                "• Apply optimal tweaks`n" +
+                "• Create backup`n`n" +
+                "This may take 3-5 minutes. Continue?"
+            }),
+            $progressTitle,
+            "YesNo",
+            "Question"
+        )
+        
+        if ($result -eq "Yes") {
+            # Run optimization
+            $optResult = Invoke-TGFSmartOptimization
+            
+            if ($optResult.Success) {
+                [System.Windows.MessageBox]::Show(
+                    $(if ($Lang -eq "de") {
+                        "✅ Optimierung abgeschlossen!`n`n" +
+                        "Angewendete Tweaks: $($optResult.AppliedTweaks.Count)`n" +
+                        "Übersprungen: $($optResult.SkippedTweaks.Count)`n`n" +
+                        "Erkannte Konfiguration:`n• $($optResult.Profile.Reasons -join "`n• ")`n`n" +
+                        "Backup: $($optResult.BackupPath)"
+                    } else {
+                        "✅ Optimization complete!`n`n" +
+                        "Applied Tweaks: $($optResult.AppliedTweaks.Count)`n" +
+                        "Skipped: $($optResult.SkippedTweaks.Count)`n`n" +
+                        "Detected Configuration:`n• $($optResult.Profile.Reasons -join "`n• ")`n`n" +
+                        "Backup: $($optResult.BackupPath)"
+                    }),
+                    "Smart Optimization",
+                    "OK",
+                    "Information"
+                )
+            } else {
+                [System.Windows.MessageBox]::Show(
+                    $(if ($Lang -eq "de") { "❌ Fehler: $($optResult.Errors -join ', ')" } else { "❌ Errors: $($optResult.Errors -join ', ')" }),
+                    "Error",
+                    "OK",
+                    "Error"
+                )
+            }
+            return $optResult
+        }
+        return @{ Success = $false; Cancelled = $true }
+    }
+    
+    # ═══════════════════════════════════════════════════════════════════════════
+    # QUESTIONS MODE: Original Wizard Flow
+    # ═══════════════════════════════════════════════════════════════════════════
     $questions = Get-WizardQuestionsForGUI -Language $Lang
     $answers = @{}
     $allTags = @()
-    
-    $bannerPath = Join-Path (Split-Path $script:ModuleRoot -Parent) "docs\banner.png"
     
     foreach ($q in $questions) {
         $optionsXaml = ""
@@ -670,6 +879,7 @@ function Start-TGFGui {
     $controlNames = @(
         'ModeLabel', 'LanguageSelector', 'HelpBtn', 'SettingsBtn', 'ThemeToggle', 'LogoImage',
         'SysOS', 'SysCPU', 'SysGPU', 'SysRAM',
+        'BtnSmartOptimize', 'SmartOptTitle', 'SmartOptDesc', 'SmartOptTag1', 'SmartOptTag2', 'SmartOptTag3',
         'BtnQuickGaming', 'BtnQuickPrivacy', 'BtnQuickDebloat', 'BtnCreateBackup', 'BtnRestorePoint', 'BtnStartWizard', 'BtnCheckAppUpdate',
         'RecentChangesList', 'TweakSearch', 'CategoryList', 'TweakList',
         'BtnSelectAll', 'BtnDeselectAll', 'BtnDryRun', 'BtnApplySelected', 'BtnRollbackAll',
@@ -686,7 +896,7 @@ function Start-TGFGui {
         'TweakCounter', 'AppliedCounter',
         'StatusText', 'AdminStatus', 'VersionText', 'CopyrightText',
         'BtnFooterBugReport', 'BtnFooterDonate',
-        'BtnBenchmarkBefore', 'BtnBenchmarkAfter', 'BtnBenchmarkCompare',
+        'BtnBenchmarkBefore', 'BtnBenchmarkAfter', 'BtnBenchmarkCompare', 'BtnBenchmarkCancel',
         'BenchCPU', 'BenchGPU', 'BenchDisk', 'BenchRAM', 'BenchLatency', 'BenchTotal',
         'LeaderboardList', 'BtnLoadLeaderboard', 'BtnUploadScore', 'ChkShareTweaks',
         'BtnSysLBAll', 'BtnSysLBWeek', 'BtnSysLBMonth', 'BtnNetLBAll', 'BtnNetLBWeek', 'BtnNetLBMonth',
@@ -723,7 +933,7 @@ function Start-TGFGui {
         # Power Plans Tab
         'TabPower', 'PowerPlanList', 'BtnCreateUltraPower', 'BtnCreateLowLatencyPower', 'BtnCreateBalancedPower', 'BtnCreateStreamingPower',
         # NIC Tuner Tab
-        'TabNIC', 'NICStatusList', 'NICPropertyList', 'BtnNICAnalyze', 'BtnNICTuneNormal', 'BtnNICTuneAggressive', 'ChkNICDryRun', 'BtnNICReport',
+        'TabNIC', 'NICStatusList', 'NICPropertyList', 'BtnNICAutoTune', 'BtnNICAnalyze', 'BtnNICTuneNormal', 'BtnNICTuneAggressive', 'BtnNICHardcore', 'BtnNICBonding', 'ChkNICDryRun', 'BtnNICReport', 'BtnNICLatencyTest', 'BtnNICBackup', 'BtnNICRestore',
         # Hardcore Tab
         'TabHardcore', 'BtnScanTopology', 'TopologyCPUName', 'TopologyVendor', 'TopologyCores', 'TopologyThreads', 'TopologyCCDs', 'TopologyHybrid',
         'AffinityStrategy', 'AffinityUSB', 'AffinityGPU', 'AffinityNVMe', 'AffinityNetwork', 'BtnApplyAffinity',
@@ -1047,6 +1257,61 @@ function Start-TGFGui {
                 $item.IsChecked = $false
             }
             
+            # Add event handlers for direct apply/undo
+            $item.Add_Checked({
+                $toggledTweakId = $this.Tag
+                $catalog = Get-TGFTweakCatalog
+                $toggledTweak = $catalog | Where-Object { $_.Id -eq $toggledTweakId } | Select-Object -First 1
+                
+                if ($toggledTweak) {
+                    # Disable toggle during operation to prevent race conditions
+                    $this.IsEnabled = $false
+                    try {
+                        $controls['StatusText'].Text = "Wende an: $($toggledTweak.Name)..."
+                        $applyResult = Invoke-TGFApply -Tweak $toggledTweak
+                        
+                        if ($applyResult.Success) {
+                            $controls['StatusText'].Text = "✅ $($toggledTweak.Name) angewendet"
+                        } else {
+                            $controls['StatusText'].Text = "❌ Fehler: $($applyResult.Error)"
+                            $this.IsChecked = $false
+                        }
+                    } catch {
+                        $controls['StatusText'].Text = "❌ Fehler: $_"
+                        $this.IsChecked = $false
+                    } finally {
+                        $this.IsEnabled = $true
+                    }
+                }
+            })
+            
+            $item.Add_Unchecked({
+                $toggledTweakId = $this.Tag
+                $catalog = Get-TGFTweakCatalog
+                $toggledTweak = $catalog | Where-Object { $_.Id -eq $toggledTweakId } | Select-Object -First 1
+                
+                if ($toggledTweak) {
+                    # Disable toggle during operation to prevent race conditions
+                    $this.IsEnabled = $false
+                    try {
+                        $controls['StatusText'].Text = "Rückgängig: $($toggledTweak.Name)..."
+                        $undoResult = Invoke-TGFUndo -Tweak $toggledTweak
+                        
+                        if ($undoResult.Success) {
+                            $controls['StatusText'].Text = "✅ $($toggledTweak.Name) zurückgesetzt"
+                        } else {
+                            $controls['StatusText'].Text = "❌ Fehler: $($undoResult.Error)"
+                            $this.IsChecked = $true
+                        }
+                    } catch {
+                        $controls['StatusText'].Text = "❌ Fehler: $_"
+                        $this.IsChecked = $true
+                    } finally {
+                        $this.IsEnabled = $true
+                    }
+                }
+            })
+            
             [System.Windows.Controls.Grid]::SetColumn($item, 2)
             $itemGrid.Children.Add($item) | Out-Null
             
@@ -1311,6 +1576,159 @@ function Start-TGFGui {
         }
     }
     
+    # ═══════════════════════════════════════════════════════════════════════════════
+    # 🥋 SMART OPTIMIZATION - System-Specific Auto-Tuning
+    # ═══════════════════════════════════════════════════════════════════════════════
+    if ($controls['BtnSmartOptimize']) {
+        $controls['BtnSmartOptimize'].Add_Click({
+            # Show confirmation dialog with warning
+            $lang = if ($controls['LanguageSelector'].SelectedIndex -eq 0) { "DE" } else { "EN" }
+            
+            $title = if ($lang -eq "DE") { "System-Spezifische Optimierung" } else { "System-Specific Optimization" }
+            $message = if ($lang -eq "DE") {
+                "Diese Funktion wird dein System vollständig analysieren und automatisch die optimalen Tweaks anwenden.`n`n" +
+                "Was wird gescannt:`n" +
+                "• CPU, GPU, RAM, Speicher`n" +
+                "• Netzwerkadapter (NIC)`n" +
+                "• Installierte Software (Games, Creative Apps, Dev Tools)`n" +
+                "• Windows-Einstellungen`n`n" +
+                "⏱️ Geschätzte Dauer: 3-5 Minuten`n" +
+                "🛡️ Ein Backup wird automatisch erstellt`n`n" +
+                "Fortfahren?"
+            } else {
+                "This function will fully analyze your system and automatically apply optimal tweaks.`n`n" +
+                "What will be scanned:`n" +
+                "• CPU, GPU, RAM, Storage`n" +
+                "• Network Adapter (NIC)`n" +
+                "• Installed Software (Games, Creative Apps, Dev Tools)`n" +
+                "• Windows Settings`n`n" +
+                "⏱️ Estimated time: 3-5 minutes`n" +
+                "🛡️ A backup will be created automatically`n`n" +
+                "Continue?"
+            }
+            
+            $result = [System.Windows.MessageBox]::Show($message, $title, "YesNo", "Question")
+            
+            if ($result -eq "Yes") {
+                # Disable button during operation
+                $controls['BtnSmartOptimize'].IsEnabled = $false
+                $controls['StatusText'].Text = if ($lang -eq "DE") { "Smart Optimization läuft..." } else { "Smart Optimization running..." }
+                
+                # Load SystemProbe if not loaded
+                $probePath = Join-Path $script:ModuleRoot "core\SystemProbe.ps1"
+                if (Test-Path $probePath) {
+                    . $probePath
+                }
+                
+                # Start in Runspace for responsive UI
+                $syncHash = [hashtable]::Synchronized(@{
+                    Phase = "Starting"
+                    Percent = 0
+                    Detail = ""
+                    Result = $null
+                    Done = $false
+                })
+                
+                $runspace = [RunspaceFactory]::CreateRunspace()
+                $runspace.ApartmentState = "STA"
+                $runspace.ThreadOptions = "ReuseThread"
+                $runspace.Open()
+$runspace.SessionStateProxy.SetVariable("syncHash", $syncHash)
+                $runspace.SessionStateProxy.SetVariable("probePath", $probePath)
+                $runspace.SessionStateProxy.SetVariable("moduleRoot", $script:ModuleRoot)
+                
+                $script:SmartOptRunspace = $runspace
+                $script:SmartOptSyncHash = $syncHash
+                
+                $ps = [PowerShell]::Create()
+                $ps.Runspace = $runspace
+                [void]$ps.AddScript({
+                    try {
+                        # Load TweakEngine first (contains Get-TGFSystemInfo)
+                        $tweakEnginePath = Join-Path $moduleRoot "core\TweakEngine.ps1"
+                        . $tweakEnginePath
+                        
+                        # Then load SystemProbe
+                        . $probePath
+                        
+                        $progressCallback = {
+                            param($Phase, $Percent, $Detail)
+                            $syncHash.Phase = $Phase
+                            $syncHash.Percent = $Percent
+                            $syncHash.Detail = $Detail
+                        }
+                        $result = Invoke-TGFSmartOptimization -ProgressCallback $progressCallback
+                        $syncHash.Result = $result
+                    } catch {
+                        $syncHash.Result = @{ Success = $false; Errors = @($_.Exception.Message) }
+                    }
+                    $syncHash.Done = $true
+                })
+                
+                $script:SmartOptPS = $ps
+                $script:SmartOptHandle = $ps.BeginInvoke()
+                
+                # Progress timer
+                $script:SmartOptTimer = New-Object System.Windows.Threading.DispatcherTimer
+                $script:SmartOptTimer.Interval = [TimeSpan]::FromMilliseconds(200)
+                $script:SmartOptTimer.Add_Tick({
+                    $sync = $script:SmartOptSyncHash
+                    $langNow = if ($controls['LanguageSelector'].SelectedIndex -eq 0) { "DE" } else { "EN" }
+                    
+                    # Update status
+                    $statusText = if ($langNow -eq "DE") {
+                        "[$($sync.Percent)%] $($sync.Phase): $($sync.Detail)"
+                    } else {
+                        "[$($sync.Percent)%] $($sync.Phase): $($sync.Detail)"
+                    }
+                    $controls['StatusText'].Text = $statusText
+                    
+                    if ($sync.Done) {
+                        $script:SmartOptTimer.Stop()
+                        
+                        # Cleanup
+                        $script:SmartOptPS.EndInvoke($script:SmartOptHandle)
+                        $script:SmartOptPS.Dispose()
+                        $script:SmartOptRunspace.Close()
+                        
+                        $result = $sync.Result
+                        
+                        if ($result.Success) {
+                            $successMsg = if ($langNow -eq "DE") {
+                                "✅ Smart Optimization abgeschlossen!`n`n" +
+                                "Angewendete Tweaks: $($result.AppliedTweaks.Count)`n" +
+                                "Übersprungene Tweaks: $($result.SkippedTweaks.Count)`n`n" +
+                                "Erkanntes Profil:`n" +
+                                "• $($result.Profile.Reasons -join "`n• ")`n`n" +
+                                "Backup gespeichert unter:`n$($result.BackupPath)"
+                            } else {
+                                "✅ Smart Optimization completed!`n`n" +
+                                "Applied Tweaks: $($result.AppliedTweaks.Count)`n" +
+                                "Skipped Tweaks: $($result.SkippedTweaks.Count)`n`n" +
+                                "Detected Profile:`n" +
+                                "• $($result.Profile.Reasons -join "`n• ")`n`n" +
+                                "Backup saved to:`n$($result.BackupPath)"
+                            }
+                            [System.Windows.MessageBox]::Show($successMsg, "Smart Optimization", "OK", "Information")
+                            $controls['StatusText'].Text = if ($langNow -eq "DE") { "Smart Optimization erfolgreich!" } else { "Smart Optimization successful!" }
+                        } else {
+                            $errorMsg = if ($langNow -eq "DE") {
+                                "❌ Fehler bei Smart Optimization:`n`n$($result.Errors -join "`n")"
+                            } else {
+                                "❌ Smart Optimization errors:`n`n$($result.Errors -join "`n")"
+                            }
+                            [System.Windows.MessageBox]::Show($errorMsg, "Error", "OK", "Error")
+                            $controls['StatusText'].Text = if ($langNow -eq "DE") { "Smart Optimization fehlgeschlagen" } else { "Smart Optimization failed" }
+                        }
+                        
+                        $controls['BtnSmartOptimize'].IsEnabled = $true
+                    }
+                })
+                $script:SmartOptTimer.Start()
+            }
+        })
+    }
+    
     # Quick action buttons
     $controls['BtnQuickGaming'].Add_Click({
         $controls['StatusText'].Text = "Wende Gaming Light Profil an..."
@@ -1444,7 +1862,7 @@ function Start-TGFGui {
         $controls['BtnCheckAppUpdate'].IsEnabled = $false
         $Window.Dispatcher.BeginInvoke([Action]{
             try {
-                $currentVersion = "5.0.0"
+                $currentVersion = "5.0.3"
                 $response = Invoke-WebRequest -Uri "https://tp5.tgfsense.work/updates/check?version=$currentVersion" -UseBasicParsing -TimeoutSec 10
                 $updateInfo = $response.Content | ConvertFrom-Json
                 
@@ -1827,6 +2245,12 @@ function Start-TGFGui {
                     $controls['BtnCreatePlugin'].Content = "➕ Plugin erstellen"
                     $controls['BtnRefreshNews'].Content = "🔄 Aktualisieren"
                     $controls['BtnOpenDiscord'].Content = "💬 Discord öffnen"
+                    # Smart Optimization DE
+                    if ($controls['SmartOptTitle']) { $controls['SmartOptTitle'].Text = "🥋 System-Spezifische Optimierung" }
+                    if ($controls['SmartOptDesc']) { $controls['SmartOptDesc'].Text = "Scannt CPU, GPU, RAM, Netzwerk, Windows und installierte Software. Wendet automatisch die optimalen Tweaks für dein System an - sicher und ohne Risiko." }
+                    if ($controls['SmartOptTag1']) { $controls['SmartOptTag1'].Text = "⏱️ ~3-5 Minuten" }
+                    if ($controls['SmartOptTag2']) { $controls['SmartOptTag2'].Text = "🛡️ Sicher" }
+                    if ($controls['SmartOptTag3']) { $controls['SmartOptTag3'].Text = "🔄 Backup inkl." }
                 } else {
                     # English UI
                     $controls['StatusText'].Text = "Language: English"
@@ -1869,6 +2293,12 @@ function Start-TGFGui {
                     $controls['BtnCreatePlugin'].Content = "➕ Create Plugin"
                     $controls['BtnRefreshNews'].Content = "🔄 Refresh"
                     $controls['BtnOpenDiscord'].Content = "💬 Open Discord"
+                    # Smart Optimization EN
+                    if ($controls['SmartOptTitle']) { $controls['SmartOptTitle'].Text = "🥋 System-Specific Optimization" }
+                    if ($controls['SmartOptDesc']) { $controls['SmartOptDesc'].Text = "Scans CPU, GPU, RAM, Network, Windows and installed software. Automatically applies optimal tweaks for your system - safe and without risk." }
+                    if ($controls['SmartOptTag1']) { $controls['SmartOptTag1'].Text = "⏱️ ~3-5 minutes" }
+                    if ($controls['SmartOptTag2']) { $controls['SmartOptTag2'].Text = "🛡️ Safe" }
+                    if ($controls['SmartOptTag3']) { $controls['SmartOptTag3'].Text = "🔄 Backup incl." }
                 }
                 
                 # Reload categories and tweaks with new language
@@ -1877,40 +2307,91 @@ function Start-TGFGui {
         }
     })
     
-    # Benchmark Tab Buttons - TRUE ASYNC with Background Job
+    # Benchmark Tab Buttons - IN-PROCESS using Runspace (visible in Task Manager)
     $controls['BtnBenchmarkBefore'].Add_Click({
         # Disable buttons and show status
         $controls['BenchRunningIndicator'].Visibility = "Visible"
-        $controls['BenchRunningIcon'].Text = "..."
+        $controls['BenchRunningIcon'].Text = "⏳"
         $controls['BenchRunningText'].Text = "CPU Test laeuft..."
         $controls['BenchRunningText'].Foreground = $script:BrushConverter.ConvertFromString("#facc15")
         $controls['BtnBenchmarkBefore'].IsEnabled = $false
         $controls['BtnBenchmarkAfter'].IsEnabled = $false
-        $controls['StatusText'].Text = "Benchmark (VOR Tweaks) laeuft..."
+        $controls['BtnBenchmarkCancel'].Visibility = "Visible"
+        $controls['StatusText'].Text = "Benchmark (VOR Tweaks) laeuft - sichtbar im Task Manager!"
         $controls['DashBenchStatus'].Text = "Laeuft..."
         $controls['DashBenchStatus'].Foreground = $script:BrushConverter.ConvertFromString("#facc15")
-        $controls['BenchmarkProgress'].Value = 10
+        $controls['BenchmarkProgress'].Value = 5
         $controls['DashBenchCurrent'].Text = "CPU Test..."
         
-        # Start benchmark in background job
+        # Start benchmark in Runspace (same process - visible in Task Manager)
         $enginePath = Join-Path $script:ModuleRoot "core\BenchmarkEngine.ps1"
-        $script:BenchJob = Start-Job -ScriptBlock {
-            param($path, $type)
-            . $path
-            Start-TGFBenchmark -Type $type
-        } -ArgumentList $enginePath, "Before"
+        $syncHash = [hashtable]::Synchronized(@{
+            Phase = "Starting"
+            Percent = 0
+            Result = $null
+            Error = $null
+            Done = $false
+        })
         
-        # Progress timer to check job status
-        $script:BenchPhase = 0
+        $runspace = [RunspaceFactory]::CreateRunspace()
+        $runspace.ApartmentState = "STA"
+        $runspace.ThreadOptions = "ReuseThread"
+        $runspace.Open()
+        $runspace.SessionStateProxy.SetVariable("syncHash", $syncHash)
+        $runspace.SessionStateProxy.SetVariable("enginePath", $enginePath)
+        
+        $script:BenchRunspace = $runspace
+        $script:BenchSyncHash = $syncHash
+        
+        $ps = [PowerShell]::Create()
+        $ps.Runspace = $runspace
+        [void]$ps.AddScript({
+            try {
+                . $enginePath
+                $progressCallback = {
+                    param($Phase, $Percent)
+                    $syncHash.Phase = $Phase
+                    $syncHash.Percent = $Percent
+                }
+                $result = Start-TGFBenchmark -Type "Before" -ProgressCallback $progressCallback
+                $syncHash.Result = $result
+            } catch {
+                $syncHash.Error = $_.Exception.Message
+            }
+            $syncHash.Done = $true
+        })
+        
+        $script:BenchPowerShell = $ps
+        $script:BenchHandle = $ps.BeginInvoke()
+        
+        # Progress timer to check runspace status and update UI
         $script:BenchTimer = New-Object System.Windows.Threading.DispatcherTimer
-        $script:BenchTimer.Interval = [TimeSpan]::FromMilliseconds(500)
+        $script:BenchTimer.Interval = [TimeSpan]::FromMilliseconds(200)
         $script:BenchTimer.Add_Tick({
-            $job = $script:BenchJob
-            if ($job.State -eq "Completed") {
+            $sync = $script:BenchSyncHash
+            
+            # Update progress from sync hash
+            $controls['BenchmarkProgress'].Value = $sync.Percent
+            $controls['DashBenchCurrent'].Text = $sync.Phase
+            $controls['BenchRunningText'].Text = $sync.Phase
+            
+            if ($sync.Done) {
                 $script:BenchTimer.Stop()
-                try {
-                    $result = Receive-Job $job
-                    Remove-Job $job
+                
+                # Cleanup runspace
+                $script:BenchPowerShell.EndInvoke($script:BenchHandle)
+                $script:BenchPowerShell.Dispose()
+                $script:BenchRunspace.Close()
+                
+                # Hide cancel button
+                $controls['BtnBenchmarkCancel'].Visibility = "Collapsed"
+                
+                if ($sync.Error) {
+                    $controls['BenchRunningIcon'].Text = "❌"
+                    $controls['BenchRunningText'].Text = "Fehler: $($sync.Error)"
+                    $controls['BenchRunningText'].Foreground = $script:BrushConverter.ConvertFromString("#ef4444")
+                } else {
+                    $result = $sync.Result
                     
                     # Update UI with results
                     $controls['BenchmarkProgress'].Value = 100
@@ -1927,41 +2408,15 @@ function Start-TGFGui {
                     $controls['BenchLatency'].Text = $result.Scores.Latency.ToString()
                     $controls['BenchTotal'].Text = $result.TotalScore.ToString()
                     
-                    $controls['BenchRunningIcon'].Text = "[OK]"
+                    $controls['BenchRunningIcon'].Text = "✅"
                     $controls['BenchRunningText'].Text = "Fertig! Score: $($result.TotalScore)"
                     $controls['BenchRunningText'].Foreground = $script:BrushConverter.ConvertFromString("#4ade80")
                     $controls['StatusText'].Text = "Benchmark VOR: $($result.TotalScore)"
                     $script:LastBenchmarkResult = $result
-                } catch {
-                    $controls['BenchRunningIcon'].Text = "[X]"
-                    $controls['BenchRunningText'].Text = "Fehler: $_"
-                    $controls['BenchRunningText'].Foreground = $script:BrushConverter.ConvertFromString("#ef4444")
                 }
+                
                 $controls['BtnBenchmarkBefore'].IsEnabled = $true
                 $controls['BtnBenchmarkAfter'].IsEnabled = $true
-            } elseif ($job.State -eq "Failed") {
-                $script:BenchTimer.Stop()
-                $controls['BenchRunningIcon'].Text = "[X]"
-                $controls['BenchRunningText'].Text = "Job fehlgeschlagen"
-                $controls['BenchRunningText'].Foreground = $script:BrushConverter.ConvertFromString("#ef4444")
-                $controls['BtnBenchmarkBefore'].IsEnabled = $true
-                $controls['BtnBenchmarkAfter'].IsEnabled = $true
-                Remove-Job $job -Force
-            } else {
-                # Update progress animation
-                $script:BenchPhase++
-                $progress = [Math]::Min(90, $script:BenchPhase * 5)
-                $controls['BenchmarkProgress'].Value = $progress
-                $phase = switch ([int]($script:BenchPhase / 4)) {
-                    0 { "CPU Test..." }
-                    1 { "GPU Analyse..." }
-                    2 { "Disk Test..." }
-                    3 { "RAM Test..." }
-                    4 { "Latenz Test..." }
-                    default { "Finalisiere..." }
-                }
-                $controls['DashBenchCurrent'].Text = $phase
-                $controls['BenchRunningText'].Text = $phase
             }
         })
         $script:BenchTimer.Start()
@@ -1970,36 +2425,83 @@ function Start-TGFGui {
     $controls['BtnBenchmarkAfter'].Add_Click({
         # Disable buttons and show status
         $controls['BenchRunningIndicator'].Visibility = "Visible"
-        $controls['BenchRunningIcon'].Text = "..."
+        $controls['BenchRunningIcon'].Text = "⏳"
         $controls['BenchRunningText'].Text = "CPU Test laeuft..."
         $controls['BenchRunningText'].Foreground = $script:BrushConverter.ConvertFromString("#facc15")
         $controls['BtnBenchmarkBefore'].IsEnabled = $false
         $controls['BtnBenchmarkAfter'].IsEnabled = $false
-        $controls['StatusText'].Text = "Benchmark (NACH Tweaks) laeuft..."
+        $controls['StatusText'].Text = "Benchmark (NACH Tweaks) laeuft - sichtbar im Task Manager!"
         $controls['DashBenchStatus'].Text = "Laeuft..."
         $controls['DashBenchStatus'].Foreground = $script:BrushConverter.ConvertFromString("#facc15")
-        $controls['BenchmarkProgress'].Value = 10
+        $controls['BenchmarkProgress'].Value = 5
         $controls['DashBenchCurrent'].Text = "CPU Test..."
         
-        # Start benchmark in background job
+        # Start benchmark in Runspace (same process - visible in Task Manager)
         $enginePath = Join-Path $script:ModuleRoot "core\BenchmarkEngine.ps1"
-        $script:BenchJob = Start-Job -ScriptBlock {
-            param($path, $type)
-            . $path
-            Start-TGFBenchmark -Type $type
-        } -ArgumentList $enginePath, "After"
+        $syncHash = [hashtable]::Synchronized(@{
+            Phase = "Starting"
+            Percent = 0
+            Result = $null
+            Error = $null
+            Done = $false
+        })
         
-        # Progress timer to check job status
-        $script:BenchPhase = 0
+        $runspace = [RunspaceFactory]::CreateRunspace()
+        $runspace.ApartmentState = "STA"
+        $runspace.ThreadOptions = "ReuseThread"
+        $runspace.Open()
+        $runspace.SessionStateProxy.SetVariable("syncHash", $syncHash)
+        $runspace.SessionStateProxy.SetVariable("enginePath", $enginePath)
+        
+        $script:BenchRunspace = $runspace
+        $script:BenchSyncHash = $syncHash
+        
+        $ps = [PowerShell]::Create()
+        $ps.Runspace = $runspace
+        [void]$ps.AddScript({
+            try {
+                . $enginePath
+                $progressCallback = {
+                    param($Phase, $Percent)
+                    $syncHash.Phase = $Phase
+                    $syncHash.Percent = $Percent
+                }
+                $result = Start-TGFBenchmark -Type "After" -ProgressCallback $progressCallback
+                $syncHash.Result = $result
+            } catch {
+                $syncHash.Error = $_.Exception.Message
+            }
+            $syncHash.Done = $true
+        })
+        
+        $script:BenchPowerShell = $ps
+        $script:BenchHandle = $ps.BeginInvoke()
+        
+        # Progress timer to check runspace status and update UI
         $script:BenchTimer = New-Object System.Windows.Threading.DispatcherTimer
-        $script:BenchTimer.Interval = [TimeSpan]::FromMilliseconds(500)
+        $script:BenchTimer.Interval = [TimeSpan]::FromMilliseconds(200)
         $script:BenchTimer.Add_Tick({
-            $job = $script:BenchJob
-            if ($job.State -eq "Completed") {
+            $sync = $script:BenchSyncHash
+            
+            # Update progress from sync hash
+            $controls['BenchmarkProgress'].Value = $sync.Percent
+            $controls['DashBenchCurrent'].Text = $sync.Phase
+            $controls['BenchRunningText'].Text = $sync.Phase
+            
+            if ($sync.Done) {
                 $script:BenchTimer.Stop()
-                try {
-                    $result = Receive-Job $job
-                    Remove-Job $job
+                
+                # Cleanup runspace
+                $script:BenchPowerShell.EndInvoke($script:BenchHandle)
+                $script:BenchPowerShell.Dispose()
+                $script:BenchRunspace.Close()
+                
+                if ($sync.Error) {
+                    $controls['BenchRunningIcon'].Text = "❌"
+                    $controls['BenchRunningText'].Text = "Fehler: $($sync.Error)"
+                    $controls['BenchRunningText'].Foreground = $script:BrushConverter.ConvertFromString("#ef4444")
+                } else {
+                    $result = $sync.Result
                     
                     # Update UI with results
                     $controls['BenchmarkProgress'].Value = 100
@@ -2016,41 +2518,15 @@ function Start-TGFGui {
                     $controls['BenchLatency'].Text = $result.Scores.Latency.ToString()
                     $controls['BenchTotal'].Text = $result.TotalScore.ToString()
                     
-                    $controls['BenchRunningIcon'].Text = "[OK]"
+                    $controls['BenchRunningIcon'].Text = "✅"
                     $controls['BenchRunningText'].Text = "Fertig! Score: $($result.TotalScore)"
                     $controls['BenchRunningText'].Foreground = $script:BrushConverter.ConvertFromString("#4ade80")
                     $controls['StatusText'].Text = "Benchmark NACH: $($result.TotalScore)"
                     $script:LastBenchmarkResult = $result
-                } catch {
-                    $controls['BenchRunningIcon'].Text = "[X]"
-                    $controls['BenchRunningText'].Text = "Fehler: $_"
-                    $controls['BenchRunningText'].Foreground = $script:BrushConverter.ConvertFromString("#ef4444")
                 }
+                
                 $controls['BtnBenchmarkBefore'].IsEnabled = $true
                 $controls['BtnBenchmarkAfter'].IsEnabled = $true
-            } elseif ($job.State -eq "Failed") {
-                $script:BenchTimer.Stop()
-                $controls['BenchRunningIcon'].Text = "[X]"
-                $controls['BenchRunningText'].Text = "Job fehlgeschlagen"
-                $controls['BenchRunningText'].Foreground = $script:BrushConverter.ConvertFromString("#ef4444")
-                $controls['BtnBenchmarkBefore'].IsEnabled = $true
-                $controls['BtnBenchmarkAfter'].IsEnabled = $true
-                Remove-Job $job -Force
-            } else {
-                # Update progress animation
-                $script:BenchPhase++
-                $progress = [Math]::Min(90, $script:BenchPhase * 5)
-                $controls['BenchmarkProgress'].Value = $progress
-                $phase = switch ([int]($script:BenchPhase / 4)) {
-                    0 { "CPU Test..." }
-                    1 { "GPU Analyse..." }
-                    2 { "Disk Test..." }
-                    3 { "RAM Test..." }
-                    4 { "Latenz Test..." }
-                    default { "Finalisiere..." }
-                }
-                $controls['DashBenchCurrent'].Text = $phase
-                $controls['BenchRunningText'].Text = $phase
             }
         })
         $script:BenchTimer.Start()
@@ -3558,62 +4034,66 @@ Das Manifest sagt TGF5 alles über dein Plugin:
         })
     })
     
-    # TGF Netzwerk-Optimizer - Redirect to Benchmarks Tab
+    # Ultra Instinct NIC Tuner - Direct tuning from home screen
     $controls['BtnTGFNetOptimize'].Add_Click({
-        # Switch to Benchmarks tab
-        $benchTab = $controls['MainTabControl'].Items | Where-Object { $_.Header -match "Benchmark" }
-        if ($benchTab) {
-            $controls['MainTabControl'].SelectedItem = $benchTab
-            $controls['StatusText'].Text = "Wechsle zu Benchmarks - starte DNS Test..."
-            
-            # Trigger DNS benchmark after short delay
-            $redirectTimer = New-Object System.Windows.Threading.DispatcherTimer
-            $redirectTimer.Interval = [TimeSpan]::FromMilliseconds(500)
-            $redirectTimer.Add_Tick({
-                $redirectTimer.Stop()
-                if ($controls['BtnDNSBenchmark2'] -and $controls['BtnDNSBenchmark2'].IsEnabled) {
-                    $controls['BtnDNSBenchmark2'].RaiseEvent([System.Windows.RoutedEventArgs]::new([System.Windows.Controls.Button]::ClickEvent))
+        $result = [System.Windows.MessageBox]::Show(
+            "⚡ ULTRA INSTINCT NIC TUNING ⚡`n`nVendor-optimierte Einstellungen für:`n• Intel (I219, I225, I226, X550, E810)`n• Realtek (RTL8xxx)`n• Killer (E2xxx, E3xxx)`n• Aquantia/Marvell (AQC, AQtion)`n• Broadcom (NetXtreme)`n• Mellanox (ConnectX)`n• MediaTek/Ralink (WiFi)`n• Qualcomm/Atheros (WiFi)`n• Intel WiFi (AX201-411, BE200)`n`nOptimierungen:`n✓ Flow Control OFF`n✓ Interrupt Moderation OFF`n✓ EEE/Power Saving OFF`n✓ Nagle's Algorithm OFF`n✓ RSS aktiviert`n`nFortfahren?",
+            "Ultra Instinct NIC Tuner", "YesNo", "Question"
+        )
+        if ($result -eq "Yes") {
+            $controls['StatusText'].Text = "⚡ Ultra Instinct NIC Tuning läuft..."
+            try {
+                # Create backup first
+                $backupResult = Backup-TGFNICSettings
+                if ($backupResult.Success) {
+                    $controls['StatusText'].Text = "Backup erstellt: $($backupResult.Path)"
                 }
-            }.GetNewClosure())
-            $redirectTimer.Start()
+                
+                # Apply tuning
+                $tuningResults = Invoke-TGFUltraNICTuning
+                $totalChanges = ($tuningResults | ForEach-Object { $_.Changes.Count } | Measure-Object -Sum).Sum
+                
+                $msg = "⚡ ULTRA INSTINCT TUNING ABGESCHLOSSEN ⚡`n`n"
+                foreach ($r in $tuningResults) {
+                    $msg += "📡 $($r.Adapter) [$($r.Vendor)]`n"
+                    $msg += "   $($r.Changes.Count) Optimierungen`n"
+                }
+                $msg += "`n━━━━━━━━━━━━━━━━━━━━━━━━━━━━`n"
+                $msg += "Gesamt: $totalChanges Änderungen`n"
+                $msg += "Backup: $($backupResult.Path)`n`n"
+                $msg += "💡 Tipp: Netzwerkadapter neustarten`n   oder PC rebooten für volle Wirkung!"
+                
+                [System.Windows.MessageBox]::Show($msg, "Ultra Instinct Complete", "OK", "Information")
+                $controls['StatusText'].Text = "⚡ $totalChanges NIC-Optimierungen angewendet!"
+            } catch {
+                [System.Windows.MessageBox]::Show("Fehler: $_", "Fehler", "OK", "Error")
+                $controls['StatusText'].Text = "Tuning fehlgeschlagen"
+            }
         }
     })
     
+    # NIC Settings Backup Button
     $controls['BtnTGFNetDryRun'].Add_Click({
-        $controls['StatusText'].Text = "Erkenne Netzwerk-Adapter..."
+        $controls['StatusText'].Text = "Erstelle NIC-Backup..."
         try {
-            # Get all physical network adapters with detailed info
-            $nics = Get-NetAdapter -Physical | Where-Object { $_.Status -eq 'Up' }
-            
-            $msg = "=== ERKANNTE NETZWERK-ADAPTER ===`n`n"
-            
-            foreach ($nic in $nics) {
-                # Get driver info
-                $driverInfo = Get-CimInstance Win32_PnPSignedDriver | Where-Object { $_.DeviceName -eq $nic.InterfaceDescription } | Select-Object -First 1
+            $backupResult = Backup-TGFNICSettings
+            if ($backupResult.Success) {
+                $msg = "✅ NIC-BACKUP ERSTELLT`n`n"
+                $msg += "Pfad: $($backupResult.Path)`n"
+                $msg += "Adapter: $($backupResult.AdapterCount)`n`n"
+                $msg += "━━━━━━━━━━━━━━━━━━━━━━━━━━━━`n"
+                $msg += "Alle vorhandenen Backups:`n`n"
                 
-                $speed = if ($nic.LinkSpeed) { $nic.LinkSpeed } else { "Unbekannt" }
-                $manufacturer = if ($driverInfo.Manufacturer) { $driverInfo.Manufacturer } else { "Unbekannt" }
-                $driverVer = if ($driverInfo.DriverVersion) { $driverInfo.DriverVersion } else { "N/A" }
+                $backups = Get-TGFNICBackups
+                foreach ($b in $backups | Select-Object -First 5) {
+                    $msg += "📁 $($b.FileName)`n   $($b.Created) | $($b.AdapterCount) Adapter`n"
+                }
                 
-                $msg += "📡 $($nic.Name)`n"
-                $msg += "   Beschreibung: $($nic.InterfaceDescription)`n"
-                $msg += "   Hersteller: $manufacturer`n"
-                $msg += "   Speed: $speed`n"
-                $msg += "   MAC: $($nic.MacAddress)`n"
-                $msg += "   Treiber: v$driverVer`n`n"
+                [System.Windows.MessageBox]::Show($msg, "NIC Backup", "OK", "Information")
+                $controls['StatusText'].Text = "Backup erstellt: $($backupResult.Path)"
             }
-            
-            $msg += "━━━━━━━━━━━━━━━━━━━━━━━━━━━━`n"
-            $msg += "Empfohlene Tweaks:`n"
-            $msg += "• Power Saving deaktivieren`n"
-            $msg += "• RSS/RSC aktivieren`n"
-            $msg += "• Interrupt Moderation optimieren`n"
-            $msg += "• Nagle's Algorithm deaktivieren"
-            
-            [System.Windows.MessageBox]::Show($msg, "NIC-Erkennung", "OK", "Information")
-            $controls['StatusText'].Text = "$($nics.Count) Adapter erkannt"
         } catch {
-            [System.Windows.MessageBox]::Show("Fehler: $_", "Fehler", "OK", "Error")
+            [System.Windows.MessageBox]::Show("Fehler beim Backup: $_", "Fehler", "OK", "Error")
         }
     })
     
@@ -3793,7 +4273,7 @@ Das Manifest sagt TGF5 alles über dein Plugin:
                     RAM = [math]::Round((Get-CimInstance Win32_ComputerSystem).TotalPhysicalMemory / 1GB, 1)
                     CPU = (Get-CimInstance Win32_Processor).Name
                     GPU = (Get-CimInstance Win32_VideoController | Select-Object -First 1).Name
-                    TGFVersion = "5.0.0"
+                    TGFVersion = "5.0.3"
                     PowerShell = $PSVersionTable.PSVersion.ToString()
                     Admin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
                 }
@@ -4143,6 +4623,11 @@ Das Manifest sagt TGF5 alles über dein Plugin:
                             $rank++
                         }
                         $msg += "`nBester: $($best.Name) - $($best.IP)"
+                        $msg += "`n`n━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+                        $msg += "`n💡 TIPP: Ultra Instinct NIC Tuner"
+                        $msg += "`nFür noch bessere Latenz den NIC Tuner"
+                        $msg += "`nim Tools-Tab ausführen! Er optimiert"
+                        $msg += "`nNagle, Flow Control, Interrupt Mod."
                         [System.Windows.MessageBox]::Show($msg, "DNS Benchmark", "OK", "Information")
                     } else {
                         $script:DNSControls['DNSBestResult'].Text = "Keine Ergebnisse"

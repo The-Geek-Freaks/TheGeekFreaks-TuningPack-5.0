@@ -632,10 +632,10 @@
     }
     
     # Debug: Check if controls are found
-    Write-Host "[DEBUG] BtnTaskFilterAll: $($controls['BtnTaskFilterAll'] -ne $null)"
-    Write-Host "[DEBUG] BtnFWFilterAll: $($controls['BtnFWFilterAll'] -ne $null)"
-    Write-Host "[DEBUG] TaskList: $($controls['TaskList'] -ne $null)"
-    Write-Host "[DEBUG] FirewallList: $($controls['FirewallList'] -ne $null)"
+    Write-Host "[DEBUG] BtnTaskFilterAll: $($null -ne $controls['BtnTaskFilterAll'])"
+    Write-Host "[DEBUG] BtnFWFilterAll: $($null -ne $controls['BtnFWFilterAll'])"
+    Write-Host "[DEBUG] TaskList: $($null -ne $controls['TaskList'])"
+    Write-Host "[DEBUG] FirewallList: $($null -ne $controls['FirewallList'])"
     
     # Override filter buttons to also trigger initial load
     if ($controls['BtnTaskFilterAll']) { 
@@ -850,6 +850,77 @@
     
     if ($controls['BtnNICAnalyze']) { $controls['BtnNICAnalyze'].Add_Click({ & $script:PopulateNICStatus }) }
     
+    if ($controls['BtnNICAutoTune']) {
+        $controls['BtnNICAutoTune'].Add_Click({
+            $controls['StatusText'].Text = "🔍 Auto-Detection läuft..."
+            
+            try {
+                # Step 1: Detect active NIC
+                $activeNIC = Get-TGFActiveNIC
+                
+                if (-not $activeNIC) {
+                    [System.Windows.MessageBox]::Show("Kein aktiver Netzwerkadapter gefunden!`n`nStelle sicher, dass du mit dem Netzwerk verbunden bist.", "Kein Adapter", "OK", "Warning")
+                    return
+                }
+                
+                if ($activeNIC.IsVPN) {
+                    [System.Windows.MessageBox]::Show("Aktiver Adapter ist ein VPN!`n`nBitte VPN trennen für NIC-Tuning.`nVPN: $($activeNIC.Name)", "VPN erkannt", "OK", "Warning")
+                    return
+                }
+                
+                # Step 2: Show detected NIC and ask for confirmation
+                $scoreColor = if ($activeNIC.Score -ge 80) { "🟢" } elseif ($activeNIC.Score -ge 50) { "🟡" } else { "🔴" }
+                $issueList = if ($activeNIC.Issues.Count -gt 0) { "`n`nProbleme gefunden:`n• " + ($activeNIC.Issues -join "`n• ") } else { "" }
+                
+                $msg = "🚀 AUTO-TUNE READY`n`n"
+                $msg += "Erkannter Adapter:`n"
+                $msg += "━━━━━━━━━━━━━━━━━━━━━━━━━━━━`n"
+                $msg += "📡 $($activeNIC.Name)`n"
+                $msg += "🏭 Vendor: $($activeNIC.Vendor)`n"
+                $msg += "⚡ Speed: $($activeNIC.Speed)`n"
+                $msg += "🌐 IP: $($activeNIC.IPAddress)`n"
+                $msg += "🚪 Gateway: $($activeNIC.Gateway)`n"
+                $msg += "$scoreColor Score: $($activeNIC.Score)/100"
+                $msg += $issueList
+                $msg += "`n`n━━━━━━━━━━━━━━━━━━━━━━━━━━━━`n"
+                $msg += "Backup wird automatisch erstellt.`n`nJetzt optimieren?"
+                
+                $result = [System.Windows.MessageBox]::Show($msg, "Auto-Tune", "YesNo", "Question")
+                
+                if ($result -eq "Yes") {
+                    $controls['StatusText'].Text = "⚡ Auto-Tune: $($activeNIC.Name)..."
+                    
+                    # Step 3: Run Auto-Tune
+                    $tuneResult = Invoke-TGFAutoTune
+                    
+                    if ($tuneResult.Success) {
+                        $changeCount = $tuneResult.Changes.Count
+                        
+                        $successMsg = "✅ AUTO-TUNE ABGESCHLOSSEN!`n`n"
+                        $successMsg += "📡 $($activeNIC.Name)`n"
+                        $successMsg += "🏭 $($activeNIC.Vendor) Profil angewendet`n"
+                        $successMsg += "⚙️ $changeCount Optimierungen`n"
+                        if ($tuneResult.BackupPath) {
+                            $successMsg += "💾 Backup: $(Split-Path $tuneResult.BackupPath -Leaf)`n"
+                        }
+                        $successMsg += "`n━━━━━━━━━━━━━━━━━━━━━━━━━━━━`n"
+                        $successMsg += "💡 Tipp: PC neustarten für volle Wirkung!"
+                        
+                        [System.Windows.MessageBox]::Show($successMsg, "Auto-Tune Complete", "OK", "Information")
+                        $controls['StatusText'].Text = "✅ Auto-Tune: $changeCount Optimierungen für $($activeNIC.Vendor)"
+                        & $script:PopulateNICStatus
+                    } else {
+                        [System.Windows.MessageBox]::Show("Fehler: $($tuneResult.Error)", "Auto-Tune Fehler", "OK", "Error")
+                        $controls['StatusText'].Text = "Auto-Tune fehlgeschlagen"
+                    }
+                }
+            } catch {
+                [System.Windows.MessageBox]::Show("Fehler: $_", "Fehler", "OK", "Error")
+                $controls['StatusText'].Text = "Auto-Tune Fehler"
+            }
+        })
+    }
+    
     if ($controls['BtnNICTuneNormal']) {
         $controls['BtnNICTuneNormal'].Add_Click({
             $dryRun = $controls['ChkNICDryRun'].IsChecked
@@ -878,6 +949,87 @@
         })
     }
     
+    # 🔥 HARDCORE 10GbE NIC Tuning
+    if ($controls['BtnNICHardcore']) {
+        $controls['BtnNICHardcore'].Add_Click({
+            $result = [System.Windows.MessageBox]::Show(
+                "🔥 HARDCORE 10GbE Kernel-Level Optimierung`n`n" +
+                "Dies wendet tiefgreifende Kernel-Tweaks an:`n`n" +
+                "SYSTEM:`n" +
+                "• WFP Stealth Mode deaktivieren`n" +
+                "• Network Throttling deaktivieren`n" +
+                "• SystemResponsiveness auf 0`n`n" +
+                "TCP STACK:`n" +
+                "• Autotuning = experimental (>16MB Windows)`n" +
+                "• Scaling Heuristics deaktivieren`n" +
+                "• ECN aktivieren (für DCTCP)`n" +
+                "• DCA/DDIO aktivieren`n" +
+                "• RSS, Timestamps aktivieren`n`n" +
+                "PER-INTERFACE:`n" +
+                "• TcpAckFrequency = 1 (ACK pro Paket)`n" +
+                "• TcpDelAckTicks = 0 (kein Delay)`n" +
+                "• TCPNoDelay = 1 (Nagle aus)`n`n" +
+                "HARDWARE:`n" +
+                "• Receive/Transmit Descriptors maximieren`n" +
+                "• PacketDirect aktivieren (falls verfügbar)`n`n" +
+                "⚠️ NUR für 10GbE oder High-Performance Netzwerke!`n" +
+                "Fortfahren?",
+                "🔥 HARDCORE 10GbE",
+                "YesNo",
+                "Warning"
+            )
+            
+            if ($result -eq "Yes") {
+                $dryRun = $controls['ChkNICDryRun'].IsChecked
+                $controls['StatusText'].Text = "🔥 Führe Hardcore 10GbE Tuning durch..."
+                $controls['BtnNICHardcore'].IsEnabled = $false
+                
+                try {
+                    $hardcoreResult = Invoke-TGFHardcoreNICTuning -DryRun:$dryRun
+                    
+                    $summary = @()
+                    $summary += "SYSTEM: $($hardcoreResult.SystemTweaks.Count) Tweaks"
+                    $summary += "TCP STACK: $($hardcoreResult.TCPStackTweaks.Count) Tweaks"
+                    $summary += "INTERFACE: $($hardcoreResult.InterfaceTweaks.Count) Tweaks"
+                    $summary += "HARDWARE: $($hardcoreResult.HardwareTweaks.Count) Tweaks"
+                    
+                    if ($hardcoreResult.Success) {
+                        $totalTweaks = $hardcoreResult.SystemTweaks.Count + $hardcoreResult.TCPStackTweaks.Count + $hardcoreResult.InterfaceTweaks.Count + $hardcoreResult.HardwareTweaks.Count
+                        
+                        if ($dryRun) {
+                            $controls['StatusText'].Text = "[DRY-RUN] $totalTweaks Hardcore-Tweaks würden angewendet"
+                        } else {
+                            $controls['StatusText'].Text = "🔥 HARDCORE: $totalTweaks Kernel-Tweaks angewendet!"
+                        }
+                        
+                        $detailMsg = "🔥 HARDCORE 10GbE Tuning " + $(if ($dryRun) { "(DRY-RUN)" } else { "ABGESCHLOSSEN" }) + "!`n`n"
+                        $detailMsg += "Zusammenfassung:`n"
+                        $detailMsg += "• $($summary -join "`n• ")`n`n"
+                        
+                        if ($hardcoreResult.Errors.Count -gt 0) {
+                            $detailMsg += "Warnungen:`n• $($hardcoreResult.Errors -join "`n• ")`n`n"
+                        }
+                        
+                        if (-not $dryRun) {
+                            $detailMsg += "⚠️ WICHTIG: Für volle Wirkung PC neustarten!"
+                        }
+                        
+                        [System.Windows.MessageBox]::Show($detailMsg, "HARDCORE 10GbE", "OK", "Information")
+                    } else {
+                        $controls['StatusText'].Text = "❌ Hardcore Tuning fehlgeschlagen"
+                        [System.Windows.MessageBox]::Show("Fehler: $($hardcoreResult.Errors -join ', ')", "Fehler", "OK", "Error")
+                    }
+                } catch {
+                    $controls['StatusText'].Text = "❌ Fehler: $($_.Exception.Message)"
+                    [System.Windows.MessageBox]::Show("Fehler: $($_.Exception.Message)", "Fehler", "OK", "Error")
+                }
+                
+                $controls['BtnNICHardcore'].IsEnabled = $true
+                & $script:PopulateNICStatus
+            }
+        })
+    }
+    
     if ($controls['BtnNICReport']) {
         $controls['BtnNICReport'].Add_Click({
             $report = Get-TGFNICTuningReport
@@ -897,6 +1049,269 @@
             $reportText | Set-Content -Path $reportPath -Encoding UTF8
             Start-Process notepad.exe $reportPath
             $controls['StatusText'].Text = "NIC Report erstellt: $reportPath"
+        })
+    }
+    
+    if ($controls['BtnNICLatencyTest']) {
+        $controls['BtnNICLatencyTest'].Add_Click({
+            $controls['StatusText'].Text = "📶 Teste Netzwerk-Latenz..."
+            try {
+                $result = Test-TGFNetworkLatency -PingCount 10
+                
+                $msg = "═══ NETZWERK LATENZ TEST ═══`n`n"
+                foreach ($r in $result.Results) {
+                    $icon = switch ($r.Status) { "Excellent" { "🟢" } "Good" { "🟡" } "Fair" { "🟠" } default { "🔴" } }
+                    $msg += "$icon $($r.Target)`n"
+                    if ($r.AvgLatency -gt 0) {
+                        $msg += "   Avg: $($r.AvgLatency) ms | Jitter: $($r.Jitter) ms`n"
+                        $msg += "   Min: $($r.MinLatency) ms | Max: $($r.MaxLatency) ms`n"
+                    } else {
+                        $msg += "   Status: $($r.Status)`n"
+                    }
+                }
+                $msg += "`n━━━━━━━━━━━━━━━━━━━━━━━━━━━━`n"
+                $msg += "Gesamtstatus: $($result.OverallStatus)`n"
+                $msg += "Bestes Ziel: $($result.BestTarget)`n"
+                $msg += "Avg Jitter: $($result.AvgJitter) ms"
+                
+                [System.Windows.MessageBox]::Show($msg, "Latenz Test", "OK", "Information")
+                $controls['StatusText'].Text = "Latenz: $($result.OverallStatus) - Jitter: $($result.AvgJitter) ms"
+            } catch {
+                [System.Windows.MessageBox]::Show("Fehler: $_", "Fehler", "OK", "Error")
+            }
+        })
+    }
+    
+    if ($controls['BtnNICBackup']) {
+        $controls['BtnNICBackup'].Add_Click({
+            $controls['StatusText'].Text = "💾 Erstelle NIC-Backup..."
+            try {
+                $result = Backup-TGFNICSettings
+                if ($result.Success) {
+                    $msg = "✅ NIC-BACKUP ERSTELLT`n`n"
+                    $msg += "Pfad: $($result.Path)`n"
+                    $msg += "Adapter: $($result.AdapterCount)`n`n"
+                    
+                    $backups = Get-TGFNICBackups
+                    if ($backups.Count -gt 0) {
+                        $msg += "━━━━━━━━━━━━━━━━━━━━━━━━━━━━`n"
+                        $msg += "Alle Backups:`n"
+                        foreach ($b in $backups | Select-Object -First 5) {
+                            $msg += "📁 $($b.FileName)`n"
+                        }
+                    }
+                    
+                    [System.Windows.MessageBox]::Show($msg, "NIC Backup", "OK", "Information")
+                    $controls['StatusText'].Text = "Backup erstellt: $($result.Path)"
+                    & $script:PopulateNICStatus
+                }
+            } catch {
+                [System.Windows.MessageBox]::Show("Fehler: $_", "Fehler", "OK", "Error")
+            }
+        })
+    }
+    
+    if ($controls['BtnNICRestore']) {
+        $controls['BtnNICRestore'].Add_Click({
+            $backups = Get-TGFNICBackups
+            if ($backups.Count -eq 0) {
+                [System.Windows.MessageBox]::Show("Keine Backups gefunden!`n`nErstelle zuerst ein Backup mit dem Backup-Button.", "Kein Backup", "OK", "Warning")
+                return
+            }
+            
+            $msg = "Verfügbare Backups:`n`n"
+            $i = 1
+            foreach ($b in $backups | Select-Object -First 5) {
+                $msg += "[$i] $($b.FileName)`n    $($b.Created) | $($b.AdapterCount) Adapter`n"
+                $i++
+            }
+            $msg += "`nNeuestes Backup wiederherstellen?"
+            
+            $result = [System.Windows.MessageBox]::Show($msg, "NIC Restore", "YesNo", "Question")
+            if ($result -eq "Yes") {
+                $controls['StatusText'].Text = "🔄 Stelle NIC-Einstellungen wieder her..."
+                try {
+                    $latestBackup = $backups | Select-Object -First 1
+                    $restoreResult = Restore-TGFNICSettings -BackupPath $latestBackup.Path
+                    
+                    if ($restoreResult.Success) {
+                        $totalChanges = ($restoreResult.RestoredAdapters | ForEach-Object { $_.Changes.Count } | Measure-Object -Sum).Sum
+                        [System.Windows.MessageBox]::Show("✅ Wiederherstellung abgeschlossen!`n`n$totalChanges Einstellungen wiederhergestellt.`n`nNeustart empfohlen für volle Wirkung.", "Restore Complete", "OK", "Information")
+                        $controls['StatusText'].Text = "Restore: $totalChanges Einstellungen wiederhergestellt"
+                        & $script:PopulateNICStatus
+                    } else {
+                        [System.Windows.MessageBox]::Show("Fehler: $($restoreResult.Error)", "Fehler", "OK", "Error")
+                    }
+                } catch {
+                    [System.Windows.MessageBox]::Show("Fehler: $_", "Fehler", "OK", "Error")
+                }
+            }
+        })
+    }
+    
+    # 🔗 NIC BONDING / TEAMING - Full Setup Wizard
+    if ($controls['BtnNICBonding']) {
+        $controls['BtnNICBonding'].Add_Click({
+            $controls['StatusText'].Text = "🔗 Starte NIC Bonding Setup..."
+            
+            try {
+                $status = Get-TGFNICBondingStatus
+                
+                # STEP 1: Check prerequisites
+                if (-not $status.HyperVAvailable -and -not $status.LBFOAvailable) {
+                    $installMsg = "🔗 NIC BONDING SETUP`n`n"
+                    $installMsg += "Für NIC Bonding wird Hyper-V benötigt.`n`n"
+                    $installMsg += "Hyper-V jetzt automatisch installieren?`n`n"
+                    $installMsg += "⚠️ Erfordert Neustart nach Installation!"
+                    
+                    $installResult = [System.Windows.MessageBox]::Show($installMsg, "Hyper-V Installation", "YesNo", "Question")
+                    
+                    if ($installResult -eq "Yes") {
+                        $controls['StatusText'].Text = "📦 Installiere Hyper-V..."
+                        $controls['BtnNICBonding'].IsEnabled = $false
+                        
+                        try {
+                            Enable-WindowsOptionalFeature -Online -FeatureName Microsoft-Hyper-V-All -NoRestart -EA Stop
+                            
+                            [System.Windows.MessageBox]::Show(
+                                "✅ Hyper-V erfolgreich installiert!`n`n" +
+                                "⚠️ WICHTIG: PC JETZT NEUSTARTEN!`n`n" +
+                                "Nach dem Neustart kannst du NIC Bonding nutzen.",
+                                "Installation abgeschlossen",
+                                "OK",
+                                "Information"
+                            )
+                            $controls['StatusText'].Text = "✅ Hyper-V installiert - Neustart erforderlich!"
+                        } catch {
+                            [System.Windows.MessageBox]::Show("Fehler bei Installation: $_", "Fehler", "OK", "Error")
+                            $controls['StatusText'].Text = "❌ Hyper-V Installation fehlgeschlagen"
+                        }
+                        
+                        $controls['BtnNICBonding'].IsEnabled = $true
+                        return
+                    } else {
+                        return
+                    }
+                }
+                
+                # STEP 2: Check for bondable NICs
+                if ($status.BondableNICs.Count -eq 0) {
+                    $noNICMsg = "🔗 NIC BONDING`n`n"
+                    $noNICMsg += "Keine bondable NICs gefunden!`n`n"
+                    $noNICMsg += "Für NIC Bonding benötigst du:`n"
+                    $noNICMsg += "• Mindestens 2 physische NICs`n"
+                    $noNICMsg += "• Gleiche Geschwindigkeit (z.B. 2x 1 Gbps)`n"
+                    $noNICMsg += "• Gleicher Media-Typ`n`n"
+                    $noNICMsg += "Verfügbare NICs:`n"
+                    foreach ($nic in $status.AvailableNICs) {
+                        $icon = if ($nic.Status -eq 'Up') { "🟢" } else { "🔴" }
+                        $noNICMsg += "  $icon $($nic.Name) - $($nic.Speed)`n"
+                    }
+                    
+                    [System.Windows.MessageBox]::Show($noNICMsg, "Keine bondable NICs", "OK", "Warning")
+                    return
+                }
+                
+                # STEP 3: Show Setup Wizard
+                $setupMsg = "═══ 🔗 NIC BONDING SETUP WIZARD ═══`n`n"
+                $setupMsg += "BONDABLE NICs GEFUNDEN:`n"
+                foreach ($group in $status.BondableNICs) {
+                    $setupMsg += "  ⚡ $($group.Count)x $($group.Speed): $($group.NICs -join ', ')`n"
+                }
+                $setupMsg += "`n"
+                $setupMsg += "TEAMING-METHODE:`n"
+                $setupMsg += "  → " + $(if ($status.HyperVAvailable) { "Hyper-V SET (Switch Embedded Teaming)" } else { "LBFO (Load Balancing Failover)" }) + "`n`n"
+                $setupMsg += "VORTEILE:`n"
+                $setupMsg += "  • Höhere Bandbreite (kombiniert)
+  • Redundanz bei Ausfall
+  • Load Balancing`n`n"
+                $setupMsg += "⚠️ Netzwerk wird kurz unterbrochen!`n`n"
+                $setupMsg += "Team jetzt erstellen?"
+                
+                $setupResult = [System.Windows.MessageBox]::Show($setupMsg, "🔗 NIC Bonding Setup", "YesNo", "Question")
+                
+                if ($setupResult -eq "Yes") {
+                    # STEP 4: Configuration Dialog
+                    $firstGroup = $status.BondableNICs | Select-Object -First 1
+                    
+                    # Simple input dialog for team name
+                    Add-Type -AssemblyName Microsoft.VisualBasic
+                    $teamName = [Microsoft.VisualBasic.Interaction]::InputBox(
+                        "Team-Name eingeben:`n`nStandard: TGF-Bond0",
+                        "Team-Name",
+                        "TGF-Bond0"
+                    )
+                    
+                    if ([string]::IsNullOrWhiteSpace($teamName)) {
+                        $controls['StatusText'].Text = "❌ Abgebrochen"
+                        return
+                    }
+                    
+                    # Input validation - prevent injection and invalid characters
+                    if ($teamName -notmatch '^[a-zA-Z0-9_-]{1,15}$') {
+                        [System.Windows.MessageBox]::Show(
+                            "❌ Ungültiger Team-Name!`n`n" +
+                            "Erlaubt sind nur:`n" +
+                            "• Buchstaben (a-z, A-Z)`n" +
+                            "• Zahlen (0-9)`n" +
+                            "• Bindestriche und Unterstriche`n" +
+                            "• Maximal 15 Zeichen",
+                            "Validation Fehler",
+                            "OK",
+                            "Error"
+                        )
+                        $controls['StatusText'].Text = "❌ Ungültiger Team-Name"
+                        return
+                    }
+                    
+                    # STEP 5: Create Team
+                    $controls['StatusText'].Text = "🔗 Erstelle NIC Team '$teamName'..."
+                    $controls['BtnNICBonding'].IsEnabled = $false
+                    
+                    $teamResult = New-TGFNICTeam -TeamName $teamName -Members $firstGroup.NICs -UseHyperVSET:$status.HyperVAvailable
+                    
+                    if ($teamResult.Success) {
+                        $successMsg = "✅ NIC TEAM ERFOLGREICH ERSTELLT!`n`n"
+                        $successMsg += "═══════════════════════════════════`n"
+                        $successMsg += "Team-Name: $($teamResult.TeamName)`n"
+                        $successMsg += "Methode: $($teamResult.Method)`n"
+                        $successMsg += "Virtual Adapter: $($teamResult.VirtualAdapter)`n"
+                        $successMsg += "Mitglieder: $($firstGroup.NICs -join ', ')`n"
+                        $successMsg += "Kombinierte Bandbreite: $($firstGroup.Speed) x $($firstGroup.Count)`n"
+                        $successMsg += "═══════════════════════════════════`n`n"
+                        $successMsg += "Das Netzwerk läuft jetzt über den gebondeten Adapter!`n`n"
+                        $successMsg += "💡 TIPP: Teste die Verbindung mit dem Latenz-Test."
+                        
+                        [System.Windows.MessageBox]::Show($successMsg, "🔗 Team erstellt", "OK", "Information")
+                        $controls['StatusText'].Text = "✅ NIC Team '$teamName' aktiv!"
+                        
+                        # Refresh NIC status
+                        & $script:PopulateNICStatus
+                    } else {
+                        [System.Windows.MessageBox]::Show(
+                            "❌ Team-Erstellung fehlgeschlagen!`n`n" +
+                            "Fehler: $($teamResult.Message)`n`n" +
+                            "Mögliche Ursachen:`n" +
+                            "• NICs sind bereits in Verwendung
+" +
+                            "• Treiber-Inkompatibilität
+" +
+                            "• Unzureichende Berechtigungen",
+                            "Fehler",
+                            "OK",
+                            "Error"
+                        )
+                        $controls['StatusText'].Text = "❌ Team-Erstellung fehlgeschlagen"
+                    }
+                    
+                    $controls['BtnNICBonding'].IsEnabled = $true
+                }
+                
+            } catch {
+                [System.Windows.MessageBox]::Show("Fehler: $_", "Fehler", "OK", "Error")
+                $controls['StatusText'].Text = "❌ Fehler bei NIC Bonding Setup"
+                $controls['BtnNICBonding'].IsEnabled = $true
+            }
         })
     }
     

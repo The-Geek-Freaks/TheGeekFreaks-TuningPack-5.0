@@ -2,7 +2,7 @@
 
 > **The Ultimate Windows Tweaker** — Faster, Safer, Smarter.
 
-![Version](https://img.shields.io/badge/version-5.0.0-purple)
+![Version](https://img.shields.io/badge/version-5.0.3-purple)
 ![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011%20%7C%20LTSC-blue)
 ![PowerShell](https://img.shields.io/badge/PowerShell-5.1+-blue)
 ![License](https://img.shields.io/badge/license-MIT-green)
@@ -14,9 +14,11 @@
 ### 🎯 Core Features
 - **Beginner & Pro Modes** — Safe defaults for newcomers, full power for experts
 - **1000+ Tweaks** — FPS, Latency, Privacy, Network, Debloat, Gaming, Audio, and more
+- **🥋 Smart Optimization** — AI-like system analysis with automatic optimal tweaks
 - **10-Question Setup Wizard** — Personalized profile recommendation for beginners
 - **Full Reversibility** — Every change can be undone with 1-click rollback
 - **System Restore Points** — Automatic backup before applying changes
+- **Interactive Onboarding** — 60-second guided tour for first-time users
 
 ### 🔌 Plugin System
 - **Community Store** — Browse and install community plugins
@@ -33,11 +35,26 @@
 - **Anti-Cheat Protection** — Warns about tweaks that break games
 - **Smart Filtering** — Incompatible tweaks are auto-skipped in Wizard
 
-### 🌐 Additional Features
+### 🌐 Network Optimization (NEW in 5.0.3)
+- **🚀 Ultra Instinct NIC Tuner** — Vendor-specific network adapter optimization
+- **🔥 Hardcore 10GbE Mode** — Kernel-level TCP/WFP tweaks for high-speed networks
+- **🔗 NIC Bonding/Teaming** — Link aggregation with Hyper-V SET auto-installation
+- **📶 Network Latency Testing** — Real-time ping tests to multiple targets
+- **💾 NIC Backup/Restore** — Safe configuration snapshots
+
+### 🎨 UI/UX Improvements (NEW in 5.0.3)
+- **Breadcrumb Navigation** — Always know where you are
+- **Before/After Comparison** — Visual performance improvement display
+- **Toggle-Switches** — Direct apply/undo with single click
 - **Multilingual** — English & German (DE/EN)
 - **News Feed** — Latest updates from TheGeekFreaks
 - **Dark/Light Theme** — Modern UI with theme toggle
 - **Tools Integration** — LatencyMon, TCP Optimizer, and more
+
+### 🏆 Social Features (NEW in 5.0.3)
+- **Achievements System** — Unlock badges for milestones
+- **Share Scores** — Copy benchmark results to clipboard
+- **Community Stats** — See global usage statistics
 
 ---
 
@@ -156,6 +173,7 @@ See [LICENSE](LICENSE) and [DISCLAIMER](DISCLAIMER.md) for details.
 
 **© 2026 Alexander Zuber-Jatzke - TheGeekFreaks**
 
-**Version:** 5.0.0  
+**Version:** 5.0.3  
 **Compatibility:** Windows 10/11/LTSC (22H2+)  
-**PowerShell:** 5.1+
+**PowerShell:** 5.1+  
+**Last Updated:** January 29, 2026

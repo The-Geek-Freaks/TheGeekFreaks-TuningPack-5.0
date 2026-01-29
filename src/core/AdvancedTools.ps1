@@ -644,6 +644,103 @@ $script:NICVendorProfiles = @{
             "*EEE" = 0
         }
     }
+    "Marvell" = @{
+        Keywords = @("Marvell", "AQtion", "88E", "Yukon")
+        OptimalSettings = @{
+            "*FlowControl" = 0
+            "*InterruptModeration" = 0
+            "*RSS" = 1
+            "*EEE" = 0
+            "WakeOnMagicPacket" = 0
+            "WakeOnPattern" = 0
+            "*TCPChecksumOffloadIPv4" = 0
+            "*UDPChecksumOffloadIPv4" = 0
+            "*LsoV2IPv4" = 0
+            "*LsoV2IPv6" = 0
+            "EnableGreenEthernet" = 0
+            "PowerSavingMode" = 0
+            "EEELinkAdvertisement" = 0
+        }
+    }
+    "Mellanox" = @{
+        Keywords = @("Mellanox", "ConnectX", "NVIDIA Mellanox", "MCX")
+        OptimalSettings = @{
+            "*FlowControl" = 0
+            "*InterruptModeration" = 0
+            "*RSS" = 1
+            "*NumRssQueues" = 8
+            "*EEE" = 0
+            "WakeOnMagicPacket" = 0
+            "*TCPChecksumOffloadIPv4" = 0
+            "*UDPChecksumOffloadIPv4" = 0
+            "*LsoV2IPv4" = 0
+            "*LsoV2IPv6" = 0
+            "*IPChecksumOffloadIPv4" = 0
+            "*RoceEnabled" = 0              # Disable RDMA for gaming
+            "*PriorityVLANTag" = 0
+        }
+    }
+    "MediaTek" = @{
+        Keywords = @("MediaTek", "MT76", "Ralink", "RT28", "RT30", "RT35", "RT53", "MT79")
+        OptimalSettings = @{
+            "*FlowControl" = 0
+            "*InterruptModeration" = 0
+            "*RSS" = 1
+            "*EEE" = 0
+            "WakeOnMagicPacket" = 0
+            "WakeOnPattern" = 0
+            "*TCPChecksumOffloadIPv4" = 0
+            "*UDPChecksumOffloadIPv4" = 0
+            "*LsoV2IPv4" = 0
+            "PowerSaveMode" = 0
+            "PSPXlinkMode" = 0              # MediaTek power save
+            "RadioOnOff" = 1
+        }
+    }
+    "Qualcomm" = @{
+        Keywords = @("Qualcomm", "Atheros", "QCA", "AR9", "Killer Wi-Fi")
+        OptimalSettings = @{
+            "*FlowControl" = 0
+            "*InterruptModeration" = 0
+            "*RSS" = 1
+            "*EEE" = 0
+            "WakeOnMagicPacket" = 0
+            "WakeOnPattern" = 0
+            "*TCPChecksumOffloadIPv4" = 0
+            "*UDPChecksumOffloadIPv4" = 0
+            "*LsoV2IPv4" = 0
+            "PowerSaveMode" = 0
+            "RoamAggressiveness" = 1        # Low roaming for stability
+            "ScanType" = 1                  # Passive scan
+            "BTCoexMode" = 0                # Disable Bluetooth coexistence throttling
+        }
+    }
+    "IntelWiFi" = @{
+        Keywords = @("Intel.*Wi-Fi", "Intel.*Wireless", "AX201", "AX210", "AX211", "AX411", "BE200", "BE202", "Wireless-AC")
+        OptimalSettings = @{
+            "*FlowControl" = 0
+            "*InterruptModeration" = 0
+            "*RSS" = 1
+            "*EEE" = 0
+            "WakeOnMagicPacket" = 0
+            "WakeOnPattern" = 0
+            "*TCPChecksumOffloadIPv4" = 0
+            "*UDPChecksumOffloadIPv4" = 0
+            "*LsoV2IPv4" = 0
+            "PowerSaveMode" = 0             # Disable power saving
+            "uAPSDSupport" = 0              # Disable U-APSD (adds latency)
+            "RoamAggressiveness" = 1        # Lowest roaming
+            "ThroughputBoosterEnabled" = 1
+            "MIMOPowerSaveMode" = 3         # No SMPS (full MIMO)
+            "WirelessMode" = 34             # 802.11ax/Wi-Fi 6 preferred
+            "FatChannelIntolerant" = 0
+            "ChannelWidth24" = 1            # 20MHz on 2.4GHz
+            "ChannelWidth52" = 2            # 80MHz on 5GHz
+            "ChannelWidth60" = 3            # 160MHz on 6GHz
+            "802.11nChannelWidthFor24GHz" = 1
+            "802.11nChannelWidthFor5GHz" = 2
+        }
+    }
 }
 
 function Get-TGFNICVendor {
@@ -665,6 +762,166 @@ function Get-TGFNICVendor {
     }
     
     return "Generic"
+}
+
+function Get-TGFActiveNIC {
+    <#
+    .SYNOPSIS
+        Auto-detect the primary/active NIC with internet connectivity
+    .DESCRIPTION
+        Finds the NIC that is currently used for internet traffic by checking
+        the default gateway route. Returns detailed info about the active adapter.
+    #>
+    [CmdletBinding()]
+    param()
+    
+    # Edge case: Check if any network adapters exist at all
+    $allAdapters = Get-NetAdapter -EA SilentlyContinue
+    if (-not $allAdapters -or $allAdapters.Count -eq 0) {
+        Write-Warning "No network adapters found on system"
+        return $null
+    }
+    
+    $vpnPattern = 'NordLynx|Tailscale|WireGuard|OpenVPN|ProtonVPN|ExpressVPN|Mullvad|Surfshark|CyberGhost|TAP-Windows|Wintun|Hamachi|Radmin|ZeroTier'
+    
+    # Get the interface used for default route (0.0.0.0/0)
+    $defaultRoute = Get-NetRoute -DestinationPrefix '0.0.0.0/0' -EA SilentlyContinue | 
+        Sort-Object RouteMetric | 
+        Select-Object -First 1
+    
+    if (-not $defaultRoute) {
+        # Fallback: get first Up adapter that's not VPN
+        $activeAdapter = Get-NetAdapter | Where-Object { 
+            $_.Status -eq 'Up' -and 
+            $_.PhysicalMediaType -ne 'Unspecified' -and
+            $_.InterfaceDescription -notmatch $vpnPattern -and 
+            $_.Name -notmatch $vpnPattern
+        } | Select-Object -First 1
+    } else {
+        $activeAdapter = Get-NetAdapter -InterfaceIndex $defaultRoute.InterfaceIndex -EA SilentlyContinue
+    }
+    
+    # Edge case: All adapters are VPN or virtual
+    if (-not $activeAdapter) {
+        Write-Warning "No physical network adapter found (all are VPN/Virtual)"
+        return $null
+    }
+    
+    # Check if it's a VPN (user might be on VPN, still detect underlying NIC)
+    $isVPN = $activeAdapter.InterfaceDescription -match $vpnPattern -or $activeAdapter.Name -match $vpnPattern
+    
+    # Get vendor and optimization score
+    $vendor = Get-TGFNICVendor -Adapter $activeAdapter
+    $properties = Get-NetAdapterAdvancedProperty -Name $activeAdapter.Name -EA SilentlyContinue
+    
+    # Calculate current optimization score
+    $score = 100
+    $issues = @()
+    
+    $flowControl = $properties | Where-Object { $_.RegistryKeyword -like "*FlowControl*" }
+    if ($flowControl -and $flowControl.RegistryValue -ne 0) {
+        $score -= 15
+        $issues += "Flow Control aktiv"
+    }
+    
+    $intMod = $properties | Where-Object { $_.RegistryKeyword -like "*InterruptModeration*" }
+    if ($intMod -and $intMod.RegistryValue -ne 0) {
+        $score -= 20
+        $issues += "Interrupt Moderation aktiv"
+    }
+    
+    $eee = $properties | Where-Object { $_.RegistryKeyword -like "*EEE*" -or $_.RegistryKeyword -like "*GreenEthernet*" }
+    if ($eee -and $eee.RegistryValue -ne 0) {
+        $score -= 10
+        $issues += "Energy Efficient Ethernet aktiv"
+    }
+    
+    $rss = $properties | Where-Object { $_.RegistryKeyword -like "*RSS*" -and $_.RegistryKeyword -notlike "*NumRss*" }
+    if ($rss -and $rss.RegistryValue -eq 0) {
+        $score -= 15
+        $issues += "RSS deaktiviert"
+    }
+    
+    # Get IP configuration
+    $ipConfig = Get-NetIPAddress -InterfaceIndex $activeAdapter.InterfaceIndex -AddressFamily IPv4 -EA SilentlyContinue | Select-Object -First 1
+    $gateway = Get-NetRoute -InterfaceIndex $activeAdapter.InterfaceIndex -DestinationPrefix '0.0.0.0/0' -EA SilentlyContinue | Select-Object -First 1
+    
+    return [PSCustomObject]@{
+        Name = $activeAdapter.Name
+        Description = $activeAdapter.InterfaceDescription
+        Vendor = $vendor
+        Speed = $activeAdapter.LinkSpeed
+        MacAddress = $activeAdapter.MacAddress
+        Status = $activeAdapter.Status
+        IsVPN = $isVPN
+        IPAddress = $ipConfig.IPAddress
+        Gateway = $gateway.NextHop
+        InterfaceIndex = $activeAdapter.InterfaceIndex
+        Score = [Math]::Max(0, $score)
+        Issues = $issues
+        NeedsOptimization = $score -lt 80
+        VendorProfileAvailable = $script:NICVendorProfiles.ContainsKey($vendor)
+    }
+}
+
+function Invoke-TGFAutoTune {
+    <#
+    .SYNOPSIS
+        One-click auto-detection and tuning of the active NIC
+    .DESCRIPTION
+        Detects the active NIC, creates a backup, and applies vendor-optimized settings
+    #>
+    [CmdletBinding()]
+    param(
+        [switch]$DryRun,
+        [switch]$Aggressive,
+        [switch]$SkipBackup
+    )
+    
+    $result = [PSCustomObject]@{
+        Success = $false
+        ActiveNIC = $null
+        BackupPath = $null
+        Changes = @()
+        Error = $null
+    }
+    
+    try {
+        # Step 1: Detect active NIC
+        $activeNIC = Get-TGFActiveNIC
+        if (-not $activeNIC) {
+            $result.Error = "Kein aktiver Netzwerkadapter gefunden"
+            return $result
+        }
+        
+        $result.ActiveNIC = $activeNIC
+        
+        if ($activeNIC.IsVPN) {
+            $result.Error = "Aktiver Adapter ist VPN - bitte VPN trennen für NIC-Tuning"
+            return $result
+        }
+        
+        # Step 2: Create backup (unless skipped)
+        if (-not $SkipBackup -and -not $DryRun) {
+            $backup = Backup-TGFNICSettings -AdapterName $activeNIC.Name
+            if ($backup.Success) {
+                $result.BackupPath = $backup.Path
+            }
+        }
+        
+        # Step 3: Apply tuning
+        $tuningResult = Invoke-TGFUltraNICTuning -AdapterName $activeNIC.Name -DryRun:$DryRun -Aggressive:$Aggressive
+        
+        if ($tuningResult) {
+            $result.Changes = $tuningResult.Changes
+            $result.Success = $true
+        }
+        
+    } catch {
+        $result.Error = $_.Exception.Message
+    }
+    
+    return $result
 }
 
 function Get-TGFNICProperties {
@@ -745,7 +1002,7 @@ function Invoke-TGFUltraNICTuning {
     
     foreach ($adapter in $adapters) {
         $vendor = Get-TGFNICVendor -Adapter $adapter
-        $profile = $script:NICVendorProfiles[$vendor]
+        $vendorProfile = $script:NICVendorProfiles[$vendor]
         
         $adapterResult = [PSCustomObject]@{
             Adapter = $adapter.Name
@@ -754,8 +1011,8 @@ function Invoke-TGFUltraNICTuning {
             Errors = @()
         }
         
-        if (-not $profile) {
-            $profile = @{
+        if (-not $vendorProfile) {
+            $vendorProfile = @{
                 OptimalSettings = @{
                     "*FlowControl" = 0
                     "*InterruptModeration" = 0
@@ -766,7 +1023,7 @@ function Invoke-TGFUltraNICTuning {
             }
         }
         
-        foreach ($setting in $profile.OptimalSettings.GetEnumerator()) {
+        foreach ($setting in $vendorProfile.OptimalSettings.GetEnumerator()) {
             $keyword = $setting.Key
             $value = $setting.Value
             
@@ -838,6 +1095,28 @@ function Invoke-TGFUltraNICTuning {
             netsh int tcp set supplemental template=Internet congestionprovider=ctcp 2>$null
             
         } catch { }
+        
+        # Write journal entries for tracking
+        if (Get-Command Write-TGFJournal -EA SilentlyContinue) {
+            foreach ($adapterResult in $results) {
+                if ($adapterResult.Changes.Count -gt 0) {
+                    try {
+                        $journalEntry = [PSCustomObject]@{
+                            Timestamp = Get-Date
+                            TweakId = "NIC-TUNE-$($adapterResult.Adapter)"
+                            Action = "Apply"
+                            User = $env:USERNAME
+                            Build = (Get-CimInstance Win32_OperatingSystem).BuildNumber
+                            StateBefore = @{ Vendor = $adapterResult.Vendor; Changes = 0 }
+                            StateAfter = @{ Vendor = $adapterResult.Vendor; Changes = $adapterResult.Changes.Count }
+                            Success = $true
+                            ErrorMessage = $null
+                        }
+                        Write-TGFJournal -Entry $journalEntry
+                    } catch { }
+                }
+            }
+        }
     }
     
     Write-TGFLog "Ultra NIC Tuning complete for $($results.Count) adapters" -Level Info
@@ -912,6 +1191,269 @@ function Get-TGFNICTuningReport {
     }
     
     return $report
+}
+
+function Backup-TGFNICSettings {
+    <#
+    .SYNOPSIS
+        Backup all NIC advanced properties for later restoration
+    #>
+    [CmdletBinding()]
+    param(
+        [string]$AdapterName,
+        [string]$BackupPath
+    )
+    
+    $vpnPattern = 'NordLynx|Tailscale|WireGuard|OpenVPN|ProtonVPN|ExpressVPN|Mullvad|Surfshark|CyberGhost|TAP-Windows|Wintun|Hamachi|Radmin|ZeroTier'
+    
+    $adapters = if ($AdapterName) {
+        Get-NetAdapter -Name $AdapterName -EA SilentlyContinue
+    } else {
+        Get-NetAdapter | Where-Object { 
+            $_.Status -eq 'Up' -and 
+            $_.InterfaceDescription -notmatch $vpnPattern -and 
+            $_.Name -notmatch $vpnPattern
+        }
+    }
+    
+    $backup = @{
+        Timestamp = Get-Date -Format "yyyy-MM-dd HH:mm:ss"
+        ComputerName = $env:COMPUTERNAME
+        Adapters = @()
+    }
+    
+    foreach ($adapter in $adapters) {
+        $props = Get-NetAdapterAdvancedProperty -Name $adapter.Name -EA SilentlyContinue
+        $tcpipPath = "HKLM:\SYSTEM\CurrentControlSet\Services\Tcpip\Parameters\Interfaces\$($adapter.InterfaceGuid)"
+        
+        $tcpipSettings = @{}
+        if (Test-Path $tcpipPath) {
+            try {
+                $regProps = Get-ItemProperty -Path $tcpipPath -EA SilentlyContinue
+                if ($regProps.TcpAckFrequency) { $tcpipSettings.TcpAckFrequency = $regProps.TcpAckFrequency }
+                if ($regProps.TCPNoDelay) { $tcpipSettings.TCPNoDelay = $regProps.TCPNoDelay }
+                if ($regProps.TcpDelAckTicks) { $tcpipSettings.TcpDelAckTicks = $regProps.TcpDelAckTicks }
+            } catch { }
+        }
+        
+        $adapterBackup = @{
+            Name = $adapter.Name
+            InterfaceGuid = $adapter.InterfaceGuid
+            InterfaceDescription = $adapter.InterfaceDescription
+            Properties = $props | ForEach-Object {
+                @{
+                    RegistryKeyword = $_.RegistryKeyword
+                    RegistryValue = $_.RegistryValue
+                    DisplayName = $_.DisplayName
+                }
+            }
+            TcpIpSettings = $tcpipSettings
+        }
+        
+        $backup.Adapters += $adapterBackup
+    }
+    
+    if (-not $BackupPath) {
+        $BackupPath = Join-Path $env:LOCALAPPDATA "TGF\NIC_Backup_$(Get-Date -Format 'yyyyMMdd_HHmmss').json"
+    }
+    
+    $backupDir = Split-Path $BackupPath -Parent
+    if (-not (Test-Path $backupDir)) {
+        New-Item -ItemType Directory -Path $backupDir -Force | Out-Null
+    }
+    
+    $backup | ConvertTo-Json -Depth 10 | Set-Content -Path $BackupPath -Encoding UTF8
+    
+    Write-TGFLog "NIC settings backed up to: $BackupPath" -Level Info
+    return @{
+        Success = $true
+        Path = $BackupPath
+        AdapterCount = $backup.Adapters.Count
+    }
+}
+
+function Restore-TGFNICSettings {
+    <#
+    .SYNOPSIS
+        Restore NIC settings from a backup file
+    #>
+    [CmdletBinding()]
+    param(
+        [Parameter(Mandatory)]
+        [string]$BackupPath,
+        [switch]$DryRun
+    )
+    
+    if (-not (Test-Path $BackupPath)) {
+        return @{ Success = $false; Error = "Backup file not found: $BackupPath" }
+    }
+    
+    try {
+        $backup = Get-Content -Path $BackupPath -Raw | ConvertFrom-Json
+    } catch {
+        return @{ Success = $false; Error = "Failed to parse backup file: $($_.Exception.Message)" }
+    }
+    
+    $results = @{
+        Success = $true
+        RestoredAdapters = @()
+        Errors = @()
+    }
+    
+    foreach ($adapterBackup in $backup.Adapters) {
+        $adapter = Get-NetAdapter -Name $adapterBackup.Name -EA SilentlyContinue
+        if (-not $adapter) {
+            $results.Errors += "Adapter not found: $($adapterBackup.Name)"
+            continue
+        }
+        
+        $changes = @()
+        
+        foreach ($prop in $adapterBackup.Properties) {
+            if ($DryRun) {
+                $changes += "[DRY-RUN] Would restore $($prop.RegistryKeyword) = $($prop.RegistryValue)"
+            } else {
+                try {
+                    Set-NetAdapterAdvancedProperty -Name $adapter.Name -RegistryKeyword $prop.RegistryKeyword -RegistryValue $prop.RegistryValue -EA SilentlyContinue
+                    $changes += "Restored $($prop.RegistryKeyword)"
+                } catch { }
+            }
+        }
+        
+        if ($adapterBackup.TcpIpSettings -and -not $DryRun) {
+            $tcpipPath = "HKLM:\SYSTEM\CurrentControlSet\Services\Tcpip\Parameters\Interfaces\$($adapterBackup.InterfaceGuid)"
+            if (Test-Path $tcpipPath) {
+                try {
+                    foreach ($key in @('TcpAckFrequency', 'TCPNoDelay', 'TcpDelAckTicks')) {
+                        if ($adapterBackup.TcpIpSettings.$key) {
+                            Set-ItemProperty -Path $tcpipPath -Name $key -Value $adapterBackup.TcpIpSettings.$key -Type DWord -EA SilentlyContinue
+                        }
+                    }
+                    $changes += "Restored TCP/IP settings"
+                } catch { }
+            }
+        }
+        
+        $results.RestoredAdapters += @{ Name = $adapterBackup.Name; Changes = $changes }
+    }
+    
+    Write-TGFLog "NIC settings restored from: $BackupPath" -Level Info
+    return $results
+}
+
+function Get-TGFNICBackups {
+    <#
+    .SYNOPSIS
+        List available NIC backup files
+    #>
+    $backupDir = Join-Path $env:LOCALAPPDATA "TGF"
+    if (-not (Test-Path $backupDir)) { return @() }
+    
+    Get-ChildItem -Path $backupDir -Filter "NIC_Backup_*.json" | ForEach-Object {
+        try {
+            $content = Get-Content $_.FullName -Raw | ConvertFrom-Json
+            [PSCustomObject]@{
+                Path = $_.FullName
+                FileName = $_.Name
+                Created = $content.Timestamp
+                AdapterCount = $content.Adapters.Count
+                Size = "{0:N1} KB" -f ($_.Length / 1KB)
+            }
+        } catch { }
+    } | Sort-Object Created -Descending
+}
+
+function Test-TGFNetworkLatency {
+    <#
+    .SYNOPSIS
+        Test network latency to common gaming/low-latency endpoints
+    #>
+    [CmdletBinding()]
+    param([int]$PingCount = 10)
+    
+    $targets = @(
+        @{ Name = "Cloudflare DNS"; Host = "1.1.1.1" }
+        @{ Name = "Google DNS"; Host = "8.8.8.8" }
+        @{ Name = "Quad9 DNS"; Host = "9.9.9.9" }
+        @{ Name = "Local Gateway"; Host = (Get-NetRoute -DestinationPrefix "0.0.0.0/0" | Select-Object -First 1).NextHop }
+    )
+    
+    $results = @()
+    
+    foreach ($target in $targets) {
+        if (-not $target.Host) { continue }
+        
+        try {
+            $pings = Test-Connection -ComputerName $target.Host -Count $PingCount -EA SilentlyContinue
+            
+            if ($pings) {
+                $latencies = $pings | ForEach-Object { $_.ResponseTime }
+                $avg = ($latencies | Measure-Object -Average).Average
+                $min = ($latencies | Measure-Object -Minimum).Minimum
+                $max = ($latencies | Measure-Object -Maximum).Maximum
+                $jitter = if ($latencies.Count -gt 1) {
+                    $diffs = for ($i = 1; $i -lt $latencies.Count; $i++) { [math]::Abs($latencies[$i] - $latencies[$i-1]) }
+                    ($diffs | Measure-Object -Average).Average
+                } else { 0 }
+                
+                $results += [PSCustomObject]@{
+                    Target = $target.Name
+                    Host = $target.Host
+                    AvgLatency = [math]::Round($avg, 2)
+                    MinLatency = $min
+                    MaxLatency = $max
+                    Jitter = [math]::Round($jitter, 2)
+                    PacketLoss = [math]::Round((($PingCount - $pings.Count) / $PingCount) * 100, 1)
+                    Status = if ($avg -lt 10) { "Excellent" } elseif ($avg -lt 30) { "Good" } elseif ($avg -lt 60) { "Fair" } else { "Poor" }
+                }
+            } else {
+                $results += [PSCustomObject]@{ Target = $target.Name; Host = $target.Host; AvgLatency = -1; Status = "Unreachable" }
+            }
+        } catch {
+            $results += [PSCustomObject]@{ Target = $target.Name; Host = $target.Host; AvgLatency = -1; Status = "Error" }
+        }
+    }
+    
+    return @{
+        Timestamp = Get-Date -Format "yyyy-MM-dd HH:mm:ss"
+        Results = $results
+        OverallStatus = if (($results | Where-Object { $_.Status -eq "Excellent" }).Count -gt 0) { "Excellent" } elseif (($results | Where-Object { $_.Status -eq "Good" }).Count -gt 0) { "Good" } else { "Needs Improvement" }
+        BestTarget = ($results | Where-Object { $_.AvgLatency -gt 0 } | Sort-Object AvgLatency | Select-Object -First 1).Target
+        AvgJitter = [math]::Round(($results | Where-Object { $_.Jitter -ge 0 } | Measure-Object -Property Jitter -Average).Average, 2)
+    }
+}
+
+function Set-TGFNICProperty {
+    <#
+    .SYNOPSIS
+        Set individual NIC property with validation
+    #>
+    [CmdletBinding()]
+    param(
+        [Parameter(Mandatory)][string]$AdapterName,
+        [Parameter(Mandatory)][string]$PropertyKeyword,
+        [Parameter(Mandatory)]$Value,
+        [switch]$DryRun
+    )
+    
+    $adapter = Get-NetAdapter -Name $AdapterName -EA SilentlyContinue
+    if (-not $adapter) { return @{ Success = $false; Error = "Adapter not found: $AdapterName" } }
+    
+    $prop = Get-NetAdapterAdvancedProperty -Name $AdapterName -RegistryKeyword $PropertyKeyword -EA SilentlyContinue
+    if (-not $prop) { return @{ Success = $false; Error = "Property not found: $PropertyKeyword" } }
+    
+    $oldValue = $prop.RegistryValue
+    
+    if ($DryRun) {
+        return @{ Success = $true; DryRun = $true; Adapter = $AdapterName; Property = $PropertyKeyword; OldValue = $oldValue; NewValue = $Value }
+    }
+    
+    try {
+        Set-NetAdapterAdvancedProperty -Name $AdapterName -RegistryKeyword $PropertyKeyword -RegistryValue $Value -EA Stop
+        return @{ Success = $true; Adapter = $AdapterName; Property = $PropertyKeyword; OldValue = $oldValue; NewValue = $Value }
+    } catch {
+        return @{ Success = $false; Error = $_.Exception.Message }
+    }
 }
 
 # ═══════════════════════════════════════════════════════════════════════════════
@@ -1888,6 +2430,966 @@ function Invoke-TGFMatrixMode {
     return @{ Message = "Wake up, Neo..." }
 }
 
+# ═══════════════════════════════════════════════════════════════════════════════
+# 🔥 HARDCORE 10GbE NIC OPTIMIZATION - Kernel-Level Tweaks
+# Based on deep NDIS/WFP/TCP Stack analysis for maximum throughput & minimum latency
+# ═══════════════════════════════════════════════════════════════════════════════
+
+$script:Hardcore10GbETweaks = @{
+    # WFP Stealth Mode - reduces firewall overhead
+    WFPStealthMode = @{
+        Paths = @(
+            'HKLM:\SYSTEM\CurrentControlSet\Services\SharedAccess\Parameters\FirewallPolicy\DomainProfile',
+            'HKLM:\SYSTEM\CurrentControlSet\Services\SharedAccess\Parameters\FirewallPolicy\PublicProfile',
+            'HKLM:\SYSTEM\CurrentControlSet\Services\SharedAccess\Parameters\FirewallPolicy\StandardProfile'
+        )
+        ValueName = 'DisableStealthMode'
+        Value = 1
+        Description = 'Disables WFP Stealth Mode for faster packet rejection'
+    }
+    # Network Throttling Index - removes multimedia throttling
+    NetworkThrottling = @{
+        Path = 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile'
+        ValueName = 'NetworkThrottlingIndex'
+        Value = 0xFFFFFFFF
+        Description = 'Disables network throttling during multimedia playback'
+    }
+    # System Responsiveness - gives network full CPU priority
+    SystemResponsiveness = @{
+        Path = 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile'
+        ValueName = 'SystemResponsiveness'
+        Value = 0
+        Description = 'Removes 20% CPU reservation for background tasks'
+    }
+    # Congestion Providers
+    CongestionProviders = @{
+        DCTCP = 'Data Center TCP - optimized for low-latency LANs'
+        CUBIC = 'Default Linux algorithm - efficient for high-latency WANs'
+        CTCP = 'Compound TCP - Microsoft hybrid algorithm'
+        NewReno = 'Legacy algorithm - maximum compatibility'
+    }
+}
+
+function Invoke-TGFHardcoreNICTuning {
+    <#
+    .SYNOPSIS
+        Apply Hardcore 10GbE kernel-level optimizations
+    .DESCRIPTION
+        Deep system tweaks for maximum network throughput:
+        - WFP Stealth Mode disable
+        - Network Throttling disable
+        - SystemResponsiveness to 0
+        - TCP Stack: DCTCP, Autotuning experimental, Heuristics off
+        - Per-interface: TcpAckFrequency, TcpDelAckTicks, TCPNoDelay
+        - Hardware: DCA/DDIO, Descriptors, PacketDirect
+    .PARAMETER AdapterName
+        Target specific adapter (default: all active NICs)
+    .PARAMETER DryRun
+        Show what would be changed without applying
+    .PARAMETER SkipSystemTweaks
+        Skip system-wide tweaks (only apply per-interface)
+    #>
+    [CmdletBinding()]
+    param(
+        [string]$AdapterName,
+        [switch]$DryRun,
+        [switch]$SkipSystemTweaks
+    )
+    
+$result = [PSCustomObject]@{
+        Success = $false
+        SystemTweaks = @()
+        TCPStackTweaks = @()
+        InterfaceTweaks = @()
+        HardwareTweaks = @()
+        Errors = @()
+        BackupPath = $null
+    }
+    
+    try {
+        # ═══════════════════════════════════════════════════════════════
+        # PHASE 0: Registry Backup (Safety First)
+        # ═══════════════════════════════════════════════════════════════
+        if (-not $DryRun) {
+            try {
+                $backupPath = Join-Path $env:LOCALAPPDATA "TGF5\backups\hardcore_nic_$(Get-Date -Format 'yyyyMMdd_HHmmss').reg"
+                $backupDir = Split-Path $backupPath -Parent
+                if (-not (Test-Path $backupDir)) { New-Item -Path $backupDir -ItemType Directory -Force | Out-Null }
+                
+                # Export critical registry keys
+                $regKeys = @(
+                    'HKLM\SYSTEM\CurrentControlSet\Services\SharedAccess\Parameters\FirewallPolicy',
+                    'HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile',
+                    'HKLM\SYSTEM\CurrentControlSet\Services\Tcpip\Parameters'
+                )
+                
+                foreach ($key in $regKeys) {
+                    reg export $key "$backupPath.$($key -replace '\\','_').reg" /y 2>$null | Out-Null
+                }
+                
+                $result.BackupPath = $backupPath
+            } catch {
+                $result.Errors += "Backup failed: $($_.Exception.Message)"
+            }
+        }
+        
+        # ═══════════════════════════════════════════════════════════════
+        # PHASE 1: System-wide Registry Tweaks
+        # ═══════════════════════════════════════════════════════════════
+        if (-not $SkipSystemTweaks) {
+            Write-Verbose "Phase 1: Applying system-wide tweaks..."
+            
+            # WFP Stealth Mode
+            foreach ($path in $script:Hardcore10GbETweaks.WFPStealthMode.Paths) {
+                $profileName = Split-Path $path -Leaf
+                if ($DryRun) {
+                    $result.SystemTweaks += "[DryRun] Would set $profileName\DisableStealthMode = 1"
+                } else {
+                    try {
+                        if (-not (Test-Path $path)) { New-Item -Path $path -Force | Out-Null }
+                        Set-ItemProperty -Path $path -Name 'DisableStealthMode' -Value 1 -Type DWord -Force
+                        $result.SystemTweaks += "Set $profileName\DisableStealthMode = 1"
+                    } catch {
+                        $result.Errors += "WFP ${profileName}: $($_.Exception.Message)"
+                    }
+                }
+            }
+            
+            # Network Throttling Index
+            $throttlePath = $script:Hardcore10GbETweaks.NetworkThrottling.Path
+            if ($DryRun) {
+                $result.SystemTweaks += "[DryRun] Would set NetworkThrottlingIndex = 0xFFFFFFFF"
+            } else {
+                try {
+                    if (-not (Test-Path $throttlePath)) { New-Item -Path $throttlePath -Force | Out-Null }
+                    Set-ItemProperty -Path $throttlePath -Name 'NetworkThrottlingIndex' -Value 0xFFFFFFFF -Type DWord -Force
+                    $result.SystemTweaks += "Set NetworkThrottlingIndex = 0xFFFFFFFF (disabled)"
+                } catch {
+                    $result.Errors += "NetworkThrottling: $($_.Exception.Message)"
+                }
+            }
+            
+            # System Responsiveness
+            if ($DryRun) {
+                $result.SystemTweaks += "[DryRun] Would set SystemResponsiveness = 0"
+            } else {
+                try {
+                    Set-ItemProperty -Path $throttlePath -Name 'SystemResponsiveness' -Value 0 -Type DWord -Force
+                    $result.SystemTweaks += "Set SystemResponsiveness = 0 (full priority to foreground)"
+                } catch {
+                    $result.Errors += "SystemResponsiveness: $($_.Exception.Message)"
+                }
+            }
+        }
+        
+        # ═══════════════════════════════════════════════════════════════
+        # PHASE 2: TCP Stack Global Settings
+        # ═══════════════════════════════════════════════════════════════
+        Write-Verbose "Phase 2: Applying TCP stack tweaks..."
+        
+        # Autotuning Level = experimental (allows >16MB windows)
+        if ($DryRun) {
+            $result.TCPStackTweaks += "[DryRun] Would set Autotuning = experimental"
+        } else {
+            try {
+                netsh int tcp set global autotuninglevel=experimental 2>$null
+                $result.TCPStackTweaks += "Set TCP Autotuning = experimental"
+            } catch {
+                $result.Errors += "Autotuning: $($_.Exception.Message)"
+            }
+        }
+        
+        # Disable Scaling Heuristics (prevents auto-downgrade)
+        if ($DryRun) {
+            $result.TCPStackTweaks += "[DryRun] Would disable Scaling Heuristics"
+        } else {
+            try {
+                netsh int tcp set heuristics disabled 2>$null
+                $result.TCPStackTweaks += "Disabled TCP Scaling Heuristics"
+            } catch {
+                $result.Errors += "Heuristics: $($_.Exception.Message)"
+            }
+        }
+        
+        # ECN Capability (required for DCTCP)
+        if ($DryRun) {
+            $result.TCPStackTweaks += "[DryRun] Would enable ECN Capability"
+        } else {
+            try {
+                netsh int tcp set global ecncapability=enabled 2>$null
+                $result.TCPStackTweaks += "Enabled ECN Capability"
+            } catch {
+                $result.Errors += "ECN: $($_.Exception.Message)"
+            }
+        }
+        
+        # DCA (Direct Cache Access) / DDIO
+        if ($DryRun) {
+            $result.TCPStackTweaks += "[DryRun] Would enable DCA (Direct Cache Access)"
+        } else {
+            try {
+                netsh int tcp set global dca=enabled 2>$null
+                $result.TCPStackTweaks += "Enabled DCA (Direct Cache Access)"
+            } catch {
+                # DCA may not be available on all systems
+                $result.TCPStackTweaks += "DCA not available (requires Xeon/server platform)"
+            }
+        }
+        
+        # Timestamps (RFC 1323) - enable for accurate RTT measurement
+        if ($DryRun) {
+            $result.TCPStackTweaks += "[DryRun] Would enable TCP Timestamps"
+        } else {
+            try {
+                netsh int tcp set global timestamps=enabled 2>$null
+                $result.TCPStackTweaks += "Enabled TCP Timestamps"
+            } catch {
+                $result.Errors += "Timestamps: $($_.Exception.Message)"
+            }
+        }
+        
+        # RSS (Receive Side Scaling) - ensure enabled
+        if ($DryRun) {
+            $result.TCPStackTweaks += "[DryRun] Would enable RSS"
+        } else {
+            try {
+                netsh int tcp set global rss=enabled 2>$null
+                $result.TCPStackTweaks += "Enabled RSS (Receive Side Scaling)"
+            } catch {
+                $result.Errors += "RSS: $($_.Exception.Message)"
+            }
+        }
+        
+        # Chimney Offload State (if available)
+        if ($DryRun) {
+            $result.TCPStackTweaks += "[DryRun] Would enable Chimney Offload"
+        } else {
+            try {
+                netsh int tcp set global chimney=enabled 2>$null
+                $result.TCPStackTweaks += "Enabled Chimney Offload"
+            } catch {
+                $result.TCPStackTweaks += "Chimney Offload not available"
+            }
+        }
+        
+        # NetDMA (if available)
+        if ($DryRun) {
+            $result.TCPStackTweaks += "[DryRun] Would enable NetDMA"
+        } else {
+            try {
+                netsh int tcp set global netdma=enabled 2>$null
+                $result.TCPStackTweaks += "Enabled NetDMA"
+            } catch {
+                $result.TCPStackTweaks += "NetDMA not available"
+            }
+        }
+        
+        # ═══════════════════════════════════════════════════════════════
+        # PHASE 3: Per-Interface TCP Registry Tweaks
+        # ═══════════════════════════════════════════════════════════════
+        Write-Verbose "Phase 3: Applying per-interface tweaks..."
+        
+        $vpnPattern = 'NordLynx|Tailscale|WireGuard|OpenVPN|ProtonVPN|ExpressVPN|Mullvad|Surfshark|CyberGhost|TAP-Windows|Wintun|Hamachi|Radmin|ZeroTier'
+        
+        $adapters = if ($AdapterName) {
+            Get-NetAdapter -Name $AdapterName -EA SilentlyContinue
+        } else {
+            Get-NetAdapter | Where-Object { 
+                $_.Status -eq 'Up' -and 
+                $_.InterfaceDescription -notmatch $vpnPattern -and 
+                $_.Name -notmatch $vpnPattern
+            }
+        }
+        
+        foreach ($adapter in $adapters) {
+            $guid = $adapter.InterfaceGuid
+            $regPath = "HKLM:\SYSTEM\CurrentControlSet\Services\Tcpip\Parameters\Interfaces\$guid"
+            
+            if (-not (Test-Path $regPath)) {
+                $result.Errors += "Interface $($adapter.Name): Registry path not found"
+                continue
+            }
+            
+            # TcpAckFrequency = 1 (ACK every packet, reduces latency)
+            if ($DryRun) {
+                $result.InterfaceTweaks += "[DryRun] $($adapter.Name): Would set TcpAckFrequency = 1"
+            } else {
+                try {
+                    Set-ItemProperty -Path $regPath -Name 'TcpAckFrequency' -Value 1 -Type DWord -Force
+                    $result.InterfaceTweaks += "$($adapter.Name): Set TcpAckFrequency = 1"
+                } catch {
+                    $result.Errors += "$($adapter.Name) TcpAckFrequency: $($_.Exception.Message)"
+                }
+            }
+            
+            # TcpDelAckTicks = 0 (disable delayed ACK timer)
+            if ($DryRun) {
+                $result.InterfaceTweaks += "[DryRun] $($adapter.Name): Would set TcpDelAckTicks = 0"
+            } else {
+                try {
+                    Set-ItemProperty -Path $regPath -Name 'TcpDelAckTicks' -Value 0 -Type DWord -Force
+                    $result.InterfaceTweaks += "$($adapter.Name): Set TcpDelAckTicks = 0"
+                } catch {
+                    $result.Errors += "$($adapter.Name) TcpDelAckTicks: $($_.Exception.Message)"
+                }
+            }
+            
+            # TCPNoDelay = 1 (disable Nagle's algorithm)
+            if ($DryRun) {
+                $result.InterfaceTweaks += "[DryRun] $($adapter.Name): Would set TCPNoDelay = 1"
+            } else {
+                try {
+                    Set-ItemProperty -Path $regPath -Name 'TCPNoDelay' -Value 1 -Type DWord -Force
+                    $result.InterfaceTweaks += "$($adapter.Name): Set TCPNoDelay = 1"
+                } catch {
+                    $result.Errors += "$($adapter.Name) TCPNoDelay: $($_.Exception.Message)"
+                }
+            }
+        }
+        
+        # ═══════════════════════════════════════════════════════════════
+        # PHASE 4: Hardware-Level NIC Tweaks
+        # ═══════════════════════════════════════════════════════════════
+        Write-Verbose "Phase 4: Applying hardware-level tweaks..."
+        
+        foreach ($adapter in $adapters) {
+            $props = Get-NetAdapterAdvancedProperty -Name $adapter.Name -EA SilentlyContinue
+            
+            # Receive Descriptors (increase buffer capacity)
+            $rxDesc = $props | Where-Object { $_.RegistryKeyword -like '*ReceiveBuffers*' -or $_.RegistryKeyword -like '*NumRxDescriptors*' }
+            if ($rxDesc) {
+                $maxVal = ($rxDesc.ValidRegistryValues | Measure-Object -Maximum).Maximum
+                if ($maxVal -and $rxDesc.RegistryValue -lt $maxVal) {
+                    if ($DryRun) {
+                        $result.HardwareTweaks += "[DryRun] $($adapter.Name): Would set Receive Descriptors = $maxVal"
+                    } else {
+                        try {
+                            Set-NetAdapterAdvancedProperty -Name $adapter.Name -RegistryKeyword $rxDesc.RegistryKeyword -RegistryValue $maxVal
+                            $result.HardwareTweaks += "$($adapter.Name): Set Receive Descriptors = $maxVal"
+                        } catch {
+                            $result.Errors += "$($adapter.Name) RxDesc: $($_.Exception.Message)"
+                        }
+                    }
+                }
+            }
+            
+            # Transmit Descriptors
+            $txDesc = $props | Where-Object { $_.RegistryKeyword -like '*TransmitBuffers*' -or $_.RegistryKeyword -like '*NumTxDescriptors*' }
+            if ($txDesc) {
+                $maxVal = ($txDesc.ValidRegistryValues | Measure-Object -Maximum).Maximum
+                if ($maxVal -and $txDesc.RegistryValue -lt $maxVal) {
+                    if ($DryRun) {
+                        $result.HardwareTweaks += "[DryRun] $($adapter.Name): Would set Transmit Descriptors = $maxVal"
+                    } else {
+                        try {
+                            Set-NetAdapterAdvancedProperty -Name $adapter.Name -RegistryKeyword $txDesc.RegistryKeyword -RegistryValue $maxVal
+                            $result.HardwareTweaks += "$($adapter.Name): Set Transmit Descriptors = $maxVal"
+                        } catch {
+                            $result.Errors += "$($adapter.Name) TxDesc: $($_.Exception.Message)"
+                        }
+                    }
+                }
+            }
+            
+            # PacketDirect (if supported)
+            try {
+                $pdCapable = Get-NetAdapterPacketDirect -Name $adapter.Name -EA SilentlyContinue
+                if ($pdCapable -and -not $pdCapable.Enabled) {
+                    if ($DryRun) {
+                        $result.HardwareTweaks += "[DryRun] $($adapter.Name): Would enable PacketDirect"
+                    } else {
+                        Enable-NetAdapterPacketDirect -Name $adapter.Name -EA SilentlyContinue
+                        $result.HardwareTweaks += "$($adapter.Name): Enabled PacketDirect"
+                    }
+                }
+            } catch {
+                # PacketDirect not supported on this adapter
+            }
+        }
+        
+        $result.Success = $true
+        
+        # Write journal entries for tracking
+        if (-not $DryRun -and (Get-Command Write-TGFJournal -EA SilentlyContinue)) {
+            $totalTweaks = $result.SystemTweaks.Count + $result.TCPStackTweaks.Count + $result.InterfaceTweaks.Count + $result.HardwareTweaks.Count
+            if ($totalTweaks -gt 0) {
+                try {
+                    $journalEntry = [PSCustomObject]@{
+                        Timestamp = Get-Date
+                        TweakId = "HARDCORE-NIC-10GBE"
+                        Action = "Apply"
+                        User = $env:USERNAME
+                        Build = (Get-CimInstance Win32_OperatingSystem).BuildNumber
+                        StateBefore = @{ Tweaks = 0 }
+                        StateAfter = @{ System = $result.SystemTweaks.Count; TCP = $result.TCPStackTweaks.Count; Interface = $result.InterfaceTweaks.Count; Hardware = $result.HardwareTweaks.Count }
+                        Success = $true
+                        ErrorMessage = $null
+                    }
+                    Write-TGFJournal -Entry $journalEntry
+                } catch { }
+            }
+        }
+        
+    } catch {
+        $result.Errors += $_.Exception.Message
+    }
+    
+    return $result
+}
+
+function Set-TGFCongestionProvider {
+    <#
+    .SYNOPSIS
+        Set TCP Congestion Control Algorithm
+    .DESCRIPTION
+        Available providers:
+        - DCTCP: Data Center TCP - best for low-latency LANs (requires ECN)
+        - CUBIC: Linux default - efficient for high-bandwidth WANs
+        - CTCP: Compound TCP - Microsoft hybrid algorithm
+        - NewReno: Legacy - maximum compatibility
+    #>
+    [CmdletBinding()]
+    param(
+        [Parameter(Mandatory)]
+        [ValidateSet('DCTCP', 'CUBIC', 'CTCP', 'NewReno')]
+        [string]$Provider,
+        [switch]$DryRun
+    )
+    
+    $result = @{
+        Success = $false
+        Provider = $Provider
+        Message = ""
+    }
+    
+    try {
+        if ($DryRun) {
+            $result.Message = "[DryRun] Would set Congestion Provider to $Provider"
+            $result.Success = $true
+            return $result
+        }
+        
+        # Enable ECN if using DCTCP
+        if ($Provider -eq 'DCTCP') {
+            netsh int tcp set global ecncapability=enabled 2>$null
+        }
+        
+        # Set congestion provider via PowerShell
+        $settings = Get-NetTCPSetting -EA SilentlyContinue
+        foreach ($setting in $settings) {
+            try {
+                Set-NetTCPSetting -SettingName $setting.SettingName -CongestionProvider $Provider -EA SilentlyContinue
+            } catch {
+                # Some settings may not support all providers
+            }
+        }
+        
+        $result.Success = $true
+        $result.Message = "Set Congestion Provider to $Provider for all TCP settings"
+        
+    } catch {
+        $result.Message = $_.Exception.Message
+    }
+    
+    return $result
+}
+
+function Get-TGFTCPStackStatus {
+    <#
+    .SYNOPSIS
+        Get current TCP stack configuration status
+    #>
+    [CmdletBinding()]
+    param()
+    
+    $global = netsh int tcp show global 2>$null | Out-String
+    
+    $result = [PSCustomObject]@{
+        Autotuning = if ($global -match 'Receive Window Auto-Tuning Level\s*:\s*(\w+)') { $Matches[1] } else { 'Unknown' }
+        ECN = if ($global -match 'ECN Capability\s*:\s*(\w+)') { $Matches[1] } else { 'Unknown' }
+        Timestamps = if ($global -match 'Timestamps\s*:\s*(\w+)') { $Matches[1] } else { 'Unknown' }
+        RSS = if ($global -match 'Receive-Side Scaling State\s*:\s*(\w+)') { $Matches[1] } else { 'Unknown' }
+        Chimney = if ($global -match 'Chimney Offload State\s*:\s*(\w+)') { $Matches[1] } else { 'Unknown' }
+        DCA = if ($global -match 'Direct Cache Access \(DCA\)\s*:\s*(\w+)') { $Matches[1] } else { 'Unknown' }
+        NetDMA = if ($global -match 'NetDMA State\s*:\s*(\w+)') { $Matches[1] } else { 'Unknown' }
+        CongestionProvider = (Get-NetTCPSetting -SettingName Internet -EA SilentlyContinue).CongestionProvider
+        ScalingHeuristics = if ($global -match 'Window Scaling Heuristics\s*:\s*(\w+)') { $Matches[1] } else { 'Unknown' }
+    }
+    
+    return $result
+}
+
+function Get-TGFInterfaceTCPSettings {
+    <#
+    .SYNOPSIS
+        Get per-interface TCP registry settings
+    #>
+    [CmdletBinding()]
+    param([string]$AdapterName)
+    
+    $vpnPattern = 'NordLynx|Tailscale|WireGuard|OpenVPN|ProtonVPN|ExpressVPN|Mullvad|Surfshark|CyberGhost|TAP-Windows|Wintun|Hamachi|Radmin|ZeroTier'
+    
+    $adapters = if ($AdapterName) {
+        Get-NetAdapter -Name $AdapterName -EA SilentlyContinue
+    } else {
+        Get-NetAdapter | Where-Object { 
+            $_.Status -eq 'Up' -and 
+            $_.InterfaceDescription -notmatch $vpnPattern
+        }
+    }
+    
+    $results = foreach ($adapter in $adapters) {
+        $guid = $adapter.InterfaceGuid
+        $regPath = "HKLM:\SYSTEM\CurrentControlSet\Services\Tcpip\Parameters\Interfaces\$guid"
+        
+        $tcpAckFreq = (Get-ItemProperty -Path $regPath -Name 'TcpAckFrequency' -EA SilentlyContinue).TcpAckFrequency
+        $tcpDelAck = (Get-ItemProperty -Path $regPath -Name 'TcpDelAckTicks' -EA SilentlyContinue).TcpDelAckTicks
+        $tcpNoDelay = (Get-ItemProperty -Path $regPath -Name 'TCPNoDelay' -EA SilentlyContinue).TCPNoDelay
+        
+        [PSCustomObject]@{
+            Adapter = $adapter.Name
+            InterfaceGuid = $guid
+            TcpAckFrequency = if ($null -ne $tcpAckFreq) { $tcpAckFreq } else { 'Default (2)' }
+            TcpDelAckTicks = if ($null -ne $tcpDelAck) { $tcpDelAck } else { 'Default (200ms)' }
+            TCPNoDelay = if ($null -ne $tcpNoDelay) { $tcpNoDelay } else { 'Default (0)' }
+            OptimizedForLatency = ($tcpAckFreq -eq 1 -and $tcpDelAck -eq 0 -and $tcpNoDelay -eq 1)
+        }
+    }
+    
+    return $results
+}
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# 🔗 NIC BONDING / TEAMING - Bring back Link Aggregation to Windows 10/11
+# ═══════════════════════════════════════════════════════════════════════════════
+
+$script:NICBondingModes = @{
+    SwitchIndependent = @{
+        Name = "Switch Independent"
+        Description = "Kein spezieller Switch erforderlich - funktioniert mit jedem Switch"
+        LoadBalancing = @("Dynamic", "HyperVPort", "IPAddresses", "MacAddresses", "TransportPorts")
+    }
+    LACP = @{
+        Name = "LACP (802.3ad)"
+        Description = "Link Aggregation Control Protocol - erfordert LACP-faehigen Switch"
+        LoadBalancing = @("Dynamic", "TransportPorts")
+    }
+    Static = @{
+        Name = "Static Teaming"
+        Description = "Statische Aggregation - Switch muss manuell konfiguriert werden"
+        LoadBalancing = @("Dynamic", "HyperVPort", "IPAddresses", "MacAddresses", "TransportPorts")
+    }
+}
+
+function Get-TGFNICBondingStatus {
+    <#
+    .SYNOPSIS
+        Check NIC Bonding/Teaming availability and current status
+    .DESCRIPTION
+        Detects:
+        - Windows Server LBFO Teams
+        - Hyper-V SET (Switch Embedded Teaming)
+        - Intel ANS Teams
+        - Available NICs for bonding
+    #>
+    [CmdletBinding()]
+    param()
+    
+    $result = [PSCustomObject]@{
+        LBFOAvailable = $false
+        LBFOTeams = @()
+        HyperVAvailable = $false
+        HyperVSETTeams = @()
+        IntelANSAvailable = $false
+        AvailableNICs = @()
+        BondableNICs = @()
+        Recommendations = @()
+    }
+    
+    # Check if LBFO cmdlets are available (Windows Server or unlocked)
+    $result.LBFOAvailable = $null -ne (Get-Command Get-NetLbfoTeam -EA SilentlyContinue)
+    
+    if ($result.LBFOAvailable) {
+        $result.LBFOTeams = Get-NetLbfoTeam -EA SilentlyContinue | ForEach-Object {
+            [PSCustomObject]@{
+                Name = $_.Name
+                Members = $_.Members
+                TeamingMode = $_.TeamingMode
+                LoadBalancingAlgorithm = $_.LoadBalancingAlgorithm
+                Status = $_.Status
+            }
+        }
+    }
+    
+    # Check Hyper-V availability
+    $hyperv = Get-WindowsOptionalFeature -Online -FeatureName Microsoft-Hyper-V -EA SilentlyContinue
+    $result.HyperVAvailable = $hyperv -and $hyperv.State -eq 'Enabled'
+    
+    if ($result.HyperVAvailable) {
+        # Check for SET-enabled vSwitches
+        $result.HyperVSETTeams = Get-VMSwitch -EA SilentlyContinue | Where-Object { $_.EmbeddedTeamingEnabled } | ForEach-Object {
+            [PSCustomObject]@{
+                Name = $_.Name
+                Type = $_.SwitchType
+                TeamMembers = (Get-VMSwitchTeam -VMSwitch $_ -EA SilentlyContinue).NetAdapterInterfaceDescription
+                LoadBalancing = $_.LoadBalancingAlgorithm
+            }
+        }
+    }
+    
+    # Check for Intel ANS
+    $result.IntelANSAvailable = $null -ne (Get-Service -Name "intelsvc" -EA SilentlyContinue) -or
+        (Test-Path "HKLM:\SOFTWARE\Intel\Network Adapters")
+    
+    # Get available physical NICs for bonding
+    $vpnPattern = 'NordLynx|Tailscale|WireGuard|OpenVPN|ProtonVPN|ExpressVPN|Mullvad|Surfshark|CyberGhost|TAP-Windows|Wintun|Hamachi|Radmin|ZeroTier|Virtual|Hyper-V|vEthernet'
+    
+    $physicalNICs = Get-NetAdapter | Where-Object {
+        $_.PhysicalMediaType -ne 'Unspecified' -and
+        $_.InterfaceDescription -notmatch $vpnPattern -and
+        $_.Name -notmatch $vpnPattern -and
+        $_.HardwareInterface -eq $true
+    }
+    
+    $result.AvailableNICs = $physicalNICs | ForEach-Object {
+        [PSCustomObject]@{
+            Name = $_.Name
+            Description = $_.InterfaceDescription
+            Status = $_.Status
+            Speed = $_.LinkSpeed
+            MacAddress = $_.MacAddress
+            MediaType = $_.PhysicalMediaType
+        }
+    }
+    
+    # Find bondable NICs (same speed, same media type)
+    $grouped = $physicalNICs | Where-Object { $_.Status -eq 'Up' } | Group-Object { "$($_.LinkSpeed)-$($_.PhysicalMediaType)" }
+    $result.BondableNICs = $grouped | Where-Object { $_.Count -ge 2 } | ForEach-Object {
+        [PSCustomObject]@{
+            Speed = $_.Group[0].LinkSpeed
+            MediaType = $_.Group[0].PhysicalMediaType
+            NICs = $_.Group.Name
+            Count = $_.Count
+        }
+    }
+    
+    # Generate recommendations
+    if ($result.BondableNICs.Count -gt 0) {
+        $result.Recommendations += "Du hast $($result.BondableNICs.Count) Gruppen von bondable NICs!"
+        foreach ($group in $result.BondableNICs) {
+            $result.Recommendations += "  → $($group.Count)x $($group.Speed) NICs: $($group.NICs -join ', ')"
+        }
+    }
+    
+    if (-not $result.LBFOAvailable -and -not $result.HyperVAvailable) {
+        $result.Recommendations += "Empfehlung: Aktiviere Hyper-V fuer SET (Switch Embedded Teaming)"
+        $result.Recommendations += "  → Enable-WindowsOptionalFeature -Online -FeatureName Microsoft-Hyper-V-All"
+    }
+    
+    return $result
+}
+
+function Enable-TGFNICBondingLBFO {
+    <#
+    .SYNOPSIS
+        Unlock LBFO NIC Teaming on Windows 10/11 Client (Registry Hack)
+    .DESCRIPTION
+        Windows Server's LBFO can be unlocked on Client via registry.
+        WARNING: Unsupported by Microsoft, use at own risk!
+    #>
+    [CmdletBinding()]
+    param([switch]$Force)
+    
+    $result = @{
+        Success = $false
+        Message = ""
+        RequiresReboot = $false
+    }
+    
+    # Check if already available
+    if (Get-Command Get-NetLbfoTeam -EA SilentlyContinue) {
+        $result.Success = $true
+        $result.Message = "LBFO ist bereits verfuegbar"
+        return $result
+    }
+    
+    if (-not $Force) {
+        $result.Message = "LBFO-Unlock ist ein unsupported Hack. Nutze -Force zum Aktivieren."
+        return $result
+    }
+    
+    try {
+        # Registry key to enable LBFO on Client
+        $regPath = "HKLM:\SYSTEM\CurrentControlSet\Services\intelsvc"
+        
+        # Alternative: Enable via netcfg
+        Write-Verbose "Versuche LBFO zu aktivieren..."
+        
+        # Install LBFO driver if not present
+        $lbfoInf = "$env:SystemRoot\INF\mslbfoprovider.inf"
+        if (Test-Path $lbfoInf) {
+            Start-Process -FilePath "pnputil.exe" -ArgumentList "/add-driver `"$lbfoInf`" /install" -Wait -NoNewWindow
+            $result.RequiresReboot = $true
+            $result.Success = $true
+            $result.Message = "LBFO-Treiber installiert. Neustart erforderlich!"
+        } else {
+            $result.Message = "LBFO-Treiber nicht gefunden. Feature ist auf dieser Windows-Version nicht verfuegbar."
+        }
+    } catch {
+        $result.Message = "Fehler: $($_.Exception.Message)"
+    }
+    
+    return $result
+}
+
+function New-TGFNICTeam {
+    <#
+    .SYNOPSIS
+        Create a NIC Team using available method (LBFO or Hyper-V SET)
+    .PARAMETER TeamName
+        Name for the new team
+    .PARAMETER Members
+        Array of NIC names to include
+    .PARAMETER Mode
+        Teaming mode: SwitchIndependent, LACP, Static
+    .PARAMETER LoadBalancing
+        Load balancing algorithm
+    .PARAMETER UseHyperVSET
+        Force use of Hyper-V SET instead of LBFO
+    #>
+    [CmdletBinding()]
+    param(
+        [Parameter(Mandatory)]
+        [string]$TeamName,
+        
+        [Parameter(Mandatory)]
+        [string[]]$Members,
+        
+        [ValidateSet('SwitchIndependent', 'LACP', 'Static')]
+        [string]$Mode = 'SwitchIndependent',
+        
+        [ValidateSet('Dynamic', 'HyperVPort', 'IPAddresses', 'MacAddresses', 'TransportPorts')]
+        [string]$LoadBalancing = 'Dynamic',
+        
+        [switch]$UseHyperVSET,
+        [switch]$DryRun
+    )
+    
+    $result = [PSCustomObject]@{
+        Success = $false
+        Method = ""
+        TeamName = $TeamName
+        Members = $Members
+        Message = ""
+        VirtualAdapter = $null
+    }
+    
+    # Validate members exist
+    foreach ($member in $Members) {
+        $adapter = Get-NetAdapter -Name $member -EA SilentlyContinue
+        if (-not $adapter) {
+            $result.Message = "Adapter nicht gefunden: $member"
+            return $result
+        }
+    }
+    
+    if ($Members.Count -lt 2) {
+        $result.Message = "Mindestens 2 NICs erforderlich fuer Teaming"
+        return $result
+    }
+    
+    # Determine method
+    $useLBFO = (Get-Command New-NetLbfoTeam -EA SilentlyContinue) -and -not $UseHyperVSET
+    $hyperv = Get-WindowsOptionalFeature -Online -FeatureName Microsoft-Hyper-V -EA SilentlyContinue
+    $useHyperV = $hyperv -and $hyperv.State -eq 'Enabled'
+    
+    if ($DryRun) {
+        if ($useLBFO) {
+            $result.Method = "LBFO"
+            $result.Message = "[DryRun] Wuerde LBFO Team '$TeamName' erstellen mit: $($Members -join ', ')"
+        } elseif ($useHyperV) {
+            $result.Method = "Hyper-V SET"
+            $result.Message = "[DryRun] Wuerde Hyper-V SET vSwitch '$TeamName' erstellen mit: $($Members -join ', ')"
+        } else {
+            $result.Message = "[DryRun] Kein Teaming-Mechanismus verfuegbar. Aktiviere Hyper-V oder entsperre LBFO."
+        }
+        $result.Success = $true
+        return $result
+    }
+    
+    try {
+        if ($useLBFO) {
+            # Use native LBFO (Windows Server or unlocked)
+            $result.Method = "LBFO"
+            
+            $lbfoMode = switch ($Mode) {
+                'SwitchIndependent' { 'SwitchIndependent' }
+                'LACP' { 'Lacp' }
+                'Static' { 'Static' }
+            }
+            
+            New-NetLbfoTeam -Name $TeamName -TeamMembers $Members -TeamingMode $lbfoMode -LoadBalancingAlgorithm $LoadBalancing -Confirm:$false
+            
+            $team = Get-NetLbfoTeam -Name $TeamName -EA SilentlyContinue
+            if ($team) {
+                $result.Success = $true
+                $result.VirtualAdapter = $team.TeamNics
+                $result.Message = "LBFO Team '$TeamName' erfolgreich erstellt!"
+            }
+            
+        } elseif ($useHyperV) {
+            # Use Hyper-V SET
+            $result.Method = "Hyper-V SET"
+            
+            # Create SET-enabled vSwitch
+            New-VMSwitch -Name $TeamName -NetAdapterName $Members -EnableEmbeddedTeaming $true -AllowManagementOS $true -EA Stop
+            
+            # Set load balancing if supported
+            $vmSwitch = Get-VMSwitch -Name $TeamName -EA SilentlyContinue
+            if ($vmSwitch) {
+                $result.Success = $true
+                $result.VirtualAdapter = "vEthernet ($TeamName)"
+                $result.Message = "Hyper-V SET vSwitch '$TeamName' erfolgreich erstellt!"
+            }
+            
+        } else {
+            $result.Message = "Kein Teaming-Mechanismus verfuegbar. Optionen:`n" +
+                "1. Aktiviere Hyper-V: Enable-WindowsOptionalFeature -Online -FeatureName Microsoft-Hyper-V-All`n" +
+                "2. Nutze Intel/Realtek Vendor-Teaming (falls verfuegbar)"
+        }
+    } catch {
+        $result.Message = "Fehler beim Erstellen: $($_.Exception.Message)"
+    }
+    
+    return $result
+}
+
+function Remove-TGFNICTeam {
+    <#
+    .SYNOPSIS
+        Remove a NIC Team (LBFO or Hyper-V SET)
+    #>
+    [CmdletBinding()]
+    param(
+        [Parameter(Mandatory)]
+        [string]$TeamName,
+        [switch]$Force
+    )
+    
+    $result = @{
+        Success = $false
+        Message = ""
+    }
+    
+    try {
+        # Try LBFO first
+        $lbfoTeam = Get-NetLbfoTeam -Name $TeamName -EA SilentlyContinue
+        if ($lbfoTeam) {
+            Remove-NetLbfoTeam -Name $TeamName -Confirm:(-not $Force)
+            $result.Success = $true
+            $result.Message = "LBFO Team '$TeamName' entfernt"
+            return $result
+        }
+        
+        # Try Hyper-V vSwitch
+        $vmSwitch = Get-VMSwitch -Name $TeamName -EA SilentlyContinue
+        if ($vmSwitch) {
+            Remove-VMSwitch -Name $TeamName -Force:$Force
+            $result.Success = $true
+            $result.Message = "Hyper-V SET vSwitch '$TeamName' entfernt"
+            return $result
+        }
+        
+        $result.Message = "Team '$TeamName' nicht gefunden"
+        
+    } catch {
+        $result.Message = "Fehler: $($_.Exception.Message)"
+    }
+    
+    return $result
+}
+
+function Get-TGFNICBondingReport {
+    <#
+    .SYNOPSIS
+        Generate a detailed NIC Bonding capability report
+    #>
+    [CmdletBinding()]
+    param()
+    
+    $status = Get-TGFNICBondingStatus
+    
+    $report = @"
+
+╔═══════════════════════════════════════════════════════════════════════════════╗
+║                    🔗 TGF NIC BONDING / TEAMING REPORT                        ║
+╚═══════════════════════════════════════════════════════════════════════════════╝
+
+VERFÜGBARE TEAMING-METHODEN:
+─────────────────────────────────────────────────────────────────────────────────
+  LBFO (Native Windows):     $(if ($status.LBFOAvailable) { '✅ Verfügbar' } else { '❌ Nicht verfügbar (nur Server)' })
+  Hyper-V SET:               $(if ($status.HyperVAvailable) { '✅ Verfügbar' } else { '❌ Hyper-V nicht aktiviert' })
+  Intel ANS:                 $(if ($status.IntelANSAvailable) { '✅ Erkannt' } else { '❌ Nicht installiert' })
+
+PHYSISCHE NETZWERKADAPTER:
+─────────────────────────────────────────────────────────────────────────────────
+"@
+
+    foreach ($nic in $status.AvailableNICs) {
+        $statusIcon = if ($nic.Status -eq 'Up') { '🟢' } else { '🔴' }
+        $report += "  $statusIcon $($nic.Name.PadRight(20)) | $($nic.Speed.PadRight(12)) | $($nic.Description)`n"
+    }
+    
+    if ($status.BondableNICs.Count -gt 0) {
+        $report += @"
+
+BONDING-MÖGLICHKEITEN:
+─────────────────────────────────────────────────────────────────────────────────
+"@
+        foreach ($group in $status.BondableNICs) {
+            $report += "  ⚡ $($group.Count)x $($group.Speed) NICs können gebondet werden:`n"
+            $report += "     → $($group.NICs -join ', ')`n"
+        }
+    }
+    
+    if ($status.LBFOTeams.Count -gt 0 -or $status.HyperVSETTeams.Count -gt 0) {
+        $report += @"
+
+AKTIVE TEAMS:
+─────────────────────────────────────────────────────────────────────────────────
+"@
+        foreach ($team in $status.LBFOTeams) {
+            $report += "  🔗 [LBFO] $($team.Name) - $($team.TeamingMode) - $($team.Status)`n"
+            $report += "     Members: $($team.Members -join ', ')`n"
+        }
+        foreach ($team in $status.HyperVSETTeams) {
+            $report += "  🔗 [SET] $($team.Name) - $($team.Type)`n"
+            $report += "     Members: $($team.TeamMembers -join ', ')`n"
+        }
+    }
+    
+    $report += @"
+
+EMPFEHLUNGEN:
+─────────────────────────────────────────────────────────────────────────────────
+"@
+    foreach ($rec in $status.Recommendations) {
+        $report += "  → $rec`n"
+    }
+    
+    if (-not $status.HyperVAvailable -and -not $status.LBFOAvailable) {
+        $report += @"
+
+💡 TIPP: Um NIC Bonding zu aktivieren:
+   1. Hyper-V installieren (empfohlen):
+      Enable-WindowsOptionalFeature -Online -FeatureName Microsoft-Hyper-V-All
+   2. Nach Neustart: New-TGFNICTeam -TeamName 'Bond0' -Members 'NIC1','NIC2'
+"@
+    }
+    
+    return $report
+}
+
 function Get-TGFSecretCredits {
     <#
     .SYNOPSIS
@@ -1976,6 +3478,19 @@ if ($MyInvocation.MyCommand.ScriptBlock.Module) {
         'Get-TGFNICProperties',
         'Invoke-TGFUltraNICTuning',
         'Get-TGFNICTuningReport',
+        'Get-TGFActiveNIC',
+        'Invoke-TGFAutoTune',
+        # Hardcore 10GbE
+        'Invoke-TGFHardcoreNICTuning',
+        'Set-TGFCongestionProvider',
+        'Get-TGFTCPStackStatus',
+        'Get-TGFInterfaceTCPSettings',
+        # NIC Bonding/Teaming
+        'Get-TGFNICBondingStatus',
+        'Enable-TGFNICBondingLBFO',
+        'New-TGFNICTeam',
+        'Remove-TGFNICTeam',
+        'Get-TGFNICBondingReport',
         # Easter Eggs
         'Invoke-TGFKonamiCode',
         'Invoke-TGFMatrixMode',

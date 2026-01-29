@@ -423,6 +423,7 @@ $XAML = @"
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto"/>
                             <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
                             <RowDefinition Height="*"/>
                         </Grid.RowDefinitions>
                         
@@ -454,8 +455,74 @@ $XAML = @"
                             </Border>
                         </UniformGrid>
                         
+                        <!-- 🥋 SMART OPTIMIZATION - Hero Button -->
+                        <Border Grid.Row="1" CornerRadius="16" Padding="25" Margin="0,0,0,20" BorderBrush="#a855f7" BorderThickness="2">
+                            <Border.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                    <GradientStop Color="#7c3aed" Offset="0"/>
+                                    <GradientStop Color="#db2777" Offset="1"/>
+                                </LinearGradientBrush>
+                            </Border.Background>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                
+                                <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                                    <TextBlock x:Name="SmartOptTitle" Text="🥋 System-Spezifische Optimierung" Foreground="White" FontSize="22" FontWeight="Bold"/>
+                                    <TextBlock x:Name="SmartOptDesc" Text="Scannt CPU, GPU, RAM, Netzwerk, Windows und installierte Software. Wendet automatisch die optimalen Tweaks für dein System an - sicher und ohne Risiko." Foreground="#e0e0e0" FontSize="13" TextWrapping="Wrap" Margin="0,8,0,0" MaxWidth="600"/>
+                                    <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+                                        <Border Background="#1a1a2e" CornerRadius="8" Padding="12,6" Margin="0,0,10,0" BorderBrush="#ffffff40" BorderThickness="1">
+                                            <TextBlock x:Name="SmartOptTag1" Text="⏱️ ~3-5 Minuten" Foreground="White" FontSize="12" FontWeight="Bold"/>
+                                        </Border>
+                                        <Border Background="#1a1a2e" CornerRadius="8" Padding="12,6" Margin="0,0,10,0" BorderBrush="#ffffff40" BorderThickness="1">
+                                            <TextBlock x:Name="SmartOptTag2" Text="🛡️ Sicher" Foreground="White" FontSize="12" FontWeight="Bold"/>
+                                        </Border>
+                                        <Border Background="#1a1a2e" CornerRadius="8" Padding="12,6" BorderBrush="#ffffff40" BorderThickness="1">
+                                            <TextBlock x:Name="SmartOptTag3" Text="🔄 Backup inkl." Foreground="White" FontSize="12" FontWeight="Bold"/>
+                                        </Border>
+                                    </StackPanel>
+                                </StackPanel>
+                                
+                                <Button x:Name="BtnSmartOptimize" Grid.Column="1" Width="200" Height="75" Margin="20,0,0,0" FontSize="16" FontWeight="Bold" Cursor="Hand">
+                                    <Button.Template>
+                                        <ControlTemplate TargetType="Button">
+                                            <Border x:Name="border" CornerRadius="14" BorderBrush="#ffffff60" BorderThickness="2">
+                                                <Border.Background>
+                                                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                                        <GradientStop Color="#ffffff" Offset="0"/>
+                                                        <GradientStop Color="#f0f0f0" Offset="1"/>
+                                                    </LinearGradientBrush>
+                                                </Border.Background>
+                                                <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                                                    <TextBlock Text="🚀" FontSize="32" HorizontalAlignment="Center" Margin="0,0,0,6" Foreground="#7c3aed"/>
+                                                    <TextBlock x:Name="BtnSmartOptText" Text="Jetzt optimieren" Foreground="#7c3aed" FontWeight="Bold" FontSize="14" HorizontalAlignment="Center"/>
+                                                </StackPanel>
+                                                <Border.Effect>
+                                                    <DropShadowEffect Color="#ffffff" BlurRadius="15" ShadowDepth="0" Opacity="0.6"/>
+                                                </Border.Effect>
+                                            </Border>
+                                            <ControlTemplate.Triggers>
+                                                <Trigger Property="IsMouseOver" Value="True">
+                                                    <Setter TargetName="border" Property="Background">
+                                                        <Setter.Value>
+                                                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                                                <GradientStop Color="#ffffff" Offset="0"/>
+                                                                <GradientStop Color="#e0e0e0" Offset="1"/>
+                                                            </LinearGradientBrush>
+                                                        </Setter.Value>
+                                                    </Setter>
+                                                </Trigger>
+                                            </ControlTemplate.Triggers>
+                                        </ControlTemplate>
+                                    </Button.Template>
+                                </Button>
+                            </Grid>
+                        </Border>
+                        
                         <!-- Quick Actions -->
-                        <Border Grid.Row="1" Background="$($script:theme.SecondaryBg)" CornerRadius="10" Padding="20" Margin="0,0,0,20" BorderBrush="$($script:theme.BorderColor)" BorderThickness="1">
+                        <Border Grid.Row="2" Background="$($script:theme.SecondaryBg)" CornerRadius="10" Padding="20" Margin="0,0,0,20" BorderBrush="$($script:theme.BorderColor)" BorderThickness="1">
                             <StackPanel>
                                 <TextBlock Text="⚡ Quick Actions" Foreground="$($script:theme.TextPrimary)" FontSize="18" FontWeight="Bold" Margin="0,0,0,15"/>
                                 <WrapPanel>
@@ -470,8 +537,41 @@ $XAML = @"
                             </StackPanel>
                         </Border>
                         
+                        <!-- Before/After Comparison -->
+                        <Border Grid.Row="3" Background="$($script:theme.SecondaryBg)" CornerRadius="10" Padding="20" Margin="0,0,0,20" BorderBrush="$($script:theme.BorderColor)" BorderThickness="1" x:Name="ComparisonWidget" Visibility="Collapsed">
+                            <StackPanel>
+                                <TextBlock Text="📊 Leistungsvergleich" Foreground="$($script:theme.TextPrimary)" FontSize="18" FontWeight="Bold" Margin="0,0,0,15"/>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    
+                                    <Border Grid.Column="0" Background="#1e1e1e" CornerRadius="8" Padding="15">
+                                        <StackPanel>
+                                            <TextBlock Text="VOR Tweaks" Foreground="#6b7280" FontWeight="Bold" HorizontalAlignment="Center" Margin="0,0,0,10"/>
+                                            <TextBlock x:Name="CompareBeforeScore" Text="---" Foreground="#9ca3af" FontSize="32" FontWeight="Bold" HorizontalAlignment="Center"/>
+                                        </StackPanel>
+                                    </Border>
+                                    
+                                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="20,0">
+                                        <TextBlock Text="→" FontSize="32" Foreground="#a855f7" HorizontalAlignment="Center"/>
+                                        <TextBlock x:Name="CompareImprovement" Text="+0%" Foreground="#4ade80" FontWeight="Bold" FontSize="16" HorizontalAlignment="Center" Margin="0,5,0,0"/>
+                                    </StackPanel>
+                                    
+                                    <Border Grid.Column="2" Background="#1e1e1e" CornerRadius="8" Padding="15">
+                                        <StackPanel>
+                                            <TextBlock Text="NACH Tweaks" Foreground="#4ade80" FontWeight="Bold" HorizontalAlignment="Center" Margin="0,0,0,10"/>
+                                            <TextBlock x:Name="CompareAfterScore" Text="---" Foreground="#4ade80" FontSize="32" FontWeight="Bold" HorizontalAlignment="Center"/>
+                                        </StackPanel>
+                                    </Border>
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+                        
                         <!-- Benchmark Status -->
-                        <Border Grid.Row="2" Background="$($script:theme.SecondaryBg)" CornerRadius="10" Padding="20" BorderBrush="$($script:theme.BorderColor)" BorderThickness="1">
+                        <Border Grid.Row="4" Background="$($script:theme.SecondaryBg)" CornerRadius="10" Padding="20" BorderBrush="$($script:theme.BorderColor)" BorderThickness="1">
                             <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*"/>
@@ -953,14 +1053,14 @@ $XAML = @"
                                 </StackPanel>
                             </Border>
                             
-                            <!-- TGF TCP/NIC Optimizer -->
-                            <Border Background="#1a1a2e" CornerRadius="10" Padding="15" Margin="5" Width="200" BorderBrush="#9333ea" BorderThickness="2">
+                            <!-- Ultra Instinct NIC Tuner Quick Access -->
+                            <Border Background="#1a1a2e" CornerRadius="10" Padding="15" Margin="5" Width="200" BorderBrush="#f59e0b" BorderThickness="2">
                                 <StackPanel>
-                                    <TextBlock Text="🌐 TGF Netzwerk-Optimizer" Foreground="$($script:theme.TextPrimary)" FontSize="14" FontWeight="Bold"/>
-                                    <TextBlock Text="Optimiert alle NICs für Gaming" Foreground="$($script:theme.TextSecondary)" FontSize="11" TextWrapping="Wrap" Margin="0,5,0,10"/>
+                                    <TextBlock Text="⚡ Ultra Instinct NIC" Foreground="#f59e0b" FontSize="14" FontWeight="Bold"/>
+                                    <TextBlock Text="Vendor-optimiertes NIC Tuning" Foreground="$($script:theme.TextSecondary)" FontSize="11" TextWrapping="Wrap" Margin="0,5,0,10"/>
                                     <StackPanel Orientation="Horizontal">
-                                        <Button x:Name="BtnTGFNetOptimize" Content="Optimieren" Padding="8,5" Background="#9333ea" Foreground="White" Margin="0,0,5,0"/>
-                                        <Button x:Name="BtnTGFNetDryRun" Content="Test" Padding="8,5"/>
+                                        <Button x:Name="BtnTGFNetOptimize" Content="⚡ Tunen" Padding="8,5" Background="#f59e0b" Foreground="Black" FontWeight="Bold" Margin="0,0,5,0"/>
+                                        <Button x:Name="BtnTGFNetDryRun" Content="Backup" Padding="8,5"/>
                                     </StackPanel>
                                 </StackPanel>
                             </Border>
@@ -1503,15 +1603,46 @@ $XAML = @"
                     
                     <!-- Actions -->
                     <Grid Grid.Row="3" Margin="0,15,0,0">
-                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Left">
-                            <Button x:Name="BtnNICAnalyze" Content="🔍 Analysieren" Padding="20,10" Margin="0,0,10,0"/>
-                            <Button x:Name="BtnNICTuneNormal" Content="🎯 Standard Tuning" Style="{StaticResource AccentButton}" Padding="20,10" Margin="0,0,10,0"/>
-                            <Button x:Name="BtnNICTuneAggressive" Content="⚡ Ultra Instinct Tuning" Padding="20,10" Background="#f97316" Foreground="White"/>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+                        
+                        <!-- Primary Action (Hero) -->
+                        <StackPanel Grid.Row="0" Margin="0,0,0,15">
+                            <Button x:Name="BtnNICAutoTune" Content="🚀 AUTO-TUNE" Padding="30,15" Background="#10b981" Foreground="White" FontWeight="Bold" FontSize="16" HorizontalAlignment="Stretch"/>
+                            <TextBlock Text="Automatische Erkennung und Optimierung des aktiven Netzwerkadapters" Foreground="$($script:theme.TextSecondary)" FontSize="11" Margin="0,5,0,0" HorizontalAlignment="Center"/>
                         </StackPanel>
-                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                            <CheckBox x:Name="ChkNICDryRun" Content="Dry-Run (nur zeigen)" Foreground="$($script:theme.TextSecondary)" VerticalAlignment="Center" Margin="0,0,15,0"/>
-                            <Button x:Name="BtnNICReport" Content="📄 Report erstellen" Padding="15,10"/>
+                        
+                        <!-- Secondary Actions (Tuning Options) -->
+                        <StackPanel Grid.Row="1" Margin="0,0,0,15">
+                            <TextBlock Text="Manuelle Optimierung:" Foreground="$($script:theme.TextPrimary)" FontWeight="Bold" Margin="0,0,0,8"/>
+                            <StackPanel Orientation="Horizontal">
+                                <Button x:Name="BtnNICAnalyze" Content="🔍 Analysieren" Padding="15,8" Margin="0,0,8,0"/>
+                                <Button x:Name="BtnNICTuneNormal" Content="🎯 Standard" Padding="15,8" Margin="0,0,8,0"/>
+                                <Button x:Name="BtnNICTuneAggressive" Content="⚡ Aggressive" Padding="15,8" Background="#f97316" Foreground="White" Margin="0,0,8,0"/>
+                                <Button x:Name="BtnNICHardcore" Content="🔥 HARDCORE 10GbE" Padding="15,8" Background="#dc2626" Foreground="White" FontWeight="Bold" ToolTip="Kernel-Level TCP/WFP Optimierung für 10GbE"/>
+                            </StackPanel>
                         </StackPanel>
+                        
+                        <!-- Tertiary Actions (Tools & Settings) -->
+                        <Grid Grid.Row="2">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0" Orientation="Horizontal">
+                                <Button x:Name="BtnNICLatencyTest" Content="📶 Latenz" Padding="12,6" Margin="0,0,8,0" FontSize="12"/>
+                                <Button x:Name="BtnNICBonding" Content="🔗 Bonding" Padding="12,6" Background="#6366f1" Foreground="White" Margin="0,0,8,0" FontSize="12" ToolTip="Link Aggregation / Teaming"/>
+                                <Button x:Name="BtnNICReport" Content="📄 Report" Padding="12,6" Margin="0,0,8,0" FontSize="12"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Orientation="Horizontal">
+                                <Button x:Name="BtnNICBackup" Content="💾 Backup" Padding="12,6" Margin="0,0,8,0" FontSize="12"/>
+                                <Button x:Name="BtnNICRestore" Content="🔄 Restore" Padding="12,6" Margin="0,0,15,0" FontSize="12"/>
+                                <CheckBox x:Name="ChkNICDryRun" Content="Dry-Run" Foreground="$($script:theme.TextSecondary)" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Grid>
                     </Grid>
                 </Grid>
                     </TabItem>
@@ -1549,7 +1680,8 @@ $XAML = @"
                                 <!-- Benchmark Buttons -->
                                 <Button x:Name="BtnBenchmarkBefore" Content="📏 Benchmark VOR Tweaks" Margin="0,0,0,10" Padding="15,12"/>
                                 <Button x:Name="BtnBenchmarkAfter" Content="🚀 Benchmark NACH Tweaks" Margin="0,0,0,10" Padding="15,12" Background="#4ade80"/>
-                                <Button x:Name="BtnBenchmarkCompare" Content="[D] Vergleichen" Margin="0,0,0,20" Padding="15,12" Background="#facc15" Foreground="Black"/>
+                                <Button x:Name="BtnBenchmarkCompare" Content="[D] Vergleichen" Margin="0,0,0,10" Padding="15,12" Background="#facc15" Foreground="Black"/>
+                                <Button x:Name="BtnBenchmarkCancel" Content="❌ Abbrechen" Margin="0,0,0,20" Padding="15,12" Background="#dc2626" Foreground="White" Visibility="Collapsed"/>
                                 
                                 <!-- Last Results -->
                                 <TextBlock Text="Letztes Ergebnis:" Foreground="$($script:theme.TextPrimary)" FontWeight="Bold" Margin="0,10,0,10"/>
@@ -1829,7 +1961,7 @@ $XAML = @"
                         </StackPanel>
                         <TextBlock Text="The Ultimate Windows Tweaker" FontSize="16" Foreground="$($script:theme.TextSecondary)" HorizontalAlignment="Center" Margin="0,5,0,15"/>
                         
-                        <TextBlock Text="Version 5.0.0" Foreground="#ec4899" HorizontalAlignment="Center"/>
+                        <TextBlock Text="Version 5.0.3" Foreground="#ec4899" HorizontalAlignment="Center"/>
                         <TextBlock Text="Windows 10/11/LTSC Compatible" Foreground="$($script:theme.TextSecondary)" HorizontalAlignment="Center" Margin="0,5,0,20"/>
                         
                         <!-- Tweak Statistics -->
@@ -1921,7 +2053,7 @@ $XAML = @"
                 <StackPanel Grid.Column="3" Orientation="Horizontal">
                     <TextBlock Text="Admin: " Foreground="$($script:theme.TextSecondary)" VerticalAlignment="Center" FontSize="11"/>
                     <TextBlock x:Name="AdminStatus" Text="✓" Foreground="#22c55e" VerticalAlignment="Center" Margin="0,0,12,0" FontSize="11"/>
-                    <TextBlock x:Name="VersionText" Text="v5.0.0" Foreground="#6b7280" VerticalAlignment="Center" FontSize="11"/>
+                    <TextBlock x:Name="VersionText" Text="v5.0.3" Foreground="#6b7280" VerticalAlignment="Center" FontSize="11"/>
                 </StackPanel>
                 
                 <!-- Copyright Row -->

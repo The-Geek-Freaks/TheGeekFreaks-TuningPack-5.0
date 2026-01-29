@@ -6,7 +6,7 @@
   <p>🎯 <strong>1500+ Tweaks</strong> • <strong>101 Categories</strong> • <strong>90+ Compatibility Rules</strong> • <strong>Fully Reversible</strong></p>
   <p>Professional system optimization for gamers, streamers, content creators, and power users.</p>
 
-  ![Downloads](https://img.shields.io/github/downloads/TheGeekFreaks-TuningPack-5.0/TGF-Tuning-Pack/total)
+  ![Downloads](https://img.shields.io/github/downloads/The-Geek-Freaks/TGF-Tuning-Pack/total)
   ![Version](https://img.shields.io/badge/Version-5.0.0-purple)
   ![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011%20%7C%20LTSC-blue)
   ![PowerShell](https://img.shields.io/badge/PowerShell-5.1+-blue)
@@ -688,36 +688,6 @@ This software is provided "AS IS" without warranty. Use at your own risk.
 - **Alexander Zuber-Jatzke** — Only Developer
 
 Inspired by: AtlasOS, ReviOS, SophiApp, Chris Titus Tech
-
----
-
-## 💬 Trusted by the Community
-
-<div align="center">
-
-![GitHub Downloads](https://img.shields.io/github/downloads/The-Geek-Freaks/TheGeekFreaks-TuningPack-5.0/total?style=for-the-badge&color=purple&logo=github)
-![Discord Members](https://img.shields.io/discord/397127284114325504?style=for-the-badge&logo=discord&label=Community&color=7289DA)
-![GitHub Stars](https://img.shields.io/github/stars/The-Geek-Freaks/TheGeekFreaks-TuningPack-5.0?style=for-the-badge&color=yellow&logo=github)
-
-### What Users Say
-
-> ⭐⭐⭐⭐⭐ **"Best Windows tweaker I've ever used!"**  
-> *"The compatibility system saved me from an anti-cheat ban. No other tool has this."*  
-> — Reddit r/Windows11
-
-> ⭐⭐⭐⭐⭐ **"Finally, a tweaker that doesn't break my games!"**  
-> *"I can finally optimize Windows without worrying about Valorant bans."*  
-> — Discord Community Member
-
-> ⭐⭐⭐⭐⭐ **"1,580 tweaks is insane!"**  
-> *"Chris Titus has 300, this has 1,580. The difference is night and day."*  
-> — YouTube Comment
-
-### Join Thousands of Users
-
-**15,000+ Downloads** • **2,500+ Discord Members** • **500+ GitHub Stars**
-
-</div>
 
 ---
 

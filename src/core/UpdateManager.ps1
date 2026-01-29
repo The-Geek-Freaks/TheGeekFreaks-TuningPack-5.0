@@ -7,7 +7,7 @@
     Handles automatic updates from CDN and news loading from Markdown files.
 .NOTES
     Author: TheGeekFreaks Team
-    Version: 5.0.0
+    Version: 5.0.3
 #>
 
 $script:UpdateRoot = $PSScriptRoot
@@ -21,7 +21,7 @@ $script:UpdateConfig = @{
     NewsApiUrl = "https://tp5.tgfsense.work/news"
     LocalCachePath = Join-Path $env:LOCALAPPDATA "TGF5\cache"
     LocalUpdatePath = Join-Path $env:LOCALAPPDATA "TGF5\updates"
-    CurrentVersion = "5.0.0"
+    CurrentVersion = "5.0.3"
 }
 
 #region News System

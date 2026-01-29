@@ -5,6 +5,112 @@ All notable changes to TGF Tuning Pack 5.0 will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [5.0.3] - 2026-01-29
+
+### 🔥 Major Features
+
+#### Added
+- **🥋 Smart Optimization** - AI-like system analysis with automatic optimal tweaks
+  - Full hardware scan (CPU, GPU, RAM, Storage, Network)
+  - Software profile detection (Gaming, Creative, Developer)
+  - Intelligent tweak selection based on system profile
+  - Automatic Hardcore 10GbE activation for high-speed NICs
+  - Progress tracking with real-time UI updates
+  - Automatic backup creation
+
+- **🔥 Hardcore 10GbE NIC Optimization** - Kernel-level network tweaks
+  - Phase 1: WFP Stealth Mode disable, Network Throttling OFF, SystemResponsiveness = 0
+  - Phase 2: TCP Stack (Autotuning experimental, Heuristics OFF, ECN, DCA/DDIO, RSS, Timestamps)
+  - Phase 3: Per-Interface (TcpAckFrequency=1, TcpDelAckTicks=0, TCPNoDelay=1)
+  - Phase 4: Hardware (Receive/Transmit Descriptors maximized, PacketDirect)
+  - Automatic registry backup before changes
+  - Integrated into Smart Optimization for 10GbE+ NICs
+
+- **🔗 NIC Bonding/Teaming** - Link Aggregation for Windows 10/11
+  - Hyper-V SET (Switch Embedded Teaming) support
+  - LBFO (Load Balancing Failover) detection
+  - Automatic Hyper-V installation wizard
+  - Bondable NIC detection (same speed/media type)
+  - Team creation with LACP/Static/SwitchIndependent modes
+  - Intel ANS detection
+
+- **🎓 Interactive Onboarding Tour** - First-time user guidance
+  - 6-step guided tour (60 seconds)
+  - Feature highlights with tab switching
+  - Bilingual (DE/EN)
+  - Auto-skip after first completion
+
+- **📊 Before/After Comparison Widget** - Visual performance tracking
+  - Dashboard widget showing score improvement
+  - Percentage gain calculation
+  - Auto-show after both benchmarks completed
+
+- **🏆 Social Features & Achievements**
+  - Achievement system (First Steps, Benchmark Master, Network Ninja, etc.)
+  - Share scores to clipboard
+  - Community statistics API integration
+
+#### Improved
+- **🎚️ Toggle-Switches** - Now directly apply/undo tweaks on click
+  - Race condition prevention (disable during operation)
+  - Real-time status feedback
+  - Automatic journal entries
+
+- **📝 Journal System** - Unified schema for all operations
+  - NIC Tuning now writes journal entries
+  - Hardcore NIC Tuning tracked
+  - Smart Optimization logged
+  - Type-based filtering (Tweak, NIC, HardcoreNIC, SmartOpt, Profile)
+
+- **🎨 UI/UX Enhancements**
+  - Breadcrumb navigation for context awareness
+  - NIC Tuner button hierarchy (Hero → Secondary → Tertiary)
+  - Smart Optimization button redesigned (better contrast)
+  - Tags with dark background for readability
+  - Rocket emoji visible in buttons
+
+- **📊 Benchmark Improvements**
+  - Cancel button for aborting running benchmarks
+  - GPU benchmark intensified (4 threads, 2048px bitmaps, 8 seconds)
+  - Fixed CPU multi-thread result aggregation
+  - Fixed CallDepthOverflow recursion bug
+  - Removed circular dependency (local Get-TGFSystemInfo)
+
+#### Fixed
+- **PowerShell 5.1 Compatibility** - Removed ternary operators (?:)
+- **XAML Syntax** - Fixed CSS linear-gradient → WPF LinearGradientBrush
+- **Variable Parsing** - Fixed `$profileName:` → `${profileName}:`
+- **Duplicate XAML** - Removed duplicate Border.Background elements
+- **Missing Imports** - Added SystemProbe.ps1 import to MainWindow.ps1
+- **Benchmark Errors** - Fixed Get-TGFSystemInfo not found
+- **Smart Optimization Crash** - Fixed runspace module loading order
+- **Input Validation** - Added regex validation for NIC Bonding team names
+
+#### Security
+- **Registry Backup** - Automatic backup before Hardcore NIC tweaks
+- **Input Validation** - Prevent injection attacks in user inputs
+- **Edge-Case Handling** - Checks for no NICs, VPN-only adapters
+
+### 🧪 Testing & Quality
+
+#### Added
+- **Unit Tests** - Pester framework tests for core functions (`tests/Core.Tests.ps1`)
+- **Code Quality Audit** - 5-department professional review
+
+### 📚 Documentation
+
+#### Added
+- **JournalSchema.ps1** - Unified journal entry format documentation
+- **OnboardingTour.ps1** - Interactive tutorial system
+- **SocialFeatures.ps1** - Achievements and sharing functionality
+- **BenchmarkCancelHandler.ps1** - Modular cancel logic
+
+#### Updated
+- **README.md** - Documented all new features
+- **Version bumped** - 5.0.0 → 5.0.3
+
+---
+
 ## [5.0.2] - 2026-01-27
 
 ### 🔄 Major Infrastructure Update
