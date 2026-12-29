@@ -7,13 +7,14 @@ function Get-TGFParityAppxDefinitions {
  $text=[IO.File]::ReadAllText($path,[Text.UTF8Encoding]::new($false,$true)).Replace([string][char]13,'')
  $sha=[Security.Cryptography.SHA256]::Create()
  try{$digest=[BitConverter]::ToString($sha.ComputeHash([Text.Encoding]::UTF8.GetBytes($text))).Replace('-','')}finally{$sha.Dispose()}
- if($digest -cne 'AEC8785A2D348CF8FD8B1C4B45952682CBD4E3F53B5EFB5830DE1BE9078C28D8'){throw 'Aktionsdaten stimmen nicht mit der geprüften Version überein.'}
+ if($digest -cne 'A393A8F3DE879AE5D6D3DFF611B84724AE7AF08BA08D20AE6A3E54A9CD8CE0F4'){throw 'Aktionsdaten stimmen nicht mit der geprüften Version überein.'}
  $data=ConvertFrom-Json -InputObject $text -ErrorAction Stop
  if($data.format -cne 'tgf-parity-appx-v1' -or $data.source -cne 'ChrisTitusTech/winutil 26.12.13' -or $data.entries.Count -ne 34){throw 'Unbekannte Katalogversion.'}
  $keys=@{};$ids=@{}
  foreach($e in $data.entries){
-  if($e.key -cnotmatch '\AWPFAppx[A-Za-z0-9._+-]{1,140}\z' -or $e.id -cnotmatch '\A[A-Za-z0-9][A-Za-z0-9._-]{0,148}\z' -or $e.publisher -cnotin @('8wekyb3d8bbwe','yxz26nhyzhsrt') -or $keys.ContainsKey($e.key) -or $ids.ContainsKey($e.id)){throw 'Ungültige Paketdefinition.'}
-  if(($e.publisher -ceq 'yxz26nhyzhsrt') -ne ($e.id -ceq 'Clipchamp.Clipchamp')){throw 'Ungültiger Herausgeber.'}
+  if($e.key -cnotmatch '\AWPFAppx[A-Za-z0-9._+-]{1,140}\z' -or $e.id -cnotmatch '\A[A-Za-z0-9][A-Za-z0-9._-]{0,148}\z' -or $e.publisher -cnotin @('8wekyb3d8bbwe','yxz26nhyzhsrt','cw5n1h2txyewy') -or $keys.ContainsKey($e.key) -or $ids.ContainsKey($e.id)){throw 'Ungültige Paketdefinition.'}
+  $expectedPublisher=if($e.id -ceq 'Clipchamp.Clipchamp'){'yxz26nhyzhsrt'}elseif($e.id -ceq 'MicrosoftWindows.CrossDevice'){'cw5n1h2txyewy'}else{'8wekyb3d8bbwe'}
+  if($e.publisher -cne $expectedPublisher){throw 'Ungültiger Herausgeber.'}
   $keys[$e.key]=$true;$ids[$e.id]=$true
  }
  return $data.entries
@@ -42,7 +43,11 @@ function Test-TGFParityRegistered {
    if($null -eq $p.PSObject.Properties[$field]){throw "Paketmetadatum fehlt: $field"}
   }
   $pattern='\A'+[regex]::Escape($Entry.id)+'_\d+\.\d+\.\d+\.\d+_(?:neutral|x64|x86|arm|arm64)_~?_'+[regex]::Escape($Entry.publisher)+'\z'
-  if($p.PublisherId -cne $Entry.publisher -or $p.IsFramework -or $p.IsResourcePackage -or $p.NonRemovable -or [string]$p.SignatureKind -cnotin @('Store','System') -or $p.PackageFullName -cnotmatch $pattern){throw 'Paketidentität, Signatur oder Entfernbarkeit nicht bestätigt.'}
+  if($p.PublisherId -cne $Entry.publisher){throw "Paketprüfung $($Entry.id): Herausgeber-ID stimmt nicht mit dem Katalog überein."}
+  if($p.IsFramework -or $p.IsResourcePackage){throw "Paketprüfung $($Entry.id): Framework oder Ressourcenpaket wird geschützt."}
+  if($p.NonRemovable){throw "Paketprüfung $($Entry.id): Windows kennzeichnet das Paket als nicht entfernbar."}
+  if([string]$p.SignatureKind -cnotin @('Store','System')){throw "Paketprüfung $($Entry.id): Windows meldet keinen unterstützten Store- oder System-Signaturtyp."}
+  if($p.PackageFullName -cnotmatch $pattern){throw "Paketprüfung $($Entry.id): Vollständiger Paketname entspricht nicht dem erwarteten Identitätsformat."}
  }
  if(!$found.Count){return @()}
  foreach($other in $All){

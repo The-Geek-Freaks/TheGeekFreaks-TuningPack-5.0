@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Windows;
@@ -140,7 +140,7 @@ internal sealed partial class AppShell
             generation++;
             monitor.Stop();
             last=null;
-            if(paused) Find<TextBlock>("Threads").Text="Anzeige pausiert";
+            if(paused) Find<TextBlock>("Threads").Text=L("Anzeige pausiert","Display paused");
         } else if(!monitor.IsEnabled){
             history.Clear();
             DrawSamples();
@@ -170,12 +170,12 @@ internal sealed partial class AppShell
                 last=null;
                 history.Clear();
                 DrawSamples();
-                Find<TextBlock>("Threads").Text="Messung nicht verfügbar";
+                Find<TextBlock>("Threads").Text=L("Messung nicht verfügbar","Measurement unavailable");
                 Find<TextBlock>("CpuValue").Text="–";
                 Meter("Ram",0,0);
                 Meter("Disk",0,0);
                 Find<TextBlock>("Uptime").Text="–";
-                Find<TextBlock>("Threads").ToolTip=error==null?"Messung abgebrochen":error.Message;
+                Find<TextBlock>("Threads").ToolTip=error==null?L("Messung abgebrochen","Measurement canceled"):error.Message;
             }));
         },TaskScheduler.Default);
     }
@@ -203,11 +203,11 @@ internal sealed partial class AppShell
         var text=Find<TextBlock>(key+"Text");
         double percent=ok?(double)(total-free)/total:0;
         fill.Width=Find<Border>(key+"Track").ActualWidth*percent;
-        if(!ok){text.Text="–";text.ToolTip="Daten nicht verfügbar";return;}
+        if(!ok){text.Text="–";text.ToolTip=L("Daten nicht verfügbar","Data unavailable");return;}
         double gib=1073741824d;
         text.Text=key=="Ram" ? String.Format("{0:N1} / {1:N1} GiB",(total-free)/gib,total/gib)
-                            : String.Format("{0:N1} GiB frei",free/gib);
-        text.ToolTip=String.Format("{0:P0} belegt · {1:N1} GiB gesamt",percent,total/gib);
+                            : String.Format(L("{0:N1} GiB frei","{0:N1} GiB free"),free/gib);
+        text.ToolTip=String.Format(L("{0:P0} belegt · {1:N1} GiB gesamt","{0:P0} used · {1:N1} GiB total"),percent,total/gib);
     }
     void ShowSample(ulong[] data)
     {
@@ -219,14 +219,14 @@ internal sealed partial class AppShell
             DrawSamples();
         }
         Find<TextBlock>("CpuValue").Text=double.IsNaN(cpu)?"…":cpu.ToString("0.#")+" %";
-        Find<TextBlock>("Threads").Text=(data[8]==ulong.MaxValue?"CPU":data[8]+" logische CPUs")+"   ·   "+DateTime.Now.ToString("HH:mm:ss");
+        Find<TextBlock>("Threads").Text=(data[8]==ulong.MaxValue?"CPU":data[8]+L(" logische CPUs"," logical CPUs"))+"   ·   "+DateTime.Now.ToString("HH:mm:ss");
         Meter("Ram",data[3],data[4]);
         Meter("Disk",data[7],data[6]);
         var uptime=TimeSpan.FromMilliseconds(data[5]);
         var time=Find<TextBlock>("Uptime");
-        time.Text=String.Format("Seit {0} h {1:00} min",(long)uptime.TotalHours,uptime.Minutes);
-        if(data[9]<=100)time.Text+="  ·  Akku "+data[9]+" %";
-        time.ToolTip=time.Text+" seit dem letzten vollständigen Start";
+        time.Text=String.Format(L("Seit {0} h {1:00} min","Up for {0} h {1:00} min"),(long)uptime.TotalHours,uptime.Minutes);
+        if(data[9]<=100)time.Text+=L("  ·  Akku ","  ·  Battery ")+data[9]+" %";
+        time.ToolTip=time.Text+L(" seit dem letzten vollständigen Start"," since last full startup");
     }
     void DrawSamples()
     {

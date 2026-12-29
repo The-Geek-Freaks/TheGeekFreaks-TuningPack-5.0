@@ -31,7 +31,7 @@ Die Ansicht zeigt 65 gesperrte Altkennungen: 58 bieten eine prüfbare Einzelakti
 
 ## Einstieg und verfügbare Bereiche
 
-Die aktuelle Modulliste umfasst **51 registrierte Module**, darunter **50 Hauptkarten** und eine über das Gaming-Center erreichbare Ansicht. Sie enthält eigene Ansichten für Apps, Windows-Features, Dienste, Update-Richtlinien, Reparatur, Installationsmedien und Umzug. Die Anzahl zählt auch Analyse- und Anleitungsansichten. Sie besagt nicht, dass alle Einträge Aktionen ausführen.
+Die aktuelle Modulliste umfasst **52 registrierte Module**, darunter **51 Hauptkarten** und eine über das Gaming-Center erreichbare Ansicht. Sie enthält eigene Ansichten für Apps, Windows-Features, Dienste, Update-Richtlinien, Reparatur, Installationsmedien und Umzug. Die Anzahl zählt auch Analyse- und Anleitungsansichten. Sie besagt nicht, dass alle Einträge Aktionen ausführen.
 
 **Einfach starten** bündelt zwölf geführte Profile. Daneben bleiben 15 weitere TGF-Profile vorhanden. Die Vorschau zeigt die vorgesehenen Einstellungen vor ihrer Bestätigung. **Apps & Warteschlange** bietet sieben App-Vorlagen für Basis, Browser und Büro, Gaming, Kreativarbeit, Streaming und Audio, Entwicklung sowie Werkzeuge. Eine Vorlage verändert zunächst nur die Auswahl. Ohne aktuelles Inventar bleibt der Installationsstatus unbekannt.
 

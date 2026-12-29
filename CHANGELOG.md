@@ -2,6 +2,14 @@
 
 ## TGF Tuning Pack 5.0 · 29.12.2026
 
+- Sprachwechsel für Deutsch und Englisch, englische README und Suche in beiden Sprachen. Die Auswahl bleibt nach dem Neustart erhalten.
+- Der Einsteigerweg bietet 15 freiwillige Fragen. Die Empfehlung führt zur Vorschau. Die ersten drei Plätze der Messwertlisten sind farblich und mit Namen markiert.
+- DPC- und Interruptzähler, Auswertung von WPA-Einzelereignissen sowie gerätebezogene PCI- und Interrupt-Prüfungen. Keine automatische MSI-Sammeländerung.
+- Die App-Warteschlange bietet Installationsort und Versionswahl für einzelne WinGet-Pakete und prüft nach einer Installation das Inventar.
+- Verbesserte Rücknahme bei Windows-Features, Erkennung von PowerShell 7 als MSIX, WinGet-Registrierung und Update-Reparatur bei gestoppten Diensten.
+- Drei mitgelieferte Plugin-Checklisten und Schutz einer bereits vorhandenen Plugin-Anleitung.
+
+
 - 50 Hauptkarten, ein gemeinsames Gaming-Center mit separaten Cyberpunk-Berichten und direkte Wege zu DNS, Messungen und Toplisten.
 - 22 DNS-Anbieterprofile, 25 Adapterprofile und ein TCP- und UDP-Labor mit 14 einzeln prüfbaren Optionen. Windows und der jeweilige Treiber bestimmen die Verfügbarkeit.
 - Community-Listen für System, CPU, DNS und Profile. Geteilte Einstellungen lassen sich lokal prüfen und als TGF-Profil speichern. Die App sichert den Löschschlüssel vor der Übertragung.

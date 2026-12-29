@@ -33,6 +33,10 @@
       <DockPanel><TextBlock DockPanel.Dock="Right" FontSize="22" Foreground="#D2C0FF" Text="→" VerticalAlignment="Center"/>
        <StackPanel><TextBlock Text="Einstellungen nach Ziel auswählen" Style="{StaticResource Heading}"/><TextBlock Text="Alltag, Spiele oder Arbeit. Bei Abstürzen zuerst den Prüfweg unten nutzen." Style="{StaticResource Small}"/></StackPanel></DockPanel>
      </Button>
+     <Button x:Name="QuestionStart" Background="#263748" Padding="22,18" Margin="0,0,0,12" HorizontalContentAlignment="Stretch">
+      <DockPanel><TextBlock DockPanel.Dock="Right" FontSize="22" Foreground="#9FE7D8" Text="→" VerticalAlignment="Center"/>
+       <StackPanel><TextBlock Text="15 Fragen für passende Ziele" Style="{StaticResource Heading}"/><TextBlock Text="Freiwillig: Fragen überspringen, Antworten ändern und eine begründete Auswahl erhalten." Style="{StaticResource Small}"/></StackPanel></DockPanel>
+     </Button>
      <Button x:Name="Unsure" Background="#192E34" Padding="22,18" Margin="0,0,0,12" HorizontalContentAlignment="Stretch">
       <DockPanel><TextBlock DockPanel.Dock="Right" FontSize="22" Foreground="#52E2A3" Text="→" VerticalAlignment="Center"/>
        <StackPanel><TextBlock Text="Er stürzt ab, hängt oder ich bin unsicher" Style="{StaticResource Heading}"/><TextBlock Text="Ich möchte zuerst prüfen, was los ist. Dieser Weg ändert nichts." Style="{StaticResource Small}"/></StackPanel></DockPanel>
@@ -47,6 +51,22 @@
      </Button>
     </StackPanel>
    </ScrollViewer>
+   <StackPanel x:Name="Questions" Visibility="Collapsed">
+    <TextBlock x:Name="QuestionText" FontSize="21" FontWeight="SemiBold" Foreground="White" Margin="0,4,0,12"/>
+    <TextBlock Text="Wähle Ja oder Nein. Du kannst jede Frage überspringen; deine Antworten bleiben nur in diesem Fenster." Style="{StaticResource Small}" Margin="0,0,0,12"/>
+    <ListBox x:Name="QuestionAnswers" SelectedIndex="2" Background="Transparent" BorderThickness="0" AutomationProperties.Name="Antwort auswählen">
+     <ListBoxItem Content="Ja" Tag="Yes"/><ListBoxItem Content="Nein" Tag="No"/><ListBoxItem Content="Überspringen" Tag="Skip"/>
+    </ListBox>
+   </StackPanel>
+   <DockPanel x:Name="QuestionResults" Visibility="Collapsed">
+    <StackPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+     <TextBlock x:Name="QuestionResultText" Foreground="#DCD6F7"/>
+     <WrapPanel Margin="0,10,0,0"><Button x:Name="QuestionSafety" Content="Stabilität prüfen →" Background="#226054" Visibility="Collapsed"/><Button x:Name="QuestionOther" Content="Alle Ziele ansehen →"/></WrapPanel>
+    </StackPanel>
+    <ListBox x:Name="QuestionList" Background="Transparent" BorderThickness="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.VerticalScrollBarVisibility="Auto" AutomationProperties.Name="Empfohlenes Ziel auswählen">
+     <ListBox.ItemTemplate><DataTemplate><StackPanel><TextBlock Text="{Binding Name}" Foreground="White" FontSize="16" FontWeight="SemiBold"/><TextBlock Text="{Binding Reason}" Foreground="#AEE6D9" FontSize="13" Margin="0,4,0,0"/><TextBlock Text="{Binding Description}" Style="{StaticResource Small}"/></StackPanel></DataTemplate></ListBox.ItemTemplate>
+    </ListBox>
+   </DockPanel>
    <ScrollViewer x:Name="Problem" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
     <StackPanel>
      <TextBlock Style="{StaticResource Heading}" Text="1   Sichere deine offenen Dokumente."/>

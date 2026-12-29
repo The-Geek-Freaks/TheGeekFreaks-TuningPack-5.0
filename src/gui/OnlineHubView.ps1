@@ -1,4 +1,19 @@
 ﻿#Requires -Version 5.1
+function Get-TGFHubText {
+ param([string]$Text)
+ if(('TgfLanguage' -as [type]) -and [TgfLanguage]::English){return [TgfLanguage]::Text($Text)}
+ return $Text
+}
+function Get-TGFHubRankBadge {
+ param($Kind,$Rank,$Score,[bool]$Own)
+ $empty=[pscustomobject]@{Text='';Color='#F6F5FB';Visibility='Collapsed'}
+ if($Own -or $Kind -cnotin @('system','cpu','dns') -or $null -eq $Score -or [string]$Rank -cnotmatch '^[123]$'){return $empty}
+ switch ([string]$Rank) {
+  '1' {return [pscustomobject]@{Text='Gold';Color='#FFD369';Visibility='Visible'}}
+  '2' {return [pscustomobject]@{Text=(Get-TGFHubText 'Silber');Color='#D7DFEA';Visibility='Visible'}}
+  '3' {return [pscustomobject]@{Text='Bronze';Color='#E6A875';Visibility='Visible'}}
+ }
+}
 function Show-TGFHubConsent {
  param($Owner,[string]$Title,[string]$Message,[string]$AcceptText,[switch]$SelfTest)
  Add-Type -AssemblyName PresentationFramework,PresentationCore,WindowsBase
@@ -9,9 +24,9 @@ function Show-TGFHubConsent {
  $grid=[Windows.Controls.Grid]::new();$grid.Margin='20';$dialog.Content=$grid
  foreach($height in 'Auto','*','Auto'){$row=[Windows.Controls.RowDefinition]::new();$row.Height=[Windows.GridLengthConverter]::new().ConvertFromString($height);$grid.RowDefinitions.Add($row)}
  $heading=[Windows.Controls.TextBlock]::new();$heading.Text=$Title;$heading.FontSize=21;$heading.FontWeight='Bold';$heading.Foreground=[Windows.Media.Brushes]::White;$heading.Margin='0,0,0,12';$heading.TextWrapping='Wrap';[void]$grid.Children.Add($heading)
- $body=[Windows.Controls.TextBox]::new();$body.Text=$Message;$body.IsReadOnly=$true;$body.AcceptsReturn=$true;$body.TextWrapping='Wrap';$body.VerticalScrollBarVisibility='Auto';$body.HorizontalScrollBarVisibility='Disabled';$body.Background=$brush.ConvertFromString('#262530');$body.Foreground=[Windows.Media.Brushes]::White;$body.BorderThickness=0;$body.Padding='12';[Windows.Automation.AutomationProperties]::SetName($body,'Vollständige Datenvorschau');[Windows.Controls.Grid]::SetRow($body,1);[void]$grid.Children.Add($body)
+ $body=[Windows.Controls.TextBox]::new();$body.Text=$Message;$body.IsReadOnly=$true;$body.AcceptsReturn=$true;$body.TextWrapping='Wrap';$body.VerticalScrollBarVisibility='Auto';$body.HorizontalScrollBarVisibility='Disabled';$body.Background=$brush.ConvertFromString('#262530');$body.Foreground=[Windows.Media.Brushes]::White;$body.BorderThickness=0;$body.Padding='12';[Windows.Automation.AutomationProperties]::SetName($body,(Get-TGFHubText 'Vollständige Datenvorschau'));[Windows.Controls.Grid]::SetRow($body,1);[void]$grid.Children.Add($body)
  $buttons=[Windows.Controls.WrapPanel]::new();$buttons.Margin='0,12,0,0';[Windows.Controls.Grid]::SetRow($buttons,2);[void]$grid.Children.Add($buttons)
- $cancel=[Windows.Controls.Button]::new();$cancel.Content='Abbrechen';$cancel.Padding='14,8';$cancel.Margin='0,0,8,6';$cancel.IsCancel=$true;$cancel.IsDefault=$true
+ $cancel=[Windows.Controls.Button]::new();$cancel.Content=(Get-TGFHubText 'Abbrechen');$cancel.Padding='14,8';$cancel.Margin='0,0,8,6';$cancel.IsCancel=$true;$cancel.IsDefault=$true
  $accept=[Windows.Controls.Button]::new();$accept.Content=$AcceptText;$accept.Padding='14,8';$accept.Background=$brush.ConvertFromString('#6B35FF');$accept.Foreground=[Windows.Media.Brushes]::White
  [void]$buttons.Children.Add($cancel);[void]$buttons.Children.Add($accept);$accept.Add_Click({$dialog.DialogResult=$true}.GetNewClosure())
  if($SelfTest){try{return @{Success=($body.Text -ceq $Message -and $body.VerticalScrollBarVisibility -eq 'Auto' -and $cancel.IsDefault -and -not $accept.IsDefault);Displayed=$body.Text}}finally{$dialog.Close()}}
@@ -43,7 +58,7 @@ function Show-TGFOnlineHub {
   <Grid Grid.Row="2"><Grid.ColumnDefinitions><ColumnDefinition Width="42*" MinWidth="230"/><ColumnDefinition Width="58*"/></Grid.ColumnDefinitions>
    <Grid Margin="0,0,14,0"><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
     <TextBlock x:Name="ListTitle" Text="System · Gesamt" FontWeight="SemiBold" Margin="4,0,0,7"/>
-    <ListBox Grid.Row="1" x:Name="Rows" Background="Transparent" BorderThickness="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled" AutomationProperties.Name="Ranglisteneintrag auswählen"><ListBox.ItemTemplate><DataTemplate><StackPanel><DockPanel><TextBlock DockPanel.Dock="Right" Text="{Binding ScoreText}" Foreground="#71E6BA" FontWeight="SemiBold"/><TextBlock Text="{Binding Heading}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"/></DockPanel><TextBlock Text="{Binding HardwareText}" Foreground="#C3BFD0" FontSize="11" Margin="0,3,0,0"/></StackPanel></DataTemplate></ListBox.ItemTemplate></ListBox>
+    <ListBox Grid.Row="1" x:Name="Rows" Background="Transparent" BorderThickness="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled" AutomationProperties.Name="Ranglisteneintrag auswählen"><ListBox.ItemTemplate><DataTemplate><StackPanel><DockPanel><TextBlock DockPanel.Dock="Right" Text="{Binding ScoreText}" Foreground="#71E6BA" FontWeight="SemiBold"/><TextBlock DockPanel.Dock="Left" Text="{Binding MedalText}" Foreground="{Binding MedalColor}" Visibility="{Binding MedalVisibility}" FontWeight="Bold" Margin="0,0,9,0"/><TextBlock Text="{Binding Heading}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"/></DockPanel><TextBlock Text="{Binding HardwareText}" Foreground="#C3BFD0" FontSize="11" Margin="0,3,0,0"/></StackPanel></DataTemplate></ListBox.ItemTemplate></ListBox>
     <ScrollViewer Grid.Row="1" x:Name="Intro" VerticalScrollBarVisibility="Auto"><Border VerticalAlignment="Top" CornerRadius="12" Background="#201F29" Padding="19">
      <StackPanel>
       <TextBlock Text="SO FUNKTIONIERT'S" FontSize="11" Foreground="#FF974E" FontWeight="Bold"/>
@@ -114,27 +129,27 @@ function Show-TGFOnlineHub {
   $u.ShareProfile.Visibility=if($s.Kind -in 'system','cpu'){'Visible'}else{'Collapsed'}
   $u.ProfileName.Visibility=if($s.Kind -eq 'profile' -or ($u.ShareProfile.IsChecked -and $s.Kind -ne 'dns')){'Visible'}else{'Collapsed'}
   $u.ProfileNameLabel.Visibility=$u.ProfileName.Visibility
-  $u.ShareTitle.Text=if($s.Kind -eq 'profile'){'EIGENES PROFIL'}else{'EIGENES ERGEBNIS'}
-  $u.Share.Content=if($s.Kind -eq 'profile'){'Profil teilen · Vorschau'}else{'Ergebnis teilen · Vorschau'}
+  $u.ShareTitle.Text=if($s.Kind -eq 'profile'){(Get-TGFHubText 'EIGENES PROFIL')}else{(Get-TGFHubText 'EIGENES ERGEBNIS')}
+  $u.Share.Content=if($s.Kind -eq 'profile'){(Get-TGFHubText 'Profil teilen · Vorschau')}else{(Get-TGFHubText 'Ergebnis teilen · Vorschau')}
  }.GetNewClosure()
  $s.ResetShare={$s.ShareTicket=$null;$s.Input=$null;& $s.SetButtons}.GetNewClosure()
- $s.ResetRow={$s.Ticket=$null;$s.TicketRow=$null;$s.Row=$null;$u.Heading.Text='Eintrag auswählen';$u.Detail.Text='Wähle einen Bereich und lade die Liste. Netzwerkzugriffe starten nur auf deinen Klick.';$u.SelectionInfo.Text='';& $s.SetButtons}.GetNewClosure()
- $s.ClearRows={$s.Changing=$true;try{$u.Rows.ItemsSource=$null;$s.Rows=@()}finally{$s.Changing=$false};& $s.ResetRow;$u.Count.Text='Noch nicht geladen';$u.Result.Text=''
-  $u.Intro.Visibility='Visible';$u.IntroTitle.Text=$kindLabels[$s.Kind]+' vergleichen'
+ $s.ResetRow={$s.Ticket=$null;$s.TicketRow=$null;$s.Row=$null;$u.Heading.Text=(Get-TGFHubText 'Eintrag auswählen');$u.Detail.Text=(Get-TGFHubText 'Wähle einen Bereich und lade die Liste. Netzwerkzugriffe starten nur auf deinen Klick.');$u.SelectionInfo.Text='';& $s.SetButtons}.GetNewClosure()
+ $s.ClearRows={$s.Changing=$true;try{$u.Rows.ItemsSource=$null;$s.Rows=@()}finally{$s.Changing=$false};& $s.ResetRow;$u.Count.Text=(Get-TGFHubText 'Noch nicht geladen');$u.Result.Text=''
+  $u.Intro.Visibility='Visible';$u.IntroTitle.Text=if(('TgfLanguage' -as [type]) -and [TgfLanguage]::English){'Compare '+$kindLabels[$s.Kind]}else{$kindLabels[$s.Kind]+' vergleichen'}
   $u.IntroText.Text=switch($s.Kind){
-   'cpu'{'Nur die CPU-Teilwertung zählt. Eine Hardware-Grafikkarte ist dafür nicht nötig.'}
-   'dns'{'Der p95 zeigt, wie lange 95 % der Abfragen höchstens dauerten. Kleinere Werte sind besser.'}
-   'profile'{'Finde freigegebene Einstellungen auch ohne Punktzahl. Die neuesten Profile stehen oben.'}
-   default{'Hier zählen fünf Messungen mit Hardware-GPU. Für virtuelle PCs eignet sich meist die CPU-Liste.'}
+   'cpu'{(Get-TGFHubText 'Nur die CPU-Teilwertung zählt. Eine Hardware-Grafikkarte ist dafür nicht nötig.')}
+   'dns'{(Get-TGFHubText 'Der p95 zeigt, wie lange 95 % der Abfragen höchstens dauerten. Kleinere Werte sind besser.')}
+   'profile'{(Get-TGFHubText 'Finde freigegebene Einstellungen auch ohne Punktzahl. Die neuesten Profile stehen oben.')}
+   default{(Get-TGFHubText 'Hier zählen fünf Messungen mit Hardware-GPU. Für virtuelle PCs eignet sich meist die CPU-Liste.')}
   }
  }.GetNewClosure()
  $s.Select={
   $row=$u.Rows.SelectedItem;$s.Ticket=$null;$s.TicketRow=$null;$s.Row=if($row){$row.Source}else{$null}
-  if(!$row){$u.Heading.Text='Eintrag auswählen';$u.Detail.Text='Wähle einen Eintrag aus der Liste.';$u.SelectionInfo.Text=''}
+  if(!$row){$u.Heading.Text=(Get-TGFHubText 'Eintrag auswählen');$u.Detail.Text=(Get-TGFHubText 'Wähle einen Eintrag aus der Liste.');$u.SelectionInfo.Text=''}
   else{$r=$row.Source;$u.Heading.Text=if($r.ProfileName){[string]$r.ProfileName}else{[string]$r.Alias}
-   $score=if($s.Own){'Eigener Eintrag'}elseif($r.Kind -eq 'dns'){("DNS p95 des langsameren Servers: {0:N2} ms · niedriger ist besser" -f $r.Score)}elseif($r.Kind -eq 'cpu'){("CPU-Teilwertung: {0:N2} Punkte" -f $r.Score)}elseif($r.Kind -eq 'profile'){'Freigegebenes Profil'}else{("Systemwertung: {0:N2} Punkte" -f $r.Score)}
-   $u.Detail.Text=@("Alias: $($r.Alias)","Rang: $($r.Rank) · $score","CPU: $($r.CpuClass) · GPU: $($r.GpuClass)","Windows-Build: $($r.WindowsBuild) · Läufe: $($r.Runs)","Datum: $($r.Date) · Quelle: $($r.Provider)") -join [Environment]::NewLine
-   $u.SelectionInfo.Text=if($s.Own){'Eigener Eintrag. Löschen erfordert eine Bestätigung.'}elseif($r.ProfileUnavailable){'Profil gesperrt. Dein Katalog kennt oder erlaubt nicht alle enthaltenen Einstellungen.'}elseif($r.ProfileShared -eq $true){'Ein Profil wurde freigegeben. Vor dem Öffnen zuerst mit diesem PC vergleichen.'}else{'Kein freigegebenes Profil verfügbar.'}
+   $score=if($s.Own){(Get-TGFHubText 'Eigener Eintrag')}elseif($r.Kind -eq 'dns'){((Get-TGFHubText 'DNS p95 des langsameren Servers: {0:N2} ms · niedriger ist besser') -f $r.Score)}elseif($r.Kind -eq 'cpu'){((Get-TGFHubText 'CPU-Teilwertung: {0:N2} Punkte') -f $r.Score)}elseif($r.Kind -eq 'profile'){(Get-TGFHubText 'Freigegebenes Profil')}else{((Get-TGFHubText 'Systemwertung: {0:N2} Punkte') -f $r.Score)}
+   $u.Detail.Text=@("Alias: $($r.Alias)",((Get-TGFHubText 'Rang: {0} · {1}') -f $r.Rank,$score),"CPU: $($r.CpuClass) · GPU: $($r.GpuClass)",((Get-TGFHubText 'Windows-Build: {0} · Läufe: {1}') -f $r.WindowsBuild,$r.Runs),((Get-TGFHubText 'Datum: {0} · Quelle: {1}') -f $r.Date,$r.Provider)) -join [Environment]::NewLine
+   $u.SelectionInfo.Text=if($s.Own){(Get-TGFHubText 'Eigener Eintrag. Löschen erfordert eine Bestätigung.')}elseif($r.ProfileUnavailable){(Get-TGFHubText 'Profil gesperrt. Dein Katalog kennt oder erlaubt nicht alle enthaltenen Einstellungen.')}elseif($r.ProfileShared -eq $true){(Get-TGFHubText 'Ein Profil wurde freigegeben. Vor dem Öffnen zuerst mit diesem PC vergleichen.')}else{(Get-TGFHubText 'Kein freigegebenes Profil verfügbar.')}
   }
   $u.Result.Text='';& $s.SetButtons
  }.GetNewClosure()
@@ -147,7 +162,7 @@ function Show-TGFOnlineHub {
   $share=if($kind -eq 'profile'){$true}elseif($kind -eq 'dns'){$false}else{[bool]$u.ShareProfile.IsChecked}
   if($action -in 'Compare','Save','Open','Remove' -and !$row){return}
   if($action -eq 'Remove'){
-   if(!$s.Own -or $row.Kind -cnotin @('system','cpu','dns','profile') -or !$row.Id){$u.Status.Text='Eigener Eintrag oder Bereich ist nicht eindeutig.';return}
+   if(!$s.Own -or $row.Kind -cnotin @('system','cpu','dns','profile') -or !$row.Id){$u.Status.Text=(Get-TGFHubText 'Eigener Eintrag oder Bereich ist nicht eindeutig.');return}
    $kind=[string]$row.Kind
   }
   if($action -in 'Save','Open'){
@@ -155,29 +170,29 @@ function Show-TGFOnlineHub {
    $token=[string]$s.Ticket.Stamp
   }
   if($action -in 'Preview','Submit'){
-   if($alias -cnotmatch '^[A-Za-z0-9_-]{2,24}$'){$u.Status.Text='Bitte einen Alias mit 2 bis 24 erlaubten Zeichen eingeben.';return}
-   if($share -and ([string]::IsNullOrWhiteSpace($name) -or $name.Length -gt 60 -or $name -match '[\x00-\x1f]')){$u.Status.Text='Bitte einen Profilnamen mit 1 bis 60 Zeichen eingeben.';return}
-   if($kind -eq 'profile' -and !$s.Path){$u.Status.Text='Bitte ein lokales Profil auswählen.';return}
+   if($alias -cnotmatch '^[A-Za-z0-9_-]{2,24}$'){$u.Status.Text=(Get-TGFHubText 'Bitte einen Alias mit 2 bis 24 erlaubten Zeichen eingeben.');return}
+   if($share -and ([string]::IsNullOrWhiteSpace($name) -or $name.Length -gt 60 -or $name -match '[\x00-\x1f]')){$u.Status.Text=(Get-TGFHubText 'Bitte einen Profilnamen mit 1 bis 60 Zeichen eingeben.');return}
+   if($kind -eq 'profile' -and !$s.Path){$u.Status.Text=(Get-TGFHubText 'Bitte ein lokales Profil auswählen.');return}
    if($action -eq 'Preview'){$s.ShareTicket=$null;$s.Input=@{Kind=$kind;Period=$period;Alias=$alias;Name=$name;Share=$share;Path=$s.Path}}
    else{
     if(!$s.ShareTicket -or !$s.ShareTicket.Stamp -or !$s.Input){return}
     $v=$s.Input
-    if($v.Kind -cne $kind -or $v.Alias -cne $alias -or $v.Name -cne $name -or $v.Share -ne $share -or $v.Path -cne $s.Path){& $s.ResetShare;$u.Status.Text='Angaben geändert. Bitte eine neue Vorschau erstellen.';return}
+    if($v.Kind -cne $kind -or $v.Alias -cne $alias -or $v.Name -cne $name -or $v.Share -ne $share -or $v.Path -cne $s.Path){& $s.ResetShare;$u.Status.Text=(Get-TGFHubText 'Angaben geändert. Bitte eine neue Vorschau erstellen.');return}
     $token=[string]$s.ShareTicket.Stamp
    }
   }
   if($action -in 'Open','Submit','Remove'){
-   $title=switch($action){'Open'{'Profil lokal prüfen'}'Submit'{'Daten veröffentlichen'}default{'Eigenen Eintrag löschen'}}
-   $message=switch($action){'Submit'{[string]$s.ShareTicket.Message}'Open'{'Das freigegebene Profil im lokalen Tweak-Katalog öffnen? Es wird dabei nichts angewendet.'+[Environment]::NewLine+[Environment]::NewLine+[string]$s.Ticket.Message}default{"Eigenen Eintrag von $($row.Alias) löschen? Bereich: $kind · Kennung: $($row.Id). Diese Aktion kann nicht automatisch rückgängig gemacht werden."}}
-   $button=switch($action){'Submit'{'Veröffentlichen'}'Open'{'Profil öffnen'}default{'Eintrag löschen'}}
+   $title=switch($action){'Open'{(Get-TGFHubText 'Profil lokal prüfen')}'Submit'{(Get-TGFHubText 'Daten veröffentlichen')}default{(Get-TGFHubText 'Eigenen Eintrag löschen')}}
+   $message=switch($action){'Submit'{[string]$s.ShareTicket.Message}'Open'{(Get-TGFHubText 'Das freigegebene Profil im lokalen Tweak-Katalog öffnen? Es wird dabei nichts angewendet.')+[Environment]::NewLine+[Environment]::NewLine+[string]$s.Ticket.Message}default{((Get-TGFHubText 'Eigenen Eintrag von {0} löschen? Bereich: {1} · Kennung: {2}. Diese Aktion kann nicht automatisch rückgängig gemacht werden.') -f $row.Alias,$kind,$row.Id)}}
+   $button=switch($action){'Submit'{(Get-TGFHubText 'Veröffentlichen')}'Open'{(Get-TGFHubText 'Profil öffnen')}default{(Get-TGFHubText 'Eintrag löschen')}}
    $s.Prompt=$true
    try{& $s.SetButtons;$answer=& $consentDialog -Owner $w -Title $title -Message $message -AcceptText $button}
    finally{$s.Prompt=$false;& $s.SetButtons}
-   if(!$answer){$u.Status.Text='Abgebrochen. Es wurde nichts gesendet oder geändert.';return}
+   if(!$answer){$u.Status.Text=(Get-TGFHubText 'Abgebrochen. Es wurde nichts gesendet oder geändert.');return}
    if($action -eq 'Submit'){
     $v=$s.Input
-    if(!$s.ShareTicket -or $s.ShareTicket.Stamp -cne $token -or !$v -or $v.Kind -cne $s.Kind -or $v.Alias -cne $u.Alias.Text.Trim() -or $v.Name -cne $u.ProfileName.Text.Trim() -or $v.Path -cne $s.Path){& $s.ResetShare;$u.Status.Text='Angaben geändert. Bitte erneut prüfen.';return}
-   }elseif($s.Row -ne $row){$u.Status.Text='Eintrag geändert. Bitte erneut prüfen.';return}
+    if(!$s.ShareTicket -or $s.ShareTicket.Stamp -cne $token -or !$v -or $v.Kind -cne $s.Kind -or $v.Alias -cne $u.Alias.Text.Trim() -or $v.Name -cne $u.ProfileName.Text.Trim() -or $v.Path -cne $s.Path){& $s.ResetShare;$u.Status.Text=(Get-TGFHubText 'Angaben geändert. Bitte erneut prüfen.');return}
+   }elseif($s.Row -ne $row){$u.Status.Text=(Get-TGFHubText 'Eintrag geändert. Bitte erneut prüfen.');return}
   }
   if($action -in 'List','Own'){$s.Own=($action -eq 'Own');& $s.ClearRows}
   if($action -eq 'Compare'){$s.Ticket=$null;$s.TicketRow=$null;$u.Result.Text=''}
@@ -194,65 +209,66 @@ function Show-TGFOnlineHub {
     Invoke-TGFHubWorkflow -Action $task -Kind $kind -Period $period -Row $row -Path $path -Alias $alias -ProfileName $profileName -ShareProfile:$share -Stamp $stamp -Confirmed:($task -in 'Open','Submit','Remove')
    }).AddArgument($core).AddArgument($action).AddArgument($kind).AddArgument($period).AddArgument($row).AddArgument($(if($action -in 'Preview','Submit'){$s.Path}else{$path})).AddArgument($alias).AddArgument($name).AddArgument([bool]$share).AddArgument($token)
    & $s.SetButtons
-   $u.Status.Text=if($action -in 'List','Own'){'Daten werden abgerufen …'}elseif($action -eq 'Submit'){'Daten werden gesendet …'}elseif($action -eq 'Remove'){'Eintrag wird gelöscht …'}else{'Auswahl wird geprüft …'}
+   $u.Status.Text=if($action -in 'List','Own'){(Get-TGFHubText 'Daten werden abgerufen …')}elseif($action -eq 'Submit'){(Get-TGFHubText 'Daten werden gesendet …')}elseif($action -eq 'Remove'){(Get-TGFHubText 'Eintrag wird gelöscht …')}else{(Get-TGFHubText 'Auswahl wird geprüft …')}
    $s.Handle=$s.Worker.BeginInvoke();$s.TimerClock=[Diagnostics.Stopwatch]::StartNew();$timer.Start()
   }catch{if($s.Worker){$s.Worker.Dispose();$s.Worker=$null};$s.Pending='';& $s.SetButtons;$u.Status.Text="Start fehlgeschlagen: $($_.Exception.Message)"}
  }.GetNewClosure()
  $timer.Add_Tick({
   if(!$s.Worker -or !$s.Handle){return}
   if(!$s.Handle.IsCompleted){
-   if($s.Pending -in 'List','Compare','Own' -and $s.TimerClock.Elapsed.TotalSeconds -gt 30 -and !$s.CancelRequested){$s.CancelRequested=$true;$u.Status.Text='Zeitlimit erreicht. Abruf wird abgebrochen …';try{$null=$s.Worker.BeginStop($null,$null)}catch{};& $s.SetButtons}
+   if($s.Pending -in 'List','Compare','Own' -and $s.TimerClock.Elapsed.TotalSeconds -gt 30 -and !$s.CancelRequested){$s.CancelRequested=$true;$u.Status.Text=(Get-TGFHubText 'Zeitlimit erreicht. Abruf wird abgebrochen …');try{$null=$s.Worker.BeginStop($null,$null)}catch{};& $s.SetButtons}
    return
   }
   $timer.Stop();$action=$s.Pending
   try{
    $out=@($s.Worker.EndInvoke($s.Handle))
    if($s.Worker.HadErrors){throw $s.Worker.Streams.Error[0]}
-   if($out.Count -ne 1 -or $out[0].Success -isnot [bool]){throw 'Antwort ist unvollständig.'}
+   if($out.Count -ne 1 -or $out[0].Success -isnot [bool]){throw (Get-TGFHubText 'Antwort ist unvollständig.')}
    $r=$out[0]
-   if(!$r.Success){$u.Result.Text=[string]$r.Message;$u.Status.Text=if($action -in 'Submit','Remove'){'Ergebnis nicht bestätigt. Vor einer Wiederholung zuerst „Meine Einträge“ prüfen.'}else{'Anfrage nicht abgeschlossen.'}}
+   if(!$r.Success){$u.Result.Text=[string]$r.Message;$u.Status.Text=if($action -in 'Submit','Remove'){(Get-TGFHubText 'Ergebnis nicht bestätigt. Vor einer Wiederholung zuerst „Meine Einträge“ prüfen.')}else{(Get-TGFHubText 'Anfrage nicht abgeschlossen.')}}
    elseif($action -in 'List','Own'){
     $s.Rows=@($r.Rows|Where-Object {$null -ne $_});$display=@(foreach($row in $s.Rows){
-     $rank=if($row.Rank){'#'+$row.Rank+' · '}else{''}
-     $scoreText=if($s.Own -or $row.Kind -eq 'profile' -or $null -eq $row.Score){''}elseif($row.Kind -eq 'dns'){('{0:N2} ms' -f $row.Score)}elseif($row.Kind -eq 'cpu'){('{0:N2} CPU-Pkt.' -f $row.Score)}else{('{0:N2} Pkt.' -f $row.Score)}
+     $badge=Get-TGFHubRankBadge -Kind $row.Kind -Rank $row.Rank -Score $row.Score -Own ([bool]$s.Own)
+     $rank=if(-not $s.Own -and $row.Kind -cne 'profile' -and $row.Rank){'#'+$row.Rank+' · '}else{''}
+     $scoreText=if($s.Own -or $row.Kind -eq 'profile' -or $null -eq $row.Score){''}elseif($row.Kind -eq 'dns'){('{0:N2} ms' -f $row.Score)}elseif($row.Kind -eq 'cpu'){((Get-TGFHubText '{0:N2} CPU-Pkt.') -f $row.Score)}else{((Get-TGFHubText '{0:N2} Pkt.') -f $row.Score)}
      $heading=if($row.Kind -eq 'profile' -and $row.ProfileName){[string]$row.ProfileName}else{[string]$row.Alias}
-     $parts=if($row.Kind -eq 'dns'){@([string]$row.Provider,[string]$row.WindowsBuild)}elseif($row.Kind -eq 'profile'){@('von '+[string]$row.Alias,[string]$row.CpuClass,[string]$row.GpuClass,[string]$row.WindowsBuild)}else{@([string]$row.CpuClass,[string]$row.GpuClass,[string]$row.WindowsBuild)}
-     if($row.ProfileShared){$parts=@($parts)+@(if($row.ProfileUnavailable){'Profil nicht kompatibel'}else{"Profil · $($row.tweakIds.Count) Tweaks"})}
-     [pscustomobject]@{Source=$row;Heading=$rank+$heading;ScoreText=$scoreText;HardwareText=($parts|Where-Object {$_}) -join ' · '}
+     $parts=if($row.Kind -eq 'dns'){@([string]$row.Provider,[string]$row.WindowsBuild)}elseif($row.Kind -eq 'profile'){@((Get-TGFHubText 'von ')+[string]$row.Alias,[string]$row.CpuClass,[string]$row.GpuClass,[string]$row.WindowsBuild)}else{@([string]$row.CpuClass,[string]$row.GpuClass,[string]$row.WindowsBuild)}
+     if($row.ProfileShared){$parts=@($parts)+@(if($row.ProfileUnavailable){(Get-TGFHubText 'Profil nicht kompatibel')}else{"Profil · $($row.tweakIds.Count) Tweaks"})}
+     [pscustomobject]@{Source=$row;Heading=$rank+$heading;ScoreText=$scoreText;MedalText=$badge.Text;MedalColor=$badge.Color;MedalVisibility=$badge.Visibility;HardwareText=($parts|Where-Object {$_}) -join ' · '}
     })
     $s.Changing=$true;try{$u.Rows.ItemsSource=$display}finally{$s.Changing=$false}
     $u.Intro.Visibility=if($display.Count){'Collapsed'}else{'Visible'}
     if(!$display.Count){
-     $u.IntroTitle.Text=if($s.Own){'Noch keine eigenen Einträge'}else{'Noch keine Einträge'}
-     $u.IntroText.Text=if($s.Own){'Du kannst deine Freigaben hier mit demselben Windows-Konto zurücknehmen.'}else{'Versuche einen längeren Zeitraum oder eine andere Liste.'}
+     $u.IntroTitle.Text=if($s.Own){(Get-TGFHubText 'Noch keine eigenen Einträge')}else{(Get-TGFHubText 'Noch keine Einträge')}
+     $u.IntroText.Text=if($s.Own){(Get-TGFHubText 'Du kannst deine Freigaben hier mit demselben Windows-Konto zurücknehmen.')}else{(Get-TGFHubText 'Versuche einen längeren Zeitraum oder eine andere Liste.')}
     }
-    $u.Count.Text=if($display.Count -eq 1){'1 Eintrag'}else{"$($display.Count) Einträge"};$u.ListTitle.Text=if($s.Own){'Meine Einträge'}else{$kindLabels[$s.Kind]+' · '+[string]$u.Period.SelectedItem.Content+$(if($s.Kind -eq 'dns'){' · p95 in ms, kleiner ist besser'}else{''})}
-    $u.Status.Text=if($display.Count){'Eintrag auswählen. Freiwillige Angaben sind nicht unabhängig geprüft.'}else{'Keine Einträge gefunden.'}
+    $u.Count.Text=if($display.Count -eq 1){(Get-TGFHubText '1 Eintrag')}else{((Get-TGFHubText '{0} Einträge') -f $display.Count)};$u.ListTitle.Text=if($s.Own){(Get-TGFHubText 'Meine Einträge')}else{$kindLabels[$s.Kind]+' · '+[string]$u.Period.SelectedItem.Content+$(if($s.Kind -eq 'dns'){(Get-TGFHubText ' · p95 in ms, kleiner ist besser')}else{''})}
+    $u.Status.Text=if($display.Count){(Get-TGFHubText 'Eintrag auswählen. Freiwillige Angaben sind nicht unabhängig geprüft.')}else{(Get-TGFHubText 'Keine Einträge gefunden.')}
    }elseif($action -eq 'Compare'){
-    $s.Ticket=$r;$s.TicketRow=[string]$s.Row.Id;$u.Result.Text=[string]$r.Message;$u.Result.ScrollToHome();$u.Status.Text=if($r.CanOpen){'Lokale Prüfung abgeschlossen. Profil kann geöffnet oder gespeichert werden.'}else{'Vergleichsergebnis und Hinweise prüfen.'}
+    $s.Ticket=$r;$s.TicketRow=[string]$s.Row.Id;$u.Result.Text=[string]$r.Message;$u.Result.ScrollToHome();$u.Status.Text=if($r.CanOpen){(Get-TGFHubText 'Lokale Prüfung abgeschlossen. Profil kann geöffnet oder gespeichert werden.')}else{(Get-TGFHubText 'Vergleichsergebnis und Hinweise prüfen.')}
    }elseif($action -eq 'Preview'){
-    if(!$r.Stamp){throw 'Vorschau enthält keine Prüfkennung.'}
-    $s.ShareTicket=$r;$u.Result.Text=[string]$r.Message;$u.Result.ScrollToHome();$u.Status.Text='Datenvorschau prüfen. Erst „Veröffentlichen“ öffnet die Bestätigung.'
+    if(!$r.Stamp){throw (Get-TGFHubText 'Vorschau enthält keine Prüfkennung.')}
+    $s.ShareTicket=$r;$u.Result.Text=[string]$r.Message;$u.Result.ScrollToHome();$u.Status.Text=(Get-TGFHubText 'Datenvorschau prüfen. Erst „Veröffentlichen“ öffnet die Bestätigung.')
    }else{
-    $u.Result.Text=[string]$r.Message;$u.Status.Text=if($action -eq 'Remove'){'Löschanfrage abgeschlossen. Liste bei Bedarf neu laden.'}elseif($action -eq 'Submit'){'Veröffentlichung abgeschlossen. Liste bei Bedarf neu laden.'}else{'Aktion abgeschlossen.'}
-    if($action -eq 'Remove'){$s.Changing=$true;try{$s.Row=$null;$u.Rows.ItemsSource=$null}finally{$s.Changing=$false};$u.Heading.Text='Eintrag entfernt';$u.Detail.Text='Für den aktuellen Stand die eigenen Einträge erneut laden.';$u.SelectionInfo.Text='';$u.Count.Text='Liste neu laden';$u.Intro.Visibility='Visible';$u.IntroTitle.Text='Freigabe zurückgenommen';$u.IntroText.Text='Meine Einträge zeigt deine übrigen Freigaben.'}
+    $u.Result.Text=[string]$r.Message;$u.Status.Text=if($action -eq 'Remove'){(Get-TGFHubText 'Löschanfrage abgeschlossen. Liste bei Bedarf neu laden.')}elseif($action -eq 'Submit'){(Get-TGFHubText 'Veröffentlichung abgeschlossen. Liste bei Bedarf neu laden.')}else{(Get-TGFHubText 'Aktion abgeschlossen.')}
+    if($action -eq 'Remove'){$s.Changing=$true;try{$s.Row=$null;$u.Rows.ItemsSource=$null}finally{$s.Changing=$false};$u.Heading.Text=(Get-TGFHubText 'Eintrag entfernt');$u.Detail.Text=(Get-TGFHubText 'Für den aktuellen Stand die eigenen Einträge erneut laden.');$u.SelectionInfo.Text='';$u.Count.Text=(Get-TGFHubText 'Liste neu laden');$u.Intro.Visibility='Visible';$u.IntroTitle.Text=(Get-TGFHubText 'Freigabe zurückgenommen');$u.IntroText.Text=(Get-TGFHubText 'Meine Einträge zeigt deine übrigen Freigaben.')}
    }
   }catch{
    $s.Ticket=$null;$s.ShareTicket=$null
-   $u.Result.Text=if($s.CancelRequested){'Abruf wurde abgebrochen oder das Zeitlimit erreicht.'}else{$_.Exception.Message}
-   $u.Status.Text=if($action -in 'Submit','Remove'){'Ergebnis nicht bestätigt. Vor einer Wiederholung zuerst „Meine Einträge“ prüfen.'}else{'Anfrage nicht abgeschlossen. Bitte Verbindung und Meldung prüfen.'}
+   $u.Result.Text=if($s.CancelRequested){(Get-TGFHubText 'Abruf wurde abgebrochen oder das Zeitlimit erreicht.')}else{$_.Exception.Message}
+   $u.Status.Text=if($action -in 'Submit','Remove'){(Get-TGFHubText 'Ergebnis nicht bestätigt. Vor einer Wiederholung zuerst „Meine Einträge“ prüfen.')}else{(Get-TGFHubText 'Anfrage nicht abgeschlossen. Bitte Verbindung und Meldung prüfen.')}
   }finally{$s.Worker.Dispose();$s.Worker=$null;$s.Handle=$null;$s.Pending='';& $s.SetButtons}
  }.GetNewClosure())
  $s.Switch={
   param([string]$kind)
   if($s.Worker -or $s.Prompt){return}
-  $s.Kind=$kind;$s.Own=$false;$s.Path='';$u.ProfilePath.Text='Noch keine Datei ausgewählt.'
+  $s.Kind=$kind;$s.Own=$false;$s.Path='';$u.ProfilePath.Text=(Get-TGFHubText 'Noch keine Datei ausgewählt.')
   $s.Changing=$true;try{$u.ShareProfile.IsChecked=$false}finally{$s.Changing=$false}
   & $s.ResetShare;& $s.ClearRows;$u.ListTitle.Text=$kindLabels[$kind]+' · '+[string]$u.Period.SelectedItem.Content
   foreach($n in 'System','Cpu','Dns','Profiles'){$u[$n].Background=[Windows.Media.BrushConverter]::new().ConvertFromString('#49366B')}
   $active=switch($kind){'cpu'{'Cpu'}'dns'{'Dns'}'profile'{'Profiles'}default{'System'}}
   $u[$active].Background=[Windows.Media.BrushConverter]::new().ConvertFromString('#7146BC')
-  $u.Status.Text='Bereich ausgewählt. Liste nur auf Klick laden.';& $s.SetButtons
+  $u.Status.Text=(Get-TGFHubText 'Bereich ausgewählt. Liste nur auf Klick laden.');& $s.SetButtons
  }.GetNewClosure()
  foreach($name in 'System','Cpu','Dns','Profiles'){
   $u[$name].Tag=switch($name){'Cpu'{'cpu'}'Dns'{'dns'}'Profiles'{'profile'}default{'system'}}
@@ -264,18 +280,18 @@ function Show-TGFOnlineHub {
  $u.ShareProfile.Add_Checked({if(!$s.Changing){& $s.ResetShare}}.GetNewClosure());$u.ShareProfile.Add_Unchecked({if(!$s.Changing){& $s.ResetShare}}.GetNewClosure())
  $u.ChooseFile.Add_Click({
   if($s.Worker -or $s.Prompt){return}
-  $dialog=[Microsoft.Win32.OpenFileDialog]::new();$dialog.Filter='TGF-Profil (*.json)|*.json';$dialog.Title='Lokales oder mitgeliefertes Profil auswählen';$dialog.CheckFileExists=$true
+  $dialog=[Microsoft.Win32.OpenFileDialog]::new();$dialog.Filter='TGF-Profil (*.json)|*.json';$dialog.Title=(Get-TGFHubText 'Lokales oder mitgeliefertes Profil auswählen');$dialog.CheckFileExists=$true
   $profiles=$profileDir;if(Test-Path -LiteralPath $profiles -PathType Container){$dialog.InitialDirectory=$profiles}
   if($dialog.ShowDialog($w) -ne $true){return}
-  try{$f=Get-Item -LiteralPath $dialog.FileName -ErrorAction Stop;if($f.PSIsContainer -or $f.Length -gt 1MB -or ($f.Attributes -band [IO.FileAttributes]::ReparsePoint) -or $f.Extension -ine '.json'){throw 'Bitte eine reguläre JSON-Datei bis 1 MiB auswählen.'};$full=[IO.Path]::GetFullPath($f.FullName);if($s.Path -cne $full){$s.Path=$full;$u.ProfilePath.Text=$full;& $s.ResetShare;$u.Status.Text='Profil ausgewählt. Bitte Datenvorschau erstellen.'}}catch{$u.Status.Text=$_.Exception.Message}
+  try{$f=Get-Item -LiteralPath $dialog.FileName -ErrorAction Stop;if($f.PSIsContainer -or $f.Length -gt 1MB -or ($f.Attributes -band [IO.FileAttributes]::ReparsePoint) -or $f.Extension -ine '.json'){throw (Get-TGFHubText 'Bitte eine reguläre JSON-Datei bis 1 MiB auswählen.')};$full=[IO.Path]::GetFullPath($f.FullName);if($s.Path -cne $full){$s.Path=$full;$u.ProfilePath.Text=$full;& $s.ResetShare;$u.Status.Text=(Get-TGFHubText 'Profil ausgewählt. Bitte Datenvorschau erstellen.')}}catch{$u.Status.Text=$_.Exception.Message}
  }.GetNewClosure())
  $u.Load.Add_Click({& $s.Run 'List'}.GetNewClosure());$u.Own.Add_Click({& $s.Run 'Own'}.GetNewClosure())
  $u.Compare.Add_Click({& $s.Run 'Compare'}.GetNewClosure());$u.ProfileReview.Add_Click({& $s.Run 'Compare'}.GetNewClosure())
  $u.Open.Add_Click({& $s.Run 'Open'}.GetNewClosure());$u.Share.Add_Click({& $s.Run 'Preview'}.GetNewClosure())
  $u.Submit.Add_Click({& $s.Run 'Submit'}.GetNewClosure());$u.Remove.Add_Click({& $s.Run 'Remove'}.GetNewClosure())
  $u.Save.Add_Click({if(!$u.Save.IsEnabled -or !$s.Row -or !$s.Ticket){return};$dialog=[Microsoft.Win32.SaveFileDialog]::new();$dialog.Filter='TGF-Profil (*.json)|*.json';$dialog.FileName='TGF-Profil.json';$dialog.OverwritePrompt=$true;if($dialog.ShowDialog($w)){& $s.Run 'Save' $dialog.FileName}}.GetNewClosure())
- $u.Cancel.Add_Click({if($s.Worker -and $s.Pending -in 'List','Compare','Own' -and !$s.CancelRequested){$s.CancelRequested=$true;$u.Status.Text='Abruf wird abgebrochen …';try{$null=$s.Worker.BeginStop($null,$null)}catch{$u.Status.Text='Abbruch angefordert. Bitte warten.'};& $s.SetButtons}}.GetNewClosure())
- $w.Add_Closing({param($sender,$eventArgs)if($s.Worker){$eventArgs.Cancel=$true;$u.Status.Text=if($s.Pending -in 'Submit','Remove'){'Die laufende Anfrage erst abwarten. Bei unklarem Ergebnis „Meine Einträge“ prüfen.'}else{'Bitte den laufenden Abruf abwarten oder abbrechen.'}}}.GetNewClosure())
+ $u.Cancel.Add_Click({if($s.Worker -and $s.Pending -in 'List','Compare','Own' -and !$s.CancelRequested){$s.CancelRequested=$true;$u.Status.Text=(Get-TGFHubText 'Abruf wird abgebrochen …');try{$null=$s.Worker.BeginStop($null,$null)}catch{$u.Status.Text=(Get-TGFHubText 'Abbruch angefordert. Bitte warten.')};& $s.SetButtons}}.GetNewClosure())
+ $w.Add_Closing({param($sender,$eventArgs)if($s.Worker){$eventArgs.Cancel=$true;$u.Status.Text=if($s.Pending -in 'Submit','Remove'){(Get-TGFHubText 'Die laufende Anfrage erst abwarten. Bei unklarem Ergebnis „Meine Einträge“ prüfen.')}else{(Get-TGFHubText 'Bitte den laufenden Abruf abwarten oder abbrechen.')}}}.GetNewClosure())
  & $s.Switch $s.Kind
  if($SelfTest){
   try{
@@ -295,7 +311,7 @@ function Show-TGFOnlineHub {
    & $s.ClearRows
    $u.Alias.Text='Test_User';$u.ProfileName.Text='Testprofil'
    $u.Profiles.RaiseEvent([Windows.RoutedEventArgs]::new([Windows.Controls.Primitives.ButtonBase]::ClickEvent))
-   if($s.Kind -ne 'profile' -or $u.ProfileFilePanel.Visibility -ne 'Visible' -or $u.Share.Content -ne 'Profil teilen · Vorschau' -or $s.Worker){throw 'Profilbereich fehlerhaft.'}
+   if($s.Kind -ne 'profile' -or $u.ProfileFilePanel.Visibility -ne 'Visible' -or $u.Share.Content -ne (Get-TGFHubText 'Profil teilen · Vorschau') -or $s.Worker){throw 'Profilbereich fehlerhaft.'}
    $u.Dns.RaiseEvent([Windows.RoutedEventArgs]::new([Windows.Controls.Primitives.ButtonBase]::ClickEvent))
    if($s.Kind -ne 'dns' -or $u.ShareProfile.Visibility -ne 'Collapsed' -or $s.Worker){throw 'DNS-Bereich fehlerhaft.'}
    $warning=('Testdaten '+('X'*500))

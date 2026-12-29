@@ -848,7 +848,7 @@ function Start-TGFGui {
         # Handle CLI mode selection
         if ($selectedMode -eq "CLI") {
             $cliPath = Join-Path $script:ModuleRoot "launcher.ps1"
-            Start-Process powershell -ArgumentList "-NoExit -ExecutionPolicy Bypass -File `"$cliPath`" -Mode CLI"
+            Start-Process powershell -ArgumentList "-NoExit -NoProfile -File `"$cliPath`" -Mode CLI -Language $Language"
             return
         }
         
@@ -1014,7 +1014,8 @@ function Start-TGFGui {
     
     # Apply saved settings
     $script:IsDarkMode = ($script:Settings.theme -eq "dark")
-    $script:CurrentLang = $Language  # Use the actual Language parameter
+    $script:CurrentLang = $Language
+    $script:Settings.language = $Language
     
     if ($BeginnerMode) {
         foreach ($name in 'BtnProfileHardPrivacy','BtnProfileLatency2','BtnProfileDebloat2','BtnProfileWorkstation2','BtnProfileUltimate2','BtnQuickDebloat','TabHardcore') {
@@ -1064,7 +1065,7 @@ function Start-TGFGui {
         
         # Update Plugins Tab buttons
         $controls['BtnRefreshPlugins'].Content = "🔄 Aktualisieren"
-        $controls['BtnBrowseStore'].Content = "🛒 Community Store"
+    $controls['BtnBrowseStore'].Content = "🛒 Lokaler Plugin-Katalog"
         $controls['BtnCheckUpdates'].Content = "📥 Updates prüfen"
         $controls['BtnCreatePlugin'].Content = "➕ Plugin erstellen"
         
@@ -2174,6 +2175,7 @@ $runspace.SessionStateProxy.SetVariable("syncHash", $syncHash)
         $selected = $controls['LanguageSelector'].SelectedItem
         if ($selected) {
             $newLang = $selected.Tag
+            $script:Settings.language=$newLang
             if ($newLang -ne $script:CurrentLang) {
                 $script:CurrentLang = $newLang
                 
@@ -2196,10 +2198,10 @@ $runspace.SessionStateProxy.SetVariable("syncHash", $syncHash)
                     if ($controls['BtnRollbackAll']) { $controls['BtnRollbackAll'].Content = "↩️ Alle Tweaks zurücknehmen" }
                     # Hardcore Tab DE
                     if ($controls['BtnScanTopology']) { $controls['BtnScanTopology'].Content = "🔍 CPU-Topologie scannen" }
-                    if ($controls['BtnApplyAffinity']) { $controls['BtnApplyAffinity'].Content = "⚡ Empfohlene Affinität anwenden" }
+                    if ($controls['BtnApplyAffinity']) { $controls['BtnApplyAffinity'].Content = "Interrupt-Zuordnung einzeln prüfen" }
                     if ($controls['BtnDPCLatencyCheck']) { $controls['BtnDPCLatencyCheck'].Content = "🔬 Sleep-Jitter messen" }
                     if ($controls['BtnScanMSIX']) { $controls['BtnScanMSIX'].Content = "🔍 Geräte scannen" }
-                    if ($controls['BtnEnableAllMSI']) { $controls['BtnEnableAllMSI'].Content = "⚡ MSI für alle aktivieren" }
+                    if ($controls['BtnEnableAllMSI']) { $controls['BtnEnableAllMSI'].Content = "MSI für ein Gerät prüfen" }
                     if ($controls['BtnGenerateHardcoreReport']) { $controls['BtnGenerateHardcoreReport'].Content = "📊 Vollständigen Report erstellen" }
                     if ($controls['BtnExportHardcoreReport']) { $controls['BtnExportHardcoreReport'].Content = "💾 Report exportieren" }
                     if ($controls['BtnApplyAllHardcore']) { $controls['BtnApplyAllHardcore'].Content = "Experimentelle Tweaks prüfen" }
@@ -2214,7 +2216,7 @@ $runspace.SessionStateProxy.SetVariable("syncHash", $syncHash)
                     $controls['BtnDryRun'].Content = "🔍 Testlauf"
                     $controls['BtnApplySelected'].Content = "✓ Ausgewählte anwenden"
                     $controls['BtnRefreshPlugins'].Content = "🔄 Aktualisieren"
-                    $controls['BtnBrowseStore'].Content = "🛒 Community Store"
+        $controls['BtnBrowseStore'].Content = "🛒 Lokaler Plugin-Katalog"
                     $controls['BtnCheckUpdates'].Content = "📥 Updates prüfen"
                     $controls['BtnCreatePlugin'].Content = "➕ Plugin erstellen"
                     $controls['BtnRefreshNews'].Content = "🔄 Aktualisieren"
@@ -2244,10 +2246,10 @@ $runspace.SessionStateProxy.SetVariable("syncHash", $syncHash)
                     if ($controls['BtnRollbackAll']) { $controls['BtnRollbackAll'].Content = "↩️ Undo all tweaks" }
                     # Hardcore Tab EN
                     if ($controls['BtnScanTopology']) { $controls['BtnScanTopology'].Content = "🔍 Scan CPU Topology" }
-                    if ($controls['BtnApplyAffinity']) { $controls['BtnApplyAffinity'].Content = "⚡ Apply Recommended Affinity" }
+                    if ($controls['BtnApplyAffinity']) { $controls['BtnApplyAffinity'].Content = "Review interrupt assignment" }
                     if ($controls['BtnDPCLatencyCheck']) { $controls['BtnDPCLatencyCheck'].Content = "🔬 Measure sleep jitter" }
                     if ($controls['BtnScanMSIX']) { $controls['BtnScanMSIX'].Content = "🔍 Scan Devices" }
-                    if ($controls['BtnEnableAllMSI']) { $controls['BtnEnableAllMSI'].Content = "⚡ Enable MSI for All" }
+                    if ($controls['BtnEnableAllMSI']) { $controls['BtnEnableAllMSI'].Content = "Review MSI for one device" }
                     if ($controls['BtnGenerateHardcoreReport']) { $controls['BtnGenerateHardcoreReport'].Content = "📊 Generate Full Report" }
                     if ($controls['BtnExportHardcoreReport']) { $controls['BtnExportHardcoreReport'].Content = "💾 Export Report" }
                     if ($controls['BtnApplyAllHardcore']) { $controls['BtnApplyAllHardcore'].Content = "Review experimental tweaks" }
@@ -2262,7 +2264,7 @@ $runspace.SessionStateProxy.SetVariable("syncHash", $syncHash)
                     $controls['BtnDryRun'].Content = "🔍 Dry Run"
                     $controls['BtnApplySelected'].Content = "✓ Apply Selected"
                     $controls['BtnRefreshPlugins'].Content = "🔄 Refresh"
-                    $controls['BtnBrowseStore'].Content = "🛒 Community Store"
+        $controls['BtnBrowseStore'].Content = "🛒 Local plugin catalog"
                     $controls['BtnCheckUpdates'].Content = "📥 Check Updates"
                     $controls['BtnCreatePlugin'].Content = "➕ Create Plugin"
                     $controls['BtnRefreshNews'].Content = "🔄 Refresh"
@@ -2281,6 +2283,13 @@ $runspace.SessionStateProxy.SetVariable("syncHash", $syncHash)
         }
     })
     
+    # Populate every language-dependent caption on first open, too.
+    if($Language -eq 'en'){
+        $script:CurrentLang='de'
+        $controls['LanguageSelector'].RaiseEvent([System.Windows.Controls.SelectionChangedEventArgs]::new(
+            [System.Windows.Controls.Primitives.Selector]::SelectionChangedEvent, [object[]]@(), [object[]]@($controls['LanguageSelector'].SelectedItem)))
+    }
+
     # Cancel between phases so the active benchmark can clean up its workers and files.
     $controls['BtnBenchmarkCancel'].Add_Click({
         if ($script:BenchSyncHash -and -not $script:BenchSyncHash.Done) {
@@ -2564,7 +2573,7 @@ $runspace.SessionStateProxy.SetVariable("syncHash", $syncHash)
   • CPU-Topologie Scanner (CCDs, P/E-Cores)
   • Interrupt Affinity Empfehlungen
   • Sleep scheduling jitter check
-  • MSI-X Scanner und Aktivierung
+  • PCI-Interrupts prüfen und einzelne MSI-Vorgaben verwalten
   • ⚠️ NUR FÜR EXPERTEN!
 
 ⚙️ EINSTELLUNGEN
@@ -2630,7 +2639,7 @@ $runspace.SessionStateProxy.SetVariable("syncHash", $syncHash)
   • CPU Topology Scanner (CCDs, P/E-Cores)
   • Interrupt Affinity Recommendations
   • Sleep scheduling jitter check
-  • MSI-X Scanner and Activation
+  • PCI interrupt capabilities and per-device MSI settings
   • ⚠️ EXPERTS ONLY!
 
 ⚙️ SETTINGS
@@ -2784,10 +2793,9 @@ $runspace.SessionStateProxy.SetVariable("syncHash", $syncHash)
             $controls['ThemeToggle'].Content = if ($script:IsDarkMode) { "🌙" } else { "☀️" }
             
             # Apply language
-            $script:CurrentLang = $script:Settings.language
-            $controls['LanguageSelector'].SelectedIndex = if ($script:CurrentLang -eq "de") { 0 } else { 1 }
+            $controls['LanguageSelector'].SelectedIndex = if ($script:Settings.language -eq "de") { 0 } else { 1 }
             
-            $controls['StatusText'].Text = "Einstellungen gespeichert!"
+            $controls['StatusText'].Text = if($script:CurrentLang -eq 'en'){'Settings saved.'}else{'Einstellungen gespeichert!'}
             $settingsWindow.Close()
         })
         
@@ -2823,6 +2831,7 @@ $runspace.SessionStateProxy.SetVariable("syncHash", $syncHash)
                 } else {
                     $buttons += @{ Caption = 'Prüfen und laden'; Kind = 'Load' }
                 }
+                $buttons += @{ Caption = 'Deinstallieren'; Kind = 'Remove' }
                 foreach ($descriptor in $buttons) {
                     $button = New-Object Windows.Controls.Button
                     $button.Content = $descriptor.Caption
@@ -2838,15 +2847,28 @@ $runspace.SessionStateProxy.SetVariable("syncHash", $syncHash)
                                 $controls['StatusText'].Text = "Plugin ausgeführt. $($result.Message)"
                                 return
                             }
+                            if ($info.Kind -eq 'Remove') {
+                                if ([Windows.MessageBox]::Show("Plugin '$($info.Id)' deinstallieren?",'Plugin','YesNo','Question','No') -ne 'Yes') { return }
+                                $removed=Uninstall-TGFPlugin -PluginId $info.Id
+                                if (-not $removed.Success) { throw "$($removed.Reason) $($removed.Message)" }
+                                $script:LoadedPlugins.Remove($info.Id)
+                                Update-TGFInstalledPlugins
+                                return
+                            }
                             if ($info.Kind -eq 'Disable') {
                                 $changed = Set-TGFPluginState -PluginId $info.Id -Enabled $false
                                 if (-not $changed.Success) { throw $changed.Message }
                             } else {
                                 $folder = Join-Path $script:PluginConfig.InstalledPath $info.Id
-                                $check = Test-PluginSignature $folder
-                                if (-not $check.Valid) { throw "Signatur nicht bestätigt. $($check.Reason) $($check.Status)" }
-                                $message = "Plugin '$($info.Id)' aktivieren und mit Administratorrechten laden? Nur fortfahren, wenn du dem Herausgeber vertraust."
-                                if ([Windows.MessageBox]::Show($message,'Signatur geprüft','YesNo','Warning','No') -ne 'Yes') { return }
+                                $check = Test-TGFBundledPlugin -PluginPath $folder
+                                if($check.Valid){$message="Mitgelieferte Daten geprüft; kein Plugin-Code. '$($info.Id)' aktivieren?";$title='Lokales Datenplugin'}
+                                else {
+                                    if (@(Get-TGFBundledPluginCatalog | Where-Object { $_.id -ceq $info.Id }).Count) { throw 'Das mitgelieferte Datenplugin wurde verändert.' }
+                                    $check = Test-PluginSignature $folder
+                                    if (-not $check.Valid) { throw "Signatur nicht bestätigt. $($check.Reason) $($check.Status)" }
+                                    $message = "Plugin '$($info.Id)' aktivieren und mit Administratorrechten laden? Nur fortfahren, wenn du dem Herausgeber vertraust.";$title='Signatur geprüft'
+                                }
+                                if ([Windows.MessageBox]::Show($message,$title,'YesNo','Warning','No') -ne 'Yes') { return }
                                 $changed = Set-TGFPluginState -PluginId $info.Id -Enabled $true
                                 if (-not $changed.Success) { throw $changed.Message }
                                 $loaded = Import-TGFPlugin -PluginId $info.Id -ConfirmExecution
@@ -2869,7 +2891,7 @@ $runspace.SessionStateProxy.SetVariable("syncHash", $syncHash)
     $controls['BtnRefreshPlugins'].Add_Click({ Update-TGFInstalledPlugins })
 
     $controls['BtnBrowseStore'].Add_Click({
-        $controls['StatusText'].Text = "Öffne Community Store..."
+        $controls['StatusText'].Text = "Öffne lokalen Plugin-Katalog..."
         $Window.Dispatcher.BeginInvoke([Action]{
             try {
                 $response = Get-AvailablePlugins
@@ -3031,7 +3053,7 @@ $runspace.SessionStateProxy.SetVariable("syncHash", $syncHash)
                                 $plugId = $btnSender.Tag
                                 $controls['StatusText'].Text = "Installiere $plugId..."
                                 try {
-                                    if ([Windows.MessageBox]::Show("Plugin '$plugId' herunterladen und die Signatur prüfen?",'Plugin installieren','YesNo','Question','No') -ne 'Yes') { return }
+                                    if ([Windows.MessageBox]::Show("Mitgeliefertes Datenplugin '$plugId' lokal installieren?",'Plugin installieren','YesNo','Question','No') -ne 'Yes') { return }
                                     $res = Install-TGFPlugin -PluginId $plugId
                                     if ($res.Success) {
                                         [System.Windows.MessageBox]::Show("Plugin installiert. Unter Installiert kannst du es laden.", "OK", "OK", "Information")
@@ -3079,8 +3101,6 @@ $runspace.SessionStateProxy.SetVariable("syncHash", $syncHash)
         
         # Create documentation file if not exists
         $docPath = Join-Path $script:ModuleRoot "docs\PLUGIN_GUIDE.md"
-        $docDir = Split-Path $docPath -Parent
-        if (-not (Test-Path $docDir)) { New-Item -ItemType Directory -Path $docDir -Force | Out-Null }
         
         $docContent = @'
 # [+] TGF TUNING PACK 5.0 - PLUGIN DEVELOPER GUIDE
@@ -3421,9 +3441,10 @@ Das Manifest sagt TGF5 alles über dein Plugin:
 '@
         
         # Save and open
-        $docContent | Set-Content -Path $docPath -Encoding UTF8 -Force
-        Start-Process $docPath
-        $controls['StatusText'].Text = "Plugin-Dokumentation geöffnet"
+        if (Test-Path -LiteralPath $docPath -PathType Leaf) {
+            Start-Process $docPath
+            $controls['StatusText'].Text = "Plugin-Dokumentation geöffnet"
+        } else { $controls['StatusText'].Text = "Plugin-Dokumentation nicht gefunden: $docPath" }
     })
     
     # Submit Plugin button - upload ZIP to API
@@ -3692,54 +3713,22 @@ Das Manifest sagt TGF5 alles über dein Plugin:
         }
     })
     
-    # TGF MSI-X Configurator
-    $controls['BtnTGFMsiAll'].Add_Click({
-        $result = [System.Windows.MessageBox]::Show("MSI-Mode für ALLE Geräte aktivieren?`n(GPU, USB, NIC)`n`n⚠️ Erfordert Neustart!", "MSI-X Config", "YesNo", "Warning")
-        if ($result -eq "Yes") {
-            $controls['StatusText'].Text = "Konfiguriere MSI-Mode..."
-            try {
-                # TweakEngine already loaded
-                $msiResult = Set-TGFMsiMode -All
-                
-                $msg = "MSI-Konfiguration abgeschlossen!`n`n"
-                $msg += "Geräte konfiguriert: $($msiResult.Devices.Count)`n`n"
-                foreach ($d in $msiResult.Devices) {
-                    $msg += "$($d.Type): $($d.Name)`n"
-                }
-                $msg += "`n⚠️ NEUSTART ERFORDERLICH!"
-                
-                [System.Windows.MessageBox]::Show($msg, "MSI-X Config", "OK", "Information")
-                $controls['StatusText'].Text = "MSI konfiguriert - Neustart erforderlich"
-            } catch {
-                [System.Windows.MessageBox]::Show("Fehler: $_", "Fehler", "OK", "Error")
-            }
-        }
-    })
-    
-    $controls['BtnTGFMsiGpu'].Add_Click({
-        $controls['StatusText'].Text = "Konfiguriere MSI für GPU..."
-        try {
-            # TweakEngine already loaded
-            $msiResult = Set-TGFMsiMode -GPU
-            [System.Windows.MessageBox]::Show("GPU MSI-Mode aktiviert für $($msiResult.Devices.Count) Gerät(e)`n`n⚠️ Neustart erforderlich!", "MSI-X Config", "OK", "Information")
-            $controls['StatusText'].Text = "GPU MSI konfiguriert"
-        } catch {
-            [System.Windows.MessageBox]::Show("Fehler: $_", "Fehler", "OK", "Error")
-        }
-    })
-    
-    $controls['BtnTGFMsiUsb'].Add_Click({
-        $controls['StatusText'].Text = "Konfiguriere MSI für USB..."
-        try {
-            # TweakEngine already loaded
-            $msiResult = Set-TGFMsiMode -USB
-            [System.Windows.MessageBox]::Show("USB MSI-Mode aktiviert für $($msiResult.Devices.Count) Gerät(e)`n`n⚠️ Neustart erforderlich!", "MSI-X Config", "OK", "Information")
-            $controls['StatusText'].Text = "USB MSI konfiguriert"
-        } catch {
-            [System.Windows.MessageBox]::Show("Fehler: $_", "Fehler", "OK", "Error")
-        }
-    })
-    
+    # All three shortcuts open the same per-device review. No registry writes here.
+    foreach($choice in 'All','Gpu','Usb'){
+        $shortcut=$controls['BtnTGFMsi'+$choice]
+        if(!$shortcut){continue}
+        $shortcut.Tag=$choice.ToUpperInvariant()
+        $shortcut.Add_Click({
+            $target=$controls['BtnEnableAllMSI']
+            if(!$target){$controls['StatusText'].Text='Gerätedialog nicht verfügbar.';return}
+            $previous=$target.Tag
+            try{
+                $target.Tag=[string]$this.Tag
+                $target.RaiseEvent([System.Windows.RoutedEventArgs]::new([System.Windows.Controls.Button]::ClickEvent))
+            }finally{$target.Tag=$previous}
+        })
+    }
+
     # DNS Optimizer Button - Redirect to Benchmarks Tab
     if ($controls['BtnDNSBenchmark']) {
         $controls['BtnDNSBenchmark'].Add_Click({

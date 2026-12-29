@@ -113,6 +113,11 @@ if(-not $bad -or $script:bench){throw 'Unconfirmed action started DNS queries'}
 $r=Invoke-TGFParitySystem -Key WPFchangedns -Action Apply -Option Fastest -Confirmed
 if(-not $r.Success -or $script:bench -ne 1 -or ($script:dnsServers.IPv4 -join ',') -ne '8.8.8.8,8.8.4.4'){throw 'Confirmed fastest result not used'}
 $null=Invoke-TGFParitySystem -Key WPFchangedns -Action Undo -Confirmed
+& {
+ function Get-TGFParityFastestProvider {throw 'Keine vollständige Messung.'}
+ $blocked=Invoke-TGFParitySystem -Key WPFchangedns -Action Apply -Option Fastest -Confirmed
+ if($blocked.Success -or $blocked.Changed -or $blocked.HasBackup -or $blocked.Message -notmatch 'DNS unverändert'){throw 'Failed DNS measurement was treated as a configuration change'}
+}
 $script:currentPlan='11111111-1111-1111-1111-111111111111'
 $script:createdPlan='11111111-1111-1111-1111-111111111111'
 $script:previousPlan='22222222-2222-2222-2222-222222222222'

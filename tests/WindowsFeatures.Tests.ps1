@@ -4,6 +4,8 @@ $ErrorActionPreference='Stop'
 . (Join-Path $PSScriptRoot '..\src\core\WindowsFeatures.ps1')
 if(@(Get-TGFFeatureChoices).Count -ne 16){throw 'Missing allowlisted features'}
 $script:states=@{NetFx3='Disabled';MediaPlayback='Disabled';WindowsMediaPlayer='Disabled';'Printing-PrintToPDFServices-Features'='Disabled'}
+$script:featureParents=@{}
+function Get-TGFFeatureParents {param([string]$Id) return @($script:featureParents[$Id]|Where-Object {$_})}
 $script:writes=[Collections.Generic.List[string]]::new();$script:backup=$null
 function Read-TGFFeatureState {param($Id) if(-not $script:states.ContainsKey($Id)){throw 'Unavailable'}; $script:states[$Id]}
 function Test-Path {param($LiteralPath) return [bool]$script:backup}
@@ -65,6 +67,56 @@ try{Undo-TGFFeatureSelection -Confirmed}catch{$rejected=$true}
 if(-not $rejected -or $script:writes.Count -ne $before -or -not $script:backup){throw 'Pending change was overwritten'}
 $script:states.NetFx3='Disabled';$r=Complete-TGFFeatureRecovery -Confirmed
 if(-not $r.Success -or $script:backup){throw 'Confirmed recovery not completed'}
+function Assert-TGFNoUnownedFeatureDependents {param([string[]]$OwnedIds) if($script:blockDependents){throw 'Mock foreign dependent'} }
+$script:blockDependents=$false
+$options=@('NetFx3','NetFx4-AdvSrvs','Microsoft-Hyper-V-All','HypervisorPlatform','Microsoft-Hyper-V-Tools-All','VirtualMachinePlatform','Microsoft-Windows-Subsystem-Linux','Containers-DisposableClientVM','MediaPlayback','WindowsMediaPlayer','LegacyComponents','DirectPlay','Printing-PrintToPDFServices-Features')
+foreach($option in $options){
+ foreach($id in $script:TGFFeatures.Keys){$script:states[$id]='Disabled'}
+ $ids=switch($option){'WindowsMediaPlayer'{@('MediaPlayback',$option)} 'DirectPlay'{@('LegacyComponents',$option)} default{@($option)}}
+ $r=Invoke-TGFFeatureSelection -Ids $ids -OwnerKey WPFFeatureInstall -OwnerOption $option -Confirmed
+ if(!$r.Success -or !$script:backup){throw "Owned activation failed for $option"}
+ $before=$script:writes.Count;$rejected=$false
+ try{Undo-TGFFeatureSelection -Confirmed}catch{$rejected=$true}
+ if(!$rejected -or $script:writes.Count -ne $before -or !$script:backup){throw "Unowned undo accepted for $option"}
+ $rejected=$false
+ try{Undo-TGFFeatureSelection -OwnedSelection $ids -OwnerKey WPFFeatureInstall -OwnerOption 'wrong' -Confirmed}catch{$rejected=$true}
+ if(!$rejected -or $script:writes.Count -ne $before -or !$script:backup){throw "Foreign owner accepted for $option"}
+ $script:blockDependents=$true;$rejected=$false
+ try{Undo-TGFFeatureSelection -OwnedSelection $ids -OwnerKey WPFFeatureInstall -OwnerOption $option -Confirmed}catch{$rejected=$true}
+ if(!$rejected -or $script:writes.Count -ne $before -or !$script:backup){throw "Foreign dependency accepted for $option"}
+ $script:blockDependents=$false
+ $r=Undo-TGFFeatureSelection -OwnedSelection $ids -OwnerKey WPFFeatureInstall -OwnerOption $option -Confirmed
+ if(!$r.Success -or $script:backup -or @($ids|Where-Object {$script:states[$_] -ne 'Disabled'}).Count){throw "Owned recovery failed for $option"}
+}
+$script:featureParents=@{'Microsoft-Hyper-V-Tools-All'=@('Microsoft-Hyper-V-All');'Containers-DisposableClientVM'=@('VirtualMachinePlatform')}
+foreach($id in $script:TGFFeatures.Keys){$script:states[$id]='Disabled'}
+$ids=@(Resolve-TGFFeatureSelection -Ids 'Microsoft-Hyper-V-Tools-All')
+if(($ids -join ',') -cne 'Microsoft-Hyper-V-All,Microsoft-Hyper-V-Tools-All'){throw 'Hyper-V parent not explicitly selected first'}
+if((Get-TGFFeaturePreview -Ids 'Microsoft-Hyper-V-Tools-All')[0].Ready){throw 'Missing Hyper-V parent accepted'}
+$r=Invoke-TGFFeatureSelection -Ids $ids -OwnerKey WPFFeatureInstall -OwnerOption 'Microsoft-Hyper-V-Tools-All' -Confirmed
+if(!$r.Success -or $script:states['Microsoft-Hyper-V-All'] -ne 'Enabled' -or $script:states['Microsoft-Hyper-V-Tools-All'] -ne 'Enabled'){throw 'Hyper-V parent and tool activation failed'}
+$r=Undo-TGFFeatureSelection -OwnedSelection $ids -OwnerKey WPFFeatureInstall -OwnerOption 'Microsoft-Hyper-V-Tools-All' -Confirmed
+if(!$r.Success -or $script:backup -or $script:writes[-1] -ne 'undo Microsoft-Hyper-V-All'){throw 'Hyper-V parent recovery order failed'}
+foreach($id in $script:TGFFeatures.Keys){$script:states[$id]='Disabled'}
+$script:pendingWrites=@()
+function Enable-WindowsOptionalFeature {param([switch]$Online,$FeatureName,[switch]$NoRestart,$ErrorAction) $script:pendingWrites+=@($FeatureName);$script:states[$FeatureName]='EnablePending';return @{RestartNeeded=$true}}
+$r=Invoke-TGFFeatureSelection -Ids $ids -OwnerKey WPFFeatureInstall -OwnerOption 'Microsoft-Hyper-V-Tools-All' -Confirmed
+if($r.Success -or !$r.RestartNeeded -or !$script:backup -or ($script:pendingWrites -join ',') -cne 'Microsoft-Hyper-V-All' -or $r.Message -notmatch 'Neustart'){throw 'Pending parent did not stop child activation'}
+$script:backup=$null
+function Enable-WindowsOptionalFeature {param([switch]$Online,$FeatureName,[switch]$NoRestart,$ErrorAction) if(-not $NoRestart){throw 'Restart not guarded'};$script:writes.Add($FeatureName);$script:states[$FeatureName]='Enabled';@{RestartNeeded=$false}}
+$ids=@(Resolve-TGFFeatureSelection -Ids 'Containers-DisposableClientVM')
+if(($ids -join ',') -cne 'VirtualMachinePlatform,Containers-DisposableClientVM'){throw 'Sandbox parent not explicitly included'}
+$script:featureParents['Containers-DisposableClientVM']=@('UnapprovedParent');$script:states.UnapprovedParent='Disabled';$rejected=$false
+try{$null=Resolve-TGFFeatureSelection -Ids 'Containers-DisposableClientVM'}catch{$rejected=$_.Exception.Message -match 'UnapprovedParent'}
+if(!$rejected){throw 'Disabled unapproved parent accepted'}
+$script:featureParents=@{}
+function Enable-WindowsOptionalFeature {param([switch]$Online,$FeatureName,[switch]$NoRestart,$ErrorAction) throw 'Mock failed before change'}
+$script:states.NetFx3='Disabled';$r=Invoke-TGFFeatureSelection -Ids NetFx3 -OwnerKey WPFFeatureInstall -OwnerOption NetFx3 -Confirmed
+if($r.Success -or $script:backup -or $r.Message -notmatch 'Keine Feature-Änderung festgestellt'){throw 'Verified unchanged journal not released'}
+function Enable-WindowsOptionalFeature {param([switch]$Online,$FeatureName,[switch]$NoRestart,$ErrorAction) $script:states[$FeatureName]='EnablePending';throw 'Mock partial change'}
+$r=Invoke-TGFFeatureSelection -Ids NetFx3 -OwnerKey WPFFeatureInstall -OwnerOption NetFx3 -Confirmed
+if($r.Success -or !$script:backup -or $r.Message -notmatch 'Sicherung bleibt erhalten'){throw 'Pending partial change lost its journal'}
+$script:backup=$null
 . (Join-Path $PSScriptRoot '..\src\gui\WindowsFeaturesView.ps1')
 if(-not (Show-TGFWindowsFeatures -SelfTest).Success){throw 'WPF self-test failed'}
 'PASS choices, confirmation, mock activation/undo, dependencies, payload, pending and WPF'

@@ -37,17 +37,21 @@ foreach($opt in 'Aktuelles Konto','Alle Konten','Bereitstellung'){
 $writes=$script:writes
 $script:registered=@($script:target);$script:target.PublisherId='foreign'
 $r=Invoke-TGFParityAppx -Key $key -Action Apply -Option 'Alle Konten' -Confirmed
-if($r.Success -or $script:writes -ne $writes){throw 'Foreign publisher accepted'}
+if($r.Success -or $script:writes -ne $writes -or $r.Message -notmatch 'Herausgeber-ID'){throw 'Foreign publisher accepted or reason missing'}
 $script:target.PublisherId='8wekyb3d8bbwe'
 foreach($signature in 'Developer','None',''){
  $script:target.SignatureKind=$signature
  $r=Invoke-TGFParityAppx -Key $key -Action Apply -Confirmed
- if($r.Success -or $script:writes -ne $writes){throw "Invalid signature $signature"}
+ if($r.Success -or $script:writes -ne $writes -or $r.Message -notmatch 'Signaturtyp'){throw "Invalid signature $signature"}
 }
 $script:target.SignatureKind='Store';$script:target.NonRemovable=$true
 $r=Invoke-TGFParityAppx -Key $key -Action Apply -Confirmed
-if($r.Success -or $script:writes -ne $writes){throw 'NonRemovable accepted'}
+if($r.Success -or $script:writes -ne $writes -or $r.Message -notmatch 'nicht entfernbar'){throw 'NonRemovable accepted or reason missing'}
 $script:target.NonRemovable=$false
+$script:target.PackageFullName='Microsoft.BingNews_wrong'
+$r=Invoke-TGFParityAppx -Key $key -Action Preview
+if($r.Success -or $r.Message -notmatch 'Paketname'){throw 'Invalid package identity accepted or reason missing'}
+$script:target.PackageFullName='Microsoft.BingNews_1.2.3.4_x64__8wekyb3d8bbwe'
 $script:registered=@($script:target,[pscustomobject]@{Name='Dependent';Dependencies=@([pscustomobject]@{PackageFullName=$script:target.PackageFullName})})
 $r=Invoke-TGFParityAppx -Key $key -Action Apply -Confirmed
 if($r.Success -or $script:writes -ne $writes){throw 'Dependency accepted'}
@@ -73,3 +77,18 @@ function Remove-AppxPackage {param($Package,[switch]$AllUsers,$ErrorAction) thro
 $r=Invoke-TGFParityAppx -Key $key -Action Apply -Option 'Aktuelles Konto' -Confirmed
 if($r.Success -or !$r.Changed -or $r.Message -notmatch 'teilweise verändert' -or $r.Message -notmatch 'memory.json'){throw 'Ambiguous mutation incorrectly claimed no change'}
 'PASS all 34 exact identity previews and ambiguous mutation reporting'
+
+# Captured VM package identities. Preview and dependency tests use synthetic copies only.
+$cross=[pscustomobject]@{Name='MicrosoftWindows.CrossDevice';PublisherId='cw5n1h2txyewy';IsFramework=$false;IsResourcePackage=$false;IsBundle=$false;NonRemovable=$false;SignatureKind='Store';PackageFullName='MicrosoftWindows.CrossDevice_0.26102.73.0_x64__cw5n1h2txyewy';Version=[version]'0.26102.73.0';Dependencies=@()}
+$script:registered=@($cross);$script:provisioned=@()
+foreach($scope in 'Aktuelles Konto','Alle Konten'){$r=Invoke-TGFParityAppx -Key 'WPFAppxMicrosoft_WindowsCrossDevice' -Action Preview -Option $scope;if(-not $r.Success -or -not $r.CanApply){throw "CrossDevice VM identity rejected: $scope $($r.Message)"}}
+$cross.PublisherId='8wekyb3d8bbwe';$r=Invoke-TGFParityAppx -Key 'WPFAppxMicrosoft_WindowsCrossDevice' -Action Preview;if($r.Success){throw 'Unverified CrossDevice publisher accepted'};$cross.PublisherId='cw5n1h2txyewy'
+$cross.SignatureKind='None';$r=Invoke-TGFParityAppx -Key 'WPFAppxMicrosoft_WindowsCrossDevice' -Action Preview;if($r.Success){throw 'Unsigned CrossDevice accepted'};$cross.SignatureKind='Store'
+$office=[pscustomobject]@{Name='Microsoft.MicrosoftOfficeHub';PublisherId='8wekyb3d8bbwe';IsFramework=$false;IsResourcePackage=$false;IsBundle=$false;NonRemovable=$false;SignatureKind='Store';PackageFullName='Microsoft.MicrosoftOfficeHub_18.1903.1152.0_x64__8wekyb3d8bbwe';Version=[version]'18.1903.1152.0';Dependencies=@()}
+$script:registered=@($office,$office);$script:provisioned=@([pscustomobject]@{DisplayName='Microsoft.MicrosoftOfficeHub';PackageName='Microsoft.MicrosoftOfficeHub_18.1903.1152.0_neutral_~_8wekyb3d8bbwe';Version='18.1903.1152.0'})
+foreach($scope in 'Aktuelles Konto','Alle Konten','Bereitstellung'){$r=Invoke-TGFParityAppx -Key 'WPFAppxMicrosoft_MicrosoftOfficeHub' -Action Preview -Option $scope;if(-not $r.Success -or -not $r.CanApply -or $r.Message -notmatch '1 Paket'){throw "OfficeHub VM identity rejected: $scope $($r.Message)"}}
+$bundle=[pscustomobject]@{Name=$office.Name;PublisherId=$office.PublisherId;IsFramework=$false;IsResourcePackage=$false;IsBundle=$true;NonRemovable=$false;SignatureKind='Store';PackageFullName='Microsoft.MicrosoftOfficeHub_18.1903.1152.0_neutral_~_8wekyb3d8bbwe';Version=[version]'18.1903.1152.0';Dependencies=@()}
+$entry=@(Get-TGFParityAppxDefinitions|Where-Object key -eq 'WPFAppxMicrosoft_MicrosoftOfficeHub')[0]
+$chosen=@(Test-TGFParityRegistered -Entry $entry -All @($office,$bundle,$bundle))
+if($chosen.Count -ne 1 -or $chosen[0].PackageFullName -cne $bundle.PackageFullName){throw 'Bundle duplication or preference failed'}
+'PASS exact VM CrossDevice and OfficeHub identities, publisher/signature guards and duplicate bundles'

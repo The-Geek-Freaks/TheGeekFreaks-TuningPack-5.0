@@ -1,3 +1,5 @@
+**Deutsch** · [English](README.en.md)
+
 <picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="docs/tgf5-hardware.png">
   <img src="docs/tgf5-hardware.gif" alt="The Geek Freaks · Tuning Pack 5.0 · Analysieren, tweaken und messen unter Windows" width="100%">
@@ -6,7 +8,7 @@
 <h1 align="center">Windows verstehen. Dein Setup verbessern.</h1>
 
 <p align="center">
-  <strong>Windows 10 &amp; 11 · Deutsch · Portable · PowerShell &amp; Rust</strong>
+  <strong>Windows 10 &amp; 11 · Deutsch / Englisch · Portable · PowerShell &amp; Rust</strong>
 </p>
 
 <p align="center">
@@ -18,7 +20,7 @@
 </p>
 
 > [!IMPORTANT]
-> **5.0 ist in der Testphase.** Unter Releases liegt noch die frühere Alpha. Für den aktuellen Stand [den vollständigen main-Zweig als ZIP laden](https://github.com/The-Geek-Freaks/TheGeekFreaks-TuningPack-5.0/archive/refs/heads/main.zip), entpacken und **TGF5.exe** öffnen. [Statisches Titelbild](docs/tgf5-hardware.png)
+> **5.0 ist in der Testphase.** Das Repository ist derzeit privat; der Zugriff auf den main-Zweig erfordert eine Berechtigung. Unter Releases liegt noch die frühere Alpha. Für den aktuellen Stand [den vollständigen main-Zweig als ZIP laden](https://github.com/The-Geek-Freaks/TheGeekFreaks-TuningPack-5.0/archive/refs/heads/main.zip), entpacken und **TGF5.exe** öffnen. [Statisches Titelbild](docs/tgf5-hardware.png)
 
 | Ich will … | Hier geht’s los |
 | --- | --- |
@@ -36,6 +38,8 @@ Die Übersicht zeigt lokale Systemdaten und führt zu den Bereichen. Mit der Suc
 
 ## Erste Schritte
 
+**Deutsch oder Englisch** wählst du oben rechts über **DE / EN**. TGF merkt sich die Auswahl für dein Windows-Konto. Die entpackte Anwendung lässt sich auch über `.\TGF5.exe -Language de` oder `.\TGF5.exe -Language en` starten.
+
 1. Entpacke das ZIP vollständig in einen beschreibbaren Ordner und öffne **TGF5.exe**. Bei einer separat gebauten portablen **TGF-Tuning-Pack-5.0.exe** legt der Starter den Programmordner selbst an.
 2. Wähle **Einfach starten**, wenn du dich führen lassen möchtest. Unter **Tweaks & Profile** kannst du Einstellungen und Profile einzeln durchsuchen.
 3. Lies die Vorschau und die Auswirkungen der ausgewählten Schritte. Prüfe bei jeder Aktion, ob sie sofort startet oder eine weitere Bestätigung verlangt. Manche Funktionen benötigen Administratorrechte.
@@ -45,18 +49,22 @@ Bei einem instabilen PC ist der **Stabilitätscheck** ein guter Ausgangspunkt. L
 
 ## Was drin ist
 
-**27 Profile · 1.694 Katalogkennungen · 31 DNS-Profile · 25 Adapterprofile**
+**52 registrierte Module · 51 Hauptkarten · 27 Profile · 1.694 Katalogkennungen · 31 DNS-Profile · 25 Adapterprofile**
 
-Die Einzelansicht für Cyberpunk 2077 findest du im Gaming-Center. Hardware, Windows-Version und Treiber entscheiden, welche Aktionen bei dir verfügbar sind.
+Das zusätzlich registrierte Modul GameTrials mit der Einzelansicht für Cyberpunk 2077 findest du im Gaming-Center. Hardware, Windows-Version und Treiber entscheiden, welche Aktionen bei dir verfügbar sind.
 
 | Bereich | Was du damit machen kannst |
 | --- | --- |
-| **Optimierung** | Geführte Einrichtung, Tweaks & Profile, Tweak-Details und Prüfung einzelner Altaktionen |
-| **Windows-Setup** | Apps und Updates verwalten, Setup-Pläne erstellen, Funktionen prüfen, Reparaturwerkzeuge öffnen und einen PC-Umzug vorbereiten |
+| **Optimierung** | Geführte Einrichtung mit optionalem 15-Fragen-Assistenten, Tweaks & Profile, Tweak-Details und Prüfung einzelner Altaktionen |
+| **Windows-Setup** | Apps & Warteschlange mit Auswahl und Vorschau, Updates verwalten, Setup-Pläne erstellen, Funktionen prüfen, Reparaturwerkzeuge öffnen und einen PC-Umzug vorbereiten |
 | **Gaming & Geräte** | Spielprofile, Eingabe- und Displaydiagnose, Frame-Budget, Hardware Doctor und Gaming-Check |
 | **System & Netz** | DNS- und Netzwerkdiagnose, Adapter- und TCP-Optionen, Energiepläne, Autostart und Stabilitätsverlauf |
 | **Studio** | OBS-Protokolle, Audio- und App-Lautstärken, Geräte und Treiberspuren |
-| **Messen** | System- und Praxistests, 3D-Rendering, Framezeiten und kontrollierte Vergleiche |
+| **Messen** | System- und Praxistests, 3D-Rendering, Framezeiten, DPC-/Interrupt-Zähler und kontrollierte Vergleiche |
+
+Der Assistent unter **Einfach starten** lässt Fragen überspringen, Antworten ändern und begründet seine Vorschläge. Unter **Profi-Werkzeuge → Plugins** stehen integrierte lokale Checklisten für Gaming, Netzwerk und Streaming bereit; sie führen selbst keine Änderungen aus.
+
+Die Oberfläche unterstützt Deutsch und Englisch. Die Übersetzung ist noch nicht überall vollständig: Einige Module sowie Texte von Windows und Herstellern können anderssprachig bleiben.
 
 ### Einstellungen mit Kontext
 
@@ -85,13 +93,17 @@ Der Median beschreibt die typische Wartezeit. Für einen Anbietervergleich zähl
 
 Systembenchmark, Praxistests und Spielanalyse beantworten unterschiedliche Fragen. Für einen Vergleich möglichst dieselbe Hardware, Stromversorgung, Szene und Messmethode verwenden. Der A/B/A-Wirksamkeitstest prüft eine unterstützte Einstellung zwischen zwei Ausgangsmessungen.
 
+**DPC & Interrupts** liest Windows-Zähler für Raten und CPU-Anteile. Daraus lassen sich keine einzelnen Treiberlaufzeiten oder Verursacher ablesen.
+
 Die Spielanalyse liest vorhandene Framezeitdateien und zeigt unter anderem Durchschnitt, 1-%-Low, 0,1-%-Low und Überschreitungen eines gewählten Framebudgets. Synthetische Messwerte gelten für ihre jeweilige Testaufgabe. Sie sind keine zugesagten Spiele-FPS.
+
+Für die Auswertung einzelner DPC- und ISR-Ereignisse kannst du unter **DPC & Interrupts** eine CSV mit Einzelereignissen aus dem Windows Performance Analyzer öffnen. Die Ansicht gruppiert sie nach Treiber und Ereignistyp.
 
 ### Toplisten und Profile
 
 ![Toplisten und Profile in TGF Tuning Pack 5.0](docs/toplisten-5.png)
 
-Die Toplisten und Profilansichten bündeln Bereiche für **System**, **CPU**, **DNS** und **Profile**. Du entscheidest, wann du eine Liste lädst. Um ein Profil zu übernehmen, wähle einen Eintrag mit freigegebenen Tweaks und klicke **Profil prüfen**. Öffne anschließend die Auswahl im Katalog oder speichere sie als JSON. Die Anwendung prüft die Kennungen lokal. Die Veröffentlichung eigener Daten verlangt eine Vorschau und Bestätigung. Die Anzeige hängt vom verfügbaren Dienst und den jeweiligen Freigaben ab. Der lokale Vergleich von Messberichten kann freiwillig geteilte Dateien unabhängig davon auswerten.
+Die Toplisten und Profilansichten bündeln Bereiche für **System**, **CPU**, **DNS** und **Profile**. Bewertete Plätze 1 bis 3 in System, CPU und DNS tragen Gold, Silber und Bronze; Profil-Listen und eigene Einträge erhalten keine Platzierungsmedaille. Du entscheidest, wann du eine Liste lädst. Um ein Profil zu übernehmen, wähle einen Eintrag mit freigegebenen Tweaks und klicke **Profil prüfen**. Öffne anschließend die Auswahl im Katalog oder speichere sie als JSON. Die Anwendung prüft die Kennungen lokal. Die Veröffentlichung eigener Daten verlangt eine Vorschau und Bestätigung. Die Anzeige hängt vom verfügbaren Dienst und den jeweiligen Freigaben ab. Der lokale Vergleich von Messberichten kann freiwillig geteilte Dateien unabhängig davon auswerten.
 
 ## Voraussetzungen
 

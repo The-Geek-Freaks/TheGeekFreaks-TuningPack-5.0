@@ -23,7 +23,7 @@
 #>
 
 param(
-    [ValidateSet("GUI", "CLI")]
+    [ValidateSet("GUI", "CLI", "Beginner")]
     [string]$Mode = "GUI",
     
     [ValidateSet("en", "de")]
@@ -56,6 +56,26 @@ param(
     
     [Alias('Guide')][switch]$BeginnerMode
 )
+
+# Follow the dashboard selection for direct CLI and Classic launches unless explicitly overridden.
+if(!$PSBoundParameters.ContainsKey('Language')){
+    $langPath=Join-Path $env:LOCALAPPDATA 'TGF5\language.txt'
+    if(Test-Path -LiteralPath $langPath -PathType Leaf){
+        try{
+            $langFile=Get-Item -LiteralPath $langPath -Force -ErrorAction Stop
+            if($langFile.Length -le 12 -and !($langFile.Attributes -band [IO.FileAttributes]::ReparsePoint) -and [IO.File]::ReadAllText($langFile.FullName).Trim() -ceq 'en'){$Language='en'}
+        }catch [IO.IOException]{Write-Verbose 'Language preference unavailable.'}
+        catch [UnauthorizedAccessException]{Write-Verbose 'Language preference unreadable.'}
+    }
+}
+# Historical README entry point. Never combine this alias with an apply command.
+if ($Mode -eq 'Beginner') {
+    if (@($PSBoundParameters.Keys | Where-Object {$_ -notin 'Mode','Language','BeginnerMode','SkipDisclaimer'}).Count) {
+        throw 'Der Einstieg für Anfänger kann nicht mit anderen Aktionen kombiniert werden.'
+    }
+    $Mode='GUI'
+    $BeginnerMode=$true
+}
 
 # Script root
 $script:TGFRoot = $PSScriptRoot
@@ -1125,7 +1145,7 @@ function Show-HardcoreToolsCLI {
         Write-Host "║  [1] 🧠 CPU Topology Scanner                               ║" -ForegroundColor White
         Write-Host "║  [2] 🎯 Interrupt Affinity Calculator                      ║" -ForegroundColor White
         Write-Host "║  [3] ⚡ Sleep scheduling jitter                                  ║" -ForegroundColor White
-        Write-Host "║  [4] 🔌 MSI-X Device Scanner                               ║" -ForegroundColor White
+        Write-Host "║  [4] 🔌 PCI Interrupt Policy                               ║" -ForegroundColor White
         Write-Host "║  [5] 📊 CPU Power State Monitor                            ║" -ForegroundColor White
         Write-Host "║  [6] 📝 Generate Full Hardcore Report                      ║" -ForegroundColor Yellow
         Write-Host "╠════════════════════════════════════════════════════════════╣" -ForegroundColor Red
@@ -1143,14 +1163,12 @@ function Show-HardcoreToolsCLI {
                 Write-Host "`n  CPU: $($topology.Name)" -ForegroundColor White
                 Write-Host "  Vendor: $($topology.Vendor)" -ForegroundColor White
                 Write-Host "  Cores: $($topology.PhysicalCores) | Threads: $($topology.LogicalProcessors)" -ForegroundColor White
-                Write-Host "  Threadripper/HEDT: $($topology.IsThreadripper)" -ForegroundColor White
-                Write-Host "  Hybrid (P/E): $($topology.IsHybrid)" -ForegroundColor White
-                if ($topology.CCDs.Count -gt 0) {
-                    Write-Host "  CCDs: $($topology.CCDs.Count)" -ForegroundColor Magenta
-                    foreach ($ccd in $topology.CCDs) {
-                        Write-Host "    CCD$($ccd.Index): Cores $($ccd.StartCore)-$($ccd.EndCore)" -ForegroundColor Gray
-                    }
+                foreach ($g in $topology.ProcessorGroups) {
+                    Write-Host "  Group $($g.Index) | Logical CPU numbers $($g.Logical -join ', ')" -ForegroundColor White
                 }
+                Write-Host "  Efficiency classes $($topology.EfficiencyClasses -join ', ')" -ForegroundColor White
+                Write-Host $topology.Note -ForegroundColor Gray
+                if ($topology.Error) { Write-Host $topology.Error -ForegroundColor Yellow }
             }
             "2" {
                 Write-Host "`n[*] Calculating Affinity Recommendations..." -ForegroundColor Cyan
@@ -1197,16 +1215,12 @@ function Show-HardcoreToolsCLI {
                     if ($typeDevices) {
                         Write-Host "  $type Devices:" -ForegroundColor Cyan
                         foreach ($dev in $typeDevices) {
-                            $msiStatus = if ($dev.MSIEnabled) { "[MSI ON]" } else { "[MSI OFF]" }
-                            $color = if ($dev.MSIEnabled) { "Green" } else { "Yellow" }
-                            Write-Host "    $msiStatus $($dev.Name)" -ForegroundColor $color
+                            $capability=if($dev.InterruptCapabilityKnown){"MSI=$($dev.MSISupported), MSI-X=$($dev.MSIXSupported)"}else{'Capabilities unknown'}
+                            Write-Host "    $($dev.Name) · $capability · $($dev.MSIRequested)" -ForegroundColor White
                         }
                     }
                 }
-                $msiOff = @($critical | Where-Object { -not $_.MSIEnabled }).Count
-                if ($msiOff -gt 0) {
-                    Write-Host "`n  ⚠️ $msiOff critical devices have MSI disabled!" -ForegroundColor Yellow
-                }
+                Write-Host "  Windows reports hardware support and registry requests separately. The active interrupt type remains unknown." -ForegroundColor Yellow
             }
             "5" {
                 Write-Host "`n[*] Getting CPU Power State..." -ForegroundColor Cyan

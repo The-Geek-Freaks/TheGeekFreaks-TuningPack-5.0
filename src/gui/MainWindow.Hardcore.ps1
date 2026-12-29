@@ -12,8 +12,8 @@
                 $controls['TopologyVendor'].Text = "Vendor: $($topology.Vendor)"
                 $controls['TopologyCores'].Text = "Cores: $($topology.PhysicalCores)"
                 $controls['TopologyThreads'].Text = "Threads: $($topology.LogicalProcessors)"
-                $controls['TopologyCCDs'].Text = "CCDs: $(if ($topology.CCDs.Count -gt 0) { $topology.CCDs.Count } else { 'N/A' })"
-                $controls['TopologyHybrid'].Text = "Hybrid (P/E): $(if ($topology.IsHybrid) { 'Yes (P:' + $topology.PCores.Count + ' E:' + $topology.ECores.Count + ')' } else { 'No' })"
+                $controls['TopologyCCDs'].Text = "CCD-Zuordnung: unbekannt"
+                $controls['TopologyHybrid'].Text = "Effizienzklassen: $($topology.EfficiencyClasses -join ', ') (P/E unbekannt)"
                 
                 $recommendations = Get-TGFInterruptAffinityRecommendation
                 $controls['AffinityStrategy'].Text = "Strategy: $($recommendations.Strategy)"
@@ -44,14 +44,10 @@
                 $reportText += "  Name: $($report.CPUTopology.Name)`n"
                 $reportText += "  Vendor: $($report.CPUTopology.Vendor)`n"
                 $reportText += "  Cores: $($report.CPUTopology.PhysicalCores) | Threads: $($report.CPUTopology.LogicalProcessors)`n"
-                $reportText += "  Threadripper/HEDT: $($report.CPUTopology.IsThreadripper)`n"
-                $reportText += "  Hybrid (P/E): $($report.CPUTopology.IsHybrid)`n"
-                if ($report.CPUTopology.CCDs.Count -gt 0) {
-                    $reportText += "  CCDs: $($report.CPUTopology.CCDs.Count)`n"
-                    foreach ($ccd in $report.CPUTopology.CCDs) {
-                        $reportText += "    CCD$($ccd.Index): Cores $($ccd.StartCore)-$($ccd.EndCore)`n"
-                    }
-                }
+                $reportText += "  Prozessorgruppen: $(@($report.CPUTopology.ProcessorGroups).Count)`n"
+                $reportText += "  Effizienzklassen: $($report.CPUTopology.EfficiencyClasses -join ', ')`n"
+                $reportText += "  CCD, P-/E- und bevorzugte Kerne: unbekannt`n"
+                $reportText += "  $($report.CPUTopology.Note)`n"
                 $reportText += "`n"
                 
                 $reportText += "▶ AFFINITY STRATEGY`n"
@@ -208,12 +204,44 @@
     }
     
     if ($controls['BtnApplyAffinity']) {
+        $controls['BtnApplyAffinity'].Content = 'Interrupt-Zuordnung einzeln prüfen'
         $controls['BtnApplyAffinity'].Add_Click({
-            $controls['StatusText'].Text = "Affinity application requires manual device selection - see report for masks"
-            [System.Windows.MessageBox]::Show("Interrupt affinity masks have been calculated.`n`nTo apply them:`n1. Open Device Manager`n2. Find your GPU/NVMe/USB device`n3. Use the masks shown in the topology panel`n`nAutomatic application requires elevated privileges and device enumeration.", "Affinity Info", "OK", "Information")
+            try {
+                $dialog = New-Object System.Windows.Window
+                $dialog.Title='Interrupt-Zuordnung pro Gerät'; $dialog.Width=680; $dialog.Height=520; $dialog.MinWidth=520; $dialog.MinHeight=420; $dialog.WindowStartupLocation='CenterOwner'; $dialog.Owner=$Window
+                $panel=New-Object System.Windows.Controls.StackPanel; $panel.Margin='18'; $dialog.Content=$panel
+                $intro=New-Object System.Windows.Controls.TextBlock; $intro.Text='Ein PCI-Gerät und logische Prozessoren in Gruppe 0 wählen. Nur Systeme mit einer Gruppe werden unterstützt. Die tatsächliche Zuordnung hängt vom Treiber ab.'; $intro.TextWrapping='Wrap'; $panel.Children.Add($intro)|Out-Null
+                $pick=New-Object System.Windows.Controls.ComboBox; $pick.Margin='0,12,0,8'; $pick.DisplayMemberPath='Label'; $panel.Children.Add($pick)|Out-Null
+                $devices=@(Get-PnpDevice -Status OK -ErrorAction Stop | Where-Object { $_.InstanceId -match '^PCI\\' } | ForEach-Object { [pscustomobject]@{Id=$_.InstanceId;Label=($_.FriendlyName+' · '+$_.InstanceId)} })
+                $pick.ItemsSource=$devices
+                $hint=New-Object System.Windows.Controls.TextBlock; $hint.Text='Logische Prozessoren als kommagetrennte Nummern eingeben (z. B. 0,2):'; $hint.TextWrapping='Wrap'; $panel.Children.Add($hint)|Out-Null
+                $cpu=New-Object System.Windows.Controls.TextBox; $cpu.Margin='0,6,0,8'; $panel.Children.Add($cpu)|Out-Null
+                $available=New-Object System.Windows.Controls.TextBlock; $available.TextWrapping='Wrap'; $available.Text='Windows-CPU-Sets: '+(@((Get-TGFCPUTopology).CpuSets | ForEach-Object {"Gruppe $($_.Group): $($_.Logical)"}) -join ', '); $panel.Children.Add($available)|Out-Null
+                $result=New-Object System.Windows.Controls.TextBox; $result.IsReadOnly=$true; $result.TextWrapping='Wrap'; $result.VerticalScrollBarVisibility='Auto'; $result.Height=150; $result.Margin='0,10,0,8'; $panel.Children.Add($result)|Out-Null
+                $buttons=New-Object System.Windows.Controls.StackPanel; $buttons.Orientation='Horizontal'; $panel.Children.Add($buttons)|Out-Null
+                foreach($label in @('Vorschau','Anwenden','Rücknahme')) {
+                    $button=New-Object System.Windows.Controls.Button; $button.Content=$label; $button.MinWidth=110; $button.Margin='0,0,8,0'; $buttons.Children.Add($button)|Out-Null
+                    $button.Add_Click({
+                        try {
+                            if(!$pick.SelectedItem){throw 'Bitte ein Gerät auswählen.'}
+                            if($cpu.Text -notmatch '^\s*\d+(\s*,\s*\d+)*\s*$'){throw 'Bitte logische Prozessoren als Nummern mit Komma angeben.'}
+                            $threads=@($cpu.Text.Split(',') | ForEach-Object {[int]$_.Trim()})
+                            $preview=Invoke-TGFIndividualInterruptAffinity -DeviceID $pick.SelectedItem.Id -Threads $threads
+                            $result.Text=$preview.Message
+                            if(!$preview.Success -or $this.Content -eq 'Vorschau'){return}
+                            $action=if($this.Content -eq 'Rücknahme'){'Undo'}else{'Apply'}
+                            $question=$preview.Message+"`n`nDiese konkrete Aktion jetzt ausführen?"
+                            if([Windows.MessageBox]::Show($dialog,$question,'Bestätigung',[Windows.MessageBoxButton]::YesNo,[Windows.MessageBoxImage]::Warning,[Windows.MessageBoxResult]::No) -ne [Windows.MessageBoxResult]::Yes){return}
+                            $outcome=Invoke-TGFIndividualInterruptAffinity -DeviceID $pick.SelectedItem.Id -Threads $threads -Action $action -Stamp $preview.Stamp -Confirmed
+                            $result.Text=$outcome.Message
+                        } catch { $result.Text=$_.Exception.Message }
+                    }.GetNewClosure())
+                }
+                [void]$dialog.ShowDialog()
+            } catch { [void][Windows.MessageBox]::Show("Geräteauswahl fehlgeschlagen: $_",'Interrupt-Zuordnung','OK','Error') }
         })
     }
-    
+
     if ($controls['BtnDPCLatencyCheck']) {
         $controls['BtnDPCLatencyCheck'].Add_Click({
             $controls['StatusText'].Text = "Running DPC Latency Test (10 samples)..."
@@ -249,73 +277,28 @@
     }
     
     if ($controls['BtnScanMSIX']) {
+        $controls['BtnScanMSIX'].Content = 'MSI-Vorgaben anzeigen'
         $controls['BtnScanMSIX'].Add_Click({
-            $controls['StatusText'].Text = "Scanning PCI devices for MSI-X status..."
-            
-            $Window.Dispatcher.BeginInvoke([Action]{
-                try {
-                    $devices = Get-TGFMSIXStatus
-                    $critical = $devices | Where-Object { $_.Type -in @("GPU", "Storage", "Network", "USB") }
-                    
-                    $reportText = "═══════════════════════════════════════════════════════════════`n"
-                    $reportText += "  MSI-X DEVICE SCAN RESULTS`n"
-                    $reportText += "═══════════════════════════════════════════════════════════════`n`n"
-                    
-                    foreach ($type in @("GPU", "Storage", "Network", "USB", "Audio")) {
-                        $typeDevices = $devices | Where-Object { $_.Type -eq $type }
-                        if ($typeDevices) {
-                            $reportText += "▶ $type DEVICES`n"
-                            foreach ($dev in $typeDevices) {
-                                $msiStatus = if ($dev.MSIEnabled) { "[MSI ON]" } else { "[MSI OFF]" }
-                                $reportText += "  $msiStatus $($dev.Name)`n"
-                                $reportText += "    Affinity: $($dev.AffinityPolicy) | Mask: $($dev.AffinityMask)`n"
-                            }
-                            $reportText += "`n"
-                        }
-                    }
-                    
-                    $msiOff = @($critical | Where-Object { -not $_.MSIEnabled }).Count
-                    if ($msiOff -gt 0) {
-                        $reportText += "⚠️ WARNING: $msiOff critical devices have MSI disabled!`n"
-                        $reportText += "   Click 'Enable MSI for All' to optimize.`n"
-                    }
-                    
-                    $controls['HardcoreReportText'].Text = $reportText
-                    $controls['StatusText'].Text = "MSI-X Scan complete - $(@($devices).Count) devices found, $msiOff need optimization"
-                } catch {
-                    $controls['StatusText'].Text = "MSI-X Scan Error: $_"
+            try {
+                $devices = @(Get-TGFMSIXStatus)
+                $lines = @('PCI-Geräte: Registry-Vorgaben', 'Die aktive Interruptart sowie MSI-/MSI-X-Fähigkeit sind daraus nicht bestimmbar.', '')
+                foreach ($dev in $devices) {
+                    $lines += "$($dev.Name) [$($dev.Type)]"
+                    $lines += "  Geräte-ID: $($dev.DeviceID)"
+                    $lines += "  $($dev.MSIRequested); Affinitätsrichtlinie: $($dev.AffinityPolicy); Maske: $($dev.AffinityMask)"
+                    if ($dev.Error) { $lines += "  Lesefehler: $($dev.Error)" }
                 }
-            }, [System.Windows.Threading.DispatcherPriority]::Background)
+                $controls['HardcoreReportText'].Text = $lines -join [Environment]::NewLine
+                $controls['StatusText'].Text = "$($devices.Count) PCI-Geräte geprüft; aktive Interruptart unbekannt"
+            } catch { $controls['StatusText'].Text = "PCI-Abfrage fehlgeschlagen: $_" }
         })
     }
-    
+
     if ($controls['BtnEnableAllMSI']) {
+        $controls['BtnEnableAllMSI'].Content = 'Hinweise zu MSI'
         $controls['BtnEnableAllMSI'].Add_Click({
-            $result = [System.Windows.MessageBox]::Show(
-                "This will enable MSI (Message Signaled Interrupts) for all compatible PCI devices.`n`nMSI reduces latency by allowing devices to send interrupts directly to the CPU.`n`nA REBOOT will be required.`n`nProceed?",
-                "Enable MSI for All Devices",
-                [System.Windows.MessageBoxButton]::YesNo,
-                [System.Windows.MessageBoxImage]::Question
-            )
-            
-            if ($result -eq [System.Windows.MessageBoxResult]::Yes) {
-                $controls['StatusText'].Text = "Enabling MSI for all devices..."
-                
-                try {
-                    $devices = Get-TGFMSIXStatus | Where-Object { $_.Type -in @("GPU", "Storage", "Network", "USB") -and -not $_.MSIEnabled }
-                    $enabled = 0
-                    
-                    foreach ($dev in $devices) {
-                        $res = Set-TGFDeviceMSI -DeviceID $dev.DeviceID -Enable $true
-                        if ($res.Success) { $enabled++ }
-                    }
-                    
-                    $controls['StatusText'].Text = "MSI enabled for $enabled devices. REBOOT REQUIRED!"
-                    [System.Windows.MessageBox]::Show("MSI enabled for $enabled devices.`n`nPlease REBOOT your system for changes to take effect.", "MSI Configuration Complete", "OK", "Information")
-                } catch {
-                    $controls['StatusText'].Text = "MSI Enable Error: $_"
-                }
-            }
+            [void][System.Windows.MessageBox]::Show('MSISupported ist eine Registry-Vorgabe und belegt weder die Gerätefähigkeit noch die tatsächlich aktive Interruptart. Die frühere Massenänderung ist gesperrt. Es wurde nichts geändert.', 'MSI / MSI-X', 'OK', 'Information')
+            $controls['StatusText'].Text = 'Keine MSI-Massenänderung durchgeführt'
         })
     }
-    
+

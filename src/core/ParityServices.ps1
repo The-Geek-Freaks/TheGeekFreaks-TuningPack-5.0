@@ -310,7 +310,14 @@ function Invoke-TGFParityServices {
   if(-not $script:ParityServiceTitles.Contains($Key) -or $Option){throw 'Unbekannte Aktion oder Option.'}
   if($Action -eq 'Preview'){
    $view=Get-TGFParitySvcPreview $Key
-   return [pscustomobject]@{Success=$true;Message=($view.Details -join [Environment]::NewLine);Changed=$false}
+   $saved=Test-Path -LiteralPath (Get-TGFParitySvcAnchor $Key) -PathType Leaf
+   $blocked=@(foreach($row in $view.Definition.Registry){
+    if($row.Path -notmatch '(?i)\\Policies\\'){continue}
+    $current=Read-TGFRegistryValue $row
+    if($current.Exists -and !(Test-TGFRegistryEqual $current $row)){$row.Name}
+   })
+   $note=if($saved){'Vor der nächsten Änderung zuerst die vorhandene Sicherung zurücknehmen.'}elseif($blocked.Count){'Abweichende Richtlinie bleibt erhalten. Diese Aktion ist gesperrt: '+($blocked -join ', ')}else{''}
+   return [pscustomobject]@{Success=$true;Message=(@($view.Details)+@($note) -join [Environment]::NewLine).Trim();Changed=$false;HasBackup=[bool]$saved;CanApply=(!$saved -and !$blocked.Count)}
   }
   if(-not $Confirmed){throw 'Bestätigung erforderlich.'}
   Assert-TGFWriteAccess

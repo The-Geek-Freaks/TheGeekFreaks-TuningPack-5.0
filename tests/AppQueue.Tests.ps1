@@ -13,6 +13,14 @@ foreach($json in @('{"format":"tgf-apps-v1","packages":["Unknown.Bad"]}','{"form
 $argsList=@(Get-TGFQueueArguments -Id '7zip.7zip' -Action install -Scope machine -Catalog $c)
 if(($argsList -join ' ') -ne 'install --id 7zip.7zip --exact --source winget --scope machine'){throw 'Wrong arguments'}
 if(($argsList -join ' ') -match 'accept|override|force'){throw 'Unexpected flags'}
+$versions=@(ConvertFrom-TGFWinGetVersions "Found 7-Zip`r`nVersion`r`n-------`r`n24.09`r`n23.01-beta`r`n")
+if($versions.Count -ne 2 -or $versions[0] -ne '24.09' -or $versions[1] -ne '23.01-beta'){throw 'Version parsing failed'}
+$argsList=@(Get-TGFQueueArguments -Id '7zip.7zip' -Action install -Scope machine -Catalog $c -Version $versions[1])
+if(($argsList -join ' ') -ne 'install --id 7zip.7zip --exact --source winget --scope machine --version 23.01-beta'){throw 'Version arguments failed'}
+foreach($bad in @('1.0 --force','1.0;cmd','--override','1.0"')){$blocked=$false;try{$null=Get-TGFQueueArguments -Id '7zip.7zip' -Action install -Scope default -Catalog $c -Version $bad}catch{$blocked=$true};if(-not $blocked){throw 'Unsafe version accepted'}}
+foreach($action in 'upgrade','uninstall'){$blocked=$false;try{$null=Get-TGFQueueArguments -Id '7zip.7zip' -Action $action -Scope default -Catalog $c -Version '1.0'}catch{$blocked=$true};if(-not $blocked){throw 'Version accepted for wrong action'}}
+$blocked=$false;try{$null=Get-TGFQueueArguments -Id '9NT1R1C2HH7J' -Action install -Scope default -Catalog $c -Version '1.0'}catch{$blocked=$true};if(-not $blocked){throw 'Store version accepted'}
+$blocked=$false;try{$null=ConvertFrom-TGFWinGetVersions "Version`n-------`n1.2 --force"}catch{$blocked=$true};if(-not $blocked){throw 'Invalid version row accepted'}
 $script:invocations=0
 function Get-TGFParityWinGet {'C:\Mock\winget.exe'}
 function Start-Process {
@@ -20,6 +28,7 @@ function Start-Process {
  $script:invocations++
  $script:lastArgs=@($ArgumentList)
  $p=[pscustomobject]@{ExitCode=if($script:invocations -eq 1){0}else{10}}
+ $p|Add-Member ScriptMethod WaitForExit {}
  $p|Add-Member ScriptMethod Dispose {}
  return $p
 }
@@ -27,12 +36,30 @@ $sync=[hashtable]::Synchronized(@{CancelRequested=$false;Results=[Collections.Qu
 $ids=@($c.Keys|Where-Object {$c[$_].Source -eq 'winget'}|Sort-Object|Select-Object -First 2)
 Start-TGFAppQueue -Ids $ids -Action upgrade -Scope user -Sync $sync
 $first=$sync.Results.Dequeue();$second=$sync.Results.Dequeue()
-if($first.Status -ne 'Erfolgreich' -or $second.Status -ne 'Fehler (10)' -or $sync.Current -ne 2){throw 'Queue results incorrect'}
+if($first.Status -ne 'Erfolgreich' -or $second.Status -notlike 'Fehler (10)*' -or $sync.Current -ne 2){throw 'Queue results incorrect'}
 $syncArgs=[hashtable]::Synchronized(@{CancelRequested=$false;Results=[Collections.Queue]::Synchronized([Collections.Queue]::new())})
 Start-TGFAppQueue -Ids @($ids[0]) -Action upgrade -Scope default -Sync $syncArgs -Unattended
 if($script:lastArgs -contains '--no-upgrade'){throw 'Upgrade received install-only flag'}
 Start-TGFAppQueue -Ids @($ids[0]) -Action install -Scope default -Sync $syncArgs -Unattended
 if($script:lastArgs -notcontains '--no-upgrade'){throw 'Unattended install missing no-upgrade'}
+& {
+ $script:queueCode=0
+ function Start-Process {
+  param($FilePath,$ArgumentList,[switch]$PassThru,$ErrorAction)
+  $p=[pscustomobject]@{ExitCode=$script:queueCode}
+  $p|Add-Member ScriptMethod WaitForExit {}
+  $p|Add-Member ScriptMethod Dispose {}
+  return $p
+ }
+ function Test-TGFQueueInstalled {param($Command,$Id,$Source) return $script:queueFound}
+ foreach($case in @(@(0,$true,'Installiert'),@(0,$false,'WinGet meldet'),@(-1978335135,$true,'Bereits installiert'),@(-1978335135,$false,'WinGet meldet'),@(-2145844746,$false,'Fehler'))){
+  $script:queueCode=$case[0];$script:queueFound=$case[1]
+  $s=@{Results=[Collections.Queue]::new()}
+  Start-TGFAppQueue -Ids @('7zip.7zip') -Action install -Scope default -Sync $s
+  $item=$s.Results.Dequeue()
+  if($item.Status -notlike ($case[2]+'*') -or $item.ExitCode -ne $case[0] -or $item.InventoryConfirmed -ne $case[1]){throw "Queue evidence mismatch $($item.Status)"}
+ }
+}
 $script:invocations=2
 $sync.CancelRequested=$true
 Start-TGFAppQueue -Ids $ids -Action install -Scope default -Sync $sync
@@ -60,6 +87,17 @@ $failed=$false;try {Get-TGFQueueArguments -Id 'FAKE.ID' -Action install -Scope d
 $fake=@{'9NT1R1C2HH7J'=[pscustomobject]@{Id='9NT1R1C2HH7J';Source='winget'}}
 $failed=$false;try {Get-TGFQueueArguments -Id '9NT1R1C2HH7J' -Action install -Scope default -Catalog $fake}catch{$failed=$true};if(-not $failed){throw 'Store ID mapped to community source'}
 'PASS verified Store IDs, source, scope, queue import and unknown rejection'
+
+if(-not $c.ContainsKey('Tonec.InternetDownloadManager')){throw 'Historical ID must remain importable'}
+foreach($action in 'install','upgrade'){$argsList=@(Get-TGFQueueArguments -Id 'Tonec.InternetDownloadManager' -Action $action -Scope default -Catalog $c);if(($argsList -join ' ') -ne "$action --id Tonec.InternetDownloadManager --exact --source winget"){throw 'Historical ID not passed to WinGet'}}
+$legacy=@(ConvertFrom-TGFAppQueueJson -Json '{"format":"tgf-apps-v1","packages":["Tonec.InternetDownloadManager"]}' -Catalog $c)
+if($legacy.Count -ne 1 -or $legacy[0] -ne 'Tonec.InternetDownloadManager'){throw 'Legacy import lost'}
+$uninstall=@(Get-TGFQueueArguments -Id 'Tonec.InternetDownloadManager' -Action uninstall -Scope default -Catalog $c)
+if(($uninstall -join ' ') -ne 'uninstall --id Tonec.InternetDownloadManager --exact --source winget'){throw 'Legacy uninstall mapping changed'}
+foreach($case in @(@(-1978335107,'Computer'),@(-1978335137,'Installationsort'),@(-1978335167,'Paketbedingungen'),@(-2145844844,'404'),@(-1978335212,'nicht gefunden'))){if((Get-TGFQueueExitStatus $case[0]) -notlike "*$($case[1])*"){throw "Wrong WinGet code $($case[0])"}}
+$location=@(Get-TGFQueueArguments -Id '7zip.7zip' -Action install -Scope machine -Catalog $c -Location $env:TEMP)
+if($location[-2] -ne '--location' -or $location[-1] -ne ('"'+(Get-Item -LiteralPath $env:TEMP).FullName.TrimEnd('\')+'"')){throw 'Wrong location quoting'}
+foreach($bad in @('relative\path','C:\path" --source msstore')){$blocked=$false;try{$null=Get-TGFQueueArguments -Id '7zip.7zip' -Action install -Scope default -Catalog $c -Location $bad}catch{$blocked=$true};if(-not $blocked){throw 'Unsafe location accepted'}}
 
 & {
  function Get-Content {param($LiteralPath,$Encoding,[switch]$Raw,$ErrorAction)

@@ -64,12 +64,13 @@ function Show-TGFTweakFacts {
   $previous=$ui.List.SelectedItem.Id;$selected=0;$second=$ui.SystemB.SelectedItem.Data
   $rows=[Collections.Generic.List[object]]::new()
   foreach($t in $state.Catalog){
-   if($q -and "$($t.Id) $($t.NameDE) $($t.Category)".IndexOf($q,[StringComparison]::OrdinalIgnoreCase) -lt 0){continue}
+   if($q -and "$($t.Id) $($t.NameDE) $($t.Name) $($t.Category)".IndexOf($q,[StringComparison]::OrdinalIgnoreCase) -lt 0){continue}
    if($kind -eq 'delta'){
     if(!$state.Evidence -or !$second -or !(Compare-TGFVMEvidence $t.Id $state.Evidence $second).Different){continue}
    }elseif($kind -ne 'all' -and (Get-TGFEvidenceFilter $t.Id $state.Evidence) -ne $kind){continue}
    if($t.Id -eq $previous){$selected=$rows.Count}
-   $rows.Add([pscustomobject]@{Id=$t.Id;Name=$t.NameDE})
+   $displayName=if(('TgfLanguage' -as [type]) -and [TgfLanguage]::English -and $t.Name){$t.Name}else{$t.NameDE}
+   $rows.Add([pscustomobject]@{Id=$t.Id;Name=$displayName})
   }
   $ui.List.ItemsSource=$rows.ToArray()
   if($rows.Count){$ui.List.SelectedIndex=$selected}else{$ui.Details.Text=''}
@@ -77,7 +78,14 @@ function Show-TGFTweakFacts {
  }.GetNewClosure()
  $ui.ProofFilter.Add_SelectionChanged({& $filter}.GetNewClosure())
  $ui.Search.Add_TextChanged({& $filter}.GetNewClosure())
- $ui.List.Add_SelectionChanged({$ui.ReviewLegacy.Visibility='Collapsed';$id=$ui.List.SelectedItem.Id;if(-not $id){$ui.Details.Text='';return};try{. (Join-Path $src 'core\RegistryChanges.ps1');. (Join-Path $src 'core\ServiceChanges.ps1');. (Join-Path $src 'core\TaskTargets.ps1');. (Join-Path $src 'core\PowerTargets.ps1');. $core;$f=Get-TGFTweakFacts -Catalog $state.Catalog -Id $id -Evidence $state.Evidence -TargetIndex $state.Index;$ui.Details.Text=& $formatter $f $state.Evidence $ui.SystemB.SelectedItem.Data
+ $ui.List.Add_SelectionChanged({$ui.ReviewLegacy.Visibility='Collapsed';$id=$ui.List.SelectedItem.Id;if(-not $id){$ui.Details.Text='';return};try{. (Join-Path $src 'core\RegistryChanges.ps1');. (Join-Path $src 'core\ServiceChanges.ps1');. (Join-Path $src 'core\TaskTargets.ps1');. (Join-Path $src 'core\PowerTargets.ps1');. $core;$f=Get-TGFTweakFacts -Catalog $state.Catalog -Id $id -Evidence $state.Evidence -TargetIndex $state.Index
+  if(('TgfLanguage' -as [type]) -and [TgfLanguage]::English){
+   $source=$state.Catalog|Where-Object Id -eq $id|Select-Object -First 1
+   if($source.Name){$f.Name=$source.Name}
+   if($source.Description){$f.Beschreibung=$source.Description}
+  }
+  $text=& $formatter $f $state.Evidence $ui.SystemB.SelectedItem.Data
+  $ui.Details.Text=if('TgfLanguage' -as [type]){[TgfLanguage]::Text($text)}else{$text}
  if($f.Gesperrt){$ui.ReviewLegacy.Visibility='Visible'}
  $ui.CardA.Text=Get-TGFProofDescription $id $state.Evidence
  $ui.CardB.Text=if($ui.SystemB.SelectedItem){Get-TGFProofDescription $id $ui.SystemB.SelectedItem.Data}else{'Kein System gewählt'}

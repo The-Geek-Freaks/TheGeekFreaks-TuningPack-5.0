@@ -1810,102 +1810,20 @@ function Optimize-TGFNetworkAdapters {
     return $result
 }
 
-# MSI-X Auto Configurator - Configure MSI mode for devices
+# Legacy filters remain available for inventory. Hardware changes require one selected device.
 function Set-TGFMsiMode {
     [CmdletBinding()]
-    param(
-        [switch]$DryRun,
-        [switch]$GPU,
-        [switch]$USB,
-        [switch]$NIC,
-        [switch]$All
-    )
-    
-    $result = @{
-        Success = $true
-        Devices = @()
-        Changes = @()
-        Errors = @()
+    param([switch]$DryRun,[switch]$GPU,[switch]$USB,[switch]$NIC,[switch]$All)
+    if (-not $DryRun) {
+        throw 'Wähle ein PCI-Gerät und prüfe die Treibervorgabe über Invoke-TGFIndividualDeviceMSI. Keine Sammeländerung ausgeführt.'
     }
-    
-    try {
-        # Get PCI devices
-        $devices = Get-CimInstance -ClassName Win32_PnPEntity | Where-Object { 
-            $_.PNPDeviceID -match '^PCI\\' -and $_.Status -eq 'OK'
-        }
-        
-        foreach ($device in $devices) {
-            $deviceType = "Other"
-            $shouldProcess = $All
-            
-            # Categorize device
-            if ($device.Name -match 'NVIDIA|AMD|Radeon|GeForce|Intel.*Graphics|Display') {
-                $deviceType = "GPU"
-                if ($GPU -or $All) { $shouldProcess = $true }
-            }
-            elseif ($device.Name -match 'USB|xHCI|EHCI|UHCI') {
-                $deviceType = "USB"
-                if ($USB -or $All) { $shouldProcess = $true }
-            }
-            elseif ($device.Name -match 'Ethernet|Network|Wi-Fi|Wireless|LAN|Intel.*I[0-9]|Realtek|Killer') {
-                $deviceType = "NIC"
-                if ($NIC -or $All) { $shouldProcess = $true }
-            }
-            
-            if ($shouldProcess) {
-                $deviceInfo = @{
-                    Name = $device.Name
-                    Type = $deviceType
-                    DeviceID = $device.PNPDeviceID
-                    Changes = @()
-                }
-                
-                # Build registry path for device
-                $regPath = "HKLM:\SYSTEM\CurrentControlSet\Enum\$($device.PNPDeviceID)\Device Parameters\Interrupt Management\MessageSignaledInterruptProperties"
-                
-                if (-not $DryRun) {
-                    try {
-                        # Create registry path if not exists
-                        if (-not (Test-Path $regPath)) {
-                            New-Item -Path $regPath -Force -EA SilentlyContinue | Out-Null
-                        }
-                        
-                        # Enable MSI mode
-                        Set-ItemProperty -Path $regPath -Name 'MSISupported' -Value 1 -Type DWord -Force -EA SilentlyContinue
-                        $deviceInfo.Changes += "Enabled MSI mode"
-                        
-                        # Set high priority for GPU
-                        if ($deviceType -eq "GPU") {
-                            $priorityPath = "HKLM:\SYSTEM\CurrentControlSet\Enum\$($device.PNPDeviceID)\Device Parameters\Interrupt Management\Affinity Policy"
-                            if (-not (Test-Path $priorityPath)) {
-                                New-Item -Path $priorityPath -Force -EA SilentlyContinue | Out-Null
-                            }
-                            Set-ItemProperty -Path $priorityPath -Name 'DevicePriority' -Value 3 -Type DWord -Force -EA SilentlyContinue
-                            $deviceInfo.Changes += "Set high device priority"
-                        }
-                        
-                    } catch {
-                        $deviceInfo.Changes += "Error: $_"
-                        $result.Errors += "Failed to configure $($device.Name): $_"
-                    }
-                } else {
-                    $deviceInfo.Changes += "[DRY-RUN] Would enable MSI mode"
-                }
-                
-                $result.Devices += $deviceInfo
-                $result.Changes += $deviceInfo.Changes
-            }
-        }
-        
-        Write-TGFLog -Level "Info" -Message "MSI configuration complete: $($result.Devices.Count) devices configured" -Component "MSIConfig"
-        
-    } catch {
-        $result.Success = $false
-        $result.Errors += $_.Exception.Message
-        Write-TGFLog -Level "Error" -Message "MSI configuration failed: $_" -Component "MSIConfig"
+    if (!(Get-Command Get-TGFMSIXStatus -ErrorAction SilentlyContinue)) {
+        . (Join-Path $PSScriptRoot 'AdvancedTools.ps1')
     }
-    
-    return $result
+    $devices=@(Get-TGFMSIXStatus | Where-Object {
+        $All -or ($GPU -and $_.Type -eq 'GPU') -or ($USB -and $_.Type -eq 'USB') -or ($NIC -and $_.Type -eq 'Network')
+    })
+    return @{Success=$true;Devices=$devices;Changes=@();Errors=@();DryRun=$true}
 }
 
 # Initialize on load

@@ -7,6 +7,8 @@ $script:TGFStorePackages=[ordered]@{
  '9NT1R1C2HH7J'='WPFInstallchatgpt'
  '9NKSQGP7F2NH'='WPFInstallwhatsapp'
 }
+# Confirmed absent from the Microsoft community manifest repository on 2026-12-28.
+# Retain the historical identifier for imported lists and uninstall inventory.
 function Get-TGFImportedAppMap {
  $file=Join-Path (Split-Path -Parent $PSScriptRoot) 'config\app-mapping.json'
  $entries=(Get-Content -LiteralPath $file -Encoding UTF8 -Raw -ErrorAction Stop | ConvertFrom-Json -ErrorAction Stop).apps
@@ -118,7 +120,7 @@ function ConvertFrom-TGFAppQueueJson {
  return $ids
 }
 function Get-TGFQueueArguments {
- param([string]$Id,[ValidateSet('install','upgrade','uninstall')][string]$Action,[ValidateSet('default','user','machine')][string]$Scope,[hashtable]$Catalog)
+ param([string]$Id,[ValidateSet('install','upgrade','uninstall')][string]$Action,[ValidateSet('default','user','machine')][string]$Scope,[hashtable]$Catalog,[string]$Location,[string]$Version)
  if($Id -notmatch '\A[A-Za-z0-9][A-Za-z0-9_.+-]{1,127}\z' -or -not $Catalog.ContainsKey($Id)){throw 'Ungültige Paket-ID.'}
  if($Catalog[$Id].Id -ine $Id -or $Catalog[$Id].Id -cnotmatch '\A[A-Za-z0-9][A-Za-z0-9_.+-]{1,127}\z'){throw 'Katalog und Auswahl unterscheiden sich.'}
  $source=if($null -eq $Catalog[$Id].Source){'winget'}else{[string]$Catalog[$Id].Source}
@@ -128,36 +130,132 @@ function Get-TGFQueueArguments {
  $arguments=@($Action,'--id',$Catalog[$Id].Id,'--exact','--source',$source)
  if($Action -eq 'uninstall' -and $Scope -ne 'default'){throw 'Entfernen unterstützt nur den Standardbereich.'}
  if($Scope -ne 'default'){$arguments+=@('--scope',$Scope)}
+ if($Version){
+  if($Action -ne 'install' -or $source -ne 'winget' -or $Version -cnotmatch '\A[0-9][A-Za-z0-9.+_-]{0,63}\z'){throw 'Ungültige oder nicht unterstützte Paketversion.'}
+  $arguments+=@('--version',$Version)
+ }
+ if($Location){
+  if($Action -eq 'uninstall' -or $source -ne 'winget'){throw 'Installationsort wird nur für Community-Paketinstallationen unterstützt.'}
+  if($Location -match '["\x00-\x1f]' -or -not [IO.Path]::IsPathRooted($Location)){throw 'Ungültiger Installationsort.'}
+  $folder=Get-Item -LiteralPath $Location -Force -ErrorAction Stop
+  if(-not $folder.PSIsContainer -or ($folder.Attributes -band [IO.FileAttributes]::ReparsePoint)){throw 'Bitte einen vorhandenen regulären Ordner auswählen.'}
+  $resolved=$folder.FullName.TrimEnd('\');if($resolved -match '^[A-Za-z]:$'){$resolved+='\.'}
+  $arguments+=@('--location',('"'+$resolved+'"'))
+ }
  return $arguments
 }
+function ConvertFrom-TGFWinGetVersions {
+ param([string]$Text)
+ $lines=@($Text -split '[\r\n]');$found=$false;$result=@();$header=$false
+ foreach($line in $lines){
+  $trim=$line.Trim()
+  if(!$header){if($trim -match '^Version\s*$'){$header=$true};continue}
+  if(!$found){if($trim -match '^-{3,}\s*$'){$found=$true};continue}
+  if(!$trim){continue}
+  if($trim -cnotmatch '\A[0-9][A-Za-z0-9.+_-]{0,63}\z'){throw 'Versionsliste enthält nicht auswertbare Zeilen.'}
+  if($trim -notin $result){$result+=$trim}
+ }
+ if(!$found -or !$result.Count){throw 'Keine eindeutige Versionsliste erhalten. WinGet-Quelle und Paket prüfen.'}
+ return $result
+}
+function Get-TGFWinGetVersions {
+ param([string]$Id,[hashtable]$Catalog)
+ $null=Get-TGFQueueArguments -Id $Id -Action install -Scope default -Catalog $Catalog
+ if($Catalog[$Id].Source -ne 'winget'){throw 'Versionsprüfung ist nur für Community-Pakete verfügbar.'}
+ $info=[Diagnostics.ProcessStartInfo]::new();$info.FileName=Get-TGFParityWinGet;$info.Arguments="show --versions --id $Id --source winget --exact";$info.UseShellExecute=$false;$info.CreateNoWindow=$true;$info.RedirectStandardOutput=$true;$info.RedirectStandardError=$true
+ $process=[Diagnostics.Process]::new();$process.StartInfo=$info;$started=$false
+ try{
+  if(-not $process.Start()){throw 'WinGet konnte nicht gestartet werden.'};$started=$true
+  $out=$process.StandardOutput.ReadToEndAsync();$err=$process.StandardError.ReadToEndAsync()
+  if(-not $process.WaitForExit(30000)){throw 'Versionsprüfung hat das Zeitlimit überschritten.'}
+  if($process.ExitCode -ne 0){throw "Versionsprüfung fehlgeschlagen ($($process.ExitCode)). Quelle und Paket prüfen."}
+  return @(ConvertFrom-TGFWinGetVersions $out.Result)
+ } finally {if($started -and -not $process.HasExited){$process.Kill();$process.WaitForExit()};$process.Dispose()}
+}
+function Get-TGFQueueExitStatus {
+ param([int]$Code)
+ switch($Code){
+  0 {'Erfolgreich'}
+  -1978335215 {'Die Prüfsumme des Downloads stimmt nicht mit dem WinGet-Katalog überein. Installation blockiert. Warte auf eine korrigierte Quelle.'}
+  -1978335162 {'Die Quelle erfordert eine Bestätigung. Starte die App einzeln und lies die angezeigten Bedingungen.'}
+  -1978335146 {'Starte TGF für diese App im normalen Benutzerkonto ohne Administratorrechte.'}
+  -1978335135 {'Bereits installiert. Für eine neuere Fassung die Aktion Aktualisieren verwenden.'}
+  -1978334960 {'Das Paket akzeptiert diesen Administratorkontext nicht. In einem normalen Benutzerfenster und bei Bedarf mit anderem Installationsbereich prüfen.'}
+  -1978334972 {'Eine Paketabhängigkeit fehlt. WinGet-Details und benötigte Laufzeiten prüfen.'}
+  -2145844746 {'Der Downloadserver meldet HTTP 502. Paketquelle später erneut prüfen.'}
+  -1978335107 {'Administratorbereich benötigt. Bereich „Computer“ auswählen und die betroffene App erneut starten.'}
+  -1978335137 {'Installationsort erforderlich. Betroffene App einzeln auswählen und einen Ordner festlegen.'}
+  -1978335167 {'Paketbedingungen müssen in WinGet geprüft und ausdrücklich bestätigt werden.'}
+  -2145844844 {'Download fehlgeschlagen (HTTP 404). Paketquelle oder Installer-Version prüfen.'}
+  -1978335212 {'Paket in der ausgewählten Quelle nicht gefunden. Kennung und Quelle prüfen.'}
+  1602 {'Installation vom Benutzer abgebrochen.'}
+  1618 {'Eine andere Installation läuft bereits. Danach erneut versuchen.'}
+  1603 {'Der Installer meldet einen schwerwiegenden Fehler.'}
+  default {"Fehler ($Code). Details im WinGet-Fenster prüfen."}
+ }
+}
+function Test-TGFQueueInstalled {
+ param([string]$Command,[string]$Id,[string]$Source)
+ if($Id -cnotmatch '\A[A-Za-z0-9][A-Za-z0-9_.+-]{1,127}\z' -or $Source -cnotin 'winget','msstore'){throw 'Ungültige Inventaranfrage.'}
+ $info=[Diagnostics.ProcessStartInfo]::new()
+ $info.FileName=$Command
+ $info.Arguments="list --id $Id --exact --source $Source --disable-interactivity"
+ $info.UseShellExecute=$false;$info.CreateNoWindow=$true
+ $info.RedirectStandardOutput=$true;$info.RedirectStandardError=$true
+ $proc=[Diagnostics.Process]::new();$proc.StartInfo=$info
+ try{
+  if(!$proc.Start()){return $false}
+  $out=$proc.StandardOutput.ReadToEndAsync();$err=$proc.StandardError.ReadToEndAsync()
+  if(!$proc.WaitForExit(30000)){if(!$proc.HasExited){$proc.Kill()};return $false}
+  return $proc.ExitCode -eq 0 -and $out.Result -match ('(?i)(^|\s)'+[regex]::Escape($Id)+'(\s|$)')
+ }finally{$proc.Dispose()}
+}
 function Start-TGFAppQueue {
- param([string[]]$Ids,[ValidateSet('install','upgrade','uninstall')][string]$Action,[ValidateSet('default','user','machine')][string]$Scope,[hashtable]$Sync,[switch]$Unattended,[hashtable]$Inventory)
+ param([string[]]$Ids,[ValidateSet('install','upgrade','uninstall')][string]$Action,[ValidateSet('default','user','machine')][string]$Scope,[hashtable]$Sync,[switch]$Unattended,[hashtable]$Inventory,[hashtable]$Locations=@{},[hashtable]$Versions=@{})
  $catalog=Get-TGFQueueCatalog
  if(!$Ids.Count -or $Ids.Count -gt 500 -or @($Ids|Sort-Object -Unique).Count -ne $Ids.Count){throw 'Ungültige Auswahl.'}
- foreach($id in $Ids){$null=Get-TGFQueueArguments $id $Action $Scope $catalog}
+ if($Versions.Count -and ($Ids.Count -ne 1 -or $Versions.Count -ne 1)){throw 'Eine gewählte Version gilt nur für einen einzelnen Installationsauftrag.'}
+ foreach($id in $Ids){$null=Get-TGFQueueArguments $id $Action $Scope $catalog -Location $Locations[$id] -Version $Versions[$id]}
+ foreach($id in $Locations.Keys){if($id -notin $Ids){throw 'Installationsort gehört nicht zur Auswahl.'}}
+ foreach($id in $Versions.Keys){if($id -notin $Ids){throw 'Version gehört nicht zur Auswahl.'}}
  if($Action -eq 'uninstall'){
   if($Unattended){throw 'Unbeaufsichtigte Deinstallation wird nicht unterstützt.'}
   if(-not $Inventory){throw 'Zuerst ein eindeutiges Inventar erfassen.'}
   $null=Test-TGFAppQueueRemoval -Ids $Ids -Inventory $Inventory -Catalog $catalog -Scope $Scope
  }
  $command=Get-TGFParityWinGet
- $Sync.Total=$Ids.Count;$Sync.Current=0;$failed=0
+ $Sync.Total=$Ids.Count;$Sync.Current=0;$failed=0;$uncertain=0;$already=0
  foreach($id in $Ids){
   if($Sync.CancelRequested){break}
   $Sync.Name=$catalog[$id].Name
-  $arguments=Get-TGFQueueArguments $id $Action $Scope $catalog
+  $arguments=Get-TGFQueueArguments $id $Action $Scope $catalog -Location $Locations[$id] -Version $Versions[$id]
   if($Unattended){$arguments+=@('--disable-interactivity','--silent');if($Action -eq 'install'){$arguments+='--no-upgrade'}}
+  $code=$null;$verified=$false;$process=$null
   try{
-   # WinGet presents its own license and installer dialogs, no auto-accept flags.
-   $process=Start-Process -FilePath $command -ArgumentList $arguments -PassThru -Wait -ErrorAction Stop
+   # Only wait for WinGet. A browser or tray app launched by an installer can outlive it.
+   $process=Start-Process -FilePath $command -ArgumentList $arguments -PassThru -ErrorAction Stop
+   $process.WaitForExit()
    $code=$process.ExitCode
-   $status=if($code -eq 0){'Erfolgreich'}elseif($code -eq 1602){'Fehler (1602): Installation vom Benutzer abgebrochen.'}elseif($code -eq 1618){'Fehler (1618): Eine andere Installation läuft bereits.'}elseif($code -eq 1603){'Fehler (1603): Der Installer meldet einen schwerwiegenden Fehler.'}else{"Fehler ($code)"}
-   $process.Dispose()
-  }catch{$status="Start fehlgeschlagen: $($_.Exception.Message)"}
-  if($status -ne 'Erfolgreich'){$failed++}
+   if($Action -eq 'install' -and $code -in 0,-1978335135){
+    $reason=''
+    try{$verified=Test-TGFQueueInstalled $command $id $catalog[$id].Source}catch{$reason=' '+$_.Exception.Message}
+    if(!$verified){
+     $uncertain++
+     $status="WinGet meldet Code $code. Bestand konnte nicht bestätigt werden. Vor einer Wiederholung Bestand lesen.$reason"
+    }elseif($code -eq -1978335135){$already++;$status='Bereits installiert · Bestand bestätigt'}
+    else{$status='Installiert · Bestand bestätigt'}
+   }elseif($code -eq 0){$status='Erfolgreich'}
+   else{$failed++;$status=if(('TgfLanguage' -as [type]) -and [TgfLanguage]::English){"Error ($code) · $([TgfLanguage]::Text((Get-TGFQueueExitStatus $code)))"}else{"Fehler ($code) · $(Get-TGFQueueExitStatus $code)"}}
+  }catch{$failed++;$status="WinGet-Aufruf fehlgeschlagen. Vor Wiederholung Bestand prüfen. $($_.Exception.Message)"}
+  finally{if($process){$process.Dispose()}}
+  if(('TgfLanguage' -as [type]) -and [TgfLanguage]::English){$status=[TgfLanguage]::Text($status)}
   $Sync.Current++
-  $Sync.Results.Enqueue([pscustomobject]@{Id=$id;Name=$catalog[$id].Name;Action=$Action;Status=$status})
+  $Sync.Results.Enqueue([pscustomobject]@{Id=$id;Name=$catalog[$id].Name;Action=$Action;Status=$status;ExitCode=$code;InventoryConfirmed=$verified})
  }
- $summary="$($Sync.Current - $failed) erfolgreich · $failed mit Fehler · $($Sync.Total - $Sync.Current) ausstehend."
+ $summary="$($Sync.Current - $failed - $uncertain - $already) erfolgreich · $already vorhanden · $uncertain ungeklärt · $failed mit Fehler · $($Sync.Total - $Sync.Current) ausstehend."
  $Sync.Message=if($Sync.CancelRequested){"Gestoppt. $summary"}else{"Warteschlange beendet. $summary"}
+ if(('TgfLanguage' -as [type]) -and [TgfLanguage]::English){
+  $summary="$($Sync.Current - $failed - $uncertain - $already) successful · $already already installed · $uncertain unconfirmed · $failed failed · $($Sync.Total - $Sync.Current) pending."
+  $Sync.Message=if($Sync.CancelRequested){"Stopped. $summary"}else{"Queue finished. $summary"}
+ }
 }

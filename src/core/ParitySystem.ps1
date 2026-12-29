@@ -548,7 +548,10 @@ function Invoke-TGFParitySystem {
     . (Join-Path $PSScriptRoot 'AdvancedTools.ps1');. (Join-Path $PSScriptRoot 'NetworkLab.ps1')
     $a=Get-TGFParityDnsAdapter;$s=Get-TGFParityDnsState $a.ifIndex
     $extra=if($Option -eq 'Fastest'){'Nach Bestätigung misst TGF Google und Cloudflare. Ähnliche Antworten oder unvollständige Reihen verhindern eine automatische Auswahl.'}elseif($Option -in 'Default','DHCP'){'Windows setzt IPv4 und IPv6 auf automatische DNS-Quelle zurück.'}else{"Anbieter-Auswahl: $Option."}
+    $hasSaved=Test-Path -LiteralPath (Get-TGFParityFile $Key) -PathType Leaf
     $message="Adapter $($a.Name) · Quelle $($s.Source) · IPv4-DNS $($s.Servers -join ', '). $extra $($d.Description)"
+    if($hasSaved){$message+=' Eine DNS-Sicherung ist vorhanden. Vor der nächsten Änderung zuerst zurücknehmen.'}
+    return [pscustomobject]@{Success=$true;Message=$message;Changed=$false;CanApply=(!$hasSaved);HasBackup=[bool]$hasSaved}
    }
    'WPFRemoveUltPerf' {
     if($Option -eq 'Alle Windows-Pläne zurücksetzen'){
@@ -727,7 +730,8 @@ function Invoke-TGFParitySystem {
    if($Action -eq 'Apply'){
     if(Test-Path -LiteralPath $path){throw 'Vorherige DNS-Sicherung zuerst zurücknehmen.'}
     $adapter=Get-TGFParityDnsAdapter
-    $chosen=if($Option -eq 'Fastest'){Get-TGFParityFastestProvider}else{$Option}
+    try{$chosen=if($Option -eq 'Fastest'){Get-TGFParityFastestProvider}else{$Option}}
+    catch{return [pscustomobject]@{Success=$false;Message=('DNS unverändert. '+$_.Exception.Message);Changed=$false;HasBackup=$false}}
     $automatic=$chosen -in 'Default','DHCP'
     $provider=if(-not $automatic){Get-TGFParityDnsProvider $chosen}else{$null}
     $families=@(Get-TGFParityDnsFamilies -Index $adapter.ifIndex -Option $chosen)

@@ -118,11 +118,35 @@ function Get-TGFCTTPaths {
   Snapshot=(Join-Path $script:Config.BackupPath 'TGF-CTT-PROFILE-pwsh7.json')
  }
 }
+function Get-TGFCTTRegisteredPowerShell7 {
+ try{$packages=@(Get-AppxPackage -Name 'Microsoft.PowerShell' -ErrorAction Stop)}catch{return}
+ $appsRoot=[IO.Path]::GetFullPath((Join-Path ([Environment]::GetFolderPath('ProgramFiles')) 'WindowsApps')).TrimEnd('\')+'\'
+ foreach($pkg in $packages){
+  if($pkg.Name -cne 'Microsoft.PowerShell' -or $pkg.PublisherId -cne '8wekyb3d8bbwe' -or $pkg.SignatureKind -notin 'Store','System' -or [string]$pkg.Status -ne 'Ok' -or $pkg.IsFramework -or $pkg.IsResourcePackage -or -not $pkg.InstallLocation){continue}
+  try{
+   $dir=[IO.Path]::GetFullPath([string]$pkg.InstallLocation).TrimEnd('\')
+   if(-not $dir.StartsWith($appsRoot,[StringComparison]::OrdinalIgnoreCase) -or (Split-Path -Parent $dir) -ine $appsRoot.TrimEnd('\')){continue}
+   $folder=Get-Item -LiteralPath $dir -Force -ErrorAction Stop
+   if($folder.Attributes -band [IO.FileAttributes]::ReparsePoint){continue}
+   $path=Join-Path $dir 'pwsh.exe';$file=Get-Item -LiteralPath $path -Force -ErrorAction Stop
+   if($file.PSIsContainer -or ($file.Attributes -band [IO.FileAttributes]::ReparsePoint) -or $file.VersionInfo.ProductName -cne 'PowerShell' -or $file.VersionInfo.ProductMajorPart -lt 7){continue}
+   $sig=Get-AuthenticodeSignature -LiteralPath $path -ErrorAction Stop
+   if($sig.Status -eq 'Valid' -and $sig.SignerCertificate.Subject -match '(?i)(^|,\s*)O=Microsoft Corporation(,|$)'){return $path}
+  }catch{continue}
+ }
+}
 function Test-TGFCTTPowerShell7 {
- $c=Get-Command pwsh.exe -CommandType Application -ErrorAction SilentlyContinue|Select-Object -First 1
- if(-not $c -or -not $c.Source){throw 'PowerShell 7 ist nicht verfügbar. Das Profil wurde nicht installiert.'}
- $sig=Get-AuthenticodeSignature -FilePath $c.Source -ErrorAction Stop
- if($sig.Status -ne 'Valid' -or $sig.SignerCertificate.Subject -notmatch '(?i)(^|,\s*)O=Microsoft Corporation(,|$)'){throw 'PowerShell-7-Signatur konnte nicht eindeutig Microsoft zugeordnet werden.'}
+ $candidates=@(Get-Command pwsh.exe -CommandType Application -All -ErrorAction SilentlyContinue | ForEach-Object {$_.Source})
+ if($env:ProgramFiles){$candidates+=Join-Path $env:ProgramFiles 'PowerShell\7\pwsh.exe'}
+ foreach($candidate in @($candidates|Where-Object {$_}|Select-Object -Unique)){
+  if(-not (Test-Path -LiteralPath $candidate -PathType Leaf)){continue}
+  try{
+   $sig=Get-AuthenticodeSignature -FilePath $candidate -ErrorAction Stop
+   if($sig.Status -eq 'Valid' -and $sig.SignerCertificate.Subject -match '(?i)(^|,\s*)O=Microsoft Corporation(,|$)'){return}
+  }catch{continue}
+ }
+ if(Get-TGFCTTRegisteredPowerShell7){return}
+ throw 'PowerShell 7 ist nicht verfügbar oder eine gültige Microsoft-Signatur fehlt. Das Profil wurde nicht installiert.'
 }
 function Get-TGFCTTUserSid { [Security.Principal.WindowsIdentity]::GetCurrent().User.Value }
 function Initialize-TGFCTTNative {
@@ -239,7 +263,11 @@ function Invoke-TGFParityProfile {
     if($backup){
      try {
       $snapshot=Get-TGFCTTSnapshot -Path $paths.Snapshot -Target $paths.Profile -ExpectedHash $expectedHash
-      try{$can=$true;$state='TGF prüft vor der Rücknahme erneut, ob das Profil noch zur Sicherung passt.'}
+      try{
+       if($available -and ($hash -ceq $snapshot.Data.AppliedHash -or ($snapshot.Data.OriginalExists -and $hash -ceq $snapshot.Data.OriginalHash))){$can=$true;$state='Profil und Sicherung passen zusammen. TGF prüft vor der Rücknahme erneut.'}
+       elseif(-not $available -and -not $snapshot.Data.OriginalExists){$can=$true;$state='Der ursprüngliche Zustand ist bereits vorhanden; die Sicherung kann freigegeben werden.'}
+       else{$state='Das Profil wurde entfernt oder zwischenzeitlich geändert. Sicherung und aktueller Zustand bleiben erhalten.'}
+      }
       finally{if($snapshot.Stream){$snapshot.Stream.Dispose()}}
      }catch{$state='Die Sicherung passt nicht zur gewählten CTT-Variante oder ist nicht lesbar.'}
     }else{$state='Keine eigene Sicherung vorhanden. Fremde Profile bleiben erhalten.'}

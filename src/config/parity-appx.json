@@ -1,4 +1,4 @@
-﻿{
+{
     "format":  "tgf-parity-appx-v1",
     "source":  "ChrisTitusTech/winutil 26.12.13",
     "sha256":  "435831591fac1e2ddd465730acd9228c44037b3bda66d5c57e1f7d80ad8ac1c4",
@@ -87,7 +87,7 @@
                         "key":  "WPFAppxMicrosoft_WindowsCrossDevice",
                         "id":  "MicrosoftWindows.CrossDevice",
                         "name":  "Mobile Geräte",
-                        "publisher":  "8wekyb3d8bbwe",
+                        "publisher":  "cw5n1h2txyewy",
                         "store":  "9NTXGKQ8P7N0",
                         "critical":  true
                     },

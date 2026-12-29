@@ -1020,8 +1020,8 @@ $XAML = @"
                             <!-- TGF MSI-X Configurator -->
                             <Border Background="#1a1a2e" CornerRadius="10" Padding="15" Margin="5" Width="200" BorderBrush="#9333ea" BorderThickness="2">
                                 <StackPanel>
-                                    <TextBlock Text="⚡ TGF MSI-X Config" Foreground="$($script:theme.TextPrimary)" FontSize="14" FontWeight="Bold"/>
-                                    <TextBlock Text="MSI-Mode für GPU/USB/NIC" Foreground="$($script:theme.TextSecondary)" FontSize="11" TextWrapping="Wrap" Margin="0,5,0,10"/>
+                                    <TextBlock Text="PCI-Interrupts" Foreground="$($script:theme.TextPrimary)" FontSize="14" FontWeight="Bold"/>
+                                    <TextBlock Text="Geräte filtern und einzeln prüfen" Foreground="$($script:theme.TextSecondary)" FontSize="11" TextWrapping="Wrap" Margin="0,5,0,10"/>
                                     <StackPanel Orientation="Horizontal">
                                         <Button x:Name="BtnTGFMsiAll" Content="Alle" Padding="8,5" Background="#6836F8" Foreground="White" Margin="0,0,5,0"/>
                                         <Button x:Name="BtnTGFMsiGpu" Content="GPU" Padding="8,5" Margin="0,0,5,0"/>
@@ -1871,7 +1871,7 @@ $XAML = @"
                         <StackPanel>
                             <TextBlock Text="🧠 CPU-Topologie" FontSize="18" FontWeight="Bold" Foreground="$($script:theme.TextPrimary)" Margin="0,0,0,15"/>
                             
-                            <Button x:Name="BtnScanTopology" Content="🔍 CPU-Topologie scannen" Style="{StaticResource ModernButton}" Margin="0,0,0,10" ToolTip="Analysiert CPU-Architektur: CCDs, P/E-Cores, NUMA-Nodes"/>
+                            <Button x:Name="BtnScanTopology" Content="🔍 CPU-Topologie scannen" Style="{StaticResource ModernButton}" Margin="0,0,0,10" ToolTip="Liest CPU-Sets, Prozessorgruppen und NUMA-Knoten aus Windows."/>
                             
                             <Border Background="#1e1e2e" CornerRadius="8" Padding="10" Margin="0,0,0,10">
                                 <StackPanel>
@@ -1884,7 +1884,7 @@ $XAML = @"
                                 </StackPanel>
                             </Border>
                             
-                            <TextBlock Text="🎯 Affinitäts-Empfehlungen" FontSize="14" FontWeight="SemiBold" Foreground="$($script:theme.TextPrimary)" Margin="0,10,0,10"/>
+                            <TextBlock Text="Interrupt-Zuordnung" FontSize="14" FontWeight="SemiBold" Foreground="$($script:theme.TextPrimary)" Margin="0,10,0,10"/>
                             
                             <Border Background="#1e1e2e" CornerRadius="8" Padding="10">
                                 <StackPanel>
@@ -1896,7 +1896,7 @@ $XAML = @"
                                 </StackPanel>
                             </Border>
                             
-                            <Button x:Name="BtnApplyAffinity" Content="⚡ Empfohlene Affinität anwenden" Style="{StaticResource ModernButton}" Margin="0,15,0,0" Background="#7c3aed" ToolTip="Zeigt optimale Interrupt-Affinity-Masken für GPU/NVMe/USB"/>
+                            <Button x:Name="BtnApplyAffinity" Content="Interrupt-Zuordnung einzeln prüfen" Style="{StaticResource ModernButton}" Margin="0,15,0,0" Background="#7c3aed" ToolTip="Wähle ein Gerät und prüfe eine eigene CPU-Zuordnung mit Sicherung."/>
                             
                             <TextBlock Text="⚡ Sleep-Scheduling-Jitter" FontSize="14" FontWeight="SemiBold" Foreground="$($script:theme.TextPrimary)" Margin="0,20,0,10"/>
                             <Button x:Name="BtnDPCLatencyCheck" Content="🔬 Sleep-Jitter messen" Style="{StaticResource ModernButton}" Margin="0,0,0,5" ToolTip="Misst die Abweichung von Sleep-Intervallen, keine DPC- oder ISR-Latenz"/>
@@ -1909,9 +1909,9 @@ $XAML = @"
                                 </StackPanel>
                             </Border>
                             
-                            <TextBlock Text="🔌 MSI-X Scanner" FontSize="14" FontWeight="SemiBold" Foreground="$($script:theme.TextPrimary)" Margin="0,15,0,10"/>
-                            <Button x:Name="BtnScanMSIX" Content="🔍 Scan Devices" Style="{StaticResource ModernButton}" Margin="0,0,0,5" ToolTip="Scannt PCI-Geräte auf MSI/MSI-X Unterstützung"/>
-                            <Button x:Name="BtnEnableAllMSI" Content="⚡ Enable MSI for All" Style="{StaticResource ModernButton}" Background="#047857" ToolTip="Aktiviert Message Signaled Interrupts für geringere Latenz"/>
+                            <TextBlock Text="PCI-Interrupts" FontSize="14" FontWeight="SemiBold" Foreground="$($script:theme.TextPrimary)" Margin="0,15,0,10"/>
+                            <Button x:Name="BtnScanMSIX" Content="🔍 Scan Devices" Style="{StaticResource ModernButton}" Margin="0,0,0,5" ToolTip="Prüft die von Windows gemeldeten PCI-Fähigkeiten und die Registry-Vorgabe."/>
+                            <Button x:Name="BtnEnableAllMSI" Content="MSI für ein Gerät prüfen" Style="{StaticResource ModernButton}" Background="#047857" ToolTip="Hardwarefähigkeit und Treibervorgabe prüfen. Eine Änderung erfordert eine Bestätigung."/>
                         </StackPanel>
                     </Border>
                     

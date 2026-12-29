@@ -53,7 +53,7 @@ function Format-TGFNetworkReading {
             "[$($Data.Index)] $($Data.Name) · $($Data.Status) · $($Data.LinkSpeed)"
             "$($Data.Family) · $($Data.Bus) · Treiber $($Data.Driver)"
             "Fehler seit Adapterstart: Empfang $($Data.RxErrors) · Senden $($Data.TxErrors)"
-            ''; 'Empfehlungen'; foreach($tip in $Data.Recommendations){"• $tip"}
+            ''; 'Empfehlungen'; foreach($tip in $Data.Recommendations){if('TgfLanguage' -as [type]){$tip=[TgfLanguage]::Text([string]$tip)};"• $tip"}
             ''; 'Treiber-Eigenschaften (Experten)'; foreach($p in $Data.Properties){"$($p.DisplayName) · $($p.RegistryKeyword) · $($p.DisplayValue)"}
             ''; "Angebotene Einzeloptionen: $(@($Data.Proposals).Count). Diese sind experimentell; einzeln prüfen."
         }
@@ -79,7 +79,9 @@ function Format-TGFNetworkReading {
         }
         default { $Data | ConvertTo-Json -Depth 10 }
     }
-    return $lines -join [Environment]::NewLine
+    $text=$lines -join [Environment]::NewLine
+    if('TgfLanguage' -as [type]){return [TgfLanguage]::Text($text)}
+    return $text
 }
 function Show-TGFNetworkLab {
     param($Owner, [switch]$SelfTest)
@@ -158,7 +160,7 @@ function Show-TGFNetworkLab {
     $window.MaxWidth=[Windows.SystemParameters]::WorkArea.Width
     $profilePicker=$window.FindName('AdvisorProfile')
     foreach($profile in @(Get-TGFAdapterProfiles)){
-        $option=[Windows.Controls.ComboBoxItem]::new();$option.Content=$profile.Name;$option.Tag=$profile.Id;$option.ToolTip=$profile.Description;[void]$profilePicker.Items.Add($option)
+        $option=[Windows.Controls.ComboBoxItem]::new();$option.Content=if('TgfLanguage' -as [type]){[TgfLanguage]::Text($profile.Name)}else{$profile.Name};$option.Tag=$profile.Id;$option.ToolTip=if('TgfLanguage' -as [type]){[TgfLanguage]::Text($profile.Description)}else{$profile.Description};[void]$profilePicker.Items.Add($option)
     }
     $profilePicker.SelectedIndex=0
     if ($SelfTest) { return @{Success=($window.FindName('Workflows').Items.Count -eq 4 -and $profilePicker.Items.Count -ge 25 -and $null -ne $window.FindName('Idle') -and $null -ne $window.FindName('Throughput') -and $null -ne $window.FindName('AdvisorProperty') -and $null -ne $window.FindName('AdapterPicker') -and $null -ne $window.FindName('AdapterIndex')); Window=$window} }
@@ -167,6 +169,7 @@ function Show-TGFNetworkLab {
     . $core
     $controls = @{}
     foreach ($name in @('Target','DnsTarget','IperfServer','Workflows','Number','AdapterPicker','AdapterIndex','AdapterRefresh','Program','Idle','Loaded','Compare','Mtu','Status','AdapterDetails','Advisor','AdvisorProfile','AdvisorProperty','AdvisorPreview','AdvisorApply','AdvisorUndo','Wlan','Dns','DnsProviders','History','Throughput','QosCreate','QosList','QosRemove','Backup','Reset','Restore','Export','Stop','Output','Message')) { $controls[$name] = $window.FindName($name) }
+    $translate={param([string]$text) if('TgfLanguage' -as [type]){[TgfLanguage]::Text($text)}else{$text}}
     $controls.Output.Text = @(
         '1   Ruhe-Latenz an einem einzelnen Ziel messen.'
         '2   Dasselbe Ziel bei einer getrennt erzeugten Last erneut messen.'
@@ -178,6 +181,7 @@ function Show-TGFNetworkLab {
         'QoS, DNS-Rücksetzung und Wiederherstellung benötigen Administratorrechte.'
         'Exportierte Berichte können Adressen und Netzwerknamen enthalten.'
     ) -join [Environment]::NewLine
+    $controls.Output.Text=& $translate $controls.Output.Text
     $state = [hashtable]::Synchronized(@{Job=$null;Timer=$null;Idle=$null;Loaded=$null;Last=$null;Action=$null;AdvisorTicket=$null;AdvisorIndex=0;AdvisorProfile='';AdvisorKeyword='';AdapterInitialized=$false;AdapterUpdating=$false;OwnedQos=(New-Object System.Collections.ArrayList)})
     $dnsView=Join-Path $PSScriptRoot 'DnsBenchmarkView.ps1'
     $controls.DnsProviders.Add_Click({
@@ -215,7 +219,7 @@ function Show-TGFNetworkLab {
                 $previous=[int]$controls.AdapterPicker.SelectedValue
                 $state.AdapterUpdating=$true
                 try {
-                    $manual=[pscustomobject]@{Index=0;Label='Manuell · Index selbst eingeben'}
+                    $manual=[pscustomobject]@{Index=0;Label=if('TgfLanguage' -as [type]){[TgfLanguage]::Text('Manuell · Index selbst eingeben')}else{'Manuell · Index selbst eingeben'}}
                     $controls.AdapterPicker.ItemsSource=@($manual)+@($list.Items)
                     $wanted=if($state.AdapterInitialized){$previous}else{$list.Preferred}
                     if($wanted -gt 0 -and @($list.Items|Where-Object Index -eq $wanted).Count -eq 1){$controls.AdapterPicker.SelectedValue=[int]$wanted}else{$controls.AdapterPicker.SelectedValue=0}
@@ -252,12 +256,12 @@ function Show-TGFNetworkLab {
     })
     $run = {
         param([string]$action,[hashtable]$arguments)
-        if ($state.Job) { $controls.Message.Text='Eine Messung läuft bereits.'; return }
+        if ($state.Job) { $controls.Message.Text=& $translate 'Eine Messung läuft bereits.'; return }
         if($action -ne 'AdvisorPreview'){$state.AdvisorTicket=$null}
         $state.Action=$action
         $controls.Workflows.IsEnabled=$false
         $actionTitle=switch($action){'AdapterList'{'Netzwerkadapter lesen'}'AdvisorPreview'{'Treiberoption prüfen'}'AdvisorApply'{'Treiberoption anwenden'}'AdvisorUndo'{'Treiberoption zurücknehmen'}default{[string]$controls[$action].Content}}
-        $controls.Message.Text="In Arbeit · $actionTitle"
+        $controls.Message.Text=if('TgfLanguage' -as [type]){[TgfLanguage]::Text("In Arbeit · $actionTitle")}else{"In Arbeit · $actionTitle"}
         $state.ActionTitle=$actionTitle
         $controls.Stop.IsEnabled=($action -notin @('QosCreate','QosRemove','Reset','Restore','Backup','Throughput','AdvisorApply','AdvisorUndo'))
         $controls.AdvisorProfile.IsEnabled=$false;$controls.AdvisorProperty.IsEnabled=$false;$controls.Number.IsEnabled=$false;$controls.AdapterPicker.IsEnabled=$false;$controls.AdapterIndex.IsEnabled=$false;$controls.AdapterRefresh.IsEnabled=$false
@@ -302,11 +306,11 @@ function Show-TGFNetworkLab {
         $button=$controls[$key]; $button.Tag=$key
         $button.Add_Click({
             $action=[string]$this.Tag; $target=switch($action){'Dns'{$controls.DnsTarget.Text.Trim()}'Throughput'{$controls.IperfServer.Text.Trim()}default{$controls.Target.Text.Trim()}}; $n=0
-            if($action -in 'Idle','Loaded','Mtu','History','Dns','Throughput' -and !$target){$controls.Message.Text='Zuerst ein Ziel eingeben.';return}
+            if($action -in 'Idle','Loaded','Mtu','History','Dns','Throughput' -and !$target){$controls.Message.Text=& $translate 'Zuerst ein Ziel eingeben.';return}
             switch ($action) {
                 {$_ -in @('Idle','Loaded')} {
-                    if (-not [int]::TryParse($controls.Number.Text,[ref]$n)) {$controls.Message.Text='Anzahl 5 bis 40 erforderlich.'; return}
-                    if ($action -eq 'Loaded' -and [Windows.MessageBox]::Show('Besteht die Last extern? TGF startet parallel keinen Durchsatzlauf.','Externe Last','YesNo','Question') -ne 'Yes') {return}
+                    if (-not [int]::TryParse($controls.Number.Text,[ref]$n)) {$controls.Message.Text=& $translate 'Anzahl 5 bis 40 erforderlich.'; return}
+                    if ($action -eq 'Loaded' -and [Windows.MessageBox]::Show((& $translate 'Besteht die Last extern? TGF startet parallel keinen Durchsatzlauf.'),(& $translate 'Externe Last'),'YesNo','Question') -ne 'Yes') {return}
                     & $run $action @{Target=$target;Count=$n}
                 }
                 'AdapterDetails' {try{$n=& $getAdapterIndex}catch{$controls.Message.Text=$_.Exception.Message;return}; & $run $action @{InterfaceIndex=$n}}
@@ -332,11 +336,11 @@ function Show-TGFNetworkLab {
     })
     $controls.AdvisorProfile.Add_SelectionChanged({& $resetAdvisor;$controls.AdvisorProperty.ItemsSource=$null})
     $controls.AdvisorProperty.Add_SelectionChanged({& $resetAdvisor})
-    $controls.AdapterPicker.Add_SelectionChanged({if(-not $state.AdapterUpdating){$controls.AdapterIndex.IsEnabled=([int]$controls.AdapterPicker.SelectedItem.Index -eq 0);& $resetAdvisor;$controls.AdvisorProperty.ItemsSource=$null;$state.Last=$null;$controls.Output.Text='Adapterauswahl geändert. Analyse erneut starten.';$controls.Message.Text='Adapterauswahl geändert.'}})
-    $controls.AdapterIndex.Add_TextChanged({if([int]$controls.AdapterPicker.SelectedValue -eq 0){& $resetAdvisor;$controls.AdvisorProperty.ItemsSource=$null;$state.Last=$null;$controls.Output.Text='Manueller Index geändert. Analyse erneut starten.'}})
+    $controls.AdapterPicker.Add_SelectionChanged({if(-not $state.AdapterUpdating){$controls.AdapterIndex.IsEnabled=([int]$controls.AdapterPicker.SelectedItem.Index -eq 0);& $resetAdvisor;$controls.AdvisorProperty.ItemsSource=$null;$state.Last=$null;$controls.Output.Text=& $translate 'Adapterauswahl geändert. Analyse erneut starten.';$controls.Message.Text=& $translate 'Adapterauswahl geändert.'}})
+    $controls.AdapterIndex.Add_TextChanged({if([int]$controls.AdapterPicker.SelectedValue -eq 0){& $resetAdvisor;$controls.AdvisorProperty.ItemsSource=$null;$state.Last=$null;$controls.Output.Text=& $translate 'Manueller Index geändert. Analyse erneut starten.'}})
     $controls.AdvisorPreview.Add_Click({
         $n=0;$p=$controls.AdvisorProperty.SelectedItem
-        if(!$p){$controls.Message.Text='Adapter analysieren und eine Option wählen.';return};try{$n=& $getAdapterIndex}catch{$controls.Message.Text=$_.Exception.Message;return}
+        if(!$p){$controls.Message.Text=& $translate 'Adapter analysieren und eine Option wählen.';return};try{$n=& $getAdapterIndex}catch{$controls.Message.Text=$_.Exception.Message;return}
         & $resetAdvisor;$state.AdvisorIndex=$n;$state.AdvisorProfile=[string]$controls.AdvisorProfile.SelectedValue;$state.AdvisorKeyword=[string]$p.Keyword
         & $run 'AdvisorPreview' @{InterfaceIndex=$n;Profile=$state.AdvisorProfile;Keyword=$state.AdvisorKeyword;Action='Preview'}
     })

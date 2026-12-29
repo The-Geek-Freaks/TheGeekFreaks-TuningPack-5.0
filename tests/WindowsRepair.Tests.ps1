@@ -3,6 +3,19 @@
 $ErrorActionPreference='Stop'
 $root=Join-Path $PSScriptRoot '..\src'
 . (Join-Path $root 'core\WindowsRepair.ps1')
+& {
+ $script:msixRoot=Join-Path ([Environment]::GetFolderPath('ProgramFiles')) 'WindowsApps\Microsoft.PowerShell_7.7.1.0_x64__8wekyb3d8bbwe'
+ $script:pkg=[pscustomobject]@{Name='Microsoft.PowerShell';PublisherId='8wekyb3d8bbwe';SignatureKind='Store';Status='Ok';IsFramework=$false;IsResourcePackage=$false;InstallLocation=$script:msixRoot}
+ function Get-AppxPackage {param($Name,$ErrorAction) $script:pkg}
+ function Test-Path {param($LiteralPath,$PathType) $false}
+ function Get-Item {param($LiteralPath,[switch]$Force,$ErrorAction) [pscustomobject]@{Attributes=if($script:linked){[IO.FileAttributes]::ReparsePoint}else{[IO.FileAttributes]::Normal};PSIsContainer=$false;VersionInfo=[pscustomobject]@{ProductName='PowerShell';ProductMajorPart=7}}}
+ function Get-AuthenticodeSignature {param($LiteralPath,$ErrorAction) [pscustomobject]@{Status=if($script:badSig){'NotSigned'}else{'Valid'};SignerCertificate=[pscustomobject]@{Subject='CN=Microsoft, O=Microsoft Corporation, C=US'}}}
+ if((Get-TGFRepairPowerShell7) -cne (Join-Path $script:msixRoot 'pwsh.exe')){throw 'Registered MSIX was not recognized'}
+ $script:badSig=$true;$failed=$false;try{Get-TGFRepairPowerShell7}catch{$failed=$true};if(!$failed){throw 'Unsigned executable accepted'};$script:badSig=$false
+ $script:linked=$true;if(Get-TGFRepairRegisteredPowerShell7){throw 'Reparse package accepted'};$script:linked=$false
+ $script:pkg.PublisherId='attacker';if(Get-TGFRepairRegisteredPowerShell7){throw 'Wrong publisher accepted'};$script:pkg.PublisherId='8wekyb3d8bbwe'
+ $script:pkg.InstallLocation='C:\fixture\fake';if(Get-TGFRepairRegisteredPowerShell7){throw 'Unprotected package path accepted'}
+}
 $expected=[ordered]@{
  CheckHealth=@('dism.exe','/Online /Cleanup-Image /CheckHealth',$false)
  ScanHealth=@('dism.exe','/Online /Cleanup-Image /ScanHealth',$false)
@@ -24,6 +37,19 @@ if(-not $r.Completed -or $r.Interpretation -notmatch 'Bericht' -or $r.Interpreta
 $r=Get-TGFWindowsRepairResult -Action ScanNow -ExitCode 87 -Output '' -ErrorText 'failure'
 if($r.Completed -or $r.ExitCode -ne 87 -or $r.Interpretation -notmatch '87'){throw 'Non-zero exit lost'}
 function Test-TGFRepairAdmin {$true}
+& {
+ function Get-Module {param([switch]$ListAvailable,$Name) return @()}
+ function Get-Command {param($Name,$Module,$ErrorAction) @{Parameters=@{RegisterByFamilyName=1;MainPackage=1}}}
+ function Add-AppxPackage {param([switch]$RegisterByFamilyName,$MainPackage,$ErrorAction) if(!$RegisterByFamilyName -or $MainPackage -cne 'Microsoft.DesktopAppInstaller_8wekyb3d8bbwe'){throw 'Unexpected registration'};$script:registered=$true}
+ function Get-AppxPackage {param($Name,$ErrorAction) @{PackageFamilyName='Microsoft.DesktopAppInstaller_8wekyb3d8bbwe';PublisherId=$script:publisher;Status='Ok';SignatureKind='Store';Version='1.30.320.0';InstallLocation='C:\TGFMock'}}
+ function Test-Path {param($LiteralPath,$PathType) $LiteralPath -eq 'C:\TGFMock\winget.exe'}
+ $script:publisher='8wekyb3d8bbwe';$script:registered=$false
+ $r=Invoke-TGFWindowsRepairStep -Action WingetRepair
+ if(!$r.Completed -or !$script:registered -or $r.Output -notmatch '1.30.320.0'){throw 'Registration fallback failed'}
+ $script:publisher='other'
+ $refused=$false;try{$null=Invoke-TGFWindowsRepairStep -Action WingetRepair}catch{$refused=$true}
+ if(!$refused){throw 'Wrong App Installer identity accepted'}
+}
 $script:calls=@()
 function Invoke-TGFWindowsRepairStep {param($Action)
  $script:calls+= $Action

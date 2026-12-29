@@ -1,5 +1,12 @@
 # TGF Tuning Pack 5.0
 
+## Sprache auswählen
+
+Mit **DE / EN** oben rechts schaltest du das Dashboard sofort um. Die Auswahl wird für dieses Windows-Konto in `%LOCALAPPDATA%\TGF5\language.txt` gespeichert. Öffne bereits laufende Werkzeuge neu, um die geänderte Sprache zu übernehmen. Windows-Meldungen, fremde Programmausgaben und einzelne ausführliche Hinweise können in der Ausgangssprache bleiben. Die Kennungen und die Werte einer Auswahl ändern sich beim Sprachwechsel nicht.
+
+Für den direkten Start nach dem Entpacken verwende `.\TGF5.exe -Language de` oder `.\TGF5.exe -Language en`. Die klassische Oberfläche hat zusätzlich eine eigene Sprachwahl. [English overview](../README.en.md)
+
+
 ## Übersicht
 
 Öffne **Einfach starten** für die geführte Einrichtung oder **Profi-Modus** für die klassische Modusauswahl. **WinUtil-Aktionen → WinUtil-Vergleich (20)** zeigt die Unterschiede und die verfügbaren Varianten. Der [Vergleich](WinUtil-Vergleich.md) erklärt, wo Funktionsumfang und Rücknahme abweichen.
@@ -28,7 +35,7 @@ Der alte Katalogbefehl bleibt gesperrt. Die neuen Varianten laufen außerhalb vo
 
 1. **TGF-Tuning-Pack-5.0.exe** in einem beschreibbaren Ordner öffnen. Das Programm entpackt sich daneben, prüft alle enthaltenen Dateien und startet die Übersicht. Bei einem Konflikt bleiben die vorhandenen Dateien erhalten. In diesem Fall einen frischen Ordner wählen.
 2. Alternativ das ZIP vollständig entpacken und im Ordner `TGF-Tuning-Pack-5.0` die `TGF5.exe` öffnen. EXE und Unterordner gehören zusammen.
-3. **Systemcheck** zeigt den aktuellen Zustand. Mit **Strg+F** in den 50 Hauptkarten suchen, etwa nach „Ping“, „NVENC“, „OBS“ oder „Ruckler“. **Esc** leert die Suche. Mehrere Wörter grenzen die Auswahl ein. Mit einem Klick auf den Stern, **Strg+D** auf einer fokussierten Kachel oder per Rechtsklick speicherst du einen Favoriten. Der Filter **Ohne Adminrechte** zeigt nur Werkzeuge, die ohne Erhöhung starten können.
+3. **Systemcheck** zeigt den aktuellen Zustand. Mit **Strg+F** in den 51 Hauptkarten suchen, etwa nach „Ping“, „NVENC“, „OBS“ oder „Ruckler“. **Esc** leert die Suche. Mehrere Wörter grenzen die Auswahl ein. Mit einem Klick auf den Stern, **Strg+D** auf einer fokussierten Kachel oder per Rechtsklick speicherst du einen Favoriten. Der Filter **Ohne Adminrechte** zeigt nur Werkzeuge, die ohne Erhöhung starten können.
 4. Bei einem instabilen PC zuerst **System & Netz → Stabilitätscheck** öffnen und auf **Ereignisse lesen** klicken. **Spielanalyse** und **Cyberpunk 2077** können vorhandene Dateien auswerten, ohne ein Spiel zu starten. Lasttests und Prozessoptionen auf einem instabilen System auslassen.
 
 Das Pack braucht Windows 10 x64 ab Build 17763 oder Windows 11 x64, Windows PowerShell 5.1 und .NET Framework 4.7.2 oder neuer. Einzelne Funktionen benötigen eine neuere Windows-Version oder passende Hardware. Der Start lädt keine zusätzlichen Pakete herunter. Die lokal gebauten Dateien sind nicht digital signiert. Wenn in allen fünf PowerShell-Bereichen keine Richtlinie gesetzt ist, nutzt TGF5.exe für den eigenen Prozess RemoteSigned. Explizite Richtlinien bleiben erhalten. Bei einer Sperre Herkunft und lokale Richtlinie prüfen.
@@ -313,3 +320,20 @@ Im klassischen Profimodus öffnen die Schaltflächen für System- und DNS-Rangli
 Grundlagen sind das lokale Pack 1, [Tuning Pack 3.2](https://github.com/The-Geek-Freaks/TGF-TuningPack-3.2), [4.x](https://github.com/The-Geek-Freaks/Tuning-Pack-4.x) und die private PowerShell-Ausgabe 5.0.3. Die [ältere öffentliche WPF-Studie](https://github.com/The-Geek-Freaks/Tuning-Pack-5.0) ist ein eigenständiges Projekt.
 
 © 2026 Alexander Zuber-Jatzke · TheGeekFreaks. Mauskurven von MinersWin. [GNU GPL v3](../LICENSE) · [Änderungen](../CHANGELOG.md) · [Community](https://tgf.click/discord)
+
+
+## Vom alten Tuning Pack zu 5.0
+
+- **Einfach starten** bietet die kurze Zielauswahl und optional 15 Fragen. Du kannst Antworten überspringen, zurückgehen und die Begründung lesen. Bei instabilem Windows hat die Diagnose Vorrang. Der frühere PowerShell-Aufruf mit `-Mode Beginner` öffnet diesen geführten Weg.
+- **Messen → DPC & Interrupts** liest Windows-Zähler. Raten und CPU-Anteile messen keine einzelnen Treiberlaufzeiten. Für einzelne Ereignisse ist eine gesonderte Aufzeichnung nötig.
+- **Profi-Werkzeuge → Plugins** bietet lokale Checklisten für Gaming, Netzwerk und Streaming. Diese führen keine Skripte oder Änderungen aus.
+- **Toplisten & Profile** hebt die ersten drei Plätze bei System-, CPU- und DNS-Wertungen hervor. Die Profilgalerie wird nach Zeit geordnet.
+- Die CPU-Übersicht verwendet Windows-CPU-Sets. Der MSI-Dialog liest die von Windows gemeldete PCI-Fähigkeit getrennt von der Treibervorgabe aus. Nur mit nachgewiesener MSI-Fähigkeit und einem vorhandenen gültigen Wert kann eine einzelne Vorgabe nach Vorschau geändert werden. Die Registry-Vorgabe für MSI ist kein Nachweis der aktiven Interruptart. Pauschale Interrupt-Masken aus Modellnamen entfallen.
+
+## Pakete und Windows-Funktionen prüfen
+
+**Apps & Warteschlange** erlaubt für eine einzelne Community-App die Wahl von Installationsort und Paketversion. Prüfe bei einer älteren Version, ob sie noch Sicherheitsupdates erhält. Die Auswahl verändert keine anderen Pakete. Bei einem WinGet-Fehler prüfe zuerst den Bestand, bevor du den betreffenden Auftrag erneut startest. Eine nicht bestätigte Erkennung ist kein Nachweis einer fehlgeschlagenen Installation.
+
+**WinUtil-Aktionen → Windows-Features** zeigt die erforderlichen übergeordneten Komponenten. Eine offene Sicherung gehört zu der konkreten Auswahl. Wenn Windows einen Neustart benötigt, prüfe anschließend die ursprüngliche Auswahl erneut. Bereits aktive oder nicht eindeutig zuordenbare Abhängigkeiten können eine automatische Rücknahme verhindern.
+
+**DPC & Interrupts → WPA-CSV öffnen** erwartet Einzelereignisse. Wähle im Windows Performance Analyzer die Spalten `DPC/ISR Type`, `Module`, `Function`, `Duration (us)` und `Count`. Jede Zeile muss genau ein Ereignis mit `Count=1` enthalten. Wähle im Tool das zum Export passende Trennzeichen und Dezimalformat. Gruppierte Summen eignen sich nicht zur Berechnung einzelner Laufzeiten.

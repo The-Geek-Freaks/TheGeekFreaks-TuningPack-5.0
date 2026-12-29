@@ -8,7 +8,8 @@
     "entry": "Show-TGFGuidedSetup",
     "icon": "E8F2",
     "admin": false,
-    "keywords": "Noob Modus Anfänger Einsteiger DAU Anleitung Assistent Hilfe sicher Presets Profile Schritt für Schritt"
+    "keywords": "Noob Modus Anfänger Einsteiger DAU Anleitung Assistent Hilfe sicher Presets Profile Schritt für Schritt",
+    "keywordsEN": "beginner guided setup wizard help safe presets profiles step by step"
   },
   {
     "id": "Katalog",
@@ -19,7 +20,8 @@
     "entry": "Show-TGFStartCenter",
     "icon": "E713",
     "admin": false,
-    "keywords": "Registry Rollback Sicherungen Windows Browser Edge Brave Gaming Light Ultimate Tweaks letzte Sitzung Datenschutz Taskleiste Snap Fenster Windows-Fundstücke Richtlinien Startmenü Desktop Explorer MMCSS Quellencheck Updatebremse Übermittlungsoptimierung Bandbreite Cache Akku Taskleiste Scrollleisten Symbolabstand"
+    "keywords": "Registry Rollback Sicherungen Windows Browser Edge Brave Gaming Light Ultimate Tweaks letzte Sitzung Datenschutz Taskleiste Snap Fenster Windows-Fundstücke Richtlinien Startmenü Desktop Explorer MMCSS Quellencheck Updatebremse Übermittlungsoptimierung Bandbreite Cache Akku Taskleiste Scrollleisten Symbolabstand",
+    "keywordsEN": "registry rollback backup browser gaming privacy taskbar desktop updates power tweaks"
   },
   {
     "id": "ReviewLab",
@@ -30,7 +32,8 @@
     "entry": "Show-TGFReviewLab",
     "icon": "E9D9",
     "admin": true,
-    "keywords": "gesperrt Sperren Timer HPET BCD MMCSS Multimedia VRR Grafik Spiele Widgets Animationen ACPI ReBAR Power Throttling"
+    "keywords": "gesperrt Sperren Timer HPET BCD MMCSS Multimedia VRR Grafik Spiele Widgets Animationen ACPI ReBAR Power Throttling",
+    "keywordsEN": "blocked legacy commands timer HPET BCD multimedia graphics gaming rollback"
   },
   {
     "id": "Advisor",
@@ -41,7 +44,8 @@
     "entry": "Show-TGFTuningAdvisor",
     "icon": "E945",
     "admin": false,
-    "keywords": "Profile Hardware Gaming CPU GPU Hybrid Studio Konflikte Anti-Cheat"
+    "keywords": "Profile Hardware Gaming CPU GPU Hybrid Studio Konflikte Anti-Cheat",
+    "keywordsEN": "roles hardware gaming cpu gpu hybrid studio streaming conflicts anti cheat"
   },
   {
     "id": "Facts",
@@ -52,7 +56,8 @@
     "entry": "Show-TGFTweakFacts",
     "icon": "E8A5",
     "admin": false,
-    "keywords": "Tweak DNA Steckbrief Konflikte Labor Prüfung Nachweis"
+    "keywords": "Tweak DNA Steckbrief Konflikte Labor Prüfung Nachweis",
+    "keywordsEN": "tweak details registry conflict evidence laboratory restore windows versions"
   },
   {
     "id": "Drift",
@@ -63,7 +68,8 @@
     "entry": "Show-TGFTweakDrift",
     "icon": "E9D9",
     "admin": false,
-    "keywords": "Updates zurückgesetzt Registry Abweichung Soll Ist Sicherungen Drift"
+    "keywords": "Updates zurückgesetzt Registry Abweichung Soll Ist Sicherungen Drift",
+    "keywordsEN": "registry backup drift compare original current changes updates"
   },
   {
     "id": "Sandbox",
@@ -74,7 +80,8 @@
     "entry": "Show-TGFSandboxLab",
     "icon": "E7E8",
     "admin": false,
-    "keywords": "VM Windows Sandbox wsb Labor Nachweis Registry"
+    "keywords": "VM Windows Sandbox wsb Labor Nachweis Registry",
+    "keywordsEN": "virtual machine sandbox isolated lab registry evidence"
   },
   {
     "id": "Classic",
@@ -85,7 +92,8 @@
     "entry": "",
     "icon": "E90F",
     "admin": true,
-    "keywords": "CLI Verwaltung Apps Assistent"
+    "keywords": "CLI Verwaltung Apps Assistent",
+    "keywordsEN": "advanced expert management install apps profiles wizard command line"
   },
   {
     "id": "Setup",
@@ -96,7 +104,8 @@
     "entry": "Show-TGFSetupPlan",
     "icon": "E8B7",
     "admin": true,
-    "keywords": "Automation Setup Builder Plan Editor JSON WinUtil"
+    "keywords": "Automation Setup Builder Plan Editor JSON WinUtil",
+    "keywordsEN": "setup configuration plan apps updates features packages"
   },
   {
     "id": "Apps",
@@ -107,7 +116,8 @@
     "entry": "Show-TGFAppQueue",
     "icon": "E8B7",
     "admin": false,
-    "keywords": "Programme install upgrade WinGet Benutzer Computer Software Anwendungen"
+    "keywords": "Programme install upgrade WinGet Benutzer Computer Software Anwendungen",
+    "keywordsEN": "install uninstall update packages winget queue inventory applications"
   },
   {
     "id": "Appx",
@@ -118,7 +128,8 @@
     "entry": "Show-TGFAppxManager",
     "icon": "E71D",
     "admin": false,
-    "keywords": "AppX Store Gruppen Deinstallation Bestand vorinstalliert Bloatware"
+    "keywords": "AppX Store Gruppen Deinstallation Bestand vorinstalliert Bloatware",
+    "keywordsEN": "appx packages microsoft apps remove current user"
   },
   {
     "id": "Features",
@@ -129,7 +140,8 @@
     "entry": "Show-TGFWindowsFeatures",
     "icon": "E74C",
     "admin": true,
-    "keywords": "Windows Funktionen Sandbox WSL Virtual Machine Hyper-V PDF .NET NFS SSH OpenSSH"
+    "keywords": "Windows Funktionen Sandbox WSL Virtual Machine Hyper-V PDF .NET NFS SSH OpenSSH",
+    "keywordsEN": "optional features components dependencies reboot"
   },
   {
     "id": "Updates",
@@ -140,7 +152,8 @@
     "entry": "Show-TGFUpdatePolicies",
     "icon": "E895",
     "admin": true,
-    "keywords": "Update Profile Richtlinien Windows Update Sicherheit"
+    "keywords": "Update Profile Richtlinien Windows Update Sicherheit",
+    "keywordsEN": "windows update active hours schedule policies feature updates drivers"
   },
   {
     "id": "WinUtil",
@@ -151,7 +164,8 @@
     "entry": "Show-TGFWinUtilActions",
     "icon": "E713",
     "admin": true,
-    "keywords": "WinUtil Original Tweaks Migration DNS Live Dienste Appx Optionen Windows Profile"
+    "keywords": "WinUtil Original Tweaks Migration DNS Live Dienste Appx Optionen Windows Profile",
+    "keywordsEN": "winutil windows actions optional features restore"
   },
   {
     "id": "Migration",
@@ -162,7 +176,8 @@
     "entry": "Show-TGFMigrationPlan",
     "icon": "E8AB",
     "admin": false,
-    "keywords": "Umzug WinUtil Sicherung WinGet Export Import Konfiguration Fehlende Programme"
+    "keywords": "Umzug WinUtil Sicherung WinGet Export Import Konfiguration Fehlende Programme",
+    "keywordsEN": "migration transfer apps programs profiles import export"
   },
   {
     "id": "Media",
@@ -173,7 +188,8 @@
     "entry": "Show-TGFInstallMedia",
     "icon": "E958",
     "admin": true,
-    "keywords": "Boot ISO UEFI Win11 Creator ADK Windows Media WIM"
+    "keywords": "Boot ISO UEFI Win11 Creator ADK Windows Media WIM",
+    "keywordsEN": "iso image installation media drivers windows setup"
   },
   {
     "id": "Panels",
@@ -184,7 +200,8 @@
     "entry": "Show-TGFSystemPanels",
     "icon": "E8A7",
     "admin": false,
-    "keywords": "Systemsteuerung Computerverwaltung Maus Drucker Sound Firewall Programme Wiederherstellung Schnellzugriff Einstellungen"
+    "keywords": "Systemsteuerung Computerverwaltung Maus Drucker Sound Firewall Programme Wiederherstellung Schnellzugriff Einstellungen",
+    "keywordsEN": "control panel devices settings shortcuts system"
   },
   {
     "id": "Services",
@@ -195,7 +212,8 @@
     "entry": "Show-TGFServiceOverview",
     "icon": "E713",
     "admin": false,
-    "keywords": "Dienste Services Starttyp WinUtil Empfehlungen Hintergrunddienst"
+    "keywords": "Dienste Services Starttyp WinUtil Empfehlungen Hintergrunddienst",
+    "keywordsEN": "windows services compare dependencies startup"
   },
   {
     "id": "RegistryBackup",
@@ -206,7 +224,8 @@
     "entry": "Show-TGFRegistryBackup",
     "icon": "E8B7",
     "admin": true,
-    "keywords": "Windows RegBack Registry Backup Sicherung Wiederherstellung Zeitpunkt Zustand"
+    "keywords": "Windows RegBack Registry Backup Sicherung Wiederherstellung Zeitpunkt Zustand",
+    "keywordsEN": "registry backup restore regback recovery"
   },
   {
     "id": "Maintenance",
@@ -217,7 +236,8 @@
     "entry": "Show-TGFWindowsMaintenance",
     "icon": "E777",
     "admin": true,
-    "keywords": "WinUtil Storage Sense Speicheroptimierung Temp Dateien Bereinigung Wiederherstellungspunkt Systemschutz"
+    "keywords": "WinUtil Storage Sense Speicheroptimierung Temp Dateien Bereinigung Wiederherstellungspunkt Systemschutz",
+    "keywordsEN": "storage disk cleanup temporary files restore point recovery"
   },
   {
     "id": "Repair",
@@ -228,7 +248,8 @@
     "entry": "Show-TGFWindowsRepair",
     "icon": "E90F",
     "admin": true,
-    "keywords": "Windows Update SFC DISM CheckHealth ScanHealth RestoreHealth scannow Problembehandlung"
+    "keywords": "Windows Update SFC DISM CheckHealth ScanHealth RestoreHealth scannow Problembehandlung",
+    "keywordsEN": "repair system files dism sfc windows image"
   },
   {
     "id": "Gaming",
@@ -239,7 +260,8 @@
     "entry": "Show-TGFGameCenter",
     "icon": "E7FC",
     "admin": false,
-    "keywords": "Steam Epic EA Xbox Ubisoft Anti-Cheat Priorität FPS Limit Grafikkarte Frame Budget Framezeit Monitor CPU Kerne Affinität VRR Hz Reflex Limiter Cyberpunk 2077 Benchmarkberichte Spieleinstellungen"
+    "keywords": "Steam Epic EA Xbox Ubisoft Anti-Cheat Priorität FPS Limit Grafikkarte Frame Budget Framezeit Monitor CPU Kerne Affinität VRR Hz Reflex Limiter Cyberpunk 2077 Benchmarkberichte Spieleinstellungen",
+    "keywordsEN": "gaming profiles frame limiter process gpu graphics"
   },
   {
     "id": "Readiness",
@@ -250,7 +272,8 @@
     "entry": "Show-TGFGameReadiness",
     "icon": "E9D9",
     "admin": false,
-    "keywords": "Gaming Check Spielmodus FPS CPU RAM Kerne Game Bar Aufnahme Hintergrund Overlay"
+    "keywords": "Gaming Check Spielmodus FPS CPU RAM Kerne Game Bar Aufnahme Hintergrund Overlay",
+    "keywordsEN": "gaming readiness cpu affinity background gpu capture overlay"
   },
   {
     "id": "GameTrials",
@@ -262,6 +285,7 @@
     "icon": "E9D2",
     "admin": false,
     "keywords": "Cyberpunk 2077 A/B/A Raytracing Schatten Tiefenschärfe Reflexionen Filmkörnung Tweak FPS Offline CSV",
+    "keywordsEN": "cyberpunk game reports graphics settings comparison backup",
     "nested": true
   },
   {
@@ -273,7 +297,8 @@
     "entry": "Show-TGFDisplayLab",
     "icon": "E7F4",
     "admin": false,
-    "keywords": "Auflösung Hertz Hz HDR VRR DRR ReBAR Resizable BAR Shader Monitor"
+    "keywords": "Auflösung Hertz Hz HDR VRR DRR ReBAR Resizable BAR Shader Monitor",
+    "keywordsEN": "display resolution refresh rate graphics driver shader cache"
   },
   {
     "id": "Hardware",
@@ -284,7 +309,8 @@
     "entry": "Show-TGFHardwareDoctor",
     "icon": "E950",
     "admin": false,
-    "keywords": "WHEA CPU NUMA Kerne Treiber Speicher GPU Absturz PCIe SMART SSD Verschleiß Temperatur"
+    "keywords": "WHEA CPU NUMA Kerne Treiber Speicher GPU Absturz PCIe SMART SSD Verschleiß Temperatur",
+    "keywordsEN": "hardware cpu numa memory ram gpu storage errors"
   },
   {
     "id": "Input",
@@ -295,7 +321,8 @@
     "entry": "Show-TGFInputLab",
     "icon": "E962",
     "admin": false,
-    "keywords": "Polling Rate Abfragerate Raw Input Latenz Mausbeschleunigung"
+    "keywords": "Polling Rate Abfragerate Raw Input Latenz Mausbeschleunigung",
+    "keywordsEN": "usb devices mouse keyboard input latency curves"
   },
   {
     "id": "Pointer",
@@ -306,7 +333,8 @@
     "entry": "Show-TGFPointerSettings",
     "icon": "E765",
     "admin": true,
-    "keywords": "Drucktaste PrintScreen Screenshot Scrollrad Maus Tastatur Geschwindigkeit"
+    "keywords": "Drucktaste PrintScreen Screenshot Scrollrad Maus Tastatur Geschwindigkeit",
+    "keywordsEN": "mouse keyboard scrolling double click repeat rollback"
   },
   {
     "id": "PrecisionInput",
@@ -317,7 +345,8 @@
     "entry": "Show-TGFInputPrecision",
     "icon": "E962",
     "admin": false,
-    "keywords": "Hover Maus Fokus Kontrast Tastatur Flash Blinkanzahl"
+    "keywords": "Hover Maus Fokus Kontrast Tastatur Flash Blinkanzahl",
+    "keywordsEN": "input display clicklock focus notification cursor blink cleartype"
   },
   {
     "id": "Check",
@@ -328,7 +357,8 @@
     "entry": "Show-TGFDiagnosticsView",
     "icon": "E9D9",
     "admin": false,
-    "keywords": "SMART Neustart DPC ISR Speicherplatz Fehler"
+    "keywords": "SMART Neustart DPC ISR Speicherplatz Fehler",
+    "keywordsEN": "system diagnostics devices restart storage network interrupts"
   },
   {
     "id": "Stability",
@@ -339,7 +369,20 @@
     "entry": "Show-TGFStability",
     "icon": "E9D9",
     "admin": false,
-    "keywords": "Stabilität BSOD Bluescreen WHEA Windows 41 6008 Bugcheck Ereignisanzeige Neustart"
+    "keywords": "Stabilität BSOD Bluescreen WHEA Windows 41 6008 Bugcheck Ereignisanzeige Neustart",
+    "keywordsEN": "stability crash bluescreen bsod bugcheck event logs hardware"
+  },
+  {
+    "id": "DpcTrace",
+    "group": "Messen",
+    "title": "DPC & Interrupts",
+    "description": "Windows-Zähler pro CPU aufzeichnen und DPC-/ISR-Ereignisse nach Treiber auswerten.",
+    "script": "DpcTraceView",
+    "entry": "Show-TGFDpcTrace",
+    "icon": "E9D9",
+    "admin": false,
+    "keywords": "DPC ISR Interrupts Treiber Latenz Dropouts Audio ETW WPA WPR CPU Windows Performance Analyzer",
+    "keywordsEN": "dpc isr interrupts latency driver cpu trace counters"
   },
   {
     "id": "Network",
@@ -350,7 +393,8 @@
     "entry": "Show-TGFNetworkLab",
     "icon": "E968",
     "admin": false,
-    "keywords": "Ping Jitter ICMP TCP LAN iperf3 QoS VPN Paketverlust Pingvergleich WLAN DNS-Zeiten Adapter-Details RSS Offload EEE Interruptmoderation AutoTuning"
+    "keywords": "Ping Jitter ICMP TCP LAN iperf3 QoS VPN Paketverlust Pingvergleich WLAN DNS-Zeiten Adapter-Details RSS Offload EEE Interruptmoderation AutoTuning",
+    "keywordsEN": "network adapters driver connection ethernet wifi profiles"
   },
   {
     "id": "DNS",
@@ -361,7 +405,8 @@
     "entry": "Show-TGFDnsBenchmark",
     "icon": "E968",
     "admin": false,
-    "keywords": "DNS Resolver Vergleich Latenz Quad9 Cloudflare Google AdGuard NextDNS OpenDNS IPv4 A AAAA DNS-Test"
+    "keywords": "DNS Resolver Vergleich Latenz Quad9 Cloudflare Google AdGuard NextDNS OpenDNS IPv4 A AAAA DNS-Test",
+    "keywordsEN": "dns benchmark comparison providers latency response filter failure"
   },
   {
     "id": "TcpLab",
@@ -372,7 +417,8 @@
     "entry": "Show-TGFTcpLab",
     "icon": "E968",
     "admin": true,
-    "keywords": "ECN PRR HyStart Fast Open TCP UDP URO USO Pacing SACK SYN RSC RSS Timestamps AutoTuning Empfangsfenster"
+    "keywords": "ECN PRR HyStart Fast Open TCP UDP URO USO Pacing SACK SYN RSC RSS Timestamps AutoTuning Empfangsfenster",
+    "keywordsEN": "tcp udp network experiment global options rollback"
   },
   {
     "id": "SystemDiff",
@@ -383,7 +429,8 @@
     "entry": "Show-TGFSystemDiff",
     "icon": "E8AB",
     "admin": false,
-    "keywords": "Snapshot Vergleich Systemzustand Windows Treiber Vorher Nachher Unterschied"
+    "keywords": "Snapshot Vergleich Systemzustand Windows Treiber Vorher Nachher Unterschied",
+    "keywordsEN": "system comparison snapshots drivers startup services changes"
   },
   {
     "id": "Power",
@@ -394,7 +441,8 @@
     "entry": "Show-TGFPowerLab",
     "icon": "E945",
     "admin": true,
-    "keywords": "Akku Netzbetrieb Standby Power Throttling Aufwecken AC DC Hibernation"
+    "keywords": "Akku Netzbetrieb Standby Power Throttling Aufwecken AC DC Hibernation",
+    "keywordsEN": "power plans battery ac dc hibernation sleep"
   },
   {
     "id": "PowerExtras",
@@ -405,7 +453,8 @@
     "entry": "Show-TGFPowerExtras",
     "icon": "E945",
     "admin": false,
-    "keywords": "AC DC Dimmen Energieoptionen Display Strom Akku"
+    "keywords": "AC DC Dimmen Energieoptionen Display Strom Akku",
+    "keywordsEN": "power battery brightness sleep lid lock screen buttons"
   },
   {
     "id": "Startup",
@@ -416,7 +465,8 @@
     "entry": "Show-TGFSessionStartup",
     "icon": "E823",
     "admin": false,
-    "keywords": "Autostart Anmeldung Verzögerung Boot Explorer"
+    "keywords": "Autostart Anmeldung Verzögerung Boot Explorer",
+    "keywordsEN": "startup boot sign in autorun delay applications"
   },
   {
     "id": "Desktop",
@@ -427,7 +477,8 @@
     "entry": "Show-TGFDesktopOptions",
     "icon": "E7F4",
     "admin": false,
-    "keywords": "Desktop Eingabe SPI Maussonar KlickEinrasten Tastatur Menüanimation Schatten Windows-Optionen"
+    "keywords": "Desktop Eingabe SPI Maussonar KlickEinrasten Tastatur Menüanimation Schatten Windows-Optionen",
+    "keywordsEN": "desktop mouse pointer click menu keyboard accessibility"
   },
   {
     "id": "Terminal",
@@ -438,7 +489,8 @@
     "entry": "Show-TGFTerminalOptions",
     "icon": "E756",
     "admin": false,
-    "keywords": "Windows Terminal settings.json PowerShell Tabs Konsole Kopie Terminaleinstellungen"
+    "keywords": "Windows Terminal settings.json PowerShell Tabs Konsole Kopie Terminaleinstellungen",
+    "keywordsEN": "windows terminal tabs copy profiles preview settings"
   },
   {
     "id": "Tips",
@@ -449,7 +501,8 @@
     "entry": "Show-TGFWindowsPlus",
     "icon": "E82F",
     "admin": false,
-    "keywords": "Shortcuts Tastenkürzel Hotkeys Treiber Backup SleepStudy Akku WLAN-Bericht Speicheroptimierung"
+    "keywords": "Shortcuts Tastenkürzel Hotkeys Treiber Backup SleepStudy Akku WLAN-Bericht Speicheroptimierung",
+    "keywordsEN": "tips tricks shortcuts tools power report driver export"
   },
   {
     "id": "Studio",
@@ -460,7 +513,8 @@
     "entry": "Show-TGFStudioDoctor",
     "icon": "E714",
     "admin": false,
-    "keywords": "OBS Streaming Encoder Aufnahme Audio ASIO Loopback DPC ISR ETW WPA WPR Kamera"
+    "keywords": "OBS Streaming Encoder Aufnahme Audio ASIO Loopback DPC ISR ETW WPA WPR Kamera",
+    "keywordsEN": "studio obs recording streaming scenes audio logs drivers"
   },
   {
     "id": "Mixer",
@@ -471,7 +525,8 @@
     "entry": "Show-TGFAudioMixer",
     "icon": "E767",
     "admin": false,
-    "keywords": "Sound App-Lautstärke Audio Mixer Ausgabe"
+    "keywords": "Sound App-Lautstärke Audio Mixer Ausgabe",
+    "keywordsEN": "audio sound mixer volume devices profiles backup restore"
   },
   {
     "id": "Events",
@@ -482,7 +537,8 @@
     "entry": "Show-TGFSoundEvents",
     "icon": "E767",
     "admin": false,
-    "keywords": "USB verbinden trennen Ton Druck Papierkorb Mail Benachrichtigungen"
+    "keywords": "USB verbinden trennen Ton Druck Papierkorb Mail Benachrichtigungen",
+    "keywordsEN": "windows event sounds mute restore notifications"
   },
   {
     "id": "Bench",
@@ -493,7 +549,8 @@
     "entry": "Show-TGFBenchmarkView",
     "icon": "E9D2",
     "admin": false,
-    "keywords": "CPU RAM GPU Latenz Vergleich Vorher Nachher"
+    "keywords": "CPU RAM GPU Latenz Vergleich Vorher Nachher",
+    "keywordsEN": "benchmark performance system measurements median history comparison"
   },
   {
     "id": "Online",
@@ -504,7 +561,8 @@
     "entry": "Show-TGFOnlineHub",
     "icon": "E734",
     "admin": false,
-    "keywords": "Online Ranglisten Leaderboard Community Uploads Download Teilen CPU System DNS Ergebnisse Vergleich"
+    "keywords": "Online Ranglisten Leaderboard Community Uploads Download Teilen CPU System DNS Ergebnisse Vergleich",
+    "keywordsEN": "online leaderboard benchmark score sharing profiles remove"
   },
   {
     "id": "Frames",
@@ -515,7 +573,8 @@
     "entry": "Show-TGFFrameView",
     "icon": "E9D9",
     "admin": false,
-    "keywords": "FPS Frametime Framezeiten Perzentil p99,9 0,1% Low Ruckler Stutter CSV PresentMon CapFrameX Frame Pacing Framebudget 90 Hz"
+    "keywords": "FPS Frametime Framezeiten Perzentil p99,9 0,1% Low Ruckler Stutter CSV PresentMon CapFrameX Frame Pacing Framebudget 90 Hz",
+    "keywordsEN": "gaming frametime fps one percent low stutter analysis"
   },
   {
     "id": "Extended",
@@ -526,7 +585,8 @@
     "entry": "Show-TGFBenchPlus",
     "icon": "E9F9",
     "admin": false,
-    "keywords": "QD1 QD32 4K 8K NVENC FFmpeg HEVC CPU Deflate Aufnahme Startzeit Aufnahme Schreibreserve Bitrate"
+    "keywords": "QD1 QD32 4K 8K NVENC FFmpeg HEVC CPU Deflate Aufnahme Startzeit Aufnahme Schreibreserve Bitrate",
+    "keywordsEN": "benchmark compression memory ram disk video encoding"
   },
   {
     "id": "Render",
@@ -537,7 +597,8 @@
     "entry": "Show-TGFRenderView",
     "icon": "E809",
     "admin": false,
-    "keywords": "Direct3D 11 3D GPU D3D11"
+    "keywords": "Direct3D 11 3D GPU D3D11",
+    "keywordsEN": "3d graphics gpu render depth lighting benchmark"
   },
   {
     "id": "Experiment",
@@ -548,7 +609,8 @@
     "entry": "Show-TGFExperimentView",
     "icon": "E9CA",
     "admin": true,
-    "keywords": "A/B/A Strom Energie CPU Boost Prozessor Vergleich"
+    "keywords": "A/B/A Strom Energie CPU Boost Prozessor Vergleich",
+    "keywordsEN": "experiment before after measurement control effectiveness rollback"
   },
   {
     "id": "Community",
@@ -559,6 +621,7 @@
     "entry": "Show-TGFCommunityLab",
     "icon": "E716",
     "admin": false,
-    "keywords": "Austausch Ergebnisse Vergleich JSON Import Export"
+    "keywords": "Austausch Ergebnisse Vergleich JSON Import Export",
+    "keywordsEN": "local reports json benchmark comparison device groups"
   }
 ]

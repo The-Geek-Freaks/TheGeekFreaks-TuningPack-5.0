@@ -118,6 +118,11 @@ if(-not $location.Success -or $script:values.lfsvc.StartMode -ne 'Disabled' -or 
 $one=@(Invoke-TGFParityServices WPFTweaksLocation Undo -Confirmed);if($one.Count -ne 1 -or $one[0] -isnot [pscustomobject]){throw 'Action emitted unexpected output'};$locationUndo=$one[0]
 if(-not $locationUndo.Success -or $script:values.lfsvc.StartMode -ne 'Manual' -or $script:values.lfsvc.State -ne 'Running' -or $script:reg.Count){throw "Location undo failed: $($locationUndo.Message)"}
 $script:values.WerSvc=@{StartMode='Manual';State='Stopped'}
+$conflict='HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\DataCollection|AllowTelemetry'
+$script:reg[$conflict]=@{Exists=$true;Kind='DWord';Value=3}
+$pre=Invoke-TGFParityServices WPFTweaksTelemetry Preview
+if(!$pre.Success -or $pre.CanApply -or $pre.Message -notmatch 'Abweichende Richtlinie' -or $pre.Changed){throw 'Policy conflict missing from preview'}
+$script:reg.Remove($conflict)
 $one=@(Invoke-TGFParityServices WPFTweaksTelemetry Apply -Confirmed);if($one.Count -ne 1 -or $one[0] -isnot [pscustomobject]){throw 'Action emitted unexpected output'};$telemetry=$one[0]
 if(-not $telemetry.Success -or $script:defender -ne 2 -or $script:reg.Count -ne 13){throw "Telemetry failed: $($telemetry.Message)"}
 $one=@(Invoke-TGFParityServices WPFTweaksTelemetry Undo -Confirmed);if($one.Count -ne 1 -or $one[0] -isnot [pscustomobject]){throw 'Action emitted unexpected output'};$telemetryUndo=$one[0]

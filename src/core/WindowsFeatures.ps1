@@ -52,20 +52,42 @@ function Get-TGFWSLPackageVersion {
   return 'WSL-Store-Paket für dieses Konto: '+($versions -join ', ')
  }catch{return 'WSL-Store-Paketversion nicht verfügbar.'}
 }
+function Resolve-TGFFeatureSelection {
+ param([Parameter(Mandatory)][string[]]$Ids)
+ Assert-TGFFeatureIds $Ids
+ $seen=@{};$visiting=@{};$result=[Collections.Generic.List[string]]::new()
+ $visit={param([string]$id)
+  if($visiting.ContainsKey($id)){throw "Zyklische Feature-Abhängigkeit: $id."}
+  if($seen.ContainsKey($id)){return}
+  $visiting[$id]=$true
+  $parents=@(Get-TGFFeatureParents -Id $id)+@($script:TGFFeatures[$id].Requires)|Sort-Object -Unique
+  foreach($parent in $parents){
+   if($script:TGFFeatures.Contains([string]$parent)){& $visit ([string]$parent)}
+   else{
+    $state=try{Read-TGFFeatureState ([string]$parent)}catch{'Unknown'}
+    if($state -ne 'Enabled'){throw "Nicht freigegebene Elternfunktion $parent ist $state. In Windows-Features gesondert prüfen; keine automatische Aktivierung."}
+   }
+  }
+  $visiting.Remove($id);$seen[$id]=$true;$result.Add($id)
+ }
+ foreach($id in $Ids){& $visit $id}
+ return $result.ToArray()
+}
 function Get-TGFFeaturePreview {
  param([Parameter(Mandatory)][string[]]$Ids)
  Assert-TGFFeatureIds $Ids
  $rows=@(foreach($id in $Ids){
   try {
    $state=Read-TGFFeatureState $id
-   $parents=@(foreach($parent in $script:TGFFeatures[$id].Requires){
+   $parentIds=@(@(Get-TGFFeatureParents -Id $id)+@($script:TGFFeatures[$id].Requires)|Sort-Object -Unique)
+   $parents=@(foreach($parent in $parentIds){
     try {$s=Read-TGFFeatureState $parent;[pscustomobject]@{Id=$parent;State=$s}}
     catch {[pscustomobject]@{Id=$parent;State='Unknown'}}
    })
    $blocked=@($parents|Where-Object {$_.State -ne 'Enabled' -and $_.Id -notin $Ids})
    $invalid=@($parents|Where-Object {$_.State -notin 'Enabled','Disabled'})
    $ready=($state -in 'Enabled','Disabled' -and -not $blocked.Count -and -not $invalid.Count)
-   $message=if($state -eq 'DisabledWithPayloadRemoved'){'Komponenteninhalt fehlt. Quelle in Windows bereitstellen; automatische Aktivierung ist hier gesperrt.'}elseif($state -in 'EnablePending','DisablePending'){'Ausstehender Neustart. Keine weitere Änderung.'}elseif(-not $ready){'Abhängigkeit oder Zustand nicht bereit.'}elseif($state -eq 'Enabled'){'Bereits aktiviert.'}else{'Aktivierung geplant.'}
+   $message=if($state -eq 'DisabledWithPayloadRemoved'){'Komponenteninhalt fehlt. Quelle in Windows bereitstellen; automatische Aktivierung ist hier gesperrt.'}elseif($state -in 'EnablePending','DisablePending'){'Ausstehender Neustart. Keine weitere Änderung.'}elseif(-not $ready){'Elternfunktion fehlt oder ist nicht bereit: '+(($parents|ForEach-Object {$_.Id+' ('+$_.State+')'}) -join ', ')}elseif($state -eq 'Enabled'){'Bereits aktiviert.'}else{'Aktivierung geplant.'}
    if($id -eq 'Microsoft-Windows-Subsystem-Linux'){
     $vm=try{Read-TGFFeatureState 'VirtualMachinePlatform'}catch{'Unknown'}
     $message+=' '+(Get-TGFWSLPackageVersion)+' Für WSL 2 wird zusätzlich die Plattform für virtuelle Computer benötigt. Status: '+$vm+'. WSL 1 benötigt diese Plattform nicht zwingend.'
@@ -74,7 +96,7 @@ function Get-TGFFeaturePreview {
    if($id -eq 'HypervisorPlatform'){$message+=' Anwendungen und Hardware müssen den Windows-Hypervisor unterstützen.'}
    if($id -eq 'Microsoft-Hyper-V-Tools-All'){$message+=' Verfügbarkeit und weitere erforderliche Komponenten hängen von Windows-Edition und Verwaltungsziel ab.'}
    [pscustomobject]@{Id=$id;Name=$script:TGFFeatures[$id].Name;State=$state;Dependencies=$parents;Ready=$ready;Message=$message}
-  } catch {[pscustomobject]@{Id=$id;Name=$script:TGFFeatures[$id].Name;State='Unavailable';Dependencies=@();Ready=$false;Message='Feature in dieser Edition nicht verfügbar oder Status nicht lesbar.'}}
+  } catch {[pscustomobject]@{Id=$id;Name=$script:TGFFeatures[$id].Name;State='Unavailable';Dependencies=@();Ready=$false;Message=('Feature oder Elternfunktion nicht lesbar: '+$_.Exception.Message)}}
  })
  return $rows
 }
@@ -87,9 +109,11 @@ function Write-TGFFeatureSnapshot {
  try{$s.Write($bytes,0,$bytes.Length);$s.Flush($true)}finally{$s.Dispose()}
 }
 function Invoke-TGFFeatureSelection {
- [CmdletBinding()]param([Parameter(Mandatory)][string[]]$Ids,[switch]$Confirmed)
+ [CmdletBinding()]param([Parameter(Mandatory)][string[]]$Ids,[switch]$Confirmed,[string]$OwnerKey='',[string]$OwnerOption='')
  if(-not $Confirmed){throw 'Bestätigung erforderlich.'}
  Assert-TGFFeatureIds $Ids
+ if($OwnerKey -and ($OwnerKey -cnotin 'WPFFeatureInstall','WPFFeaturenfs' -or [string]::IsNullOrWhiteSpace($OwnerOption))){throw 'Ungültige Kennung der Feature-Auswahl.'}
+ if(!$OwnerKey -and $OwnerOption){throw 'Feature-Auswahl ohne Eigentümer.'}
  if(Test-Path -LiteralPath $script:TGFFeatureJournal){throw 'Offene Sicherung zuerst überprüfen oder zurücknehmen.'}
  $rows=@(Get-TGFFeaturePreview -Ids $Ids)
  if(@($rows|Where-Object {-not $_.Ready}).Count){throw 'Mindestens eine Funktion oder Abhängigkeit ist nicht bereit.'}
@@ -97,20 +121,31 @@ function Invoke-TGFFeatureSelection {
  if(-not $changes.Count){return @{Success=$true;Message='Alle ausgewählten Funktionen sind bereits aktiviert.';RestartNeeded=$false;Details=@()}}
  foreach($r in $rows){if((Read-TGFFeatureState $r.Id) -ne $r.State){throw 'Featurestatus wurde zwischenzeitlich geändert.'}}
  $record=@{Version=1;CreatedAt=(Get-Date).ToString('o');Items=@($changes|ForEach-Object {@{Id=$_.Id;Original=$_.State}})}
+ if($OwnerKey){$record.OwnerKey=$OwnerKey;$record.OwnerOption=$OwnerOption;$record.Selection=@($Ids)}
  Write-TGFFeatureSnapshot $record
  $details=[Collections.Generic.List[object]]::new();$restart=$false
  try{
-  # Explicit dependency order. Do not silently enable parent features.
-  $ordered=@($changes|Sort-Object @{Expression={$script:TGFFeatures[$_.Id].Requires.Count}})
+  # Resolve real parent order without silently enabling an unselected feature.
+  $remaining=@($changes);$ordered=[Collections.Generic.List[object]]::new()
+  while($remaining.Count){
+   $ready=@($remaining|Where-Object { $row=$_; @($row.Dependencies|Where-Object { $_.Id -in $remaining.Id }).Count -eq 0 })
+   if(!$ready.Count){throw 'Feature-Abhängigkeiten sind zyklisch oder nicht eindeutig.'}
+   foreach($row in $ready){$ordered.Add($row)}
+   $remaining=@($remaining|Where-Object {$_.Id -notin $ready.Id})
+  }
   foreach($entry in $ordered){
    $fresh=Read-TGFFeatureState $entry.Id
-   if($fresh -in 'Enabled','EnablePending' -and @($script:TGFFeatures[$entry.Id].Requires|Where-Object {$_ -in $details.Id}).Count){
+   if($fresh -in 'Enabled','EnablePending' -and @($entry.Dependencies|Where-Object {$_.Id -in $details.Id}).Count){
     if($fresh -eq 'EnablePending'){$restart=$true}
     $details.Add([pscustomobject]@{Id=$entry.Id;State=$fresh})
     continue
    }
    if($fresh -ne $entry.State){throw "$($entry.Id): Zustand hat sich geändert."}
-   foreach($dep in $script:TGFFeatures[$entry.Id].Requires){if((Read-TGFFeatureState $dep) -notin 'Enabled','EnablePending'){throw "$($entry.Id): Abhängigkeit $dep nicht aktiv."}}
+   foreach($dep in $entry.Dependencies){
+    $parentState=Read-TGFFeatureState $dep.Id
+    if($parentState -eq 'EnablePending'){$restart=$true;throw "$($entry.Id): Elternfunktion $($dep.Id) benötigt zuerst einen Neustart."}
+    if($parentState -ne 'Enabled'){throw "$($entry.Id): Abhängigkeit $($dep.Id) nicht aktiv."}
+   }
    $result=Enable-WindowsOptionalFeature -Online -FeatureName $entry.Id -NoRestart -ErrorAction Stop
    $after=Read-TGFFeatureState $entry.Id
    if($after -notin 'Enabled','EnablePending'){throw "$($entry.Id): Aktivierung nicht bestätigt."}
@@ -119,7 +154,20 @@ function Invoke-TGFFeatureSelection {
   }
   return @{Success=$true;Message='Funktionen aktiviert. Die Sicherung bleibt zur Rücknahme erhalten.';RestartNeeded=$restart;Details=$details.ToArray()}
  }catch{
-  return @{Success=$false;Message=("Vorgang unvollständig. Sicherung bleibt erhalten. "+$_.Exception.Message);RestartNeeded=$restart;Details=$details.ToArray()}
+  $failure=$_.Exception.Message;$released=$false
+  try{
+   $same=$true
+   foreach($item in $record.Items){if((Read-TGFFeatureState $item.Id) -ne $item.Original){$same=$false;break}}
+   if($same){
+    $saved=Read-TGFFeatureSnapshot
+    if($saved.CreatedAt -cne $record.CreatedAt -or $saved.OwnerKey -cne $record.OwnerKey -or $saved.OwnerOption -cne $record.OwnerOption -or @($saved.Items).Count -ne @($record.Items).Count){throw 'Sicherung hat sich geändert.'}
+    if($record.OwnerKey -and ($saved.Selection -isnot [array] -or $saved.Selection.Count -ne $record.Selection.Count -or @(Compare-Object @($saved.Selection) @($record.Selection) -CaseSensitive).Count)){throw 'Sicherungsauswahl hat sich geändert.'}
+    foreach($item in $record.Items){$match=@($saved.Items|Where-Object {$_.Id -ceq $item.Id -and $_.Original -ceq $item.Original});if($match.Count -ne 1){throw 'Sicherung hat sich geändert.'}}
+    Remove-Item -LiteralPath $script:TGFFeatureJournal -ErrorAction Stop;$released=$true
+   }
+  }catch{}
+  $note=if($released){'Keine Feature-Änderung festgestellt; die eigene Sicherung wurde freigegeben.'}else{'Sicherung bleibt erhalten.'}
+  return @{Success=$false;Message=("Vorgang unvollständig. $note "+$failure);RestartNeeded=$restart;Details=$details.ToArray()}
  }
 }
 function Read-TGFFeatureSnapshot {
@@ -128,12 +176,76 @@ function Read-TGFFeatureSnapshot {
  Assert-TGFFeatureIds @($record.Items|ForEach-Object {[string]$_.Id})
  return $record
 }
+function Initialize-TGFFeatureParentApi {
+ if(-not ('TGF.FeatureParents' -as [type])){
+  Add-Type -TypeDefinition @'
+using System;
+using System.Collections.Generic;
+using System.Runtime.InteropServices;
+namespace TGF {
+ public static class FeatureParents {
+  [StructLayout(LayoutKind.Sequential, Pack=1)] struct Feature { public IntPtr Name; public int State; }
+  [DllImport("DismApi.dll", CharSet=CharSet.Unicode)] static extern int DismInitialize(int level,string log,string scratch);
+  [DllImport("DismApi.dll", CharSet=CharSet.Unicode)] static extern int DismOpenSession(string image,string windows,string drive,out uint session);
+  [DllImport("DismApi.dll")] static extern int DismCloseSession(uint session);
+  [DllImport("DismApi.dll")] static extern int DismShutdown();
+  [DllImport("DismApi.dll", CharSet=CharSet.Unicode)] static extern int DismGetFeatures(uint session,string identifier,int kind,out IntPtr items,out uint count);
+  [DllImport("DismApi.dll", CharSet=CharSet.Unicode)] static extern int DismGetFeatureParent(uint session,string name,string identifier,int kind,out IntPtr items,out uint count);
+  [DllImport("DismApi.dll")] static extern int DismDelete(IntPtr items);
+  static void Check(int hr,string op) { if(hr != 0) throw new InvalidOperationException(op+" (HRESULT 0x"+unchecked((uint)hr).ToString("X8")+")"); }
+  static Feature[] Read(IntPtr ptr,uint count) { if(count>100000 || (count>0 && ptr==IntPtr.Zero)) throw new InvalidOperationException("Ungültige DISM-Featureliste."); var rows=new Feature[count]; int size=Marshal.SizeOf(typeof(Feature)); for(int i=0;i<rows.Length;i++) rows[i]=(Feature)Marshal.PtrToStructure(IntPtr.Add(ptr,i*size),typeof(Feature)); return rows; }
+  public static string[] GetParents(string feature) {
+   uint session=0; bool initialized=false,opened=false; IntPtr parents=IntPtr.Zero;
+   try {
+    Check(DismInitialize(0,null,null),"DISM-Initialisierung nicht möglich"); initialized=true;
+    Check(DismOpenSession("DISM_{53BFAE52-B167-4E2F-A258-0A37B57FF845}",null,null,out session),"DISM-Sitzung nicht möglich"); opened=true;
+    uint count; Check(DismGetFeatureParent(session,feature,null,0,out parents,out count),"Elternfunktion nicht lesbar: "+feature);
+    var names=new List<string>(); foreach(var item in Read(parents,count)){string name=Marshal.PtrToStringUni(item.Name);if(String.IsNullOrEmpty(name))throw new InvalidOperationException("Elternfunktion ohne Namen.");names.Add(name);}
+    return names.ToArray();
+   } finally { if(parents!=IntPtr.Zero)DismDelete(parents);if(opened)DismCloseSession(session);if(initialized)DismShutdown(); }
+  }
+  public static string[] GetBlockers(string[] owned) {
+   var set=new HashSet<string>(owned,StringComparer.OrdinalIgnoreCase); var blocked=new List<string>(); uint session=0; bool initialized=false,opened=false; IntPtr list=IntPtr.Zero;
+   try {
+    Check(DismInitialize(0,null,null),"DISM-Initialisierung nicht möglich"); initialized=true;
+    Check(DismOpenSession("DISM_{53BFAE52-B167-4E2F-A258-0A37B57FF845}",null,null,out session),"DISM-Sitzung nicht möglich"); opened=true;
+    uint count; Check(DismGetFeatures(session,null,0,out list,out count),"Featureliste nicht lesbar"); var all=Read(list,count);
+    foreach(var item in all) {
+     string child=Marshal.PtrToStringUni(item.Name); if(String.IsNullOrEmpty(child)) throw new InvalidOperationException("Feature ohne Namen.");
+     if(set.Contains(child) || (item.State!=1 && item.State!=4 && item.State!=5 && item.State!=7)) continue;
+     IntPtr parents=IntPtr.Zero; try { uint n; Check(DismGetFeatureParent(session,child,null,0,out parents,out n),"Elternfunktion nicht lesbar: "+child); foreach(var parent in Read(parents,n)) { string name=Marshal.PtrToStringUni(parent.Name); if(String.IsNullOrEmpty(name)) throw new InvalidOperationException("Elternfunktion ohne Namen."); if(set.Contains(name)){blocked.Add(child+" → "+name); break;} } } finally { if(parents!=IntPtr.Zero) DismDelete(parents); }
+    }
+    return blocked.ToArray();
+   } finally { if(list!=IntPtr.Zero) DismDelete(list); if(opened) DismCloseSession(session); if(initialized) DismShutdown(); }
+  }
+ }
+}
+'@ -ErrorAction Stop
+ }
+}
+function Get-TGFFeatureParents {
+ param([string]$Id)
+ Initialize-TGFFeatureParentApi
+ return @([TGF.FeatureParents]::GetParents($Id))
+}
+function Assert-TGFNoUnownedFeatureDependents {
+ param([string[]]$OwnedIds)
+ Initialize-TGFFeatureParentApi
+ $blockers=@([TGF.FeatureParents]::GetBlockers($OwnedIds))
+ if($blockers.Count){throw ('Aktive fremde Feature-Abhängigkeiten: '+($blockers -join ', ')+'. Sicherung bleibt erhalten.')}
+}
 function Undo-TGFFeatureSelection {
- [CmdletBinding()]param([switch]$Confirmed,[string[]]$NfsSelection)
+ [CmdletBinding()]param([switch]$Confirmed,[string[]]$NfsSelection,[string[]]$OwnedSelection,[string]$OwnerKey='',[string]$OwnerOption='')
  if(-not $Confirmed){throw 'Bestätigung erforderlich.'}
  $record=Read-TGFFeatureSnapshot
  $ids=@($record.Items|ForEach-Object {[string]$_.Id})
  $allowed=@('NetFx3','Printing-PrintToPDFServices-Features')
+ if($record.OwnerKey -and -not $OwnedSelection){throw 'Diese Sicherung gehört zu einer bestimmten WinUtil-Auswahl. Dort zurücknehmen.'}
+ if($OwnedSelection){
+  Assert-TGFFeatureIds $OwnedSelection
+  if($OwnerKey -cnotin 'WPFFeatureInstall','WPFFeaturenfs' -or !$OwnerOption -or $record.OwnerKey -cne $OwnerKey -or $record.OwnerOption -cne $OwnerOption -or $record.Selection -isnot [array] -or $record.Selection.Count -ne $OwnedSelection.Count -or @(Compare-Object @($record.Selection) @($OwnedSelection) -CaseSensitive).Count){throw 'Sicherung gehört nicht zu dieser Auswahl.'}
+  $allowed=@($OwnedSelection)
+ }
  if($NfsSelection){
   Assert-TGFFeatureIds $NfsSelection
   $allowed=@($NfsSelection|Where-Object {$_ -in 'ServicesForNFS-ClientOnly','ClientForNFS-Infrastructure','NFS-Administration'})
@@ -145,6 +257,7 @@ function Undo-TGFFeatureSelection {
   $now=Read-TGFFeatureState $entry.Id
   if($now -notin 'Enabled','Disabled'){throw 'Neustart oder fremde Änderung offen. Rücknahme gestoppt.'}
  }
+ if($OwnedSelection){Assert-TGFNoUnownedFeatureDependents -OwnedIds $ids}
  # For a parent, an enabled unowned child may depend on it. Refuse ambiguous removal.
  foreach($entry in $record.Items){
   foreach($child in $script:TGFFeatures.Keys){
@@ -155,9 +268,11 @@ function Undo-TGFFeatureSelection {
   }
  }
  $restart=$false;$details=[Collections.Generic.List[object]]::new()
- foreach($entry in @($record.Items|Sort-Object @{Expression={$script:TGFFeatures[$_.Id].Requires.Count};Descending=$true})){
+ $undoItems=if($OwnedSelection){@($record.Items|Sort-Object @{Expression={[array]::IndexOf($record.Selection,$_.Id)};Descending=$true})}else{@($record.Items|Sort-Object @{Expression={$script:TGFFeatures[$_.Id].Requires.Count};Descending=$true})}
+ foreach($entry in $undoItems){
   $state=Read-TGFFeatureState $entry.Id
   if($state -eq 'Enabled'){
+   if($OwnedSelection){Assert-TGFNoUnownedFeatureDependents -OwnedIds $ids}
    $result=Disable-WindowsOptionalFeature -Online -FeatureName $entry.Id -NoRestart -ErrorAction Stop
    $state=Read-TGFFeatureState $entry.Id
    if($state -notin 'Disabled','DisabledWithPayloadRemoved','DisablePending'){throw "Rücknahme von $($entry.Id) nicht bestätigt."}
@@ -165,9 +280,9 @@ function Undo-TGFFeatureSelection {
   }
   $details.Add([pscustomobject]@{Id=$entry.Id;State=$state})
  }
- if(-not $restart -and $NfsSelection){
+ if(-not $restart -and ($NfsSelection -or $OwnedSelection)){
   foreach($entry in $record.Items){
-   if((Read-TGFFeatureState $entry.Id) -ne $entry.Original){throw 'NFS-Ausgangszustand nicht bestätigt. Sicherung bleibt erhalten.'}
+   if((Read-TGFFeatureState $entry.Id) -ne $entry.Original){throw 'Feature-Ausgangszustand nicht bestätigt. Sicherung bleibt erhalten.'}
   }
  }
  if(-not $restart){Remove-Item -LiteralPath $script:TGFFeatureJournal -ErrorAction Stop}

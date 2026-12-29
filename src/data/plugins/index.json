@@ -1,61 +1,9 @@
 {
   "version": "1.0",
-  "lastUpdated": "2026-01-24",
   "totalPlugins": 3,
   "plugins": [
-    {
-      "id": "tgf-mouse-optimizer",
-      "name": "Advanced Mouse Optimizer",
-      "nameDE": "Erweiterte Maus-Optimierung",
-      "description": "Advanced mouse input optimization with DPI detection and per-game profiles",
-      "descriptionDE": "Erweiterte Maus-Eingabeoptimierung mit DPI-Erkennung und Pro-Spiel-Profilen",
-      "author": "TheGeekFreaks",
-      "version": "1.0.0",
-      "minTGFVersion": "5.0.0",
-      "category": "input",
-      "tags": ["mouse", "input", "gaming", "latency"],
-      "riskLevel": "Safe",
-      "verified": true,
-      "official": true,
-      "downloads": 0,
-      "rating": 5.0,
-      "status": "coming_soon"
-    },
-    {
-      "id": "tgf-network-pro",
-      "name": "Network Pro Optimizer",
-      "nameDE": "Netzwerk Pro Optimierer",
-      "description": "Advanced TCP/UDP optimization for gaming and streaming with QoS profiles",
-      "descriptionDE": "Erweiterte TCP/UDP-Optimierung für Gaming und Streaming mit QoS-Profilen",
-      "author": "TheGeekFreaks",
-      "version": "1.0.0",
-      "minTGFVersion": "5.0.0",
-      "category": "network",
-      "tags": ["network", "tcp", "udp", "latency", "gaming"],
-      "riskLevel": "Fast",
-      "verified": true,
-      "official": true,
-      "downloads": 0,
-      "rating": 5.0,
-      "status": "coming_soon"
-    },
-    {
-      "id": "tgf-rgb-sync",
-      "name": "RGB Sync Controller",
-      "nameDE": "RGB Sync Steuerung",
-      "description": "Sync RGB lighting across different brands with performance profiles",
-      "descriptionDE": "RGB-Beleuchtung verschiedener Hersteller synchronisieren mit Performance-Profilen",
-      "author": "TheGeekFreaks",
-      "version": "1.0.0",
-      "minTGFVersion": "5.0.0",
-      "category": "hardware",
-      "tags": ["rgb", "lighting", "hardware", "sync"],
-      "riskLevel": "Safe",
-      "verified": true,
-      "official": true,
-      "downloads": 0,
-      "rating": 5.0,
-      "status": "coming_soon"
-    }
+    {"id":"tgf-gaming-check","name":"Gaming Checklist","nameDE":"Gaming-Checkliste","descriptionDE":"Lokale Checkliste für vergleichbare Gaming-Messungen.","status":"available","type":"BundledData"},
+    {"id":"tgf-network-check","name":"Network Checklist","nameDE":"Netzwerk-Checkliste","descriptionDE":"Lokale Checkliste für DNS- und Latenzmessungen.","status":"available","type":"BundledData"},
+    {"id":"tgf-streaming-check","name":"Streaming Checklist","nameDE":"Streaming-Checkliste","descriptionDE":"Lokale Checkliste für Aufnahme und Streaming.","status":"available","type":"BundledData"}
   ]
 }

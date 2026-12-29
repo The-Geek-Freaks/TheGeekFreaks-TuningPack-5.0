@@ -20,15 +20,18 @@ function Show-TGFTcpLab {
  if($Owner){$w.Owner=$Owner}
  $u=@{};foreach($n in 'Option','Value','Details','Preview','Apply','Undo','Status'){$u[$n]=$w.FindName($n);if(!$u[$n]){throw "Fehlendes Element $n"}}
  $state=@{Ticket=$null;Worker=$null;Handle=$null;Mode='';Key='';Value=''}
- $u.Option.ItemsSource=@(Get-TGFTcpLabOptions)
+ $translate={param([string]$text) if('TgfLanguage' -as [type]){[TgfLanguage]::Text($text)}else{$text}}
+ $u.Option.ItemsSource=@(foreach($option in @(Get-TGFTcpLabOptions)){
+  [pscustomobject]@{Key=$option.Key;Name=(& $translate $option.Name);Values=$option.Values;Description=(& $translate $option.Description)}
+ })
  $reset={ $state.Ticket=$null;$u.Apply.IsEnabled=$false;$u.Undo.IsEnabled=$false }
  $u.Option.Add_SelectionChanged({
   & $reset;$selected=$u.Option.SelectedItem
-  if($selected){$u.Value.ItemsSource=@($selected.Values);$u.Value.SelectedIndex=0;$u.Details.Text=$selected.Description+"`n`nMiss vor und nach einer Änderung dasselbe Ziel unter vergleichbaren Bedingungen. Ping und Durchsatz nacheinander messen. Keine Messung startet automatisch."}
+  if($selected){$u.Value.ItemsSource=@($selected.Values);$u.Value.SelectedIndex=0;$u.Details.Text=$selected.Description+"`n`n"+$(if('TgfLanguage' -as [type]){[TgfLanguage]::Text('Miss vor und nach einer Änderung dasselbe Ziel unter vergleichbaren Bedingungen. Ping und Durchsatz nacheinander messen. Keine Messung startet automatisch.')}else{'Miss vor und nach einer Änderung dasselbe Ziel unter vergleichbaren Bedingungen. Ping und Durchsatz nacheinander messen. Keine Messung startet automatisch.'})}
  })
  $u.Value.Add_SelectionChanged({& $reset})
  $u.Option.SelectedIndex=0
- if($SelfTest){try{return @{Success=($u.Option.Items.Count -eq 14 -and !$u.Apply.IsEnabled -and !$u.Undo.IsEnabled)}}finally{$w.Close()}}
+ if($SelfTest){try{return @{Success=($u.Option.Items.Count -eq 14 -and !$u.Apply.IsEnabled -and !$u.Undo.IsEnabled);FirstOption=$u.Option.Items[0].Name;FirstDescription=$u.Option.Items[0].Description}}finally{$w.Close()}}
  $timer=[Windows.Threading.DispatcherTimer]::new();$timer.Interval=[TimeSpan]::FromMilliseconds(150)
  $run={param([string]$mode)
   if($state.Worker -or !$u.Option.SelectedItem -or !$u.Value.SelectedItem){return}
@@ -37,14 +40,14 @@ function Show-TGFTcpLab {
    if(!$state.Ticket -or !$u[$mode].IsEnabled){return}
    $stamp=[string]$state.Ticket.Stamp
    $frage=if($mode -eq 'Apply'){'Diese Einstellung für den ganzen PC anwenden?'}else{'Den gesicherten Ausgangswert wiederherstellen?'}
-   if([Windows.MessageBox]::Show(($state.Ticket.Message+"`n`n$frage"),'Einstellung bestätigen','YesNo','Warning','No') -ne 'Yes'){return}
+   if([Windows.MessageBox]::Show(($(if('TgfLanguage' -as [type]){[TgfLanguage]::Text([string]$state.Ticket.Message)}else{$state.Ticket.Message})+"`n`n"+$(if('TgfLanguage' -as [type]){[TgfLanguage]::Text($frage)}else{$frage})),$(if('TgfLanguage' -as [type]){[TgfLanguage]::Text('Einstellung bestätigen')}else{'Einstellung bestätigen'}),'YesNo','Warning','No') -ne 'Yes'){return}
   }
   & $reset;$state.Mode=$mode;$state.Key=$key;$state.Value=$value
   $u.Option.IsEnabled=$false;$u.Value.IsEnabled=$false;$u.Preview.IsEnabled=$false
   try{
    $state.Worker=[PowerShell]::Create()
    $null=$state.Worker.AddScript({param($file,$key,$value,$mode,$stamp) $ErrorActionPreference='Stop';. $file;Invoke-TGFTcpLabOption -Key $key -Value $value -Action $mode -Stamp $stamp -Confirmed:($mode -ne 'Preview')}).AddArgument($core).AddArgument($key).AddArgument($value).AddArgument($mode).AddArgument($stamp)
-   $state.Handle=$state.Worker.BeginInvoke();$u.Status.Text='Wird geprüft …';$timer.Start()
+   $state.Handle=$state.Worker.BeginInvoke();$u.Status.Text=& $translate 'Wird geprüft …';$timer.Start()
   }catch{if($state.Worker){$state.Worker.Dispose();$state.Worker=$null};$u.Option.IsEnabled=$true;$u.Value.IsEnabled=$true;$u.Preview.IsEnabled=$true;$u.Status.Text=$_.Exception.Message}
  }
  $timer.Add_Tick({
@@ -52,13 +55,19 @@ function Show-TGFTcpLab {
   try{
    $out=@($state.Worker.EndInvoke($state.Handle));if($state.Worker.HadErrors){throw $state.Worker.Streams.Error[0]}
    if($out.Count -ne 1 -or $out[0].Success -isnot [bool]){throw 'Ergebnis unklar. Zustand vor Wiederholung prüfen.'}
-   $r=$out[0];$u.Details.Text=$r.Message
+   $r=$out[0];$display=[string]$r.Message
+   if(('TgfLanguage' -as [type]) -and [TgfLanguage]::English){
+    if($state.Mode -eq 'Preview' -and $r.Success){$display=if($r.HasBackup){'A saved original value is available for restoration.'}elseif($r.CanApply){'The selected value can be applied after confirmation.'}else{'The selected value is already active or no change is available.'}}
+    elseif($r.Success){$display='The network value was read back. No reset or restart was initiated.'}
+    else{$display=& $translate $display}
+   }
+   $u.Details.Text=$display
    if($state.Mode -eq 'Preview' -and $r.Success -and $r.Stamp){$state.Ticket=$r;$u.Apply.IsEnabled=$r.CanApply;$u.Undo.IsEnabled=$r.HasBackup}
-   $u.Status.Text=if(!$r.Success){'Nicht abgeschlossen. Zustand und Sicherung prüfen.'}elseif($state.Mode -eq 'Preview'){'Vorschau abgeschlossen. Keine Änderung ausgeführt.'}elseif($r.Changed){'Wert zurückgelesen. Für eine weitere Aktion neu prüfen.'}else{'Keine Änderung erforderlich.'}
+   $message=if(!$r.Success){'Nicht abgeschlossen. Zustand und Sicherung prüfen.'}elseif($state.Mode -eq 'Preview'){'Vorschau abgeschlossen. Keine Änderung ausgeführt.'}elseif($r.Changed){'Wert zurückgelesen. Für eine weitere Aktion neu prüfen.'}else{'Keine Änderung erforderlich.'};$u.Status.Text=& $translate $message
   }catch{$u.Status.Text=$_.Exception.Message}
   finally{$state.Worker.Dispose();$state.Worker=$null;$state.Handle=$null;$u.Option.IsEnabled=$true;$u.Value.IsEnabled=$true;$u.Preview.IsEnabled=$true}
  })
  foreach($mode in 'Preview','Apply','Undo'){$u[$mode].Tag=$mode;$u[$mode].Add_Click({& $run ([string]$this.Tag)})}
- $w.Add_Closing({param($sender,$eventArgs) if($state.Worker){$eventArgs.Cancel=$true;$u.Status.Text='Laufenden Auftrag bitte abwarten.'}})
+ $w.Add_Closing({param($sender,$eventArgs) if($state.Worker){$eventArgs.Cancel=$true;$u.Status.Text=& $translate 'Laufenden Auftrag bitte abwarten.'}})
  try{$null=$w.ShowDialog()}finally{$timer.Stop()}
 }

@@ -3,6 +3,36 @@
 $ErrorActionPreference='Stop'
 $root=Join-Path $PSScriptRoot '..\src'
 . (Join-Path $root 'core\ParityProfile.ps1')
+$script:Config=@{BackupPath='C:\fixture\backups'}
+$expectedProfile=Join-Path (Join-Path ([Environment]::GetFolderPath('MyDocuments')) 'PowerShell') 'Microsoft.PowerShell_profile.ps1'
+if((Get-TGFCTTPaths).Profile -cne $expectedProfile){throw 'Current-user console profile path incorrect'}
+& {
+ function Get-Command {param($Name,$CommandType,[switch]$All,$ErrorAction) [pscustomobject]@{Source='C:\fixture\untrusted\pwsh.exe'}}
+ function Get-AppxPackage {param($Name,$ErrorAction) @()}
+ function Test-Path {param($LiteralPath,$PathType) $true}
+ function Get-AuthenticodeSignature {param($FilePath,$ErrorAction)
+  if($FilePath -eq (Join-Path $env:ProgramFiles 'PowerShell\7\pwsh.exe') -and -not $script:invalidSignature){[pscustomobject]@{Status='Valid';SignerCertificate=[pscustomobject]@{Subject='CN=Microsoft, O=Microsoft Corporation, C=US'}}}
+  else{[pscustomobject]@{Status='NotSigned';SignerCertificate=$null}}
+ }
+ Test-TGFCTTPowerShell7
+ $script:invalidSignature=$true;$failed=$false;try{Test-TGFCTTPowerShell7}catch{$failed=$true};$script:invalidSignature=$false
+ if(-not $failed){throw 'Unsigned PowerShell accepted'}
+}
+& {
+ $script:msixRoot=Join-Path ([Environment]::GetFolderPath('ProgramFiles')) 'WindowsApps\Microsoft.PowerShell_7.7.1.0_x64__8wekyb3d8bbwe'
+ $script:pkg=[pscustomobject]@{Name='Microsoft.PowerShell';PublisherId='8wekyb3d8bbwe';SignatureKind='Store';Status='Ok';IsFramework=$false;IsResourcePackage=$false;InstallLocation=$script:msixRoot}
+ function Get-AppxPackage {param($Name,$ErrorAction) $script:pkg}
+ function Get-Command {param($Name,$CommandType,[switch]$All,$ErrorAction) @()}
+ function Test-Path {param($LiteralPath,$PathType) $false}
+ function Get-Item {param($LiteralPath,[switch]$Force,$ErrorAction) [pscustomobject]@{Attributes=if($script:linked){[IO.FileAttributes]::ReparsePoint}else{[IO.FileAttributes]::Normal};PSIsContainer=$false;VersionInfo=[pscustomobject]@{ProductName='PowerShell';ProductMajorPart=7}}}
+ function Get-AuthenticodeSignature {param($LiteralPath,$ErrorAction) [pscustomobject]@{Status=if($script:badSig){'NotSigned'}else{'Valid'};SignerCertificate=[pscustomobject]@{Subject='CN=Microsoft, O=Microsoft Corporation, C=US'}}}
+ if((Get-TGFCTTRegisteredPowerShell7) -cne (Join-Path $script:msixRoot 'pwsh.exe')){throw 'Registered MSIX was not recognized'}
+ Test-TGFCTTPowerShell7
+ $script:badSig=$true;if(Get-TGFCTTRegisteredPowerShell7){throw 'Unsigned package executable accepted'};$script:badSig=$false
+ $script:linked=$true;if(Get-TGFCTTRegisteredPowerShell7){throw 'Reparse package accepted'};$script:linked=$false
+ $script:pkg.PublisherId='attacker';if(Get-TGFCTTRegisteredPowerShell7){throw 'Wrong publisher accepted'};$script:pkg.PublisherId='8wekyb3d8bbwe'
+ $script:pkg.InstallLocation='C:\fixture\fake';if(Get-TGFCTTRegisteredPowerShell7){throw 'Unprotected package path accepted'}
+}
 $payload=Get-TGFCTTPayload
 if((Get-TGFCTTBytesHash $payload) -cne $script:CTTPatchedSha){throw 'Pinned payload hash mismatch'}
 $text=[Text.UTF8Encoding]::new($false,$true).GetString($payload)
@@ -148,6 +178,8 @@ foreach($field in 'OriginalHash','AppliedHash','Target','UserSid'){
 }
 $script:fakeFiles[$script:fakePaths.Snapshot]=$snapshotBytes
 $script:fakeFiles[$script:fakePaths.Profile]=[Text.Encoding]::UTF8.GetBytes('external edit')
+$conflictPreview=Invoke-TGFParityProfile -Key $remove -Option $option -Action Preview
+if($conflictPreview.CanApply -or $conflictPreview.Message -notmatch 'zwischenzeitlich geändert'){throw 'Conflict preview incorrectly allows restoration'}
 $conflict=@(Invoke-TGFParityProfile -Key $remove -Option $option -Action Apply -Confirmed)
 if($conflict.Count -ne 1 -or $conflict[0].Success -or -not $script:fakeFiles.ContainsKey($script:fakePaths.Snapshot) -or
    [Text.Encoding]::UTF8.GetString($script:fakeFiles[$script:fakePaths.Profile]) -ne 'external edit'){throw 'Foreign profile overwritten'}

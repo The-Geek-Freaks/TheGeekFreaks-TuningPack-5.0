@@ -38,6 +38,8 @@ function Show-TGFStartCenter {
         Pick = [ordered]@{}; Items = @(); Filtered = @(); Index = @{}; Tests = $false
         Profiles = @{}; Worker = $null; Handle = $null; Exception = $null; Undo = $false
     })
+    $inEnglish=(('TgfLanguage' -as [type]) -and [TgfLanguage]::English)
+    $state.Language=if($inEnglish){'en'}else{'de'}
     $labels = [ordered]@{
         GamingLight='Gaming Light'; GameVoice='Gaming & Sprachchat'; GameClips='Gaming & Clips'
         SanfterBoost='Sanfter Boost'; PrivacyLight='Privacy Light'
@@ -49,7 +51,7 @@ function Show-TGFStartCenter {
     foreach($code in $guideInfo.profiles){
         if($code -cnotmatch '^Easy[A-Za-z]{2,40}$' -or $labels.Contains($code)){throw 'Ungültiges Einsteigerprofil.'}
         $def=Get-Content -LiteralPath (Join-Path $src "profiles\$code.json") -Raw -Encoding UTF8|ConvertFrom-Json
-        $labels[$code]='Einfach · '+$def.nameDE
+        $labels[$code]=if($inEnglish){'Easy · '+$def.name}else{'Einfach · '+$def.nameDE}
     }
     $links = @{
         input='ms-settings:mousetouchpad'; mouse='ms-settings:mousetouchpad'; gpu='ms-settings:display-advancedgraphics'
@@ -166,7 +168,7 @@ function Show-TGFStartCenter {
                 if ($state.Result.Legacy) { $view.ProfileInfo.Text += " $($state.Result.Legacy) ältere Einträge bleiben im bisherigen Journal." }
                 $state.Items | Where-Object { $_.CanUndo -or $_.State -eq 'Missing' }
             }
-            default { $view.ProfileInfo.Text = $definition.descriptionDE; foreach ($id in $definition.tweaks) { $state.Index[$id] } }
+            default { $view.ProfileInfo.Text = if($inEnglish -and $definition.description){$definition.description}else{$definition.descriptionDE}; foreach ($id in $definition.tweaks) { $state.Index[$id] } }
         }
         $rows = if ($query) { $source | Where-Object { $_.SearchText.IndexOf($query,[StringComparison]::OrdinalIgnoreCase) -ge 0 } } else { $source }
         $state.Filtered = @($rows | Where-Object { $_ })
@@ -175,7 +177,7 @@ function Show-TGFStartCenter {
         $view.LastSession.Visibility = if ($key -eq 'history') { 'Visible' } else { 'Collapsed' }
         $view.LastSession.IsEnabled = $state.Result.Batch.Success -and $state.Result.Batch.Count -gt 0
         if ($key -eq 'history' -and -not $state.Result.Batch.Success) { $view.ProfileInfo.Text=$state.Result.Batch.Error }
-        $view['Count'].Text = "$($state.Filtered.Count) Einträge · $open bereit"
+        $view['Count'].Text = if($inEnglish){"$($state.Filtered.Count) entries · $open ready"}else{"$($state.Filtered.Count) Einträge · $open bereit"}
         $view.Entries.ItemsSource = $state.Filtered
         if ($state.Filtered.Count) { $view.Entries.SelectedIndex = 0 }
         Update-TGFDetails
@@ -224,7 +226,7 @@ function Show-TGFStartCenter {
             $catalog = @(Get-TGFTweakCatalog)
             $compat = Get-TGFSystemCompatibility
             $activeIds = @(Get-TGFAppliedTweaks) + @(Get-TGFRecoveryIds)
-            $rows = @(Get-TGFPlanRows -Catalog $catalog -Compatibility $compat -ActiveIds $activeIds)
+            $rows = @(Get-TGFPlanRows -Catalog $catalog -Compatibility $compat -ActiveIds $activeIds -Language $shared.Language)
             $shared.Result = @{ Rows = $rows; Info = $info; Checked = $compat.Success; Batch = Get-TGFLastSession -JournalPath $script:Config.JournalPath; Legacy = @(Get-TGFAppliedTweaks -Legacy).Count }
         }).AddArgument($src).AddArgument($state)
         $state.Handle = $state.Worker.BeginInvoke()
@@ -476,7 +478,7 @@ function Show-TGFStartCenter {
     foreach ($key in $order) {
         $item = [Windows.Controls.ListBoxItem]::new()
         $item.Tag = $key
-        $item.Content = $labels[$key]
+        $item.Content = if($inEnglish){[TgfLanguage]::Text($labels[$key])}else{$labels[$key]}
         if ($key -eq 'GamingLight') { $item.Margin = '0,14,0,1' }
         $null = $view.Profiles.Items.Add($item)
     }

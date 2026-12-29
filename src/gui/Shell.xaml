@@ -98,6 +98,7 @@
                     </TextBlock>
                 </StackPanel>
                 <Button x:Name="Pro" Padding="13,8" Margin="17,0,0,0" FontSize="12" FontWeight="Bold" VerticalAlignment="Center" Background="#6B35FF" ToolTip="Klassisches Dashboard mit Administratorrechten öffnen" Content="Profi-Modus"/>
+                <Button x:Name="Language" DockPanel.Dock="Right" Content="DE / EN" Padding="8,7" Margin="4,0" ToolTip="Sprache wechseln / Change language" AutomationProperties.Name="Sprache wechseln / Change language"/>
                 <Button x:Name="Configurator" DockPanel.Dock="Right" FontFamily="Segoe MDL2 Assets" FontSize="19" Width="40" Height="40" Padding="0" HorizontalContentAlignment="Center" Background="{StaticResource Purple}" AutomationProperties.Name="Konfigurator" ToolTip="Offline-Konfigurator öffnen" Content="&#xE713;"/>
                 <Button x:Name="Guide" DockPanel.Dock="Right" FontFamily="Segoe MDL2 Assets" FontSize="19" Width="40" Height="40" Margin="8,0" Padding="0" HorizontalContentAlignment="Center" Background="{StaticResource Purple}" AutomationProperties.Name="Hilfe" ToolTip="Anleitung öffnen" Content="&#xE897;"/>
                 <Border x:Name="SearchBox" HorizontalAlignment="Right" VerticalAlignment="Center" Background="#111114" CornerRadius="11" BorderThickness="1" Width="304">
@@ -107,7 +108,7 @@
                     </Style></Border.Style>
                     <DockPanel Margin="12,8">
                         <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE721;" Foreground="#CACAD4" VerticalAlignment="Center"/>
-                        <Border x:Name="ShortcutHint" DockPanel.Dock="Right" Background="#28282D" Padding="6,2" CornerRadius="4"><TextBlock Text="Strg+F" FontSize="11" Foreground="#C5C6D3"/></Border>
+                        <Border x:Name="ShortcutHint" DockPanel.Dock="Right" Background="#28282D" Padding="6,2" CornerRadius="4"><TextBlock x:Name="ShortcutText" Text="Strg+F" FontSize="11" Foreground="#C5C6D3"/></Border>
                         <Grid Margin="10,0,6,0">
                             <TextBox x:Name="Search" Foreground="White" VerticalContentAlignment="Center" Background="Transparent" BorderThickness="0" CaretBrush="White" AutomationProperties.Name="Werkzeuge durchsuchen"/>
                             <TextBlock x:Name="SearchHint" Text="Werkzeug suchen" Style="{StaticResource Hint}" IsHitTestVisible="False" VerticalAlignment="Center"/>
@@ -161,14 +162,14 @@
                                 <StackPanel>
                                     <DockPanel><TextBlock Style="{StaticResource Hint}"><Run FontFamily="Segoe MDL2 Assets" Foreground="#B9A4FF">&#xE958;</Run>   RAM</TextBlock><TextBlock x:Name="RamText" TextAlignment="Right" FontSize="13" FontWeight="SemiBold"/></DockPanel>
                                     <Border x:Name="RamTrack" Height="6" Background="#393943" Margin="0,10,0,14" CornerRadius="3"><Border x:Name="RamFill" Width="0" HorizontalAlignment="Left" Background="#AE72FF" CornerRadius="3"/></Border>
-                                    <DockPanel><TextBlock Text="Systemlaufwerk" Style="{StaticResource Hint}"/><TextBlock x:Name="DiskText" TextAlignment="Right" FontSize="12" FontWeight="SemiBold"/></DockPanel>
+                                    <DockPanel><TextBlock x:Name="SystemDriveLabel" Text="Systemlaufwerk" Style="{StaticResource Hint}"/><TextBlock x:Name="DiskText" TextAlignment="Right" FontSize="12" FontWeight="SemiBold"/></DockPanel>
                                     <Border x:Name="DiskTrack" Height="6" Margin="0,10,0,0" Background="#393943" CornerRadius="3"><Border x:Name="DiskFill" Width="0" HorizontalAlignment="Left" Background="#52E2A3" CornerRadius="3"/></Border>
                                 </StackPanel>
                             </Border>
                         </UniformGrid>
                         <Border Style="{StaticResource Metric}" Padding="17,13,9,12" Margin="0,0,12,17">
                             <StackPanel>
-                                <TextBlock FontSize="12" FontWeight="ExtraBold" Margin="0,0,0,8" Foreground="#FF893E" Text="SCHNELLAKTIONEN"/>
+                                <TextBlock x:Name="QuickTitle" FontSize="12" FontWeight="ExtraBold" Margin="0,0,0,8" Foreground="#FF893E" Text="SCHNELLAKTIONEN"/>
                                 <WrapPanel>
                                     <Button x:Name="QuickStart" Style="{StaticResource Fast}"><TextBlock><Run FontFamily="Segoe MDL2 Assets">&#xE8F2;</Run>  Einfach starten</TextBlock></Button>
                                     <Button x:Name="Check" Style="{StaticResource Fast}"><TextBlock><Run FontFamily="Segoe MDL2 Assets">&#xE9D9;</Run>  Systemcheck</TextBlock></Button>

@@ -26,6 +26,7 @@ internal sealed class ToolDescriptor
     public string title { get; set; }
     public string description { get; set; }
     public string keywords { get; set; }
+    public string keywordsEN { get; set; }
     public string script { get; set; }
     public string entry { get; set; }
     public string icon { get; set; }
@@ -60,7 +61,7 @@ internal sealed partial class AppShell
             var ids=new JavaScriptSerializer().Deserialize<string[]>(File.ReadAllText(favoritesPath));
             if(ids==null) throw new InvalidDataException();
             foreach(var tool in tools) if(ids.Contains(tool.id)) favorites.Add(tool.id=="GameTrials"?"Gaming":tool.id);
-        } catch(Exception) { Find<TextBlock>("Status").Text="Favoriten konnten nicht gelesen werden."; }
+        } catch(Exception) { Find<TextBlock>("Status").Text=L("Favoriten konnten nicht gelesen werden.","Favorites could not be read."); }
     }
 
     void ToggleFavorite(ToolDescriptor item)
@@ -71,10 +72,10 @@ internal sealed partial class AppShell
         string tmp=favoritesPath+"."+Guid.NewGuid().ToString("N")+".tmp";
         try {
             var dir=Directory.CreateDirectory(Path.GetDirectoryName(favoritesPath));
-            if((dir.Attributes & FileAttributes.ReparsePoint)!=0) throw new IOException("Verknüpfter Zielordner für Favoriten.");
+            if((dir.Attributes & FileAttributes.ReparsePoint)!=0) throw new IOException(L("Verknüpfter Zielordner für Favoriten.","Favorites folder is a link."));
             File.WriteAllText(tmp,new JavaScriptSerializer().Serialize(next.OrderBy(x=>x).ToArray()));
             if(File.Exists(favoritesPath)) {
-                if((File.GetAttributes(favoritesPath)&FileAttributes.ReparsePoint)!=0) throw new IOException("Verknüpfte Favoritendatei.");
+                if((File.GetAttributes(favoritesPath)&FileAttributes.ReparsePoint)!=0) throw new IOException(L("Verknüpfte Favoritendatei.","Favorites file is a link."));
                 File.Replace(tmp,favoritesPath,null);
             } else File.Move(tmp,favoritesPath);
             favorites.Clear();
@@ -82,14 +83,14 @@ internal sealed partial class AppShell
             var position=Find<ScrollViewer>("Scroller").VerticalOffset;
             Draw();
             Find<ScrollViewer>("Scroller").ScrollToVerticalOffset(position);
-            Find<TextBlock>("Status").Text=item.title+(add?" zu Favoriten hinzugefügt.":" aus Favoriten entfernt.");
+            Find<TextBlock>("Status").Text=TgfLanguage.Text(item.title)+(add?L(" zu Favoriten hinzugefügt."," added to favorites."):L(" aus Favoriten entfernt."," removed from favorites."));
         } catch(Exception e) { ShowError(e); }
-        finally { if(File.Exists(tmp)) try { File.Delete(tmp); } catch(IOException) { Find<TextBlock>("Status").Text="Temporäre Favoritendatei konnte nicht entfernt werden."; } }
+        finally { if(File.Exists(tmp)) try { File.Delete(tmp); } catch(IOException) { Find<TextBlock>("Status").Text=L("Temporäre Favoritendatei konnte nicht entfernt werden.","Temporary favorites file could not be removed."); } }
     }
 
     static bool Matches(ToolDescriptor tool,string query)
     {
-        string haystack=tool.title+" "+tool.description+" "+tool.group+" "+tool.id+" "+tool.keywords;
+        string haystack=tool.title+" "+tool.description+" "+tool.group+" "+tool.id+" "+tool.keywords+" "+tool.keywordsEN+" "+TgfLanguage.Text(tool.title)+" "+TgfLanguage.Text(tool.description)+" "+TgfLanguage.Text(tool.group);
         foreach(var word in query.Split(new char[]{' ','\t'},StringSplitOptions.RemoveEmptyEntries)) {
             // Match short abbreviations as words so ISO does not select “isoliert”.
             if(word.Length>=2 && word.Length<=3 && word.All(char.IsLetter)) {
@@ -99,6 +100,44 @@ internal sealed partial class AppShell
         return true;
     }
 
+    static string L(string de,string en) { return TgfLanguage.English ? en : de; }
+    void UpdateLanguage()
+    {
+        Find<Button>("Language").Content=TgfLanguage.English?"EN / DE":"DE / EN";
+        Find<Button>("Pro").Content=L("Profi-Modus","Pro mode");
+        Find<Button>("Pro").ToolTip=L("Klassisches Dashboard mit Administratorrechten öffnen","Open classic dashboard with administrator rights");
+        Find<Button>("Configurator").ToolTip=L("Offline-Konfigurator öffnen","Open offline configurator");
+        Find<Button>("Guide").ToolTip=L("Anleitung öffnen","Open guide");
+        AutomationProperties.SetName(Find<Button>("Configurator"),L("Konfigurator","Configurator"));
+        AutomationProperties.SetName(Find<Button>("Guide"),L("Hilfe","Help"));
+        AutomationProperties.SetName(search,L("Werkzeuge durchsuchen","Search tools"));
+        Find<TextBlock>("SearchHint").Text=L("Werkzeug suchen","Search tools");
+        Find<TextBlock>("ShortcutText").Text=L("Strg+F","Ctrl+F");
+        foreach(var link in new Dictionary<string,string> {{"HardwareDetails","Hardware"},{"QuickTweaks","Katalog"},{"QuickWinUtil","WinUtil"},{"QuickBench","Bench"},{"QuickDNS","DNS"},{"QuickOnline","Online"}}) {
+            var tool=tools.Single(t=>t.id==link.Value); var button=Find<Button>(link.Key);
+            button.ToolTip=TgfLanguage.Text(tool.title)+(tool.admin?L(" · benötigt Administratorrechte"," · requires administrator rights"):"");
+            AutomationProperties.SetName(button,TgfLanguage.Text(tool.title));
+        }
+        Find<Button>("Favorites").ToolTip=L("Favoriten anzeigen · Strg+D am Werkzeug zum Hinzufügen oder Entfernen","Show favorites · Ctrl+D on a tool to add or remove it");
+        Find<CheckBox>("NoAdmin").Content=L("Ohne Adminrechte","No admin required");
+        Find<CheckBox>("NoAdmin").ToolTip=L("Nur Werkzeuge anzeigen, die ohne erhöhte Rechte starten können","Show only tools that can start without elevation");
+        Find<TextBlock>("SystemDriveLabel").Text=L("Systemlaufwerk","System drive");
+        Find<TextBlock>("QuickTitle").Text=L("SCHNELLAKTIONEN","QUICK ACTIONS");
+        Find<Button>("HardwareDetails").Content=L("Hardware-Details   →","Hardware details   →");
+        Find<Button>("Pause").ToolTip=L("Live-Anzeige pausieren oder fortsetzen","Pause or resume live display");
+        AutomationProperties.SetName(Find<Button>("Pause"),L("Live-Anzeige pausieren","Pause live display"));
+        Find<Grid>("Plot").ToolTip=L("CPU-Auslastung aus den Windows-Prozessorzeiten","CPU usage from Windows processor times");
+        string[,] quick={{"QuickStart","Einfach starten","Get started"},{"Check","Systemcheck","System check"},{"QuickTweaks","Tweaks & Profile","Tweaks & profiles"},{"QuickBench","Benchmark","Benchmark"},{"QuickDNS","DNS-Test","DNS test"},{"QuickOnline","Toplisten","Leaderboards"},{"QuickWinUtil","WinUtil-Aktionen","WinUtil actions"}};
+        for(int i=0;i<quick.GetLength(0);i++) Find<Button>(quick[i,0]).Content=L(quick[i,1],quick[i,2]);
+        foreach(var pair in nav) {
+            var panel=(DockPanel)pair.Value.Content;
+            ((TextBlock)panel.Children[1]).Text=TgfLanguage.Text(pair.Key).ToUpperInvariant();
+            AutomationProperties.SetName(pair.Value,TgfLanguage.Text(pair.Key));
+            pair.Value.ToolTip=tools.Count(t=>!t.nested && (pair.Key==groups[0] || t.group==pair.Key))+L(" Werkzeuge"," tools");
+        }
+        Find<TextBlock>("Status").Text=L("Bereit · Strg+F zum Suchen · Strg+D für Favoriten","Ready · Ctrl+F to search · Ctrl+D for favorites");
+        Draw();
+    }
     static Brush Color(string value) { return (Brush)new BrushConverter().ConvertFromString(value); }
     T Find<T>(string name) where T : FrameworkElement
     {
@@ -157,7 +196,7 @@ internal sealed partial class AppShell
             var tool=tools.Single(t=>t.id==link.Value);
             var shortcut=Find<Button>(link.Key);
             shortcut.Click+=delegate {Open(tool);};
-            shortcut.ToolTip=tool.title+(tool.admin?" · benötigt Administratorrechte":"");
+            shortcut.ToolTip=TgfLanguage.Text(tool.title)+(tool.admin?L(" · benötigt Administratorrechte"," · requires administrator rights"):"");
             AutomationProperties.SetName(shortcut,tool.title);
         }
         var menu=Find<WrapPanel>("Nav");
@@ -178,12 +217,14 @@ internal sealed partial class AppShell
             nav[name]=btn;
             menu.Children.Add(btn);
         }
+        Find<Button>("Language").Click+=delegate { try { TgfLanguage.Select(TgfLanguage.English?"de":"en"); UpdateLanguage(); } catch(Exception ex) { ShowError(ex); } };
+        UpdateLanguage();
         Find<Button>("Check").Click+=delegate { Open(tools.First(t=>t.id=="Check")); };
         Find<Button>("Configurator").Click+=delegate {
             try {
                 string builder=Path.Combine(root,"config-builder.html");
                 if(!File.Exists(builder) || (File.GetAttributes(builder)&FileAttributes.ReparsePoint)!=0)
-                    throw new InvalidDataException("Lokaler Konfigurator fehlt.");
+                    throw new InvalidDataException(L("Lokaler Konfigurator fehlt.","Local configurator is missing."));
                 Process.Start(new ProcessStartInfo(builder){UseShellExecute=true});
             } catch(Exception ex){ShowError(ex);}
         };
@@ -205,7 +246,7 @@ internal sealed partial class AppShell
         Find<TextBlock>("Processor").Text=System.Text.RegularExpressions.Regex.Replace(
             cpu.Trim(),@"\s+(\d+-Core Processor|CPU @ .*|with Radeon .*Graphics)$","");
         Find<TextBlock>("Processor").ToolTip=cpu.Trim();
-        Find<TextBlock>("Graphics").Text="Grafikadapter werden ermittelt…";
+        Find<TextBlock>("Graphics").Text=L("Grafikadapter werden ermittelt…","Detecting graphics adapters…");
         home.Loaded+=delegate {
             Task.Run(delegate {
                 var names=new List<string>();
@@ -225,8 +266,8 @@ internal sealed partial class AppShell
                 if(!home.Dispatcher.HasShutdownStarted) home.Dispatcher.BeginInvoke(new Action(delegate {
                     var display=Find<TextBlock>("Graphics");
                     string[] adapters=t.Status==TaskStatus.RanToCompletion?t.Result:new string[0];
-                    display.Text=adapters.Length==0?"Keine GPU erkannt":adapters[0];
-                    display.ToolTip=adapters.Length>0?String.Join(Environment.NewLine,adapters):"Grafikdetails im Hardware Doctor";
+                    display.Text=adapters.Length==0?L("Keine GPU erkannt","No GPU detected"):adapters[0];
+                    display.ToolTip=adapters.Length>0?String.Join(Environment.NewLine,adapters):L("Grafikdetails im Hardware Doctor","Graphics details in Hardware Doctor");
                 }));
             });
         };
@@ -250,40 +291,40 @@ internal sealed partial class AppShell
         star.FontFamily=new FontFamily("Segoe MDL2 Assets");
         var pinButton=new Button { Content=star,Padding=new Thickness(5), Margin=new Thickness(3,0,0,0),
             HorizontalContentAlignment=HorizontalAlignment.Center, Background=Brushes.Transparent,VerticalAlignment=VerticalAlignment.Center,
-            ToolTip=favorites.Contains(item.id)?"Aus Favoriten entfernen":"Zu Favoriten hinzufügen" };
-        AutomationProperties.SetName(pinButton,item.title+" · "+pinButton.ToolTip);
+            ToolTip=favorites.Contains(item.id)?L("Aus Favoriten entfernen","Remove from favorites"):L("Zu Favoriten hinzufügen","Add to favorites") };
+        AutomationProperties.SetName(pinButton,TgfLanguage.Text(item.title)+" · "+pinButton.ToolTip);
         pinButton.Click+=delegate(object sender,RoutedEventArgs e){ e.Handled=true;ToggleFavorite(item); };
         DockPanel.SetDock(pinButton,Dock.Right);
         top.Children.Add(pinButton);
         var caption=new StackPanel {VerticalAlignment=VerticalAlignment.Center};
-        var toolName=Label(item.title,16,"#FFFFFF",true);
+        var toolName=Label(TgfLanguage.Text(item.title),16,"#FFFFFF",true);
         toolName.FontWeight=FontWeights.Bold;
         caption.Children.Add(toolName);
-        if(item.admin)caption.Children.Add(Label("Adminrechte",11,"#F5C68B",false));
+        if(item.admin)caption.Children.Add(Label(L("Adminrechte","Administrator rights"),11,"#F5C68B",false));
         top.Children.Add(caption);
         stack.Children.Add(top);
-        var detail=Label(item.description,13,"#CDCBD8",false);
+        var detail=Label(TgfLanguage.Text(item.description),13,"#CDCBD8",false);
         detail.LineHeight=18;
         detail.Margin=new Thickness(0,9,0,0);
         stack.Children.Add(detail);
         var btn=new Button { Content=stack, Style=(Style)home.FindResource("TileButton"), HorizontalContentAlignment=HorizontalAlignment.Stretch, VerticalContentAlignment=VerticalAlignment.Top,
             Padding=new Thickness(15,13,13,14),Margin=new Thickness(0,0,10,10),MinHeight=114,Background=Color("#201F29"),BorderBrush=Color("#3B3848") };
-        AutomationProperties.SetName(btn,item.title);
+        AutomationProperties.SetName(btn,TgfLanguage.Text(item.title));
         btn.Click+=delegate(object sender,RoutedEventArgs e){if(e.OriginalSource==btn) Open(item);};
         btn.PreviewKeyDown+=delegate(object sender,KeyEventArgs e) {
             if(e.Key==Key.D && Keyboard.Modifiers==ModifierKeys.Control) { e.Handled=true; ToggleFavorite(item); }
         };
         var menu=new ContextMenu();
-        var pin=new MenuItem{Header=favorites.Contains(item.id)?"Aus Favoriten entfernen":"Zu Favoriten hinzufügen",InputGestureText="Strg+D"};
+        var pin=new MenuItem{Header=favorites.Contains(item.id)?L("Aus Favoriten entfernen","Remove from favorites"):L("Zu Favoriten hinzufügen","Add to favorites"),InputGestureText=L("Strg+D","Ctrl+D")};
         pin.Click+=delegate { ToggleFavorite(item); };
         menu.Items.Add(pin);
         btn.ContextMenu=menu;
-        btn.ToolTip="Rechtsklick oder Strg+D für Favoriten";
+        btn.ToolTip=L("Rechtsklick oder Strg+D für Favoriten","Right-click or Ctrl+D for favorites");
         if (item.id=="Hardware" || item.id=="PowerExtras" || item.id=="Network" || item.id=="Studio" || item.id=="Tips") {
-            var elevated=new MenuItem {Header="Als Administrator öffnen"};
+            var elevated=new MenuItem {Header=L("Als Administrator öffnen","Open as administrator")};
             elevated.Click+=delegate { Open(item,true); };
             menu.Items.Add(elevated);
-            btn.ToolTip="Rechtsklick für Favoriten und Admin-Optionen";
+            btn.ToolTip=L("Rechtsklick für Favoriten und Admin-Optionen","Right-click for favorites and administrator options");
         }
         return btn;
     }
@@ -293,7 +334,7 @@ internal sealed partial class AppShell
         string filter=search.Text.Trim();
         bool filtering=filter.Length>0;
         Find<TextBlock>("SearchHint").Visibility=filtering?Visibility.Collapsed:Visibility.Visible;
-        Find<TextBlock>("Title").Text=(filtering?"Suchergebnisse":current==groups[0]?"Werkzeuge":current).ToUpperInvariant();
+        Find<TextBlock>("Title").Text=(filtering?L("Suchergebnisse","Search results"):current==groups[0]?L("Werkzeuge","Tools"):current==Favorites?L("Favoriten","Favorites"):TgfLanguage.Text(current)).ToUpperInvariant();
         Find<Border>("Hero").Visibility=!filtering && current==groups[0] ? Visibility.Visible : Visibility.Collapsed;
         foreach(var pair in nav) {
             bool selected=!filtering && current==pair.Key;
@@ -301,7 +342,7 @@ internal sealed partial class AppShell
             pair.Value.BorderBrush=selected?(Brush)new LinearGradientBrush(System.Windows.Media.Color.FromRgb(107,53,255),System.Windows.Media.Color.FromRgb(88,214,255),0):Brushes.Transparent;
         }
         var fav=Find<Button>("Favorites");
-        fav.Content="★   Favoriten    "+favorites.Count;
+        fav.Content="★   "+L("Favoriten","Favorites")+"    "+favorites.Count;
         fav.Background=Color(!filtering && current==Favorites?"#6B35FF":"#201F29");
         bool onlyFavorites=!filtering && current==Favorites;
         bool noAdmin=Find<CheckBox>("NoAdmin").IsChecked==true;
@@ -316,7 +357,7 @@ internal sealed partial class AppShell
                 (!onlyFavorites || favorites.Contains(t.id)) && (!filtering || Matches(t,filter))).ToList();
             visible.AddRange(rows);
             if(rows.Count==0) continue;
-            var title=Label(group.ToUpperInvariant(),12,"#FF893E",true);
+            var title=Label(TgfLanguage.Text(group).ToUpperInvariant(),12,"#FF893E",true);
             title.Margin=new Thickness(0,4,0,9);
             if(filtering || onlyFavorites || current==groups[0]) cards.Children.Add(title);
             var grid=new UniformGrid { Columns=columns };
@@ -324,17 +365,18 @@ internal sealed partial class AppShell
             cards.Children.Add(grid);
             count+=rows.Count;
         }
-        Find<TextBlock>("ContextHint").Text=filtering && count==1 ? "Eingabetaste öffnet den Treffer" : "Stern für Favoriten · Rechtsklick für weitere Optionen";
-        if(count==0) cards.Children.Add(Label(onlyFavorites && favorites.Count==0 ? "Noch keine Favoriten. Wähle per Rechtsklick auf ein Werkzeug „Zu Favoriten hinzufügen“." : noAdmin ? "Keine Treffer. Prüfe den Filter „Ohne Adminrechte“." : "Kein Treffer. Suche nach GPU, USB, OBS oder einem anderen Stichwort.",15,"#CDCBD8",false));
+        Find<TextBlock>("ContextHint").Text=filtering && count==1 ? L("Eingabetaste öffnet den Treffer","Press Enter to open the result") : L("Stern für Favoriten · Rechtsklick für weitere Optionen","Star for favorites · right-click for more options");
+        if(count==0) cards.Children.Add(Label(onlyFavorites && favorites.Count==0 ? L("Noch keine Favoriten. Wähle per Rechtsklick auf ein Werkzeug „Zu Favoriten hinzufügen“.","No favorites yet. Right-click a tool and select Add to favorites.") : noAdmin ? L("Keine Treffer. Prüfe den Filter „Ohne Adminrechte“.","No results. Check the no administrator rights filter.") : L("Kein Treffer. Suche nach GPU, USB, OBS oder einem anderen Stichwort.","No results. Search for GPU, USB, OBS or another keyword."),15,"#CDCBD8",false));
         int available=tools.Count(t=>!t.nested);
-        Find<TextBlock>("Total").Text = count==available ? count+" Werkzeuge" : count+" von "+available+" Werkzeugen";
+        Find<TextBlock>("Total").Text = count==available ? count+L(" Werkzeuge"," tools") : count+L(" von "," of ")+available+L(" Werkzeugen"," tools");
         Find<ScrollViewer>("Scroller").ScrollToTop();
     }
 
     void ShowError(Exception ex)
     {
-        Find<TextBlock>("Status").Text=ex.Message;
-        MessageBox.Show(home,ex.Message,"TGF Tuning Pack 5.0",MessageBoxButton.OK,MessageBoxImage.Warning);
+        var message=L("Fehler: ","Error: ")+ex.Message;
+        Find<TextBlock>("Status").Text=message;
+        MessageBox.Show(home,message,"TGF Tuning Pack 5.0",MessageBoxButton.OK,MessageBoxImage.Warning);
     }
 
     // One STA runspace per tool. No text from a search, game name or path is executed as a command.
@@ -343,6 +385,7 @@ internal sealed partial class AppShell
         using(var runspace=RunspaceFactory.CreateRunspace()) {
             runspace.ApartmentState=ApartmentState.STA;
             runspace.ThreadOptions=PSThreadOptions.UseCurrentThread;
+            TgfLanguage.Attach();
             runspace.Open();
             using(var ps=PowerShell.Create()) {
                 ps.Runspace=runspace;
@@ -360,15 +403,15 @@ internal sealed partial class AppShell
     {
         if(busy) return;
         busy=true;
-        Find<TextBlock>("Status").Text=tool.title+" wird geöffnet…";
+        Find<TextBlock>("Status").Text=TgfLanguage.Text(tool.title)+L(" wird geöffnet…"," is opening…");
         try {
             if(tool.admin || elevate) {
-                string args=tool.id=="Classic" ? "-Mode GUI" : "-Tool "+tool.id;
+                string args=tool.id=="Classic" ? "-Mode GUI -Language "+TgfLanguage.Code : "-Tool "+tool.id;
                 var info=new ProcessStartInfo(Path.Combine(root,"TGF5.exe"),args) {
                     WorkingDirectory=root, UseShellExecute=true, Verb="runas", WindowStyle=ProcessWindowStyle.Hidden };
-                using (var child=Process.Start(info)) { if(child==null) throw new InvalidOperationException("Start abgebrochen"); }
+                using (var child=Process.Start(info)) { if(child==null) throw new InvalidOperationException(L("Start abgebrochen","Launch canceled")); }
             } else InvokeModule(tool,false);
-            Find<TextBlock>("Status").Text="Bereit";
+            Find<TextBlock>("Status").Text=L("Bereit","Ready");
         } catch(Exception ex) { ShowError(ex); }
         finally { busy=false; }
     }
@@ -388,6 +431,7 @@ internal sealed partial class AppShell
 
     internal static int Run(string root, bool check)
     {
+        if(check) TgfLanguage.Override("de");
         var shell=new AppShell(root);
         if (!check) { shell.home.ShowDialog(); return 0; }
         if(!File.Exists(Path.Combine(root,"config-builder.html"))) throw new InvalidDataException("Konfigurator fehlt.");
@@ -419,6 +463,11 @@ internal sealed partial class AppShell
         shell.search.Text="xyz-kein-treffer";
         if(shell.cards.Children.OfType<UniformGrid>().Any()) throw new InvalidOperationException("Unerwarteter Suchtreffer");
         shell.search.Clear();
+        TgfLanguage.Override("en"); shell.UpdateLanguage();
+        if(Convert.ToString(shell.Find<Button>("Pro").Content)!="Pro mode" || shell.cards.Children.Count==0) throw new InvalidOperationException("English shell");
+        var translated=shell.tools.FirstOrDefault(t=>!t.nested && !String.Equals(TgfLanguage.Text(t.title),t.title,StringComparison.Ordinal));
+        if(translated!=null) { shell.search.Text=TgfLanguage.Text(translated.title); if(!shell.visible.Any(t=>t.id==translated.id)) throw new InvalidOperationException("English search"); }
+        TgfLanguage.Override("de"); shell.UpdateLanguage(); shell.search.Clear();
         int bad=0;
         foreach (var module in shell.tools) {
             if (module.id=="Classic") continue;

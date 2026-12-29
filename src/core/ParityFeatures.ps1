@@ -15,7 +15,7 @@ $script:TGFParityEntries = [ordered]@{
  WPFFixesNTPPool=@('Zeitdienst','Zeitdienststatus, bestätigter Dienststart, Synchronisierung oder NTP-Pool konfigurieren. Die Pool-Adresse wird durch Netzwerkanfragen kontaktiert. Domänen und Zeitdienst-Richtlinien werden nicht überschrieben.','Hoch',@('Status','Zeitdienst starten','Synchronisieren','NTP-Pool konfigurieren'))
  WPFFixesUpdate=@('Windows Update','Update-Dienste und Caches reparieren, Suche anstoßen, signierte Komponenten registrieren oder eigene BITS-Aufträge abbrechen. Die Onlinesuche und der Reparaturlauf nutzen das Netzwerk. Der Abbruch eigener BITS-Aufträge ist endgültig. Der Datastore enthält den Updateverlauf. Caches bleiben als umbenannte Ordner erhalten.','Hoch',@('Einstellungen','Dienste neu starten','Download-Cache zurücksetzen','Update-Datastore zurücksetzen','Update-Signaturcache zurücksetzen','Alte BITS-Warteschlange sichern','Altes Update-Protokoll sichern','WSUS-Clientkennungen zurücksetzen','Update-Suche starten','Update-Komponenten registrieren','Eigene BITS-Aufträge abbrechen','Lokalen Updatekatalog prüfen','WinHTTP-Proxy anzeigen','Update-Verlauf prüfen','Update-Neustartstatus prüfen','Download-Cache reparieren und Updates suchen'))
  WPFFixesNetwork=@('Netzwerk','Einstellungen, DNS-Cache leeren oder Winsock zurücksetzen. Winsock- und TCP/IP-Reset können Netzwerkzugriff unterbrechen, sind nicht automatisch rücknehmbar und benötigen Neustart.','Hoch',@('Einstellungen','DNS-Cache leeren','Winsock zurücksetzen','TCP/IP zurücksetzen','Winsock und TCP/IP zurücksetzen'))
- WPFFixesWinget=@('WinGet prüfen und reparieren','WinGet prüfen, mit vorhandenem Modul reparieren oder den Microsoft App Installer online einrichten.','Hoch',@('Diagnose','Reparieren','App Installer installieren oder aktualisieren'))
+ WPFFixesWinget=@('WinGet prüfen und reparieren','WinGet prüfen, mit vorhandenem Modul reparieren oder ohne Modul den App Installer für das aktuelle Konto neu registrieren. Die separate Online-Einrichtung lädt das geprüfte Microsoft-Paket.','Hoch',@('Diagnose','Reparieren','App Installer installieren oder aktualisieren'))
  WPFPanelDISM=@('Windows-Abbild und Systemdateien','DISM- und SFC-Prüfungen oder Reparaturen; Reparaturen können Windows Update nutzen.','Hoch',@('CheckHealth','ScanHealth','RestoreHealth','VerifyOnly','ScanNow'))
  WPFWinUtilInstallPSProfile=@('PowerShell-Profil installieren','Ergänzt das gewählte Profil um Start-TGF5 oder installiert das mitgelieferte CTT-Profil für PowerShell 7. Beide CTT-Varianten sichern das aktuelle Profil. CTT Lokal ergänzt einen Farb-Prompt. Kein automatischer Download.','Mittel',@('Windows PowerShell','PowerShell 7','CTT Offline (PowerShell 7)','CTT Lokal (PowerShell 7)'))
  WPFWinUtilUninstallPSProfile=@('PowerShell-Profil entfernen','Stellt das von TGF gesicherte ursprüngliche Profil wieder her; zwischenzeitliche Änderungen verhindern die Rücknahme.','Mittel',@('Windows PowerShell','PowerShell 7','CTT Offline (PowerShell 7)','CTT Lokal (PowerShell 7)'))
@@ -25,7 +25,7 @@ function Get-TGFParityFeatures {
   $panel=@(Get-TGFSystemPanelCatalog | Where-Object Id -CEQ $script:TGFParityPanels[$key])
   [pscustomobject]@{Key=$key;Title=[string]$panel[0].Name;Description=[string]$panel[0].Note;CanUndo=$false;Risk='Niedrig';Options=@()}
  }
- foreach($key in $script:TGFParityEntries.Keys){$e=$script:TGFParityEntries[$key];[pscustomobject]@{Key=$key;Title=$e[0];Description=$e[1];CanUndo=($key -in 'WPFFeaturenfs','WPFFeatureRegBackup','WPFFixesNTPPool','WPFFixesUpdate','WPFFeatureEnableLegacyRecovery','WPFFeatureDisableLegacyRecovery','WPFWinUtilInstallPSProfile');Risk=$e[2];Options=@($e[3])}}
+ foreach($key in $script:TGFParityEntries.Keys){$e=$script:TGFParityEntries[$key];[pscustomobject]@{Key=$key;Title=$e[0];Description=$e[1];CanUndo=($key -in 'WPFFeatureInstall','WPFFeaturenfs','WPFFeatureRegBackup','WPFFixesNTPPool','WPFFixesUpdate','WPFFeatureEnableLegacyRecovery','WPFFeatureDisableLegacyRecovery','WPFWinUtilInstallPSProfile');Risk=$e[2];Options=@($e[3])}}
 }
 function Remove-TGFParitySnapshot {
  param([string]$Path,[string]$Expected)
@@ -81,7 +81,8 @@ function Invoke-TGFParityIpReset {
  }finally{$stream.Dispose()}
  $hasOutput=-not [string]::IsNullOrWhiteSpace($text)
  $failed=$text -match '(?i)\b(failed|error|denied|fehler|fehlgeschlagen|verweigert)\b'
- return [pscustomobject]@{Success=($r.ExitCode -eq 0 -and $hasOutput -and -not $failed);Changed=$true;Message=('TCP/IP-Reset Exitcode '+$r.ExitCode+'. Neustart erforderlich; ein funktionierendes Netzwerk ist nicht nachgewiesen. Vollständige Windows-Ausgabe auf Fehler prüfen: '+$log+'. '+$text)}
+  $denied=if($r.ExitCode -ne 0 -and $text -match '(?i)access\s+is\s+denied|zugriff\s+(?:wurde\s+)?verweigert'){' Windows meldet bei mindestens einem Schritt „Zugriff verweigert“; der Reset ist unvollständig. Windows-Berechtigungen und Protokoll prüfen.'}else{''}
+  return [pscustomobject]@{Success=($r.ExitCode -eq 0 -and $hasOutput -and -not $failed);Changed=$true;Message=('TCP/IP-Reset Exitcode '+$r.ExitCode+'.'+$denied+' Neustart kann erforderlich sein; ein funktionierendes Netzwerk ist nicht nachgewiesen. Vollständige Windows-Ausgabe auf Fehler prüfen: '+$log+'. '+$text)}
 }
 function Invoke-TGFParityNfsAdmin {
  param([switch]$Apply755)
@@ -172,18 +173,72 @@ function Invoke-TGFParityNfsServiceRestart {
  if($failures.Count){return [pscustomobject]@{Success=$false;Message=('NFS-Neustart unvollständig. Dienststatus und NFS-Verbindungen prüfen. '+($failures -join ' '));Changed=$true}}
  return [pscustomobject]@{Success=$true;Message='NFS-Client und Treiber wurden neu gestartet. Beide laufen wieder.';Changed=$true}
 }
+function Get-TGFParityUpdateServiceStartMode {
+ param([ValidateSet('bits','wuauserv')][string]$Name)
+ $s=@(Get-CimInstance -ClassName Win32_Service -Filter "Name='$Name'" -ErrorAction Stop)
+ if($s.Count -ne 1 -or $s[0].Name -ine $Name -or $s[0].StartMode -notin 'Auto','Manual','Disabled'){throw "Starttyp von $Name ist nicht eindeutig lesbar."}
+ return [string]$s[0].StartMode
+}
 function Invoke-TGFParityUpdateRepair {
- $before=@(foreach($name in 'bits','wuauserv'){Get-Service -Name $name -ErrorAction Stop})
- if(@($before|Where-Object {$_.Status -ne 'Running'}).Count){return [pscustomobject]@{Success=$false;Message='Reparaturlauf nicht gestartet: BITS und Windows Update müssen bereits laufen. Es wurde nichts geändert.';Changed=$false}}
- try{$cache=Invoke-TGFParityUpdateCacheReset -Kind Download}catch{return [pscustomobject]@{Success=$false;Message=('Download-Cache nicht bearbeitet: '+$_.Exception.Message);Changed=$false}}
- if(-not $cache.Success){return [pscustomobject]@{Success=$false;Message=('Schritt 1 fehlgeschlagen: '+$cache.Message+' Die Update-Suche wurde nicht gestartet.');Changed=[bool]$cache.Changed}}
- try{$after=@(foreach($name in 'bits','wuauserv'){Get-Service -Name $name -ErrorAction Stop})}catch{return [pscustomobject]@{Success=$false;Message=('Schritt 1: '+$cache.Message+' Dienststatus nicht lesbar; die Update-Suche wurde nicht gestartet. '+$_.Exception.Message);Changed=$true}}
- if(@($after|Where-Object {$_.Status -ne 'Running'}).Count){return [pscustomobject]@{Success=$false;Message=('Schritt 1: '+$cache.Message+' Ein Dienst läuft nicht mehr; die Update-Suche wurde nicht gestartet.');Changed=$true}}
- try{$scan=Invoke-TGFParityUpdateScan}catch{return [pscustomobject]@{Success=$false;Message=('Schritt 1: '+$cache.Message+' Schritt 2: Update-Suche nicht bestätigt: '+$_.Exception.Message);Changed=$true}}
- try{$final=@(foreach($name in 'bits','wuauserv'){Get-Service -Name $name -ErrorAction Stop})}catch{return [pscustomobject]@{Success=$false;Message=('Schritt 1: '+$cache.Message+' Schritt 2: '+$scan.Message+' Abschließender Dienststatus nicht lesbar: '+$_.Exception.Message);Changed=$true}}
- $drift=@($final|Where-Object {$_.Status -ne 'Running'}|ForEach-Object {$_.Name+' '+$_.Status})
- if($drift.Count){return [pscustomobject]@{Success=$false;Message=('Schritt 1: '+$cache.Message+' Schritt 2: '+$scan.Message+' Dienststatus abweichend: '+($drift -join ', ')+'. Kein zusätzlicher Eingriff.');Changed=$true}}
- return [pscustomobject]@{Success=[bool]$scan.Success;Message=('Schritt 1: '+$cache.Message+[Environment]::NewLine+'Schritt 2: '+$scan.Message);Changed=$true}
+ $before=@{};$started=[Collections.Generic.List[string]]::new();$details=[Collections.Generic.List[string]]::new();$changed=$false;$success=$false;$errorText=''
+ try{
+  foreach($name in 'bits','wuauserv'){
+   $service=Get-Service -Name $name -ErrorAction Stop;$status=[string]$service.Status
+   $mode=Get-TGFParityUpdateServiceStartMode $name
+   if($status -notin 'Running','Stopped'){throw "Dienst $name ist im Übergangszustand ($status)."}
+   if($mode -eq 'Disabled'){throw "Dienst $name ist deaktiviert. Der Starttyp wird nicht geändert."}
+   $before[$name]=@{Status=$status;Mode=$mode}
+  }
+  foreach($name in 'bits','wuauserv'){
+   if([string](Get-Service -Name $name -ErrorAction Stop).Status -ne $before[$name].Status -or (Get-TGFParityUpdateServiceStartMode $name) -ne $before[$name].Mode){throw "Dienstzustand geändert: $name. Cache-Reparatur nicht gestartet."}
+  }
+  $changed=$true # A thrown cache operation can still have partially changed Windows.
+  $cache=Invoke-TGFParityUpdateCacheReset -Kind Download
+  $changed=([bool]$cache.Changed);$details.Add('Schritt 1: '+$cache.Message)
+  if(!$cache.Success){throw 'Cache-Reparatur nicht abgeschlossen; Update-Suche nicht gestartet.'}
+  foreach($name in 'bits','wuauserv'){
+   $current=Get-Service -Name $name -ErrorAction Stop
+   if([string]$current.Status -ne $before[$name].Status -or (Get-TGFParityUpdateServiceStartMode $name) -ne $before[$name].Mode){throw "Dienststatus abweichend: $name. Update-Suche nicht gestartet."}
+  }
+  # WUA search needs wuauserv; BITS is demand-started by Windows, not by this repair.
+  if($before.wuauserv.Status -eq 'Stopped'){
+   $started.Add('wuauserv');$changed=$true
+   Start-Service -Name 'wuauserv' -ErrorAction Stop
+   if([string](Get-Service -Name 'wuauserv' -ErrorAction Stop).Status -ne 'Running'){throw 'Dienst wuauserv konnte nicht bestätigt gestartet werden.'}
+  }
+  if([string](Get-Service -Name 'wuauserv' -ErrorAction Stop).Status -ne 'Running' -or (Get-TGFParityUpdateServiceStartMode 'wuauserv') -ne $before.wuauserv.Mode){throw 'Dienststatus abweichend: wuauserv. Update-Suche nicht gestartet.'}
+  $bitsState=[string](Get-Service -Name 'bits' -ErrorAction Stop).Status;$bitsMode=Get-TGFParityUpdateServiceStartMode 'bits'
+  if($bitsState -notin 'Running','Stopped' -or $bitsMode -eq 'Disabled'){throw 'BITS ist deaktiviert oder im Übergangszustand. Update-Suche nicht gestartet.'}
+  if(($bitsState -ne $before.bits.Status -or $bitsMode -ne $before.bits.Mode) -and -not ($before.bits.Status -eq 'Stopped' -and $before.bits.Mode -eq 'Manual' -and $bitsMode -in 'Manual','Auto')){throw 'Dienststatus abweichend: bits. Update-Suche nicht gestartet.'}
+  $scan=Invoke-TGFParityUpdateScan;$details.Add('Schritt 2: '+$scan.Message);$changed=$changed -or [bool]$scan.Changed
+  if(!$scan.Success){throw 'Update-Suche nicht erfolgreich bestätigt.'}
+  $success=$true
+ }catch{$errorText=$_.Exception.Message;$success=$false}
+ for($i=$started.Count-1;$i -ge 0;$i--){
+  $name=$started[$i]
+  try{
+   $service=Get-Service -Name $name -ErrorAction Stop
+   if((Get-TGFParityUpdateServiceStartMode $name) -ne $before[$name].Mode){throw 'Starttyp zwischenzeitlich geändert; kein Eingriff.'}
+   if([string]$service.Status -eq 'Running'){Stop-Service -Name $name -ErrorAction Stop}
+   elseif([string]$service.Status -ne 'Stopped'){throw "Übergangszustand $($service.Status); kein Eingriff."}
+   if([string](Get-Service -Name $name -ErrorAction Stop).Status -ne 'Stopped'){throw 'Gestoppter Ausgangszustand nicht bestätigt.'}
+  }catch{$success=$false;$errorText+=' Dienst '+$name+' nicht zurückgesetzt: '+$_.Exception.Message}
+ }
+ foreach($name in @($before.Keys)){
+  try{
+   $service=Get-Service -Name $name -ErrorAction Stop;$status=[string]$service.Status;$mode=Get-TGFParityUpdateServiceStartMode $name
+   if($status -eq $before[$name].Status -and $mode -eq $before[$name].Mode){continue}
+   if($name -eq 'bits' -and $before.bits.Status -eq 'Stopped' -and $before.bits.Mode -eq 'Manual' -and $status -in 'Running','Stopped' -and $mode -in 'Manual','Auto'){
+    $details.Add("BITS: vorher $($before.bits.Status)/$($before.bits.Mode), jetzt $status/$mode. Windows oder eine andere Aktion kann den Dienstzustand geändert haben; TGF setzt ihn nicht zurück.")
+    continue
+   }
+   throw "Status $status/$mode, erwartet $($before[$name].Status)/$($before[$name].Mode)."
+  }
+  catch{$success=$false;$errorText+=' Dienststatus abweichend: '+$name+' '+$_.Exception.Message}
+ }
+ if($errorText){$details.Add($errorText)}
+ if($success){$details.Add('Dienstzustände und Starttypen geprüft; BITS wurde für die Suche nicht separat gestartet.')}
+ return [pscustomobject]@{Success=$success;Message=($details -join [Environment]::NewLine);Changed=$changed}
 }
 function Test-TGFParityRegistryKeyHasContent {
  param([string]$Path)
@@ -341,6 +396,19 @@ function Invoke-TGFParityRegisterDll {
  $p=Start-Process -FilePath $exe -ArgumentList @('/s',('"'+$Path+'"')) -Wait -PassThru -ErrorAction Stop
  return [int]$p.ExitCode
 }
+function Test-TGFParityWuApiCom {
+ $session=$null;$searcher=$null
+ try{
+  $session=New-Object -ComObject Microsoft.Update.Session -ErrorAction Stop
+  $searcher=$session.CreateUpdateSearcher()
+  if(!$searcher){throw 'UpdateSearcher nicht verfügbar.'}
+  return 'WUA-COM-Sitzung und Suchobjekt lassen sich erstellen; eine Updatesuche wurde nicht durchgeführt.'
+ }catch{return ('WUA-COM-Test fehlgeschlagen: '+$_.Exception.Message)}
+ finally{
+  if($searcher -and [Runtime.InteropServices.Marshal]::IsComObject($searcher)){[void][Runtime.InteropServices.Marshal]::ReleaseComObject($searcher)}
+  if($session -and [Runtime.InteropServices.Marshal]::IsComObject($session)){[void][Runtime.InteropServices.Marshal]::ReleaseComObject($session)}
+ }
+}
 function Invoke-TGFParityRegisterUpdateDlls {
  $names=@('atl.dll','urlmon.dll','mshtml.dll','shdocvw.dll','browseui.dll','jscript.dll','vbscript.dll','scrrun.dll','msxml.dll','msxml3.dll','msxml6.dll','actxprxy.dll','softpub.dll','wintrust.dll','dssenh.dll','rsaenh.dll','gpkcsp.dll','sccbase.dll','slbcsp.dll','cryptdlg.dll','oleaut32.dll','ole32.dll','shell32.dll','initpki.dll','wuapi.dll','wuaueng.dll','wuaueng1.dll','wucltui.dll','wups.dll','wups2.dll','wuweb.dll','qmgr.dll','qmgrprxy.dll','wucltux.dll','muweb.dll','wuwebv.dll')
  $ok=0;$missing=0;$attempts=0;$skipped=[Collections.Generic.List[string]]::new();$failed=[Collections.Generic.List[string]]::new()
@@ -357,7 +425,11 @@ function Invoke-TGFParityRegisterUpdateDlls {
    $ok++
   }catch{$failed.Add($name+': '+$_.Exception.Message)}
  }
- return [pscustomobject]@{Success=($ok -gt 0 -and $failed.Count -eq 0);Changed=($attempts -gt 0);Message=('Registrierung: '+$ok+' erfolgreich, '+$missing+' nicht vorhanden, '+$skipped.Count+' ohne DllRegisterServer übersprungen ('+($skipped -join ', ')+'), '+$failed.Count+' fehlgeschlagen. '+($failed -join '; ')+'. Ein funktionierendes Update ist damit nicht bewiesen.')}
+ $diagnosis=''
+ if(@($failed|Where-Object {$_ -match '^wuapi\.dll:'}).Count){
+  $diagnosis=' '+(Test-TGFParityWuApiCom)+' Die wuapi-Registrierung bleibt als fehlgeschlagen ausgewiesen. regsvr32 /s liefert hier keinen detaillierten HRESULT; keine Ursache aus dem Prozess-Exitcode ableiten.'
+ }
+ return [pscustomobject]@{Success=($ok -gt 0 -and $failed.Count -eq 0);Changed=($attempts -gt 0);Message=('Registrierung: '+$ok+' erfolgreich, '+$missing+' nicht vorhanden, '+$skipped.Count+' ohne DllRegisterServer übersprungen ('+($skipped -join ', ')+'), '+$failed.Count+' fehlgeschlagen. '+($failed -join '; ')+'. Ein funktionierendes Update ist damit nicht bewiesen.'+$diagnosis)}
 }
 function Invoke-TGFParityBitsCancel {
  $jobs=@(Get-BitsTransfer -ErrorAction Stop)
@@ -594,7 +666,7 @@ function Invoke-TGFParityNative {
 function Get-TGFParityFeatureIds {
  param([string]$Key,[string]$Option)
  $ids=if($Key -eq 'WPFFeaturenfs'){if($Option -eq 'Client'){@('ServicesForNFS-ClientOnly','ClientForNFS-Infrastructure')}else{@('ServicesForNFS-ClientOnly','ClientForNFS-Infrastructure','NFS-Administration')}}else{switch($Option){'WindowsMediaPlayer'{@('MediaPlayback',$Option)} 'DirectPlay'{@('LegacyComponents',$Option)} default {@($Option)}}}
- $ids
+ Resolve-TGFFeatureSelection -Ids $ids
 }
 function Format-TGFParityFeatureStatus {
  param($ids,$check)
@@ -679,7 +751,7 @@ function Invoke-TGFParityFeatures {
     $message=if($block){$block}else{'Startet den NFS-Clientdienst und den Treiber NfsRdr neu. Währenddessen keine neuen NFS-Verbindungen öffnen.'}
     return [pscustomobject]@{Success=$true;CanApply=(!$block);HasBackup=$false;Message=$message;Changed=$false}
    }
-   if($Key -eq 'WPFFeaturenfs' -and $Option -in 'Client','Client und Verwaltung'){
+    if($Key -eq 'WPFFeatureInstall' -or ($Key -eq 'WPFFeaturenfs' -and $Option -in 'Client','Client und Verwaltung')){
     $ids=@(Get-TGFParityFeatureIds $Key $Option)
     $check=@(Get-TGFFeaturePreview -Ids $ids)
     $state=Format-TGFParityFeatureStatus $ids $check
@@ -687,8 +759,9 @@ function Invoke-TGFParityFeatures {
     $owned=$false
     if($pending){
      $record=Read-TGFFeatureSnapshot
-     $owned=(@($record.Items|Where-Object {$_.Id -notin $ids -or $_.Original -ne 'Disabled'}).Count -eq 0)
-     $note=if($owned){'Rücknahme deaktiviert die von TGF aktivierten Komponenten. Trenne zuvor aktive NFS-Verbindungen. Ein Neustart kann erforderlich sein.'}else{'Eine andere Auswahl ist gesichert. Prüfe Windows-Funktionen oder wähle die passende NFS-Variante.'}
+      $legacyNfs=($Key -ceq 'WPFFeaturenfs' -and !$record.OwnerKey)
+      $owned=(@($record.Items|Where-Object {$_.Id -notin $ids -or $_.Original -ne 'Disabled'}).Count -eq 0 -and ($legacyNfs -or ($record.OwnerKey -ceq $Key -and $record.OwnerOption -ceq $Option -and $record.Selection -is [array] -and $record.Selection.Count -eq $ids.Count -and @(Compare-Object @($record.Selection) $ids -CaseSensitive).Count -eq 0)))
+      $note=if($owned){'Rücknahme deaktiviert nur gesicherte Komponenten. Aktive Abhängigkeiten prüfen; ein Neustart kann erforderlich sein.'}else{'Eine andere Auswahl ist gesichert. Prüfe Windows-Funktionen oder wähle die zugehörige Variante.'}
      $state+=[Environment]::NewLine+$note+' '+($record.Items.Id -join ', ')+' · '+$record.CreatedAt
     }
     return [pscustomobject]@{Success=$true;Message=$state;CanApply=(!$pending -and @($check|Where-Object State -eq 'Disabled').Count -gt 0);HasBackup=$owned;Changed=$false}
@@ -722,15 +795,16 @@ function Invoke-TGFParityFeatures {
     $ids=@(Get-TGFParityFeatureIds $Key $Option)
     if($Action -eq 'Undo'){
      $record=Read-TGFFeatureSnapshot
-     if(@($record.Items|Where-Object {$_.Id -notin $ids -or $_.Original -ne 'Disabled'}).Count){throw 'Sicherung passt nicht zur NFS-Auswahl.'}
+     if(@($record.Items|Where-Object {$_.Id -notin $ids -or $_.Original -ne 'Disabled'}).Count){throw 'Sicherung passt nicht zur Feature-Auswahl.'}
      $wasEnabled=@(Get-TGFFeaturePreview -Ids $record.Items.Id|Where-Object State -eq 'Enabled').Count -gt 0
      try{
-      $r=Undo-TGFFeatureSelection -NfsSelection $ids -Confirmed
+       if($Key -eq 'WPFFeaturenfs' -and !$record.OwnerKey){$r=Undo-TGFFeatureSelection -NfsSelection $ids -Confirmed}
+       else{$r=Undo-TGFFeatureSelection -OwnedSelection $ids -OwnerKey $Key -OwnerOption $Option -Confirmed}
       return [pscustomobject]@{Success=[bool]$r.Success;Message=$r.Message;Changed=$wasEnabled}
      }catch{return [pscustomobject]@{Success=$false;Message=$_.Exception.Message;Changed=$true}}
     }
     $before=@(Get-TGFFeaturePreview -Ids $ids)
-    $r=Invoke-TGFFeatureSelection -Ids $ids -Confirmed
+     $r=Invoke-TGFFeatureSelection -Ids $ids -OwnerKey $Key -OwnerOption $Option -Confirmed
     $changed=(@($r.Details | Where-Object { $null -ne $_ }).Count -gt 0 -or ($r.Success -and @($before|Where-Object State -ne 'Enabled').Count -gt 0))
     return [pscustomobject]@{Success=[bool]$r.Success;Message=([string]$r.Message + $(if($r.RestartNeeded){' Neustart erforderlich.'}else{''}));Changed=$changed}
    }
@@ -823,7 +897,7 @@ function Invoke-TGFParityFeatures {
      $installer=@(Get-AppxPackage -Name Microsoft.DesktopAppInstaller -ErrorAction Stop|Where-Object {$_.PublisherId -ceq '8wekyb3d8bbwe'})
      $client=@(Get-Module -ListAvailable -Name Microsoft.WinGet.Client)
      $version=if($installer.Count -eq 1){[string]$installer[0].Version}else{'nicht eindeutig installiert'}
-     return [pscustomobject]@{Success=$true;Message="App Installer · $version. WinGet-Clientmodule · $($client.Count). Die Reparatur benötigt PowerShell 7 und ein geprüftes Microsoft-Modul.";Changed=$false}
+     return [pscustomobject]@{Success=$true;Message="App Installer · $version. WinGet-Clientmodule · $($client.Count). Ohne Clientmodul versucht die Reparatur die Windows-Registrierung für das aktuelle Konto.";Changed=$false}
     }
     $step=if($Key -eq 'WPFFixesWinget'){'WingetRepair'}else{$Option}
     $r=Invoke-TGFWindowsRepairStep -Action $step

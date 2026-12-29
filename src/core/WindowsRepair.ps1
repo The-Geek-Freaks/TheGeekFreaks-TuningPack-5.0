@@ -9,7 +9,7 @@ $script:WindowsRepairActions=[ordered]@{
  TimeStatus=@{Label='Windows-Zeitstatus';Exe='w32tm.exe';Arguments='/query /status';Repair=$false;Help='Zeigt den Status des Windows-Zeitdienstes und dessen aktuelle Quelle.'}
  TimeResync=@{Label='Windows-Zeit synchronisieren';Exe='w32tm.exe';Arguments='/resync';Repair=$true;Help='Fordert eine Zeitsynchronisation mit der bereits konfigurierten Quelle an. Ändert die aktuelle Systemzeit.'}
  WingetStatus=@{Label='WinGet-Diagnose';Exe='pwsh7';Arguments='';Repair=$false;Help='Zeigt installierten App Installer und verfügbare WinGet-Module.'}
- WingetRepair=@{Label='WinGet-Reparatur';Exe='pwsh7';Arguments='';Repair=$true;Help='Nutzt ein bereits vorhandenes, Microsoft-signiertes WinGet-Modul. Die Reparatur kann Pakete aus dem Internet laden und App Installer ändern.'}
+ WingetRepair=@{Label='WinGet-Reparatur';Exe='pwsh7';Arguments='';Repair=$true;Help='Nutzt ein vorhandenes Microsoft-signiertes WinGet-Modul. Fehlt das Modul, fordert TGF die Windows-Registrierung des App Installers für dieses Konto an. Die Modulreparatur kann Pakete aus dem Internet laden.'}
 }
 # Microsoft documents the module for PowerShell 7. These fixed scripts take no user input.
 $script:TGFWinGetStatusScript=@'
@@ -45,6 +45,34 @@ function Test-TGFRepairAdmin {
  $p=[Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()
  $p.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
 }
+function Get-TGFRepairRegisteredPowerShell7 {
+ try{$packages=@(Get-AppxPackage -Name 'Microsoft.PowerShell' -ErrorAction Stop)}catch{return}
+ $appsRoot=[IO.Path]::GetFullPath((Join-Path ([Environment]::GetFolderPath('ProgramFiles')) 'WindowsApps')).TrimEnd('\')+'\'
+ foreach($pkg in $packages){
+  if($pkg.Name -cne 'Microsoft.PowerShell' -or $pkg.PublisherId -cne '8wekyb3d8bbwe' -or $pkg.SignatureKind -notin 'Store','System' -or [string]$pkg.Status -ne 'Ok' -or $pkg.IsFramework -or $pkg.IsResourcePackage -or -not $pkg.InstallLocation){continue}
+  try{
+   $dir=[IO.Path]::GetFullPath([string]$pkg.InstallLocation).TrimEnd('\')
+   if(-not $dir.StartsWith($appsRoot,[StringComparison]::OrdinalIgnoreCase) -or (Split-Path -Parent $dir) -ine $appsRoot.TrimEnd('\')){continue}
+   $folder=Get-Item -LiteralPath $dir -Force -ErrorAction Stop
+   if($folder.Attributes -band [IO.FileAttributes]::ReparsePoint){continue}
+   $path=Join-Path $dir 'pwsh.exe';$file=Get-Item -LiteralPath $path -Force -ErrorAction Stop
+   if($file.PSIsContainer -or ($file.Attributes -band [IO.FileAttributes]::ReparsePoint) -or $file.VersionInfo.ProductName -cne 'PowerShell' -or $file.VersionInfo.ProductMajorPart -lt 7){continue}
+   $sig=Get-AuthenticodeSignature -LiteralPath $path -ErrorAction Stop
+   if($sig.Status -eq 'Valid' -and $sig.SignerCertificate.Subject -match '(?i)(^|,\s*)O=Microsoft Corporation(,|$)'){return $path}
+  }catch{continue}
+ }
+}
+function Get-TGFRepairPowerShell7 {
+ $path=Join-Path ([Environment]::GetFolderPath('ProgramFiles')) 'PowerShell\7\pwsh.exe'
+ if(Test-Path -LiteralPath $path -PathType Leaf){
+  try{$signature=Get-AuthenticodeSignature -LiteralPath $path -ErrorAction Stop
+   if($signature.Status -eq 'Valid' -and $signature.SignerCertificate.Subject -match '(?i)(^|,\s*)O=Microsoft Corporation(,|$)'){return $path}
+  }catch{}
+ }
+ $registered=Get-TGFRepairRegisteredPowerShell7
+ if($registered){return $registered}
+ throw 'PowerShell 7 fehlt oder eine gültige Microsoft-Signatur wurde nicht bestätigt.'
+}
 function Get-TGFWindowsRepairResult {
  param([string]$Action,[int]$ExitCode,[string]$Output,[string]$ErrorText)
  $a=$script:WindowsRepairActions[$Action];if(-not $a){throw 'Unbekannter Reparaturschritt.'}
@@ -54,16 +82,32 @@ function Get-TGFWindowsRepairResult {
    Output=([string]$Output).Trim();ErrorText=([string]$ErrorText).Trim()
  }
 }
+# https://learn.microsoft.com/windows/package-manager/winget/
+function Repair-TGFWinGetRegistration {
+ $family='Microsoft.DesktopAppInstaller_8wekyb3d8bbwe'
+ $cmd=Get-Command -Name Add-AppxPackage -Module Appx -ErrorAction Stop
+ if(!$cmd.Parameters.ContainsKey('RegisterByFamilyName') -or !$cmd.Parameters.ContainsKey('MainPackage')){
+  throw 'Diese Windows-Version bietet keine Paketregistrierung per Familienname. Wähle App Installer installieren oder aktualisieren.'
+ }
+ $null=Add-AppxPackage -RegisterByFamilyName -MainPackage $family -ErrorAction Stop
+ $items=@(Get-AppxPackage -Name Microsoft.DesktopAppInstaller -ErrorAction Stop | Where-Object {
+  $_.PackageFamilyName -ceq $family -and $_.PublisherId -ceq '8wekyb3d8bbwe' -and $_.SignatureKind -in 'Store','System' -and [string]$_.Status -eq 'Ok'
+ })
+ if($items.Count -ne 1 -or !$items[0].InstallLocation -or !(Test-Path -LiteralPath (Join-Path $items[0].InstallLocation 'winget.exe') -PathType Leaf)){
+  throw 'Die WinGet-Registrierung wurde angefordert, konnte aber nicht bestätigt werden. Prüfe App Installer und Ausführungsaliase.'
+ }
+ return Get-TGFWindowsRepairResult -Action WingetRepair -ExitCode 0 -Output "App Installer $($items[0].Version) für dieses Konto registriert. Die Paketdatei winget.exe ist vorhanden. Paketquellen wurden nicht geprüft." -ErrorText ''
+}
 function Invoke-TGFWindowsRepairStep {
  param([ValidateSet('CheckHealth','ScanHealth','RestoreHealth','VerifyOnly','ScanNow','TimeStatus','TimeResync','WingetStatus','WingetRepair')][string]$Action)
  if(-not (Test-TGFRepairAdmin)){throw 'Administratorrechte erforderlich.'}
  $a=$script:WindowsRepairActions[$Action]
+ if($Action -eq 'WingetRepair' -and !@(Get-Module -ListAvailable -Name Microsoft.WinGet.Client).Count){
+  return Repair-TGFWinGetRegistration
+ }
  $info=[Diagnostics.ProcessStartInfo]::new()
  if($a.Exe -eq 'pwsh7'){
-  $info.FileName=Join-Path ([Environment]::GetFolderPath('ProgramFiles')) 'PowerShell\7\pwsh.exe'
-  if(-not (Test-Path -LiteralPath $info.FileName -PathType Leaf)){throw 'PowerShell 7 fehlt. App Installer über Microsoft Store prüfen.'}
-  $signature=Get-AuthenticodeSignature -LiteralPath $info.FileName -ErrorAction Stop
-  if($signature.Status -ne 'Valid' -or $signature.SignerCertificate.Subject -notmatch '(?i)Microsoft Corporation'){throw 'PowerShell 7 ist nicht eindeutig Microsoft-signiert.'}
+  $info.FileName=Get-TGFRepairPowerShell7
   $child=if($Action -eq 'WingetRepair'){$script:TGFWinGetRepairScript}else{$script:TGFWinGetStatusScript}
   $encoded=[Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($child))
   $info.Arguments='-NoLogo -NoProfile -NonInteractive -EncodedCommand '+$encoded

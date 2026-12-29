@@ -21,6 +21,27 @@ function Show-TGFAppQueue {
  $ui=@{};foreach($n in 'Search','Apps','Only','ClearSelection','Inventory','Updates','SelectUpdates','Presets','InventoryFilter','Action','Scope','Run','Stop','Import','Export','Status','Results'){$ui[$n]=$w.FindName($n)}
  $catalog=Get-TGFQueueCatalog
  $state=@{Worker=$null;Handle=$null;Sync=$null;Selection=@{};Only=$false;Refreshing=$false;Inventory=$null;Mode=$null}
+ $state.Locations=@{}
+ $state.Versions=@{}
+ $locationButton=[Windows.Controls.Button]::new();$locationButton.Content='Installationsort für eine App';$locationButton.ToolTip='Wähle genau eine App und einen vorhandenen Ordner. Gilt nur für den nächsten Lauf.'
+ $null=$ui.Run.Parent.Children.Add($locationButton)
+ $versionButton=[Windows.Controls.Button]::new();$versionButton.Content='Versionen prüfen';$versionButton.ToolTip='Versionen eines einzelnen Community-Pakets laden und bewusst auswählen.';$null=$ui.Run.Parent.Children.Add($versionButton)
+ $versionButton.Add_Click({
+  if($state.Worker){return};$ids=@($state.Selection.Keys)
+  if($ids.Count -ne 1 -or $catalog[$ids[0]].Source -ne 'winget' -or $ui.Action.SelectedIndex -ne 0){$ui.Status.Text='Bitte genau eine Community-App zur Installation auswählen.';return}
+  $state.Mode='Versions';$state.VersionId=$ids[0];$ui.Status.Text='WinGet-Versionsliste wird geladen …';$versionButton.IsEnabled=$false;$ui.Run.IsEnabled=$false
+  try{$state.Worker=[PowerShell]::Create();$null=$state.Worker.AddScript('param($engine,$id) $ErrorActionPreference="Stop"; . $engine; Get-TGFWinGetVersions -Id $id -Catalog (Get-TGFQueueCatalog)').AddArgument($engine).AddArgument($ids[0]);$state.Handle=$state.Worker.BeginInvoke();$timer.Start()}
+  catch{$ui.Status.Text=$_.Exception.Message;if($state.Worker){$state.Worker.Dispose();$state.Worker=$null};$state.Mode=$null;$versionButton.IsEnabled=$true;$ui.Run.IsEnabled=$true}
+ }.GetNewClosure())
+ $locationButton.Add_Click({
+  $ids=@($state.Selection.Keys)
+  if($ids.Count -ne 1){$ui.Status.Text='Bitte genau eine App auswählen.';return}
+  if($ui.Action.SelectedIndex -eq 2 -or $catalog[$ids[0]].Source -ne 'winget'){$ui.Status.Text='Installationsort ist nur für Community-Installationen verfügbar.';return}
+  Add-Type -AssemblyName System.Windows.Forms
+  $dialog=[Windows.Forms.FolderBrowserDialog]::new()
+  try {if($dialog.ShowDialog() -eq 'OK'){$null=Get-TGFQueueArguments -Id $ids[0] -Action install -Scope default -Catalog $catalog -Location $dialog.SelectedPath;$state.Locations=@{};$state.Locations[$ids[0]]=$dialog.SelectedPath;$ui.Status.Text="Installationsort für $($catalog[$ids[0]].Name): $($dialog.SelectedPath)"}}
+  catch{$ui.Status.Text=$_.Exception.Message}finally{$dialog.Dispose()}
+ }.GetNewClosure())
  $refresh={
   $q=$ui.Search.Text.Trim();$state.Refreshing=$true
   try{$ui.Apps.Items.Clear()
@@ -145,6 +166,21 @@ function Show-TGFAppQueue {
  }.GetNewClosure())
  $timer.Add_Tick({
   if(-not $state.Worker){return}
+  if($state.Mode -eq 'Versions'){
+   if(-not $state.Handle.IsCompleted){return};$timer.Stop()
+   try {
+    $versions=@($state.Worker.EndInvoke($state.Handle));if($state.Worker.HadErrors){throw $state.Worker.Streams.Error[0]};if(-not $versions.Count){throw 'Keine Versionen gefunden.'}
+    $dialog=[Windows.Window]::new();$dialog.Title='WinGet-Version auswählen';$dialog.Width=500;$dialog.Height=440;$dialog.Owner=$w;$dialog.Background='#191A22';$dialog.Foreground='White'
+    $layout=[Windows.Controls.DockPanel]::new();$layout.Margin='18';$dialog.Content=$layout
+    $notice=[Windows.Controls.TextBlock]::new();$notice.TextWrapping='Wrap';$notice.Text='Ältere Versionen können Sicherheitslücken enthalten. Nur eine bewusst geprüfte Version auswählen.';[Windows.Controls.DockPanel]::SetDock($notice,'Top');$null=$layout.Children.Add($notice)
+    $button=[Windows.Controls.Button]::new();$button.Content='Ausgewählte Version übernehmen';$button.Margin='0,12,0,0';[Windows.Controls.DockPanel]::SetDock($button,'Bottom');$null=$layout.Children.Add($button)
+    $list=[Windows.Controls.ListBox]::new();$list.Margin='0,12,0,0';foreach($version in $versions){$null=$list.Items.Add([string]$version)};$null=$layout.Children.Add($list)
+    $button.Add_Click({if($list.SelectedItem){$dialog.DialogResult=$true}}.GetNewClosure())
+    if($dialog.ShowDialog() -eq $true){$state.Versions=@{};$state.Versions[$state.VersionId]=[string]$list.SelectedItem;$ui.Status.Text="Version für $($state.VersionId): $($list.SelectedItem)"}else{$ui.Status.Text='Versionsauswahl abgebrochen.'}
+   }catch{$ui.Status.Text="Versionsprüfung fehlgeschlagen: $($_.Exception.Message)"}
+   finally{$state.Worker.Dispose();$state.Worker=$null;$state.Handle=$null;$state.Mode=$null;$versionButton.IsEnabled=$true;$ui.Run.IsEnabled=$true}
+   return
+  }
   if($state.Mode -in @('InventoryFast','InventoryUpdates')){
    if(-not $state.Handle.IsCompleted){return}
    $timer.Stop()
@@ -166,13 +202,14 @@ function Show-TGFAppQueue {
   $timer.Stop()
   try{$null=$state.Worker.EndInvoke($state.Handle);while($state.Sync.Results.Count){$row=$state.Sync.Results.Dequeue();$ui.Results.AppendText("$($row.Name) · $($row.Id) · $($row.Status)"+[Environment]::NewLine)};if($state.Worker.HadErrors){throw $state.Worker.Streams.Error[0]};$ui.Status.Text=$state.Sync.Message}
   catch{$ui.Status.Text="Fehler: $($_.Exception.Message)"}
-  finally{$state.Worker.Dispose();$state.Worker=$null;$state.Handle=$null;$state.Inventory=$null;$state.Selection=@{};$state.Only=$false;$ui.Only.Content='Nur Auswahl';$ui.InventoryFilter.SelectedIndex=0;$ui.Run.IsEnabled=$true;$ui.Stop.IsEnabled=$false;foreach($n in 'Apps','Search','Only','ClearSelection','Inventory','Updates','SelectUpdates','Presets','InventoryFilter','Import','Export','Action','Scope'){$ui[$n].IsEnabled=$true};$state.Mode=$null;$message=$ui.Status.Text;& $refresh;$ui.Status.Text=$message+' · Inventar erneut prüfen.'}
+  finally{$state.Worker.Dispose();$state.Worker=$null;$state.Handle=$null;$state.Inventory=$null;$state.Selection=@{};$state.Locations=@{};$state.Versions=@{};$locationButton.IsEnabled=$true;$versionButton.IsEnabled=$true;$state.Only=$false;$ui.Only.Content='Nur Auswahl';$ui.InventoryFilter.SelectedIndex=0;$ui.Run.IsEnabled=$true;$ui.Stop.IsEnabled=$false;foreach($n in 'Apps','Search','Only','ClearSelection','Inventory','Updates','SelectUpdates','Presets','InventoryFilter','Import','Export','Action','Scope'){$ui[$n].IsEnabled=$true};$state.Mode=$null;$message=$ui.Status.Text;& $refresh;$ui.Status.Text=$message+' · Inventar erneut prüfen.'}
  }.GetNewClosure())
  $ui.Run.Add_Click({
   $ids=@($state.Selection.Keys|Sort-Object);if(-not $ids.Count){$ui.Status.Text='Bitte mindestens eine App auswählen.';return}
   $action=@('install','upgrade','uninstall')[$ui.Action.SelectedIndex]
   $scope=@('default','user','machine')[$ui.Scope.SelectedIndex]
-  try {foreach($id in $ids){$null=Get-TGFQueueArguments -Id $id -Action $action -Scope $scope -Catalog $catalog}}
+  if($state.Versions.Count -and $ids.Count -ne 1){$ui.Status.Text='Bitte für eine gewählte Version nur eine App auswählen.';return}
+  try {foreach($key in @($state.Locations.Keys)){if($key -notin $ids){$state.Locations.Remove($key)}};foreach($key in @($state.Versions.Keys)){if($key -notin $ids){$state.Versions.Remove($key)}};foreach($id in $ids){$null=Get-TGFQueueArguments -Id $id -Action $action -Scope $scope -Catalog $catalog -Location $state.Locations[$id] -Version $state.Versions[$id]}}
   catch {$ui.Status.Text=$_.Exception.Message;return}
   if($action -eq 'uninstall'){
    try{$null=Test-TGFAppQueueRemoval -Ids $ids -Inventory $state.Inventory -Catalog $catalog -Scope $scope}
@@ -187,6 +224,8 @@ function Show-TGFAppQueue {
   $layout=[Windows.Controls.DockPanel]::new();$layout.Margin='18';$confirm.Content=$layout
   $info=[Windows.Controls.TextBlock]::new();$info.TextWrapping='Wrap';$info.Margin='0,0,0,12'
   $info.Text="$($ids.Count) Pakete $verb · $($ui.Scope.Text)"+$nl+'Alle unten aufgeführten Pakete sind ausgewählt, auch wenn sie in der Suche ausgeblendet sind. WinGet kann Lizenz- und Installationsdialoge öffnen.'
+  foreach($id in $state.Locations.Keys){$info.Text += $nl+"Installationsort für $id`: $($state.Locations[$id])"}
+  foreach($id in $state.Versions.Keys){$info.Text += $nl+"Ausdrücklich gewählte Version für $id`: $($state.Versions[$id]) · ältere Versionen können Sicherheitslücken enthalten."}
   if($action -eq 'uninstall'){$info.Text += $nl+$nl+'Deinstallation kann App-Daten dauerhaft löschen. Die Auswahl muss kontrolliert werden. Der Installer entscheidet über Umfang und Rücknahme.'}
   [Windows.Controls.DockPanel]::SetDock($info,'Top');$null=$layout.Children.Add($info)
   $buttons=[Windows.Controls.WrapPanel]::new();$buttons.Margin='0,12,0,0'
@@ -202,8 +241,8 @@ function Show-TGFAppQueue {
   $state.Mode='Queue'
   foreach($n in 'Apps','Search','Only','ClearSelection','Inventory','Updates','SelectUpdates','Presets','InventoryFilter','Import','Export','Action','Scope','Run'){$ui[$n].IsEnabled=$false}
   $ui.Results.Clear();$state.Sync=[hashtable]::Synchronized(@{CancelRequested=$false;Results=[Collections.Queue]::Synchronized([Collections.Queue]::new());Current=0;Total=$ids.Count;Name=''})
-  try{$state.Worker=[PowerShell]::Create();$null=$state.Worker.AddScript('param($engine,$ids,$action,$scope,$sync,$inventory) $ErrorActionPreference="Stop"; . $engine; Start-TGFAppQueue -Ids $ids -Action $action -Scope $scope -Sync $sync -Inventory $inventory').AddArgument($engine).AddArgument($ids).AddArgument($action).AddArgument($scope).AddArgument($state.Sync).AddArgument($state.Inventory);$state.Handle=$state.Worker.BeginInvoke();$ui.Stop.IsEnabled=$true;$timer.Start()}
-  catch{$ui.Status.Text=$_.Exception.Message;if($state.Worker){$state.Worker.Dispose();$state.Worker=$null};$state.Mode=$null;foreach($n in 'Apps','Search','Only','ClearSelection','Inventory','Updates','SelectUpdates','Presets','InventoryFilter','Import','Export','Action','Scope','Run'){$ui[$n].IsEnabled=$true}}
+  try{$locationButton.IsEnabled=$false;$versionButton.IsEnabled=$false;$state.Worker=[PowerShell]::Create();$null=$state.Worker.AddScript('param($engine,$ids,$action,$scope,$sync,$inventory,$locations,$versions) $ErrorActionPreference="Stop"; . $engine; Start-TGFAppQueue -Ids $ids -Action $action -Scope $scope -Sync $sync -Inventory $inventory -Locations $locations -Versions $versions').AddArgument($engine).AddArgument($ids).AddArgument($action).AddArgument($scope).AddArgument($state.Sync).AddArgument($state.Inventory).AddArgument($state.Locations).AddArgument($state.Versions);$state.Handle=$state.Worker.BeginInvoke();$ui.Stop.IsEnabled=$true;$timer.Start()}
+  catch{$ui.Status.Text=$_.Exception.Message;$locationButton.IsEnabled=$true;$versionButton.IsEnabled=$true;if($state.Worker){$state.Worker.Dispose();$state.Worker=$null};$state.Mode=$null;foreach($n in 'Apps','Search','Only','ClearSelection','Inventory','Updates','SelectUpdates','Presets','InventoryFilter','Import','Export','Action','Scope','Run'){$ui[$n].IsEnabled=$true}}
  }.GetNewClosure())
  $ui.Stop.Add_Click({if($state.Sync){$state.Sync.CancelRequested=$true;$ui.Stop.IsEnabled=$false;$ui.Status.Text='Abbruch nach dem laufenden Paket vorgemerkt.'}}.GetNewClosure())
  $ui.Export.Add_Click({$ids=@($state.Selection.Keys|Sort-Object);if(!$ids.Count){$ui.Status.Text='Keine Auswahl.';return};$d=[Microsoft.Win32.SaveFileDialog]::new();$d.Filter='TGF App-Liste (*.json)|*.json';$d.FileName='TGF-Apps.json';if($d.ShowDialog($w)){try{@{format='tgf-apps-v1';packages=$ids}|ConvertTo-Json -Depth 3|Set-Content -LiteralPath $d.FileName -Encoding UTF8 -ErrorAction Stop;$ui.Status.Text='Liste gespeichert.'}catch{$ui.Status.Text=$_.Exception.Message}}}.GetNewClosure())

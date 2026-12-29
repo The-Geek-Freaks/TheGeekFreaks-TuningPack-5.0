@@ -12,10 +12,11 @@ if(!$bad){throw 'Incomplete NFS status accepted'}
 $script:opens=0
 # Live Windows probes are exercised in the guest suite.
 function Get-TGFParityFeatureSummary {param($Key,$Option) "Simuliert $Key $Option"}
+function Resolve-TGFFeatureSelection {param([string[]]$Ids) return $Ids}
 function Open-TGFSystemPanel {param($Id,[switch]$Confirmed) $script:opens++; return @{Success=$true;Message=$Id}}
 & {
  function Test-Path {param($LiteralPath) if($LiteralPath -ne $script:TGFFeatureJournal){throw 'Unexpected file access'};return $false}
- function Get-TGFFeaturePreview {param($Ids) foreach($id in $Ids){[pscustomobject]@{Id=$id;State='Disabled';Ready=$true;Message='Simuliert WPFFeaturenfs'}}}
+ function Get-TGFFeaturePreview {param($Ids) foreach($id in $Ids){[pscustomobject]@{Id=$id;State='Disabled';Ready=$true;Message='Simuliert WPFFeatureInstall · Simuliert WPFFeaturenfs'}}}
 foreach($item in $items){
  $r=Invoke-TGFParityFeatures -Key $item.Key -Action Preview
  Assert-True ($r.Success -and -not $r.Changed -and $r.Message.Contains("Simuliert $($item.Key)")) "Preview failed: $($item.Key)"
@@ -28,8 +29,15 @@ function Test-Path {param($LiteralPath) $true}
 function Read-TGFFeatureSnapshot { [pscustomobject]@{Items=@([pscustomobject]@{Id='NFS-Administration';Original='Disabled'});CreatedAt='mock'} }
 $nfs=Invoke-TGFParityFeatures -Key WPFFeaturenfs -Option Client -Action Preview
 Assert-True (!$nfs.CanApply -and !$nfs.HasBackup) 'Different NFS scope'
+ $feature=Invoke-TGFParityFeatures -Key WPFFeatureInstall -Option NetFx3 -Action Preview
+ Assert-True ($feature.Success -and !$feature.CanApply -and !$feature.HasBackup) 'NFS journal did not block a foreign feature selection'
 $nfs=Invoke-TGFParityFeatures -Key WPFFeaturenfs -Option 'Client und Verwaltung' -Action Preview
 Assert-True (!$nfs.CanApply -and $nfs.HasBackup) 'Matching NFS scope'
+ function Read-TGFFeatureSnapshot { [pscustomobject]@{OwnerKey='WPFFeatureInstall';OwnerOption='DirectPlay';Selection=@('LegacyComponents','DirectPlay');Items=@([pscustomobject]@{Id='DirectPlay';Original='Disabled'});CreatedAt='mock'} }
+ $feature=Invoke-TGFParityFeatures -Key WPFFeatureInstall -Option DirectPlay -Action Preview
+ Assert-True (!$feature.CanApply -and $feature.HasBackup) 'Owned feature journal not offered for undo'
+ $feature=Invoke-TGFParityFeatures -Key WPFFeatureInstall -Option LegacyComponents -Action Preview
+ Assert-True (!$feature.CanApply -and !$feature.HasBackup) 'Wrong option claimed feature journal'
 $wrong=Invoke-TGFParityFeatures -Key WPFFeaturenfs -Option 'NFS-Dateimodus 755 ohne Rechteausweitung' -Action Undo -Confirmed
 Assert-True (!$wrong.Success -and !$wrong.Changed) 'NFS mode cannot undo feature selection'
 }
@@ -41,9 +49,9 @@ Assert-True (-not $r.Success -and $script:opens -eq 1) 'Panel undo should fail'
 $r=Invoke-TGFParityFeatures -Key WPFPanelMouse -Action Apply -Option 'bad' -Confirmed
 Assert-True (-not $r.Success -and $script:opens -eq 1) 'Invalid option should fail'
 function Get-TGFFeaturePreview {param($Ids) foreach($id in $Ids){[pscustomobject]@{Id=$id;State='Disabled'}}}
-function Invoke-TGFFeatureSelection {param($Ids,[switch]$Confirmed) $script:featureIds=@($Ids);return @{Success=$true;Message='OK';RestartNeeded=$false}}
+function Invoke-TGFFeatureSelection {param($Ids,[switch]$Confirmed,$OwnerKey,$OwnerOption) $script:featureIds=@($Ids);$script:featureOwner=@($OwnerKey,$OwnerOption);return @{Success=$true;Message='OK';RestartNeeded=$false}}
 $r=Invoke-TGFParityFeatures -Key WPFFeaturenfs -Option Client -Action Apply -Confirmed
-Assert-True ($r.Success -and $r.Changed -and $script:featureIds.Count -eq 2) 'NFS selection failed'
+Assert-True ($r.Success -and $r.Changed -and $script:featureIds.Count -eq 2 -and $script:featureOwner[0] -ceq 'WPFFeaturenfs' -and $script:featureOwner[1] -ceq 'Client') 'NFS selection failed'
 function Invoke-TGFWindowsRepairStep {param($Action) $script:repair=$Action;[pscustomobject]@{Completed=$false;Interpretation='Fehler';Output='';ErrorText='test'}}
 $r=Invoke-TGFParityFeatures -Key WPFPanelDISM -Option CheckHealth -Action Apply -Confirmed
 Assert-True (-not $r.Success -and $script:repair -eq 'CheckHealth') 'Repair failure hidden'
@@ -182,6 +190,9 @@ try {
   function Invoke-TGFParityIpResetNative {[pscustomobject]@{ExitCode=0;Output='Reset failed. Access is denied.'}}
   $r=Invoke-TGFParityFeatures -Key WPFFixesNetwork -Action Apply -Option 'TCP/IP zurücksetzen' -Confirmed
   Assert-True (-not $r.Success -and $r.Changed) 'TCP/IP log failure hidden by zero exit code'
+  function Invoke-TGFParityIpResetNative {[pscustomobject]@{ExitCode=1;Output='Resetting , failed. Access is denied.'}}
+  $r=Invoke-TGFParityFeatures -Key WPFFixesNetwork -Action Apply -Option 'TCP/IP zurücksetzen' -Confirmed
+  Assert-True (-not $r.Success -and $r.Changed -and $r.Message -match 'Zugriff verweigert' -and $r.Message -match 'unvollständig' -and $r.Message -match 'Exitcode 1') 'TCP/IP denied error was not explained'
  } finally {$env:SystemRoot=$originalSystemRoot;$env:LOCALAPPDATA=$originalLocalAppData}
  function Move-TGFParityUpdateComponent {param($Kind) $script:movedKind=$Kind;return 'C:\mock\retained'}
  $script:serviceState=@{bits='Running';wuauserv='Running';cryptsvc='Running'}
@@ -254,6 +265,11 @@ try {
  $r=Invoke-TGFParityFeatures -Key WPFFeaturenfs -Option 'NFS-Clientdienst neu starten' -Action Apply -Confirmed
  Assert-True (-not $r.Success -and $r.Changed -and $script:nfsState -eq 'Running') 'NFS stop failure did not restore running service'
  $oldCache=${function:Invoke-TGFParityUpdateCacheReset};$oldScan=${function:Invoke-TGFParityUpdateScan}
+ $oldStartMode=${function:Get-TGFParityUpdateServiceStartMode}
+ $script:updateModes=@{bits='Manual';wuauserv='Manual'}
+ function Get-TGFParityUpdateServiceStartMode {param($Name) $script:updateModes[$Name]}
+ $script:updateStarts=@()
+ function Start-Service {param($Name,$ErrorAction) $script:updateStarts+=@($Name);if($Name -eq 'bits'){throw 'BITS must not be started explicitly'};$script:serviceState[$Name]='Running'}
  $script:serviceState=@{bits='Running';wuauserv='Running'};$script:repairSteps=@();$script:cacheOk=$true;$script:scanOk=$true
  function Invoke-TGFParityUpdateCacheReset {param($Kind) $script:repairSteps+=@('cache');if($script:stopAfterCache){$script:serviceState.bits='Stopped'};[pscustomobject]@{Success=$script:cacheOk;Changed=$true;Message='mock retained cache'}}
  function Invoke-TGFParityUpdateScan {$script:repairSteps+=@('scan');if($script:stopAfterScan){$script:serviceState.bits='Stopped'};[pscustomobject]@{Success=$script:scanOk;Changed=$false;Message='mock scan'}}
@@ -275,9 +291,33 @@ try {
  $script:stopAfterCache=$false
  $script:repairSteps=@();$script:serviceState.bits='Stopped'
  $r=Invoke-TGFParityFeatures -Key WPFFixesUpdate -Option 'Download-Cache reparieren und Updates suchen' -Action Apply -Confirmed
- Assert-True (-not $r.Success -and -not $r.Changed -and $script:repairSteps.Count -eq 0) 'Stopped update service did not block repair'
+ Assert-True ($r.Success -and $r.Changed -and ($script:repairSteps -join ',') -ceq 'cache,scan' -and $script:serviceState.bits -eq 'Stopped' -and $script:serviceState.wuauserv -eq 'Running' -and 'bits' -notin $script:updateStarts) ('Stopped BITS was started unnecessarily: '+$r.Message)
+ $script:repairSteps=@();$script:serviceState=@{bits='Stopped';wuauserv='Stopped'};$script:scanOk=$false
+ $r=Invoke-TGFParityFeatures -Key WPFFixesUpdate -Option 'Download-Cache reparieren und Updates suchen' -Action Apply -Confirmed
+ Assert-True (-not $r.Success -and $r.Changed -and $script:serviceState.bits -eq 'Stopped' -and $script:serviceState.wuauserv -eq 'Stopped' -and $r.Message -match 'mock scan') 'Scan failure did not restore stopped services'
+ $script:repairSteps=@();$script:scanOk=$true;$script:updateModes.bits='Disabled'
+ $r=Invoke-TGFParityFeatures -Key WPFFixesUpdate -Option 'Download-Cache reparieren und Updates suchen' -Action Apply -Confirmed
+ Assert-True (-not $r.Success -and -not $r.Changed -and $script:repairSteps.Count -eq 0 -and $script:serviceState.bits -eq 'Stopped') 'Disabled service was not rejected before mutation'
+ $script:updateModes.bits='Manual';$script:serviceState.bits='StartPending';$script:repairSteps=@()
+ $r=Invoke-TGFParityFeatures -Key WPFFixesUpdate -Option 'Download-Cache reparieren und Updates suchen' -Action Apply -Confirmed
+ Assert-True (-not $r.Success -and -not $r.Changed -and $script:repairSteps.Count -eq 0) 'Pending service was not rejected'
+ $script:serviceState=@{bits='Stopped';wuauserv='Stopped'};$script:repairSteps=@()
+ function Start-Service {param($Name,$ErrorAction) if($Name -eq 'wuauserv'){throw 'mock start failure'};$script:serviceState[$Name]='Running'}
+ $r=Invoke-TGFParityFeatures -Key WPFFixesUpdate -Option 'Download-Cache reparieren und Updates suchen' -Action Apply -Confirmed
+ Assert-True (-not $r.Success -and $r.Changed -and $script:serviceState.bits -eq 'Stopped' -and $script:serviceState.wuauserv -eq 'Stopped' -and ($script:repairSteps -join ',') -ceq 'cache') 'Partial start failure did not restore services'
+ function Start-Service {param($Name,$ErrorAction) $script:updateStarts+=@($Name);if($Name -eq 'bits'){throw 'BITS must not be started explicitly'};$script:serviceState[$Name]='Running'}
+ $script:serviceState=@{bits='Stopped';wuauserv='Running'};$script:repairSteps=@()
+ function Invoke-TGFParityUpdateScan {$script:repairSteps+=@('scan');$script:updateModes.bits='Disabled';[pscustomobject]@{Success=$true;Changed=$false;Message='mock scan'}}
+ $r=Invoke-TGFParityFeatures -Key WPFFixesUpdate -Option 'Download-Cache reparieren und Updates suchen' -Action Apply -Confirmed
+ Assert-True (-not $r.Success -and $script:serviceState.bits -eq 'Stopped' -and $r.Message -match 'Dienststatus abweichend' -and $script:updateModes.bits -eq 'Disabled') 'External disabled mode overwritten or hidden'
+ $script:updateModes.bits='Manual'
+ $script:serviceState=@{bits='Stopped';wuauserv='Running'};$script:repairSteps=@();$script:updateStarts=@()
+ function Invoke-TGFParityUpdateScan {$script:repairSteps+=@('scan');$script:serviceState.bits='Running';$script:updateModes.bits='Auto';[pscustomobject]@{Success=$true;Changed=$true;Message='mock scan'}}
+ $r=Invoke-TGFParityFeatures -Key WPFFixesUpdate -Option 'Download-Cache reparieren und Updates suchen' -Action Apply -Confirmed
+ Assert-True ($r.Success -and ($script:repairSteps -join ',') -ceq 'cache,scan' -and 'bits' -notin $script:updateStarts -and $script:serviceState.bits -eq 'Running' -and $script:updateModes.bits -eq 'Auto' -and $r.Message -match 'Windows oder eine andere Aktion' -and $r.Message -match 'TGF setzt ihn nicht zurück') ('Windows-managed BITS transition mishandled: '+$r.Message)
  Set-Item -Path Function:\Invoke-TGFParityUpdateCacheReset -Value $oldCache
  Set-Item -Path Function:\Invoke-TGFParityUpdateScan -Value $oldScan
+ Set-Item -Path Function:\Get-TGFParityUpdateServiceStartMode -Value $oldStartMode
  $script:fakeSearcher=[pscustomobject]@{}
  $script:fakeSearcher|Add-Member -MemberType ScriptMethod -Name Search -Value {param($Criteria) [pscustomobject]@{ResultCode=2;Updates=@('A','B')}}
  $script:fakeSession=[pscustomobject]@{}
@@ -326,9 +366,13 @@ try {
  $script:registerExit=0
  $r=Invoke-TGFParityFeatures -Key WPFFixesUpdate -Action Apply -Option 'Update-Komponenten registrieren' -Confirmed
  Assert-True ($r.Success -and $r.Changed -and $r.Message -match '1 erfolgreich' -and $r.Message -match 'mshtml.dll') ('Mock DLL registration failed: '+$r.Message)
+ $comProbe=Test-TGFParityWuApiCom
+ Assert-True ($comProbe -match 'Suchobjekt lassen sich erstellen' -and $comProbe -match 'nicht durchgeführt') 'Mock WUA-COM diagnostic failed'
  $script:registerExit=5
+ $script:wuComChecks=0
+ function Test-TGFParityWuApiCom {$script:wuComChecks++;return 'Mock WUA-COM verfügbar'}
  $r=Invoke-TGFParityFeatures -Key WPFFixesUpdate -Action Apply -Option 'Update-Komponenten registrieren' -Confirmed
- Assert-True (-not $r.Success -and $r.Message -match 'wuapi.dll') 'Failed DLL registration hidden'
+ Assert-True (-not $r.Success -and $r.Message -match 'wuapi.dll' -and $r.Message -match 'Exitcode 5' -and $r.Message -match 'Mock WUA-COM verfügbar' -and $r.Message -match 'bleibt als fehlgeschlagen' -and $script:wuComChecks -eq 1) 'Failed DLL registration or COM diagnostic hidden'
  $script:registryValues=@();$script:registrySubkeys=@()
  $script:fakeRegistryKey=[pscustomobject]@{}
  $script:fakeRegistryKey|Add-Member -MemberType ScriptMethod -Name GetValueNames -Value {return $script:registryValues}

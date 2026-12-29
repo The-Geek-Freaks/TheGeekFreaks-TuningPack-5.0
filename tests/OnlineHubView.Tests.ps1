@@ -34,7 +34,7 @@ function Invoke-TGFOnlineTransport {
  if($Method -ne 'GET' -or $Path -notmatch '^/boards/(system|cpu|dns|profile)\?period=(week|month|all)&limit=100$'){throw 'Unerwartete Netzwerkanfrage im Test'}
  $kind=$Matches[1];$shared=($kind -in 'cpu','profile')
  $row=[pscustomobject][ordered]@{
-  id=('c'*32);kind=$kind;alias='Mock';date='2026-12-28T10:00:00Z';rank=1
+  id=('c'*32);kind=$kind;alias='Mock';date='2026-12-28T10:00:00Z';rank=switch($kind){'cpu'{2} 'dns'{3} default{1}}
   score=switch($kind){'dns'{20} 'profile'{0} 'system'{2100} default{700}}
   profileName=if($shared){'Muster'}else{''};profileShared=$shared
   tweakIds=@(if($shared){'TGF-FPS-001'})
@@ -71,6 +71,10 @@ $injection=@'
    }
    if($check.Step -eq 1 -and !$s.Worker){
     if($u.Rows.Items.Count -ne 1 -or $u.Rows.Items[0].ScoreText -notmatch 'CPU-Pkt'){throw "CPU-Wertung $($u.Status.Text): $($u.Result.Text)"}
+    if($u.Rows.Items[0].MedalText -cne 'Silber' -or $u.Rows.Items[0].MedalColor -cne '#D7DFEA' -or $u.Rows.Items[0].MedalVisibility -cne 'Visible'){throw 'CPU Silber fehlt'}
+    $u.Rows.UpdateLayout();$container=$u.Rows.ItemContainerGenerator.ContainerFromIndex(0)
+    $findText={param($node,$target) if($node -is [Windows.Controls.TextBlock] -and $node.Text -ceq $target){return $node};for($i=0;$i -lt [Windows.Media.VisualTreeHelper]::GetChildrenCount($node);$i++){ $found=& $findText ([Windows.Media.VisualTreeHelper]::GetChild($node,$i)) $target;if($found){return $found} }}
+    $visual=& $findText $container 'Silber';if(!$visual -or $visual.Visibility -ne 'Visible' -or $visual.Foreground.ToString() -cne '#FFD7DFEA'){throw 'Silber ist im WPF-Element nicht sichtbar'}
     $u.Rows.SelectedIndex=0
     if(!$u.ProfileReview.IsEnabled -or $u.Open.IsEnabled){throw 'Freigabe/Vorschau-Sperre'}
     $u.ProfileReview.RaiseEvent([Windows.RoutedEventArgs]::new($click));$check.Step=2;return
@@ -85,6 +89,7 @@ $injection=@'
    }
    if($check.Step -eq 4 -and !$s.Worker){
     if($u.Rows.Items.Count -ne 1 -or $u.Rows.Items[0].ScoreText -notmatch 'ms' -or $u.ListTitle.Text -notmatch 'kleiner ist besser'){throw "DNS-Anzeige: $($u.Status.Text) / $($u.Result.Text)"}
+    if($u.Rows.Items[0].MedalText -cne 'Bronze' -or $u.Rows.Items[0].MedalColor -cne '#E6A875'){throw 'DNS Bronze fehlt'}
     $u.Rows.SelectedIndex=0
     if($u.ProfileReview.Visibility -ne 'Collapsed' -or $u.Detail.Text -notmatch 'langsameren Servers'){throw 'DNS-Profil oder p95'}
     $u.Compare.RaiseEvent([Windows.RoutedEventArgs]::new($click));$check.Step=5;return
@@ -105,6 +110,7 @@ $injection=@'
    }
    if($check.Step -eq 8 -and !$s.Worker){
     if($u.Rows.Items.Count -ne 1){throw 'Eigene Liste leer'}
+    if($u.Rows.Items[0].MedalVisibility -cne 'Collapsed'){throw 'Eigener Eintrag erhielt eine Medaille'}
     $u.Rows.SelectedIndex=0;if(!$u.Remove.IsEnabled){throw 'Löschen gesperrt'}
     $u.Remove.RaiseEvent([Windows.RoutedEventArgs]::new($click));$check.Step=9;return
    }
@@ -115,10 +121,12 @@ $injection=@'
    }
    if($check.Step -eq 10 -and !$s.Worker){
     if($u.Rows.Items.Count -ne 1 -or $u.Rows.Items[0].ScoreText -notmatch 'Pkt' -or $u.Rows.Items[0].ScoreText -match 'CPU'){throw 'System-Punkte fehlerhaft'}
+    if($u.Rows.Items[0].MedalText -cne 'Gold' -or $u.Rows.Items[0].MedalColor -cne '#FFD369'){throw 'System Gold fehlt'}
     $u.Profiles.RaiseEvent([Windows.RoutedEventArgs]::new($click));$u.Load.RaiseEvent([Windows.RoutedEventArgs]::new($click));$check.Step=11;return
    }
    if($check.Step -eq 11 -and !$s.Worker){
     if($u.Rows.Items.Count -ne 1 -or $u.Rows.Items[0].ScoreText -or $u.Rows.Items[0].Heading -notmatch 'Muster' -or $u.Rows.Items[0].HardwareText -notmatch 'Mock'){throw 'Profilname, Alias oder Punkteanzeige fehlerhaft'}
+    if($u.Rows.Items[0].MedalVisibility -cne 'Collapsed' -or $u.Rows.Items[0].Heading -match '^#'){throw 'Profil erhielt eine Platzierung'}
     $u.Rows.SelectedIndex=0;if(!$u.ProfileReview.IsEnabled){throw 'Freies Profil nicht prüfbar'}
     $u.ProfileReview.RaiseEvent([Windows.RoutedEventArgs]::new($click));$check.Step=12;return
    }
@@ -132,6 +140,12 @@ $injection=@'
 '@
 $source=$source.Replace(' $null=$w.ShowDialog()', $injection+[Environment]::NewLine+' $null=$w.ShowDialog()')
 . ([scriptblock]::Create($fakeConsent+[Environment]::NewLine+$source))
+foreach($kind in @('system','cpu','dns')) {
+ foreach($rank in @(0,4,-1,1.5,'1.0','invalid',$null)) {if((Get-TGFHubRankBadge -Kind $kind -Rank $rank -Score 100 -Own $false).Visibility -ne 'Collapsed'){throw "Ungültiger Rang $rank"}}
+ if((Get-TGFHubRankBadge -Kind $kind -Rank 1 -Score $null -Own $false).Visibility -ne 'Collapsed'){throw 'Wertung fehlt'}
+ if((Get-TGFHubRankBadge -Kind $kind -Rank 1 -Score 100 -Own $true).Visibility -ne 'Collapsed'){throw 'Eigene Medaille'}
+}
+if((Get-TGFHubRankBadge -Kind 'profile' -Rank 1 -Score 100 -Own $false).Visibility -ne 'Collapsed'){throw 'Profilmedaille'}
 Show-TGFOnlineHub
 if($global:hubTest -notlike 'PASS*'){throw $global:hubTest}
 $global:hubTest

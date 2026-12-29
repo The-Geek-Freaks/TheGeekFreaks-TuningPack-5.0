@@ -15,6 +15,7 @@ foreach($entry in $entries){
  if($entry.Options.Count -and @($entry.Options|Where-Object {$_ -isnot [string] -or !$_}).Count){throw "Invalid option $($entry.Key)"}
 }
 foreach($case in @(
+ @('WPFFeatureInstall',0,$true),@('WPFFeatureInstall',12,$true),
  @('WPFTweaksDeleteTempFiles',0,$true),@('WPFTweaksDeleteTempFiles',3,$false),
  @('WPFRemoveUltPerf',0,$false),@('WPFRemoveUltPerf',1,$true),
  @('WPFFixesUpdate',7,$true),@('WPFFixesUpdate',6,$false),

@@ -1,4 +1,5 @@
-﻿using System;
+﻿using System.Linq;
+using System;
 using System.Diagnostics;
 using System.IO;
 using System.Reflection;
@@ -69,6 +70,11 @@ internal static class Launcher
             AppContext.SetSwitch("Switch.System.Net.DontEnableSystemDefaultTlsVersions", false);
             System.Net.ServicePointManager.SecurityProtocol = System.Net.SecurityProtocolType.SystemDefault;
             ConfigureLocalScriptHost();
+            if(args.Length==2 && args[0].Equals("-Language",StringComparison.OrdinalIgnoreCase)){
+                TgfLanguage.Select(args[1].ToLowerInvariant());
+                args=new string[0];
+            }
+            TgfLanguage.Attach();
             if (args.Length == 0 || (args.Length == 1 && args[0].Equals("-SelfTest", StringComparison.OrdinalIgnoreCase)))
                 return AppShell.Run(root, args.Length > 0);
             if(args.Length==1 && (args[0].Equals("-BeginnerMode",StringComparison.OrdinalIgnoreCase) ||
@@ -150,6 +156,9 @@ internal static class Launcher
                 if (Regex.IsMatch(value, @"^-(Preview|DryRun|CheckCatalog|Json|Profile|Inspect|SelfTest|Diagnostics|DnsBenchmark|NetworkTest|Benchmark|Compare)$", RegexOptions.IgnoreCase))
                     preview = true;
             }
+            if (args.Length>0 && !args.Any(v=>v.Equals("-Language",StringComparison.OrdinalIgnoreCase))
+                && !preview && args.Any(v=>v.Equals("-Mode",StringComparison.OrdinalIgnoreCase)))
+                args=args.Concat(new string[]{"-Language",TgfLanguage.Code}).ToArray();
             var user = new WindowsPrincipal(WindowsIdentity.GetCurrent());
             bool elevate = !preview && !user.IsInRole(WindowsBuiltInRole.Administrator);
             var info = new ProcessStartInfo {

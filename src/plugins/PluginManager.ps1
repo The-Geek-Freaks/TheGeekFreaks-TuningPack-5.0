@@ -58,6 +58,32 @@ class TGFPlugin {
 }
 
 # Initialize plugin directories
+function Get-TGFBundledPluginCatalog {
+ @(
+  [pscustomobject]@{id='tgf-gaming-check';name='Gaming Checklist';nameDE='Gaming-Checkliste';description='Local checklist for consistent gaming measurements.';descriptionDE='Lokale Checkliste für vergleichbare Gaming-Messungen.';author='TheGeekFreaks';version='1.0.0';category='gaming';tags=@('gaming','benchmark');riskLevel='Safe';status='available';verified=$false;official=$true;rating=0},
+  [pscustomobject]@{id='tgf-network-check';name='Network Checklist';nameDE='Netzwerk-Checkliste';description='Local checklist for DNS and latency measurements.';descriptionDE='Lokale Checkliste für DNS- und Latenzmessungen.';author='TheGeekFreaks';version='1.0.0';category='network';tags=@('network','dns');riskLevel='Safe';status='available';verified=$false;official=$true;rating=0},
+  [pscustomobject]@{id='tgf-streaming-check';name='Streaming Checklist';nameDE='Streaming-Checkliste';description='Local checklist for recording and streaming.';descriptionDE='Lokale Checkliste für Aufnahme und Streaming.';author='TheGeekFreaks';version='1.0.0';category='streaming';tags=@('streaming','capture');riskLevel='Safe';status='available';verified=$false;official=$true;rating=0}
+ )
+}
+function Test-TGFBundledPlugin {
+ param([Parameter(Mandatory)][string]$PluginPath)
+ try{
+  $dir=Get-Item -LiteralPath $PluginPath -Force -ErrorAction Stop
+  if(-not $dir.PSIsContainer -or ($dir.Attributes -band [IO.FileAttributes]::ReparsePoint)){throw 'Ungültiger Plugin-Ordner.'}
+  $files=@(Get-ChildItem -LiteralPath $PluginPath -Force -ErrorAction Stop)
+  if($files.Count -ne 1 -or $files[0].Name -cne 'plugin.json' -or $files[0].PSIsContainer -or ($files[0].Attributes -band [IO.FileAttributes]::ReparsePoint) -or $files[0].Length -gt 16384){throw 'Nur die lokale Datenmanifestdatei ist zulässig.'}
+  $m=Get-Content -LiteralPath $files[0].FullName -Raw -Encoding UTF8 -ErrorAction Stop|ConvertFrom-Json -ErrorAction Stop
+  $def=@(Get-TGFBundledPluginCatalog|Where-Object {$_.id -ceq $m.id})
+  if($def.Count -ne 1 -or $dir.Name -cne $m.id){throw 'Unbekanntes Datenplugin.'}
+  $keys=@('id','name','nameDE','description','descriptionDE','author','version','category','tags','riskLevel','status','verified','official','rating','enabled','installedDate')
+  if(@($m.PSObject.Properties.Name).Count -ne $keys.Count){throw 'Unerwartete Manifestfelder.'}
+  foreach($k in $keys){if(@($m.PSObject.Properties.Name|Where-Object {$_ -ceq $k}).Count -ne 1){throw 'Manifestfeld fehlt.'}}
+  foreach($k in @('id','name','nameDE','description','descriptionDE','author','version','category','riskLevel','status')){if($m.$k -isnot [string] -or $m.$k -cne $def[0].$k){throw 'Manifestdaten stimmen nicht.'}}
+  if($m.verified -isnot [bool] -or $m.verified -ne $false -or $m.official -isnot [bool] -or $m.official -ne $true -or $m.rating -ne 0 -or $m.enabled -isnot [bool] -or $m.tags -isnot [array] -or ($m.tags -join '|') -cne ($def[0].tags -join '|')){throw 'Manifestdaten stimmen nicht.'}
+  $date=[datetimeoffset]::MinValue;if($m.installedDate -isnot [string] -or -not [datetimeoffset]::TryParse($m.installedDate,[ref]$date)){throw 'Installationsdatum ungültig.'}
+  return @{Valid=$true;Type='BundledData';Message='Mitgelieferte Daten geprüft; kein Plugin-Code.'}
+ }catch{return @{Valid=$false;Reason='InvalidBundledData';Message=$_.Exception.Message}}
+}
 function Initialize-PluginEnvironment {
     $paths = @(
         $script:PluginConfig.InstalledPath,
@@ -128,8 +154,13 @@ function Get-AvailablePlugins {
         [switch]$ForceRefresh,
         [string]$Category = "all",
         [string]$SortBy = "downloads",
-        [string]$Search = ""
+        [string]$Search = "",
+        [switch]$Online
     )
+    if(-not $Online){
+        $plugins=@(Get-TGFBundledPluginCatalog | Where-Object {($Category -eq 'all' -or $_.category -eq $Category) -and (-not $Search -or $_.name -like "*$Search*" -or $_.nameDE -like "*$Search*" -or $_.descriptionDE -like "*$Search*")})
+        return @{plugins=$plugins;totalCount=$plugins.Count;categories=@('gaming','network','streaming');source='bundled'}
+    }
     
     Write-Host "[*] Fetching plugin store..." -ForegroundColor Cyan
     
@@ -190,14 +221,27 @@ function Get-AvailablePlugins {
 
 # Install a plugin from CDN
 function Install-TGFPlugin {
-    param([Parameter(Mandatory)][string]$PluginId, [switch]$Force)
+    param([Parameter(Mandatory)][string]$PluginId, [switch]$Force, [switch]$Online)
     if ($PluginId -notmatch '^[A-Za-z0-9][A-Za-z0-9_-]*$') { return @{ Success = $false; Reason = 'InvalidId' } }
     $destination = Join-Path $script:PluginConfig.InstalledPath $PluginId
     if (Test-Path -LiteralPath $destination) { return @{ Success = $false; Reason = 'AlreadyInstalled'; Message = 'Existing plugin was kept.' } }
+    $builtIn=@(Get-TGFBundledPluginCatalog|Where-Object {$_.id -ceq $PluginId})
+    if($builtIn.Count -eq 1){
+        try{
+            $null=New-Item -ItemType Directory -Path $destination -ErrorAction Stop
+            $manifest=$builtIn[0]|Select-Object *
+            $manifest|Add-Member -NotePropertyName enabled -NotePropertyValue $false
+            $manifest|Add-Member -NotePropertyName installedDate -NotePropertyValue ([datetimeoffset]::UtcNow.ToString('o'))
+            $manifest|ConvertTo-Json -Depth 5|Set-Content -LiteralPath (Join-Path $destination 'plugin.json') -Encoding UTF8 -ErrorAction Stop
+            $check=Test-TGFBundledPlugin $destination;if(-not $check.Valid){throw $check.Message}
+            return @{Success=$true;PluginId=$PluginId;Path=$destination;Message='Lokale Daten installiert; keine Netzverbindung und kein Plugin-Code.'}
+        }catch{return @{Success=$false;Reason='InstallFailed';Message=$_.Exception.Message}}
+    }
+    if(-not $Online){return @{Success=$false;Reason='NotBundled';Message='Online-Installation nur nach ausdrücklicher Auswahl.'}}
     $zip = Join-Path $script:PluginConfig.CachePath ([guid]::NewGuid().ToString() + '.zip')
     $stage = Join-Path $script:PluginConfig.CachePath ([guid]::NewGuid().ToString())
     try {
-        $index = Get-AvailablePlugins
+        $index = Get-AvailablePlugins -Online
         $info = @($index.plugins | Where-Object { $_.id -eq $PluginId })
         if ($info.Count -ne 1) { throw 'Plugin not found or duplicated in index.' }
         $uri = $null
@@ -242,6 +286,16 @@ function Uninstall-TGFPlugin {
         Write-Warning "Plugin '$PluginId' is not installed."
         return @{ Success = $false; Reason = "NotInstalled" }
     }
+    if(@(Get-TGFBundledPluginCatalog|Where-Object {$_.id -ceq $PluginId}).Count -eq 1){
+        $check=Test-TGFBundledPlugin -PluginPath $installedPath
+        if(-not $check.Valid){return @{Success=$false;Reason='InvalidBundledData';Message='Veränderte Daten bleiben erhalten.'}}
+        try{
+            Remove-Item -LiteralPath (Join-Path $installedPath 'plugin.json') -Force -ErrorAction Stop
+            Remove-Item -LiteralPath $installedPath -ErrorAction Stop
+            $script:LoadedPlugins.Remove($PluginId)
+            return @{Success=$true;PluginId=$PluginId}
+        }catch{return @{Success=$false;Reason='UninstallFailed';Message=$_.Exception.Message}}
+    }
     
     try {
         Remove-Item $installedPath -Recurse -Force
@@ -273,6 +327,7 @@ function Set-TGFPluginState {
     }
     
     try {
+        if(@(Get-TGFBundledPluginCatalog|Where-Object {$_.id -ceq $PluginId}).Count -eq 1 -and -not (Test-TGFBundledPlugin $installedPath).Valid){throw 'Veränderte Daten bleiben erhalten.'}
         $manifest = Get-Content -LiteralPath $manifestPath -Raw -Encoding UTF8 -ErrorAction Stop | ConvertFrom-Json -ErrorAction Stop
         $manifest | Add-Member -NotePropertyName enabled -NotePropertyValue $Enabled -Force
         $manifest | ConvertTo-Json -Depth 20 | Set-Content -LiteralPath $manifestPath -Encoding UTF8 -ErrorAction Stop
@@ -496,11 +551,16 @@ function Import-TGFPlugin {
         }
         
         if ($PluginId -notmatch '^[A-Za-z0-9][A-Za-z0-9_-]*$' -or $manifest.id -ne $PluginId) { return @{ Success = $false; Error = 'Invalid plugin ID' } }
+        $bundled=Test-TGFBundledPlugin -PluginPath $installedPath
+        if($bundled.Valid){
+            $actions=@([pscustomobject]@{Id='show';Name='Checkliste anzeigen'})
+            $script:LoadedPlugins[$PluginId]=@{Id=$PluginId;Path=$installedPath;BundledData=$true;Actions=$actions;HasMainScript=$false;Initialized=$true}
+            return @{Success=$true;PluginId=$PluginId;HasMainScript=$false;Actions=$actions;Initialized=$true;Type='BundledData'}
+        }
+        if(@(Get-TGFBundledPluginCatalog|Where-Object {$_.id -ceq $PluginId}).Count -eq 1){return @{Success=$false;Error='Das mitgelieferte Datenplugin wurde verändert.'}}
         $verification = Test-PluginSignature -PluginPath $installedPath
         if (-not $verification.Valid) {
-            if (-not $AllowUnsignedLocal -or $verification.Reason -ne 'InvalidSignature' -or $verification.Status -ne 'NotSigned') {
-                return @{ Success = $false; Error = "Plugin verification failed: $($verification.Reason) $($verification.Status)" }
-            }
+            return @{ Success = $false; Error = "Plugin verification failed: $($verification.Reason) $($verification.Status)" }
         }
         # Check if main.ps1 exists (for mod-like plugins)
         $hasMainScript = Test-Path $mainScript
@@ -593,6 +653,19 @@ function Invoke-TGFPluginAction {
     }
     
     $plugin = $script:LoadedPlugins[$PluginId]
+    if($plugin.BundledData){
+        $check=Test-TGFBundledPlugin -PluginPath $plugin.Path
+        if(-not $check.Valid){return @{Success=$false;Error='Das lokale Datenplugin wurde verändert. Erneut installieren.'}}
+        $state=Get-Content -LiteralPath (Join-Path $plugin.Path 'plugin.json') -Raw -Encoding UTF8|ConvertFrom-Json
+        if(-not $state.enabled -or $Action -cne 'show' -or $Parameters.Count){return @{Success=$false;Error='Unbekannte oder deaktivierte Aktion.'}}
+        $message=switch -CaseSensitive ($PluginId){
+          'tgf-gaming-check' {'Gleiche Szene und Einstellungen vergleichen; mehrere Durchläufe und Frametimes dokumentieren; Hintergrundlast und Temperaturen beachten.'}
+          'tgf-network-check' {'DNS-Anbieter mehrfach getrennt testen; Leerlauf-Latenz und Paketverlust prüfen; DNS-Suche nicht mit Spiel-Ping verwechseln.'}
+          'tgf-streaming-check' {'Encoder-Auslastung, ausgelassene Frames und Audio-Synchronität prüfen; nach Änderungen eine vergleichbare Aufnahme kontrollieren.'}
+          default {return @{Success=$false;Error='Unbekanntes Datenplugin.'}}
+        }
+        return @{Success=$true;Message=$message;Type='BundledData'}
+    }
     
     if (-not $plugin.HasMainScript) {
         return @{ Success = $false; Error = "Plugin has no main.ps1 - tweaks only" }
@@ -696,6 +769,8 @@ if ($MyInvocation.MyCommand.ScriptBlock.Module) {
     Export-ModuleMember -Function @(
         'Get-InstalledPlugins',
         'Get-AvailablePlugins',
+        'Get-TGFBundledPluginCatalog',
+        'Test-TGFBundledPlugin',
         'Install-TGFPlugin',
         'Uninstall-TGFPlugin',
         'Set-TGFPluginState',

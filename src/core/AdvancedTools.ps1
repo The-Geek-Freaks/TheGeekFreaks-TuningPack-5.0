@@ -1374,297 +1374,104 @@ function Set-TGFNICProperty {
 # CPU TOPOLOGY & AFFINITY TOOLS (HARDCORE MODULE)
 # ═══════════════════════════════════════════════════════════════════════════════
 
+
 function Get-TGFCPUTopology {
-    <#
-    .SYNOPSIS
-        Analyze CPU topology including CCDs, L3 cache boundaries, and core types
-    .DESCRIPTION
-        Detects AMD CCDs, Intel P/E-Cores, NUMA nodes, and processor groups
-    #>
-    [CmdletBinding()]
-    param()
-    
-    $topology = @{
-        Vendor = "Unknown"
-        Name = ""
-        PhysicalCores = 0
-        LogicalProcessors = 0
-        CCDs = @()
-        NUMANodes = @()
-        ProcessorGroups = @()
-        L3CacheBoundaries = @()
-        GoldenCores = @()
-        ECores = @()
-        PCores = @()
-        IsHybrid = $false
-        IsThreadripper = $false
-        IsHEDT = $false
-    }
-    
+    [CmdletBinding()]param()
+    $topology=@{Vendor='Unbekannt';Name='';PhysicalCores=$null;LogicalProcessors=$null;CCDs=@();NUMANodes=@();ProcessorGroups=@();L3CacheBoundaries=@();GoldenCores=@();ECores=@();PCores=@();IsHybrid=$null;IsThreadripper=$null;IsHEDT=$null;EfficiencyClasses=@();CpuSets=@();Note='CCD-, L3-, P-/E- und bevorzugte Kernzuordnungen sind aus CPU-Sets allein nicht belegt.';Error=$null}
     try {
-        $cpu = Get-CimInstance -ClassName Win32_Processor | Select-Object -First 1
-        $topology.Name = $cpu.Name
-        $topology.PhysicalCores = $cpu.NumberOfCores
-        $topology.LogicalProcessors = $cpu.NumberOfLogicalProcessors
-        
-        if ($cpu.Manufacturer -match "AMD") {
-            $topology.Vendor = "AMD"
-            $topology.IsThreadripper = $cpu.Name -match "Threadripper|EPYC"
-            $topology.IsHEDT = $cpu.Name -match "Threadripper|EPYC|Ryzen 9 [79]9"
-            
-            $coresPerCCD = 8
-            if ($cpu.Name -match "Zen ?4|7[0-9]{3}X3D?|9[0-9]{3}X") { $coresPerCCD = 8 }
-            elseif ($cpu.Name -match "Zen ?3|5[0-9]{3}X") { $coresPerCCD = 8 }
-            
-            $numCCDs = [math]::Ceiling($topology.PhysicalCores / $coresPerCCD)
-            for ($i = 0; $i -lt $numCCDs; $i++) {
-                $startCore = $i * $coresPerCCD
-                $endCore = [math]::Min(($i + 1) * $coresPerCCD - 1, $topology.PhysicalCores - 1)
-                $topology.CCDs += @{
-                    Index = $i
-                    StartCore = $startCore
-                    EndCore = $endCore
-                    StartThread = $startCore * 2
-                    EndThread = ($endCore * 2) + 1
-                    CoreMask = [Convert]::ToString((([math]::Pow(2, $endCore - $startCore + 1) - 1) * [math]::Pow(2, $startCore)), 16)
-                }
-                $topology.L3CacheBoundaries += @{ CCD = $i; Cores = "$startCore-$endCore" }
-            }
+        $cpus=@(Get-CimInstance -ClassName Win32_Processor -ErrorAction Stop)
+        if($cpus.Count){
+            $topology.Name=(@($cpus|ForEach-Object {$_.Name}|Where-Object {$_}|Select-Object -Unique) -join ', ')
+            $vendor=@($cpus|ForEach-Object {$_.Manufacturer}|Where-Object {$_}|Select-Object -Unique)
+            if($vendor.Count -eq 1){$topology.Vendor=[string]$vendor[0]}
         }
-        elseif ($cpu.Manufacturer -match "Intel") {
-            $topology.Vendor = "Intel"
-            $topology.IsHEDT = $cpu.Name -match "i9-[0-9]{5}|Xeon"
-            
-            if ($cpu.Name -match "12[0-9]{3}|13[0-9]{3}|14[0-9]{3}|Ultra") {
-                $topology.IsHybrid = $true
-                $pCoreCount = if ($cpu.Name -match "i9") { 8 } elseif ($cpu.Name -match "i7") { 8 } elseif ($cpu.Name -match "i5") { 6 } else { 4 }
-                $eCoreCount = $topology.PhysicalCores - $pCoreCount
-                
-                for ($i = 0; $i -lt $pCoreCount; $i++) { $topology.PCores += $i }
-                for ($i = $pCoreCount; $i -lt $topology.PhysicalCores; $i++) { $topology.ECores += $i }
-                $topology.GoldenCores = $topology.PCores | Select-Object -First 2
-            }
+    }catch{$topology.Note+=' CPU-Modell nicht lesbar.'}
+    try {
+        if(!(Get-Command Get-TGFWindowsCpuSets -ErrorAction SilentlyContinue)){. (Join-Path $PSScriptRoot 'HardwareDoctor.ps1')}
+        $sets=@(Get-TGFWindowsCpuSets)
+        if(!$sets.Count){throw 'Keine CPU-Sets gemeldet.'}
+        $unique=@{}
+        foreach($cpu in $sets){
+            if($null -eq $cpu.Group -or $null -eq $cpu.Logical -or $null -eq $cpu.Core -or $cpu.Logical -lt 0 -or $cpu.Logical -gt 63){throw 'Ungültige CPU-Set-Topologie.'}
+            $key="$($cpu.Group):$($cpu.Logical)"
+            if($unique.ContainsKey($key)){throw 'Doppelter logischer Prozessor in CPU-Sets.'}
+            $unique[$key]=$true
         }
-        
-        $numaInfo = Get-CimInstance -ClassName Win32_ComputerSystem
-        if ($topology.LogicalProcessors -gt 64) {
-            $groupCount = [math]::Ceiling($topology.LogicalProcessors / 64)
-            for ($i = 0; $i -lt $groupCount; $i++) {
-                $topology.ProcessorGroups += @{
-                    Index = $i
-                    StartThread = $i * 64
-                    EndThread = [math]::Min((($i + 1) * 64) - 1, $topology.LogicalProcessors - 1)
-                }
-            }
-        }
-        
-        if (-not $topology.GoldenCores -or $topology.GoldenCores.Count -eq 0) {
-            $topology.GoldenCores = @(0, 1)
-        }
-    }
-    catch {
-        Write-Warning "CPU Topology detection failed: $_"
-    }
-    
+        $topology.CpuSets=$sets
+        $topology.LogicalProcessors=$sets.Count
+        $topology.PhysicalCores=@($sets|ForEach-Object {"$($_.Group):$($_.Core)"}|Sort-Object -Unique).Count
+        $topology.EfficiencyClasses=@($sets|Select-Object -ExpandProperty Efficiency -Unique|Sort-Object)
+        $topology.ProcessorGroups=@(foreach($g in @($sets|Group-Object Group|Sort-Object Name)){
+            $logical=@($g.Group|ForEach-Object {[int]$_.Logical}|Sort-Object)
+            [pscustomobject]@{Index=[int]$g.Name;Logical=$logical;StartThread=$logical[0];EndThread=$logical[-1];Count=$logical.Count}
+        })
+        $topology.NUMANodes=@(foreach($g in @($sets|Group-Object Group,Numa)){
+            $first=$g.Group[0]
+            [pscustomobject]@{Group=[int]$first.Group;Node=[int]$first.Numa;Logical=@($g.Group|ForEach-Object {[int]$_.Logical}|Sort-Object)}
+        })
+    }catch{$topology.Error=$_.Exception.Message;$topology.Note+=' Windows-CPU-Sets nicht verfügbar.'}
     return $topology
 }
-
 function Get-TGFAffinityMask {
-    <#
-    .SYNOPSIS
-        Calculate affinity mask for specific cores/threads
-    .PARAMETER Cores
-        Array of core numbers to include in mask
-    .PARAMETER Threads
-        Array of thread numbers to include in mask
-    #>
-    [CmdletBinding()]
-    param(
-        [int[]]$Cores,
-        [int[]]$Threads
-    )
-    
-    $mask = [bigint]0
-    
-    if ($Cores) {
-        foreach ($core in $Cores) {
-            $mask = $mask -bor ([bigint]1 -shl ($core * 2))
-            $mask = $mask -bor ([bigint]1 -shl (($core * 2) + 1))
-        }
+    [CmdletBinding()]param([int[]]$Cores,[int[]]$Threads,[int]$Group=0)
+    if($null -ne $Cores -and $Cores.Count -gt 0){throw 'Physische Kernnummern werden nicht geschätzt. Logische Prozessoren der gewählten Gruppe explizit angeben.'}
+    if($null -eq $Threads -or $Threads.Count -eq 0 -or $Group -lt 0){throw 'Gruppe und mindestens einen logischen Prozessor auswählen.'}
+    if(!(Get-Command Get-TGFWindowsCpuSets -ErrorAction SilentlyContinue)){. (Join-Path $PSScriptRoot 'HardwareDoctor.ps1')}
+    $sets=@(Get-TGFWindowsCpuSets|Where-Object {$_.Group -eq $Group})
+    if(!$sets.Count){throw 'Prozessorgruppe nicht verfügbar.'}
+    [uint64]$mask=0
+    foreach($thread in $Threads){
+        if($thread -lt 0 -or $thread -gt 63 -or @($sets|Where-Object Logical -eq $thread).Count -ne 1){throw "Logischer Prozessor $thread gehört nicht eindeutig zur gewählten Gruppe."}
+        $mask=$mask -bor ([uint64]1 -shl $thread)
     }
-    
-    if ($Threads) {
-        foreach ($thread in $Threads) {
-            $mask = $mask -bor ([bigint]1 -shl $thread)
-        }
-    }
-    
-    return @{
-        Decimal = $mask.ToString()
-        Hex = "0x" + $mask.ToString("X")
-        Binary = [Convert]::ToString([long]$mask, 2)
-    }
+    $binary= -join (63..0|ForEach-Object {if(($mask -band ([uint64]1 -shl $_)) -ne 0){'1'}else{'0'}})
+    return @{Group=$Group;Threads=@($Threads|Sort-Object -Unique);Decimal=$mask.ToString();Hex=('0x{0:X}' -f $mask);Binary=$binary.TrimStart('0')}
 }
-
 function Get-TGFInterruptAffinityRecommendation {
-    <#
-    .SYNOPSIS
-        Generate interrupt affinity recommendations based on CPU topology
-    .DESCRIPTION
-        Returns recommended affinity masks for GPU, NVMe, USB (mouse), and Network
-    #>
-    [CmdletBinding()]
-    param()
-    
-    $topology = Get-TGFCPUTopology
-    $recommendations = @{}
-    
-    if ($topology.Vendor -eq "AMD" -and $topology.CCDs.Count -gt 1) {
-        $recommendations.Strategy = "CCD-Isolation"
-        $recommendations.Description = "Isolate devices to specific CCDs to prevent Infinity Fabric latency"
-        
-        $ccd0 = $topology.CCDs[0]
-        $ccd1 = $topology.CCDs[1]
-        
-        $recommendations.USB_Mouse = @{
-            CCD = 0
-            Cores = @($ccd0.StartCore + 1)
-            Mask = (Get-TGFAffinityMask -Cores @($ccd0.StartCore + 1)).Hex
-            Reason = "Dedicated core on CCD0 for lowest input latency"
-        }
-        
-        $recommendations.GPU = @{
-            CCD = 1
-            Cores = @($ccd1.StartCore..($ccd1.StartCore + 3))
-            Mask = (Get-TGFAffinityMask -Cores @($ccd1.StartCore..($ccd1.StartCore + 3))).Hex
-            Reason = "Separate CCD to avoid cache pollution with game threads"
-        }
-        
-        $recommendations.NVMe = @{
-            CCD = 1
-            Cores = @(($ccd1.StartCore + 4)..($ccd1.EndCore))
-            Mask = (Get-TGFAffinityMask -Cores @(($ccd1.StartCore + 4)..($ccd1.EndCore))).Hex
-            Reason = "Back of CCD1 for storage I/O isolation"
-        }
-        
-        $recommendations.Network = @{
-            CCD = 0
-            Cores = @(($ccd0.EndCore - 1), $ccd0.EndCore)
-            Mask = (Get-TGFAffinityMask -Cores @(($ccd0.EndCore - 1), $ccd0.EndCore)).Hex
-            Reason = "Edge cores of CCD0"
-        }
-    }
-    elseif ($topology.IsHybrid) {
-        $recommendations.Strategy = "P-Core/E-Core Separation"
-        $recommendations.Description = "Route critical interrupts to P-Cores, background to E-Cores"
-        
-        $recommendations.USB_Mouse = @{
-            Cores = @($topology.PCores[1])
-            Mask = (Get-TGFAffinityMask -Cores @($topology.PCores[1])).Hex
-            Reason = "Second fastest P-Core for input"
-        }
-        
-        $recommendations.GPU = @{
-            Cores = $topology.PCores | Select-Object -Skip 2 -First 4
-            Mask = (Get-TGFAffinityMask -Cores ($topology.PCores | Select-Object -Skip 2 -First 4)).Hex
-            Reason = "P-Cores 2-5 for GPU interrupts"
-        }
-        
-        $recommendations.NVMe = @{
-            Cores = $topology.ECores | Select-Object -First 4
-            Mask = (Get-TGFAffinityMask -Cores ($topology.ECores | Select-Object -First 4)).Hex
-            Reason = "E-Cores handle storage - frees P-Cores for gaming"
-        }
-        
-        $recommendations.Network = @{
-            Cores = $topology.ECores | Select-Object -Skip 4 -First 2
-            Mask = (Get-TGFAffinityMask -Cores ($topology.ECores | Select-Object -Skip 4 -First 2)).Hex
-            Reason = "E-Cores for network - non-latency-critical"
-        }
-    }
-    else {
-        $recommendations.Strategy = "Standard Distribution"
-        $recommendations.Description = "Spread interrupts across available cores"
-        
-        $lastCore = $topology.PhysicalCores - 1
-        
-        $recommendations.USB_Mouse = @{
-            Cores = @(1)
-            Mask = (Get-TGFAffinityMask -Cores @(1)).Hex
-            Reason = "Core 1 dedicated to input (Core 0 often overloaded)"
-        }
-        
-        $recommendations.GPU = @{
-            Cores = @(($lastCore - 3)..($lastCore - 1))
-            Mask = (Get-TGFAffinityMask -Cores @(($lastCore - 3)..($lastCore - 1))).Hex
-            Reason = "Last cores for GPU to avoid game thread collision"
-        }
-        
-        $recommendations.NVMe = @{
-            Cores = @($lastCore)
-            Mask = (Get-TGFAffinityMask -Cores @($lastCore)).Hex
-            Reason = "Last core for storage I/O"
-        }
-        
-        $recommendations.Network = @{
-            Cores = @(2)
-            Mask = (Get-TGFAffinityMask -Cores @(2)).Hex
-            Reason = "Core 2 for network"
-        }
-    }
-    
-    $recommendations.Topology = $topology
-    return $recommendations
+    [CmdletBinding()]param()
+    $unknown=@{Cores=@();Mask='Unbekannt';Reason='Die geeignete Zuordnung hängt von Gerät, Treiber und Arbeitslast ab und ist nicht automatisch nachgewiesen.'}
+    return @{Strategy='Manuelle Prüfung';Description='Windows-CPU-Sets zeigen Gruppen und logische Prozessoren. Daraus folgen keine automatisch optimalen Interrupt-Masken.';USB_Mouse=$unknown;GPU=$unknown;NVMe=$unknown;Network=$unknown;Topology=(Get-TGFCPUTopology)}
 }
-
-function Set-TGFDeviceInterruptAffinity {
-    <#
-    .SYNOPSIS
-        Set interrupt affinity for a specific device
-    .PARAMETER DeviceID
-        PCI Device ID (e.g., "PCI\VEN_10DE&DEV_2684")
-    .PARAMETER AffinityMask
-        Hexadecimal affinity mask
-    .PARAMETER Priority
-        Device priority (1=Low, 2=Normal, 3=High)
-    #>
-    [CmdletBinding()]
-    param(
-        [Parameter(Mandatory)]
-        [string]$DeviceID,
-        [Parameter(Mandatory)]
-        [string]$AffinityMask,
-        [int]$Priority = 3
-    )
-    
-    $basePath = "HKLM:\SYSTEM\CurrentControlSet\Enum\$DeviceID\Device Parameters\Interrupt Management\Affinity Policy"
-    
+function Invoke-TGFIndividualInterruptAffinity {
+    [CmdletBinding()]param([Parameter(Mandatory)][string]$DeviceID,[Parameter(Mandatory)][int[]]$Threads,
+        [ValidateSet('Preview','Apply','Undo')][string]$Action='Preview',[string]$Stamp,[switch]$Confirmed)
     try {
-        if (-not (Test-Path $basePath)) {
-            New-Item -Path $basePath -Force | Out-Null
-        }
-        
-        Set-ItemProperty -Path $basePath -Name "DevicePolicy" -Value 4 -Type DWord -Force
-        Set-ItemProperty -Path $basePath -Name "DevicePriority" -Value $Priority -Type DWord -Force
-        
-        $maskValue = [Convert]::ToInt64($AffinityMask.Replace("0x", ""), 16)
-        $maskBytes = [BitConverter]::GetBytes($maskValue)
-        Set-ItemProperty -Path $basePath -Name "AssignmentSetOverride" -Value $maskBytes -Type Binary -Force
-        
-        return @{
-            Success = $true
-            DeviceID = $DeviceID
-            AffinityMask = $AffinityMask
-            Priority = $Priority
-            Message = "Interrupt affinity set. Reboot required."
-        }
-    }
-    catch {
-        return @{
-            Success = $false
-            Error = $_.Exception.Message
-        }
-    }
+        if($DeviceID -notmatch '^PCI\\[A-Za-z0-9_&.:-]+\\[A-Za-z0-9_&.:-]+$'){throw 'Ungültige PCI-Geräte-ID.'}
+        $devices=@(Get-PnpDevice -InstanceId $DeviceID -ErrorAction Stop | Where-Object { $_.InstanceId -ieq $DeviceID -and $_.Status -eq 'OK' })
+        if($devices.Count -ne 1){throw 'Gerät nicht eindeutig oder nicht betriebsbereit.'}
+        if(!(Get-Command Get-TGFWindowsCpuSets -ErrorAction SilentlyContinue)){. (Join-Path $PSScriptRoot 'HardwareDoctor.ps1')}
+        $sets=@(Get-TGFWindowsCpuSets)
+        $groups=@($sets|Select-Object -ExpandProperty Group -Unique)
+        if($groups.Count -ne 1 -or $groups[0] -ne 0){throw 'Nur Systeme mit genau einer Prozessorgruppe (Gruppe 0) werden unterstützt; die Registry-Maske enthält keine Gruppennummer.'}
+        $mask=Get-TGFAffinityMask -Threads $Threads -Group 0
+        $n=[Convert]::ToUInt64($mask.Hex.Substring(2),16)
+        $width=if([IntPtr]::Size -eq 8){8}else{4}
+        if($width -eq 4 -and $n -gt [uint32]::MaxValue){throw 'Maske überschreitet die native KAFFINITY-Breite.'}
+        $bytes=[BitConverter]::GetBytes($n)[0..($width-1)]
+        $path="HKLM:\SYSTEM\CurrentControlSet\Enum\$DeviceID\Device Parameters\Interrupt Management\Affinity Policy"
+        $plan=@([pscustomobject]@{Path=$path;Name='DevicePolicy';Exists=$true;Kind='DWord';Value=4},[pscustomobject]@{Path=$path;Name='AssignmentSetOverride';Exists=$true;Kind='Binary';Value=[byte[]]$bytes})
+        $sha=[Security.Cryptography.SHA256]::Create()
+        try {$digest=([BitConverter]::ToString($sha.ComputeHash([Text.Encoding]::UTF8.GetBytes($DeviceID.ToUpperInvariant())))).Replace('-','').Substring(0,20)} finally {$sha.Dispose()}
+        $id='TGF-IRQ-'+$digest+'-'+$mask.Hex.Substring(2)
+        $saved=Test-Path -LiteralPath (Join-Path $script:Config.BackupPath "$id.clixml")
+        $before=@(foreach($row in $plan){Read-TGFRegistryValue $row})
+        $state=@(foreach($v in $before){if(!$v.Exists){'absent'}else{[string]$v.Kind+':'+([Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes((@($v.Value) -join ','))))}}) -join '|'
+        $raw=$id+'|'+$state+'|'+$saved
+        $sha=[Security.Cryptography.SHA256]::Create()
+        try {$token=([BitConverter]::ToString($sha.ComputeHash([Text.Encoding]::UTF8.GetBytes($raw)))).Replace('-','')} finally {$sha.Dispose()}
+        $message="Gerät: $($devices[0].FriendlyName)`n$DeviceID`nGruppe 0, logische Prozessoren: $($mask.Threads -join ', '), Maske $($mask.Hex).`nVorzustand: $state`nSicherung vorhanden: $saved.`nDie Vorgabe wird vom Treiber ausgewertet; aktive Zuordnung und Leistungsgewinn sind nicht garantiert. Neustart kann erforderlich sein."
+        if($Action -eq 'Preview'){return [pscustomobject]@{Success=$true;Changed=$false;Message=$message;Stamp=$token;HasBackup=$saved}}
+        if(!$Confirmed -or !$Stamp -or $Stamp -cne $token){throw 'Bestätigung fehlt oder Vorschau ist veraltet.'}
+        if($Action -eq 'Apply' -and $saved){throw 'Für diese Auswahl existiert bereits eine Sicherung. Erst rückgängig machen.'}
+        if($Action -eq 'Undo' -and !$saved){throw 'Keine passende Sicherung für diese Geräte- und Prozessorauswahl vorhanden.'}
+        Assert-TGFWriteAccess
+        Invoke-TGFRegistryChange -Id $id -Plan $plan -Undo:($Action -eq 'Undo')
+        return [pscustomobject]@{Success=$true;Changed=$true;Message="Registry-Vorgabe geprüft und $(if($Action -eq 'Undo'){'zurückgenommen'}else{'geschrieben'}). $message";Stamp='';HasBackup=($Action -ne 'Undo')}
+    } catch {return [pscustomobject]@{Success=$false;Changed=$false;Message=$_.Exception.Message;Stamp='';HasBackup=$false}}
+}
+function Set-TGFDeviceInterruptAffinity {
+    [CmdletBinding()]param([Parameter(Mandatory)][string]$DeviceID,[Parameter(Mandatory)][string]$AffinityMask,[int]$Priority=3)
+    return @{Success=$false;Error='Automatische Zuordnung gesperrt. Bitte Gerät und logische Prozessoren einzeln auswählen.'}
 }
 
 function Get-TGFHardcoreReport {
@@ -1688,22 +1495,8 @@ function Get-TGFHardcoreReport {
     $report.CurrentSettings.DisablePagingExecutive = (Get-ItemProperty -Path 'HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager\Memory Management' -Name 'DisablePagingExecutive' -EA SilentlyContinue).DisablePagingExecutive
     $report.CurrentSettings.MemoryCompression = (Get-MMAgent -EA SilentlyContinue).MemoryCompression
     
-    if ($report.CPUTopology.IsThreadripper -or $report.CPUTopology.LogicalProcessors -gt 32) {
-        $report.Recommendations += "Enable ThreadDpcEnable for multi-core DPC distribution"
-        $report.Recommendations += "Enable DistributeTimers for processor group optimization"
-        $report.Recommendations += "Consider NUMA SplitLargeNodes if threads > 64"
-    }
-    
-    if ($report.CPUTopology.IsHybrid) {
-        $report.Recommendations += "Configure heterogeneous policy to favor P-Cores"
-        $report.Recommendations += "Route critical interrupts to P-Cores only"
-    }
-    
-    $ram = (Get-CimInstance Win32_ComputerSystem).TotalPhysicalMemory / 1GB
-    if ($ram -ge 32) {
-        $report.Recommendations += "Disable Memory Compression (32GB+ RAM detected)"
-        $report.Recommendations += "Increase IoPageLockLimit for faster DMA"
-    }
+    $report.Recommendations += 'Interrupt-Zuordnungen und Treibereinstellungen gezielt prüfen. Es wurden keine optimalen Kerne oder Leistungsgewinne abgeleitet.'
+    $report.Recommendations += 'DPC-/ISR-Ursachen benötigen geeignete Treiberspuren. Eine Momentaufnahme allein belegt keinen Verursacher.'
     
     return $report
 }
@@ -1785,80 +1578,86 @@ function Get-TGFDPCLatencyCheck {
     return $results
 }
 
-function Get-TGFMSIXStatus {
-    <#
-    .SYNOPSIS
-        Scan all PCI devices for MSI/MSI-X support and current status
-    #>
-    [CmdletBinding()]
-    param()
-    
-    $devices = @()
-    
+
+function Get-TGFPCIInterruptCapability {
+    [CmdletBinding()]param([Parameter(Mandatory)][string]$DeviceID)
+    $result=[pscustomobject]@{Known=$false;Line=$null;MSI=$null;MSIX=$null;Bits=$null;Message='Windows meldet keine eindeutig auswertbare PCI-Interruptfähigkeit.'}
+    if($DeviceID -notmatch '^PCI\\[A-Za-z0-9_&.:-]+\\[A-Za-z0-9_&.:-]+$'){return $result}
     try {
-        $pciDevices = Get-CimInstance -ClassName Win32_PnPEntity | 
-            Where-Object { $_.DeviceID -match "^PCI" } |
-            Select-Object Name, DeviceID, Status
-        
-        foreach ($device in $pciDevices) {
-            $devicePath = "HKLM:\SYSTEM\CurrentControlSet\Enum\$($device.DeviceID)\Device Parameters\Interrupt Management\MessageSignaledInterruptProperties"
-            $affinityPath = "HKLM:\SYSTEM\CurrentControlSet\Enum\$($device.DeviceID)\Device Parameters\Interrupt Management\Affinity Policy"
-            
-            $msiEnabled = $false
-            $msiSupported = $false
-            $messageLimit = 0
-            $affinityPolicy = "Default"
-            $affinityMask = "N/A"
-            
-            if (Test-Path $devicePath) {
-                $msiProps = Get-ItemProperty -Path $devicePath -EA SilentlyContinue
-                $msiSupported = $msiProps.MSISupported -eq 1
-                $msiEnabled = $msiProps.MSISupported -eq 1
-                $messageLimit = $msiProps.MessageNumberLimit
-            }
-            
-            if (Test-Path $affinityPath) {
-                $affProps = Get-ItemProperty -Path $affinityPath -EA SilentlyContinue
-                $affinityPolicy = switch ($affProps.DevicePolicy) {
-                    0 { "Default" }
-                    1 { "All Close" }
-                    2 { "One Close" }
-                    3 { "All In Set" }
-                    4 { "Specified" }
-                    default { "Unknown ($($affProps.DevicePolicy))" }
-                }
-                if ($affProps.AssignmentSetOverride) {
-                    $bytes = $affProps.AssignmentSetOverride
-                    $mask = [BitConverter]::ToInt64($bytes + @(0,0,0,0,0,0,0,0), 0)
-                    $affinityMask = "0x" + $mask.ToString("X")
-                }
-            }
-            
-            $deviceType = "Other"
-            if ($device.Name -match "NVIDIA|AMD|Radeon|GeForce|Intel.*Graphics") { $deviceType = "GPU" }
-            elseif ($device.Name -match "NVMe|SSD|AHCI|Storage") { $deviceType = "Storage" }
-            elseif ($device.Name -match "Network|Ethernet|Wi-Fi|Realtek|Intel.*I2") { $deviceType = "Network" }
-            elseif ($device.Name -match "USB|xHCI|EHCI") { $deviceType = "USB" }
-            elseif ($device.Name -match "Audio|Sound|Realtek.*Audio") { $deviceType = "Audio" }
-            
-            $devices += [PSCustomObject]@{
-                Name = $device.Name
-                DeviceID = $device.DeviceID
-                Type = $deviceType
-                MSISupported = $msiSupported
-                MSIEnabled = $msiEnabled
-                MessageLimit = $messageLimit
-                AffinityPolicy = $affinityPolicy
-                AffinityMask = $affinityMask
-                Status = $device.Status
-            }
-        }
+        $property=@(Get-PnpDeviceProperty -InstanceId $DeviceID -KeyName '{3AB22E31-8264-4B4E-9AF5-A8D2D8E33E62} 14' -ErrorAction Stop)
+        if($property.Count -ne 1 -or [string]$property[0].Type -ne 'UInt32' -or $property[0].Data -isnot [uint32]){return $result}
+        [uint32]$bits=$property[0].Data
+        if($bits -eq 0 -or ($bits -band 0xFFFFFFF8) -ne 0){return $result}
+        $result.Known=$true;$result.Bits=$bits;$result.Line=(($bits -band 1) -ne 0);$result.MSI=(($bits -band 2) -ne 0);$result.MSIX=(($bits -band 4) -ne 0)
+        $result.Message='Hardwarefähigkeit laut Windows; die aktuell aktive Interruptart ist unbekannt.'
+    } catch { }
+    return $result
+}
+function Invoke-TGFIndividualDeviceMSI {
+    [CmdletBinding()]param([Parameter(Mandatory)][string]$DeviceID,[Parameter(Mandatory)][bool]$Enable,
+        [ValidateSet('Preview','Apply','Undo')][string]$Action='Preview',[string]$Stamp,[switch]$Confirmed)
+    try {
+        if($DeviceID -notmatch '^PCI\\[A-Za-z0-9_&.:-]+\\[A-Za-z0-9_&.:-]+$'){throw 'Ungültige PCI-Geräte-ID.'}
+        $device=@(Get-PnpDevice -InstanceId $DeviceID -ErrorAction Stop | Where-Object {$_.InstanceId -ieq $DeviceID -and $_.Status -eq 'OK'})
+        if($device.Count -ne 1){throw 'Gerät nicht eindeutig oder nicht betriebsbereit.'}
+        $cap=Get-TGFPCIInterruptCapability -DeviceID $DeviceID
+        $path="HKLM:\SYSTEM\CurrentControlSet\Enum\$DeviceID\Device Parameters\Interrupt Management\MessageSignaledInterruptProperties"
+        $plan=@([pscustomobject]@{Path=$path;Name='MSISupported';Exists=$true;Kind='DWord';Value=$(if($Enable){1}else{0})})
+        $before=Read-TGFRegistryValue $plan[0]
+        if(!$before.Exists -or $before.Kind -ne 'DWord' -or $before.Value -notin @(0,1)){throw 'Keine vorhandene gültige MSISupported-DWORD-Treibervorgabe; keine Änderung möglich.'}
+        $sha=[Security.Cryptography.SHA256]::Create()
+        try{$digest=([BitConverter]::ToString($sha.ComputeHash([Text.Encoding]::UTF8.GetBytes($DeviceID.ToUpperInvariant())))).Replace('-','').Substring(0,20)}finally{$sha.Dispose()}
+        $id='TGF-MSI-'+$digest+'-'+[int]$Enable
+        $saved=Test-Path -LiteralPath (Join-Path $script:Config.BackupPath "$id.clixml")
+        $raw=$id+'|'+$before.Kind+'|'+$before.Value+'|'+$saved+'|'+$cap.Known+'|'+$cap.Bits
+        $sha=[Security.Cryptography.SHA256]::Create()
+        try{$token=([BitConverter]::ToString($sha.ComputeHash([Text.Encoding]::UTF8.GetBytes($raw)))).Replace('-','')}finally{$sha.Dispose()}
+        $message="Gerät: $($device[0].FriendlyName)`n$DeviceID`nMSI-Fähigkeit laut Windows: $(if($cap.Known){$cap.MSI}else{'unbekannt'}); MSI-X: $(if($cap.Known){$cap.MSIX}else{'unbekannt'}). Aktive Interruptart: unbekannt.`nAktuelle MSISupported-Vorgabe: $($before.Value); gewählte Vorgabe: $([int]$Enable). Sicherung vorhanden: $saved.`nTreiber und Windows entscheiden über die effektive Interruptart; Neustart kann erforderlich sein."
+        $unchanged=([int]$before.Value -eq [int]$Enable)
+        if(!$saved -and $unchanged){$message+="`nDie gewählte Vorgabe ist bereits gesetzt."}
+        if($Action -eq 'Preview'){return [pscustomobject]@{Success=$true;Changed=$false;Message=$message;Stamp=$token;HasBackup=$saved;CanApply=($cap.Known -and $cap.MSI -and !$unchanged -and !$saved)}}
+        if(!$Confirmed -or !$Stamp -or $Stamp -cne $token){throw 'Bestätigung fehlt oder Vorschau ist veraltet.'}
+        if($Action -eq 'Apply' -and !$saved -and $unchanged){return [pscustomobject]@{Success=$true;Changed=$false;Message=$message;HasBackup=$false;CanApply=$false}}
+        if($Action -eq 'Apply' -and (!$cap.Known -or !$cap.MSI)){throw 'Windows meldet keine eindeutig nachgewiesene MSI-Fähigkeit. Keine Änderung.'}
+        if($Action -eq 'Apply' -and $saved){throw 'Für diese Auswahl existiert bereits eine Sicherung. Erst rückgängig machen.'}
+        if($Action -eq 'Undo' -and !$saved){throw 'Keine passende Sicherung für diese Geräte- und Vorgabewahl vorhanden.'}
+        Assert-TGFWriteAccess
+        Invoke-TGFRegistryChange -Id $id -Plan $plan -Undo:($Action -eq 'Undo')
+        return [pscustomobject]@{Success=$true;Changed=$true;Message="MSI-Registry-Vorgabe rückgelesen und $(if($Action -eq 'Undo'){'zurückgenommen'}else{'geschrieben'}). $message";Stamp='';HasBackup=($Action -ne 'Undo');CanApply=$false}
+    } catch {return [pscustomobject]@{Success=$false;Changed=$false;Message=$_.Exception.Message;Stamp='';HasBackup=$false;CanApply=$false}}
+}
+function Get-TGFMSIXStatus {
+    [CmdletBinding()]param()
+    $devices=@()
+    $pci=@(Get-CimInstance -ClassName Win32_PnPEntity -ErrorAction Stop|Where-Object {$_.DeviceID -match '^PCI\\'})
+    foreach($device in $pci){
+        $devicePath="HKLM:\SYSTEM\CurrentControlSet\Enum\$($device.DeviceID)\Device Parameters\Interrupt Management\MessageSignaledInterruptProperties"
+        $affinityPath="HKLM:\SYSTEM\CurrentControlSet\Enum\$($device.DeviceID)\Device Parameters\Interrupt Management\Affinity Policy"
+        $request='Unbekannt';$limit=$null;$errorDetail=$null;$policy='Unbekannt';$mask='Unbekannt'
+        try{
+            $props=Get-ItemProperty -LiteralPath $devicePath -ErrorAction Stop
+            $setting=$props.PSObject.Properties['MSISupported']
+            if(!$setting){$request='Nicht gesetzt'}elseif($setting.Value -eq 1){$request='MSI angefordert'}elseif($setting.Value -eq 0){$request='MSI nicht angefordert'}else{$request='Ungültiger Wert'}
+            $limitProp=$props.PSObject.Properties['MessageNumberLimit'];if($limitProp){$limit=$limitProp.Value}
+        }catch [System.Management.Automation.ItemNotFoundException]{$request='Nicht gesetzt'}catch{$errorDetail=$_.Exception.Message}
+        try{
+            $ap=Get-ItemProperty -LiteralPath $affinityPath -ErrorAction Stop
+            if($null -ne $ap.PSObject.Properties['DevicePolicy']){$policy=[string]$ap.DevicePolicy}else{$policy='Nicht gesetzt'}
+            if($null -ne $ap.PSObject.Properties['AssignmentSetOverride']){
+                $bytes=$ap.AssignmentSetOverride
+                if($bytes -is [byte[]] -and $bytes.Length -le 8 -and $bytes.Length -gt 0){$full=[byte[]]::new(8);[array]::Copy($bytes,$full,$bytes.Length);$mask='0x'+[BitConverter]::ToUInt64($full,0).ToString('X')}else{$mask='Ungültig oder unbekannt'}
+            }else{$mask='Nicht gesetzt'}
+        }catch [System.Management.Automation.ItemNotFoundException]{$policy='Nicht gesetzt';$mask='Nicht gesetzt'}catch{}
+        $type='Other'
+        if($device.Name -match 'NVIDIA|AMD|Radeon|GeForce|Intel.*Graphics'){$type='GPU'}
+        elseif($device.Name -match 'NVMe|SSD|AHCI|Storage'){$type='Storage'}
+        elseif($device.Name -match 'Network|Ethernet|Wi-Fi'){$type='Network'}
+        elseif($device.Name -match 'USB|xHCI|EHCI'){$type='USB'}
+        elseif($device.Name -match 'Audio|Sound'){$type='Audio'}
+        $cap=Get-TGFPCIInterruptCapability -DeviceID $device.DeviceID
+        $devices += [pscustomobject]@{Name=$device.Name;DeviceID=$device.DeviceID;Type=$type;MSIRequested=$request;MSISupported=$cap.MSI;MSIEnabled=$null;MSIXSupported=$cap.MSIX;InterruptCapabilityKnown=$cap.Known;LineSupported=$cap.Line;MessageLimit=$limit;AffinityPolicy=$policy;AffinityMask=$mask;Status=$device.Status;Error=$errorDetail;Note='Fähigkeit laut Windows, falls verfügbar; aktive Interruptart unbekannt.'}
     }
-    catch {
-        Write-Warning "MSI-X scan error: $_"
-    }
-    
-    return $devices | Sort-Object Type, Name
+    return $devices|Sort-Object Type,Name
 }
 
 function Get-TGFInterruptMap {
@@ -1899,12 +1698,12 @@ function Get-TGFInterruptMap {
             $map.Core0LoadPercent = $core0Percent
             
             if ($core0Percent -gt 50) {
-                $map.Warning = "Core 0 handles $core0Percent% of all interrupts - consider enabling ThreadDpcEnable or LBSPolicy"
+                $map.Warning = "Prozessor 0 meldet $core0Percent% der erfassten Interrupts. Daraus folgt keine automatisch geeignete Änderung."
             }
         }
         
         $criticalDevices = Get-TGFMSIXStatus | Where-Object { $_.Type -in @("GPU", "Storage", "Network", "USB") }
-        $map.CriticalDevices = $criticalDevices | Select-Object Name, Type, MSIEnabled, AffinityPolicy, AffinityMask
+        $map.CriticalDevices = $criticalDevices | Select-Object Name, Type, MSIRequested, AffinityPolicy, AffinityMask
     }
     catch {
         Write-Warning "Interrupt map error: $_"
@@ -1914,80 +1713,9 @@ function Get-TGFInterruptMap {
 }
 
 function Set-TGFDeviceMSI {
-    <#
-    .SYNOPSIS
-        Enable or configure MSI for a specific device
-    .PARAMETER DeviceID
-        Full PCI device ID
-    .PARAMETER Enable
-        Enable MSI (default: true)
-    .PARAMETER MessageLimit
-        Optional message limit (1, 2, 4, 8, 16, 32)
-    #>
-    [CmdletBinding()]
-    param(
-        [Parameter(Mandatory)]
-        [string]$DeviceID,
-        [bool]$Enable = $true,
-        [int]$MessageLimit = 0
-    )
-    
-    $basePath = "HKLM:\SYSTEM\CurrentControlSet\Enum\$DeviceID\Device Parameters\Interrupt Management\MessageSignaledInterruptProperties"
-    
-    try {
-        if (-not (Test-Path $basePath)) {
-            New-Item -Path $basePath -Force | Out-Null
-        }
-        
-        Set-ItemProperty -Path $basePath -Name "MSISupported" -Value ([int]$Enable) -Type DWord -Force
-        
-        if ($MessageLimit -gt 0) {
-            Set-ItemProperty -Path $basePath -Name "MessageNumberLimit" -Value $MessageLimit -Type DWord -Force
-        }
-        
-        return @{
-            Success = $true
-            DeviceID = $DeviceID
-            MSIEnabled = $Enable
-            MessageLimit = $MessageLimit
-            Message = "MSI configuration updated. Reboot required."
-        }
-    }
-    catch {
-        return @{
-            Success = $false
-            Error = $_.Exception.Message
-        }
-    }
+    [CmdletBinding()]param([Parameter(Mandatory)][string]$DeviceID,[bool]$Enable=$true,[int]$MessageLimit=0)
+    return @{Success=$false;Error='Die frühere pauschale MSI-Änderung ist gesperrt. Gerätefähigkeit, Treiberdokumentation und Rücknahme müssen einzeln geprüft werden. Es wurde nichts geändert.'}
 }
-
-# ═══════════════════════════════════════════════════════════════════════════════
-# MSR (MODEL SPECIFIC REGISTER) TOOLS
-# ═══════════════════════════════════════════════════════════════════════════════
-
-$script:MSRDefinitions = @{
-    # Power Management MSRs
-    0x1FC = @{ Name = "MSR_POWER_CTL"; Description = "Power Control"; Vendor = "Intel" }
-    0xE2  = @{ Name = "MSR_PKG_CST_CONFIG_CONTROL"; Description = "C-State Config"; Vendor = "Intel" }
-    0x1A0 = @{ Name = "IA32_MISC_ENABLE"; Description = "Misc Features Enable"; Vendor = "Intel" }
-    0x19A = @{ Name = "IA32_CLOCK_MODULATION"; Description = "Clock Modulation"; Vendor = "Intel" }
-    0x1B0 = @{ Name = "IA32_ENERGY_PERF_BIAS"; Description = "Energy Performance Bias"; Vendor = "Intel" }
-    0x770 = @{ Name = "IA32_PM_ENABLE"; Description = "HWP Enable"; Vendor = "Intel" }
-    0x774 = @{ Name = "IA32_HWP_REQUEST"; Description = "HWP Request"; Vendor = "Intel" }
-    
-    # AMD MSRs
-    0xC0010015 = @{ Name = "HWCR"; Description = "Hardware Configuration"; Vendor = "AMD" }
-    0xC001102A = @{ Name = "CPPC_CAP"; Description = "CPPC Capability"; Vendor = "AMD" }
-    0xC00102B0 = @{ Name = "CU_PSTATE_LIMIT"; Description = "P-State Limit"; Vendor = "AMD" }
-    
-    # Common MSRs
-    0x10  = @{ Name = "IA32_TIME_STAMP_COUNTER"; Description = "TSC"; Vendor = "Common" }
-    0x1B  = @{ Name = "IA32_APIC_BASE"; Description = "APIC Base"; Vendor = "Common" }
-    0xCE  = @{ Name = "MSR_PLATFORM_INFO"; Description = "Platform Info"; Vendor = "Intel" }
-}
-
-# Add-Type for MSR access via kernel
-$script:MSRTypeAdded = $false
 
 function Initialize-TGFMSRAccess {
     <#
