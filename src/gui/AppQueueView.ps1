@@ -20,6 +20,7 @@ function Show-TGFAppQueue {
  if($Owner){$w.Owner=$Owner};$w.MaxHeight=[Windows.SystemParameters]::WorkArea.Height
  $ui=@{};foreach($n in 'Search','Apps','Only','ClearSelection','Inventory','Updates','SelectUpdates','Presets','InventoryFilter','Action','Scope','Run','Stop','Import','Export','Status','Results'){$ui[$n]=$w.FindName($n)}
  $catalog=Get-TGFQueueCatalog
+ $queueOrder=${function:Get-TGFQueueOrder}
  $state=@{Worker=$null;Handle=$null;Sync=$null;Selection=@{};Only=$false;Refreshing=$false;Inventory=$null;Mode=$null}
  $state.Locations=@{}
  $state.Versions=@{}
@@ -249,15 +250,19 @@ function Show-TGFAppQueue {
   }
   while($state.Sync.Results.Count){$row=$state.Sync.Results.Dequeue();$ui.Results.AppendText("$($row.Name) · $($row.Id) · $($row.Status)"+[Environment]::NewLine)}
   $ui.Status.Text="$($state.Sync.Current) / $($state.Sync.Total) · $($state.Sync.Name)"
+  if($state.Sync.PackageStarted -and ([datetime]::UtcNow-$state.Sync.PackageStarted).TotalSeconds -ge 60){
+   $ui.Status.Text+=$(if($vendorEnglish){' · Still waiting for WinGet. Check for installer prompts behind this window.'}else{' · Warte auf WinGet. Prüfe, ob hinter diesem Fenster ein Installer auf deine Eingabe wartet.'})
+  }
   if(-not $state.Handle.IsCompleted){return}
   $timer.Stop()
   try{$null=$state.Worker.EndInvoke($state.Handle);while($state.Sync.Results.Count){$row=$state.Sync.Results.Dequeue();$ui.Results.AppendText("$($row.Name) · $($row.Id) · $($row.Status)"+[Environment]::NewLine)};if($state.Worker.HadErrors){throw $state.Worker.Streams.Error[0]};$ui.Status.Text=$state.Sync.Message}
   catch{$ui.Status.Text="Fehler: $($_.Exception.Message)"}
-  finally{$state.Worker.Dispose();$state.Worker=$null;$state.Handle=$null;$state.Inventory=$null;$state.Selection=@{};$state.Locations=@{};$state.Versions=@{};$locationButton.IsEnabled=$true;$versionButton.IsEnabled=$true;$vendorButton.IsEnabled=$true;$state.Only=$false;$ui.Only.Content='Nur Auswahl';$ui.InventoryFilter.SelectedIndex=0;$ui.Run.IsEnabled=$true;$ui.Stop.IsEnabled=$false;foreach($n in 'Apps','Search','Only','ClearSelection','Inventory','Updates','SelectUpdates','Presets','InventoryFilter','Import','Export','Action','Scope'){$ui[$n].IsEnabled=$true};$state.Mode=$null;$message=$ui.Status.Text;& $refresh;$ui.Status.Text=$message+' · Inventar erneut prüfen.'}
+  finally{$state.Worker.Dispose();$state.Worker=$null;$state.Handle=$null;$state.Inventory=$null;$state.Selection=@{};$state.Locations=@{};$state.Versions=@{};$locationButton.IsEnabled=$true;$versionButton.IsEnabled=$true;$vendorButton.IsEnabled=$true;$state.Only=$false;$ui.Only.Content='Nur Auswahl';$ui.InventoryFilter.SelectedIndex=0;$ui.Run.IsEnabled=$true;$ui.Stop.IsEnabled=$false;foreach($n in 'Apps','Search','Only','ClearSelection','Inventory','Updates','SelectUpdates','Presets','InventoryFilter','Import','Export','Action','Scope'){$ui[$n].IsEnabled=$true};$state.Mode=$null;$message=$ui.Status.Text;& $refresh;$ui.Status.Text=$message+$(if($vendorEnglish){' · Refresh the inventory.'}else{' · Inventar erneut prüfen.'})}
  }.GetNewClosure())
  $ui.Run.Add_Click({
   $ids=@($state.Selection.Keys|Sort-Object);if(-not $ids.Count){$ui.Status.Text='Bitte mindestens eine App auswählen.';return}
   $action=@('install','upgrade','uninstall')[$ui.Action.SelectedIndex]
+  $ids=@(& $queueOrder -Ids $ids -Action $action)
   $scope=@('default','user','machine')[$ui.Scope.SelectedIndex]
   if($state.Versions.Count -and $ids.Count -ne 1){$ui.Status.Text='Bitte für eine gewählte Version nur eine App auswählen.';return}
   try {foreach($key in @($state.Locations.Keys)){if($key -notin $ids){$state.Locations.Remove($key)}};foreach($key in @($state.Versions.Keys)){if($key -notin $ids){$state.Versions.Remove($key)}};foreach($id in $ids){$null=Get-TGFQueueArguments -Id $id -Action $action -Scope $scope -Catalog $catalog -Location $state.Locations[$id] -Version $state.Versions[$id]}}
@@ -288,6 +293,13 @@ function Show-TGFAppQueue {
    foreach($id in $state.Locations.Keys){$info.Text+=$nl+"Folder for $id · $($state.Locations[$id])"}
    foreach($id in $state.Versions.Keys){$info.Text+=$nl+"Selected version for $id · $($state.Versions[$id]). Older releases may have security vulnerabilities."}
    if($action -eq 'uninstall'){$info.Text+=$nl+'Uninstalling may permanently delete app data. Review your selection. Each installer determines what can be recovered.'}
+  }
+  if($action -eq 'install' -and 'Guru3D.Afterburner' -in $ids){
+   if('Microsoft.VCRedist.2015+.x86' -in $ids){
+    $info.Text+=$nl+$(if($vendorEnglish){'The selected Visual C++ x86 runtime will run before MSI Afterburner.'}else{'Die gewählte Visual-C++-Laufzeit für x86 wird vor MSI Afterburner installiert.'})
+   }else{
+    $info.Text+=$nl+$(if($vendorEnglish){'MSI Afterburner can fail to start without mfc140.dll. If the runtime is missing, cancel and also select Microsoft.VCRedist.2015+.x86.'}else{'MSI Afterburner kann ohne mfc140.dll nicht starten. Fehlt die Laufzeit, brich hier ab und wähle zusätzlich Microsoft.VCRedist.2015+.x86.'})
+   }
   }
   [Windows.Controls.DockPanel]::SetDock($info,'Top');$null=$layout.Children.Add($info)
   $buttons=[Windows.Controls.WrapPanel]::new();$buttons.Margin='0,12,0,0'

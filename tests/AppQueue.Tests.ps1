@@ -160,3 +160,9 @@ $rejected=$false
 try {Merge-TGFAppPresetSelection -Selection @() -Rows @([pscustomobject]@{Id='Unknown.Bad';Included=$true}) -Mode Replace -Catalog $c}catch{$rejected=$true}
 if(-not $rejected){throw 'Unknown merged ID accepted'}
 'PASS curated profiles, schema validation, selection add/replace and inventory-dependent skip'
+$runOrder=@('7zip.7zip','Guru3D.Afterburner','Mozilla.Firefox','Microsoft.VCRedist.2015+.x86')
+$ordered=@(Get-TGFQueueOrder -Ids $runOrder -Action install)
+if(($ordered -join ',') -cne '7zip.7zip,Microsoft.VCRedist.2015+.x86,Guru3D.Afterburner,Mozilla.Firefox'){throw 'Visual C++ runtime must precede Afterburner when selected'}
+if(@(Get-TGFQueueOrder -Ids @('Guru3D.Afterburner') -Action install).Count -ne 1){throw 'Unrequested dependency added'}
+foreach($a in 'upgrade','uninstall'){if((@(Get-TGFQueueOrder -Ids $runOrder -Action $a) -join ',') -cne ($runOrder -join ',')){throw 'Non-install order changed'}}
+'PASS selected runtime before Afterburner without changing the selection'

@@ -230,6 +230,19 @@ function Test-TGFQueueInstalled {
   return $proc.ExitCode -eq 0 -and $out.Result -match ('(?i)(^|\s)'+[regex]::Escape($Id)+'(\s|$)')
  }finally{$proc.Dispose()}
 }
+function Get-TGFQueueOrder {
+ param([string[]]$Ids,[string]$Action)
+ # Do not add a package implicitly. Keep unrelated items in their original order.
+ if($Action -ne 'install'){return $Ids}
+ $runtime='Microsoft.VCRedist.2015+.x86'
+ $app=[array]::IndexOf($Ids,'Guru3D.Afterburner')
+ $vc=[array]::IndexOf($Ids,$runtime)
+ if($app -lt 0 -or $vc -le $app){return $Ids}
+ for($i=0;$i -lt $Ids.Count;$i++){
+  if($i -eq $app){$runtime}
+  if($i -ne $vc){$Ids[$i]}
+ }
+}
 function Start-TGFAppQueue {
  param([string[]]$Ids,[ValidateSet('install','upgrade','uninstall')][string]$Action,[ValidateSet('default','user','machine')][string]$Scope,[hashtable]$Sync,[switch]$Unattended,[hashtable]$Inventory,[hashtable]$Locations=@{},[hashtable]$Versions=@{})
  $catalog=Get-TGFQueueCatalog
@@ -243,11 +256,13 @@ function Start-TGFAppQueue {
   if(-not $Inventory){throw 'Zuerst ein eindeutiges Inventar erfassen.'}
   $null=Test-TGFAppQueueRemoval -Ids $Ids -Inventory $Inventory -Catalog $catalog -Scope $Scope
  }
+ $Ids=@(Get-TGFQueueOrder -Ids $Ids -Action $Action)
  $command=Get-TGFParityWinGet
  $Sync.Total=$Ids.Count;$Sync.Current=0;$failed=0;$uncertain=0;$already=0
  foreach($id in $Ids){
   if($Sync.CancelRequested){break}
   $Sync.Name=$catalog[$id].Name
+  $Sync.PackageStarted=[datetime]::UtcNow
   $arguments=Get-TGFQueueArguments $id $Action $Scope $catalog -Location $Locations[$id] -Version $Versions[$id]
   if($Unattended){$arguments+=@('--disable-interactivity','--silent');if($Action -eq 'install'){$arguments+='--no-upgrade'}}
   $code=$null;$verified=$false;$process=$null;$portable=$null
