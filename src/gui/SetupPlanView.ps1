@@ -87,8 +87,8 @@ function Show-TGFSetupPlan {
  $ui.Preview.Add_Click({& $start $false}.GetNewClosure())
  $ui.Apply.Add_Click({
   if($state.Worker -or -not $state.Hash){return}
-  $warning='Der geprüfte Plan wird angewendet. App-Installationen und App-Entfernungen können irreversibel sein und bei der Entfernung Daten löschen. Einstellungen benötigen gegebenenfalls Administratorrechte und einen Neustart. Die Ausführung erfolgt schrittweise. Nach Schritt abbrechen hält einen laufenden Einzelschritt nicht vorzeitig an. Fortfahren?'
-  if([Windows.MessageBox]::Show($w,$warning,'Setup-Plan anwenden','YesNo','Warning','No') -ne 'Yes'){return}
+  $warning=$(if(('TgfLanguage' -as [type]) -and [TgfLanguage]::English){'Apply the reviewed plan? App installations and removals can be irreversible, and removals may delete data. Settings may require administrator rights and a restart. Execution proceeds step by step. Cancelling after a step does not stop a step already in progress.'}else{'Der geprüfte Plan wird angewendet. App-Installationen und App-Entfernungen können irreversibel sein und bei der Entfernung Daten löschen. Einstellungen benötigen gegebenenfalls Administratorrechte und einen Neustart. Die Ausführung erfolgt schrittweise. Nach Schritt abbrechen hält einen laufenden Einzelschritt nicht vorzeitig an. Fortfahren?'})
+  if([Windows.MessageBox]::Show($w,$warning,$(if(('TgfLanguage' -as [type]) -and [TgfLanguage]::English){'Apply setup plan'}else{'Setup-Plan anwenden'}),'YesNo','Warning','No') -ne 'Yes'){return}
   & $start $true
  }.GetNewClosure())
  $ui.Cancel.Add_Click({if($state.Worker){$state.Sync.CancelRequested=$true;$ui.Cancel.IsEnabled=$false;$ui.Status.Text='Abbruch nach dem laufenden Schritt angefordert.'}}.GetNewClosure())

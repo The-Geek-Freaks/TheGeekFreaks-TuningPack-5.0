@@ -122,6 +122,29 @@ $conflict='HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\DataCollecti
 $script:reg[$conflict]=@{Exists=$true;Kind='DWord';Value=3}
 $pre=Invoke-TGFParityServices WPFTweaksTelemetry Preview
 if(!$pre.Success -or $pre.CanApply -or $pre.Message -notmatch 'Abweichende Richtlinie' -or $pre.Changed){throw 'Policy conflict missing from preview'}
+$options=@((Get-TGFParityServices|Where-Object Key -eq 'WPFTweaksTelemetry').Options)
+if(($options -join '|') -cne 'Standard|Nur mein Konto'){throw 'Telemetry variant list mismatch'}
+$accountPlan=Get-TGFParitySvcDefinition -Key WPFTweaksTelemetry -Option 'Nur mein Konto'
+if(!$accountPlan.Registry.Count -or $accountPlan.Services.Count -or $accountPlan.Defender -or @($accountPlan.Registry|Where-Object {$_.Path -notlike 'HKCU:\*' -or $_.Path -match '\\Policies\\'}).Count){throw 'Account variant exceeded scope'}
+$account=Invoke-TGFParityServices WPFTweaksTelemetry Preview -Option 'Nur mein Konto'
+if(!$account.Success -or !$account.CanApply -or $account.Message -notmatch 'Keine Dienste' -or $script:defender -ne 1){throw 'Account preview did not preserve system policy'}
+$account=Invoke-TGFParityServices WPFTweaksTelemetry Apply -Option 'Nur mein Konto' -Confirmed
+if(!$account.Success -or !$account.Changed -or $script:reg[$conflict].Value -ne 3 -or $script:defender -ne 1){throw "Account apply failed: $($account.Message)"}
+$wrong=Invoke-TGFParityServices WPFTweaksTelemetry Undo -Option Standard -Confirmed
+if($wrong.Success -or !$script:anchor){throw 'Standard undo claimed account snapshot'}
+$standardPreview=Invoke-TGFParityServices WPFTweaksTelemetry Preview -Option Standard
+if(!$standardPreview.Success -or $standardPreview.CanApply -or $standardPreview.HasBackup){throw 'Standard preview claimed account snapshot'}
+$external=$accountPlan.Registry[0];$externalKey=$external.Path+'|'+$external.Name
+$script:reg[$externalKey]=@{Exists=$true;Kind='DWord';Value=9}
+$blockedUndo=Invoke-TGFParityServices WPFTweaksTelemetry Undo -Option 'Nur mein Konto' -Confirmed
+if($blockedUndo.Success -or !$script:anchor -or $script:reg[$externalKey].Value -ne 9){throw 'Account undo overwrote external change'}
+$script:reg[$externalKey]=$external
+$accountUndo=Invoke-TGFParityServices WPFTweaksTelemetry Undo -Option 'Nur mein Konto' -Confirmed
+if(!$accountUndo.Success -or $script:anchor -or $script:reg[$conflict].Value -ne 3 -or $script:reg.Count -ne 1){throw "Account undo failed: $($accountUndo.Message)"}
+function Assert-TGFParitySvcUnmanaged {throw 'Mock managed device'}
+$managed=Invoke-TGFParityServices WPFTweaksTelemetry Apply -Option 'Nur mein Konto' -Confirmed
+if($managed.Success -or $script:anchor -or $script:reg.Count -ne 1){throw 'Managed-device gate bypassed'}
+function Assert-TGFParitySvcUnmanaged {}
 $script:reg.Remove($conflict)
 $one=@(Invoke-TGFParityServices WPFTweaksTelemetry Apply -Confirmed);if($one.Count -ne 1 -or $one[0] -isnot [pscustomobject]){throw 'Action emitted unexpected output'};$telemetry=$one[0]
 if(-not $telemetry.Success -or $script:defender -ne 2 -or $script:reg.Count -ne 13){throw "Telemetry failed: $($telemetry.Message)"}

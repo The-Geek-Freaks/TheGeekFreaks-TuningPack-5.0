@@ -90,7 +90,7 @@ function Show-TGFExperimentView {
     $ui.Begin.Add_Click({
         $s=$state.Current
         $target=[int]$ui.Target.SelectedItem
-        if ([Windows.MessageBox]::Show("Drei CPU-Testphasen ausführen? $($ui.Setting.SelectedItem.Label) wechselt zeitweise von $($s.Value) auf $target. Der Originalwert wird vorher gesichert.",'TGF 5.0','YesNo','Question','No') -ne 'Yes') {return}
+        if ([Windows.MessageBox]::Show($(if(('TgfLanguage' -as [type]) -and [TgfLanguage]::English){"Run three CPU test phases? $($ui.Setting.SelectedItem.Label) will temporarily change from $($s.Value) to $target. The original value will be backed up first."}else{"Drei CPU-Testphasen ausführen? $($ui.Setting.SelectedItem.Label) wechselt zeitweise von $($s.Value) auf $target. Der Originalwert wird vorher gesichert."}),'TGF 5.0','YesNo','Question','No') -ne 'Yes') {return}
         $ui.Begin.IsEnabled=$false; $ui.Setting.IsEnabled=$false; $ui.Target.IsEnabled=$false; $ui.Stop.IsEnabled=$true
         foreach ($k in 'A','B','Control') { $ui[$k].Text='–'; $ui[$k].ToolTip=$null }
         $state.Sync=[hashtable]::Synchronized(@{CancelRequested=$false;Message='Starte Messreihe…'})
@@ -111,7 +111,7 @@ function Show-TGFExperimentView {
         if ($state.Worker) { $eventArgs.Cancel=$true; $state.Sync.CancelRequested=$true; $ui.Status.Text='Warte auf sichere Rücknahme…' }
     })
     $ui.Restore.Add_Click({
-        if ([Windows.MessageBox]::Show('Gespeicherten Wert des Energieplans wiederherstellen?', 'TGF 5.0', 'YesNo','Question','No') -ne 'Yes') { return }
+        if ([Windows.MessageBox]::Show($(if(('TgfLanguage' -as [type]) -and [TgfLanguage]::English){'Restore the saved power plan value?'}else{'Gespeicherten Wert des Energieplans wiederherstellen?'}), 'TGF 5.0', 'YesNo','Question','No') -ne 'Yes') { return }
         try { Restore-TGFTrial; $ui.Status.Text='Ausgangswert geprüft und wiederhergestellt.' }
         catch { $ui.Status.Text="Rücknahme fehlgeschlagen: $_" }
         Refresh-Experiment

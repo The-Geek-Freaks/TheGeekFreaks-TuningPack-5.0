@@ -72,6 +72,12 @@ Der Katalog enthält Beschreibungen, Qualitätsangaben und eine Vorschau für un
 
 Für viele unterstützte Änderungen speichert TGF den ursprünglichen Zustand. **Nicht jede Aktion lässt sich automatisch zurücknehmen.** App-Entfernungen, Bereinigungen, externe Installer und bestimmte Systemoperationen können eigene Folgen haben. Der jeweilige Dialog und das [Handbuch](docs/Handbuch.md#rücknahme-und-ältere-profile) beschreiben den Rückweg.
 
+### Wenn eine Installation scheitert
+
+Wähle unter **Apps & Warteschlange** genau eine App und **Installieren**. Für AIMP, ES-DE, TeamSpeak 6 Beta, Internet Download Manager, Virtual Desktop Streamer, Process Explorer und HxD gibt es zusätzlich **Alternative Quelle prüfen**. Du siehst Quelle, Version und Prüfsumme vor dem Download. TGF fragt vor dem Öffnen des Setups erneut. Bei einer geänderten Datei bricht die Prüfung ab. Process Explorer bleibt portabel.
+
+**Rücknahme in Windows** hängt von der jeweiligen Aktion ab. Unter **WinUtil-Aktionen** gibt es 120 Aktionen mit 314 Auswahlmöglichkeiten. **Diagnose und Telemetrie → Nur mein Konto** lässt Dienste und Systemrichtlinien unangetastet. Bei Windows-Komponenten zeigt die Vorschau mögliche Abhängigkeiten. TGF fragt vor dem Entfernen zusätzlich aktivierter Komponenten gesondert nach. [Grenzen und Wiederherstellung](docs/Handbuch.md#installation-und-wiederherstellung)
+
 ### Netzwerk nach Bedarf
 
 Der DNS-Vergleich umfasst **31 Anbieterprofile**. Den verschlüsselten Abruf über HTTPS kannst du separat mit sechs Anbietern testen. Das Netzwerklabor bietet **25 Adapterprofile**. Nur eindeutig vom Treiber gemeldete Optionen werden zur Einzeländerung angeboten. Das getrennte TCP- und UDP-Labor enthält **14 globale Optionen**. Experimentelle Werte können die Verbindung oder Leistung beeinträchtigen. Prüfe Ziel, Vorschau und Sicherung vor jeder Änderung.

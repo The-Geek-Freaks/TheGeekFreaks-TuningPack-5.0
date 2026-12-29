@@ -47,13 +47,13 @@ function Show-TGFInputPrecision {
   if(-not $item -or $null -eq $state.Current){return}
   [uint32]$target=0
   if(-not [uint32]::TryParse($ui.Target.Text,[ref]$target) -or $target -lt $item.Min -or $target -gt $item.Max){$ui.Status.Text='Bitte einen ganzzahligen Wert im angezeigten Bereich eingeben.';return}
-  if([Windows.MessageBox]::Show($w,"$($item.Title): $($state.Current) → $target $($item.Unit). Anwenden?",'Windows-Wert','YesNo','Question','No') -ne 'Yes'){return}
+  if([Windows.MessageBox]::Show($w,$(if(('TgfLanguage' -as [type]) -and [TgfLanguage]::English){"$($item.Title): $($state.Current) → $target $($item.Unit). Apply?"}else{"$($item.Title): $($state.Current) → $target $($item.Unit). Anwenden?"}),$(if(('TgfLanguage' -as [type]) -and [TgfLanguage]::English){'Windows value'}else{'Windows-Wert'}),'YesNo','Question','No') -ne 'Yes'){return}
   try{. $core;$null=Set-TGFInputPrecisionValue -Id $item.Id -Value $target -Expected $state.Current;& $refresh}
   catch {$msg=$_.Exception.Message;& $refresh;$ui.Status.Text=$msg}
  }.GetNewClosure())
  $ui.Undo.Add_Click({
   $item=$ui.Options.SelectedItem;if(-not $item){return}
-  if([Windows.MessageBox]::Show($w,"Ursprungswert für $($item.Title) wiederherstellen?",'Rücknahme','YesNo','Question','No') -ne 'Yes'){return}
+  if([Windows.MessageBox]::Show($w,$(if(('TgfLanguage' -as [type]) -and [TgfLanguage]::English){"Restore the original value for $($item.Title)?"}else{"Ursprungswert für $($item.Title) wiederherstellen?"}),$(if(('TgfLanguage' -as [type]) -and [TgfLanguage]::English){'Restore'}else{'Rücknahme'}),'YesNo','Question','No') -ne 'Yes'){return}
   try{. $core;$null=Undo-TGFInputPrecisionValue -Id $item.Id;& $refresh}catch{$msg=$_.Exception.Message;& $refresh;$ui.Status.Text=$msg}
  }.GetNewClosure())
  $ui.Options.SelectedIndex=0

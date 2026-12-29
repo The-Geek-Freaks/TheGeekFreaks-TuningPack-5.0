@@ -58,9 +58,14 @@ function Move-TGFParityUpdateComponent {
  return $target
 }
 function Invoke-TGFParityIpResetNative {
+ param([Parameter(Mandatory)][string]$ResetLog)
+ # netsh writes its own per-step log in addition to the captured console transcript.
+ if([IO.Path]::GetDirectoryName($ResetLog) -ine (Join-Path $env:LOCALAPPDATA 'TGF5\network-repair') -or
+    [IO.Path]::GetFileName($ResetLog) -cnotmatch '^netsh-[a-f0-9]{32}\.txt$' -or
+    (Test-Path -LiteralPath $ResetLog)){throw 'Ungültiges Ziel für das Windows-Protokoll.'}
  $exe=Join-Path ([Environment]::SystemDirectory) 'netsh.exe'
  $info=[Diagnostics.ProcessStartInfo]::new()
- $info.FileName=$exe;$info.Arguments='int ip reset';$info.UseShellExecute=$false;$info.CreateNoWindow=$true
+ $info.FileName=$exe;$info.Arguments='int ip reset "'+$ResetLog+'"';$info.UseShellExecute=$false;$info.CreateNoWindow=$true
  $info.RedirectStandardOutput=$true;$info.RedirectStandardError=$true
  $info.StandardOutputEncoding=[Text.Encoding]::GetEncoding([Globalization.CultureInfo]::CurrentCulture.TextInfo.OEMCodePage)
  $info.StandardErrorEncoding=$info.StandardOutputEncoding
@@ -75,14 +80,16 @@ function Invoke-TGFParityIpReset {
  $log=Join-Path $dir ('tcpip-'+[guid]::NewGuid().ToString('N')+'.log')
  $stream=[IO.File]::Open($log,[IO.FileMode]::CreateNew,[IO.FileAccess]::Write,[IO.FileShare]::None)
  try{
-  try{$r=Invoke-TGFParityIpResetNative;$text=[string]$r.Output}
+  $nativeLog=Join-Path $dir ('netsh-'+[guid]::NewGuid().ToString('N')+'.txt')
+  try{$r=Invoke-TGFParityIpResetNative -ResetLog $nativeLog;$text=[string]$r.Output}
   catch{$text='netsh konnte nicht vollständig ausgeführt werden: '+$_.Exception.Message;$r=[pscustomobject]@{ExitCode=-1}}
   $bytes=[Text.Encoding]::UTF8.GetBytes($text);$stream.Write($bytes,0,$bytes.Length);$stream.Flush($true)
  }finally{$stream.Dispose()}
  $hasOutput=-not [string]::IsNullOrWhiteSpace($text)
  $failed=$text -match '(?i)\b(failed|error|denied|fehler|fehlgeschlagen|verweigert)\b'
-  $denied=if($r.ExitCode -ne 0 -and $text -match '(?i)access\s+is\s+denied|zugriff\s+(?:wurde\s+)?verweigert'){' Windows meldet bei mindestens einem Schritt „Zugriff verweigert“; der Reset ist unvollständig. Windows-Berechtigungen und Protokoll prüfen.'}else{''}
-  return [pscustomobject]@{Success=($r.ExitCode -eq 0 -and $hasOutput -and -not $failed);Changed=$true;Message=('TCP/IP-Reset Exitcode '+$r.ExitCode+'.'+$denied+' Neustart kann erforderlich sein; ein funktionierendes Netzwerk ist nicht nachgewiesen. Vollständige Windows-Ausgabe auf Fehler prüfen: '+$log+'. '+$text)}
+ $logDetails=if([IO.File]::Exists($nativeLog)){' Windows-Protokoll: '+$nativeLog+'.'}else{''}
+ $denied=if($r.ExitCode -ne 0 -and $text -match '(?i)access\s+is\s+denied|zugriff\s+(?:wurde\s+)?verweigert'){' Windows meldet bei mindestens einem Schritt „Zugriff verweigert“; der Reset ist unvollständig. Windows-Berechtigungen und Protokoll prüfen.'}else{''}
+  return [pscustomobject]@{Success=($r.ExitCode -eq 0 -and $hasOutput -and -not $failed);Changed=$true;Message=('TCP/IP-Reset Exitcode '+$r.ExitCode+'.'+$denied+$logDetails+' Neustart kann erforderlich sein; ein funktionierendes Netzwerk ist nicht nachgewiesen. Vollständige Windows-Ausgabe auf Fehler prüfen: '+$log+'. '+$text)}
 }
 function Invoke-TGFParityNfsAdmin {
  param([switch]$Apply755)
@@ -409,7 +416,22 @@ function Test-TGFParityWuApiCom {
   if($session -and [Runtime.InteropServices.Marshal]::IsComObject($session)){[void][Runtime.InteropServices.Marshal]::ReleaseComObject($session)}
  }
 }
+function Test-TGFParityWuApiReady {
+ # Prove the registered COM interface works before touching this protected component.
+ $session=$null;$searcher=$null
+ try{
+  $session=New-Object -ComObject Microsoft.Update.Session -ErrorAction Stop
+  $searcher=$session.CreateUpdateSearcher()
+  $count=$searcher.GetTotalHistoryCount()
+  return ($count -is [int] -and $count -ge 0)
+ }catch{return $false}
+ finally{
+  if($searcher -and [Runtime.InteropServices.Marshal]::IsComObject($searcher)){[void][Runtime.InteropServices.Marshal]::ReleaseComObject($searcher)}
+  if($session -and [Runtime.InteropServices.Marshal]::IsComObject($session)){[void][Runtime.InteropServices.Marshal]::ReleaseComObject($session)}
+ }
+}
 function Invoke-TGFParityRegisterUpdateDlls {
+ $workingApi=$false
  $names=@('atl.dll','urlmon.dll','mshtml.dll','shdocvw.dll','browseui.dll','jscript.dll','vbscript.dll','scrrun.dll','msxml.dll','msxml3.dll','msxml6.dll','actxprxy.dll','softpub.dll','wintrust.dll','dssenh.dll','rsaenh.dll','gpkcsp.dll','sccbase.dll','slbcsp.dll','cryptdlg.dll','oleaut32.dll','ole32.dll','shell32.dll','initpki.dll','wuapi.dll','wuaueng.dll','wuaueng1.dll','wucltui.dll','wups.dll','wups2.dll','wuweb.dll','qmgr.dll','qmgrprxy.dll','wucltux.dll','muweb.dll','wuwebv.dll')
  $ok=0;$missing=0;$attempts=0;$skipped=[Collections.Generic.List[string]]::new();$failed=[Collections.Generic.List[string]]::new()
  foreach($name in $names){
@@ -420,16 +442,17 @@ function Invoke-TGFParityRegisterUpdateDlls {
    $signature=Get-AuthenticodeSignature -LiteralPath $path -ErrorAction Stop
    if($signature.Status -ne 'Valid' -or $signature.SignerCertificate.Subject -notmatch '(?i)(^|,\s*)O=Microsoft Corporation(,|$)'){throw 'Signatur nicht eindeutig Microsoft.'}
    if(-not (Test-TGFParityDllExport -Path $path)){$skipped.Add($name);continue}
+   if($name -eq 'wuapi.dll' -and (Test-TGFParityWuApiReady)){$workingApi=$true;continue}
    $attempts++;$code=Invoke-TGFParityRegisterDll -Path $path
    if($code -ne 0){throw ('Exitcode '+$code)}
    $ok++
   }catch{$failed.Add($name+': '+$_.Exception.Message)}
  }
- $diagnosis=''
+ $diagnosis=if($workingApi){' wuapi.dll war bereits registriert. Die Windows-Update-API hat den lokalen Verlauf gelesen. Keine erneute Registrierung dieser DLL.'}else{''}
  if(@($failed|Where-Object {$_ -match '^wuapi\.dll:'}).Count){
   $diagnosis=' '+(Test-TGFParityWuApiCom)+' Die wuapi-Registrierung bleibt als fehlgeschlagen ausgewiesen. regsvr32 /s liefert hier keinen detaillierten HRESULT; keine Ursache aus dem Prozess-Exitcode ableiten.'
  }
- return [pscustomobject]@{Success=($ok -gt 0 -and $failed.Count -eq 0);Changed=($attempts -gt 0);Message=('Registrierung: '+$ok+' erfolgreich, '+$missing+' nicht vorhanden, '+$skipped.Count+' ohne DllRegisterServer übersprungen ('+($skipped -join ', ')+'), '+$failed.Count+' fehlgeschlagen. '+($failed -join '; ')+'. Ein funktionierendes Update ist damit nicht bewiesen.'+$diagnosis)}
+ return [pscustomobject]@{Success=(($ok -gt 0 -or $workingApi) -and $failed.Count -eq 0);Changed=($attempts -gt 0);Message=('Registrierung: '+$ok+' erfolgreich, '+$missing+' nicht vorhanden, '+$skipped.Count+' ohne DllRegisterServer übersprungen ('+($skipped -join ', ')+'), '+$failed.Count+' fehlgeschlagen. '+($failed -join '; ')+'. Ein funktionierendes Update ist damit nicht bewiesen.'+$diagnosis)}
 }
 function Invoke-TGFParityBitsCancel {
  $jobs=@(Get-BitsTransfer -ErrorAction Stop)
@@ -728,7 +751,7 @@ function Get-TGFParityFeatureSummary {
  }
 }
 function Invoke-TGFParityFeatures {
- [CmdletBinding()]param([Parameter(Mandatory)][string]$Key,[ValidateSet('Preview','Apply','Undo')][string]$Action='Preview',[string]$Option='',[switch]$Confirmed)
+ [CmdletBinding()]param([Parameter(Mandatory)][string]$Key,[ValidateSet('Preview','Apply','Undo')][string]$Action='Preview',[string]$Option='',[switch]$Confirmed,[string]$PreviewToken='',[string]$ImplicitApproval='')
  try {
   $entry=@(Get-TGFParityFeatures | Where-Object Key -CEQ $Key)
   if($entry.Count -ne 1){throw 'Unbekannte Aktion.'}
@@ -753,18 +776,36 @@ function Invoke-TGFParityFeatures {
    }
     if($Key -eq 'WPFFeatureInstall' -or ($Key -eq 'WPFFeaturenfs' -and $Option -in 'Client','Client und Verwaltung')){
     $ids=@(Get-TGFParityFeatureIds $Key $Option)
-    $check=@(Get-TGFFeaturePreview -Ids $ids)
+    $source=if($Option -ceq 'NetFx3'){'[WindowsUpdate]'}else{''}
+    $check=@(Get-TGFFeaturePreview -Ids $ids -Source $source)
     $state=Format-TGFParityFeatureStatus $ids $check
+    $impact=@(Get-TGFFeatureImpactSnapshot -Ids $ids)
+    $token=Get-TGFFeatureImpactToken -Rows $impact
+    $possible=@($impact|Where-Object {$_.Id -notin $ids -and $_.Original -ne 'Enabled'})
+    if($possible.Count){$state+=[Environment]::NewLine+'Windows kann zusätzliche Komponenten aktivieren. Vorherigen Zustand sichern.'+[Environment]::NewLine+($possible.Id -join ', ')}
+    $implicit='';$names='';$resume=$false
     $pending=Test-Path -LiteralPath $script:TGFFeatureJournal
     $owned=$false
     if($pending){
      $record=Read-TGFFeatureSnapshot
       $legacyNfs=($Key -ceq 'WPFFeaturenfs' -and !$record.OwnerKey)
-      $owned=(@($record.Items|Where-Object {$_.Id -notin $ids -or $_.Original -ne 'Disabled'}).Count -eq 0 -and ($legacyNfs -or ($record.OwnerKey -ceq $Key -and $record.OwnerOption -ceq $Option -and $record.Selection -is [array] -and $record.Selection.Count -eq $ids.Count -and @(Compare-Object @($record.Selection) $ids -CaseSensitive).Count -eq 0)))
+      $owned=(@($record.Items|Where-Object {$_.Id -notin $ids -or $_.Original -notin 'Disabled','DisabledWithPayloadRemoved'}).Count -eq 0 -and ($legacyNfs -or ($record.OwnerKey -ceq $Key -and $record.OwnerOption -ceq $Option -and $record.Selection -is [array] -and $record.Selection.Count -eq $ids.Count -and @(Compare-Object @($record.Selection) $ids -CaseSensitive).Count -eq 0)))
+      if($owned){
+       $resume=$record.Phase -ceq 'ApplyPending' -and [string]$record.Source -ceq $source
+       if($resume){$state+=[Environment]::NewLine+'Aktivierung nach dem Neustart fortsetzen und prüfen.'}
+       $enabled=@($impact|Where-Object Original -eq Enabled|ForEach-Object Id)
+       $children=@($record.Impact|Where-Object {$_ -and $_.Id -in $record.OwnedImplicit -and $_.Id -in $enabled -and $_.Original -ne 'Enabled' -and $_.Id -notin $record.Items.Id})
+       if($children.Count){
+        $implicit=Get-TGFFeatureImpactToken -Rows $children
+        $names=$children.Id -join ', '
+        $state+=[Environment]::NewLine+'Mitaktivierte Komponenten vor Rücknahme separat bestätigen.'+[Environment]::NewLine+$names
+       }
+      }
       $note=if($owned){'Rücknahme deaktiviert nur gesicherte Komponenten. Aktive Abhängigkeiten prüfen; ein Neustart kann erforderlich sein.'}else{'Eine andere Auswahl ist gesichert. Prüfe Windows-Funktionen oder wähle die zugehörige Variante.'}
      $state+=[Environment]::NewLine+$note+' '+($record.Items.Id -join ', ')+' · '+$record.CreatedAt
     }
-    return [pscustomobject]@{Success=$true;Message=$state;CanApply=(!$pending -and @($check|Where-Object State -eq 'Disabled').Count -gt 0);HasBackup=$owned;Changed=$false}
+    $ready=$resume -or (!$pending -and @($check|Where-Object {$_.State -in 'Disabled','DisabledWithPayloadRemoved'}).Count -gt 0)
+    return [pscustomobject]@{Success=$true;Message=$state;CanApply=$ready;HasBackup=$owned;Changed=$false;PreviewToken=$token;ImplicitToken=$implicit;ImplicitNames=$names}
    }
    $state=Get-TGFParityFeatureSummary $Key $Option
    return [pscustomobject]@{Success=$true;Message=($e.Description+[Environment]::NewLine+$state);Changed=$false}
@@ -795,16 +836,21 @@ function Invoke-TGFParityFeatures {
     $ids=@(Get-TGFParityFeatureIds $Key $Option)
     if($Action -eq 'Undo'){
      $record=Read-TGFFeatureSnapshot
-     if(@($record.Items|Where-Object {$_.Id -notin $ids -or $_.Original -ne 'Disabled'}).Count){throw 'Sicherung passt nicht zur Feature-Auswahl.'}
+     if(@($record.Items|Where-Object {$_.Id -notin $ids -or $_.Original -notin 'Disabled','DisabledWithPayloadRemoved'}).Count){throw 'Sicherung passt nicht zur Feature-Auswahl.'}
      $wasEnabled=@(Get-TGFFeaturePreview -Ids $record.Items.Id|Where-Object State -eq 'Enabled').Count -gt 0
      try{
-       if($Key -eq 'WPFFeaturenfs' -and !$record.OwnerKey){$r=Undo-TGFFeatureSelection -NfsSelection $ids -Confirmed}
-       else{$r=Undo-TGFFeatureSelection -OwnedSelection $ids -OwnerKey $Key -OwnerOption $Option -Confirmed}
+       $rollback=@{Confirmed=$true;ExpectedImpact=$PreviewToken;ApproveImplicit=[bool]$ImplicitApproval;ExpectedImplicit=$ImplicitApproval}
+       if($Key -eq 'WPFFeaturenfs' -and !$record.OwnerKey){$rollback.NfsSelection=$ids}
+       else{$rollback.OwnedSelection=$ids;$rollback.OwnerKey=$Key;$rollback.OwnerOption=$Option}
+       $r=Undo-TGFFeatureSelection @rollback
+       if($r.NeedsImplicitApproval){return [pscustomobject]@{Success=$false;Message=$r.Message;Changed=$false}}
       return [pscustomobject]@{Success=[bool]$r.Success;Message=$r.Message;Changed=$wasEnabled}
      }catch{return [pscustomobject]@{Success=$false;Message=$_.Exception.Message;Changed=$true}}
     }
+    if($PreviewToken -cnotmatch '\A[A-F0-9]{64}\z'){throw 'Vorschau der betroffenen Komponenten erforderlich.'}
     $before=@(Get-TGFFeaturePreview -Ids $ids)
-     $r=Invoke-TGFFeatureSelection -Ids $ids -OwnerKey $Key -OwnerOption $Option -Confirmed
+    $resume=Test-Path -LiteralPath $script:TGFFeatureJournal
+    $r=Invoke-TGFFeatureSelection -Ids $ids -OwnerKey $Key -OwnerOption $Option -Confirmed -Continue:$resume -UseWindowsUpdate:($Option -ceq 'NetFx3') -ExpectedImpact $PreviewToken
     $changed=(@($r.Details | Where-Object { $null -ne $_ }).Count -gt 0 -or ($r.Success -and @($before|Where-Object State -ne 'Enabled').Count -gt 0))
     return [pscustomobject]@{Success=[bool]$r.Success;Message=([string]$r.Message + $(if($r.RestartNeeded){' Neustart erforderlich.'}else{''}));Changed=$changed}
    }
@@ -813,7 +859,8 @@ function Invoke-TGFParityFeatures {
     elseif($Option -eq 'Aktivieren'){$r=Set-TGFRegistryBackupOption -Confirmed}
     elseif($Option -eq 'Sicherung starten'){$r=Start-TGFRegistryBackupTask -Confirmed}
     else{throw 'Bitte eine RegBack-Aktion auswählen.'}
-    return [pscustomobject]@{Success=[bool]$r.Success;Message=[string]$r.Message;Changed=[bool]$r.Success}
+    $changed=if($Option -eq 'Sicherung starten'){[bool]$r.Started}else{[bool]$r.Success}
+    return [pscustomobject]@{Success=[bool]$r.Success;Message=[string]$r.Message;Changed=$changed}
    }
    'WPFFixesUpdate' {
     if($Action -eq 'Undo' -and $Option -ne 'WSUS-Clientkennungen zurücksetzen'){throw 'Nur die WSUS-Clientkennungen können automatisch zurückgenommen werden; bitte diese Option auswählen.'}

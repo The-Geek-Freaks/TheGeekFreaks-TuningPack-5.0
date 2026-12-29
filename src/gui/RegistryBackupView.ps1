@@ -18,27 +18,29 @@ function Show-TGFRegistryBackup {
  if($Owner){$w.Owner=$Owner}else{$w.WindowStartupLocation='CenterScreen'}
  $w.MaxHeight=[Windows.SystemParameters]::WorkArea.Height;$w.MaxWidth=[Windows.SystemParameters]::WorkArea.Width
  $ui=@{};foreach($n in 'Read','Enable','Undo','Run','Output','Status'){$ui[$n]=$w.FindName($n)}
+ $tr={param([string]$text) if('TgfLanguage' -as [type]){return [TgfLanguage]::Text($text)};return $text}
+ $ui.Output.Text=& $tr $ui.Output.Text
  if($SelfTest){try{return @{Success=($null -ne $ui.Read -and -not $ui.Enable.IsEnabled -and -not $ui.Undo.IsEnabled -and -not $ui.Run.IsEnabled)}}finally{$w.Close()}}
  $state=@{Worker=$null;Handle=$null;Last=$null;Action=$null};$timer=[Windows.Threading.DispatcherTimer]::new();$timer.Interval=[TimeSpan]::FromMilliseconds(150)
  $format={
   param($r)
   $lines=@(
-   "RegBack-Einstellung · $($r.Setting)"
-   "Windows-Aufgabe · $($r.Task)"
-   "Letzter Lauf · $($r.TaskLastRun)"
-   "Letzter Windows-Code · $($r.TaskResult)"
-   "TGF-Sicherung für die Einstellung · $(if($r.BackupSaved){'vorhanden'}else{'nicht vorhanden'})"
+   ((& $tr 'RegBack-Einstellung')+' · '+(& $tr $r.Setting))
+   ((& $tr 'Windows-Aufgabe')+' · '+$r.Task)
+   ((& $tr 'Letzter Lauf')+' · '+$r.TaskLastRun)
+   ((& $tr 'Letzter Windows-Code')+' · '+$r.TaskResult)
+   ((& $tr 'TGF-Sicherung für die Einstellung')+' · '+(& $tr $(if($r.BackupSaved){'vorhanden'}else{'nicht vorhanden'})))
    ''
    'RegBack-Dateien · nur Metadaten'
   )
-  foreach($file in $r.Files){$lines+=('{0,-10} {1,-10} {2} Bytes · {3}' -f $file.Name,$file.State,$file.Bytes,$file.Modified)}
+  foreach($file in $r.Files){$lines+=('{0,-10} {1,-10} {2} Bytes · {3}' -f $file.Name,(& $tr $file.State),$file.Bytes,$file.Modified)}
   if($r.Error.Count){$lines+='';$lines+=$r.Error}
   $lines+=''
   $lines+='Microsoft beschreibt das ältere RegBack-Verfahren für Windows 10 ab 1803. Die Wirkung kann auf anderen Versionen und Editionen abweichen.'
   $lines+='Nach dem Einschalten ist laut Microsoft ein Neustart nötig. TGF startet nicht neu.'
   $lines+='Ein erfolgreicher Aufgabencode oder vorhandene Dateien garantieren keine Integrität oder Wiederherstellbarkeit.'
   $lines+='Microsoft empfiehlt bei defekter Registry einen Systemwiederherstellungspunkt. Daten- und Systemabbildsicherungen separat bereithalten.'
-  $ui.Output.Text=$lines -join [Environment]::NewLine
+  $ui.Output.Text=($lines|ForEach-Object {& $tr $_}) -join [Environment]::NewLine
   $ui.Enable.IsEnabled=($r.Success -and $r.Setting -ne 'Aktiviert' -and -not $r.BackupSaved)
   $ui.Undo.IsEnabled=($r.BackupSaved -and $r.Setting -eq 'Aktiviert')
   $ui.Run.IsEnabled=($r.Success -and $r.Setting -eq 'Aktiviert' -and $r.Task -eq 'Ready')
@@ -63,7 +65,7 @@ function Show-TGFRegistryBackup {
    $status=if($state.Action -eq 'Read'){$out}else{$out.Status}
    if(-not $status){throw 'Status fehlt.'}
    $state.Last=$status;& $format $status
-   $ui.Status.Text=if($state.Action -eq 'Read'){'Status gelesen. Abweichungen und Dateigrößen erklären keine Ursache.'}else{$out.Result.Message}
+   $ui.Status.Text=if($state.Action -eq 'Read'){'Status gelesen. Abweichungen und Dateigrößen erklären keine Ursache.'}else{& $tr $out.Result.Message}
   }catch{$state.Last=$null;$ui.Status.Text=$_.Exception.Message}
   finally{$state.Worker.Dispose();$state.Worker=$null;$state.Handle=$null;$ui.Read.IsEnabled=$true}
  }.GetNewClosure())
@@ -71,16 +73,16 @@ function Show-TGFRegistryBackup {
  $ui.Enable.Add_Click({
   if(-not $state.Last){return}
   $message='Windows-RegBack einschalten? Der ursprüngliche Registry-Wert wird gesichert. Laut Microsoft benötigt das ältere Verfahren einen Neustart. TGF startet nicht neu.'
-  if([Windows.MessageBox]::Show($w,$message,'RegBack einschalten','YesNo','Warning','No') -eq 'Yes'){& $run 'Enable'}
+  if([Windows.MessageBox]::Show($w,(& $tr $message),(& $tr 'RegBack einschalten'),'YesNo','Warning','No') -eq 'Yes'){& $run 'Enable'}
  }.GetNewClosure())
  $ui.Undo.Add_Click({
   if(-not $state.Last){return}
-  if([Windows.MessageBox]::Show($w,'Den gesicherten ursprünglichen RegBack-Registry-Wert wiederherstellen?','Einstellung zurücknehmen','YesNo','Question','No') -eq 'Yes'){& $run 'Undo'}
+  if([Windows.MessageBox]::Show($w,(& $tr 'Den gesicherten ursprünglichen RegBack-Registry-Wert wiederherstellen?'),(& $tr 'Einstellung zurücknehmen'),'YesNo','Question','No') -eq 'Yes'){& $run 'Undo'}
  }.GetNewClosure())
  $ui.Run.Add_Click({
   if(-not $state.Last){return}
   $message='Die vorhandene Windows-Aufgabe RegIdleBackup einmal starten? Sie kann Datenträgerzugriffe verursachen. TGF erstellt keinen Zeitplan und ändert den Aufgabenzustand nicht.'
-  if([Windows.MessageBox]::Show($w,$message,'Windows-Sicherung starten','YesNo','Warning','No') -eq 'Yes'){& $run 'Run'}
+  if([Windows.MessageBox]::Show($w,(& $tr $message),(& $tr 'Windows-Sicherung starten'),'YesNo','Warning','No') -eq 'Yes'){& $run 'Run'}
  }.GetNewClosure())
  $w.Add_Closing({param($sender,$eventArgs)if($state.Worker){$eventArgs.Cancel=$true;$ui.Status.Text='Bitte den gestarteten Schritt abschließen lassen.'}}.GetNewClosure())
  $w.Add_Closed({$timer.Stop()}.GetNewClosure())

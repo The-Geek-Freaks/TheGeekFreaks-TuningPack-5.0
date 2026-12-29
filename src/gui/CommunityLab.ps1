@@ -48,7 +48,7 @@ function Show-TGFCommunityLab {
                     $texts+=@($data.records|ForEach-Object {ConvertTo-Json -InputObject $_ -Depth 8 -Compress})
                 }else{$texts+=$raw}
             }
-            if([Windows.MessageBox]::Show($w,"$($texts.Count) Berichte lokal zur Community-Bibliothek hinzufügen? Es wird nichts übertragen.",'Lokale Bibliothek','YesNo','Question','No') -ne 'Yes'){return}
+            if([Windows.MessageBox]::Show($w,$(if(('TgfLanguage' -as [type]) -and [TgfLanguage]::English){"Add $($texts.Count) reports to the local community library? Nothing will be uploaded."}else{"$($texts.Count) Berichte lokal zur Community-Bibliothek hinzufügen? Es wird nichts übertragen."}),$(if(('TgfLanguage' -as [type]) -and [TgfLanguage]::English){'Local library'}else{'Lokale Bibliothek'}),'YesNo','Question','No') -ne 'Yes'){return}
             $result=Save-TGFCommunityLibrary -JsonTexts $texts
             & $viewLibrary
             $ui.Status.Text="$($result.Added) neu · $($result.Duplicates) Duplikate · lokal gespeichert"

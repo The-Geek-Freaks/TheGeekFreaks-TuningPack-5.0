@@ -8,6 +8,15 @@
     Loaded by MainWindow.ps1 via dot-sourcing.
 #>
 
+
+function ConvertTo-TGFClassicTabText {
+    param([string]$Text)
+    if (Get-Command ConvertTo-TGFClassicDialogText -CommandType Function -ErrorAction SilentlyContinue) {return ConvertTo-TGFClassicDialogText $Text}
+    if (Get-Command ConvertTo-TGFClassicDialogText -CommandType Function -ErrorAction SilentlyContinue) {return ConvertTo-TGFClassicDialogText $Text}
+    if ('TgfLanguage' -as [type]) { return [TgfLanguage]::Text($Text) }
+    return $Text
+}
+
     # ═══════════════════════════════════════════════════════════════════════════════
     # APP INSTALLER TAB HANDLERS
     # ═══════════════════════════════════════════════════════════════════════════════
@@ -132,7 +141,7 @@
     if ($controls['BtnInstallSelectedApps']) {
         $controls['BtnInstallSelectedApps'].Add_Click({
             if ($script:SelectedApps.Count -eq 0) {
-                [System.Windows.MessageBox]::Show("Bitte wähle mindestens eine App aus.", "Keine Auswahl", "OK", "Information")
+                [System.Windows.MessageBox]::Show((ConvertTo-TGFClassicTabText "Bitte wähle mindestens eine App aus."), (ConvertTo-TGFClassicTabText "Keine Auswahl"), "OK", "Information")
                 return
             }
             
@@ -145,7 +154,7 @@
             $failed = @($results | Where-Object { -not $_.Success }).Count
             
             $controls['StatusText'].Text = "$success Apps installiert, $failed fehlgeschlagen"
-            [System.Windows.MessageBox]::Show("Installation abgeschlossen:`n✅ $success erfolgreich`n❌ $failed fehlgeschlagen", "App Installation", "OK", "Information")
+            [System.Windows.MessageBox]::Show(((ConvertTo-TGFClassicTabText "Installation abgeschlossen:`n✅ {0} erfolgreich`n❌ {1} fehlgeschlagen") -f $success,$failed), "App Installation", "OK", "Information")
         })
     }
     
@@ -225,10 +234,10 @@
                         if (-not $success) { throw $results.Error }
                         $controls['StatusText'].Text = "DNS auf $providerKey gesetzt ($success Adapter)"
                         $controls['CurrentDNSText'].Text = (Get-TGFDNSProviders)[$providerKey].Name
-                        [System.Windows.MessageBox]::Show("DNS erfolgreich auf $providerKey gesetzt!", "DNS Konfiguration", "OK", "Information")
+                        [System.Windows.MessageBox]::Show(((ConvertTo-TGFClassicTabText "DNS erfolgreich auf {0} gesetzt!") -f $providerKey), (ConvertTo-TGFClassicTabText "DNS Konfiguration"), "OK", "Information")
                     } catch {
                         $controls['StatusText'].Text = "DNS Fehler: $_"
-                        [System.Windows.MessageBox]::Show("Fehler: $_", "DNS Fehler", "OK", "Error")
+                        [System.Windows.MessageBox]::Show(((ConvertTo-TGFClassicTabText "Fehler: {0}") -f $_), (ConvertTo-TGFClassicTabText "DNS Fehler"), "OK", "Error")
                     }
                 })
                 
@@ -252,7 +261,7 @@
             try { Reset-TGFDNSToDefault } catch { $controls['StatusText'].Text = "DNS-Fehler: $_"; return }
             $controls['StatusText'].Text = "DNS auf DHCP zurückgesetzt"
             $controls['CurrentDNSText'].Text = "DHCP (Automatisch)"
-            [System.Windows.MessageBox]::Show("DNS wurde auf automatisch (DHCP) zurückgesetzt.", "DNS Reset", "OK", "Information")
+            [System.Windows.MessageBox]::Show((ConvertTo-TGFClassicTabText "DNS wurde auf automatisch (DHCP) zurückgesetzt."), "DNS Reset", "OK", "Information")
         })
     }
     
@@ -349,8 +358,8 @@
     if ($controls['BtnInstallAllRuntimes']) {
         $controls['BtnInstallAllRuntimes'].Add_Click({
             $result = [System.Windows.MessageBox]::Show(
-                "Folgende Runtimes werden installiert:`n`n• Visual C++ 2015-2022 (x64)`n• Visual C++ 2015-2022 (x86)`n• .NET Desktop Runtime 8`n• DirectX End-User Runtime`n`nFortfahren?",
-                "Alle Runtimes installieren",
+                (ConvertTo-TGFClassicTabText "Folgende Runtimes werden installiert:`n`n• Visual C++ 2015-2022 (x64)`n• Visual C++ 2015-2022 (x86)`n• .NET Desktop Runtime 8`n• DirectX End-User Runtime`n`nFortfahren?"),
+                (ConvertTo-TGFClassicTabText "Alle Runtimes installieren"),
                 "YesNo",
                 "Question"
             )
@@ -367,7 +376,7 @@
                 $this.Content = "🚀 Alle Essential Runtimes installieren"
                 $this.IsEnabled = $true
                 $controls['StatusText'].Text = "$success Runtimes installiert, $failed fehlgeschlagen"
-                [System.Windows.MessageBox]::Show("Runtime Installation abgeschlossen:`n✅ $success erfolgreich`n❌ $failed fehlgeschlagen", "Runtime Installation", "OK", "Information")
+                [System.Windows.MessageBox]::Show(((ConvertTo-TGFClassicTabText "Runtime Installation abgeschlossen:`n✅ {0} erfolgreich`n❌ {1} fehlgeschlagen") -f $success,$failed), "Runtime Installation", "OK", "Information")
             }
         })
     }
@@ -471,7 +480,7 @@
                 }
             })
             if ($selected.Count -eq 0) { $controls['StatusText'].Text = 'Keine Aufgaben ausgewählt'; return }
-            $answer = [System.Windows.MessageBox]::Show("$($selected.Count) ausgewählte Aufgaben deaktivieren?`n`n$($selected -join "`n")", 'Aufgaben deaktivieren', 'YesNo', 'Warning')
+            $answer = [System.Windows.MessageBox]::Show(((ConvertTo-TGFClassicTabText "{0} ausgewählte Aufgaben deaktivieren?`n`n{1}") -f $($selected.Count),$($selected -join "`n")), (ConvertTo-TGFClassicTabText "Aufgaben deaktivieren"), 'YesNo', 'Warning')
             if ($answer -ne 'Yes') { return }
             $ok = 0; $errors = @()
             foreach ($fullPath in $selected) {
@@ -488,13 +497,13 @@
             }
             & $script:PopulateTaskList $script:CurrentTaskFilter
             $controls['StatusText'].Text = "$ok Aufgaben deaktiviert, $($errors.Count) fehlgeschlagen"
-            if ($errors.Count) { [System.Windows.MessageBox]::Show(($errors -join "`n"), 'Fehler beim Deaktivieren', 'OK', 'Warning') | Out-Null }
+            if ($errors.Count) { [System.Windows.MessageBox]::Show(($errors -join "`n"), (ConvertTo-TGFClassicTabText "Fehler beim Deaktivieren"), 'OK', 'Warning') | Out-Null }
         })
     }
 
     if ($controls['BtnDisableAllTelemetry']) {
         $controls['BtnDisableAllTelemetry'].Add_Click({
-            $result = [System.Windows.MessageBox]::Show("Alle Telemetry-Tasks deaktivieren?`n`nDies blockiert Windows-Datenerfassung.", "Telemetry Tasks", "YesNo", "Question")
+            $result = [System.Windows.MessageBox]::Show((ConvertTo-TGFClassicTabText "Alle Telemetry-Tasks deaktivieren?`n`nDies blockiert Windows-Datenerfassung."), "Telemetry Tasks", "YesNo", "Question")
             if ($result -eq "Yes") {
                 $controls['StatusText'].Text = "Deaktiviere Telemetry Tasks..."
                 $results = Disable-TGFAllTelemetryTasks
@@ -688,7 +697,7 @@
     
     if ($controls['BtnAddTelemetryBlocks']) {
         $controls['BtnAddTelemetryBlocks'].Add_Click({
-            $result = [System.Windows.MessageBox]::Show("Telemetry-Blocker Firewall-Regeln hinzufügen?`n`nBlockiert Windows-Telemetrie auf Netzwerkebene.", "Telemetry Blocker", "YesNo", "Question")
+            $result = [System.Windows.MessageBox]::Show((ConvertTo-TGFClassicTabText "Telemetry-Blocker Firewall-Regeln hinzufügen?`n`nBlockiert Windows-Telemetrie auf Netzwerkebene."), "Telemetry Blocker", "YesNo", "Question")
             if ($result -eq "Yes") {
                 $controls['StatusText'].Text = "Füge Telemetry-Blocker hinzu..."
                 $results = Add-TGFTelemetryBlockRules
@@ -709,7 +718,7 @@
             if (-not (Test-Path -LiteralPath $program -PathType Leaf) -or [IO.Path]::GetExtension($program) -ine '.exe') {
                 $controls['StatusText'].Text = 'Bitte eine vorhandene EXE-Datei angeben'; return
             }
-            $answer = [System.Windows.MessageBox]::Show("Ausgehende Verbindungen dieses Programms blockieren?`n`n$name`n$program", 'Firewall-Regel erstellen', 'YesNo', 'Warning')
+            $answer = [System.Windows.MessageBox]::Show(((ConvertTo-TGFClassicTabText "Ausgehende Verbindungen dieses Programms blockieren?`n`n{0}`n{1}") -f $name,$program), (ConvertTo-TGFClassicTabText 'Firewall-Regel erstellen'), 'YesNo', 'Warning')
             if ($answer -ne 'Yes') { return }
             try {
                 $response = @(New-TGFFirewallRule -DisplayName $name -Direction Outbound -Action Block -Program $program -Protocol 'Any')
@@ -734,8 +743,8 @@
             try {
                 $rule = & $script:GetSelectedFirewallRule
                 $action = if ($rule.Enabled.ToString() -eq 'True') { 'Disable' } else { 'Enable' }
-                $verb = if ($action -eq 'Disable') { 'deaktivieren' } else { 'aktivieren' }
-                if ([System.Windows.MessageBox]::Show("Firewall-Regel '$($rule.DisplayName)' $verb?", 'Firewall-Regel', 'YesNo', 'Warning') -ne 'Yes') { return }
+                $verb = if ($action -eq 'Disable') { ConvertTo-TGFClassicTabText 'deaktivieren' } else { ConvertTo-TGFClassicTabText 'aktivieren' }
+                if ([System.Windows.MessageBox]::Show(((ConvertTo-TGFClassicTabText "Firewall-Regel '{0}' {1}?") -f $($rule.DisplayName),$verb), (ConvertTo-TGFClassicTabText "Firewall-Regel"), 'YesNo', 'Warning') -ne 'Yes') { return }
                 $result = Set-TGFFirewallRuleState -Name $rule.Name -Action $action
                 if (-not $result.Success) { throw $result.Message }
                 & $script:PopulateFirewallList $script:CurrentFWFilter
@@ -747,7 +756,7 @@
         $controls['BtnDeleteRule'].Add_Click({
             try {
                 $rule = & $script:GetSelectedFirewallRule
-                if ([System.Windows.MessageBox]::Show("Firewall-Regel '$($rule.DisplayName)' dauerhaft löschen?", 'Firewall-Regel löschen', 'YesNo', 'Warning') -ne 'Yes') { return }
+                if ([System.Windows.MessageBox]::Show(((ConvertTo-TGFClassicTabText "Firewall-Regel '{0}' dauerhaft löschen?") -f $($rule.DisplayName)), (ConvertTo-TGFClassicTabText "Firewall-Regel löschen"), 'YesNo', 'Warning') -ne 'Yes') { return }
                 $result = Remove-TGFFirewallRule -Name $rule.Name
                 if (-not $result.Success) { throw $result.Message }
                 & $script:PopulateFirewallList $script:CurrentFWFilter
@@ -771,7 +780,7 @@
                     return
                 }
                 $controls['StatusText'].Text = "Ultra Performance Plan erstellt und aktiviert!"
-                [System.Windows.MessageBox]::Show("Power Plan '$($result.Name)' wurde erstellt und aktiviert!", "Power Plan", "OK", "Information")
+                [System.Windows.MessageBox]::Show(((ConvertTo-TGFClassicTabText "Power Plan '{0}' wurde erstellt und aktiviert!") -f $($result.Name)), "Power Plan", "OK", "Information")
             } else {
                 $controls['StatusText'].Text = "Fehler: $($result.Message)"
             }
@@ -789,7 +798,7 @@
                     return
                 }
                 $controls['StatusText'].Text = "Low Latency Plan erstellt und aktiviert!"
-                [System.Windows.MessageBox]::Show("Power Plan '$($result.Name)' wurde erstellt und aktiviert!", "Power Plan", "OK", "Information")
+                [System.Windows.MessageBox]::Show(((ConvertTo-TGFClassicTabText "Power Plan '{0}' wurde erstellt und aktiviert!") -f $($result.Name)), "Power Plan", "OK", "Information")
             } else {
                 $controls['StatusText'].Text = "Fehler: $($result.Message)"
             }
@@ -807,7 +816,7 @@
                     return
                 }
                 $controls['StatusText'].Text = "Balanced Gaming Plan erstellt und aktiviert!"
-                [System.Windows.MessageBox]::Show("Power Plan '$($result.Name)' wurde erstellt und aktiviert!", "Power Plan", "OK", "Information")
+                [System.Windows.MessageBox]::Show(((ConvertTo-TGFClassicTabText "Power Plan '{0}' wurde erstellt und aktiviert!") -f $($result.Name)), "Power Plan", "OK", "Information")
             } else {
                 $controls['StatusText'].Text = "Fehler: $($result.Message)"
             }
@@ -825,7 +834,7 @@
                     return
                 }
                 $controls['StatusText'].Text = "Streaming Plan erstellt und aktiviert!"
-                [System.Windows.MessageBox]::Show("Power Plan '$($result.Name)' wurde erstellt und aktiviert!", "Power Plan", "OK", "Information")
+                [System.Windows.MessageBox]::Show(((ConvertTo-TGFClassicTabText "Power Plan '{0}' wurde erstellt und aktiviert!") -f $($result.Name)), "Power Plan", "OK", "Information")
             } else {
                 $controls['StatusText'].Text = "Fehler: $($result.Message)"
             }
@@ -928,12 +937,12 @@
                 $activeNIC = Get-TGFActiveNIC
                 
                 if (-not $activeNIC) {
-                    [System.Windows.MessageBox]::Show("Kein aktiver Netzwerkadapter gefunden!`n`nStelle sicher, dass du mit dem Netzwerk verbunden bist.", "Kein Adapter", "OK", "Warning")
+                    [System.Windows.MessageBox]::Show((ConvertTo-TGFClassicTabText "Kein aktiver Netzwerkadapter gefunden!`n`nStelle sicher, dass du mit dem Netzwerk verbunden bist."), (ConvertTo-TGFClassicTabText "Kein Adapter"), "OK", "Warning")
                     return
                 }
                 
                 if ($activeNIC.IsVPN) {
-                    [System.Windows.MessageBox]::Show("Aktiver Adapter ist ein VPN!`n`nBitte VPN trennen für NIC-Tuning.`nVPN: $($activeNIC.Name)", "VPN erkannt", "OK", "Warning")
+                    [System.Windows.MessageBox]::Show(((ConvertTo-TGFClassicTabText "Aktiver Adapter ist ein VPN!`n`nBitte VPN trennen für NIC-Tuning.`nVPN: {0}") -f $($activeNIC.Name)), (ConvertTo-TGFClassicTabText "VPN erkannt"), "OK", "Warning")
                     return
                 }
                 
@@ -941,18 +950,18 @@
                 $issueList = ""
                 
                 $msg = "🚀 AUTO-TUNE READY`n`n"
-                $msg += "Erkannter Adapter:`n"
+                $msg += (ConvertTo-TGFClassicTabText "Erkannter Adapter:`n")
                 $msg += "━━━━━━━━━━━━━━━━━━━━━━━━━━━━`n"
                 $msg += "📡 $($activeNIC.Name)`n"
                 $msg += "🏭 Vendor: $($activeNIC.Vendor)`n"
                 $msg += "⚡ Speed: $($activeNIC.Speed)`n"
                 $msg += "🌐 IP: $($activeNIC.IPAddress)`n"
                 $msg += "🚪 Gateway: $($activeNIC.Gateway)`n"
-                $msg += "Treiberangaben erfasst: $($activeNIC.Score) %. Keine Leistungsbewertung."
+                $msg += ((ConvertTo-TGFClassicTabText "Treiberangaben erfasst: {0} %. Keine Leistungsbewertung.") -f $($activeNIC.Score))
                 $msg += $issueList
                 $msg += "`n`n━━━━━━━━━━━━━━━━━━━━━━━━━━━━`n"
                 $dryRun=[bool]$controls['ChkNICDryRun'].IsChecked
-                $msg += if($dryRun){'Vorschau ohne Änderungen anzeigen?'}else{'Eine Adaptersicherung wird erstellt. Verbindung kann unterbrochen werden. Fortfahren?'}
+                $msg += if($dryRun){(ConvertTo-TGFClassicTabText "Vorschau ohne Änderungen anzeigen?")}else{(ConvertTo-TGFClassicTabText "Eine Adaptersicherung wird erstellt. Verbindung kann unterbrochen werden. Fortfahren?")}
                 
                 $result = [System.Windows.MessageBox]::Show($msg, "Auto-Tune", "YesNo", "Question", "No")
                 
@@ -970,27 +979,27 @@
                     if ($tuneResult.Success) {
                         $changeCount = $tuneResult.Changes.Count
                         
-                        $successMsg = "✅ AUTO-TUNE ABGESCHLOSSEN!`n`n"
+                        $successMsg = (ConvertTo-TGFClassicTabText "✅ AUTO-TUNE ABGESCHLOSSEN!`n`n")
                         $successMsg += "📡 $($activeNIC.Name)`n"
-                        $successMsg += "🏭 $($activeNIC.Vendor) Profil angewendet`n"
-                        $successMsg += "⚙️ $changeCount Optimierungen`n"
+                        $successMsg += ((ConvertTo-TGFClassicTabText "🏭 {0} Profil angewendet`n") -f $($activeNIC.Vendor))
+                        $successMsg += ((ConvertTo-TGFClassicTabText "⚙️ {0} Optimierungen`n") -f $changeCount)
                         if ($tuneResult.BackupPath) {
                             $successMsg += "💾 Backup: $(Split-Path $tuneResult.BackupPath -Leaf)`n"
                         }
                         $successMsg += "`n━━━━━━━━━━━━━━━━━━━━━━━━━━━━`n"
-                        $successMsg += "💡 Tipp: PC neustarten für volle Wirkung!"
+                        $successMsg += (ConvertTo-TGFClassicTabText "💡 Tipp: PC neustarten für volle Wirkung!")
                         
                         [System.Windows.MessageBox]::Show($successMsg, "Auto-Tune Complete", "OK", "Information")
                         $controls['StatusText'].Text = "✅ Auto-Tune: $changeCount Optimierungen für $($activeNIC.Vendor)"
                         & $script:PopulateNICStatus
                     } else {
-                        [System.Windows.MessageBox]::Show("Fehler: $($tuneResult.Error)", "Auto-Tune Fehler", "OK", "Error")
+                        [System.Windows.MessageBox]::Show(((ConvertTo-TGFClassicTabText "Fehler: {0}") -f $($tuneResult.Error)), (ConvertTo-TGFClassicTabText (ConvertTo-TGFClassicTabText "Auto-Tune Fehler")), "OK", "Error")
                         $controls['StatusText'].Text = "Auto-Tune fehlgeschlagen"
                     }
                 }
             } catch {
-                [System.Windows.MessageBox]::Show("Fehler: $_", "Fehler", "OK", "Error")
-                $controls['StatusText'].Text = "Auto-Tune Fehler"
+                [System.Windows.MessageBox]::Show(((ConvertTo-TGFClassicTabText "Fehler: {0}") -f $_), (ConvertTo-TGFClassicTabText "Fehler"), "OK", "Error")
+                $controls['StatusText'].Text = (ConvertTo-TGFClassicTabText (ConvertTo-TGFClassicTabText "Auto-Tune Fehler"))
             }
         })
     }
@@ -1003,9 +1012,9 @@
                 $dryRun=[bool]$controls['ChkNICDryRun'].IsChecked
                 $adapter=Get-TGFRequiredPhysicalAdapter
                 if(-not $dryRun){
-                    $message="Adapter $($adapter.Name) sichern und Treiber- sowie TCP-Einstellungen ändern? Die Verbindung kann abbrechen."
-                    if($aggressive){$message+=' Zusätzlich werden RSC und QoS deaktiviert. Die Sicherung erfasst diese beiden Optionen nicht vollständig.'}
-                    if([Windows.MessageBox]::Show($message,'Netzwerkadapter','YesNo','Warning','No') -ne 'Yes'){return}
+                    $message=((ConvertTo-TGFClassicTabText "Adapter {0} sichern und Treiber- sowie TCP-Einstellungen ändern? Die Verbindung kann abbrechen.") -f $($adapter.Name))
+                    if($aggressive){$message+=(ConvertTo-TGFClassicTabText " Zusätzlich werden RSC und QoS deaktiviert. Die Sicherung erfasst diese beiden Optionen nicht vollständig.")}
+                    if([Windows.MessageBox]::Show($message,(ConvertTo-TGFClassicTabText 'Netzwerkadapter'),'YesNo','Warning','No') -ne 'Yes'){return}
                 }
                 $r=Invoke-TGFAutoTune -Aggressive:$aggressive -DryRun:$dryRun -ExpectedGuid $adapter.InterfaceGuid
                 if(-not $r.Success){throw $r.Error}
@@ -1019,11 +1028,11 @@
     if ($controls['BtnNICHardcore']) {
         $controls['BtnNICHardcore'].Add_Click({
             $result = [System.Windows.MessageBox]::Show(
-                "Erweiterte Einstellungen für den aktiven physischen Adapter`n`n" +
-                "Vor dem Schreiben wird der Adapter gesichert. Das Werkzeug ändert TCP-Bestätigungen und verfügbare Empfangs- und Sendepuffer.`n`n" +
-                "Globale TCP-Einstellungen, Firewall und Multimedia-Planung bleiben unverändert. Adapteränderungen können die Verbindung unterbrechen und müssen nicht schneller sein.`n`n" +
-                "Fortfahren?",
-                "Erweiterte Adapteroptionen",
+                (ConvertTo-TGFClassicTabText "Erweiterte Einstellungen für den aktiven physischen Adapter`n`n") +
+                (ConvertTo-TGFClassicTabText "Vor dem Schreiben wird der Adapter gesichert. Das Werkzeug ändert TCP-Bestätigungen und verfügbare Empfangs- und Sendepuffer.`n`n") +
+                (ConvertTo-TGFClassicTabText "Globale TCP-Einstellungen, Firewall und Multimedia-Planung bleiben unverändert. Adapteränderungen können die Verbindung unterbrechen und müssen nicht schneller sein.`n`n") +
+                (ConvertTo-TGFClassicTabText "Fortfahren?"),
+                (ConvertTo-TGFClassicTabText "Erweiterte Adapteroptionen"),
                 "YesNo",
                 "Warning",
                 "No"
@@ -1052,26 +1061,26 @@
                             $controls['StatusText'].Text = "🔥 HARDCORE: $totalTweaks Adapteränderungen angewendet."
                         }
                         
-                        $detailMsg = "🔥 HARDCORE 10GbE Tuning " + $(if ($dryRun) { "(DRY-RUN)" } else { "ABGESCHLOSSEN" }) + "!`n`n"
-                        $detailMsg += "Zusammenfassung:`n"
+                        $detailMsg = "🔥 HARDCORE 10GbE Tuning " + $(if ($dryRun) { "(DRY-RUN)" } else { (ConvertTo-TGFClassicTabText "ABGESCHLOSSEN") }) + "!`n`n"
+                        $detailMsg += (ConvertTo-TGFClassicTabText "Zusammenfassung:`n")
                         $detailMsg += "• $($summary -join "`n• ")`n`n"
                         
                         if ($hardcoreResult.Errors.Count -gt 0) {
-                            $detailMsg += "Warnungen:`n• $($hardcoreResult.Errors -join "`n• ")`n`n"
+                            $detailMsg += ((ConvertTo-TGFClassicTabText "Warnungen:`n• {0}`n`n") -f $($hardcoreResult.Errors -join "`n• "))
                         }
                         
                         if (-not $dryRun) {
-                            $detailMsg += "Adaptersicherung · $($hardcoreResult.BackupPath)"
+                            $detailMsg += ((ConvertTo-TGFClassicTabText "Adaptersicherung · {0}") -f $($hardcoreResult.BackupPath))
                         }
                         
                         [System.Windows.MessageBox]::Show($detailMsg, "HARDCORE 10GbE", "OK", "Information")
                     } else {
                         $controls['StatusText'].Text = "❌ Hardcore Tuning fehlgeschlagen"
-                        [System.Windows.MessageBox]::Show("Fehler: $($hardcoreResult.Errors -join ', ')", "Fehler", "OK", "Error")
+                        [System.Windows.MessageBox]::Show(((ConvertTo-TGFClassicTabText "Fehler: {0}") -f $($hardcoreResult.Errors -join ', ')), (ConvertTo-TGFClassicTabText "Fehler"), "OK", "Error")
                     }
                 } catch {
                     $controls['StatusText'].Text = "❌ Fehler: $($_.Exception.Message)"
-                    [System.Windows.MessageBox]::Show("Fehler: $($_.Exception.Message)", "Fehler", "OK", "Error")
+                    [System.Windows.MessageBox]::Show(((ConvertTo-TGFClassicTabText "Fehler: {0}") -f $($_.Exception.Message)), (ConvertTo-TGFClassicTabText "Fehler"), "OK", "Error")
                 }
                 
                 $controls['BtnNICHardcore'].IsEnabled = $true
@@ -1120,14 +1129,14 @@
                     }
                 }
                 $msg += "`n━━━━━━━━━━━━━━━━━━━━━━━━━━━━`n"
-                $msg += "Gesamtstatus: $($result.OverallStatus)`n"
-                $msg += "Bestes Ziel: $($result.BestTarget)`n"
+                $msg += ((ConvertTo-TGFClassicTabText "Gesamtstatus: {0}`n") -f $($result.OverallStatus))
+                $msg += ((ConvertTo-TGFClassicTabText "Bestes Ziel: {0}`n") -f $($result.BestTarget))
                 $msg += "Avg Jitter: $($result.AvgJitter) ms"
                 
-                [System.Windows.MessageBox]::Show($msg, "Latenz Test", "OK", "Information")
+                [System.Windows.MessageBox]::Show($msg, (ConvertTo-TGFClassicTabText "Latenz Test"), "OK", "Information")
                 $controls['StatusText'].Text = "Latenz: $($result.OverallStatus) - Jitter: $($result.AvgJitter) ms"
             } catch {
-                [System.Windows.MessageBox]::Show("Fehler: $_", "Fehler", "OK", "Error")
+                [System.Windows.MessageBox]::Show(((ConvertTo-TGFClassicTabText "Fehler: {0}") -f $_), (ConvertTo-TGFClassicTabText "Fehler"), "OK", "Error")
             }
         })
     }
@@ -1138,25 +1147,25 @@
             try {
                 $result = Backup-TGFNICSettings
                 if ($result.Success) {
-                    $msg = "✅ NIC-BACKUP ERSTELLT`n`n"
-                    $msg += "Pfad: $($result.Path)`n"
+                    $msg = (ConvertTo-TGFClassicTabText "✅ NIC-BACKUP ERSTELLT`n`n")
+                    $msg += ((ConvertTo-TGFClassicTabText "Pfad: {0}`n") -f $($result.Path))
                     $msg += "Adapter: $($result.AdapterCount)`n`n"
                     
                     $backups = Get-TGFNICBackups
                     if ($backups.Count -gt 0) {
                         $msg += "━━━━━━━━━━━━━━━━━━━━━━━━━━━━`n"
-                        $msg += "Alle Backups:`n"
+                        $msg += (ConvertTo-TGFClassicTabText "Alle Backups:`n")
                         foreach ($b in $backups | Select-Object -First 5) {
                             $msg += "📁 $($b.FileName)`n"
                         }
                     }
                     
-                    [System.Windows.MessageBox]::Show($msg, "NIC Backup", "OK", "Information")
+                    [System.Windows.MessageBox]::Show($msg, (ConvertTo-TGFClassicTabText "NIC Backup"), "OK", "Information")
                     $controls['StatusText'].Text = "Backup erstellt: $($result.Path)"
                     & $script:PopulateNICStatus
                 }
             } catch {
-                [System.Windows.MessageBox]::Show("Fehler: $_", "Fehler", "OK", "Error")
+                [System.Windows.MessageBox]::Show(((ConvertTo-TGFClassicTabText "Fehler: {0}") -f $_), (ConvertTo-TGFClassicTabText "Fehler"), "OK", "Error")
             }
         })
     }
@@ -1165,19 +1174,19 @@
         $controls['BtnNICRestore'].Add_Click({
             $backups = Get-TGFNICBackups
             if ($backups.Count -eq 0) {
-                [System.Windows.MessageBox]::Show("Keine Backups gefunden!`n`nErstelle zuerst ein Backup mit dem Backup-Button.", "Kein Backup", "OK", "Warning")
+                [System.Windows.MessageBox]::Show((ConvertTo-TGFClassicTabText "Keine Backups gefunden!`n`nErstelle zuerst ein Backup mit dem Backup-Button."), (ConvertTo-TGFClassicTabText "Kein Backup"), "OK", "Warning")
                 return
             }
             
-            $msg = "Verfügbare Backups:`n`n"
+            $msg = (ConvertTo-TGFClassicTabText "Verfügbare Backups:`n`n")
             $i = 1
             foreach ($b in $backups | Select-Object -First 5) {
                 $msg += "[$i] $($b.FileName)`n    $($b.Created) | $($b.AdapterCount) Adapter`n"
                 $i++
             }
-            $msg += "`nNeuestes Backup wiederherstellen?"
+            $msg += (ConvertTo-TGFClassicTabText "`nNeuestes Backup wiederherstellen?")
             
-            $result = [System.Windows.MessageBox]::Show($msg, "NIC Restore", "YesNo", "Question")
+            $result = [System.Windows.MessageBox]::Show($msg, (ConvertTo-TGFClassicTabText "NIC Restore"), "YesNo", "Question")
             if ($result -eq "Yes") {
                 $controls['StatusText'].Text = "🔄 Stelle NIC-Einstellungen wieder her..."
                 try {
@@ -1186,14 +1195,14 @@
                     
                     if ($restoreResult.Success) {
                         $totalChanges = ($restoreResult.RestoredAdapters | ForEach-Object { $_.Changes.Count } | Measure-Object -Sum).Sum
-                        [System.Windows.MessageBox]::Show("✅ Wiederherstellung abgeschlossen!`n`n$totalChanges Einstellungen wiederhergestellt.`n`nNeustart empfohlen für volle Wirkung.", "Restore Complete", "OK", "Information")
+                        [System.Windows.MessageBox]::Show(((ConvertTo-TGFClassicTabText "✅ Wiederherstellung abgeschlossen!`n`n{0} Einstellungen wiederhergestellt.`n`nNeustart empfohlen für volle Wirkung.") -f $totalChanges), "Restore Complete", "OK", "Information")
                         $controls['StatusText'].Text = "Restore: $totalChanges Einstellungen wiederhergestellt"
                         & $script:PopulateNICStatus
                     } else {
-                        [System.Windows.MessageBox]::Show("Fehler: $($restoreResult.Error)", "Fehler", "OK", "Error")
+                        [System.Windows.MessageBox]::Show(((ConvertTo-TGFClassicTabText "Fehler: {0}") -f $($restoreResult.Error)), (ConvertTo-TGFClassicTabText "Fehler"), "OK", "Error")
                     }
                 } catch {
-                    [System.Windows.MessageBox]::Show("Fehler: $_", "Fehler", "OK", "Error")
+                    [System.Windows.MessageBox]::Show(((ConvertTo-TGFClassicTabText "Fehler: {0}") -f $_), (ConvertTo-TGFClassicTabText "Fehler"), "OK", "Error")
                 }
             }
         })
@@ -1210,11 +1219,11 @@
                 # STEP 1: Check prerequisites
                 if (-not $status.HyperVAvailable -and -not $status.LBFOAvailable) {
                     $installMsg = "🔗 NIC BONDING SETUP`n`n"
-                    $installMsg += "Für NIC Bonding wird Hyper-V benötigt.`n`n"
-                    $installMsg += "Hyper-V jetzt automatisch installieren?`n`n"
-                    $installMsg += "⚠️ Erfordert Neustart nach Installation!"
+                    $installMsg += (ConvertTo-TGFClassicTabText "Für NIC Bonding wird Hyper-V benötigt.`n`n")
+                    $installMsg += (ConvertTo-TGFClassicTabText "Hyper-V jetzt automatisch installieren?`n`n")
+                    $installMsg += (ConvertTo-TGFClassicTabText "⚠️ Erfordert Neustart nach Installation!")
                     
-                    $installResult = [System.Windows.MessageBox]::Show($installMsg, "Hyper-V Installation", "YesNo", "Question")
+                    $installResult = [System.Windows.MessageBox]::Show($installMsg, (ConvertTo-TGFClassicTabText "Hyper-V Installation"), "YesNo", "Question")
                     
                     if ($installResult -eq "Yes") {
                         $controls['StatusText'].Text = "📦 Installiere Hyper-V..."
@@ -1224,16 +1233,16 @@
                             Enable-WindowsOptionalFeature -Online -FeatureName Microsoft-Hyper-V-All -NoRestart -EA Stop
                             
                             [System.Windows.MessageBox]::Show(
-                                "✅ Hyper-V erfolgreich installiert!`n`n" +
-                                "⚠️ WICHTIG: PC JETZT NEUSTARTEN!`n`n" +
-                                "Nach dem Neustart kannst du NIC Bonding nutzen.",
-                                "Installation abgeschlossen",
+                                (ConvertTo-TGFClassicTabText "✅ Hyper-V erfolgreich installiert!`n`n") +
+                                (ConvertTo-TGFClassicTabText "⚠️ WICHTIG: PC JETZT NEUSTARTEN!`n`n") +
+                                (ConvertTo-TGFClassicTabText "Nach dem Neustart kannst du NIC Bonding nutzen."),
+                                (ConvertTo-TGFClassicTabText "Installation abgeschlossen"),
                                 "OK",
                                 "Information"
                             )
                             $controls['StatusText'].Text = "✅ Hyper-V installiert - Neustart erforderlich!"
                         } catch {
-                            [System.Windows.MessageBox]::Show("Fehler bei Installation: $_", "Fehler", "OK", "Error")
+                            [System.Windows.MessageBox]::Show(((ConvertTo-TGFClassicTabText "Fehler bei Installation: {0}") -f $_), (ConvertTo-TGFClassicTabText "Fehler"), "OK", "Error")
                             $controls['StatusText'].Text = "❌ Hyper-V Installation fehlgeschlagen"
                         }
                         
@@ -1247,36 +1256,34 @@
                 # STEP 2: Check for bondable NICs
                 if ($status.BondableNICs.Count -eq 0) {
                     $noNICMsg = "🔗 NIC BONDING`n`n"
-                    $noNICMsg += "Keine bondable NICs gefunden!`n`n"
-                    $noNICMsg += "Für NIC Bonding benötigst du:`n"
-                    $noNICMsg += "• Mindestens 2 physische NICs`n"
-                    $noNICMsg += "• Gleiche Geschwindigkeit (z.B. 2x 1 Gbps)`n"
-                    $noNICMsg += "• Gleicher Media-Typ`n`n"
-                    $noNICMsg += "Verfügbare NICs:`n"
+                    $noNICMsg += (ConvertTo-TGFClassicTabText "Keine bondable NICs gefunden!`n`n")
+                    $noNICMsg += (ConvertTo-TGFClassicTabText "Für NIC Bonding benötigst du:`n")
+                    $noNICMsg += (ConvertTo-TGFClassicTabText "• Mindestens 2 physische NICs`n")
+                    $noNICMsg += (ConvertTo-TGFClassicTabText "• Gleiche Geschwindigkeit (z.B. 2x 1 Gbps)`n")
+                    $noNICMsg += (ConvertTo-TGFClassicTabText "• Gleicher Media-Typ`n`n")
+                    $noNICMsg += (ConvertTo-TGFClassicTabText "Verfügbare NICs:`n")
                     foreach ($nic in $status.AvailableNICs) {
                         $icon = if ($nic.Status -eq 'Up') { "🟢" } else { "🔴" }
                         $noNICMsg += "  $icon $($nic.Name) - $($nic.Speed)`n"
                     }
                     
-                    [System.Windows.MessageBox]::Show($noNICMsg, "Keine bondable NICs", "OK", "Warning")
+                    [System.Windows.MessageBox]::Show($noNICMsg, (ConvertTo-TGFClassicTabText "Keine bondable NICs"), "OK", "Warning")
                     return
                 }
                 
                 # STEP 3: Show Setup Wizard
                 $setupMsg = "═══ 🔗 NIC BONDING SETUP WIZARD ═══`n`n"
-                $setupMsg += "BONDABLE NICs GEFUNDEN:`n"
+                $setupMsg += (ConvertTo-TGFClassicTabText "BONDABLE NICs GEFUNDEN:`n")
                 foreach ($group in $status.BondableNICs) {
                     $setupMsg += "  ⚡ $($group.Count)x $($group.Speed): $($group.NICs -join ', ')`n"
                 }
                 $setupMsg += "`n"
-                $setupMsg += "TEAMING-METHODE:`n"
+                $setupMsg += (ConvertTo-TGFClassicTabText "TEAMING-METHODE:`n")
                 $setupMsg += "  → " + $(if ($status.HyperVAvailable) { "Hyper-V SET (Switch Embedded Teaming)" } else { "LBFO (Load Balancing Failover)" }) + "`n`n"
-                $setupMsg += "VORTEILE:`n"
-                $setupMsg += "  • Höhere Bandbreite (kombiniert)
-  • Redundanz bei Ausfall
-  • Load Balancing`n`n"
-                $setupMsg += "⚠️ Netzwerk wird kurz unterbrochen!`n`n"
-                $setupMsg += "Team jetzt erstellen?"
+                $setupMsg += (ConvertTo-TGFClassicTabText "VORTEILE:`n")
+                $setupMsg += (ConvertTo-TGFClassicTabText "  • Höhere Bandbreite (kombiniert)`n  • Redundanz bei Ausfall`n  • Load Balancing`n`n")
+                $setupMsg += (ConvertTo-TGFClassicTabText "⚠️ Netzwerk wird kurz unterbrochen!`n`n")
+                $setupMsg += (ConvertTo-TGFClassicTabText "Team jetzt erstellen?")
                 
                 $setupResult = [System.Windows.MessageBox]::Show($setupMsg, "🔗 NIC Bonding Setup", "YesNo", "Question")
                 
@@ -1287,8 +1294,8 @@
                     # Simple input dialog for team name
                     Add-Type -AssemblyName Microsoft.VisualBasic
                     $teamName = [Microsoft.VisualBasic.Interaction]::InputBox(
-                        "Team-Name eingeben:`n`nStandard: TGF-Bond0",
-                        "Team-Name",
+                        (ConvertTo-TGFClassicTabText "Team-Name eingeben:`n`nStandard: TGF-Bond0"),
+                        (ConvertTo-TGFClassicTabText "Team-Name"),
                         "TGF-Bond0"
                     )
                     
@@ -1300,13 +1307,13 @@
                     # Input validation - prevent injection and invalid characters
                     if ($teamName -notmatch '^[a-zA-Z0-9_-]{1,15}$') {
                         [System.Windows.MessageBox]::Show(
-                            "❌ Ungültiger Team-Name!`n`n" +
-                            "Erlaubt sind nur:`n" +
-                            "• Buchstaben (a-z, A-Z)`n" +
-                            "• Zahlen (0-9)`n" +
-                            "• Bindestriche und Unterstriche`n" +
-                            "• Maximal 15 Zeichen",
-                            "Validation Fehler",
+                            (ConvertTo-TGFClassicTabText "❌ Ungültiger Team-Name!`n`n") +
+                            (ConvertTo-TGFClassicTabText "Erlaubt sind nur:`n") +
+                            (ConvertTo-TGFClassicTabText "• Buchstaben (a-z, A-Z)`n") +
+                            (ConvertTo-TGFClassicTabText "• Zahlen (0-9)`n") +
+                            (ConvertTo-TGFClassicTabText "• Bindestriche und Unterstriche`n") +
+                            (ConvertTo-TGFClassicTabText "• Maximal 15 Zeichen"),
+                            (ConvertTo-TGFClassicTabText "Validation Fehler"),
                             "OK",
                             "Error"
                         )
@@ -1321,32 +1328,30 @@
                     $teamResult = New-TGFNICTeam -TeamName $teamName -Members $firstGroup.NICs -UseHyperVSET:$status.HyperVAvailable
                     
                     if ($teamResult.Success) {
-                        $successMsg = "✅ NIC TEAM ERFOLGREICH ERSTELLT!`n`n"
+                        $successMsg = (ConvertTo-TGFClassicTabText "✅ NIC TEAM ERFOLGREICH ERSTELLT!`n`n")
                         $successMsg += "═══════════════════════════════════`n"
-                        $successMsg += "Team-Name: $($teamResult.TeamName)`n"
-                        $successMsg += "Methode: $($teamResult.Method)`n"
+                        $successMsg += ((ConvertTo-TGFClassicTabText "Team-Name: {0}`n") -f $($teamResult.TeamName))
+                        $successMsg += ((ConvertTo-TGFClassicTabText "Methode: {0}`n") -f $($teamResult.Method))
                         $successMsg += "Virtual Adapter: $($teamResult.VirtualAdapter)`n"
-                        $successMsg += "Mitglieder: $($firstGroup.NICs -join ', ')`n"
-                        $successMsg += "Kombinierte Bandbreite: $($firstGroup.Speed) x $($firstGroup.Count)`n"
+                        $successMsg += ((ConvertTo-TGFClassicTabText "Mitglieder: {0}`n") -f $($firstGroup.NICs -join ', '))
+                        $successMsg += ((ConvertTo-TGFClassicTabText "Kombinierte Bandbreite: {0} x {1}`n") -f $($firstGroup.Speed),$($firstGroup.Count))
                         $successMsg += "═══════════════════════════════════`n`n"
-                        $successMsg += "Das Netzwerk läuft jetzt über den gebondeten Adapter!`n`n"
-                        $successMsg += "💡 TIPP: Teste die Verbindung mit dem Latenz-Test."
+                        $successMsg += (ConvertTo-TGFClassicTabText "Das Netzwerk läuft jetzt über den gebondeten Adapter!`n`n")
+                        $successMsg += (ConvertTo-TGFClassicTabText "💡 TIPP: Teste die Verbindung mit dem Latenz-Test.")
                         
-                        [System.Windows.MessageBox]::Show($successMsg, "🔗 Team erstellt", "OK", "Information")
+                        [System.Windows.MessageBox]::Show($successMsg, (ConvertTo-TGFClassicTabText "🔗 Team erstellt"), "OK", "Information")
                         $controls['StatusText'].Text = "✅ NIC Team '$teamName' aktiv!"
                         
                         # Refresh NIC status
                         & $script:PopulateNICStatus
                     } else {
                         [System.Windows.MessageBox]::Show(
-                            "❌ Team-Erstellung fehlgeschlagen!`n`n" +
-                            "Fehler: $($teamResult.Message)`n`n" +
-                            "Mögliche Ursachen:`n" +
-                            "• NICs sind bereits in Verwendung
-" +
-                            "• Treiber-Inkompatibilität
-" +
-                            "• Unzureichende Berechtigungen",
+                            (ConvertTo-TGFClassicTabText "❌ Team-Erstellung fehlgeschlagen!`n`n") +
+                            ((ConvertTo-TGFClassicTabText "Fehler: {0}`n`n") -f $($teamResult.Message)) +
+                            (ConvertTo-TGFClassicTabText "Mögliche Ursachen:`n") +
+                            (ConvertTo-TGFClassicTabText "• NICs sind bereits in Verwendung`n") +
+                            (ConvertTo-TGFClassicTabText "• Treiber-Inkompatibilität`n") +
+                            (ConvertTo-TGFClassicTabText "• Unzureichende Berechtigungen"),
                             "Fehler",
                             "OK",
                             "Error"
@@ -1358,7 +1363,7 @@
                 }
                 
             } catch {
-                [System.Windows.MessageBox]::Show("Fehler: $_", "Fehler", "OK", "Error")
+                [System.Windows.MessageBox]::Show(((ConvertTo-TGFClassicTabText "Fehler: {0}") -f $_), (ConvertTo-TGFClassicTabText "Fehler"), "OK", "Error")
                 $controls['StatusText'].Text = "❌ Fehler bei NIC Bonding Setup"
                 $controls['BtnNICBonding'].IsEnabled = $true
             }
@@ -1494,15 +1499,15 @@
                             $result.Text=$preview.Message
                             if(!$preview.Success -or $this.Content -eq 'Vorschau'){return}
                             $action=if($this.Content -eq 'Rücknahme'){'Undo'}else{'Apply'}
-                            $question=$preview.Message+"`n`nDiese konkrete Aktion jetzt ausführen?"
-                            if([Windows.MessageBox]::Show($dialog,$question,'Bestätigung',[Windows.MessageBoxButton]::YesNo,[Windows.MessageBoxImage]::Warning,[Windows.MessageBoxResult]::No) -ne [Windows.MessageBoxResult]::Yes){return}
+                            $question=$preview.Message+(ConvertTo-TGFClassicTabText "`n`nDiese konkrete Aktion jetzt ausführen?")
+                            if([Windows.MessageBox]::Show($dialog,$question,(ConvertTo-TGFClassicTabText 'Bestätigung'),[Windows.MessageBoxButton]::YesNo,[Windows.MessageBoxImage]::Warning,[Windows.MessageBoxResult]::No) -ne [Windows.MessageBoxResult]::Yes){return}
                             $outcome=Invoke-TGFIndividualInterruptAffinity -DeviceID $pick.SelectedItem.Id -Threads $threads -Action $action -Stamp $preview.Stamp -Confirmed
                             $result.Text=$outcome.Message
                         } catch { $result.Text=$_.Exception.Message }
                     }.GetNewClosure())
                 }
                 [void]$dialog.ShowDialog()
-            } catch { [void][Windows.MessageBox]::Show("Geräteauswahl fehlgeschlagen: $_",'Interrupt-Zuordnung','OK','Error') }
+            } catch { [void][Windows.MessageBox]::Show(((ConvertTo-TGFClassicTabText "Geräteauswahl fehlgeschlagen: {0}") -f $_),(ConvertTo-TGFClassicTabText 'Interrupt-Zuordnung'),'OK','Error') }
         })
     }
 
@@ -1583,14 +1588,14 @@
                             if(!$preview.Success -or $this.Content -eq 'Vorschau'){return}
                             $action=if($this.Content -eq 'Rücknahme'){'Undo'}else{'Apply'}
                             if($action -eq 'Apply' -and !$preview.CanApply){$result.Text+="`nKein neuer Wert verfügbar. Prüfe Gerätefähigkeit, aktuellen Wert und vorhandene Sicherung.";return}
-                            if([Windows.MessageBox]::Show($dialog,($preview.Message+"`n`nDiese konkrete Aktion jetzt ausführen?"),'Bestätigung',[Windows.MessageBoxButton]::YesNo,[Windows.MessageBoxImage]::Warning,[Windows.MessageBoxResult]::No) -ne [Windows.MessageBoxResult]::Yes){return}
+                            if([Windows.MessageBox]::Show($dialog,($preview.Message+(ConvertTo-TGFClassicTabText "`n`nDiese konkrete Aktion jetzt ausführen?")),'Bestätigung',[Windows.MessageBoxButton]::YesNo,[Windows.MessageBoxImage]::Warning,[Windows.MessageBoxResult]::No) -ne [Windows.MessageBoxResult]::Yes){return}
                             $outcome=Invoke-TGFIndividualDeviceMSI -DeviceID $pick.SelectedItem.Id -Enable $enabled -Action $action -Stamp $preview.Stamp -Confirmed
                             $result.Text=$outcome.Message
                         } catch { $result.Text=$_.Exception.Message }
                     }.GetNewClosure())
                 }
                 [void]$dialog.ShowDialog()
-            } catch {[void][Windows.MessageBox]::Show("Geräteauswahl fehlgeschlagen: $_",'MSI','OK','Error')}
+            } catch {[void][Windows.MessageBox]::Show(((ConvertTo-TGFClassicTabText "Geräteauswahl fehlgeschlagen: {0}") -f $_),'MSI','OK','Error')}
         })
     }
 
@@ -1719,7 +1724,7 @@
                 switch ($button.CommandParameter) {
                     'Apply' {
                         $message = @($item.Name, '', ($data.tweaks -join ', '), '', 'Profil anwenden?') -join [Environment]::NewLine
-                        if ([Windows.MessageBox]::Show($message,'Profil prüfen','YesNo','Question','No') -ne 'Yes') { return }
+                        if ([Windows.MessageBox]::Show($message,(ConvertTo-TGFClassicTabText 'Profil prüfen'),'YesNo','Question','No') -ne 'Yes') { return }
                         $outcome = Invoke-TGFProfileFromData -ProfileData $data
                         if ($outcome.Success) { $null = Set-TGFActiveProfile -ProfileData $data }
                         $controls['StatusText'].Text = "$($outcome.SuccessCount) angewendet, $($outcome.FailCount) Fehler, $($outcome.SkippedCount) übersprungen"
@@ -1737,7 +1742,7 @@
                         $controls['StatusText'].Text = 'Profil exportiert'
                     }
                     'Delete' {
-                        if ([Windows.MessageBox]::Show("Profil '$($item.Name)' löschen? Die Windows-Einstellungen bleiben unverändert.",'Profil entfernen','YesNo','Warning','No') -ne 'Yes') { return }
+                        if ([Windows.MessageBox]::Show(((ConvertTo-TGFClassicTabText "Profil '{0}' löschen? Die Windows-Einstellungen bleiben unverändert.") -f $($item.Name)),(ConvertTo-TGFClassicTabText "Profil entfernen"),'YesNo','Warning','No') -ne 'Yes') { return }
                         Remove-Item -LiteralPath $file.FullName -ErrorAction Stop
                         $controls['StatusText'].Text = 'Profil entfernt'
                     }

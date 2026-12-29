@@ -59,6 +59,12 @@ if($script:lastArgs -notcontains '--no-upgrade'){throw 'Unattended install missi
   $item=$s.Results.Dequeue()
   if($item.Status -notlike ($case[2]+'*') -or $item.ExitCode -ne $case[0] -or $item.InventoryConfirmed -ne $case[1]){throw "Queue evidence mismatch $($item.Status)"}
  }
+ function Get-TGFTorPortableEvidence { [pscustomobject]@{Path='C:\Mock\Tor Browser';Version='16.0.4'} }
+ $script:queueCode=0;$script:queueFound=$false;$s=@{Results=[Collections.Queue]::new()}
+ Start-TGFAppQueue -Ids @('TorProject.TorBrowser') -Action install -Scope default -Sync $s
+ $item=$s.Results.Dequeue()
+ if($item.InventoryConfirmed -or !$item.PortableFilesFound -or $item.Status -notmatch 'Dateien im Standardordner gefunden' -or $item.Status -notmatch 'Echtheit und Funktion nicht geprüft'){throw 'Portable evidence incorrectly claimed as verified installation'}
+ foreach($errorCode in -1978335215,-2145844844,-2145844746,-1978335167,-1978335162){if([string]::IsNullOrWhiteSpace((Get-TGFQueueExitStatus $errorCode))){throw 'Missing actionable error'}}
 }
 $script:invocations=2
 $sync.CancelRequested=$true

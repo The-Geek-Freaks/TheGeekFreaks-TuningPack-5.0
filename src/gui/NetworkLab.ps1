@@ -322,7 +322,7 @@ function Show-TGFNetworkLab {
                 'Mtu' {& $run $action @{Target=$target}}
                 'Dns' {& $run $action @{Target=$target;Count=3}}
                 'History' {& $run $action @{Target=$target;Rounds=6;Count=10}}
-                'Throughput' {if ([Windows.MessageBox]::Show("iperf3-Durchsatz zum kooperierenden Server $target starten? Währenddessen läuft kein Ping im Netzwerklabor.",'Durchsatz','YesNo','Question') -eq 'Yes') {& $run $action @{Server=$target;Seconds=5}}}
+                'Throughput' {if ([Windows.MessageBox]::Show((& $translate ('iperf3-Durchsatz zum kooperierenden Server {0} starten? Währenddessen läuft kein Ping im Netzwerklabor.' -f $target)),(& $translate 'Durchsatz'),'YesNo','Question') -eq 'Yes') {& $run $action @{Server=$target;Seconds=5}}}
                 default {& $run $action @{}}
             }
         } )
@@ -350,7 +350,7 @@ function Show-TGFNetworkLab {
             $mode=[string]$this.Tag;$ticket=$state.AdvisorTicket
             if(!$ticket -or !$ticket.Success -or !$ticket.Stamp){return}
             $question=if($mode -eq 'Apply'){'Die ausgewählte Treiberoption jetzt ändern?'}else{'Den gesicherten Treiberwert wiederherstellen?'}
-            if([Windows.MessageBox]::Show(($ticket.Message+"`n`n$question"),'Adapteroption bestätigen','YesNo','Warning','No') -ne 'Yes'){return}
+            if([Windows.MessageBox]::Show(((& $translate $ticket.Message)+"`n`n"+(& $translate $question)),(& $translate 'Adapteroption bestätigen'),'YesNo','Warning','No') -ne 'Yes'){return}
             $args=@{InterfaceIndex=$state.AdvisorIndex;Profile=$state.AdvisorProfile;Keyword=$state.AdvisorKeyword;Action=$mode;Stamp=$ticket.Stamp;Confirmed=$true}
             & $resetAdvisor;& $run ('Advisor'+$mode) $args
         })
@@ -359,14 +359,14 @@ function Show-TGFNetworkLab {
     $controls.Export.Add_Click({if ($null -eq $state.Last) {$controls.Message.Text='Kein Ergebnis vorhanden.'; return}; $dialog=New-Object Microsoft.Win32.SaveFileDialog; $dialog.Filter='JSON|*.json'; if ($dialog.ShowDialog()) {$state.Last | ConvertTo-Json -Depth 12 | Set-Content -LiteralPath $dialog.FileName -Encoding UTF8; $controls.Message.Text='Ergebnis gespeichert.'}} )
     $controls.QosCreate.Add_Click({
         if (-not (Test-TGFNetworkLabAdmin)) {$controls.Message.Text='Im Hauptfenster das Netzwerklabor per Rechtsklick als Administrator öffnen.'; return}
-        Add-Type -AssemblyName Microsoft.VisualBasic; $rate=[Microsoft.VisualBasic.Interaction]::InputBox('Grenze in Bit pro Sekunde, z. B. 10000000:','Temporäre QoS-Regel'); $number=0L
+        Add-Type -AssemblyName Microsoft.VisualBasic; $rate=[Microsoft.VisualBasic.Interaction]::InputBox((& $translate 'Grenze in Bit pro Sekunde, z. B. 10000000:'),(& $translate 'Temporäre QoS-Regel')); $number=0L
         if (-not [long]::TryParse($rate,[ref]$number)) {return}; $program=$controls.Program.Text.Trim()
-        if ([Windows.MessageBox]::Show("QoS für $program auf $number Bit/s begrenzen? Die Regel ist bis zum Entfernen oder Neustart aktiv.",'QoS','YesNo','Warning') -eq 'Yes') {& $run 'QosCreate' @{Program=$program;BitsPerSecond=$number}}
+        if ([Windows.MessageBox]::Show((& $translate ('QoS für {0} auf {1} Bit/s begrenzen? Die Regel ist bis zum Entfernen oder Neustart aktiv.' -f $program,$number)),'QoS','YesNo','Warning') -eq 'Yes') {& $run 'QosCreate' @{Program=$program;BitsPerSecond=$number}}
     } )
     $controls.QosRemove.Add_Click({
         if (-not (Test-TGFNetworkLabAdmin)) {$controls.Message.Text='Im Hauptfenster das Netzwerklabor per Rechtsklick als Administrator öffnen.'; return}
-        Add-Type -AssemblyName Microsoft.VisualBasic; $name=[Microsoft.VisualBasic.Interaction]::InputBox('Vollständiger TGF5-Temporary-Regelname:','QoS entfernen'); if (-not $name) {return}
-        if ([Windows.MessageBox]::Show("Regel $name entfernen?",'QoS','YesNo','Warning') -eq 'Yes') {& $run 'QosRemove' @{Name=$name}}
+        Add-Type -AssemblyName Microsoft.VisualBasic; $name=[Microsoft.VisualBasic.Interaction]::InputBox((& $translate 'Vollständiger TGF5-Temporary-Regelname:'),(& $translate 'QoS entfernen')); if (-not $name) {return}
+        if ([Windows.MessageBox]::Show((& $translate ('Regel {0} entfernen?' -f $name)),'QoS','YesNo','Warning') -eq 'Yes') {& $run 'QosRemove' @{Name=$name}}
     } )
     foreach ($action in @('Backup','Reset','Restore')) {
         $controls[$action].Tag=$action
@@ -377,8 +377,8 @@ function Show-TGFNetworkLab {
             if ($action -ne 'Restore') {try{$index=& $getAdapterIndex}catch{$controls.Message.Text=$_.Exception.Message;return}}
             if ($action -eq 'Restore') {$dialog=New-Object Microsoft.Win32.OpenFileDialog} else {$dialog=New-Object Microsoft.Win32.SaveFileDialog; $dialog.OverwritePrompt=$true}
             $dialog.Filter='JSON|*.json'; if (-not $dialog.ShowDialog()) {return}
-            if ($action -eq 'Reset' -and [Windows.MessageBox]::Show("DNS der Schnittstelle $index auf automatisch stellen? Vorher wird die Sicherung gespeichert.",'DNS','YesNo','Warning') -ne 'Yes') {return}
-            if ($action -eq 'Restore' -and [Windows.MessageBox]::Show('DNS-Quellen und MTU aus dieser Sicherung wiederherstellen?','Wiederherstellen','YesNo','Warning') -ne 'Yes') {return}
+            if ($action -eq 'Reset' -and [Windows.MessageBox]::Show((& $translate ('DNS der Schnittstelle {0} auf automatisch stellen? Vorher wird die Sicherung gespeichert.' -f $index)),'DNS','YesNo','Warning') -ne 'Yes') {return}
+            if ($action -eq 'Restore' -and [Windows.MessageBox]::Show((& $translate 'DNS-Quellen und MTU aus dieser Sicherung wiederherstellen?'),(& $translate 'Wiederherstellen'),'YesNo','Warning') -ne 'Yes') {return}
             switch ($action) {'Backup' {& $run $action @{InterfaceIndex=$index;Path=$dialog.FileName}}; 'Reset' {& $run $action @{InterfaceIndex=$index;BackupPath=$dialog.FileName}}; 'Restore' {& $run $action @{Path=$dialog.FileName}}}
         } )
     }

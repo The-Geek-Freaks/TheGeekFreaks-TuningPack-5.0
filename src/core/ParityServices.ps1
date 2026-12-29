@@ -10,7 +10,7 @@ $script:ParityServiceTitles=[ordered]@{
 }
 function Get-TGFParityServices {
  foreach($key in $script:ParityServiceTitles.Keys){
-  [pscustomobject]@{Key=$key;Title=$script:ParityServiceTitles[$key].Title;Description=$script:ParityServiceTitles[$key].Description;CanUndo=$true;Risk='Hoch';Options=@()}
+  [pscustomobject]@{Key=$key;Title=$script:ParityServiceTitles[$key].Title;Description=$script:ParityServiceTitles[$key].Description;CanUndo=$true;Risk='Hoch';Options=$(if($key -eq 'WPFTweaksTelemetry'){@('Standard','Nur mein Konto')}else{@()})}
  }
 }
 function Get-TGFParitySvcUserSid { [Security.Principal.WindowsIdentity]::GetCurrent().User.Value }
@@ -37,7 +37,7 @@ function Get-TGFParitySvcMemoryKB {
  [int]$kb
 }
 function Get-TGFParitySvcDefinition {
- param([string]$Key,[int]$MemoryKB=0)
+ param([string]$Key,[int]$MemoryKB=0,[string]$Option='Standard')
  $sv=@();$rg=@();$defender=$false
  switch($Key){
   'WPFTweaksServices' {
@@ -77,6 +77,10 @@ function Get-TGFParitySvcDefinition {
    $rg=@(@{Path='HKLM:\SYSTEM\CurrentControlSet\Control';Name='SvcHostSplitThresholdInKB';Value=$MemoryKB;Kind='DWord';Exists=$true})
   }
   default {throw 'Unbekannte Dienstaktion.'}
+ }
+ if($Key -eq 'WPFTweaksTelemetry' -and $Option -ceq 'Nur mein Konto'){
+  $rg=@($rg|Where-Object {$_.Path -like 'HKCU:\*' -and $_.Path -notmatch '(?i)\\Policies\\'})
+  $sv=@();$defender=$false
  }
  return @{Services=$sv;Registry=$rg;Defender=$defender}
 }
@@ -121,10 +125,10 @@ function Set-TGFParitySvcDefender {
  if((Get-TGFParitySvcDefender) -ne $Value){throw 'Defender-Wert konnte nicht zurückgelesen werden.'}
 }
 function Get-TGFParitySvcPreview {
- param([string]$Key)
+ param([string]$Key,[string]$Option='Standard')
  if(-not $script:ParityServiceTitles.Contains($Key)){throw 'Unbekannte Aktion.'}
  $memory=if($Key -eq 'WPFTweaksSvcHostSplitting'){Get-TGFParitySvcMemoryKB}else{0}
- $definition=Get-TGFParitySvcDefinition -Key $Key -MemoryKB $memory
+ $definition=Get-TGFParitySvcDefinition -Key $Key -MemoryKB $memory -Option $Option
  $details=[Collections.Generic.List[string]]::new()
  foreach($entry in $definition.Services){
   $now=Get-TGFParitySvcStatus $entry.Name
@@ -281,7 +285,8 @@ function Test-TGFParitySvcUndoPreflight {
 function Undo-TGFParitySvcChanges {
  param([string]$Key,$Anchor)
  $memory=if($Key -eq 'WPFTweaksSvcHostSplitting'){[int]$Anchor.MemoryKB}else{0}
- $definition=Get-TGFParitySvcDefinition -Key $Key -MemoryKB $memory
+ $option=if($Anchor.Option){[string]$Anchor.Option}else{'Standard'}
+ $definition=Get-TGFParitySvcDefinition -Key $Key -MemoryKB $memory -Option $option
  Test-TGFParitySvcUndoPreflight -Key $Key -Anchor $Anchor -Definition $definition
  if($definition.Defender){
   if($Anchor.DefenderOriginal -isnot [int] -and $Anchor.DefenderOriginal -isnot [long]){throw 'Defender-Sicherung ungültig.'}
@@ -307,17 +312,28 @@ function Invoke-TGFParityServices {
  [CmdletBinding()]param([string]$Key,[ValidateSet('Preview','Apply','Undo')][string]$Action='Preview',[string]$Option='',[switch]$Confirmed)
  $attempt=@{Touched=$false;Reverted=$false}
  try{
-  if(-not $script:ParityServiceTitles.Contains($Key) -or $Option){throw 'Unbekannte Aktion oder Option.'}
+  if(-not $script:ParityServiceTitles.Contains($Key)){throw 'Unbekannte Aktion oder Option.'}
+  if($Key -eq 'WPFTweaksTelemetry'){if(!$Option){$Option='Standard'};if($Option -cnotin 'Standard','Nur mein Konto'){throw 'Unbekannte Telemetrie-Variante.'}}
+  elseif($Option){throw 'Unbekannte Aktion oder Option.'}else{$Option='Standard'}
   if($Action -eq 'Preview'){
-   $view=Get-TGFParitySvcPreview $Key
+   $view=Get-TGFParitySvcPreview $Key $Option
    $saved=Test-Path -LiteralPath (Get-TGFParitySvcAnchor $Key) -PathType Leaf
+   $owned=$false
+   if($saved){
+    $item=Get-Item -LiteralPath (Get-TGFParitySvcAnchor $Key) -ErrorAction Stop
+    if($item.Length -gt 1MB -or ($item.Attributes -band [IO.FileAttributes]::ReparsePoint)){throw 'Ungültige Sicherungsdatei.'}
+    $anchor=Get-Content -LiteralPath (Get-TGFParitySvcAnchor $Key) -Raw -Encoding UTF8 -ErrorAction Stop|ConvertFrom-Json -ErrorAction Stop
+    $savedOption=if($anchor.Option){[string]$anchor.Option}else{'Standard'}
+    $owned=($anchor.Version -eq 1 -and $anchor.Key -ceq $Key -and $anchor.UserSid -ceq (Get-TGFParitySvcUserSid) -and $savedOption -ceq $Option)
+   }
    $blocked=@(foreach($row in $view.Definition.Registry){
     if($row.Path -notmatch '(?i)\\Policies\\'){continue}
     $current=Read-TGFRegistryValue $row
     if($current.Exists -and !(Test-TGFRegistryEqual $current $row)){$row.Name}
    })
-   $note=if($saved){'Vor der nächsten Änderung zuerst die vorhandene Sicherung zurücknehmen.'}elseif($blocked.Count){'Abweichende Richtlinie bleibt erhalten. Diese Aktion ist gesperrt: '+($blocked -join ', ')}else{''}
-   return [pscustomobject]@{Success=$true;Message=(@($view.Details)+@($note) -join [Environment]::NewLine).Trim();Changed=$false;HasBackup=[bool]$saved;CanApply=(!$saved -and !$blocked.Count)}
+   $scope=if($Key -eq 'WPFTweaksTelemetry' -and $Option -eq 'Nur mein Konto'){'Nur eigene HKCU-Präferenzen: Werbung, Personalisierung, Spracheingabe, Startverlauf und Feedback. Keine Dienste, Defender- oder Systemrichtlinien.'}else{''}
+   $note=if($saved -and !$owned){'Eine andere Variante oder ein anderes Konto besitzt die Sicherung. Dort zurücknehmen.'}elseif($saved){'Vor der nächsten Änderung zuerst die vorhandene Sicherung zurücknehmen.'}elseif($blocked.Count){'Abweichende Richtlinie bleibt erhalten. Diese Aktion ist gesperrt: '+($blocked -join ', ')}else{''}
+   return [pscustomobject]@{Success=$true;Message=(@($scope)+@($view.Details)+@($note) -join [Environment]::NewLine).Trim();Changed=$false;HasBackup=$owned;CanApply=(!$saved -and !$blocked.Count)}
   }
   if(-not $Confirmed){throw 'Bestätigung erforderlich.'}
   Assert-TGFWriteAccess
@@ -328,13 +344,14 @@ function Invoke-TGFParityServices {
     $f=Get-Item -LiteralPath $anchorPath -ErrorAction Stop
     if($f.Length -gt 1MB -or ($f.Attributes -band [IO.FileAttributes]::ReparsePoint)){throw 'Ungültige Sicherungsdatei.'}
     $saved=Get-Content -LiteralPath $anchorPath -Raw -Encoding UTF8 -ErrorAction Stop|ConvertFrom-Json -ErrorAction Stop
-    if($saved.Version -ne 1 -or $saved.Key -cne $Key -or $saved.UserSid -ne (Get-TGFParitySvcUserSid)){throw 'Sicherung passt nicht zu Aktion oder Benutzer.'}
+    $savedOption=if($saved.Option){[string]$saved.Option}else{'Standard'}
+    if($saved.Version -ne 1 -or $saved.Key -cne $Key -or $saved.UserSid -ne (Get-TGFParitySvcUserSid) -or $savedOption -cne $Option){throw 'Sicherung passt nicht zu Aktion, Variante oder Benutzer.'}
     $attempt.Touched=$true
     Undo-TGFParitySvcChanges -Key $Key -Anchor $saved
     return [pscustomobject]@{Success=$true;Message='Gesicherte Einstellungen zurückgenommen und soweit möglich überprüft.';Changed=$true}
    }
    if(Test-Path -LiteralPath $anchorPath){throw 'Eine Sicherung existiert bereits. Zuerst zurücknehmen.'}
-   $preview=Get-TGFParitySvcPreview $Key
+   $preview=Get-TGFParitySvcPreview $Key $Option
    $def=$preview.Definition
    foreach($entry in $def.Registry){
     $state=Read-TGFRegistryValue $entry
@@ -344,7 +361,7 @@ function Invoke-TGFParityServices {
     $state=Get-TGFParitySvcStatus $entry.Name
     if($state -and (Get-TGFParitySvcSaved $entry.Name)){throw "$($entry.Name): bestehende TGF-Sicherung verhindert Überschreiben."}
    }
-   $anchor=@{Version=1;Key=$Key;UserSid=(Get-TGFParitySvcUserSid);MemoryKB=[int]$preview.MemoryKB;DefenderOriginal=$preview.DefenderOriginal}
+   $anchor=@{Version=1;Key=$Key;Option=$Option;UserSid=(Get-TGFParitySvcUserSid);MemoryKB=[int]$preview.MemoryKB;DefenderOriginal=$preview.DefenderOriginal}
    Save-TGFParitySvcAnchor -Key $Key -Record $anchor
    $attempt.Touched=$true
    $changed=$false

@@ -27,6 +27,7 @@ function Get-TGFParityCatalog {
     $presets=@(foreach($p in $map.presets.PSObject.Properties){if($id -cin $p.Value){$p.Name}})
     [pscustomobject]@{
       Key=$id;Group=$group;Category=$groups[$group];Title=[string]$def.Title
+      StoreId=if($group -ceq 'Appx'){$def.StoreId}else{''}
       Comparison=$comparison.$id
       Description=[string]$def.Description;Risk=[string]$def.Risk;Options=$choices;Presets=$presets
       CanUndo=($def.CanUndo -or $id -ceq 'WPFTweaksWindowsAI')
@@ -49,11 +50,12 @@ function Get-TGFParityStamp {
 }
 function Invoke-TGFParityHandler {
  param([ValidateSet('Desktop','Appx','Services','Features','Software','System','Policy')][string]$Group,
-       [string]$Key,[string]$Action,[string]$Option,[string]$Token)
+       [string]$Key,[string]$Action,[string]$Option,[string]$Token,[string]$ImplicitApproval)
  # Each handler has its own function scope so internal helpers cannot shadow each other.
  . (Join-Path $PSScriptRoot "Parity$Group.ps1")
  $invokeArgs=@{Key=$Key;Action=$Action;Option=$Option;Confirmed=($Action -ne 'Preview')}
- if($Group -in 'System','Policy'){$invokeArgs.PreviewToken=$Token}
+ if($Group -in 'System','Policy','Features','Appx'){$invokeArgs.PreviewToken=$Token}
+ if($Group -eq 'Features' -and $Action -eq 'Undo'){$invokeArgs.ImplicitApproval=$ImplicitApproval}
  $response=@(& ("Invoke-TGFParity"+$Group) @invokeArgs)
  if($response.Count -ne 1 -or $response[0].Success -isnot [bool] -or $response[0].Changed -isnot [bool] -or !$response[0].Message){
   throw "Kein eindeutiges Ergebnis von $Key. Zustand vor einer Wiederholung prüfen."
@@ -63,6 +65,7 @@ function Invoke-TGFParityHandler {
 function Test-TGFWinUtilUndo {
  param($Entry,[string]$Option)
  if(!$Entry.CanUndo){return $false}
+ if($Entry.Group -ceq 'Appx'){return ($Option -ceq 'Aktuelles Konto')}
  switch($Entry.Key){
   'WPFFeaturenfs' {return ($Option -cin 'Client','Client und Verwaltung')}
   'WPFTweaksWidget' {return ($Option -ceq 'policy')}
@@ -79,7 +82,7 @@ function Test-TGFWinUtilUndo {
 function Invoke-TGFWinUtilAction {
  [CmdletBinding()]param([Parameter(Mandatory)][string]$Key,
   [ValidateSet('Preview','Apply','Undo','Refresh','RestartExplorer')][string]$Action='Preview',
-  [string]$Option='',[string]$Stamp='',[switch]$Confirmed)
+  [string]$Option='',[string]$Stamp='',[switch]$Confirmed,[string]$ImplicitApproval='')
  $ErrorActionPreference='Stop'
  $attempt=$false
  try{
@@ -98,13 +101,16 @@ function Invoke-TGFWinUtilAction {
   $current=Get-TGFParityStamp $entry $Option $preview
   $applyAllowed=$preview.Success -and $preview.CanApply -ne $false -and ($Key -ne 'WPFTweaksDeleteTempFiles' -or !!$preview.PreviewToken)
   if($Action -eq 'Preview'){
-    return [pscustomobject]@{Success=$preview.Success;Message=$preview.Message;Changed=$false;Stamp=$current;Key=$Key;Option=$Option;CanApply=$applyAllowed;HasBackup=$preview.HasBackup}
+    return [pscustomobject]@{Success=$preview.Success;Message=$preview.Message;Changed=$false;Stamp=$current;Key=$Key;Option=$Option;CanApply=$applyAllowed;HasBackup=$preview.HasBackup;ImplicitToken=$preview.ImplicitToken;ImplicitNames=$preview.ImplicitNames}
   }
   if($current -cne $Stamp){throw 'Die Vorschau passt nicht mehr zur Auswahl oder zum System. Bitte erneut prüfen.'}
   if($Action -eq 'Apply' -and !$applyAllowed){throw $preview.Message}
   if($Action -eq 'Undo' -and $preview.HasBackup -eq $false){throw 'Keine passende Sicherung für diese Auswahl.'}
+  if($Action -eq 'Undo' -and $preview.ImplicitToken -and $ImplicitApproval -cne $preview.ImplicitToken){
+   throw ('Mitaktivierte Komponenten zuerst separat bestätigen. '+$preview.ImplicitNames)
+  }
   $attempt=$true
-  Invoke-TGFParityHandler $entry.Group $Key $Action $Option $preview.PreviewToken
+  Invoke-TGFParityHandler $entry.Group $Key $Action $Option $preview.PreviewToken $ImplicitApproval
  }catch{
   [pscustomobject]@{Success=$false;Message=$_.Exception.Message;Changed=$attempt;Stamp='';CanApply=$false;Key=$Key;Option=$Option}
  }

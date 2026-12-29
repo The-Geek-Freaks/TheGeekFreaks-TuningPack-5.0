@@ -177,7 +177,7 @@ function Get-TGFQueueExitStatus {
  switch($Code){
   0 {'Erfolgreich'}
   -1978335215 {'Die Prüfsumme des Downloads stimmt nicht mit dem WinGet-Katalog überein. Installation blockiert. Warte auf eine korrigierte Quelle.'}
-  -1978335162 {'Die Quelle erfordert eine Bestätigung. Starte die App einzeln und lies die angezeigten Bedingungen.'}
+  -1978335162 {'Die Quelle erfordert eine Bestätigung. Beim Microsoft Store kann dabei die zweibuchstabige Region an Microsoft übertragen werden. App einzeln starten und Bedingungen selbst prüfen.'}
   -1978335146 {'Starte TGF für diese App im normalen Benutzerkonto ohne Administratorrechte.'}
   -1978335135 {'Bereits installiert. Für eine neuere Fassung die Aktion Aktualisieren verwenden.'}
   -1978334960 {'Das Paket akzeptiert diesen Administratorkontext nicht. In einem normalen Benutzerfenster und bei Bedarf mit anderem Installationsbereich prüfen.'}
@@ -186,13 +186,33 @@ function Get-TGFQueueExitStatus {
   -1978335107 {'Administratorbereich benötigt. Bereich „Computer“ auswählen und die betroffene App erneut starten.'}
   -1978335137 {'Installationsort erforderlich. Betroffene App einzeln auswählen und einen Ordner festlegen.'}
   -1978335167 {'Paketbedingungen müssen in WinGet geprüft und ausdrücklich bestätigt werden.'}
-  -2145844844 {'Download fehlgeschlagen (HTTP 404). Paketquelle oder Installer-Version prüfen.'}
+  -2145844844 {'Download fehlgeschlagen (HTTP 404). Die Paketquelle verweist auf eine nicht verfügbare Datei. Später Quelle und Version prüfen; keine automatische Wiederholung.'}
   -1978335212 {'Paket in der ausgewählten Quelle nicht gefunden. Kennung und Quelle prüfen.'}
   1602 {'Installation vom Benutzer abgebrochen.'}
   1618 {'Eine andere Installation läuft bereits. Danach erneut versuchen.'}
   1603 {'Der Installer meldet einen schwerwiegenden Fehler.'}
   default {"Fehler ($Code). Details im WinGet-Fenster prüfen."}
  }
+}
+function Get-TGFTorPortableEvidence {
+ # Evidence is deliberately limited to the documented default folder. Presence does not prove authenticity.
+ $desktop=[Environment]::GetFolderPath('DesktopDirectory')
+ if([string]::IsNullOrWhiteSpace($desktop)){return $null}
+ $folder=Join-Path $desktop 'Tor Browser'
+ $browser=Join-Path $folder 'Browser\firefox.exe'
+ try{
+  foreach($path in $folder,(Join-Path $folder 'Browser'),(Join-Path $folder 'Browser\TorBrowser'),$browser){
+   $item=Get-Item -LiteralPath $path -Force -ErrorAction Stop
+   if($item.Attributes -band [IO.FileAttributes]::ReparsePoint){return $null}
+   if($path -eq $browser -and ($item.PSIsContainer -or $item.Length -le 0)){return $null}
+   if($path -ne $browser -and !$item.PSIsContainer){return $null}
+  }
+  $meta=$item.VersionInfo
+  if($meta.ProductName -cne 'Tor Browser' -or [string]::IsNullOrWhiteSpace($meta.ProductVersion)){return $null}
+  # Recent builds use a .lnk next to Browser instead of the old launcher EXE.
+  # Do not resolve or run shortcuts from the user's desktop.
+  return [pscustomobject]@{Path=$folder;Version=[string]$meta.ProductVersion;Evidence='Dateien im dokumentierten Standardordner vorhanden. Echtheit und Funktion nicht geprüft.'}
+ }catch{return $null}
 }
 function Test-TGFQueueInstalled {
  param([string]$Command,[string]$Id,[string]$Source)
@@ -230,7 +250,7 @@ function Start-TGFAppQueue {
   $Sync.Name=$catalog[$id].Name
   $arguments=Get-TGFQueueArguments $id $Action $Scope $catalog -Location $Locations[$id] -Version $Versions[$id]
   if($Unattended){$arguments+=@('--disable-interactivity','--silent');if($Action -eq 'install'){$arguments+='--no-upgrade'}}
-  $code=$null;$verified=$false;$process=$null
+  $code=$null;$verified=$false;$process=$null;$portable=$null
   try{
    # Only wait for WinGet. A browser or tray app launched by an installer can outlive it.
    $process=Start-Process -FilePath $command -ArgumentList $arguments -PassThru -ErrorAction Stop
@@ -242,6 +262,14 @@ function Start-TGFAppQueue {
     if(!$verified){
      $uncertain++
      $status="WinGet meldet Code $code. Bestand konnte nicht bestätigt werden. Vor einer Wiederholung Bestand lesen.$reason"
+     if($id -eq 'TorProject.TorBrowser'){
+      $portable=Get-TGFTorPortableEvidence
+      if($portable){
+       $status=if(('TgfLanguage' -as [type]) -and [TgfLanguage]::English){"WinGet returned code $code. Portable files found in $($portable.Path). Browser build $($portable.Version). No WinGet inventory match. Authenticity and operation are unverified."}
+               else{"WinGet meldet Code $code. Dateien im Standardordner gefunden: $($portable.Path). Browser-Build $($portable.Version). Kein WinGet-Inventarnachweis. Echtheit und Funktion nicht geprüft."}
+      }
+      else{$status+=' Tor Browser kann portabel im Desktop- oder Downloads-Ordner liegen. Zielordner und ggf. Desktop-Verknüpfung manuell prüfen.'}
+     }
     }elseif($code -eq -1978335135){$already++;$status='Bereits installiert · Bestand bestätigt'}
     else{$status='Installiert · Bestand bestätigt'}
    }elseif($code -eq 0){$status='Erfolgreich'}
@@ -250,7 +278,7 @@ function Start-TGFAppQueue {
   finally{if($process){$process.Dispose()}}
   if(('TgfLanguage' -as [type]) -and [TgfLanguage]::English){$status=[TgfLanguage]::Text($status)}
   $Sync.Current++
-  $Sync.Results.Enqueue([pscustomobject]@{Id=$id;Name=$catalog[$id].Name;Action=$Action;Status=$status;ExitCode=$code;InventoryConfirmed=$verified})
+  $Sync.Results.Enqueue([pscustomobject]@{Id=$id;Name=$catalog[$id].Name;Action=$Action;Status=$status;ExitCode=$code;InventoryConfirmed=$verified;PortableFilesFound=[bool]$portable})
  }
  $summary="$($Sync.Current - $failed - $uncertain - $already) erfolgreich · $already vorhanden · $uncertain ungeklärt · $failed mit Fehler · $($Sync.Total - $Sync.Current) ausstehend."
  $Sync.Message=if($Sync.CancelRequested){"Gestoppt. $summary"}else{"Warteschlange beendet. $summary"}

@@ -40,6 +40,8 @@ function Invoke-TGFParityHandler {
  [pscustomobject]@{Success=$true;Message='Simulated';Changed=$true}
 }
 $key='WPFToggleShowExt'
+$appEntry=[pscustomobject]@{Group='Appx';Key='WPFAppxTest';CanUndo=$true}
+if(!(Test-TGFWinUtilUndo $appEntry 'Aktuelles Konto') -or (Test-TGFWinUtilUndo $appEntry 'Alle Konten') -or (Test-TGFWinUtilUndo $appEntry 'Bereitstellung')){throw 'Wrong Appx undo scope'}
 $preview=Invoke-TGFWinUtilAction $key -Option Ein
 if(!$preview.CanApply -or $preview.Changed -or $preview.Stamp -cnotmatch '^[A-F0-9]{64}$'){throw 'Invalid preview'}
 foreach($bad in @(

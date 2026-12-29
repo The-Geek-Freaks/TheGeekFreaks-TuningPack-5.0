@@ -325,7 +325,7 @@ function Show-TGFStartCenter {
     $view.Toggle.Add_Click({ Switch-TGFMark })
     $view.Clear.Add_Click({ Clear-TGFMarks })
     $view.Reload.Add_Click({
-        if ($state.Pick.Count -and [Windows.MessageBox]::Show('Die erneute Prüfung leert die Auswahl. Fortfahren?', 'Neu prüfen', 'YesNo', 'Question','No') -ne 'Yes') { return }
+        if ($state.Pick.Count -and [Windows.MessageBox]::Show($(if($inEnglish){'Checking again clears your selection. Continue?'}else{'Die erneute Prüfung leert die Auswahl. Fortfahren?'}), $(if($inEnglish){'Check again'}else{'Neu prüfen'}), 'YesNo', 'Question','No') -ne 'Yes') { return }
         Start-TGFScan
     })
     $view.ChooseProfile.Add_Click({
@@ -378,7 +378,7 @@ function Show-TGFStartCenter {
                 $file = Get-Item -LiteralPath $dialog.FileName -ErrorAction Stop
                 if ($file.Length -gt 1MB) { throw 'Profildatei ist größer als 1 MiB.' }
                 $profile = Read-TGFSelectionProfile -Json (Get-Content -LiteralPath $file.FullName -Raw -Encoding UTF8 -ErrorAction Stop) -Index $state.Index
-                if ($state.Pick.Count -and [Windows.MessageBox]::Show("Auswahl leeren und Profil '$($profile.name)' ansehen?",'TGF-Profil','YesNo','Question','No') -ne 'Yes') { return }
+                if ($state.Pick.Count -and [Windows.MessageBox]::Show($(if($inEnglish){"Clear your selection and review the profile '$($profile.name)'?"}else{"Auswahl leeren und Profil '$($profile.name)' ansehen?"}),$(if($inEnglish){'TGF profile'}else{'TGF-Profil'}),'YesNo','Question','No') -ne 'Yes') { return }
                 Clear-TGFMarks
                 $state.Profiles['imported'] = $profile
                 if (-not $state.ImportedItem) {

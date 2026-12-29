@@ -1,6 +1,7 @@
 ﻿#Requires -Version 5.1
 function Show-TGFAppxManager {
  param($Owner,[switch]$SelfTest)
+ $tr={param([string]$text) if('TgfLanguage' -as [type]){[TgfLanguage]::Text($text)}else{$text}}
  Add-Type -AssemblyName PresentationFramework
  . (Join-Path (Split-Path -Parent $PSScriptRoot) 'core\AppxManager.ps1')
  $xaml=@'
@@ -18,14 +19,14 @@ function Show-TGFAppxManager {
  $ids={@($ui.List.SelectedItems|ForEach-Object Id)}.GetNewClosure()
  $ui.Refresh.Add_Click({try{$all=@(Get-TGFAppxInventory);$ui.Status.Text="Windows meldet $($all.Count) Pakete für dieses Konto. Auswahl prüfen zeigt den genauen Status."}catch{$ui.Status.Text='Paketinventar konnte nicht gelesen werden.'}}.GetNewClosure())
  $ui.Preview.Add_Click({$result=Get-TGFAppxPreview -Ids @(& $ids);$lines=@($result.Details|ForEach-Object {"$($_.Id) · $($_.Status)"});$ui.Status.Text=($result.Message+[Environment]::NewLine+($lines -join [Environment]::NewLine))}.GetNewClosure())
- $ui.Remove.Add_Click({$selection=@(& $ids);$result=Get-TGFAppxPreview -Ids $selection;if(-not $result.Success){$ui.Status.Text=$result.Message;return};$details=@($result.Details|ForEach-Object {"$($_.Id) · $($_.Status)"});if([Windows.MessageBox]::Show(($result.Message+[Environment]::NewLine+($details -join [Environment]::NewLine)+[Environment]::NewLine+'Für dieses Konto entfernen?'),'Windows-Apps','YesNo','Warning','No') -ne 'Yes'){return};$result=Invoke-TGFAppxSelection -Ids $selection -Confirmed;$ui.Status.Text=$result.Message}.GetNewClosure())
+ $ui.Remove.Add_Click({$selection=@(& $ids);$result=Get-TGFAppxPreview -Ids $selection;if(-not $result.Success){$ui.Status.Text=$result.Message;return};$details=@($result.Details|ForEach-Object {"$($_.Id) · $($_.Status)"});if([Windows.MessageBox]::Show(((& $tr ([string]$result.Message))+[Environment]::NewLine+($details -join [Environment]::NewLine)+[Environment]::NewLine+(& $tr 'Für dieses Konto entfernen?')),(& $tr 'Windows-Apps'),'YesNo','Warning','No') -ne 'Yes'){return};$result=Invoke-TGFAppxSelection -Ids $selection -Confirmed;$ui.Status.Text=$result.Message}.GetNewClosure())
  $ui.Register.Add_Click({
-  $selected=@($ui.List.SelectedItems);if($selected.Count -ne 1){$ui.Status.Text='Bitte genau eine App auswählen.';return}
+  $selected=@($ui.List.SelectedItems);if($selected.Count -ne 1){$ui.Status.Text=(& $tr 'Bitte genau eine App auswählen.');return}
   try {$candidate=Get-TGFAppxRegistrationCandidate $selected[0].Id}catch{$ui.Status.Text=$_.Exception.Message+' Die Store-Seite kann alternativ geöffnet werden.';return}
-  $question="Für das aktuelle Konto erneut registrieren?`n`n$($selected[0].Name)`n$($candidate.Package)`n`nApp-Daten und funktionierender Start sind nicht garantiert."
-  if([Windows.MessageBox]::Show($w,$question,'Lokale Registrierung','YesNo','Warning','No') -ne 'Yes'){return}
+  $question=if(('TgfLanguage' -as [type]) -and [TgfLanguage]::English){"Re-register for the current account?`n`n$($selected[0].Name)`n$($candidate.Package)`n`nApp data and successful launch are not guaranteed."}else{"Für das aktuelle Konto erneut registrieren?`n`n$($selected[0].Name)`n$($candidate.Package)`n`nApp-Daten und funktionierender Start sind nicht garantiert."}
+  if([Windows.MessageBox]::Show($w,$question,(& $tr 'Lokale Registrierung'),'YesNo','Warning','No') -ne 'Yes'){return}
   $result=Invoke-TGFAppxRegistration -Id $selected[0].Id -Confirmed;$ui.Status.Text=$result.Message
  }.GetNewClosure())
- $ui.Store.Add_Click({$selected=@($ui.List.SelectedItems);if($selected.Count -ne 1){$ui.Status.Text='Für die Store-Suche eine App auswählen.';return};$store=[string]$selected[0].StoreId;$q=[uri]::EscapeDataString([string]$selected[0].Name);$uri=if($store -cmatch '^[-A-Z0-9]{12,16}$'){"ms-windows-store://pdp/?productid=$store"}else{"ms-windows-store://search/?query=$q"};try{Start-Process $uri -ErrorAction Stop;$ui.Status.Text='Suche im Microsoft Store geöffnet. Verfügbarkeit und Installation dort prüfen.'}catch{$ui.Status.Text='Microsoft Store konnte nicht geöffnet werden.'}}.GetNewClosure())
+ $ui.Store.Add_Click({$selected=@($ui.List.SelectedItems);if($selected.Count -ne 1){$ui.Status.Text=(& $tr 'Für die Store-Suche eine App auswählen.');return};$store=[string]$selected[0].StoreId;$q=[uri]::EscapeDataString([string]$selected[0].Name);$uri=if($store -cmatch '^[-A-Z0-9]{12,16}$'){"ms-windows-store://pdp/?productid=$store"}else{"ms-windows-store://search/?query=$q"};try{Start-Process $uri -ErrorAction Stop;$ui.Status.Text='Suche im Microsoft Store geöffnet. Verfügbarkeit und Installation dort prüfen.'}catch{$ui.Status.Text='Microsoft Store konnte nicht geöffnet werden.'}}.GetNewClosure())
  & $filter;$null=$w.ShowDialog()
 }

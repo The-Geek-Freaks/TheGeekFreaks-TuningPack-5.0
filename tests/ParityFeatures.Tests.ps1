@@ -12,6 +12,7 @@ if(!$bad){throw 'Incomplete NFS status accepted'}
 $script:opens=0
 # Live Windows probes are exercised in the guest suite.
 function Get-TGFParityFeatureSummary {param($Key,$Option) "Simuliert $Key $Option"}
+function Get-TGFFeatureImpactSnapshot {param($Ids) foreach($id in $Ids){[pscustomobject]@{Id=$id;Original='Disabled'}}}
 function Resolve-TGFFeatureSelection {param([string[]]$Ids) return $Ids}
 function Open-TGFSystemPanel {param($Id,[switch]$Confirmed) $script:opens++; return @{Success=$true;Message=$Id}}
 & {
@@ -42,6 +43,9 @@ $wrong=Invoke-TGFParityFeatures -Key WPFFeaturenfs -Option 'NFS-Dateimodus 755 o
 Assert-True (!$wrong.Success -and !$wrong.Changed) 'NFS mode cannot undo feature selection'
 }
 Assert-True ($script:opens -eq 0) 'Preview or missing confirmation opened a panel'
+function Start-TGFRegistryBackupTask {param([switch]$Confirmed) @{Success=$false;Started=$true;Pending=$true;Message='Abschluss noch nicht bestätigt'}}
+$pending=Invoke-TGFParityFeatures -Key WPFFeatureRegBackup -Option 'Sicherung starten' -Action Apply -Confirmed
+Assert-True (-not $pending.Success -and $pending.Changed -and $pending.Message -match 'nicht bestätigt') 'Started RegBack timeout misreported as no attempt or success'
 $r=Invoke-TGFParityFeatures -Key WPFPanelMouse -Action Apply -Confirmed
 Assert-True ($r.Success -and -not $r.Changed -and $script:opens -eq 1) 'Panel dispatch failed'
 $r=Invoke-TGFParityFeatures -Key WPFPanelMouse -Action Undo -Confirmed
@@ -50,8 +54,20 @@ $r=Invoke-TGFParityFeatures -Key WPFPanelMouse -Action Apply -Option 'bad' -Conf
 Assert-True (-not $r.Success -and $script:opens -eq 1) 'Invalid option should fail'
 function Get-TGFFeaturePreview {param($Ids) foreach($id in $Ids){[pscustomobject]@{Id=$id;State='Disabled'}}}
 function Invoke-TGFFeatureSelection {param($Ids,[switch]$Confirmed,$OwnerKey,$OwnerOption) $script:featureIds=@($Ids);$script:featureOwner=@($OwnerKey,$OwnerOption);return @{Success=$true;Message='OK';RestartNeeded=$false}}
-$r=Invoke-TGFParityFeatures -Key WPFFeaturenfs -Option Client -Action Apply -Confirmed
+$missing=Invoke-TGFParityFeatures -Key WPFFeaturenfs -Option Client -Action Apply -Confirmed
+Assert-True (!$missing.Success -and !$script:featureOwner) 'No impact preview must prevent the change'
+$r=Invoke-TGFParityFeatures -Key WPFFeaturenfs -Option Client -Action Apply -Confirmed -PreviewToken (Get-TGFFeatureImpactToken -Rows @(Get-TGFFeatureImpactSnapshot @('ServicesForNFS-ClientOnly','ClientForNFS-Infrastructure')))
 Assert-True ($r.Success -and $r.Changed -and $script:featureIds.Count -eq 2 -and $script:featureOwner[0] -ceq 'WPFFeaturenfs' -and $script:featureOwner[1] -ceq 'Client') 'NFS selection failed'
+& {
+ function Read-TGFFeatureSnapshot {[pscustomobject]@{Items=@([pscustomobject]@{Id='ServicesForNFS-ClientOnly';Original='Disabled'})}}
+ function Get-TGFFeaturePreview {param($Ids) [pscustomobject]@{Id='ServicesForNFS-ClientOnly';State='Enabled'}}
+ function Undo-TGFFeatureSelection {param($NfsSelection,$ExpectedImpact,[switch]$Confirmed,[switch]$ApproveImplicit,$ExpectedImplicit)
+  if(!$Confirmed -or !$ApproveImplicit -or $NfsSelection.Count -ne 2 -or $ExpectedImpact -cne ('A'*64) -or $ExpectedImplicit -cne ('B'*64)){throw 'Incomplete NFS authorization'}
+  @{Success=$true;Message='OK'}
+ }
+ $legacy=Invoke-TGFParityFeatures -Key WPFFeaturenfs -Option Client -Action Undo -Confirmed -PreviewToken ('A'*64) -ImplicitApproval ('B'*64)
+ Assert-True ($legacy.Success -and $legacy.Changed) "NFS undo confirmation missing $($legacy.Message)"
+}
 function Invoke-TGFWindowsRepairStep {param($Action) $script:repair=$Action;[pscustomobject]@{Completed=$false;Interpretation='Fehler';Output='';ErrorText='test'}}
 $r=Invoke-TGFParityFeatures -Key WPFPanelDISM -Option CheckHealth -Action Apply -Confirmed
 Assert-True (-not $r.Success -and $script:repair -eq 'CheckHealth') 'Repair failure hidden'
@@ -184,7 +200,7 @@ try {
   $datastore=Move-TGFParityUpdateComponent -Kind DataStore
   $catroot=Move-TGFParityUpdateComponent -Kind Catroot2
   Assert-True ((Test-Path -LiteralPath $datastore) -and (Test-Path -LiteralPath $catroot)) 'Simulated retained update folders missing'
-  function Invoke-TGFParityIpResetNative {$script:ipCalled=$true;[pscustomobject]@{ExitCode=0;Output='Simulated reset output'}}
+  function Invoke-TGFParityIpResetNative {param($ResetLog) $script:ipCalled=($ResetLog -match 'netsh-[a-f0-9]{32}\.txt$');[pscustomobject]@{ExitCode=0;Output='Simulated reset output'}}
   $r=Invoke-TGFParityFeatures -Key WPFFixesNetwork -Action Apply -Option 'TCP/IP zurücksetzen' -Confirmed
   Assert-True ($r.Success -and $r.Changed -and $script:ipCalled -and $r.Message -match 'Simulated reset output') ('TCP/IP dispatch failed: '+$r.Message)
   function Invoke-TGFParityIpResetNative {[pscustomobject]@{ExitCode=0;Output='Reset failed. Access is denied.'}}
@@ -362,7 +378,12 @@ try {
  function Get-AuthenticodeSignature {param($LiteralPath,$ErrorAction) [pscustomobject]@{Status='Valid';SignerCertificate=[pscustomobject]@{Subject='CN=Microsoft Windows, O=Microsoft Corporation, C=US'}}}
  function Test-TGFParityDllExport {param($Path) return ([bool]$script:exportPresent -and $Path -notlike '*mshtml.dll')}
  $script:exportPresent=$true
- function Invoke-TGFParityRegisterDll {param($Path) return $script:registerExit}
+ function Test-TGFParityWuApiReady {return $script:healthyApi}
+ $script:healthyApi=$true
+ function Invoke-TGFParityRegisterDll {param($Path) if($script:healthyApi){throw 'Working COM registration must be left intact'};return $script:registerExit}
+ $working=Invoke-TGFParityFeatures -Key WPFFixesUpdate -Action Apply -Option 'Update-Komponenten registrieren' -Confirmed
+ Assert-True ($working.Success -and !$working.Changed -and $working.Message -match 'bereits registriert') 'Preflight must distinguish a healthy Update API from a failed registration'
+ $script:healthyApi=$false
  $script:registerExit=0
  $r=Invoke-TGFParityFeatures -Key WPFFixesUpdate -Action Apply -Option 'Update-Komponenten registrieren' -Confirmed
  Assert-True ($r.Success -and $r.Changed -and $r.Message -match '1 erfolgreich' -and $r.Message -match 'mshtml.dll') ('Mock DLL registration failed: '+$r.Message)

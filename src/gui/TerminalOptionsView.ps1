@@ -82,8 +82,8 @@ function Show-TGFTerminalOptions {
   param([bool]$undo)
   if($state.Test -or !$state.Token -or !$ui.List.SelectedItem){return}
   $item=$ui.List.SelectedItem;$edition=$ui.Edition.SelectedItem
-  $next=if($undo){'Gesicherten Wert wiederherstellen'}else{$ui.To.SelectedItem.Label}
-  $prompt=$edition.Title+' · '+$item.Title+[Environment]::NewLine+$ui.Current.Text+' → '+$next+[Environment]::NewLine+'In settings.json speichern?'
+  $next=if($undo){$(if(('TgfLanguage' -as [type]) -and [TgfLanguage]::English){'Restore saved value'}else{'Gesicherten Wert wiederherstellen'})}else{$ui.To.SelectedItem.Label}
+  $prompt=$edition.Title+' · '+$item.Title+[Environment]::NewLine+$ui.Current.Text+' → '+$next+[Environment]::NewLine+$(if(('TgfLanguage' -as [type]) -and [TgfLanguage]::English){'Save to settings.json?'}else{'In settings.json speichern?'})
   if([Windows.MessageBox]::Show($w,$prompt,'Windows Terminal','YesNo','Question','No') -ne 'Yes'){return}
   try{
    . $core

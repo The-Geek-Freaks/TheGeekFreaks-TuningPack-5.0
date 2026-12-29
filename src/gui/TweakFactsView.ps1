@@ -1,4 +1,5 @@
 ﻿#Requires -Version 5.1
+function ConvertTo-TGFTweakViewText {param([string]$Text) if('TgfLanguage' -as [type]){return [TgfLanguage]::Text($Text)};return $Text}
 function Format-TGFTweakDetails {
  param($Facts,$First,$Second)
  $risk=switch([string]$Facts.Risiko){'Safe'{'Niedrig'} 'Fast'{'Erhöht'} 'Experimental'{'Experimentell'} default{'Individuell prüfen'}}
@@ -10,7 +11,7 @@ function Format-TGFTweakDetails {
     "A · $(Get-TGFProofDescription $Facts.Id $First)"
  )
  if($Second){$lines+="B · $(Get-TGFProofDescription $Facts.Id $Second)"}
- $lines+=@('','EINORDNUNG',"$($Facts.Prüfung)   ·   Risiko $risk",$Facts.Hinweis)
+ $lines+=@('','EINORDNUNG',"$(ConvertTo-TGFTweakViewText $Facts.Prüfung)   ·   $(ConvertTo-TGFTweakViewText 'Risiko') $(ConvertTo-TGFTweakViewText $risk)",$Facts.Hinweis)
  if($Facts.Gesperrt){$lines+='Für Änderungen gesperrt.'}
  elseif($Facts.Anwendung -and $Facts.Anwendung -ne 'Keine statischen Zielwerte'){$lines+=@('','ZIELE',$Facts.Anwendung)}
  if($Facts.Sicherung){$lines+=@('','SICHERUNG',$Facts.Sicherung)}
@@ -21,7 +22,7 @@ function Format-TGFTweakDetails {
  if($Facts.Konflikte){$lines+=@('','KONFLIKTE AM GLEICHEN ZIEL',($Facts.Konflikte -join ', '))}
  if($Facts.Aliases){$lines+=@('','WEITERE KENNUNGEN',($Facts.Aliases -join ', '))}
  if($Facts.Quelle){$lines+=@('','QUELLE',$Facts.Quelle)}
- $lines -join [Environment]::NewLine
+ (@($lines|ForEach-Object {ConvertTo-TGFTweakViewText ([string]$_)}) -join [Environment]::NewLine)
 }
 function Show-TGFTweakFacts {
  param($Owner,[switch]$SelfTest)

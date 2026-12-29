@@ -1,6 +1,7 @@
 ﻿#Requires -Version 5.1
 function Show-TGFSessionStartup {
     param($Owner,[switch]$SelfTest)
+ $tr={param([string]$text) if('TgfLanguage' -as [type]){[TgfLanguage]::Text($text)}else{$text}}
     Add-Type -AssemblyName PresentationFramework
     . (Join-Path (Split-Path -Parent $PSScriptRoot) 'core\SessionStartup.ps1')
     $xaml=@'
@@ -15,10 +16,10 @@ function Show-TGFSessionStartup {
     $timer=[Windows.Threading.DispatcherTimer]::new();$timer.Interval=[TimeSpan]::FromSeconds(10);$state=@{Path=$null}
     $ui.Launch.Add_Click({
         $entry=$ui.Entries.SelectedItem
-        if(-not $entry){$ui.Status.Text='Bitte einen Autostarteintrag auswählen.';return}
+        if(-not $entry){$ui.Status.Text=(& $tr 'Bitte einen Autostarteintrag auswählen.');return}
         $path=Get-TGFStartupExecutable -Command $entry.Command
-        if(-not $path){$ui.Status.Text='Dieser Befehl enthält Argumente oder verweist nicht direkt auf eine vorhandene EXE.';return}
-        if([Windows.MessageBox]::Show("Nach 10 Sekunden starten?`n`n$path`n`nDer ursprüngliche Autostart bleibt bestehen.",'Temporäre Startgruppe','YesNo','Question','No') -ne 'Yes'){return}
+        if(-not $path){$ui.Status.Text=(& $tr 'Dieser Befehl enthält Argumente oder verweist nicht direkt auf eine vorhandene EXE.');return}
+        if([Windows.MessageBox]::Show($(if(('TgfLanguage' -as [type]) -and [TgfLanguage]::English){"Start after 10 seconds?`n`n$path`n`nThe original startup entry remains unchanged."}else{"Nach 10 Sekunden starten?`n`n$path`n`nDer ursprüngliche Autostart bleibt bestehen."}),(& $tr 'Temporäre Startgruppe'),'YesNo','Question','No') -ne 'Yes'){return}
         $state.Path=$path;$ui.Launch.IsEnabled=$false;$ui.Cancel.IsEnabled=$true;$ui.Status.Text='Start in 10 Sekunden. Das Fenster muss geöffnet bleiben.';$timer.Start()
     }.GetNewClosure())
     $ui.Cancel.Add_Click({$timer.Stop();$state.Path=$null;$ui.Launch.IsEnabled=$true;$ui.Cancel.IsEnabled=$false;$ui.Status.Text='Start abgebrochen.'}.GetNewClosure())
@@ -28,17 +29,17 @@ function Show-TGFSessionStartup {
         $entry=$ui.Entries.SelectedItem
         $sid=[Security.Principal.WindowsIdentity]::GetCurrent().User.Value
         $expected="HKU\$sid\SOFTWARE\Microsoft\Windows\CurrentVersion\Run"
-        if(-not $entry -or $entry.Location -ine $expected){$ui.Status.Text='Bitte einen Run-Eintrag des aktuellen Kontos auswählen.';return}
+        if(-not $entry -or $entry.Location -ine $expected){$ui.Status.Text=(& $tr 'Bitte einen Run-Eintrag des aktuellen Kontos auswählen.');return}
         $path=Get-TGFStartupExecutable $entry.Command
-        if(-not $path){$ui.Status.Text='Nur direkte EXE-Einträge ohne Argumente werden unterstützt.';return}
-        $message="Autostart verzögern?`n`nEintrag: $($entry.Name)`nProgramm: $path`nKonto: $([Security.Principal.WindowsIdentity]::GetCurrent().Name)`nVerzögerung: 30 Sekunden`n`nEine sichtbare Aufgabe wird für dieses Konto angelegt. Der bisherige Eintrag wird gesichert und entfernt."
-        if([Windows.MessageBox]::Show($message,'Verzögerter Autostart','YesNo','Question','No') -ne 'Yes'){return}
+        if(-not $path){$ui.Status.Text=(& $tr 'Nur direkte EXE-Einträge ohne Argumente werden unterstützt.');return}
+        $message=if(('TgfLanguage' -as [type]) -and [TgfLanguage]::English){"Delay startup?`n`nEntry: $($entry.Name)`nProgram: $path`nAccount: $([Security.Principal.WindowsIdentity]::GetCurrent().Name)`nDelay: 30 seconds`n`nA visible task will be created for this account. The existing entry will be backed up and removed."}else{"Autostart verzögern?`n`nEintrag: $($entry.Name)`nProgramm: $path`nKonto: $([Security.Principal.WindowsIdentity]::GetCurrent().Name)`nVerzögerung: 30 Sekunden`n`nEine sichtbare Aufgabe wird für dieses Konto angelegt. Der bisherige Eintrag wird gesichert und entfernt."}
+        if([Windows.MessageBox]::Show($message,(& $tr 'Verzögerter Autostart'),'YesNo','Question','No') -ne 'Yes'){return}
         try{$result=Set-TGFDelayedStartup -Name $entry.Name -Command $entry.Command -DelaySeconds 30;$ui.Status.Text=$result.Message}catch{$ui.Status.Text="Einrichtung fehlgeschlagen: $_"}
     }.GetNewClosure())
     $restore.Add_Click({
         $dialog=[Microsoft.Win32.OpenFileDialog]::new();$dialog.InitialDirectory=Join-Path $env:LOCALAPPDATA 'TGF5\startup-backups';$dialog.Filter='TGF Autostart-Sicherung (*.json)|*.json'
         if(-not $dialog.ShowDialog($window)){return}
-        if([Windows.MessageBox]::Show('Verzögerte Aufgabe dieses Kontos entfernen und bei vorhandenem Programm den gesicherten Autostart wiederherstellen?','Rücknahme','YesNo','Question','No') -ne 'Yes'){return}
+        if([Windows.MessageBox]::Show((& $tr 'Verzögerte Aufgabe dieses Kontos entfernen und bei vorhandenem Programm den gesicherten Autostart wiederherstellen?'),(& $tr 'Rücknahme'),'YesNo','Question','No') -ne 'Yes'){return}
         try{$result=Undo-TGFDelayedStartup -Backup $dialog.FileName;$ui.Status.Text=$result.Message}catch{$ui.Status.Text="Rücknahme fehlgeschlagen: $_"}
     }.GetNewClosure())
     $window.Add_Loaded({$report=Get-TGFStartupReport;$ui.Entries.ItemsSource=$report.Entries;$ui.Events.ItemsSource=$report.Events;if($report.Warnings.Count){$ui.Status.Text=$report.Warnings -join ' · '}}.GetNewClosure())

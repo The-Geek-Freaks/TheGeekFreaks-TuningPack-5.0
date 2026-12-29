@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.IO;
 using System.Text;
 using System.Linq;
@@ -114,15 +114,29 @@ public static class TgfLanguage
     }
     static void ShowText(TextBlock block)
     {
-        if(block==null || !English || block.IsMouseCaptured || String.IsNullOrWhiteSpace(block.Text))return;
-        if(block.Text.Length>6000)return;
-        if(block.Inlines.Count>1 || (block.Inlines.Count==1 && block.Inlines.FirstInline is System.Windows.Documents.Hyperlink))return;
+        if(block==null || !English || block.IsMouseCaptured)return;
+        if(!String.IsNullOrEmpty(block.Text) && block.Text.Length>6000)return;
+        // Preserve run formatting and hyperlinks. Translate individual unbound runs;
+        // never flatten a TextBlock because that would destroy its inline tree.
+        if(block.Inlines.Count>1 || (block.Inlines.Count==1 && !(block.Inlines.FirstInline is System.Windows.Documents.Run))){
+            TranslateInlines(block.Inlines);
+            return;
+        }
         var parent=block.TemplatedParent as ContentPresenter;
         if(parent!=null && parent.Content is string){
             // ContentPresenter creates an unbound visual label even for a bound button.
             Label(block,TextBlock.TextProperty);
         }else if(!BindingOperations.IsDataBound(block,TextBlock.TextProperty)){
             Label(block,TextBlock.TextProperty);
+        }
+    }
+    static void TranslateInlines(System.Windows.Documents.InlineCollection inlines)
+    {
+        foreach(var inline in inlines.Cast<System.Windows.Documents.Inline>().ToArray()){
+            var run=inline as System.Windows.Documents.Run;
+            if(run!=null){Label(run,System.Windows.Documents.Run.TextProperty);continue;}
+            var span=inline as System.Windows.Documents.Span;
+            if(span!=null)TranslateInlines(span.Inlines);
         }
     }
     static void ApplyVisual(FrameworkElement obj)

@@ -107,9 +107,9 @@ function Show-TGFGameTrials {
     $change={
         param([bool]$undo)
         $item=$ui.Option.SelectedItem
-        $action=if($undo){'Ursprung wiederherstellen'}elseif($state.Value){'Ausschalten'}else{'Einschalten'}
-        $q="$($item.Label) · $action" + [Environment]::NewLine + 'Die Datei UserSettings.json des aktuellen Kontos wird geändert. Fortfahren?'
-        if([Windows.MessageBox]::Show($w,$q,'Grafikoption','YesNo','Question','No') -ne 'Yes'){return}
+        $action=if($undo){$(if(('TgfLanguage' -as [type]) -and [TgfLanguage]::English){'Restore original'}else{'Ursprung wiederherstellen'})}elseif($state.Value){$(if(('TgfLanguage' -as [type]) -and [TgfLanguage]::English){'Turn off'}else{'Ausschalten'})}else{$(if(('TgfLanguage' -as [type]) -and [TgfLanguage]::English){'Turn on'}else{'Einschalten'})}
+        $q="$($item.Label) · $action" + [Environment]::NewLine + $(if(('TgfLanguage' -as [type]) -and [TgfLanguage]::English){'UserSettings.json for the current account will be changed. Continue?'}else{'Die Datei UserSettings.json des aktuellen Kontos wird geändert. Fortfahren?'})
+        if([Windows.MessageBox]::Show($w,$q,$(if(('TgfLanguage' -as [type]) -and [TgfLanguage]::English){'Graphics setting'}else{'Grafikoption'}),'YesNo','Question','No') -ne 'Yes'){return}
         try{
             . $engine
             if($undo){$null=Set-TGFGameOption -Setting $item.Id -Restore}

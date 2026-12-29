@@ -1,6 +1,7 @@
 ﻿#Requires -Version 5.1
 function Show-TGFWindowsRepair {
  param($Owner,[switch]$SelfTest)
+ $tr={param([string]$text) if('TgfLanguage' -as [type]){[TgfLanguage]::Text($text)}else{$text}}
  Add-Type -AssemblyName PresentationFramework,PresentationCore,WindowsBase
  $core=Join-Path (Split-Path -Parent $PSScriptRoot) 'core\WindowsRepair.ps1'
  . $core
@@ -26,33 +27,33 @@ function Show-TGFWindowsRepair {
  $timer=[Windows.Threading.DispatcherTimer]::new();$timer.Interval=[TimeSpan]::FromMilliseconds(200)
  $ui.Troubleshoot.Add_Click({
   if($state.Worker){return}
-  if([Windows.MessageBox]::Show($w,'Windows-Einstellungen zur Problembehandlung öffnen? Die Windows-Problembehandlung kann nach eigener Auswahl Änderungen vorschlagen oder ausführen.','Problembehandlung','YesNo','Question','No') -ne 'Yes'){return}
-  try{. $core;$null=Open-TGFRepairPage -Page NetworkHelp -Confirmed;$ui.Status.Text='Windows-Problembehandlung geöffnet.'}catch{$ui.Status.Text="Öffnen fehlgeschlagen: $($_.Exception.Message)"}
+  if([Windows.MessageBox]::Show($w,(& $tr 'Windows-Einstellungen zur Problembehandlung öffnen? Die Windows-Problembehandlung kann nach eigener Auswahl Änderungen vorschlagen oder ausführen.'),(& $tr 'Problembehandlung'),'YesNo','Question','No') -ne 'Yes'){return}
+  try{. $core;$null=Open-TGFRepairPage -Page NetworkHelp -Confirmed;$ui.Status.Text=(& $tr 'Windows-Problembehandlung geöffnet.')}catch{$ui.Status.Text="Öffnen fehlgeschlagen: $($_.Exception.Message)"}
  }.GetNewClosure())
  $ui.NetworkReset.Add_Click({
   if($state.Worker){return}
-  if([Windows.MessageBox]::Show($w,'Windows-Netzwerkeinstellungen öffnen? Ein später dort ausgewählter Netzwerk-Reset kann Adapter und VPN-Konfigurationen entfernen und die Verbindung trennen. TGF führt den Reset nicht selbst aus.','Netzwerkeinstellungen','YesNo','Warning','No') -ne 'Yes'){return}
-  try{. $core;$null=Open-TGFRepairPage -Page NetworkReset -Confirmed;$ui.Status.Text='Netzwerkeinstellungen geöffnet. Reset gegebenenfalls in Windows auswählen.'}catch{$ui.Status.Text=$_.Exception.Message}
+  if([Windows.MessageBox]::Show($w,(& $tr 'Windows-Netzwerkeinstellungen öffnen? Ein später dort ausgewählter Netzwerk-Reset kann Adapter und VPN-Konfigurationen entfernen und die Verbindung trennen. TGF führt den Reset nicht selbst aus.'),(& $tr 'Netzwerkeinstellungen'),'YesNo','Warning','No') -ne 'Yes'){return}
+  try{. $core;$null=Open-TGFRepairPage -Page NetworkReset -Confirmed;$ui.Status.Text=(& $tr 'Netzwerkeinstellungen geöffnet. Reset gegebenenfalls in Windows auswählen.')}catch{$ui.Status.Text=$_.Exception.Message}
  }.GetNewClosure())
  $ui.WingetStore.Add_Click({
   if($state.Worker){return}
-  if([Windows.MessageBox]::Show($w,'Die Microsoft-Store-Seite für App Installer öffnen?','Microsoft Store','YesNo','Question','No') -ne 'Yes'){return}
-  try{. $core;$null=Open-TGFRepairPage -Page WingetStore -Confirmed;$ui.Status.Text='Store-Seite geöffnet. Installation oder Aktualisierung erfolgt erst dort.'}catch{$ui.Status.Text=$_.Exception.Message}
+  if([Windows.MessageBox]::Show($w,(& $tr 'Die Microsoft-Store-Seite für App Installer öffnen?'),'Microsoft Store','YesNo','Question','No') -ne 'Yes'){return}
+  try{. $core;$null=Open-TGFRepairPage -Page WingetStore -Confirmed;$ui.Status.Text=(& $tr 'Store-Seite geöffnet. Installation oder Aktualisierung erfolgt erst dort.')}catch{$ui.Status.Text=$_.Exception.Message}
  }.GetNewClosure())
  $ui.Start.Add_Click({
   if($state.Worker){return}
   . $core
   $selected=@($actions.Keys|Where-Object {$ui[$_].IsChecked})
-  if(-not $selected.Count){$ui.Status.Text='Mindestens einen Schritt auswählen.';return}
-  if(-not (Test-TGFRepairAdmin)){$ui.Status.Text='Administratorrechte erforderlich. Werkzeug über die Admin-Kachel öffnen.';return}
-  $labels=@($selected|ForEach-Object {$actions[$_].Label}) -join ', '
+  if(-not $selected.Count){$ui.Status.Text=(& $tr 'Mindestens einen Schritt auswählen.');return}
+  if(-not (Test-TGFRepairAdmin)){$ui.Status.Text=(& $tr 'Administratorrechte erforderlich. Werkzeug über die Admin-Kachel öffnen.');return}
+  $labels=@($selected|ForEach-Object {& $tr $actions[$_].Label}) -join ', '
   $repair=@($selected|Where-Object {$actions[$_].Repair}).Count -gt 0
-  $message="Ausgewählte Schritte: $labels" + [Environment]::NewLine + 'Die Prüfung kann mehrere Minuten dauern und CPU sowie Datenträger belasten.'
-  if($repair){$message += [Environment]::NewLine + 'Reparaturschritte können Windows-Dateien ändern. DISM RestoreHealth kann Windows Update als Quelle verwenden.'}
-  if('TimeResync' -in $selected){$message += [Environment]::NewLine + 'Die Systemzeit kann sich ändern. Die konfigurierte Zeitquelle bleibt erhalten.'}
-  if('WingetRepair' -in $selected){$message += [Environment]::NewLine + 'WinGet-Reparatur benötigt PowerShell 7 und ein vorhandenes Microsoft-signiertes Client-Modul. Die Reparatur kann Pakete aus dem Internet laden und App Installer ändern.'}
-  $message += [Environment]::NewLine + 'Nach Schritt abbrechen beendet den laufenden Befehl nicht vorzeitig.'
-  if([Windows.MessageBox]::Show($w,$message,'Schritte starten','YesNo','Warning','No') -ne 'Yes'){return}
+  $message=$(if(('TgfLanguage' -as [type]) -and [TgfLanguage]::English){"Selected steps: $labels"}else{"Ausgewählte Schritte: $labels"}) + [Environment]::NewLine + (& $tr 'Die Prüfung kann mehrere Minuten dauern und CPU sowie Datenträger belasten.')
+  if($repair){$message += [Environment]::NewLine + (& $tr 'Reparaturschritte können Windows-Dateien ändern. DISM RestoreHealth kann Windows Update als Quelle verwenden.')}
+  if('TimeResync' -in $selected){$message += [Environment]::NewLine + (& $tr 'Die Systemzeit kann sich ändern. Die konfigurierte Zeitquelle bleibt erhalten.')}
+  if('WingetRepair' -in $selected){$message += [Environment]::NewLine + (& $tr 'WinGet-Reparatur benötigt PowerShell 7 und ein vorhandenes Microsoft-signiertes Client-Modul. Die Reparatur kann Pakete aus dem Internet laden und App Installer ändern.')}
+  $message += [Environment]::NewLine + (& $tr 'Nach Schritt abbrechen beendet den laufenden Befehl nicht vorzeitig.')
+  if([Windows.MessageBox]::Show($w,$message,(& $tr 'Schritte starten'),'YesNo','Warning','No') -ne 'Yes'){return}
   $state.Sync=[hashtable]::Synchronized(@{CancelRequested=$false;Message='Starte …'})
   $ui.Output.Text='';$ui.Start.IsEnabled=$false;$ui.Troubleshoot.IsEnabled=$false;$ui.NetworkReset.IsEnabled=$false;$ui.WingetStore.IsEnabled=$false
   foreach($key in $actions.Keys){$ui[$key].IsEnabled=$false}
@@ -63,7 +64,7 @@ function Show-TGFWindowsRepair {
    $state.Handle=$state.Worker.BeginInvoke();$timer.Start()
   }catch{$ui.Status.Text=$_.Exception.Message;if($state.Worker){$state.Worker.Dispose();$state.Worker=$null};$ui.Start.IsEnabled=$true;$ui.Troubleshoot.IsEnabled=$true;$ui.NetworkReset.IsEnabled=$true;$ui.WingetStore.IsEnabled=$true;$ui.Stop.IsEnabled=$false;foreach($key in $actions.Keys){$ui[$key].IsEnabled=$true}}
  }.GetNewClosure())
- $ui.Stop.Add_Click({if($state.Worker){$state.Sync.CancelRequested=$true;$ui.Stop.IsEnabled=$false;$ui.Status.Text='Nach dem laufenden Schritt wird abgebrochen.'}}.GetNewClosure())
+ $ui.Stop.Add_Click({if($state.Worker){$state.Sync.CancelRequested=$true;$ui.Stop.IsEnabled=$false;$ui.Status.Text=(& $tr 'Nach dem laufenden Schritt wird abgebrochen.')}}.GetNewClosure())
  $timer.Add_Tick({
   if(-not $state.Worker){return}
   $ui.Status.Text=$state.Sync.Message

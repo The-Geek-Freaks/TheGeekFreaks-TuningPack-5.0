@@ -1,6 +1,7 @@
 ﻿#Requires -Version 5.1
 function Show-TGFDesktopOptions {
  param($Owner,[switch]$SelfTest)
+ $tr={param([string]$text) if('TgfLanguage' -as [type]){[TgfLanguage]::Text($text)}else{$text}}
  Add-Type -AssemblyName PresentationFramework
  $core=Join-Path (Split-Path -Parent $PSScriptRoot) 'core\DesktopOptions.ps1'
  . $core
@@ -29,17 +30,17 @@ function Show-TGFDesktopOptions {
  if($SelfTest){try {return @{Success=($ui.Options.Items.Count -eq 16 -and -not $ui.Change.IsEnabled -and -not $ui.Undo.IsEnabled)}}finally{$w.Close()}}
  $refresh={
   $item=$ui.Options.SelectedItem;if(-not $item){return}
-  $ui.Detail.Text='';$ui.Change.Content='Umschalten';$ui.Title.Text=$item.Title;$ui.Description.Text=$item.Detail;$ui.Change.IsEnabled=$false;$ui.Undo.IsEnabled=$false;$state.Current=$null
+  $ui.Detail.Text='';$ui.Change.Content=(& $tr 'Umschalten');$ui.Title.Text=$item.Title;$ui.Description.Text=$item.Detail;$ui.Change.IsEnabled=$false;$ui.Undo.IsEnabled=$false;$state.Current=$null
   try {
    . $core
    $state.Current=Get-TGFDesktopOption $item.Id
-   $ui.Current.Text=if($state.Current){'Aktuell eingeschaltet'}else{'Aktuell ausgeschaltet'}
+   $ui.Current.Text=if($state.Current){(& $tr 'Aktuell eingeschaltet')}else{(& $tr 'Aktuell ausgeschaltet')}
    $saved=Test-Path -LiteralPath (Get-TGFDesktopBackupPath $item.Id)
-   $ui.Change.Content=if($state.Current){'Ausschalten'}else{'Einschalten'}
+   $ui.Change.Content=if($state.Current){(& $tr 'Ausschalten')}else{(& $tr 'Einschalten')}
    $ui.Change.IsEnabled=-not $saved;$ui.Undo.IsEnabled=$saved
-   $ui.Detail.Text=if($saved){'Sicherung vorhanden. Zuerst den Ursprungswert wiederherstellen.'}else{'Vor der Änderung wird der Ursprungswert gesichert.'}
-   $ui.Status.Text='Wert von Windows gelesen.'
-  } catch {$ui.Current.Text='Nicht verfügbar';$ui.Status.Text=$_.Exception.Message}
+   $ui.Detail.Text=if($saved){(& $tr 'Sicherung vorhanden. Zuerst den Ursprungswert wiederherstellen.')}else{(& $tr 'Vor der Änderung wird der Ursprungswert gesichert.')}
+   $ui.Status.Text=(& $tr 'Wert von Windows gelesen.')
+  } catch {$ui.Current.Text=(& $tr 'Nicht verfügbar');$ui.Status.Text=$_.Exception.Message}
  }.GetNewClosure()
  $ui.Options.Add_SelectionChanged({& $refresh}.GetNewClosure())
  $ui.Refresh.Add_Click({& $refresh}.GetNewClosure())
@@ -48,13 +49,13 @@ function Show-TGFDesktopOptions {
   if(-not $item -or $null -eq $state.Current){return}
   $to=-not $state.Current
   $what=if($to){'einschalten'}else{'ausschalten'}
-  if([Windows.MessageBox]::Show($w,"$($item.Title) $what?",'Windows-Option','YesNo','Question','No') -ne 'Yes'){return}
+  if([Windows.MessageBox]::Show($w,$(if(('TgfLanguage' -as [type]) -and [TgfLanguage]::English){"$(if($to){'Turn on'}else{'Turn off'}) $(& $tr $item.Title)?"}else{"$($item.Title) $what?"}),(& $tr 'Windows-Option'),'YesNo','Question','No') -ne 'Yes'){return}
   try{. $core;$null=Set-TGFDesktopOption -Id $item.Id -Value $to -Expected $state.Current;& $refresh}
   catch {$msg=$_.Exception.Message;& $refresh;$ui.Status.Text=$msg}
  }.GetNewClosure())
  $ui.Undo.Add_Click({
   $item=$ui.Options.SelectedItem;if(-not $item){return}
-  if([Windows.MessageBox]::Show($w,"Ursprungswert für $($item.Title) wiederherstellen?",'Rücknahme','YesNo','Question','No') -ne 'Yes'){return}
+  if([Windows.MessageBox]::Show($w,$(if(('TgfLanguage' -as [type]) -and [TgfLanguage]::English){"Restore the original value for $(& $tr $item.Title)?"}else{"Ursprungswert für $($item.Title) wiederherstellen?"}),(& $tr 'Rücknahme'),'YesNo','Question','No') -ne 'Yes'){return}
   try{. $core;$null=Undo-TGFDesktopOption -Id $item.Id;& $refresh}catch{$msg=$_.Exception.Message;& $refresh;$ui.Status.Text=$msg}
  }.GetNewClosure())
  $ui.Options.SelectedIndex=0

@@ -39,14 +39,23 @@ function Get-ScheduledTask {param($TaskPath,$TaskName,$ErrorAction) if($TaskPath
 function Get-ScheduledTaskInfo {param($TaskPath,$TaskName,$ErrorAction) $script:query++;@{LastRunTime=if($script:query -gt 1){[datetime]'2026-01-02'}else{[datetime]'2026-01-01'};LastTaskResult=0}}
 function Start-ScheduledTask {param($TaskPath,$TaskName,$ErrorAction) $script:started++}
 function Start-Sleep {param($Seconds)}
-function Get-TGFRegistryBackupStatus {@{Success=$true;Files=@();Error=@();Note='Fixture'}}
+$script:fixtureRows=@(foreach($name in 'DEFAULT','SAM','SECURITY','SOFTWARE','SYSTEM'){[pscustomobject]@{Name=$name;State='Vorhanden';Bytes=100;Modified=(Get-Date)}})
+function Get-TGFRegistryBackupStatus {@{Success=$true;Files=$script:fixtureRows;Error=@();Note='Fixture'}}
+if(Test-TGFRegistryBackupOutput @{Files=@()} (Get-Date)){throw 'Missing files accepted'}
+$fixtureRows[0].Bytes=0
+if(Test-TGFRegistryBackupOutput (Get-TGFRegistryBackupStatus) (Get-Date)){throw 'Empty hive accepted'}
+$fixtureRows[0].Bytes=100
+if(Test-TGFRegistryBackupOutput (Get-TGFRegistryBackupStatus) (Get-Date).AddDays(1)){throw 'Old files accepted'}
 $failed=$false;try{Start-TGFRegistryBackupTask}catch{$failed=$true}
 if(-not $failed -or $script:started){throw 'Task started without consent'}
 $r=Start-TGFRegistryBackupTask -Confirmed
-if(-not $r.Success -or $script:started -ne 1 -or $script:query -ne 2){throw 'Mock task readback failed'}
+if(-not $r.Success -or !$r.TaskCompleted -or !$r.BackupObserved -or $script:started -ne 1 -or $script:query -ne 2){throw 'Mock task readback failed'}
+function Get-ScheduledTaskInfo {param($TaskPath,$TaskName,$ErrorAction) @{LastRunTime=[datetime]'2026-01-01';LastTaskResult=0}}
+$r=Start-TGFRegistryBackupTask -Confirmed -WaitSeconds 1
+if($r.Success -or -not $r.Pending -or -not $r.Started -or $r.Message -notmatch 'nicht erneut starten' -or $script:started -ne 2){throw 'Timeout misreported as success or unstarted'}
 function Get-ScheduledTask {param($TaskPath,$TaskName,$ErrorAction) @{State='Disabled'}}
 $failed=$false;try{Start-TGFRegistryBackupTask -Confirmed}catch{$failed=$true}
-if(-not $failed -or $script:started -ne 1){throw 'Disabled task started'}
+if(-not $failed -or $script:started -ne 2){throw 'Disabled task started'}
 . (Join-Path $root 'gui\RegistryBackupView.ps1')
 if(-not (Show-TGFRegistryBackup -SelfTest).Success){throw 'WPF self-test failed'}
 'PASS exact RegBack target, consent, mock snapshot/restore, changed value, task state and readback, WPF'

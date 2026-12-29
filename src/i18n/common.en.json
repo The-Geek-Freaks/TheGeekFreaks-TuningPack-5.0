@@ -227,5 +227,22 @@
   "Funktionen aktiviert. Die Sicherung bleibt zur Rücknahme erhalten. Neustart erforderlich.": "Features enabled. Restart Windows to finish. The backup is available for undo.",
   "Eigene Feature-Änderungen zurückgenommen.": "The Windows feature changes made by TGF have been undone.",
   "OpenSSH-Server ist nicht installiert oder der Dienst ist nicht verfügbar.": "OpenSSH Server is missing or its service is unavailable.",
-  "OpenSSH-Dienst: {0}. Firewallregeln wurden nicht verändert.": "OpenSSH service status is {0}. Firewall rules are unchanged."
+  "OpenSSH-Dienst: {0}. Firewallregeln wurden nicht verändert.": "OpenSSH service status is {0}. Firewall rules are unchanged.",
+  "Die Quelle erfordert eine Bestätigung. Beim Microsoft Store kann dabei die zweibuchstabige Region an Microsoft übertragen werden. App einzeln starten und Bedingungen selbst prüfen.": "The source needs your consent. Microsoft Store may send your two-letter region code to Microsoft. Start this app individually and review the terms.",
+  "Download fehlgeschlagen (HTTP 404). Die Paketquelle verweist auf eine nicht verfügbare Datei. Später Quelle und Version prüfen; keine automatische Wiederholung.": "Download failed (HTTP 404). The source points to a missing file. Check the source and version later. No automatic retry.",
+  "Diese Aktion ist für das aktuelle Konto nicht verfügbar.": "This action is unavailable for the current account.",
+  "Abweichende Richtlinie bleibt erhalten. Diese Aktion ist gesperrt: {0}": "The existing policy is preserved. The following setting blocks this action: {0}",
+  "Eine andere Variante oder ein anderes Konto besitzt die Sicherung. Dort zurücknehmen.": "This backup belongs to a different option or account. Restore it there.",
+  "Fünf neue, nicht leere RegBack-Dateien gefunden. Die Wiederherstellbarkeit ist ungeprüft.": "Five new, non-empty RegBack files were found. Recovery has not been tested.",
+  "Die Aufgabe meldet Code 0, aber fünf neue RegBack-Dateien mit Inhalt sind nicht nachweisbar. Systemschutz und Wiederherstellungspunkt prüfen.": "The task returned code 0 but five new non-empty RegBack files could not be verified. Check System Protection and your restore points.",
+  "Windows kann zusätzliche Komponenten aktivieren. Vorherigen Zustand sichern.": "Windows may enable additional components. Save their previous state.",
+  "Rücknahme deaktiviert nur gesicherte Komponenten. Aktive Abhängigkeiten prüfen; ein Neustart kann erforderlich sein.": "Undo only disables components covered by the backup. Check active dependencies. Windows may need a restart.",
+  "Eine andere Auswahl ist gesichert. Prüfe Windows-Funktionen oder wähle die zugehörige Variante.": "A different selection is backed up. Review Windows features or choose the matching option.",
+  "Vorschau der betroffenen Komponenten erforderlich.": "Review affected components first.",
+  "Aktivierung erfordert eine aktuelle Vorschau der Feature-Auswirkungen.": "Review the current feature changes before enabling them.",
+  "Keine passende Sicherung für diese Auswahl.": "There is no matching backup for this selection.",
+  "Mitaktivierte Komponenten zuerst separat bestätigen. {0}": "Confirm the additional components separately first. {0}",
+  "Vorgang unvollständig. {0}": "Operation incomplete. {0}",
+  "Abhängigkeiten konnten nicht geprüft werden.": "Dependencies could not be checked.",
+  "Windows-Aufgabe meldet Code {0}.": "The Windows task returned code {0}."
 }

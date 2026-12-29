@@ -21,9 +21,10 @@ function Show-TGFPowerExtras {
  $reader=[Xml.XmlReader]::Create([IO.StringReader]::new($markup));try{$w=[Windows.Markup.XamlReader]::Load($reader)}finally{$reader.Dispose()}
  if($Owner){$w.Owner=$Owner};$w.MaxHeight=[Windows.SystemParameters]::WorkArea.Height
  $ui=@{};foreach($n in 'Option','Mode','Read','Description','Current','Target','Apply','Undo','Status'){$ui[$n]=$w.FindName($n);if(-not $ui[$n]){throw "Steuerelement $n fehlt."}}
+ $english=(('TgfLanguage' -as [type]) -and [TgfLanguage]::English)
  $settings=$script:PowerExtraItems
  $state=@{Snapshot=$null}
- $ui.Option.ItemsSource=@(foreach($k in $script:PowerExtraItems.Keys){[pscustomobject]@{Id=$k;Label=$script:PowerExtraItems[$k].Label}})
+ $ui.Option.ItemsSource=@(foreach($k in $script:PowerExtraItems.Keys){[pscustomobject]@{Id=$k;Label=if($english){[TgfLanguage]::Text($script:PowerExtraItems[$k].Label)}else{$script:PowerExtraItems[$k].Label}}})
  $invalidate={
   $state.Snapshot=$null;$ui.Apply.IsEnabled=$false;$ui.Undo.IsEnabled=$false;$ui.Current.Text='Noch nicht gelesen.'
   if($ui.Option.SelectedItem){$item=$settings[$ui.Option.SelectedItem.Id];$ui.Description.Text=$item.Help;$ui.Target.ItemsSource=$item.Values;$ui.Target.SelectedIndex=0}
@@ -37,13 +38,13 @@ function Show-TGFPowerExtras {
  $ui.Apply.Add_Click({
   $snap=$state.Snapshot;if(-not $snap -or $null -eq $ui.Target.SelectedItem){return}
   $target=[uint32]$ui.Target.SelectedItem
-  $question="$($ui.Option.SelectedItem.Label) · $($snap.Mode)" + [Environment]::NewLine + "Plan $($snap.Plan)" + [Environment]::NewLine + "$($snap.Value) → $target" + [Environment]::NewLine + 'Originalwert sichern und ändern?'
-  if([Windows.MessageBox]::Show($w,$question,'Energieoption','YesNo','Question','No') -ne 'Yes'){return}
+  $question="$($ui.Option.SelectedItem.Label) · $($snap.Mode)" + [Environment]::NewLine + "Plan $($snap.Plan)" + [Environment]::NewLine + "$($snap.Value) → $target" + [Environment]::NewLine + $(if($english){'Back up the original setting and apply this change?'}else{'Originalwert sichern und ändern?'})
+  if([Windows.MessageBox]::Show($w,$question,$(if($english){'Power option'}else{'Energieoption'}),'YesNo','Question','No') -ne 'Yes'){return}
   try{. $core; $null=Set-TGFPowerExtraValue -Setting $snap.Setting -Mode $snap.Mode -Plan $snap.Plan -Expected $snap.Value -Target $target;$ui.Status.Text='Wert geändert und zurückgelesen.'}catch{$ui.Status.Text=$_.Exception.Message}finally{$message=$ui.Status.Text; $ui.Read.RaiseEvent([Windows.RoutedEventArgs]::new([Windows.Controls.Button]::ClickEvent));$ui.Status.Text=$message+' '+$ui.Status.Text}
  }.GetNewClosure())
  $ui.Undo.Add_Click({
   $snap=$state.Snapshot;if(-not $snap){return}
-  if([Windows.MessageBox]::Show($w,"Sicherung für $($ui.Option.SelectedItem.Label), $($snap.Mode), Plan $($snap.Plan) wiederherstellen?",'Rücknahme','YesNo','Question','No') -ne 'Yes'){return}
+  if([Windows.MessageBox]::Show($w,$(if($english){"Restore the saved value for $($ui.Option.SelectedItem.Label), $($snap.Mode), plan $($snap.Plan)?"}else{"Sicherung für $($ui.Option.SelectedItem.Label), $($snap.Mode), Plan $($snap.Plan) wiederherstellen?"}),$(if($english){'Undo'}else{'Rücknahme'}),'YesNo','Question','No') -ne 'Yes'){return}
   try{. $core; $null=Restore-TGFPowerExtraValue -Setting $snap.Setting -Mode $snap.Mode -Plan $snap.Plan;$ui.Status.Text='Ursprünglicher Wert wiederhergestellt.'}catch{$ui.Status.Text=$_.Exception.Message}finally{$message=$ui.Status.Text; $ui.Read.RaiseEvent([Windows.RoutedEventArgs]::new([Windows.Controls.Button]::ClickEvent));$ui.Status.Text=$message+' '+$ui.Status.Text}
  }.GetNewClosure())
  if($SelfTest){try{$ui.Option.SelectedIndex=0; $ui.Option.SelectedIndex=3; if ($ui.Target.Items.Count -ne 2){throw "Zielauswahl fehlt"};if($ui.Option.Items.Count -ne 6 -or $ui.Apply.IsEnabled -or $ui.Undo.IsEnabled){throw 'Initialzustand fehlerhaft'};return @{Success=$true}}finally{$w.Close()}}

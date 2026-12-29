@@ -49,10 +49,14 @@ try{
  $heading=New-Object Windows.Controls.TextBlock;$heading.Text='Einfach starten';$heading.Name='Probe'
  $button=New-Object Windows.Controls.Button;$button.Content='Abbrechen';$button.Tag='Abbrechen'
  $edit=New-Object Windows.Controls.TextBox;$edit.Text='Abbrechen'
+ $rich=New-Object Windows.Controls.TextBlock
+ $run1=New-Object Windows.Documents.Run;$run1.Text='Abbrechen';$null=$rich.Inlines.Add($run1)
+ $run2=New-Object Windows.Documents.Run;$run2.Text=' / ';$null=$rich.Inlines.Add($run2)
+ $run3=New-Object Windows.Documents.Run;$run3.Text='Aktuelles Konto';$null=$rich.Inlines.Add($run3)
  $combo=New-Object Windows.Controls.ComboBox
  $sel=New-Object Windows.Controls.ComboBoxItem;$sel.Content='Aktuelles Konto';$sel.Tag='current'
  $null=$combo.Items.Add($sel);$combo.SelectedIndex=0
- foreach($entry in $heading,$button,$edit,$combo){$null=$w.Content.Children.Add($entry)}
+ foreach($entry in $heading,$button,$edit,$combo,$rich){$null=$w.Content.Children.Add($entry)}
  $w.Show()
  $loop=[Windows.Threading.DispatcherFrame]::new()
  $timeout=[Windows.Threading.DispatcherTimer]::new()
@@ -65,7 +69,8 @@ try{
    for($j=0;$j -lt [Windows.Media.VisualTreeHelper]::GetChildrenCount($parent);$j++){Get-LanguageVisualTexts ([Windows.Media.VisualTreeHelper]::GetChild($parent,$j))}
  }
  $visual=@(Get-LanguageVisualTexts $w)
- if($heading.Text -cne $strings.'Einfach starten' -or 'Cancel' -notin $visual -or 'Current account' -notin $visual){throw "Rendered text missing: $visual"}
+ if($run1.Text -cne 'Cancel' -or $run3.Text -cne 'Current account' -or $rich.Inlines.Count -ne 3){throw 'Formatted inline translation or structure lost'}
+ if($heading.Text -cne $strings.'Einfach starten'  -or 'Cancel' -notin $visual -or 'Current account' -notin $visual){throw "Rendered text missing: $visual"}
  if($button.Content -cne 'Abbrechen' -or $button.Tag -cne 'Abbrechen' -or $edit.Text -cne 'Abbrechen' -or $combo.SelectedItem.Tag -cne 'current' -or $combo.SelectedItem.Content -cne 'Aktuelles Konto'){throw 'UI value changed'}
  $heading.Text='Fehler: Demo'
  if($heading.Text -cne 'Error: Demo'){throw "Dynamic text not translated: $($heading.Text)"}

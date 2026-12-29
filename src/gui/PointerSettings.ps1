@@ -13,7 +13,10 @@ function Show-TGFPointerSettings {
     $reader=[Xml.XmlReader]::Create([IO.StringReader]::new($xaml)); try{$window=[Windows.Markup.XamlReader]::Load($reader)}finally{$reader.Dispose()}
     if($Owner){$window.Owner=$Owner};$window.MaxHeight=[Windows.SystemParameters]::WorkArea.Height
     $ui=@{};foreach($name in 'Items','Title','Current','Number','Value','Save','Undo','Status'){$ui[$name]=$window.FindName($name)}
-    $items=@(Get-TGFPointerDefinitions);$ui.Items.ItemsSource=$items
+    $english=(('TgfLanguage' -as [type]) -and [TgfLanguage]::English)
+    $items=@(Get-TGFPointerDefinitions)
+    if($english){foreach($option in $items){$option.Label=[TgfLanguage]::Text([string]$option.Label)}}
+    $ui.Items.ItemsSource=$items
     $ui.Items.Add_SelectionChanged({
         $item=$ui.Items.SelectedItem;if(-not $item){return}
         $ui.Title.Text=$item.Label;$ui.Value.Minimum=$item.Minimum;$ui.Value.Maximum=$item.Maximum
@@ -25,7 +28,8 @@ function Show-TGFPointerSettings {
         $button.Add_Click({
             $item=$ui.Items.SelectedItem;if(-not $item){return};$undo=$this.Tag -eq 'Undo'
             $action=if($undo){'Ursprünglichen Wert wiederherstellen'}else{"Wert $([int]$ui.Value.Value) speichern"}
-            if([Windows.MessageBox]::Show("$($item.Label)`n$action?",'Einstellung prüfen','YesNo','Question','No') -ne 'Yes'){return}
+            if($english){$action=if($undo){'Restore the original value'}else{"Save the value $([int]$ui.Value.Value)"}}
+            if([Windows.MessageBox]::Show("$($item.Label)`n$action?",$(if($english){'Review setting'}else{'Einstellung prüfen'}),'YesNo','Question','No') -ne 'Yes'){return}
             try{$result=Set-TGFPointerSetting -Id $item.Id -Value ([int]$ui.Value.Value) -Undo:$undo;$ui.Status.Text=$result.Message;$current=Get-TGFPointerCurrent $item.Id;$ui.Current.Text=if($current.Exists){"Aktuell gespeichert: $($current.Value)"}else{'Aktuell gespeichert: Windows-Standard'}}catch{$ui.Status.Text="Fehler: $_"}
         }.GetNewClosure())
     }

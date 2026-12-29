@@ -61,18 +61,18 @@ function Show-TGFWindowsMaintenance {
  }.GetNewClosure())
  $ui.Points.Add_Click({& $run 'Points' 0}.GetNewClosure())
  $ui.Create.Add_Click({
-  if([Windows.MessageBox]::Show($w,'Einen neuen Windows-Wiederherstellungspunkt erstellen? Windows kann einen Punkt wegen fehlendem Computerschutz oder der 24-Stunden-Grenze ablehnen.','Wiederherstellungspunkt','YesNo','Question','No') -eq 'Yes'){& $run 'Create' 0}
+  if([Windows.MessageBox]::Show($w,$(if(('TgfLanguage' -as [type]) -and [TgfLanguage]::English){'Create a new Windows restore point? Windows may reject it if System Protection is unavailable or because of the 24-hour limit.'}else{'Einen neuen Windows-Wiederherstellungspunkt erstellen? Windows kann einen Punkt wegen fehlendem Computerschutz oder der 24-Stunden-Grenze ablehnen.'}),$(if(('TgfLanguage' -as [type]) -and [TgfLanguage]::English){'Restore point'}else{'Wiederherstellungspunkt'}),'YesNo','Question','No') -eq 'Yes'){& $run 'Create' 0}
  }.GetNewClosure())
  foreach($id in 'Storage','Protection','Restore'){
   $ui[$id].Tag=$id
   $ui[$id].Add_Click({
    $page=[string]$this.Tag
    $question=switch($page){
-    Storage {'Windows-Speichereinstellungen öffnen? Eine Bereinigung wird erst dort nach weiterer Auswahl ausgeführt.'}
-    Protection {'Windows-Systemschutz öffnen? Dort lässt sich der Status je Laufwerk prüfen.'}
-    Restore {'Windows-Systemwiederherstellung öffnen? Eine Wiederherstellung startet erst nach weiterer Auswahl in Windows.'}
+    Storage {$(if(('TgfLanguage' -as [type]) -and [TgfLanguage]::English){'Open Windows storage settings? Cleanup runs only after a further selection there.'}else{'Windows-Speichereinstellungen öffnen? Eine Bereinigung wird erst dort nach weiterer Auswahl ausgeführt.'})}
+    Protection {$(if(('TgfLanguage' -as [type]) -and [TgfLanguage]::English){'Open Windows System Protection? You can check the status for each drive there.'}else{'Windows-Systemschutz öffnen? Dort lässt sich der Status je Laufwerk prüfen.'})}
+    Restore {$(if(('TgfLanguage' -as [type]) -and [TgfLanguage]::English){'Open Windows System Restore? A restore starts only after a further selection in Windows.'}else{'Windows-Systemwiederherstellung öffnen? Eine Wiederherstellung startet erst nach weiterer Auswahl in Windows.'})}
    }
-   if([Windows.MessageBox]::Show($w,$question,'Windows-Wartung','YesNo','Question','No') -ne 'Yes'){return}
+   if([Windows.MessageBox]::Show($w,$question,$(if(('TgfLanguage' -as [type]) -and [TgfLanguage]::English){'Windows maintenance'}else{'Windows-Wartung'}),'YesNo','Question','No') -ne 'Yes'){return}
    try{. $core;$null=Open-TGFMaintenancePage -Page $page -Confirmed;$ui.Status.Text='Windows-Ansicht geöffnet.'}catch{$ui.Status.Text=$_.Exception.Message}
   }.GetNewClosure())
  }

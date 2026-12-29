@@ -5,9 +5,9 @@
   "tweaks": [
     {
       "id": "TGF-PLUS-LASTCLICK",
-      "name": "Letztes Fenster per Taskleistensymbol öffnen",
+      "name": "Open the last window from its taskbar icon",
       "nameDE": "Letztes Fenster per Taskleistensymbol öffnen",
-      "description": "Letztes Fenster per Taskleistensymbol öffnen",
+      "description": "Open the last active window from its taskbar icon.",
       "descriptionDE": "Letztes Fenster per Taskleistensymbol öffnen",
       "category": "taskbar",
       "risk": "Safe",

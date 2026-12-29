@@ -337,3 +337,32 @@ Grundlagen sind das lokale Pack 1, [Tuning Pack 3.2](https://github.com/The-Geek
 **WinUtil-Aktionen → Windows-Features** zeigt die erforderlichen übergeordneten Komponenten. Eine offene Sicherung gehört zu der konkreten Auswahl. Wenn Windows einen Neustart benötigt, prüfe anschließend die ursprüngliche Auswahl erneut. Bereits aktive oder nicht eindeutig zuordenbare Abhängigkeiten können eine automatische Rücknahme verhindern.
 
 **DPC & Interrupts → WPA-CSV öffnen** erwartet Einzelereignisse. Wähle im Windows Performance Analyzer die Spalten `DPC/ISR Type`, `Module`, `Function`, `Duration (us)` und `Count`. Jede Zeile muss genau ein Ereignis mit `Count=1` enthalten. Wähle im Tool das zum Export passende Trennzeichen und Dezimalformat. Gruppierte Summen eignen sich nicht zur Berechnung einzelner Laufzeiten.
+
+## Installation und Wiederherstellung
+
+### Sieben alternative Downloads
+
+Wähle **Apps & Warteschlange → Installieren** und genau eine App. **Alternative Quelle prüfen** zeigt den Anbieter, die konkrete Version und den SHA-256-Wert. Du entscheidest über den Download und danach separat über den Programmstart. Der Installationsbereich, Zielordner und die Versionswahl für WinGet gelten nur für WinGet. Das alternative Setup hat eigene Optionen.
+
+| Programm | Geprüfte Fassung | Quelle |
+| --- | --- | --- |
+| AIMP | 5.40.2732 | [AIMP](https://aimp.ru/?do=download&os=windows) |
+| ES-DE | 3.5.0 | [ES-DE](https://www.es-de.org/) |
+| TeamSpeak | 6.0.0 Beta 5.3 | [TeamSpeak](https://teamspeak.com/en/downloads?product=ts6) |
+| Internet Download Manager | 6.43 Build 21 | [Tonec](https://www.internetdownloadmanager.com/download.html) |
+| Virtual Desktop Streamer | 1.34.26 | [Virtual Desktop](https://www.vrdesktop.net/) |
+| Process Explorer | 17.22, portable 64-Bit-Datei | [Microsoft Sysinternals](https://learn.microsoft.com/en-us/sysinternals/downloads/process-explorer) |
+| HxD | 2.5, unsigniertes Setup | [FileEagle-Spiegel](https://www.fileeagle.com/software/2769/HxD) und [WinGet-Manifest](https://github.com/microsoft/winget-pkgs/blob/master/manifests/m/MHNexus/HxD/2.5/MHNexus.HxD.installer.yaml) |
+
+TGF vergleicht bei den sechs Herstellerquellen Dateiprüfsummen und Signaturzertifikate. Bei HxD muss das ZIP exakt zur veröffentlichten WinGet-Prüfsumme passen. Zusätzlich prüft TGF die entpackte Datei. Die Oberfläche weist vor dem Download und vor dem Öffnen auf die fehlende digitale Signatur hin. Bei Abweichungen endet die Prüfung. TGF verändert die Prüfschritte von WinGet nicht.
+
+Downloads liegen unter `%LOCALAPPDATA%\TGF5\Downloads` in einem eigenen Ordner je Vorgang. Ein gestartetes Setup ist noch kein Installationsnachweis. Nutze anschließend **Bestand lesen**. Wenn der Tor Browser als portable Anwendung fehlt, prüft TGF den dokumentierten Desktop-Ordner auf Programmdatei, Produktmetadaten und Verzeichnisstruktur. Ein Dateifund bestätigt weder Echtheit noch Funktion.
+
+### Was lässt sich zurücknehmen?
+
+- **Windows-Features** erfasst die Zustände vor und direkt nach dem Aktivieren. Prüfe bei einem Neustartbedarf nach dem Windows-Neustart dieselbe Auswahl erneut. Zusätzlich aktivierte Komponenten werden vor der Rücknahme einzeln aufgelistet und gemeinsam separat bestätigt. Bei unklarer Zuordnung oder neuen fremden Abhängigkeiten bleibt die Sicherung erhalten.
+- **.NET Framework 3.5** nutzt im WinUtil-Dialog bei fehlendem Inhalt nach Bestätigung Windows Update. Unter **Windows-Features** kannst du stattdessen den passenden lokalen Ordner `sources\sxs` auswählen. Windows kann beim Deaktivieren heruntergeladene Komponenten behalten.
+- **Windows-Apps** lassen sich für das aktuelle Konto erneut registrieren, wenn die ursprüngliche Paketidentität weiterhin lokal verfügbar ist und ein passender Entfernungsbeleg vorliegt. Eine Store-Neuinstallation ersetzt keine gelöschten App-Daten. Für alle Benutzer und für die Bereitstellung neuer Konten gibt es keine automatische Rücknahme.
+- **Diagnose und Telemetrie → Nur mein Konto** ändert ausschließlich Benutzereinstellungen. Die Standardvariante bleibt bei abweichenden Richtlinien gesperrt. Nutze für die Rücknahme dasselbe Konto und dieselbe Variante.
+- **RegBack** prüft fünf Dateien auf Aktualität und Inhalt. Eine Windows-Aufgabe kann mit Code 0 enden und leere Dateien hinterlassen. Die Prüfung umfasst keine Wiederherstellung der Registry. Warte bei laufender Aufgabe auf das Ergebnis und lies den Status erneut.
+- **Netzwerkreparatur** kann die Verbindung unterbrechen. Bei einem Fehler bleiben Teilergebnisse möglich. Die Ausgabe des TCP/IP-Resets liegt unter `%LOCALAPPDATA%\TGF5\network-repair`. Prüfe das Ergebnis vor jedem weiteren Eingriff. TGF ändert für diesen Schritt keine Windows-Berechtigungen.

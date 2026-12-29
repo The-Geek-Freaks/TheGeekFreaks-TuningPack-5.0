@@ -2,8 +2,9 @@
 # In-memory mocks only. Never invoke actual AppX or Windows commands.
 $ErrorActionPreference='Stop'
 . (Join-Path $PSScriptRoot '..\src\core\ParityAppx.ps1')
+$realUndoCheck=${function:Get-TGFParityAppxUndoCheck}
 $defs=@(Get-TGFParityAppx)
-if($defs.Count -ne 34 -or @($defs|Where-Object {$_.Options.Count -ne 3 -or $_.CanUndo -or $_.Risk -ne 'Hoch'}).Count){throw 'Expected 34 guarded actions'}
+if($defs.Count -ne 34 -or @($defs|Where-Object {$_.Options.Count -ne 3 -or -not $_.CanUndo -or $_.Risk -ne 'Hoch'}).Count){throw 'Expected 34 guarded actions'}
 $script:writes=0;$script:saves=0;$script:scope=''
 $script:target=[pscustomobject]@{Name='Microsoft.BingNews';PublisherId='8wekyb3d8bbwe';IsFramework=$false;IsResourcePackage=$false;IsBundle=$false;NonRemovable=$false;SignatureKind='Store';PackageFullName='Microsoft.BingNews_1.2.3.4_x64__8wekyb3d8bbwe';Version=[version]'1.2.3.4';Dependencies=@()}
 $script:registered=@($script:target)
@@ -11,6 +12,13 @@ $script:provisioned=@([pscustomobject]@{DisplayName='Microsoft.BingNews';Package
 function Get-TGFParityRegistered {param($Scope) $script:scope=$Scope;return $script:registered}
 function Get-TGFParityProvisioned {return $script:provisioned}
 function Assert-TGFWriteAccess {}
+$script:undoRecord=$null
+function Get-TGFParityAppxOwner {'S-1-5-21-123'}
+function Read-TGFParityAppxUndo {param($Entry) if($script:undoRecord.Key -ceq $Entry.key){return $script:undoRecord};return $null}
+function Write-TGFParityAppxUndo {param($Entry,$Record,[switch]$Commit) $script:undoRecord=[pscustomobject]@{};foreach($k in $Record.Keys){$script:undoRecord|Add-Member NoteProperty $k $Record[$k]}}
+function Remove-TGFParityAppxUndo {param($Entry) $script:undoRecord=$null}
+function Get-TGFParityAppxUndoCheck {param($Entry,$Record) return @{Available=($null -ne $Record -and $Record.State -eq 'removed' -and [bool]$script:staged);Reason='Kein bestätigter eigener Entfernungsbeleg vorhanden.'}}
+function Add-AppxPackage {param([switch]$RegisterByFamilyName,$MainPackage,$ErrorAction) if($MainPackage -cne $script:target.PackageFullName){throw 'Bad family'};$script:registered=@($script:target)}
 function Save-TGFParityAppxReceipt {param($Plan) $script:saves++;if(!$Plan.Targets.Count){throw 'Empty save'};return 'memory.json'}
 function Remove-AppxPackage {param($Package,[switch]$AllUsers,$ErrorAction) $script:writes++;$script:removedAll=[bool]$AllUsers;$script:registered=@()}
 function Remove-AppxProvisionedPackage {param([switch]$Online,$PackageName,$ErrorAction) $script:writes++;$script:provisioned=@()}
@@ -29,7 +37,7 @@ if($r.Success -or $script:writes -or $script:saves){throw 'Confirmation gate'}
 $r=Invoke-TGFParityAppx -Key 'WPFAppxUnknown' -Action Apply -Confirmed
 if($r.Success -or $script:writes){throw 'Unknown key'}
 foreach($opt in 'Aktuelles Konto','Alle Konten','Bereitstellung'){
- $script:registered=@($script:target);$script:provisioned=@([pscustomobject]@{DisplayName='Microsoft.BingNews';PackageName='Microsoft.BingNews_1.2.3.4_neutral_~_8wekyb3d8bbwe';Version=[version]'1.2.3.4'});$script:removedAll=$false
+ $script:undoRecord=$null;$script:registered=@($script:target);$script:provisioned=@([pscustomobject]@{DisplayName='Microsoft.BingNews';PackageName='Microsoft.BingNews_1.2.3.4_neutral_~_8wekyb3d8bbwe';Version=[version]'1.2.3.4'});$script:removedAll=$false
  $r=Invoke-TGFParityAppx -Key $key -Action Apply -Option $opt -Confirmed
  if(!$r.Success -or !$r.Changed -or $r.Message -notmatch 'Inventar gesichert'){throw "Guarded operation $opt failed $($r.Message)"}
  if($opt -eq 'Alle Konten' -and !$script:removedAll){throw 'All-users flag missing'}
@@ -59,20 +67,20 @@ $script:registered=@($script:target)
 $script:provisioned=@([pscustomobject]@{DisplayName='Microsoft.BingNews';PackageName='Microsoft.BingNews_2.0.0.0_neutral_~_8wekyb3d8bbwe';Version=[version]'2.0.0.0'})
 $r=Invoke-TGFParityAppx -Key $key -Action Apply -Option 'Bereitstellung' -Confirmed
 if($r.Success -or $script:writes -ne $writes){throw 'Unverified provisioned version accepted'}
-$r=Invoke-TGFParityAppx -Key $key -Action Undo -Confirmed
+$script:undoRecord=$null;$r=Invoke-TGFParityAppx -Key $key -Action Undo -Confirmed
 if($r.Success -or $script:writes -ne $writes){throw 'False undo'}
 'PASS 34 descriptors, confirmation, mock 3 scopes, readback, publisher, signature, NonRemovable, dependencies and version'
 
 # Every allowlisted key resolves to its exact mock package identity without writes.
 foreach($entry in @(Get-TGFParityAppxDefinitions)){
  $fake=[pscustomobject]@{Name=$entry.id;PublisherId=$entry.publisher;IsFramework=$false;IsResourcePackage=$false;IsBundle=$false;NonRemovable=$false;SignatureKind='Store';PackageFullName=($entry.id+'_1.2.3.4_x64__'+$entry.publisher);Version=[version]'1.2.3.4';Dependencies=@()}
- $script:registered=@($fake)
+ $script:undoRecord=$null;$script:registered=@($fake)
  $before=$script:writes
  $preview=Invoke-TGFParityAppx -Key $entry.key -Action Preview -Option 'Aktuelles Konto'
  if(!$preview.Success -or $preview.Changed -or $script:writes -ne $before -or $preview.Message -notmatch [regex]::Escape($fake.PackageFullName)){throw "Per-key preview failed $($entry.key)"}
 }
 # Changed=true on an attempted mutation with ambiguous failure, keeping the receipt.
-$script:registered=@($script:target)
+$script:undoRecord=$null;$script:registered=@($script:target)
 function Remove-AppxPackage {param($Package,[switch]$AllUsers,$ErrorAction) throw 'Simulated error after mutation may have occurred'}
 $r=Invoke-TGFParityAppx -Key $key -Action Apply -Option 'Aktuelles Konto' -Confirmed
 if($r.Success -or !$r.Changed -or $r.Message -notmatch 'teilweise verändert' -or $r.Message -notmatch 'memory.json'){throw 'Ambiguous mutation incorrectly claimed no change'}
@@ -92,3 +100,65 @@ $entry=@(Get-TGFParityAppxDefinitions|Where-Object key -eq 'WPFAppxMicrosoft_Mic
 $chosen=@(Test-TGFParityRegistered -Entry $entry -All @($office,$bundle,$bundle))
 if($chosen.Count -ne 1 -or $chosen[0].PackageFullName -cne $bundle.PackageFullName){throw 'Bundle duplication or preference failed'}
 'PASS exact VM CrossDevice and OfficeHub identities, publisher/signature guards and duplicate bundles'
+
+# Only four observed Microsoft identities can use a trusted Developer signature,
+# and only when Windows explicitly reports a non-development installation.
+foreach($id in 'Microsoft.OutlookForWindows','MSTeams','MicrosoftCorporationII.QuickAssist','Microsoft.Windows.DevHome'){
+ $entry=@(Get-TGFParityAppxDefinitions|Where-Object id -ceq $id)[0]
+ $fake=[pscustomobject]@{Name=$id;PublisherId='8wekyb3d8bbwe';IsFramework=$false;IsResourcePackage=$false;IsBundle=$false;NonRemovable=$false;SignatureKind='Developer';IsDevelopmentMode=$false;PackageFullName=($id+'_1.0.0.0_x64__8wekyb3d8bbwe');Version=[version]'1.0.0.0';Dependencies=@()}
+ $accepted=@(Test-TGFParityRegistered -Entry $entry -All @($fake));if($accepted.Count -ne 1){throw "Trusted Microsoft package not accepted: $id"}
+ $fake.IsDevelopmentMode=$true;try{$null=Test-TGFParityRegistered -Entry $entry -All @($fake);throw 'Accepted development mode'}catch{if($_.Exception.Message -eq 'Accepted development mode'){throw}}
+ $fake.IsDevelopmentMode=$false;$fake.PublisherId='foreign';try{$null=Test-TGFParityRegistered -Entry $entry -All @($fake);throw 'Accepted other publisher'}catch{if($_.Exception.Message -eq 'Accepted other publisher'){throw}}
+}
+$other=@(Get-TGFParityAppxDefinitions|Where-Object id -ceq 'Microsoft.BingNews')[0]
+$fake.Name=$other.id;$fake.PublisherId=$other.publisher;$fake.PackageFullName=$other.id+'_1.0.0.0_x64__'+$other.publisher
+try{$null=Test-TGFParityRegistered -Entry $other -All @($fake);throw 'Accepted non-allowlisted Developer'}catch{if($_.Exception.Message -eq 'Accepted non-allowlisted Developer'){throw}}
+'PASS four constrained trusted Developer identities, development mode and publisher guards'
+
+$entry=@(Get-TGFParityAppxDefinitions|Where-Object id -ceq 'Microsoft.Windows.DevHome')[0]
+$main=[pscustomobject]@{Name=$entry.id;PublisherId=$entry.publisher;IsFramework=$false;IsResourcePackage=$false;IsBundle=$false;NonRemovable=$false;SignatureKind='Developer';IsDevelopmentMode=$false;PackageFullName=($entry.id+'_0.1700.597.0_x64__'+$entry.publisher);Version=[version]'0.1700.597.0';Dependencies=@()}
+$bundle=[pscustomobject]@{Name=$entry.id;PublisherId=$entry.publisher;IsFramework=$false;IsResourcePackage=$false;IsBundle=$true;NonRemovable=$false;SignatureKind='Developer';IsDevelopmentMode=$false;PackageFullName=($entry.id+'_0.1701.597.0_neutral_~_'+$entry.publisher);Version=[version]'0.1701.597.0';Dependencies=@()}
+$selected=@(Test-TGFParityRegistered -Entry $entry -All @($main,$bundle))
+if($selected.Count -ne 1 -or $selected[0].PackageFullName -cne $bundle.PackageFullName){throw 'Developer bundle selection failed'}
+$bundle.PSObject.Properties.Remove('IsDevelopmentMode')
+try{$null=Test-TGFParityRegistered -Entry $entry -All @($main,$bundle);throw 'Missing development state accepted'}catch{if($_.Exception.Message -eq 'Missing development state accepted'){throw}}
+'PASS Developer bundle preference and missing metadata rejection'
+
+$undo=Invoke-TGFParityAppx -Key 'WPFAppxMicrosoft_OutlookForWindows' -Action Undo -Option 'Alle Konten' -Confirmed
+if($undo.Success -or $undo.Changed -or $undo.Message -notmatch 'https://apps.microsoft.com/detail/9NRX63209R7B' -or $undo.Message -notmatch 'App-Daten'){throw 'Store recovery guidance incorrect'}
+'PASS explicit store recovery guidance without claimed undo'
+
+$entry=@(Get-TGFParityAppxDefinitions|Where-Object id -ceq 'Microsoft.BingNews')[0]
+$system=[pscustomobject]@{Name=$entry.id;PublisherId=$entry.publisher;IsFramework=$false;IsResourcePackage=$false;IsBundle=$false;NonRemovable=$false;SignatureKind='System';PackageFullName=($entry.id+'_1.0.0.0_x64__'+$entry.publisher);Version=[version]'1.0.0.0';Dependencies=@()}
+try{$null=Test-TGFParityRegistered -Entry $entry -All @($system);throw 'System-signed package accepted'}catch{if($_.Exception.Message -eq 'System-signed package accepted'){throw}}
+'PASS system-signed packages stay protected'
+
+# Full removal and confirmed resume are in-memory; no app or filesystem calls.
+$script:undoRecord=$null;$script:staged=$true;$script:registered=@($script:target)
+function Remove-AppxPackage {param($Package,[switch]$AllUsers,$ErrorAction) $script:writes++;$script:registered=@()}
+$r=Invoke-TGFParityAppx -Key $key -Action Apply -Option 'Aktuelles Konto' -Confirmed
+if(!$r.Success -or $script:undoRecord.State -cne 'removed'){throw 'Confirmed removal did not commit receipt'}
+function Get-TGFParityRegistered {param($Scope) if($script:registered.Count){return $script:registered};return @([pscustomobject]@{Name='Other';IsResourcePackage=$false})}
+$preview=Invoke-TGFParityAppx -Key $key -Action Preview -Option 'Aktuelles Konto'
+if(!$preview.HasBackup -or !$preview.PreviewToken){throw 'Undo preview missing receipt or token'}
+$bad=Invoke-TGFParityAppx -Key $key -Action Undo -Confirmed -PreviewToken 'bad'
+if($bad.Success -or $bad.Changed){throw 'Undo accepted stale token'}
+$ok=Invoke-TGFParityAppx -Key $key -Action Undo -Confirmed -PreviewToken $preview.PreviewToken
+if(!$ok.Success -or !$ok.Changed -or $script:undoRecord -or $script:registered.Count -ne 1){throw "Undo failed: $($ok.Message)"}
+'PASS guarded undo preview, token and identity readback'
+
+# Exercise the real validation separately from the mocked workflow.
+$entry=@(Get-TGFParityAppxDefinitions|Where-Object id -ceq 'Microsoft.BingNews')[0]
+$record=[pscustomobject]@{State='removed';Package=$script:target.PackageFullName}
+$script:scopeData=@{ 'Aktuelles Konto'=@();'Alle Konten'=@($script:target) }
+function Get-TGFParityRegistered {param($Scope) return @($script:scopeData[$Scope])}
+$proof=& $realUndoCheck -Entry $entry -Record $record
+if(!$proof.Available){throw "Original identity rejected: $($proof.Reason)"}
+$foreign=$script:target.PSObject.Copy();$foreign.PackageFullName='Microsoft.BingNews_2.0.0.0_x64__8wekyb3d8bbwe';$foreign.Version=[version]'2.0.0.0'
+$script:scopeData['Alle Konten']=@($script:target,$foreign)
+if((& $realUndoCheck -Entry $entry -Record $record).Available){throw 'Other version accepted'}
+$script:scopeData['Alle Konten']=@($script:target);$script:scopeData['Aktuelles Konto']=@($foreign)
+if((& $realUndoCheck -Entry $entry -Record $record).Available){throw 'Existing install ignored'}
+$script:scopeData['Aktuelles Konto']=@();$record.State='pending'
+if((& $realUndoCheck -Entry $entry -Record $record).Available){throw 'Pending receipt accepted'}
+'PASS real undo validation of original version, foreign version, existing install and incomplete receipt'

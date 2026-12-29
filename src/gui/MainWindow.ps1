@@ -16,6 +16,23 @@ param(
     [switch]$SkipModeSelection
 )
 
+function ConvertTo-TGFClassicDialogText {
+    param([string]$Text)
+    if ('TgfLanguage' -as [type]) { return [TgfLanguage]::Text($Text) }
+    $lang=if($script:CurrentLang){$script:CurrentLang}else{$script:Language}
+    if($lang -eq 'en'){
+        if(-not $script:TGFClassicDialogTranslations){
+            $script:TGFClassicDialogTranslations=@{}
+            $folder=Join-Path (Split-Path -Parent $PSScriptRoot) 'i18n'
+            foreach($file in @(Get-ChildItem -LiteralPath $folder -Filter '*.en.json' -File -ErrorAction SilentlyContinue|Sort-Object Name)){
+                try{if($file.Length -gt 2MB -or ($file.Attributes -band [IO.FileAttributes]::ReparsePoint)){continue};$data=Get-Content -LiteralPath $file.FullName -Raw -Encoding UTF8|ConvertFrom-Json -ErrorAction Stop;foreach($p in $data.PSObject.Properties){if($p.Value -is [string]){$script:TGFClassicDialogTranslations[$p.Name]=$p.Value}}}catch{}
+            }
+        }
+        if($script:TGFClassicDialogTranslations.ContainsKey($Text)){return $script:TGFClassicDialogTranslations[$Text]}
+    }
+    return $Text
+}
+
 Add-Type -AssemblyName PresentationFramework
 Add-Type -AssemblyName PresentationCore
 Add-Type -AssemblyName WindowsBase
@@ -404,7 +421,7 @@ function Show-PluginRatingDialog {
                     $Controls['StatusText'].Text = " Bewertung gesendet! Neuer Durchschnitt: $($result.NewAverage)"
                     [System.Windows.MessageBox]::Show(
                         "Danke für deine Bewertung!`n`nNeuer Durchschnitt: $($result.NewAverage) Sterne`nGesamt: $($result.TotalRatings) Bewertungen",
-                        "Bewertung gesendet",
+                        (ConvertTo-TGFClassicDialogText "Bewertung gesendet"),
                         "OK",
                         "Information"
                     )
@@ -814,11 +831,11 @@ function Show-SetupWizardGUI {
                 foreach ($skipped in $profileResult.SkippedTweaks) {
                     $skippedMsg += "• $($skipped.Name)`n"
                 }
-                [System.Windows.MessageBox]::Show($skippedMsg, "Übersprungene Tweaks", "OK", "Information")
+                [System.Windows.MessageBox]::Show($skippedMsg, (ConvertTo-TGFClassicDialogText "Übersprungene Tweaks"), "OK", "Information")
             }
         } catch {
             $script:ApplyProfile = $false
-            [System.Windows.MessageBox]::Show("Fehler beim Anwenden: $_", "Profil", "OK", "Error") | Out-Null
+            [System.Windows.MessageBox]::Show(((ConvertTo-TGFClassicDialogText "Fehler beim Anwenden: {0}") -f $_), (ConvertTo-TGFClassicDialogText "Profil"), "OK", "Error") | Out-Null
         }
     }
     
@@ -879,12 +896,12 @@ function Start-TGFGui {
                 $msg += "da sie deine installierte Software beschädigen könnten.`n`n"
                 $msg += "Der Wizard wird nur sichere Tweaks vorschlagen."
                 
-                [System.Windows.MessageBox]::Show($msg, "Kompatibilitäts-Check", "OK", "Warning")
+                [System.Windows.MessageBox]::Show($msg, (ConvertTo-TGFClassicDialogText "Kompatibilitäts-Check"), "OK", "Warning")
             } else {
-                [System.Windows.MessageBox]::Show("✅ Kompatibilitäts-Check abgeschlossen!`n`nKeine Inkompatibilitäten erkannt.`nDie Prüfung deckt nur bekannte Konflikte ab.", "Kompatibilitäts-Check", "OK", "Information")
+                [System.Windows.MessageBox]::Show((ConvertTo-TGFClassicDialogText "✅ Kompatibilitäts-Check abgeschlossen!`n`nKeine Inkompatibilitäten erkannt.`nDie Prüfung deckt nur bekannte Konflikte ab."), (ConvertTo-TGFClassicDialogText "Kompatibilitäts-Check"), "OK", "Information")
             }
         } catch {
-            [System.Windows.MessageBox]::Show("Kompatibilitätsprüfung fehlgeschlagen. Keine Änderungen durchgeführt. $_") | Out-Null
+            [System.Windows.MessageBox]::Show(((ConvertTo-TGFClassicDialogText "Kompatibilitätsprüfung fehlgeschlagen. Keine Änderungen durchgeführt. {0}") -f $_)) | Out-Null
             return
         }
         
@@ -1565,7 +1582,7 @@ function Start-TGFGui {
                 $controls['StatusText'].Text = "$ProfileName - $($result.SuccessCount) OK, $($result.FailCount) Fehler"
             }
         } catch {
-            $controls['StatusText'].Text = "Fehler: $_"
+            $controls['StatusText'].Text = ((ConvertTo-TGFClassicDialogText "Fehler: {0}") -f $_)
         }
     }
     
@@ -1748,7 +1765,7 @@ $runspace.SessionStateProxy.SetVariable("syncHash", $syncHash)
                 $controls['StatusText'].Text = "Fehler: $($result.Error)"
             }
         } catch {
-            $controls['StatusText'].Text = "Fehler: $_"
+            $controls['StatusText'].Text = ((ConvertTo-TGFClassicDialogText "Fehler: {0}") -f $_)
         }
     })
     
@@ -1773,7 +1790,7 @@ $runspace.SessionStateProxy.SetVariable("syncHash", $syncHash)
                         $msg += "`n... und $($script:CompatibilityResult.Warnings.Count - 10) weitere"
                     }
                     $msg += "`n`n🔴 Inkompatible Tweaks werden automatisch übersprungen."
-                    [System.Windows.MessageBox]::Show($msg, "Kompatibilitäts-Check", "OK", "Warning")
+                    [System.Windows.MessageBox]::Show($msg, (ConvertTo-TGFClassicDialogText "Kompatibilitäts-Check"), "OK", "Warning")
                 }
                 
                 # Start the wizard
@@ -1788,7 +1805,7 @@ $runspace.SessionStateProxy.SetVariable("syncHash", $syncHash)
                     $controls['StatusText'].Text = "Wizard abgebrochen"
                 }
             } catch {
-                $controls['StatusText'].Text = "Fehler: $_"
+                $controls['StatusText'].Text = ((ConvertTo-TGFClassicDialogText "Fehler: {0}") -f $_)
                 Write-Warning "Wizard error: $_"
             }
         })
@@ -1813,7 +1830,7 @@ $runspace.SessionStateProxy.SetVariable("syncHash", $syncHash)
                     if ($changelog) { $msg += "`nÄnderungen:`n• $changelog`n" }
                     $msg += "`nJetzt herunterladen?"
                     
-                    $result = [System.Windows.MessageBox]::Show($msg, "Update verfügbar", "YesNo", "Information")
+                    $result = [System.Windows.MessageBox]::Show($msg, (ConvertTo-TGFClassicDialogText "Update verfügbar"), "YesNo", "Information")
                     if ($result -eq "Yes" -and $updateInfo.downloadUrl) {
                         if ($updateInfo.downloadUrl -notmatch '^https://tp5\.tgfsense\.work/') { throw 'Unbekannte Download-Adresse' }
                         Start-Process $updateInfo.downloadUrl
@@ -1822,12 +1839,12 @@ $runspace.SessionStateProxy.SetVariable("syncHash", $syncHash)
                         $controls['StatusText'].Text = "Update übersprungen"
                     }
                 } else {
-                    [System.Windows.MessageBox]::Show("Du verwendest bereits die neueste Version ($currentVersion)!", "Kein Update", "OK", "Information")
+                    [System.Windows.MessageBox]::Show(((ConvertTo-TGFClassicDialogText "Du verwendest bereits die neueste Version ({0})!") -f $currentVersion), (ConvertTo-TGFClassicDialogText "Kein Update"), "OK", "Information")
                     $controls['StatusText'].Text = "✅ Keine Updates verfügbar"
                 }
             } catch {
                 $controls['StatusText'].Text = "❌ Update-Check fehlgeschlagen"
-                [System.Windows.MessageBox]::Show("Update-Server nicht erreichbar.`n`nFehler: $_", "Fehler", "OK", "Error")
+                [System.Windows.MessageBox]::Show(((ConvertTo-TGFClassicDialogText "Update-Server nicht erreichbar.`n`nFehler: {0}") -f $_), (ConvertTo-TGFClassicDialogText "Fehler"), "OK", "Error")
             }
             $controls['BtnCheckAppUpdate'].IsEnabled = $true
         })
@@ -1892,7 +1909,7 @@ $runspace.SessionStateProxy.SetVariable("syncHash", $syncHash)
                 [System.Windows.MessageBox]::Show("$header$skippedList$footer", $title, "OK", "Warning")
             }
         } catch {
-            $controls['StatusText'].Text = "Fehler: $_"
+            $controls['StatusText'].Text = ((ConvertTo-TGFClassicDialogText "Fehler: {0}") -f $_)
         }
     }
     
@@ -1921,14 +1938,14 @@ $runspace.SessionStateProxy.SetVariable("syncHash", $syncHash)
         $journalPath = Join-Path $env:LOCALAPPDATA "TGF5\journal-v51.jsonl"
         
         if (-not (Test-Path $journalPath)) {
-            [System.Windows.MessageBox]::Show("Kein Journal gefunden. Es wurden noch keine Tweaks angewendet.", "Rollback", "OK", "Information")
+            [System.Windows.MessageBox]::Show((ConvertTo-TGFClassicDialogText "Kein Journal gefunden. Es wurden noch keine Tweaks angewendet."), "Rollback", "OK", "Information")
             $controls['StatusText'].Text = "Kein Journal vorhanden"
             return
         }
         
         $result = [System.Windows.MessageBox]::Show(
-            "Möchtest du alle angewendeten Tweaks rückgängig machen?`n`nGesicherte Registry-Werte werden wiederhergestellt. Andere Tweaks nutzen die Rücknahme aus dem Katalog, soweit vorhanden.",
-            "Rollback bestätigen",
+            (ConvertTo-TGFClassicDialogText "Möchtest du alle angewendeten Tweaks rückgängig machen?`n`nGesicherte Registry-Werte werden wiederhergestellt. Andere Tweaks nutzen die Rücknahme aus dem Katalog, soweit vorhanden."),
+            (ConvertTo-TGFClassicDialogText "Rollback bestätigen"),
             "YesNo",
             "Warning",
             "No"
@@ -1957,10 +1974,10 @@ $runspace.SessionStateProxy.SetVariable("syncHash", $syncHash)
                 Update-TweakCounters
                 $controls['StatusText'].Text = "$undoCount Tweaks zurückgesetzt, $failCount fehlgeschlagen"
                 $icon = if ($failCount) { "Warning" } else { "Information" }
-                [System.Windows.MessageBox]::Show("$undoCount Tweaks zurückgesetzt, $failCount fehlgeschlagen. Details stehen im Log.", "Rollback abgeschlossen", "OK", $icon)
+                [System.Windows.MessageBox]::Show(((ConvertTo-TGFClassicDialogText "{0} Tweaks zurückgesetzt, {1} fehlgeschlagen. Details stehen im Log.") -f $undoCount,$failCount), (ConvertTo-TGFClassicDialogText "Rollback abgeschlossen"), "OK", $icon)
             } catch {
                 $controls['StatusText'].Text = "Rollback Fehler: $_"
-                [System.Windows.MessageBox]::Show("Fehler beim Rollback: $_", "Fehler", "OK", "Error")
+                [System.Windows.MessageBox]::Show(((ConvertTo-TGFClassicDialogText "Fehler beim Rollback: {0}") -f $_), (ConvertTo-TGFClassicDialogText "Fehler"), "OK", "Error")
             }
         } else {
             $controls['StatusText'].Text = "Rollback abgebrochen"
@@ -1996,7 +2013,7 @@ $runspace.SessionStateProxy.SetVariable("syncHash", $syncHash)
         }
         
         if (-not $selectedTweaks -or $selectedTweaks.Count -eq 0) {
-            [System.Windows.MessageBox]::Show("Keine Tweaks ausgewählt!", "Testlauf", "OK", "Information")
+            [System.Windows.MessageBox]::Show((ConvertTo-TGFClassicDialogText "Keine Tweaks ausgewählt!"), (ConvertTo-TGFClassicDialogText "Testlauf"), "OK", "Information")
             return
         }
         
@@ -2013,7 +2030,7 @@ $runspace.SessionStateProxy.SetVariable("syncHash", $syncHash)
         }
         
         $resultText = $dryRunResults -join "`n"
-        [System.Windows.MessageBox]::Show("Folgende Tweaks würden angewendet werden:`n`n$resultText", "Testlauf - $($selectedTweaks.Count) Tweaks", "OK", "Information")
+        [System.Windows.MessageBox]::Show(((ConvertTo-TGFClassicDialogText "Folgende Tweaks würden angewendet werden:`n`n{0}") -f $resultText), ((ConvertTo-TGFClassicDialogText "Testlauf - {0} Tweaks") -f $($selectedTweaks.Count)), "OK", "Information")
         $controls['StatusText'].Text = "Testlauf abgeschlossen"
     })
     
@@ -2028,7 +2045,7 @@ $runspace.SessionStateProxy.SetVariable("syncHash", $syncHash)
         }
         
         if (-not $selectedTweaks -or $selectedTweaks.Count -eq 0) {
-            [System.Windows.MessageBox]::Show("Keine Tweaks ausgewählt!", "Anwenden", "OK", "Information")
+            [System.Windows.MessageBox]::Show((ConvertTo-TGFClassicDialogText "Keine Tweaks ausgewählt!"), (ConvertTo-TGFClassicDialogText "Anwenden"), "OK", "Information")
             return
         }
         
@@ -2037,8 +2054,8 @@ $runspace.SessionStateProxy.SetVariable("syncHash", $syncHash)
             return
         }
         $result = [System.Windows.MessageBox]::Show(
-            "Möchtest du $($selectedTweaks.Count) Tweaks anwenden?`n`nEs wird empfohlen, vorher einen Wiederherstellungspunkt zu erstellen.",
-            "Tweaks anwenden",
+            ((ConvertTo-TGFClassicDialogText "Möchtest du {0} Tweaks anwenden?`n`nEs wird empfohlen, vorher einen Wiederherstellungspunkt zu erstellen.") -f $selectedTweaks.Count),
+            (ConvertTo-TGFClassicDialogText "Tweaks anwenden"),
             "YesNo",
             "Question"
         )
@@ -2074,9 +2091,9 @@ $runspace.SessionStateProxy.SetVariable("syncHash", $syncHash)
             }
             
             if ($failCount -gt 0) {
-                [System.Windows.MessageBox]::Show("$successCount Tweaks erfolgreich, $failCount fehlgeschlagen.`n`nDetails im Log.", "Ergebnis", "OK", "Warning")
+                [System.Windows.MessageBox]::Show(((ConvertTo-TGFClassicDialogText "{0} Tweaks erfolgreich, {1} fehlgeschlagen.`n`nDetails im Log.") -f $successCount,$failCount), (ConvertTo-TGFClassicDialogText "Ergebnis"), "OK", "Warning")
             } else {
-                [System.Windows.MessageBox]::Show("$successCount Tweaks erfolgreich angewendet!", "Ergebnis", "OK", "Information")
+                [System.Windows.MessageBox]::Show(((ConvertTo-TGFClassicDialogText "{0} Tweaks erfolgreich angewendet!") -f $successCount), (ConvertTo-TGFClassicDialogText "Ergebnis"), "OK", "Information")
             }
         }
     })
@@ -2405,7 +2422,7 @@ $runspace.SessionStateProxy.SetVariable("syncHash", $syncHash)
             $comparison = Compare-TGFBenchmarks
             
             if (-not $comparison.Success) {
-                [System.Windows.MessageBox]::Show($comparison.Message, "Vergleich", "OK", "Warning")
+                [System.Windows.MessageBox]::Show($comparison.Message, (ConvertTo-TGFClassicDialogText "Vergleich"), "OK", "Warning")
                 return
             }
             
@@ -2419,10 +2436,10 @@ $runspace.SessionStateProxy.SetVariable("syncHash", $syncHash)
             $msg += "Differenz: $($comparison.Improvements.Total) Punkte ($($comparison.PercentChange.Total)%)"
             
             if ($comparison.Warnings) { $msg += [Environment]::NewLine + ($comparison.Warnings -join ' ') }
-            [System.Windows.MessageBox]::Show($msg, "Benchmark Vergleich", "OK", "Information")
+            [System.Windows.MessageBox]::Show($msg, (ConvertTo-TGFClassicDialogText "Benchmark Vergleich"), "OK", "Information")
             $controls['StatusText'].Text = "Differenz: $($comparison.PercentChange.Total)%"
         } catch {
-            [System.Windows.MessageBox]::Show("Fehler: $_", "Vergleich Fehler", "OK", "Error")
+            [System.Windows.MessageBox]::Show(((ConvertTo-TGFClassicDialogText "Fehler: {0}") -f $_), (ConvertTo-TGFClassicDialogText "Vergleich Fehler"), "OK", "Error")
         }
     })
     
@@ -2841,14 +2858,14 @@ $runspace.SessionStateProxy.SetVariable("syncHash", $syncHash)
                         $info = $this.Tag
                         try {
                             if ($info.Kind -eq 'Run') {
-                                if ([Windows.MessageBox]::Show("Aktion '$($info.Action)' des Plugins '$($info.Id)' ausführen?",'Plugin','YesNo','Question','No') -ne 'Yes') { return }
+                                if ([Windows.MessageBox]::Show(((ConvertTo-TGFClassicDialogText "Aktion '{0}' des Plugins '{1}' ausführen?") -f $info.Action,$info.Id),'Plugin','YesNo','Question','No') -ne 'Yes') { return }
                                 $result = Invoke-TGFPluginAction -PluginId $info.Id -Action $info.Action
                                 if (-not $result.Success) { throw $result.Error }
                                 $controls['StatusText'].Text = "Plugin ausgeführt. $($result.Message)"
                                 return
                             }
                             if ($info.Kind -eq 'Remove') {
-                                if ([Windows.MessageBox]::Show("Plugin '$($info.Id)' deinstallieren?",'Plugin','YesNo','Question','No') -ne 'Yes') { return }
+                                if ([Windows.MessageBox]::Show(((ConvertTo-TGFClassicDialogText "Plugin '{0}' deinstallieren?") -f $info.Id),'Plugin','YesNo','Question','No') -ne 'Yes') { return }
                                 $removed=Uninstall-TGFPlugin -PluginId $info.Id
                                 if (-not $removed.Success) { throw "$($removed.Reason) $($removed.Message)" }
                                 $script:LoadedPlugins.Remove($info.Id)
@@ -2861,12 +2878,12 @@ $runspace.SessionStateProxy.SetVariable("syncHash", $syncHash)
                             } else {
                                 $folder = Join-Path $script:PluginConfig.InstalledPath $info.Id
                                 $check = Test-TGFBundledPlugin -PluginPath $folder
-                                if($check.Valid){$message="Mitgelieferte Daten geprüft; kein Plugin-Code. '$($info.Id)' aktivieren?";$title='Lokales Datenplugin'}
+                                if($check.Valid){$message=(ConvertTo-TGFClassicDialogText "Mitgelieferte Daten geprüft; kein Plugin-Code. '{0}' aktivieren?") -f $info.Id;$title=ConvertTo-TGFClassicDialogText 'Lokales Datenplugin'}
                                 else {
                                     if (@(Get-TGFBundledPluginCatalog | Where-Object { $_.id -ceq $info.Id }).Count) { throw 'Das mitgelieferte Datenplugin wurde verändert.' }
                                     $check = Test-PluginSignature $folder
                                     if (-not $check.Valid) { throw "Signatur nicht bestätigt. $($check.Reason) $($check.Status)" }
-                                    $message = "Plugin '$($info.Id)' aktivieren und mit Administratorrechten laden? Nur fortfahren, wenn du dem Herausgeber vertraust.";$title='Signatur geprüft'
+                                    $message = (ConvertTo-TGFClassicDialogText "Plugin '{0}' aktivieren und mit Administratorrechten laden? Nur fortfahren, wenn du dem Herausgeber vertraust.") -f $info.Id;$title=ConvertTo-TGFClassicDialogText 'Signatur geprüft'
                                 }
                                 if ([Windows.MessageBox]::Show($message,$title,'YesNo','Warning','No') -ne 'Yes') { return }
                                 $changed = Set-TGFPluginState -PluginId $info.Id -Enabled $true
@@ -3053,13 +3070,13 @@ $runspace.SessionStateProxy.SetVariable("syncHash", $syncHash)
                                 $plugId = $btnSender.Tag
                                 $controls['StatusText'].Text = "Installiere $plugId..."
                                 try {
-                                    if ([Windows.MessageBox]::Show("Mitgeliefertes Datenplugin '$plugId' lokal installieren?",'Plugin installieren','YesNo','Question','No') -ne 'Yes') { return }
+                                    if ([Windows.MessageBox]::Show(((ConvertTo-TGFClassicDialogText "Mitgeliefertes Datenplugin '{0}' lokal installieren?") -f $plugId),(ConvertTo-TGFClassicDialogText 'Plugin installieren'),'YesNo','Question','No') -ne 'Yes') { return }
                                     $res = Install-TGFPlugin -PluginId $plugId
                                     if ($res.Success) {
-                                        [System.Windows.MessageBox]::Show("Plugin installiert. Unter Installiert kannst du es laden.", "OK", "OK", "Information")
+                                        [System.Windows.MessageBox]::Show((ConvertTo-TGFClassicDialogText "Plugin installiert. Unter Installiert kannst du es laden."), "OK", "OK", "Information")
                                         Update-TGFInstalledPlugins
                                     } else { $controls['StatusText'].Text = "Fehler: $($res.Reason) $($res.Message)" }
-                                } catch { $controls['StatusText'].Text = "Fehler: $_" }
+                                } catch { $controls['StatusText'].Text = ((ConvertTo-TGFClassicDialogText "Fehler: {0}") -f $_) }
                             })
                         } else {
                             $installBtn.Content = "🔒 Bald verfügbar"
@@ -3464,7 +3481,7 @@ Das Manifest sagt TGF5 alles über dein Plugin:
             
             # Check file size (max 20MB)
             if ($fileInfo.Length -gt 20MB) {
-                [System.Windows.MessageBox]::Show("Die Datei ist zu groß!`nMaximale Größe: 20 MB`nDeine Datei: $([math]::Round($fileInfo.Length / 1MB, 2)) MB", "Datei zu groß", "OK", "Warning")
+                [System.Windows.MessageBox]::Show(((ConvertTo-TGFClassicDialogText "Die Datei ist zu groß!`nMaximale Größe: 20 MB`nDeine Datei: {0} MB") -f $([math]::Round($fileInfo.Length / 1MB, 2))), (ConvertTo-TGFClassicDialogText "Datei zu groß"), "OK", "Warning")
                 $controls['StatusText'].Text = "Upload abgebrochen - Datei zu groß"
                 return
             }
@@ -3490,7 +3507,7 @@ Das Manifest sagt TGF5 alles über dein Plugin:
                 $metaResult = Submit-TGFPluginAPI -Id $pluginId -Name $pluginName -Description $pluginDesc
                 
                 if (-not $metaResult.Success) {
-                    [System.Windows.MessageBox]::Show("Fehler beim Senden der Metadaten:`n$($metaResult.Error)", "Fehler", "OK", "Error")
+                    [System.Windows.MessageBox]::Show(((ConvertTo-TGFClassicDialogText "Fehler beim Senden der Metadaten:`n{0}") -f $($metaResult.Error)), (ConvertTo-TGFClassicDialogText "Fehler"), "OK", "Error")
                     $controls['StatusText'].Text = "Upload fehlgeschlagen"
                     return
                 }
@@ -3500,14 +3517,14 @@ Das Manifest sagt TGF5 alles über dein Plugin:
                 $uploadResult = Submit-TGFPluginZipAPI -PluginId $pluginId -ZipPath $zipPath
                 
                 if ($uploadResult.Success) {
-                    [System.Windows.MessageBox]::Show("Plugin erfolgreich eingereicht!`n`nDein Plugin wird von uns geprüft und`nbei Freigabe im Store veröffentlicht.`n`nSubmission-ID: $($uploadResult.SubmissionId)", "Erfolg", "OK", "Information")
+                    [System.Windows.MessageBox]::Show(((ConvertTo-TGFClassicDialogText "Plugin erfolgreich eingereicht!`n`nDein Plugin wird von uns geprüft und`nbei Freigabe im Store veröffentlicht.`n`nSubmission-ID: {0}") -f $($uploadResult.SubmissionId)), (ConvertTo-TGFClassicDialogText "Erfolg"), "OK", "Information")
                     $controls['StatusText'].Text = "Plugin eingereicht - wartet auf Review"
                 } else {
-                    [System.Windows.MessageBox]::Show("Fehler beim Hochladen:`n$($uploadResult.Error)", "Fehler", "OK", "Error")
+                    [System.Windows.MessageBox]::Show(((ConvertTo-TGFClassicDialogText "Fehler beim Hochladen:`n{0}") -f $($uploadResult.Error)), (ConvertTo-TGFClassicDialogText "Fehler"), "OK", "Error")
                     $controls['StatusText'].Text = "Upload fehlgeschlagen"
                 }
             } catch {
-                [System.Windows.MessageBox]::Show("Fehler: $($_.Exception.Message)", "Fehler", "OK", "Error")
+                [System.Windows.MessageBox]::Show(((ConvertTo-TGFClassicDialogText "Fehler: {0}") -f $($_.Exception.Message)), (ConvertTo-TGFClassicDialogText "Fehler"), "OK", "Error")
                 $controls['StatusText'].Text = "Upload fehlgeschlagen"
             }
         } else {
@@ -3538,7 +3555,7 @@ Das Manifest sagt TGF5 alles über dein Plugin:
             Start-Process $toolPath
             $controls['StatusText'].Text = "LatencyMon gestartet"
         } else {
-            $result = [System.Windows.MessageBox]::Show("LatencyMon nicht gefunden.`nJetzt herunterladen?", "Tool fehlt", "YesNo", "Question")
+            $result = [System.Windows.MessageBox]::Show((ConvertTo-TGFClassicDialogText "LatencyMon nicht gefunden.`nJetzt herunterladen?"), (ConvertTo-TGFClassicDialogText "Tool fehlt"), "YesNo", "Question")
             if ($result -eq "Yes") {
                 Start-Process "https://www.resplendence.com/latencymon"
             }
@@ -3551,7 +3568,7 @@ Das Manifest sagt TGF5 alles über dein Plugin:
             Start-Process $toolPath
             $controls['StatusText'].Text = "TCP Optimizer gestartet"
         } else {
-            $result = [System.Windows.MessageBox]::Show("TCP Optimizer nicht gefunden.`nJetzt herunterladen?", "Tool fehlt", "YesNo", "Question")
+            $result = [System.Windows.MessageBox]::Show((ConvertTo-TGFClassicDialogText "TCP Optimizer nicht gefunden.`nJetzt herunterladen?"), (ConvertTo-TGFClassicDialogText "Tool fehlt"), "YesNo", "Question")
             if ($result -eq "Yes") {
                 Start-Process "https://www.speedguide.net/downloads.php"
             }
@@ -3564,7 +3581,7 @@ Das Manifest sagt TGF5 alles über dein Plugin:
             Start-Process $toolPath -Verb RunAs
             $controls['StatusText'].Text = "MSI Utility gestartet"
         } else {
-            $result = [System.Windows.MessageBox]::Show("MSI Utility nicht gefunden.`nJetzt herunterladen?", "Tool fehlt", "YesNo", "Question")
+            $result = [System.Windows.MessageBox]::Show((ConvertTo-TGFClassicDialogText "MSI Utility nicht gefunden.`nJetzt herunterladen?"), (ConvertTo-TGFClassicDialogText "Tool fehlt"), "YesNo", "Question")
             if ($result -eq "Yes") {
                 Start-Process "https://forums.guru3d.com/threads/windows-line-based-vs-message-signaled-based-interrupts-msi-tool.378044/"
             }
@@ -3589,7 +3606,7 @@ Das Manifest sagt TGF5 alles über dein Plugin:
             Start-Process $toolPath
             $controls['StatusText'].Text = "GPU-Z gestartet"
         } else {
-            $result = [System.Windows.MessageBox]::Show("GPU-Z nicht gefunden.`nJetzt herunterladen?", "Tool fehlt", "YesNo", "Question")
+            $result = [System.Windows.MessageBox]::Show((ConvertTo-TGFClassicDialogText "GPU-Z nicht gefunden.`nJetzt herunterladen?"), (ConvertTo-TGFClassicDialogText "Tool fehlt"), "YesNo", "Question")
             if ($result -eq "Yes") {
                 Start-Process "https://www.techpowerup.com/gpuz/"
             }
@@ -3602,7 +3619,7 @@ Das Manifest sagt TGF5 alles über dein Plugin:
             Start-Process $toolPath
             $controls['StatusText'].Text = "CPU-Z gestartet"
         } else {
-            $result = [System.Windows.MessageBox]::Show("CPU-Z nicht gefunden.`nJetzt herunterladen?", "Tool fehlt", "YesNo", "Question")
+            $result = [System.Windows.MessageBox]::Show((ConvertTo-TGFClassicDialogText "CPU-Z nicht gefunden.`nJetzt herunterladen?"), (ConvertTo-TGFClassicDialogText "Tool fehlt"), "YesNo", "Question")
             if ($result -eq "Yes") {
                 Start-Process "https://www.cpuid.com/softwares/cpu-z.html"
             }
@@ -3615,7 +3632,7 @@ Das Manifest sagt TGF5 alles über dein Plugin:
             Start-Process $toolPath
             $controls['StatusText'].Text = "HWiNFO gestartet"
         } else {
-            $result = [System.Windows.MessageBox]::Show("HWiNFO nicht gefunden.`nJetzt herunterladen?", "Tool fehlt", "YesNo", "Question")
+            $result = [System.Windows.MessageBox]::Show((ConvertTo-TGFClassicDialogText "HWiNFO nicht gefunden.`nJetzt herunterladen?"), (ConvertTo-TGFClassicDialogText "Tool fehlt"), "YesNo", "Question")
             if ($result -eq "Yes") {
                 Start-Process "https://www.hwinfo.com/download/"
             }
@@ -3628,7 +3645,7 @@ Das Manifest sagt TGF5 alles über dein Plugin:
             Start-Process $toolPath
             $controls['StatusText'].Text = "NVCleanstall gestartet"
         } else {
-            $result = [System.Windows.MessageBox]::Show("NVCleanstall nicht gefunden.`nJetzt herunterladen?", "Tool fehlt", "YesNo", "Question")
+            $result = [System.Windows.MessageBox]::Show((ConvertTo-TGFClassicDialogText "NVCleanstall nicht gefunden.`nJetzt herunterladen?"), (ConvertTo-TGFClassicDialogText "Tool fehlt"), "YesNo", "Question")
             if ($result -eq "Yes") {
                 Start-Process "https://www.techpowerup.com/nvcleanstall/"
             }
@@ -3672,10 +3689,10 @@ Das Manifest sagt TGF5 alles über dein Plugin:
                     }
                 }
                 
-                [System.Windows.MessageBox]::Show($msg, "Kompatibilitäts-Scan", "OK", "Information")
+                [System.Windows.MessageBox]::Show($msg, (ConvertTo-TGFClassicDialogText "Kompatibilitäts-Scan"), "OK", "Information")
                 $controls['StatusText'].Text = "Scan abgeschlossen"
             } catch {
-                [System.Windows.MessageBox]::Show("Fehler beim Scan: $_", "Fehler", "OK", "Error")
+                [System.Windows.MessageBox]::Show(((ConvertTo-TGFClassicDialogText "Fehler beim Scan: {0}") -f $_), (ConvertTo-TGFClassicDialogText "Fehler"), "OK", "Error")
                 $controls['StatusText'].Text = "Scan fehlgeschlagen"
             }
         })
@@ -3709,7 +3726,7 @@ Das Manifest sagt TGF5 alles über dein Plugin:
                 $controls['StatusText'].Text = "Backup erstellt: $($backupResult.Path)"
             }
         } catch {
-            [System.Windows.MessageBox]::Show("Fehler beim Backup: $_", "Fehler", "OK", "Error")
+            [System.Windows.MessageBox]::Show(((ConvertTo-TGFClassicDialogText "Fehler beim Backup: {0}") -f $_), (ConvertTo-TGFClassicDialogText "Fehler"), "OK", "Error")
         }
     })
     
@@ -3866,17 +3883,17 @@ Das Manifest sagt TGF5 alles über dein Plugin:
                 $debugInfo | ConvertTo-Json -Depth 5 | Set-Content $exportPath
                 
                 [System.Windows.Clipboard]::SetText(($debugInfo | ConvertTo-Json -Depth 5))
-                [System.Windows.MessageBox]::Show("Debug-Info in Zwischenablage kopiert und gespeichert unter:`n$exportPath", "Debug Export", "OK", "Information")
+                [System.Windows.MessageBox]::Show(((ConvertTo-TGFClassicDialogText "Debug-Info in Zwischenablage kopiert und gespeichert unter:`n{0}") -f $exportPath), "Debug Export", "OK", "Information")
                 $controls['StatusText'].Text = "Debug-Info exportiert"
             } catch {
-                [System.Windows.MessageBox]::Show("Fehler: $_", "Debug Export", "OK", "Error")
+                [System.Windows.MessageBox]::Show(((ConvertTo-TGFClassicDialogText "Fehler: {0}") -f $_), "Debug Export", "OK", "Error")
             }
         })
     }
     
     if ($controls['BtnClearLogs']) {
         $controls['BtnClearLogs'].Add_Click({
-            $result = [System.Windows.MessageBox]::Show("Alle TGF5 Logs löschen?", "Logs löschen", "YesNo", "Question")
+            $result = [System.Windows.MessageBox]::Show((ConvertTo-TGFClassicDialogText "Alle TGF5 Logs löschen?"), (ConvertTo-TGFClassicDialogText "Logs löschen"), "YesNo", "Question")
             if ($result -eq "Yes") {
                 $logPath = Join-Path $env:LOCALAPPDATA "TGF5"
                 Get-ChildItem $logPath -Filter "*.log" -ErrorAction SilentlyContinue | Remove-Item -Force
@@ -3915,7 +3932,7 @@ Das Manifest sagt TGF5 alles über dein Plugin:
     
     if ($controls['BtnReapplyTweaks']) {
         $controls['BtnReapplyTweaks'].Add_Click({
-            $result = [System.Windows.MessageBox]::Show("Alle Tweaks aus dem Journal neu anwenden?`n`nDies wendet alle zuvor konfigurierten Tweaks erneut an.", "Tweaks neu anwenden", "YesNo", "Question")
+            $result = [System.Windows.MessageBox]::Show((ConvertTo-TGFClassicDialogText "Alle Tweaks aus dem Journal neu anwenden?`n`nDies wendet alle zuvor konfigurierten Tweaks erneut an."), (ConvertTo-TGFClassicDialogText "Tweaks neu anwenden"), "YesNo", "Question")
             if ($result -eq "Yes") {
                 $controls['StatusText'].Text = "♻️ Wende Tweaks neu an..."
                 try {
@@ -3928,7 +3945,7 @@ Das Manifest sagt TGF5 alles über dein Plugin:
                         Update-TweakCounters
                     }
                 } catch {
-                    [System.Windows.MessageBox]::Show("Fehler: $_", "Fehler", "OK", "Error")
+                    [System.Windows.MessageBox]::Show(((ConvertTo-TGFClassicDialogText "Fehler: {0}") -f $_), (ConvertTo-TGFClassicDialogText "Fehler"), "OK", "Error")
                 }
             }
         })
@@ -3964,10 +3981,10 @@ Das Manifest sagt TGF5 alles über dein Plugin:
                     }
                 }
                 $freedMB = [math]::Round($totalSize / 1MB, 1)
-                [System.Windows.MessageBox]::Show("Bereinigung abgeschlossen!`n`n$freedMB MB freigegeben", "Disk Cleanup", "OK", "Information")
+                [System.Windows.MessageBox]::Show(((ConvertTo-TGFClassicDialogText "Bereinigung abgeschlossen!`n`n{0} MB freigegeben") -f $freedMB), "Disk Cleanup", "OK", "Information")
                 $controls['StatusText'].Text = "✅ $freedMB MB freigegeben"
             } catch {
-                [System.Windows.MessageBox]::Show("Fehler: $_", "Fehler", "OK", "Error")
+                [System.Windows.MessageBox]::Show(((ConvertTo-TGFClassicDialogText "Fehler: {0}") -f $_), (ConvertTo-TGFClassicDialogText "Fehler"), "OK", "Error")
             }
         })
     }
@@ -4031,7 +4048,7 @@ Das Manifest sagt TGF5 alles über dein Plugin:
                 $controls['BtnDNSApply2'].IsEnabled = $true
                 $report = ($results | ForEach-Object { "$($_.Name)  $($_.AvgMs) ms" }) -join [Environment]::NewLine
                 $report += [Environment]::NewLine + [Environment]::NewLine + 'Dies ist ein Kurztest der Hauptserver. Für Ausfälle, Ersatzserver und den Vergleich mit deiner Konfiguration in der Übersicht „DNS-Benchmark“ öffnen.'
-                [Windows.MessageBox]::Show($report, 'DNS · Mittelwert aus drei Anfragen', 'OK', 'Information') | Out-Null
+                [Windows.MessageBox]::Show($report, (ConvertTo-TGFClassicDialogText 'DNS · Mittelwert aus drei Anfragen'), 'OK', 'Information') | Out-Null
             } catch {
                 $controls['DNSBestResult'].Text = "DNS-Test fehlgeschlagen. $_"
             } finally {
@@ -4176,7 +4193,7 @@ Das Manifest sagt TGF5 alles über dein Plugin:
                             $msg += "`n`n$($unsafeTweaks.Count) Tweak-Muster werden ROT markiert!`n"
                             $msg += "Diese Tweaks koennten deine Software beschaedigen."
                             
-                            [System.Windows.MessageBox]::Show($msg, "Kompatibilitaets-Warnung", "OK", "Warning")
+                            [System.Windows.MessageBox]::Show($msg, (ConvertTo-TGFClassicDialogText "Kompatibilitaets-Warnung"), "OK", "Warning")
                             $controls['StatusText'].Text = "$($unsafeTweaks.Count) inkompatible Tweaks"
                         } else {
                             $controls['StatusText'].Text = "Keine bekannten Konflikte gefunden"

@@ -1,6 +1,7 @@
 ﻿#Requires -Version 5.1
 function Show-TGFSoundEvents {
  param($Owner,[switch]$SelfTest)
+ $english=(('TgfLanguage' -as [type]) -and [TgfLanguage]::English)
  Add-Type -AssemblyName PresentationFramework
  . (Join-Path (Split-Path -Parent $PSScriptRoot) 'core\SoundEvents.ps1')
  $xaml=@'
@@ -16,7 +17,7 @@ function Show-TGFSoundEvents {
   $undo.IsEnabled=($item -and $item.Available -and $item.BackedUp)
  }.GetNewClosure())
  $refresh={try{$list.ItemsSource=@(Get-TGFSoundRows)}catch{$status.Text=$_.Exception.Message}}.GetNewClosure()
- $mute.Add_Click({$row=$list.SelectedItem;if(-not $row){$status.Text='Bitte ein Ereignis auswählen.';return};if([Windows.MessageBox]::Show("$($row.Name) stummschalten?",'Ereignisklang','YesNo','Question','No') -ne 'Yes'){return};try{$r=Invoke-TGFSoundChange -Id $row.Id;$status.Text=$r.Message;& $refresh}catch{$status.Text=$_.Exception.Message}}.GetNewClosure())
- $undo.Add_Click({$row=$list.SelectedItem;if(-not $row){$status.Text='Bitte ein Ereignis auswählen.';return};if([Windows.MessageBox]::Show("Gesicherten Klang für $($row.Name) wiederherstellen?",'Ereignisklang','YesNo','Question','No') -ne 'Yes'){return};try{$r=Invoke-TGFSoundChange -Id $row.Id -Restore;$status.Text=$r.Message;& $refresh}catch{$status.Text=$_.Exception.Message}}.GetNewClosure())
+ $mute.Add_Click({$row=$list.SelectedItem;if(-not $row){$status.Text='Bitte ein Ereignis auswählen.';return};if([Windows.MessageBox]::Show($(if($english){"Mute $($row.Name)?"}else{"$($row.Name) stummschalten?"}),$(if($english){'Event sound'}else{'Ereignisklang'}),'YesNo','Question','No') -ne 'Yes'){return};try{$r=Invoke-TGFSoundChange -Id $row.Id;$status.Text=$r.Message;& $refresh}catch{$status.Text=$_.Exception.Message}}.GetNewClosure())
+ $undo.Add_Click({$row=$list.SelectedItem;if(-not $row){$status.Text='Bitte ein Ereignis auswählen.';return};if([Windows.MessageBox]::Show($(if($english){"Restore the saved sound for $($row.Name)?"}else{"Gesicherten Klang für $($row.Name) wiederherstellen?"}),$(if($english){'Event sound'}else{'Ereignisklang'}),'YesNo','Question','No') -ne 'Yes'){return};try{$r=Invoke-TGFSoundChange -Id $row.Id -Restore;$status.Text=$r.Message;& $refresh}catch{$status.Text=$_.Exception.Message}}.GetNewClosure())
  & $refresh;$null=$w.ShowDialog()
 }

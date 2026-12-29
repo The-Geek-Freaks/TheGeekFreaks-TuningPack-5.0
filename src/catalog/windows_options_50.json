@@ -5,9 +5,9 @@
   "tweaks": [
     {
       "id": "TGF-50-WINDOWS-CLEARLOGON",
-      "name": "Anmeldehintergrund ohne Unschärfe",
+      "name": "Sign-in background without blur",
       "nameDE": "Anmeldehintergrund ohne Unschärfe",
-      "description": "Deaktiviert die Unschärfe des Anmeldehintergrunds. Die Anmeldung und Sicherheitsfunktionen bleiben unverändert.",
+      "description": "Disables blur on the sign-in background. Sign-in and security features remain unchanged.",
       "descriptionDE": "Deaktiviert die Unschärfe des Anmeldehintergrunds. Die Anmeldung und Sicherheitsfunktionen bleiben unverändert.",
       "category": "windows",
       "risk": "Safe",
@@ -51,9 +51,9 @@
     },
     {
       "id": "TGF-50-WINDOWS-METADATA",
-      "name": "Automatischen Download gerätebezogener Apps verhindern",
+      "name": "Prevent automatic downloads of device-related apps",
       "nameDE": "Automatischen Download gerätebezogener Apps verhindern",
-      "description": "Verhindert den automatischen Download gerätebezogener Anwendungen und Metadaten. Gerätefunktionen können durch fehlende Hersteller-Apps eingeschränkt sein.",
+      "description": "Prevents automatic downloads of device-related apps and metadata. Missing manufacturer apps may limit device features.",
       "descriptionDE": "Verhindert den automatischen Download gerätebezogener Anwendungen und Metadaten. Gerätefunktionen können durch fehlende Hersteller-Apps eingeschränkt sein.",
       "category": "windows",
       "risk": "Safe",
@@ -97,9 +97,9 @@
     },
     {
       "id": "TGF-50-WINDOWS-HIBERNATE",
-      "name": "Ruhezustand im Energiemenü anzeigen",
+      "name": "Show Hibernate in the power menu",
       "nameDE": "Ruhezustand im Energiemenü anzeigen",
-      "description": "Zeigt Ruhezustand im Energiemenü, sofern Hardware und Windows ihn unterstützen. Aktiviert keinen Ruhezustand und ändert keinen Energieplan.",
+      "description": "Shows Hibernate in the power menu where Windows and hardware support it. Does not enable hibernation or change the power plan.",
       "descriptionDE": "Zeigt Ruhezustand im Energiemenü, sofern Hardware und Windows ihn unterstützen. Aktiviert keinen Ruhezustand und ändert keinen Energieplan.",
       "category": "windows",
       "risk": "Safe",

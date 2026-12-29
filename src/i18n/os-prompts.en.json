@@ -1,0 +1,22 @@
+﻿{
+  "Ein neues Installationsmedium erstellen? Die ausgewählten Treiber und App-Entfernungen wirken im Offline-Abbild. Eine ausgewählte Antwortdatei wird beim Windows-Setup automatisch gelesen und beeinflusst Sprache und Region. Ein TGF-Bundle wird mit einem manuellen Einstieg im installierten System abgelegt. Der Vorgang benötigt viel Speicher und kann lange dauern.": "Create a new installation medium? Selected drivers and app removals affect the offline image. A selected answer file is read automatically by Windows Setup and affects language and region. A TGF bundle is placed in the installed system with a manual entry point. This operation requires significant storage and may take a long time.",
+  "Installationsmedium": "Installation medium",
+  "WinGet zum Erstellen einer Softwareliste aufrufen? WinGet kann die Paketquelle kontaktieren. Die JSON-Datei enthält Programmnamen bzw. Paketkennungen.": "Run WinGet to create a software inventory? WinGet may contact the package source. The JSON file contains program names or package identifiers.",
+  "{0} App-Entfernungen für das aktuelle Konto im Setupplan vormerken? WinUtil kann andere Konten und Zusatzaktionen betreffen. Die Anwendung erfolgt später nach gesonderter Prüfung.": "Add {0} app removals for the current account to the setup plan? WinUtil may affect other accounts and additional actions. Changes are applied later after a separate review.",
+  "App-Entfernungen": "App removals",
+  "Die TGF-Auswahl betrifft die Windows-Suche. Eine spätere Deaktivierung beeinträchtigt die Suche und den Outlook-Index. Die Datei enthält nur eine Kennung und ändert noch nichts. Exportieren?": "The TGF selection concerns Windows Search. Disabling it later affects search and the Outlook index. The file contains only an identifier and makes no changes yet. Export it?",
+  "Der geprüfte Plan wird angewendet. App-Installationen und App-Entfernungen können irreversibel sein und bei der Entfernung Daten löschen. Einstellungen benötigen gegebenenfalls Administratorrechte und einen Neustart. Die Ausführung erfolgt schrittweise. Nach Schritt abbrechen hält einen laufenden Einzelschritt nicht vorzeitig an. Fortfahren?": "Apply the reviewed plan? App installations and removals can be irreversible, and removals may delete data. Settings may require administrator rights and a restart. Execution proceeds step by step. Cancelling after a step does not stop a step already in progress.",
+  "Setup-Plan anwenden": "Apply setup plan",
+  "Gesicherten Wert wiederherstellen": "Restore saved value",
+  "In settings.json speichern?": "Save to settings.json?",
+  "Einen neuen Windows-Wiederherstellungspunkt erstellen? Windows kann einen Punkt wegen fehlendem Computerschutz oder der 24-Stunden-Grenze ablehnen.": "Create a new Windows restore point? Windows may reject it if System Protection is unavailable or because of the 24-hour limit.",
+  "Wiederherstellungspunkt": "Restore point",
+  "Windows-Speichereinstellungen öffnen? Eine Bereinigung wird erst dort nach weiterer Auswahl ausgeführt.": "Open Windows storage settings? Cleanup runs only after a further selection there.",
+  "Windows-Systemschutz öffnen? Dort lässt sich der Status je Laufwerk prüfen.": "Open Windows System Protection? You can check the status for each drive there.",
+  "Windows-Systemwiederherstellung öffnen? Eine Wiederherstellung startet erst nach weiterer Auswahl in Windows.": "Open Windows System Restore? A restore starts only after a further selection in Windows.",
+  "Windows-Wartung": "Windows maintenance",
+  "Treiber nach '{0}' exportieren?": "Export drivers to '{0}'?",
+  "Treiber sichern": "Back up drivers",
+  "Windows erstellt einen WLAN-Bericht. Fortfahren?": "Windows will create a Wi-Fi report. Continue?",
+  "WLAN-Bericht": "Wi-Fi report"
+}

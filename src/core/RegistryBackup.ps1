@@ -63,8 +63,18 @@ function Undo-TGFRegistryBackupOption {
  Invoke-TGFRegistryChange -Id $script:TGFRegBackId -Plan $plan -Undo
  return @{Success=$true;Message='Ursprünglicher Registry-Wert wiederhergestellt. Ein Neustart kann erforderlich sein.'}
 }
+function Test-TGFRegistryBackupOutput {
+ param($Status,[datetime]$Since)
+ # The scheduler's return code alone is not evidence that Windows wrote the hives.
+ foreach($name in 'DEFAULT','SAM','SECURITY','SOFTWARE','SYSTEM'){
+  $files=@($Status.Files|Where-Object Name -ceq $name)
+  if($files.Count -ne 1 -or $files[0].State -ne 'Vorhanden' -or [long]$files[0].Bytes -le 0 -or
+     $files[0].Modified -isnot [datetime] -or $files[0].Modified -lt $Since.AddSeconds(-2)){return $false}
+ }
+ return $true
+}
 function Start-TGFRegistryBackupTask {
- [CmdletBinding()]param([switch]$Confirmed,[ValidateRange(1,300)][int]$WaitSeconds=120)
+ [CmdletBinding()]param([switch]$Confirmed,[ValidateRange(1,900)][int]$WaitSeconds=600)
  if(-not $Confirmed){throw 'Bestätigung erforderlich.'}
  Assert-TGFWriteAccess
  if(-not (Test-TGFRegistryPlan @(Get-TGFRegistryBackupPlan))){throw 'Windows-RegBack ist nicht aktiviert. Vor dem manuellen Start Windows-Konfiguration und Neustart prüfen.'}
@@ -82,8 +92,14 @@ function Start-TGFRegistryBackupTask {
   if($last.LastRunTime -gt $before.LastRunTime -and $state -notin 'Running','Queued'){break}
  }while($watch.Elapsed.TotalSeconds -lt $WaitSeconds)
  $observed=($null -ne $last -and $last.LastRunTime -gt $before.LastRunTime -and $state -notin 'Running','Queued')
- if(-not $observed){return @{Success=$false;Message='Start angefordert. Abschluss noch nicht eindeutig beobachtet; Status später erneut lesen.';TaskState=$state}}
+ if(-not $observed){
+  $status=try{Get-TGFRegistryBackupStatus}catch{$null}
+  return @{Success=$false;Pending=$true;Started=$true;Message="Start angefordert; nach $WaitSeconds Sekunden ist der Abschluss nicht eindeutig bestätigt. Aufgabe nicht erneut starten: Status später lesen. Kein Nachweis einer brauchbaren Sicherung.";TaskState=$state;Status=$status}
+ }
  $status=Get-TGFRegistryBackupStatus
- if([long]$last.LastTaskResult -ne 0){return @{Success=$false;Message="Windows-Aufgabe meldet Code $($last.LastTaskResult).";TaskState=$state;Status=$status}}
- return @{Success=$true;Message='Windows-Aufgabe meldet Erfolg. Dateigrößen und Datum prüfen; Wiederherstellbarkeit ist dadurch nicht bewiesen.';TaskState=$state;Status=$status}
+ if([long]$last.LastTaskResult -ne 0){return @{Success=$false;Pending=$false;Started=$true;Message="Windows-Aufgabe meldet Code $($last.LastTaskResult).";TaskState=$state;Status=$status}}
+ $written=Test-TGFRegistryBackupOutput -Status $status -Since $started
+ $message=if($written){'Fünf neue, nicht leere RegBack-Dateien gefunden. Die Wiederherstellbarkeit ist ungeprüft.'}
+          else{'Die Aufgabe meldet Code 0, aber fünf neue RegBack-Dateien mit Inhalt sind nicht nachweisbar. Systemschutz und Wiederherstellungspunkt prüfen.'}
+ return @{Success=$written;TaskCompleted=$true;BackupObserved=$written;Pending=$false;Started=$true;Message=$message;TaskState=$state;Status=$status}
 }

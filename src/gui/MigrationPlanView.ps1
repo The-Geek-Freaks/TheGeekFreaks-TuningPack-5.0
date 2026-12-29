@@ -36,7 +36,7 @@ function Show-TGFMigrationPlan {
     $dialog=[Microsoft.Win32.SaveFileDialog]::new();$dialog.Filter='WinGet-Inventar (*.json)|*.json';$dialog.FileName='WinGet-Inventar.json'
     if($dialog.ShowDialog($w) -ne $true){return}
     if(Test-Path -LiteralPath $dialog.FileName){$ui.Status.Text='Bitte einen neuen Dateinamen wählen.';return}
-    if([Windows.MessageBox]::Show($w,'WinGet zum Erstellen einer Softwareliste aufrufen? WinGet kann die Paketquelle kontaktieren. Die JSON-Datei enthält Programmnamen bzw. Paketkennungen.','Inventar erstellen','YesNo','Question','No') -ne 'Yes'){return}
+    if([Windows.MessageBox]::Show($w,$(if(('TgfLanguage' -as [type]) -and [TgfLanguage]::English){'Run WinGet to create a software inventory? WinGet may contact the package source. The JSON file contains program names or package identifiers.'}else{'WinGet zum Erstellen einer Softwareliste aufrufen? WinGet kann die Paketquelle kontaktieren. Die JSON-Datei enthält Programmnamen bzw. Paketkennungen.'}),$(if(('TgfLanguage' -as [type]) -and [TgfLanguage]::English){'Create inventory'}else{'Inventar erstellen'}),'YesNo','Question','No') -ne 'Yes'){return}
     try {
        $exe=Get-Command winget.exe -CommandType Application -ErrorAction Stop | Select-Object -First 1
        $inventory.Path=$dialog.FileName
@@ -133,7 +133,7 @@ function Show-TGFMigrationPlan {
     try{
        $selected=@($list.SelectedItems|ForEach-Object {$_.Token})
        $removals=@($selected|Where-Object {$_ -match '\|APPX:'})
-       if($removals.Count -and [Windows.MessageBox]::Show($w,"$($removals.Count) App-Entfernungen für das aktuelle Konto im Setupplan vormerken? WinUtil kann andere Konten und Zusatzaktionen betreffen. Die Anwendung erfolgt später nach gesonderter Prüfung.",'App-Entfernungen','YesNo','Warning','No') -ne 'Yes'){return}
+       if($removals.Count -and [Windows.MessageBox]::Show($w,$(if(("TgfLanguage" -as [type]) -and [TgfLanguage]::English){"Add $($removals.Count) app removals for the current account to the setup plan? WinUtil may affect other accounts and additional actions. Changes are applied later after a separate review."}else{"$($removals.Count) App-Entfernungen für das aktuelle Konto im Setupplan vormerken? WinUtil kann andere Konten und Zusatzaktionen betreffen. Die Anwendung erfolgt später nach gesonderter Prüfung."}),$(if(('TgfLanguage' -as [type]) -and [TgfLanguage]::English){'App removals'}else{'App-Entfernungen'}),'YesNo','Warning','No') -ne 'Yes'){return}
        . (Join-Path $core 'SetupPlan.ps1'); . (Join-Path $core 'WinUtilImport.ps1')
        $converted=ConvertFrom-TGFWinUtilPlan -Json $state.WinUtilJson -Catalog $tweakCatalog -PartialChoices $selected
        $state.Partial=$selected;$state.WinUtilPlan=$converted.Plan;$state.PartialOptions=@($converted.PartialOptions)

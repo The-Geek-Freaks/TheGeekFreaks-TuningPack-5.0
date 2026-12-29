@@ -1,6 +1,7 @@
 ﻿#Requires -Version 5.1
 function Show-TGFUpdatePolicies {
  param($Owner,[switch]$SelfTest)
+ $tr={param([string]$text) if('TgfLanguage' -as [type]){[TgfLanguage]::Text($text)}else{$text}}
  Add-Type -AssemblyName PresentationFramework,PresentationCore,WindowsBase
  $core=Join-Path (Split-Path -Parent $PSScriptRoot) 'core\UpdatePolicies.ps1'
  . $core
@@ -35,13 +36,13 @@ function Show-TGFUpdatePolicies {
  $hoursInvalidate={$state.Hours=$null;$ui.HourApply.IsEnabled=$false}.GetNewClosure()
  $ui.HourStart.Add_TextChanged({& $hoursInvalidate}.GetNewClosure());$ui.HourEnd.Add_TextChanged({& $hoursInvalidate}.GetNewClosure())
  $ui.HourPreset.Add_SelectionChanged({switch($ui.HourPreset.SelectedIndex){1 {$ui.HourStart.Text='8';$ui.HourEnd.Text='17'} 2 {$ui.HourStart.Text='16';$ui.HourEnd.Text='1'} 3 {$ui.HourStart.Text='10';$ui.HourEnd.Text='22'}};& $hoursInvalidate}.GetNewClosure())
- $ui.HourPreview.Add_Click({$start=0;$end=0;if(-not [int]::TryParse($ui.HourStart.Text,[ref]$start) -or -not [int]::TryParse($ui.HourEnd.Text,[ref]$end)){$ui.HourDetail.Text='Ganze Stunden angeben.';return};$p=Get-TGFActiveHoursPreview $start $end;$ui.HourDetail.Text=$p.Message;if($p.Success){$state.Hours=$p;$ui.HourApply.IsEnabled=$true}}.GetNewClosure())
- $ui.HourApply.Add_Click({$p=$state.Hours;if(-not $p){return};if([Windows.MessageBox]::Show($w,"Nutzungszeit $($p.Start) bis $($p.End) Uhr setzen und ursprüngliche Werte sichern?",'Nutzungszeit','YesNo','Question','No') -ne 'Yes'){return};$r=Set-TGFActiveHours $p.Start $p.End;$ui.Status.Text=$r.Message;& $hoursInvalidate}.GetNewClosure())
- $ui.HourUndo.Add_Click({try{$saved=Get-TGFActiveHoursTarget}catch{$ui.Status.Text=$_.Exception.Message;return};if([Windows.MessageBox]::Show($w,"Gesicherte Nutzungszeit $($saved.Start) bis $($saved.End) Uhr zurücknehmen?",'Rücknahme','YesNo','Question','No') -ne 'Yes'){return};$r=Undo-TGFActiveHours;$ui.Status.Text=$r.Message;& $hoursInvalidate}.GetNewClosure())
+ $ui.HourPreview.Add_Click({$start=0;$end=0;if(-not [int]::TryParse($ui.HourStart.Text,[ref]$start) -or -not [int]::TryParse($ui.HourEnd.Text,[ref]$end)){$ui.HourDetail.Text=(& $tr 'Ganze Stunden angeben.');return};$p=Get-TGFActiveHoursPreview $start $end;$ui.HourDetail.Text=$p.Message;if($p.Success){$state.Hours=$p;$ui.HourApply.IsEnabled=$true}}.GetNewClosure())
+ $ui.HourApply.Add_Click({$p=$state.Hours;if(-not $p){return};if([Windows.MessageBox]::Show($w,$(if(('TgfLanguage' -as [type]) -and [TgfLanguage]::English){"Set active hours from $($p.Start) to $($p.End) and back up the original values?"}else{"Nutzungszeit $($p.Start) bis $($p.End) Uhr setzen und ursprüngliche Werte sichern?"}),(& $tr 'Nutzungszeit'),'YesNo','Question','No') -ne 'Yes'){return};$r=Set-TGFActiveHours $p.Start $p.End;$ui.Status.Text=$r.Message;& $hoursInvalidate}.GetNewClosure())
+ $ui.HourUndo.Add_Click({try{$saved=Get-TGFActiveHoursTarget}catch{$ui.Status.Text=$_.Exception.Message;return};if([Windows.MessageBox]::Show($w,$(if(('TgfLanguage' -as [type]) -and [TgfLanguage]::English){"Restore the saved active hours $($saved.Start) to $($saved.End)?"}else{"Gesicherte Nutzungszeit $($saved.Start) bis $($saved.End) Uhr zurücknehmen?"}),(& $tr 'Rücknahme'),'YesNo','Question','No') -ne 'Yes'){return};$r=Undo-TGFActiveHours;$ui.Status.Text=$r.Message;& $hoursInvalidate}.GetNewClosure())
  $ui.DriversPreview.Add_Click({$state.Drivers=$false;$ui.DriversApply.IsEnabled=$false;$p=Get-TGFDriverUpdatePreview;$ui.DriversDetail.Text=$p.Message;if($p.Success){$state.Drivers=$true;$ui.DriversApply.IsEnabled=$true}}.GetNewClosure())
- $ui.DriversApply.Add_Click({if(-not $state.Drivers){return};if([Windows.MessageBox]::Show($w,'Treiberangebote über Windows Update ausschließen und vorherigen Wert sichern?','Treiberregel','YesNo','Question','No') -ne 'Yes'){return};$r=Set-TGFDriverUpdateExclusion;$ui.Status.Text=$r.Message;$state.Drivers=$false;$ui.DriversApply.IsEnabled=$false}.GetNewClosure())
- $ui.DriversUndo.Add_Click({if([Windows.MessageBox]::Show($w,'Gesicherte Treiberregel wiederherstellen?','Rücknahme','YesNo','Question','No') -ne 'Yes'){return};$r=Undo-TGFDriverUpdateExclusion;$ui.Status.Text=$r.Message;$state.Drivers=$false;$ui.DriversApply.IsEnabled=$false}.GetNewClosure())
- $ui.Preset.Add_SelectionChanged({$state.Preview=$null;$ui.Apply.IsEnabled=$false;$ui.Details.Text='Profil erneut prüfen.'}.GetNewClosure())
+ $ui.DriversApply.Add_Click({if(-not $state.Drivers){return};if([Windows.MessageBox]::Show($w,(& $tr 'Treiberangebote über Windows Update ausschließen und vorherigen Wert sichern?'),(& $tr 'Treiberregel'),'YesNo','Question','No') -ne 'Yes'){return};$r=Set-TGFDriverUpdateExclusion;$ui.Status.Text=$r.Message;$state.Drivers=$false;$ui.DriversApply.IsEnabled=$false}.GetNewClosure())
+ $ui.DriversUndo.Add_Click({if([Windows.MessageBox]::Show($w,(& $tr 'Gesicherte Treiberregel wiederherstellen?'),(& $tr 'Rücknahme'),'YesNo','Question','No') -ne 'Yes'){return};$r=Undo-TGFDriverUpdateExclusion;$ui.Status.Text=$r.Message;$state.Drivers=$false;$ui.DriversApply.IsEnabled=$false}.GetNewClosure())
+ $ui.Preset.Add_SelectionChanged({$state.Preview=$null;$ui.Apply.IsEnabled=$false;$ui.Details.Text=(& $tr 'Profil erneut prüfen.')}.GetNewClosure())
  $ui.Read.Add_Click({
   try{try{$saved=Get-TGFActiveHoursTarget;$ui.HourStart.Text=[string]$saved.Start;$ui.HourEnd.Text=[string]$saved.End;$ui.HourDetail.Text="Gesetztes Ziel aus Sicherung: $($saved.Start) bis $($saved.End) Uhr."}catch{$ui.HourDetail.Text='Keine lesbare TGF-Nutzungszeit-Sicherung.'};$ui.Items.ItemsSource=@(Get-TGFUpdatePolicyOverview);$d=Get-TGFUpdateDeviceStatus;$ui.Status.Text=if($d.Known){"Windows Build $($d.Build) · $($d.Edition) · Domäne $($d.Domain) · Cloud $($d.Cloud) · MDM-Hinweis $($d.Mdm)"}else{'Geräteverwaltung nicht eindeutig lesbar. Änderungen bleiben gesperrt.'}}
   catch{$ui.Status.Text="Abfrage fehlgeschlagen: $($_.Exception.Message)"}
@@ -51,20 +52,20 @@ function Show-TGFUpdatePolicies {
  $ui.Standard.Add_Click({$state.Preview=$null;$ui.Apply.IsEnabled=$false;$ui.Details.Text='Standard / Büro behält vorhandene Richtlinien und Updatequellen bei. Nutzungszeit in Windows individuell wählen. Es wird nichts geändert.'}.GetNewClosure())
  $ui.Preview.Add_Click({
   $state.Preview=$null;$ui.Apply.IsEnabled=$false
-  if(-not $ui.Preset.SelectedItem){$ui.Status.Text='Profil auswählen.';return}
+  if(-not $ui.Preset.SelectedItem){$ui.Status.Text=(& $tr 'Profil auswählen.');return}
   $p=Get-TGFUpdatePresetPreview -Id $ui.Preset.SelectedItem.Id
   $ui.Details.Text=$p.Message
   if($p.Success){$state.Preview=$p;$ui.Apply.IsEnabled=$true;$ui.Details.Text+=" Ziel $($p.Days) Tage. Die beiden ursprünglichen Werte werden gesichert."}
  }.GetNewClosure())
  $ui.Apply.Add_Click({
   $p=$state.Preview;if(-not $p -or $ui.Preset.SelectedItem.Id -ne $p.Id){return}
-  if([Windows.MessageBox]::Show($w,"$($p.Label). Funktionsupdates werden bis zu $($p.Days) Tage später angeboten. Richtlinien für Qualitäts- und Sicherheitsupdates werden dabei nicht verändert. Ursprungswerte sichern und ändern?",'Richtlinie anwenden','YesNo','Warning','No') -ne 'Yes'){return}
+  if([Windows.MessageBox]::Show($w,$(if(('TgfLanguage' -as [type]) -and [TgfLanguage]::English){"Feature updates may be offered up to $($p.Days) days later. Quality and security update policies are unchanged. Back up the original values and apply?"}else{"$($p.Label). Funktionsupdates werden bis zu $($p.Days) Tage später angeboten. Richtlinien für Qualitäts- und Sicherheitsupdates werden dabei nicht verändert. Ursprungswerte sichern und ändern?"}),(& $tr 'Richtlinie anwenden'),'YesNo','Warning','No') -ne 'Yes'){return}
   $r=Invoke-TGFUpdatePreset -Id $p.Id;$ui.Status.Text=$r.Message;$state.Preview=$null;$ui.Apply.IsEnabled=$false
  }.GetNewClosure())
  $ui.Undo.Add_Click({
-  if(-not $ui.Preset.SelectedItem){$ui.Status.Text='Profil auswählen.';return}
+  if(-not $ui.Preset.SelectedItem){$ui.Status.Text=(& $tr 'Profil auswählen.');return}
   $id=$ui.Preset.SelectedItem.Id
-  if([Windows.MessageBox]::Show($w,"Eigene Sicherung für $($ui.Preset.SelectedItem.Label) zurücknehmen? Extern geänderte Werte bleiben erhalten.",'Rücknahme','YesNo','Question','No') -ne 'Yes'){return}
+  if([Windows.MessageBox]::Show($w,$(if(('TgfLanguage' -as [type]) -and [TgfLanguage]::English){"Restore this policy’s backup? Externally changed values are preserved."}else{"Eigene Sicherung für $($ui.Preset.SelectedItem.Label) zurücknehmen? Extern geänderte Werte bleiben erhalten."}),(& $tr 'Rücknahme'),'YesNo','Question','No') -ne 'Yes'){return}
   $r=Undo-TGFUpdatePreset -Id $id;$ui.Status.Text=$r.Message;$state.Preview=$null;$ui.Apply.IsEnabled=$false
  }.GetNewClosure())
  if($SelfTest){try{if($ui.Preset.Items.Count -ne 3 -or $ui.Apply.IsEnabled){throw 'Initialzustand fehlerhaft'};return @{Success=$true}}finally{$w.Close()}}

@@ -70,6 +70,8 @@ Aus **PC-Umzug** gelangst du mit **Einzelaktion prüfen** direkt zum passenden E
 
 Die 120 Einzelaktionen decken die früheren 32 fehlenden Zuordnungen, 49 Verweise, zehn Gruppen mit Teilzielen und 29 AppX-Auswahlen ab. Das ist eine Zählung der Bedienwege. Welche Wirkung Windows zulässt, hängt unter anderem von Edition, installierten Paketen, Richtlinien und Abhängigkeiten ab. Ein Dialogstart ist kein Nachweis einer geänderten Einstellung.
 
+Die 120 Aktionen ergeben 314 auswählbare Varianten einschließlich der separaten Kontooption für Telemetrie. Die ursprüngliche Zuordnung umfasst 313 Varianten. [Installationsquellen und Rücknahme im Detail](Handbuch.md#installation-und-wiederherstellung)
+
 ## Die 20 zuvor abweichenden Funktionen
 
 Im Auswahlfeld unter **Windows-Setup → WinUtil-Aktionen** zeigt **WinUtil-Vergleich (20)** genau diese Einträge. Jeder Eintrag erklärt direkt im Fenster, welche Wirkung er hat. Die Vorschau allein führt keine Aktion aus. Eine Variante mit größerer Reichweite muss ausdrücklich ausgewählt werden.

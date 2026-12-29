@@ -23,6 +23,29 @@ function Show-TGFAppQueue {
  $state=@{Worker=$null;Handle=$null;Sync=$null;Selection=@{};Only=$false;Refreshing=$false;Inventory=$null;Mode=$null}
  $state.Locations=@{}
  $state.Versions=@{}
+ $timer=[Windows.Threading.DispatcherTimer]::new();$timer.Interval=[timespan]::FromMilliseconds(150)
+ $vendorEngine=Join-Path (Split-Path -Parent $PSScriptRoot) 'core\VendorPackage.ps1'
+ $vendorButton=[Windows.Controls.Button]::new();$vendorButton.Content='Alternative Quelle prüfen';$vendorButton.ToolTip='Für unterstützte Pakete Quelle und Version vor einem separaten Download prüfen.';$null=$ui.Run.Parent.Children.Add($vendorButton)
+ $vendorEnglish=(('TgfLanguage' -as [type]) -and [TgfLanguage]::English)
+ if($vendorEnglish){$vendorButton.Content='Review alternative source';$vendorButton.ToolTip='Review the source and version before a separate download for supported packages.'}
+ $vendorButton.Add_Click({
+  if($state.Worker){return}
+  $ids=@($state.Selection.Keys)
+  if($ids.Count -ne 1 -or $ui.Action.SelectedIndex -ne 0){$ui.Status.Text=if($vendorEnglish){'Select exactly one app and Install.'}else{'Bitte genau eine App und Installieren auswählen.'};return}
+  try{
+   . $vendorEngine
+   $package=Get-TGFVendorPackage -Id $ids[0]
+   if(-not $package){throw $(if($vendorEnglish){'No verified vendor download is available for this package.'}else{'Für dieses Paket ist kein geprüfter Herstellerdownload verfügbar.'})}
+   $message=if($package.Mirror){
+    if($vendorEnglish){"Download HxD 2.5 from the FileEagle mirror? The installer is unsigned. The ZIP must match the SHA-256 in the Microsoft WinGet manifest. TGF also checks the extracted file. WinGet settings do not apply.`n`n$($package.Url)`nSHA-256: $($package.SHA256)"}
+    else{"HxD 2.5 vom Spiegelserver FileEagle herunterladen? Das Setup ist unsigniert. Das ZIP muss der SHA-256-Prüfsumme im WinGet-Manifest von Microsoft entsprechen. TGF prüft zusätzlich die entpackte Datei. Die WinGet-Einstellungen gelten hier nicht.`n`n$($package.Url)`nSHA-256: $($package.SHA256)"}
+   }elseif($vendorEnglish){"Download from the vendor?`n`n$($package.Name) · $($package.Version)`n$($package.Url)`nSHA-256: $($package.SHA256)`n`nThe vendor version may differ from WinGet. WinGet verification is not changed. WinGet scope, version and location choices do not apply. The verified download will be shown before any further action."}else{"Vom Hersteller herunterladen?`n`n$($package.Name) · $($package.Version)`n$($package.Url)`nSHA-256: $($package.SHA256)`n`nDie Herstellerversion kann von WinGet abweichen. Die WinGet-Prüfung bleibt unverändert. WinGet-Bereich, Version und Installationsort gelten hier nicht. Der geprüfte Download wird vor jeder weiteren Aktion angezeigt."}
+   if([Windows.MessageBox]::Show($message,$(if($vendorEnglish){'Review alternative source'}else{'Alternative Quelle prüfen'}),'YesNo','Question','No') -ne 'Yes'){return}
+   $state.Mode='Vendor';$state.VendorId=$ids[0];$vendorButton.IsEnabled=$false;$ui.Run.IsEnabled=$false
+   $ui.Status.Text=if($vendorEnglish){'Downloading and verifying…'}else{'Download und Prüfung laufen …'}
+   $state.Worker=[PowerShell]::Create();$null=$state.Worker.AddScript('param($engine,$id) $ErrorActionPreference="Stop"; . $engine; Save-TGFVendorPackage -Id $id').AddArgument($vendorEngine).AddArgument($ids[0]);$state.Handle=$state.Worker.BeginInvoke();$timer.Start()
+  }catch{$ui.Status.Text=if($vendorEnglish){"Vendor download failed: $($_.Exception.Message)"}else{"Herstellerdownload fehlgeschlagen: $($_.Exception.Message)"};if($state.Worker){$state.Worker.Dispose();$state.Worker=$null};$state.Mode=$null;$vendorButton.IsEnabled=$true;$ui.Run.IsEnabled=$true}
+ }.GetNewClosure())
  $locationButton=[Windows.Controls.Button]::new();$locationButton.Content='Installationsort für eine App';$locationButton.ToolTip='Wähle genau eine App und einen vorhandenen Ordner. Gilt nur für den nächsten Lauf.'
  $null=$ui.Run.Parent.Children.Add($locationButton)
  $versionButton=[Windows.Controls.Button]::new();$versionButton.Content='Versionen prüfen';$versionButton.ToolTip='Versionen eines einzelnen Community-Pakets laden und bewusst auswählen.';$null=$ui.Run.Parent.Children.Add($versionButton)
@@ -55,13 +78,18 @@ function Show-TGFAppQueue {
      if($filter -eq 'Unbekannt' -and $inv.Status -notin @('Unbekannt','Update unbekannt','Version unbekannt')){continue}
      if($filter -notin @('Installiert','Unbekannt') -and $inv.Status -ne $filter){continue}
     }
-    if($q -and ("$($item.Name) $($item.Id) $($item.Group)").IndexOf($q,[StringComparison]::OrdinalIgnoreCase) -lt 0){continue}
+    $category=if($vendorEnglish){[TgfLanguage]::Text([string]$item.Group)}else{$item.Group}
+    if($q -and ("$($item.Name) $($item.Id) $($item.Group) $category").IndexOf($q,[StringComparison]::OrdinalIgnoreCase) -lt 0){continue}
     $row=[pscustomobject]@{Id=$item.Id;Status=if($inv){$inv.Status}else{'Unbekannt'};Label=("$($item.Name) · $($item.Id) · $($item.Group) · $($item.Source)" + $(if($inv){" · $($inv.Status) · $($inv.Version)"}else{" · Status unbekannt"}))}
+    if($vendorEnglish){
+     $label=if($inv){[TgfLanguage]::Text([string]$inv.Status)+' · '+[TgfLanguage]::Text([string]$inv.Version)}else{'Status unknown'}
+     $row.Label="$($item.Name) · $($item.Id) · $category · $($item.Source) · $label"
+    }
     [void]$ui.Apps.Items.Add($row)
     if($state.Selection.ContainsKey($item.Id)){$ui.Apps.SelectedItems.Add($row)}
    }
   }finally{$state.Refreshing=$false}
-  $ui.Status.Text="$($state.Selection.Count) ausgewählt · $($ui.Apps.Items.Count) angezeigt"
+  $ui.Status.Text=if($vendorEnglish){"$($state.Selection.Count) selected · $($ui.Apps.Items.Count) shown"}else{"$($state.Selection.Count) ausgewählt · $($ui.Apps.Items.Count) angezeigt"}
  }.GetNewClosure()
  $ui.Apps.Add_SelectionChanged({param($sender,$eventArgs) if($state.Refreshing){return};foreach($v in $eventArgs.RemovedItems){$state.Selection.Remove($v.Id)};foreach($v in $eventArgs.AddedItems){$state.Selection[$v.Id]=$true};$ui.Status.Text="$($state.Selection.Count) ausgewählt"}.GetNewClosure())
  $ui.Only.Add_Click({
@@ -130,13 +158,13 @@ function Show-TGFAppQueue {
   $skipped=@($popup.Rows|Where-Object {-not $_.Included}).Count
   $ui.Status.Text="App-Profil vorgemerkt · $($selected.Count) übernommen · $skipped als installiert erkannt übersprungen. Nichts installiert."
  }.GetNewClosure())
- $timer=[Windows.Threading.DispatcherTimer]::new();$timer.Interval=[timespan]::FromMilliseconds(150)
  $startInventory={
   param([string]$kind)
   if($state.Worker){return}
   if($kind -eq 'Updates'){
    $warning='Das optionale Microsoft.WinGet.Client-Modul fragt Paketquellen ab. Dessen aktuelle Dokumentation weist darauf hin, dass Quellenvereinbarungen dabei als akzeptiert registriert werden können. Eine Internetverbindung kann genutzt werden. Fortfahren?'
-   if([Windows.MessageBox]::Show($w,$warning,'Updates prüfen','YesNo','Warning','No') -ne 'Yes'){return}
+   if($vendorEnglish){$warning='The optional Microsoft.WinGet.Client module queries online sources. Checking for updates may record acceptance of the source terms. Continue?'}
+   if([Windows.MessageBox]::Show($w,$warning,$(if($vendorEnglish){'Check for updates'}else{'Updates prüfen'}),'YesNo','Warning','No') -ne 'Yes'){return}
   }
   $state.Mode=if($kind -eq 'Updates'){'InventoryUpdates'}else{'InventoryFast'}
   $state.Inventory=$null
@@ -166,6 +194,29 @@ function Show-TGFAppQueue {
  }.GetNewClosure())
  $timer.Add_Tick({
   if(-not $state.Worker){return}
+  if($state.Mode -eq 'Vendor'){
+   if(-not $state.Handle.IsCompleted){return};$timer.Stop()
+   try{
+    $result=@($state.Worker.EndInvoke($state.Handle))|Select-Object -Last 1
+    if($state.Worker.HadErrors){throw $state.Worker.Streams.Error[0]}
+    if(-not $result -or $result.Id -ne $state.VendorId -or -not $result.File){throw 'Kein gültiges Download-Ergebnis.'}
+    $ui.Results.AppendText("$($result.Id) · $($result.Version) · $($result.File)"+[Environment]::NewLine)
+    $verb=if($result.Portable){if($vendorEnglish){'Open folder'}else{'Ordner öffnen'}}else{if($vendorEnglish){'Start visible setup'}else{'Sichtbares Setup starten'}}
+    $message=if($vendorEnglish){"Verified download:`n$($result.File)`n`n$verb?"}else{"Geprüfter Download:`n$($result.File)`n`n$verb?"}
+    if($result.Mirror){
+     $warning=if($vendorEnglish){'This installer has no digital signature. Both SHA-256 checks passed.'}else{'Dieses Setup hat keine digitale Signatur. Beide SHA-256-Prüfungen waren erfolgreich.'}
+     $message=$warning+[Environment]::NewLine+[Environment]::NewLine+$message
+    }
+    $ui.Status.Text=if($vendorEnglish){"Verified download: $($result.File)"}else{"Geprüfter Download: $($result.File)"}
+    if([Windows.MessageBox]::Show($message,$verb,'YesNo','Question','No') -eq 'Yes'){
+     . $vendorEngine
+     Start-TGFVendorPackage -Id $result.Id -File $result.File -Confirmed
+     $ui.Status.Text=if($vendorEnglish){'Setup or folder opened. Installation has not been verified.'}else{'Setup oder Ordner geöffnet. Die Installation wurde nicht überprüft.'}
+    }
+   }catch{$ui.Status.Text=if($vendorEnglish){"Vendor operation failed: $($_.Exception.Message)"}else{"Herstellervorgang fehlgeschlagen: $($_.Exception.Message)"}}
+   finally{$state.Worker.Dispose();$state.Worker=$null;$state.Handle=$null;$state.Mode=$null;$vendorButton.IsEnabled=$true;$ui.Run.IsEnabled=$true}
+   return
+  }
   if($state.Mode -eq 'Versions'){
    if(-not $state.Handle.IsCompleted){return};$timer.Stop()
    try {
@@ -202,7 +253,7 @@ function Show-TGFAppQueue {
   $timer.Stop()
   try{$null=$state.Worker.EndInvoke($state.Handle);while($state.Sync.Results.Count){$row=$state.Sync.Results.Dequeue();$ui.Results.AppendText("$($row.Name) · $($row.Id) · $($row.Status)"+[Environment]::NewLine)};if($state.Worker.HadErrors){throw $state.Worker.Streams.Error[0]};$ui.Status.Text=$state.Sync.Message}
   catch{$ui.Status.Text="Fehler: $($_.Exception.Message)"}
-  finally{$state.Worker.Dispose();$state.Worker=$null;$state.Handle=$null;$state.Inventory=$null;$state.Selection=@{};$state.Locations=@{};$state.Versions=@{};$locationButton.IsEnabled=$true;$versionButton.IsEnabled=$true;$state.Only=$false;$ui.Only.Content='Nur Auswahl';$ui.InventoryFilter.SelectedIndex=0;$ui.Run.IsEnabled=$true;$ui.Stop.IsEnabled=$false;foreach($n in 'Apps','Search','Only','ClearSelection','Inventory','Updates','SelectUpdates','Presets','InventoryFilter','Import','Export','Action','Scope'){$ui[$n].IsEnabled=$true};$state.Mode=$null;$message=$ui.Status.Text;& $refresh;$ui.Status.Text=$message+' · Inventar erneut prüfen.'}
+  finally{$state.Worker.Dispose();$state.Worker=$null;$state.Handle=$null;$state.Inventory=$null;$state.Selection=@{};$state.Locations=@{};$state.Versions=@{};$locationButton.IsEnabled=$true;$versionButton.IsEnabled=$true;$vendorButton.IsEnabled=$true;$state.Only=$false;$ui.Only.Content='Nur Auswahl';$ui.InventoryFilter.SelectedIndex=0;$ui.Run.IsEnabled=$true;$ui.Stop.IsEnabled=$false;foreach($n in 'Apps','Search','Only','ClearSelection','Inventory','Updates','SelectUpdates','Presets','InventoryFilter','Import','Export','Action','Scope'){$ui[$n].IsEnabled=$true};$state.Mode=$null;$message=$ui.Status.Text;& $refresh;$ui.Status.Text=$message+' · Inventar erneut prüfen.'}
  }.GetNewClosure())
  $ui.Run.Add_Click({
   $ids=@($state.Selection.Keys|Sort-Object);if(-not $ids.Count){$ui.Status.Text='Bitte mindestens eine App auswählen.';return}
@@ -224,31 +275,48 @@ function Show-TGFAppQueue {
   $layout=[Windows.Controls.DockPanel]::new();$layout.Margin='18';$confirm.Content=$layout
   $info=[Windows.Controls.TextBlock]::new();$info.TextWrapping='Wrap';$info.Margin='0,0,0,12'
   $info.Text="$($ids.Count) Pakete $verb · $($ui.Scope.Text)"+$nl+'Alle unten aufgeführten Pakete sind ausgewählt, auch wenn sie in der Suche ausgeblendet sind. WinGet kann Lizenz- und Installationsdialoge öffnen.'
+  if(@($ids|Where-Object {$catalog[$_].Source -eq 'msstore'}).Count){$info.Text += $nl+$nl+'Microsoft Store kann eigene Quellenbedingungen anzeigen und die zweibuchstabige Region an Microsoft übertragen. Bitte die Bedingungen selbst lesen und entscheiden.'}
   foreach($id in $state.Locations.Keys){$info.Text += $nl+"Installationsort für $id`: $($state.Locations[$id])"}
   foreach($id in $state.Versions.Keys){$info.Text += $nl+"Ausdrücklich gewählte Version für $id`: $($state.Versions[$id]) · ältere Versionen können Sicherheitslücken enthalten."}
   if($action -eq 'uninstall'){$info.Text += $nl+$nl+'Deinstallation kann App-Daten dauerhaft löschen. Die Auswahl muss kontrolliert werden. Der Installer entscheidet über Umfang und Rücknahme.'}
+  if($vendorEnglish){
+   $verbEN=@('Install','Update','Uninstall')[$ui.Action.SelectedIndex]
+   $scopeEN=@('Default','User','Machine')[$ui.Scope.SelectedIndex]
+   $confirm.Title='Review package selection'
+   $info.Text="$verbEN · $($ids.Count) selected · $scopeEN"+$nl+'This includes selected apps hidden by the search filter. WinGet may open licensing or installation prompts.'
+   if(@($ids|Where-Object {$catalog[$_].Source -eq 'msstore'}).Count){$info.Text+=$nl+'Microsoft Store may request your agreement to source terms and send your two-letter region code to Microsoft. Review the terms before deciding.'}
+   foreach($id in $state.Locations.Keys){$info.Text+=$nl+"Folder for $id · $($state.Locations[$id])"}
+   foreach($id in $state.Versions.Keys){$info.Text+=$nl+"Selected version for $id · $($state.Versions[$id]). Older releases may have security vulnerabilities."}
+   if($action -eq 'uninstall'){$info.Text+=$nl+'Uninstalling may permanently delete app data. Review your selection. Each installer determines what can be recovered.'}
+  }
   [Windows.Controls.DockPanel]::SetDock($info,'Top');$null=$layout.Children.Add($info)
   $buttons=[Windows.Controls.WrapPanel]::new();$buttons.Margin='0,12,0,0'
   $no=[Windows.Controls.Button]::new();$no.Content='Abbrechen';$no.IsCancel=$true
   $yes=[Windows.Controls.Button]::new();$yes.Content='Bestätigen und starten'
+  if($vendorEnglish){$no.Content='Cancel';$yes.Content='Confirm and start'}
   $yes.Add_Click({$confirm.DialogResult=$true}.GetNewClosure())
   $null=$buttons.Children.Add($no);$null=$buttons.Children.Add($yes)
   [Windows.Controls.DockPanel]::SetDock($buttons,'Bottom');$null=$layout.Children.Add($buttons)
   $list=[Windows.Controls.ListBox]::new();$list.Background='#252630';$list.Foreground='White'
-  foreach($id in $ids){$status=if($state.Inventory){$state.Inventory[$id]}else{$null};$version=if($status){$status.Version}else{'Unbekannt'};$null=$list.Items.Add("$($catalog[$id].Name) · $id · $($catalog[$id].Source) · Version $version")}
+  foreach($id in $ids){$status=if($state.Inventory){$state.Inventory[$id]}else{$null};$version=if($status){$status.Version}elseif($vendorEnglish){'Unknown'}else{'Unbekannt'};$null=$list.Items.Add("$($catalog[$id].Name) · $id · $($catalog[$id].Source) · Version $version")}
   $null=$layout.Children.Add($list)
   if($confirm.ShowDialog() -ne $true){return}
   $state.Mode='Queue'
   foreach($n in 'Apps','Search','Only','ClearSelection','Inventory','Updates','SelectUpdates','Presets','InventoryFilter','Import','Export','Action','Scope','Run'){$ui[$n].IsEnabled=$false}
   $ui.Results.Clear();$state.Sync=[hashtable]::Synchronized(@{CancelRequested=$false;Results=[Collections.Queue]::Synchronized([Collections.Queue]::new());Current=0;Total=$ids.Count;Name=''})
-  try{$locationButton.IsEnabled=$false;$versionButton.IsEnabled=$false;$state.Worker=[PowerShell]::Create();$null=$state.Worker.AddScript('param($engine,$ids,$action,$scope,$sync,$inventory,$locations,$versions) $ErrorActionPreference="Stop"; . $engine; Start-TGFAppQueue -Ids $ids -Action $action -Scope $scope -Sync $sync -Inventory $inventory -Locations $locations -Versions $versions').AddArgument($engine).AddArgument($ids).AddArgument($action).AddArgument($scope).AddArgument($state.Sync).AddArgument($state.Inventory).AddArgument($state.Locations).AddArgument($state.Versions);$state.Handle=$state.Worker.BeginInvoke();$ui.Stop.IsEnabled=$true;$timer.Start()}
-  catch{$ui.Status.Text=$_.Exception.Message;$locationButton.IsEnabled=$true;$versionButton.IsEnabled=$true;if($state.Worker){$state.Worker.Dispose();$state.Worker=$null};$state.Mode=$null;foreach($n in 'Apps','Search','Only','ClearSelection','Inventory','Updates','SelectUpdates','Presets','InventoryFilter','Import','Export','Action','Scope','Run'){$ui[$n].IsEnabled=$true}}
+  try{$locationButton.IsEnabled=$false;$versionButton.IsEnabled=$false;$vendorButton.IsEnabled=$false;$state.Worker=[PowerShell]::Create();$null=$state.Worker.AddScript('param($engine,$ids,$action,$scope,$sync,$inventory,$locations,$versions) $ErrorActionPreference="Stop"; . $engine; Start-TGFAppQueue -Ids $ids -Action $action -Scope $scope -Sync $sync -Inventory $inventory -Locations $locations -Versions $versions').AddArgument($engine).AddArgument($ids).AddArgument($action).AddArgument($scope).AddArgument($state.Sync).AddArgument($state.Inventory).AddArgument($state.Locations).AddArgument($state.Versions);$state.Handle=$state.Worker.BeginInvoke();$ui.Stop.IsEnabled=$true;$timer.Start()}
+  catch{$ui.Status.Text=$_.Exception.Message;$locationButton.IsEnabled=$true;$versionButton.IsEnabled=$true;$vendorButton.IsEnabled=$true;if($state.Worker){$state.Worker.Dispose();$state.Worker=$null};$state.Mode=$null;foreach($n in 'Apps','Search','Only','ClearSelection','Inventory','Updates','SelectUpdates','Presets','InventoryFilter','Import','Export','Action','Scope','Run'){$ui[$n].IsEnabled=$true}}
  }.GetNewClosure())
  $ui.Stop.Add_Click({if($state.Sync){$state.Sync.CancelRequested=$true;$ui.Stop.IsEnabled=$false;$ui.Status.Text='Abbruch nach dem laufenden Paket vorgemerkt.'}}.GetNewClosure())
  $ui.Export.Add_Click({$ids=@($state.Selection.Keys|Sort-Object);if(!$ids.Count){$ui.Status.Text='Keine Auswahl.';return};$d=[Microsoft.Win32.SaveFileDialog]::new();$d.Filter='TGF App-Liste (*.json)|*.json';$d.FileName='TGF-Apps.json';if($d.ShowDialog($w)){try{@{format='tgf-apps-v1';packages=$ids}|ConvertTo-Json -Depth 3|Set-Content -LiteralPath $d.FileName -Encoding UTF8 -ErrorAction Stop;$ui.Status.Text='Liste gespeichert.'}catch{$ui.Status.Text=$_.Exception.Message}}}.GetNewClosure())
  $ui.Import.Add_Click({$d=[Microsoft.Win32.OpenFileDialog]::new();$d.Filter='TGF App-Liste (*.json)|*.json';if($d.ShowDialog($w)){try{$file=Get-Item -LiteralPath $d.FileName -ErrorAction Stop;if($file.Length -gt 1MB){throw 'Datei zu groß.'};$ids=@(ConvertFrom-TGFAppQueueJson -Json (Get-Content -LiteralPath $file.FullName -Raw -Encoding UTF8) -Catalog $catalog);$state.Selection=@{};$ui.Search.Clear();$state.Only=$true;$ui.Only.Content='Alle Apps';foreach($id in $ids){$state.Selection[$id]=$true};& $refresh}catch{$ui.Status.Text=$_.Exception.Message}}}.GetNewClosure())
  $w.Add_Closing({param($sender,$e) if($state.Worker){if($state.Sync){$state.Sync.CancelRequested=$true};$e.Cancel=$true;$ui.Status.Text='Laufenden Vorgang zuerst abschließen.'}}.GetNewClosure())
  if($SelfTest){try{
+ if(-not $vendorButton -or $state.Worker){throw 'Herstellerdownload darf beim Öffnen nicht ausgeführt werden.'}
+ $state.Selection['7zip.7zip']=$true
+ $vendorButton.RaiseEvent([Windows.RoutedEventArgs]::new([Windows.Controls.Button]::ClickEvent))
+ if($state.Worker -or $timer.IsEnabled -or $ui.Status.Text -notmatch 'kein geprüfter|No verified vendor'){throw "Unexpected alternate-source behavior: $($ui.Status.Text)"}
+ $state.Selection.Clear()
  $ui.Presets.RaiseEvent([Windows.RoutedEventArgs]::new([Windows.Controls.Button]::ClickEvent))
  if(!$state.PresetsChecked -or $state.Selection.Count){throw "App-Vorschau konnte nicht geprüft werden. $($ui.Status.Text)"}
  & $refresh;if(-not $ui.Presets -or @(Get-TGFAppPresets -Catalog $catalog).Count -ne 7){throw 'App-Profile fehlen'};if($state.Worker -or $state.Inventory -or $ui.Inventory.Content -ne 'Bestand lesen'){throw 'Inventar darf beim Öffnen nicht abgerufen werden'};$ui.Search.Text='7zip';if($ui.Apps.Items.Count -lt 1){throw 'Suche fehlt'};$ui.Apps.SelectedIndex=0;$chosen=$ui.Apps.SelectedItem.Id;$ui.Search.Text='keintreffer';if(-not $state.Selection.ContainsKey($chosen)){throw 'Auswahl beim Filtern verloren'};$ui.Search.Clear();if(-not $state.Selection.ContainsKey($chosen) -or $ui.Apps.SelectedItems.Count -ne 1){throw 'Auswahl wurde nicht wiederhergestellt'};$ui.Only.RaiseEvent([Windows.RoutedEventArgs]::new([Windows.Controls.Button]::ClickEvent));if($ui.Apps.Items.Count -ne 1){throw 'Auswahlfilter fehlerhaft'}

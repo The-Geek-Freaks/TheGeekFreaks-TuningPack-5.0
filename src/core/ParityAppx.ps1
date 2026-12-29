@@ -22,9 +22,9 @@ function Get-TGFParityAppxDefinitions {
 function Get-TGFParityAppx {
  foreach($e in @(Get-TGFParityAppxDefinitions)){
   [pscustomobject]@{
-   Key=$e.key;Title=$e.name
-   Description=("Paket {0}. Aktuelles Konto, alle Konten oder Bereitstellung separat wählen. App-Daten können verloren gehen, die Inventarsicherung enthält keine App-Daten. Windows prüft Entfernbarkeit, Herausgeber, Signatur und bekannte Abhängigkeiten. WinUtil kann Zusatzaktionen enthalten." -f $e.id) + $(if($e.critical){' Diese App kann Windows-, Konto- oder Spielfunktionen beeinträchtigen.'}else{''})
-   CanUndo=$false;Risk='Hoch';Options=@('Aktuelles Konto','Alle Konten','Bereitstellung')
+   Key=$e.key;Title=$e.name;StoreId=[string]$e.store
+   Description=("Paket {0}. Aktuelles Konto, alle Konten oder Bereitstellung separat wählen. App-Daten können verloren gehen, die Inventarsicherung enthält keine App-Daten. Windows prüft Entfernbarkeit, Herausgeber, Signatur und bekannte Abhängigkeiten. Bei unterstützten Microsoft-Paketen kann Windows auch eine vertrauenswürdige Developer-Signatur melden. WinUtil kann Zusatzaktionen enthalten." -f $e.id) + $(if($e.critical){' Diese App kann Windows-, Konto- oder Spielfunktionen beeinträchtigen.'}else{''})
+   CanUndo=$true;Risk='Hoch';Options=@('Aktuelles Konto','Alle Konten','Bereitstellung')
   }
  }
 }
@@ -46,7 +46,13 @@ function Test-TGFParityRegistered {
   if($p.PublisherId -cne $Entry.publisher){throw "Paketprüfung $($Entry.id): Herausgeber-ID stimmt nicht mit dem Katalog überein."}
   if($p.IsFramework -or $p.IsResourcePackage){throw "Paketprüfung $($Entry.id): Framework oder Ressourcenpaket wird geschützt."}
   if($p.NonRemovable){throw "Paketprüfung $($Entry.id): Windows kennzeichnet das Paket als nicht entfernbar."}
-  if([string]$p.SignatureKind -cnotin @('Store','System')){throw "Paketprüfung $($Entry.id): Windows meldet keinen unterstützten Store- oder System-Signaturtyp."}
+  $signature=[string]$p.SignatureKind
+  if($signature -ceq 'Developer'){
+   # These four Microsoft identities were observed in the Windows 11 Pro VM.
+   # Developer means a trusted signature, not necessarily a development build.
+   if($Entry.id -cnotin @('Microsoft.OutlookForWindows','MSTeams','MicrosoftCorporationII.QuickAssist','Microsoft.Windows.DevHome') -or
+      $null -eq $p.PSObject.Properties['IsDevelopmentMode'] -or $p.IsDevelopmentMode -isnot [bool] -or $p.IsDevelopmentMode){throw "Paketprüfung $($Entry.id): Signaturtyp Developer ist für dieses Paket oder diese Installationsart nicht bestätigt."}
+  }elseif($signature -cne 'Store'){throw "Paketprüfung $($Entry.id): Windows meldet keinen unterstützten Store-Signaturtyp; systemsignierte Pakete bleiben geschützt."}
   if($p.PackageFullName -cnotmatch $pattern){throw "Paketprüfung $($Entry.id): Vollständiger Paketname entspricht nicht dem erwarteten Identitätsformat."}
  }
  if(!$found.Count){return @()}
@@ -88,29 +94,100 @@ function Save-TGFParityAppxReceipt {
  try{$f.Write($bytes,0,$bytes.Length);$f.Flush($true)}finally{$f.Dispose()}
  return $path
 }
+function Get-TGFParityAppxOwner { [Security.Principal.WindowsIdentity]::GetCurrent().User.Value }
+function Get-TGFParityAppxUndoPath {
+ param($Entry)
+ $dir=Join-Path $env:LOCALAPPDATA 'TGF5\appx-parity-undo'
+ if(Test-Path -LiteralPath $dir){$d=Get-Item -LiteralPath $dir -Force -ErrorAction Stop;if(!$d.PSIsContainer -or ($d.Attributes -band [IO.FileAttributes]::ReparsePoint)){throw 'Ungültiger Rücknahmeordner.'}}
+ return (Join-Path $dir ($Entry.key+'.json'))
+}
+function Read-TGFParityAppxUndo {
+ param($Entry)
+ $path=Get-TGFParityAppxUndoPath $Entry
+ if(!(Test-Path -LiteralPath $path)){return $null}
+ $f=Get-Item -LiteralPath $path -Force -ErrorAction Stop
+ if($f.PSIsContainer -or $f.Length -gt 8192 -or ($f.Attributes -band [IO.FileAttributes]::ReparsePoint)){throw 'Ungültiger Rücknahmebeleg.'}
+ $v=[IO.File]::ReadAllText($path,[Text.UTF8Encoding]::new($false,$true))|ConvertFrom-Json -ErrorAction Stop
+ $pattern='\A'+[regex]::Escape($Entry.id)+'_\d+\.\d+\.\d+\.\d+_(?:neutral|x64|x86|arm|arm64)_~?_'+[regex]::Escape($Entry.publisher)+'\z'
+ if($v.Version -ne 1 -or $v.Key -cne $Entry.key -or $v.Sid -cne (Get-TGFParityAppxOwner) -or $v.Family -cne ($Entry.id+'_'+$Entry.publisher) -or $v.Package -cnotmatch $pattern -or $v.State -cnotin @('pending','removed')){throw 'Rücknahmebeleg passt nicht zu Konto oder Paket.'}
+ return $v
+}
+function Write-TGFParityAppxUndo {
+ param($Entry,$Record,[switch]$Commit)
+ $path=Get-TGFParityAppxUndoPath $Entry
+ if(!$Commit){[void][IO.Directory]::CreateDirectory((Split-Path -Parent $path));$null=Get-TGFParityAppxUndoPath $Entry}
+ if($Commit){
+  $current=Read-TGFParityAppxUndo $Entry
+  if(!$current -or $current.State -cne 'pending' -or $current.Package -cne $Record.Package -or $current.Sid -cne $Record.Sid){throw 'Rücknahmebeleg wurde verändert.'}
+  # Commit in place after verified removal. An interrupted or damaged record fails closed.
+  $mode=[IO.FileMode]::Truncate
+ }else{$mode=[IO.FileMode]::CreateNew}
+ $bytes=[Text.Encoding]::UTF8.GetBytes(($Record|ConvertTo-Json -Compress))
+ $f=[IO.File]::Open($path,$mode,[IO.FileAccess]::Write,[IO.FileShare]::None)
+ try{$f.Write($bytes,0,$bytes.Length);$f.Flush($true)}finally{$f.Dispose()}
+}
+function Remove-TGFParityAppxUndo {param($Entry) Remove-Item -LiteralPath (Get-TGFParityAppxUndoPath $Entry) -ErrorAction Stop}
+function Get-TGFParityAppxUndoCheck {
+ param($Entry,$Record)
+ if(!$Record -or $Record.State -cne 'removed'){return @{Available=$false;Reason='Kein bestätigter eigener Entfernungsbeleg vorhanden.'}}
+ $current=@(Get-TGFParityRegistered -Scope 'Aktuelles Konto'|Where-Object {$_.Name -ceq $Entry.id -and -not $_.IsResourcePackage})
+ if($current.Count){return @{Available=$false;Reason='Das aktuelle Konto enthält bereits eine Paketversion; automatische Rücknahme gesperrt.'}}
+ $all=@(Get-TGFParityRegistered -Scope 'Alle Konten')
+ $same=@($all|Where-Object {$_.Name -ceq $Entry.id -and -not $_.IsResourcePackage})
+ if(!$same.Count){return @{Available=$false;Reason='Die ursprüngliche Paketversion ist im Inventar aller Konten nicht nachweisbar.'}}
+ $expectedVersion=($Record.Package -split '_')[1]
+ if(@($same|Where-Object {[string]$_.Version -cne $expectedVersion}).Count){return @{Available=$false;Reason='Eine andere Paketversion ist vorhanden; automatische Rücknahme gesperrt.'}}
+ $validated=@(Test-TGFParityRegistered -Entry $Entry -All $all)
+ if($validated.Count -ne 1 -or $validated[0].PackageFullName -cne $Record.Package){return @{Available=$false;Reason='Paketversion oder Herausgeber weicht vom Beleg ab.'}}
+ return @{Available=$true;Reason='Exakte ursprüngliche Paketidentität ist im Inventar aller Konten nachgewiesen.'}
+}
 function Invoke-TGFParityAppx {
- [CmdletBinding()]param([Parameter(Mandatory)][string]$Key,[ValidateSet('Preview','Apply','Undo')][string]$Action='Preview',[string]$Option='',[switch]$Confirmed)
+ [CmdletBinding()]param([Parameter(Mandatory)][string]$Key,[ValidateSet('Preview','Apply','Undo')][string]$Action='Preview',[string]$Option='',[switch]$Confirmed,[string]$PreviewToken='')
  $changed=$false;$receipt=$null;$removed=0
  try{
   if($Option -eq ''){$Option='Aktuelles Konto'}
   if($Option -cnotin @('Aktuelles Konto','Alle Konten','Bereitstellung')){throw 'Bitte einen unterstützten Bereich wählen.'}
   $defs=@(Get-TGFParityAppxDefinitions|Where-Object {$_.key -ceq $Key})
   if($defs.Count -ne 1){throw 'Unbekannte Paketaktion.'};$entry=$defs[0]
-  if($Action -eq 'Undo'){throw 'Eine automatische Rücknahme ist nicht verfügbar. Store oder eine bestehende Systemsicherung verwenden.'}
+  if($Action -eq 'Undo' -and $Option -cne 'Aktuelles Konto'){
+   $restore=if($entry.store -cmatch '\A[A-Z0-9]{12,16}\z'){" Microsoft Store: https://apps.microsoft.com/detail/$($entry.store)."}else{''}
+   throw ('Automatische Rücknahme nur für das aktuelle Konto. App-Daten und Bereitstellungen werden nicht wiederhergestellt.'+$restore)
+  }
+  if($Action -eq 'Undo' -and !$Confirmed){throw 'Bestätigung erforderlich.'}
   if($Action -eq 'Apply' -and -not $Confirmed){throw 'Bestätigung erforderlich.'}
   if($Action -eq 'Apply'){Assert-TGFWriteAccess}
   $mutex=[Threading.Mutex]::new($false,'Local\TGF5-AppxManager');$held=$false
   try{
    try{$held=$mutex.WaitOne([TimeSpan]::FromSeconds(5))}catch [Threading.AbandonedMutexException]{$held=$true}
    if(!$held){throw 'Eine andere App-Verwaltung läuft.'}
+   $undo=if($Option -ceq 'Aktuelles Konto'){Read-TGFParityAppxUndo $entry}else{$null}
+   $undoCheck=if($undo){Get-TGFParityAppxUndoCheck -Entry $entry -Record $undo}else{@{Available=$false;Reason='Kein bestätigter eigener Entfernungsbeleg vorhanden.'}}
+   $undoToken=if($undo){$undo.Sid+'|'+$undo.Package+'|'+$undo.State+'|'+$undoCheck.Available}else{''}
+   if($Action -eq 'Undo'){
+    if(!$undoCheck.Available){throw $undoCheck.Reason}
+    if(!$PreviewToken -or $PreviewToken -cne $undoToken){throw 'Rücknahmevorschau ist nicht mehr aktuell.'}
+    $changed=$true
+    $null=Add-AppxPackage -RegisterByFamilyName -MainPackage $undo.Package -ErrorAction Stop
+    $after=@(Get-TGFParityRegistered -Scope 'Aktuelles Konto'|Where-Object {$_.PackageFullName -ceq $undo.Package})
+    if($after.Count -ne 1){throw 'Registrierung der ursprünglichen Version nicht bestätigt; Zustand vor Wiederholung prüfen.'}
+    Remove-TGFParityAppxUndo $entry
+    return [pscustomobject]@{Success=$true;Changed=$true;Message='Ursprüngliches Paket für das aktuelle Konto registriert und Identität bestätigt. App-Daten und Bereitstellung wurden nicht wiederhergestellt.'}
+   }
    $plan=Get-TGFParityAppxPlan -Entry $entry -Scope $Option
    $risk=if($Option -eq 'Bereitstellung'){' Entfernt die Bereitstellung für zukünftige Konten. Bereits registrierte Pakete und App-Daten werden separat behandelt. Für andere bereitgestellte Pakete sind Abhängigkeiten nicht vollständig prüfbar.'}elseif($Option -eq 'Alle Konten'){' Betrifft alle Benutzerkonten. App-Daten können verloren gehen.'}else{' Betrifft das aktuelle Konto. App-Daten können verloren gehen.'}
    if($Action -eq 'Preview'){
     $names=if($plan.Targets.Count){$plan.Targets -join ', '}else{'Keine passenden Pakete gefunden.'}
-    return [pscustomobject]@{Success=$true;Message=("Vorschau $($entry.name) · $Option · $($plan.Targets.Count) Paket(e). $names.$risk Inventar ist keine Sicherung der App-Daten. WinUtil-Zusatzaktionen werden nicht übernommen.");Changed=$false;CanApply=($plan.Targets.Count -gt 0)}
+    return [pscustomobject]@{Success=$true;Message=("Vorschau $($entry.name) · $Option · $($plan.Targets.Count) Paket(e). $names.$risk Inventar ist keine Sicherung der App-Daten. WinUtil-Zusatzaktionen werden nicht übernommen. Rücknahme: $($undoCheck.Reason) App-Daten sind nicht gesichert.");Changed=$false;CanApply=($plan.Targets.Count -gt 0 -and !$undo);HasBackup=[bool]$undoCheck.Available;PreviewToken=$undoToken}
    }
    if(!$plan.Targets.Count){return [pscustomobject]@{Success=$true;Message="Keine passende Paketinstallation für $Option vorhanden. Nichts geändert.";Changed=$false}}
+   if($undo){throw 'Ein bestehender Rücknahmebeleg muss zuerst geklärt werden.'}
+   if($Option -ceq 'Aktuelles Konto' -and $plan.Targets.Count -ne 1){throw 'Rücknahme erfordert genau eine eindeutige Paketidentität.'}
    $receipt=Save-TGFParityAppxReceipt $plan
+   $undoRecord=$null
+   if($Option -ceq 'Aktuelles Konto'){
+    $undoRecord=[ordered]@{Version=1;Key=$entry.key;Sid=(Get-TGFParityAppxOwner);Family=($entry.id+'_'+$entry.publisher);Package=$plan.Targets[0];State='pending'}
+    Write-TGFParityAppxUndo -Entry $entry -Record $undoRecord
+   }
    $again=Get-TGFParityAppxPlan -Entry $entry -Scope $Option
    if(($again.Targets -join '|') -cne ($plan.Targets -join '|')){throw 'Paketinventar hat sich verändert. Kein Paket entfernt.'}
    foreach($package in $plan.Targets){
@@ -123,6 +200,7 @@ function Invoke-TGFParityAppx {
     else{$remaining=@(Get-TGFParityRegistered -Scope $Option|Where-Object PackageFullName -ceq $package)}
     if($remaining.Count){throw 'Windows meldet das Paket weiterhin. Ergebnis ist nicht bestätigt.'}
    }
+   if($undoRecord){$undoRecord.State='removed';Write-TGFParityAppxUndo -Entry $entry -Record $undoRecord -Commit}
    return [pscustomobject]@{Success=$true;Message="$removed Paket(e) für $Option entfernt und nicht mehr im entsprechenden Inventar gefunden. Nur Inventar gesichert: $receipt. App-Daten sind nicht gesichert.";Changed=$changed}
   }finally{if($held){$mutex.ReleaseMutex()};$mutex.Dispose()}
  }catch{

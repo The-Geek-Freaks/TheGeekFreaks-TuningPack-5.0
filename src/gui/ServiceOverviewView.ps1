@@ -67,7 +67,7 @@ function Show-TGFServiceOverview {
   try{
    $null=$ui.Rows.CommitEdit()
    $profile=New-TGFServiceProfile -Rows $state.Rows -Catalog $state.Catalog
-   if([Windows.MessageBox]::Show($w,'Die TGF-Auswahl betrifft die Windows-Suche. Eine spätere Deaktivierung beeinträchtigt die Suche und den Outlook-Index. Die Datei enthält nur eine Kennung und ändert noch nichts. Exportieren?','Auswahl exportieren','YesNo','Warning','No') -ne 'Yes'){return}
+   if([Windows.MessageBox]::Show($w,$(if(('TgfLanguage' -as [type]) -and [TgfLanguage]::English){'The TGF selection concerns Windows Search. Disabling it later affects search and the Outlook index. The file contains only an identifier and makes no changes yet. Export it?'}else{'Die TGF-Auswahl betrifft die Windows-Suche. Eine spätere Deaktivierung beeinträchtigt die Suche und den Outlook-Index. Die Datei enthält nur eine Kennung und ändert noch nichts. Exportieren?'}),$(if(('TgfLanguage' -as [type]) -and [TgfLanguage]::English){'Export selection'}else{'Auswahl exportieren'}),'YesNo','Warning','No') -ne 'Yes'){return}
    $dialog=[Microsoft.Win32.SaveFileDialog]::new();$dialog.Filter='TGF Profil (*.json)|*.json';$dialog.FileName='TGF-Dienstpruefung.json'
    if($dialog.ShowDialog($w)){$profile|ConvertTo-Json -Depth 4|Set-Content -LiteralPath $dialog.FileName -Encoding UTF8 -ErrorAction Stop;$ui.Status.Text='Profil exportiert. Es wurde kein Dienst geändert.'}
   }catch{$ui.Status.Text=$_.Exception.Message}
