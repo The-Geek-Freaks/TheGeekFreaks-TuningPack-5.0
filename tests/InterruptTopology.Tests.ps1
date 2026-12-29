@@ -14,7 +14,7 @@ if($d.MSIRequested -ne 'MSI angefordert' -or $null -ne $d.MSIEnabled -or $null -
 if((Set-TGFDeviceMSI -DeviceID 'PCI\VEN_1234\ABC').Success){throw 'Unexpected MSI change'}
 if((Set-TGFDeviceInterruptAffinity -DeviceID 'PCI\VEN_1234\ABC' -AffinityMask '0x1').Success){throw 'Unexpected affinity change'}
 'InterruptTopology: mock checks passed'
-$script:Config=@{BackupPath='T:\synthetic'}
+$script:Config=@{BackupPath=(Join-Path $PSScriptRoot 'synthetic')}
 $script:backup=$false
 $script:writes=0
 function Get-TGFWindowsCpuSets { @([pscustomobject]@{Group=0;Logical=0;Core=0;Numa=0;Efficiency=0},[pscustomobject]@{Group=0;Logical=2;Core=1;Numa=0;Efficiency=0}) }

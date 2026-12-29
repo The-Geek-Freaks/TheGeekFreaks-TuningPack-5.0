@@ -8,13 +8,14 @@ $asm=[Reflection.Assembly]::LoadFrom((Join-Path $root 'TGF5.exe'))
 $modules=Get-Content (Join-Path $root 'src\modules.json') -Raw -Encoding utf8|ConvertFrom-Json
 $strings=Get-Content (Join-Path $root 'src\i18n\modules.en.json') -Encoding utf8 -Raw|ConvertFrom-Json
 
-$ErrorActionPreference='Stop'
-$root=Split-Path $PSScriptRoot -Parent
 $files=@(Get-ChildItem (Join-Path $root 'src\i18n') -File -Filter '*.en.json')
 if($files.Count -lt 6){throw 'Missing language packs'}
+$owners=@{}
 foreach($file in $files){
  $dict=Get-Content -LiteralPath $file.FullName -Raw -Encoding UTF8|ConvertFrom-Json
  foreach($k in $dict.PSObject.Properties){
+  if($owners.ContainsKey($k.Name)){throw "Duplicate UI key '$($k.Name)' in $($owners[$k.Name]) and $($file.Name)"}
+  $owners[$k.Name]=$file.Name
   if(!$k.Name.Trim() -or $k.Value -isnot [string] -or !$k.Value.Trim()){throw "Empty key or translation in $($file.Name)"}
   $l=@([regex]::Matches($k.Name,'\{[0-5]\}')|ForEach-Object {$_.Value}|Sort-Object)
   $r=@([regex]::Matches($k.Value,'\{[0-5]\}')|ForEach-Object {$_.Value}|Sort-Object)
@@ -35,6 +36,13 @@ try{
   }
  }
  if([TgfLanguage]::Text('TGF-DO-NOT-CHANGE-001') -cne 'TGF-DO-NOT-CHANGE-001'){throw 'IDs changed'}
+ . (Join-Path $root 'src\core\AppQueue.ps1')
+ foreach($exitCode in @(0,-1978335215,-1978335162,-1978335146,-1978335135,-1978334960,-1978334972,-2145844746,-1978335107,-1978335137,-1978335167,-2145844844,-1978335212,1602,1618,1603,1234567)){
+  $message=Get-TGFQueueExitStatus $exitCode
+  if([TgfLanguage]::Text($message) -ceq $message){throw "Untranslated WinGet status for $exitCode"}
+ }
+ $uncertain='WinGet meldet Code 0. Bestand konnte nicht bestätigt werden. Vor einer Wiederholung Bestand lesen.'
+ if([TgfLanguage]::Text($uncertain) -notlike 'WinGet returned code 0.*before retrying.'){throw 'Unconfirmed installation text missing'}
  $w=New-Object Windows.Window
  $w.Content=New-Object Windows.Controls.StackPanel
  $w.WindowStyle='None';$w.Width=480;$w.Height=300;$w.ShowActivated=$false;$w.Opacity=0;$w.ShowInTaskbar=$false
