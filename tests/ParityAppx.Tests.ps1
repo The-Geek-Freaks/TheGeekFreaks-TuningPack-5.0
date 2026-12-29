@@ -174,3 +174,21 @@ foreach($set in @(@($bundle,$foreign),@($bundle),@($bundle,$script:target,$forei
  if((& $realUndoCheck -Entry $entry -Record $record).Available){throw 'Changed bundle inventory accepted'}
 }
 'PASS exact main and bundle identities despite different versions, missing, changed and extra packages rejected'
+
+$record=[pscustomobject]@{State='removed';Version=1;Package=$script:target.PackageFullName};$script:scopeData['Aktuelles Konto']=@($script:target);$script:scopeData['Alle Konten']=@($script:target)
+$already=& $realUndoCheck -Entry $entry -Record $record
+if(!$already.Available -or !$already.AlreadyRegistered){throw 'Exact already-restored package cannot complete receipt'}
+$script:target.SignatureKind='None'
+try{$null=& $realUndoCheck -Entry $entry -Record $record;throw 'Untrusted existing package accepted'}catch{if($_.Exception.Message -eq 'Untrusted existing package accepted'){throw}}
+$script:target.SignatureKind='Store'
+'PASS exact restored identity completion and untrusted package guard'
+
+# Retry after OS registration succeeded but local receipt cleanup failed.
+$script:undoRecord=[pscustomobject]@{Version=1;Key=$key;Sid='S-1-5-21-123';Package=$script:target.PackageFullName;State='removed'}
+$script:scopeData['Aktuelles Konto']=@($script:target);$script:scopeData['Alle Konten']=@($script:target)
+function Get-TGFParityAppxUndoCheck {param($Entry,$Record) return @{Available=$true;AlreadyRegistered=$true;Reason='Ursprüngliches Paket ist bereits registriert.'}}
+function Add-AppxPackage {throw 'Already restored package was registered twice'}
+$preview=Invoke-TGFParityAppx -Key $key -Action Preview
+$result=Invoke-TGFParityAppx -Key $key -Action Undo -Confirmed -PreviewToken $preview.PreviewToken
+if(!$result.Success -or !$result.Changed -or $script:undoRecord -or $result.Message -notmatch 'bereits registriert'){throw 'Receipt-only completion failed'}
+'PASS receipt-only resume avoids duplicate OS registration'

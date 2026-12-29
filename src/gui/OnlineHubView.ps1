@@ -233,7 +233,7 @@ function Show-TGFOnlineHub {
      $scoreText=if($s.Own -or $row.Kind -eq 'profile' -or $null -eq $row.Score){''}elseif($row.Kind -eq 'dns'){('{0:N2} ms' -f $row.Score)}elseif($row.Kind -eq 'cpu'){((Get-TGFHubText '{0:N2} CPU-Pkt.') -f $row.Score)}else{((Get-TGFHubText '{0:N2} Pkt.') -f $row.Score)}
      $heading=if($row.Kind -eq 'profile' -and $row.ProfileName){[string]$row.ProfileName}else{[string]$row.Alias}
      $parts=if($row.Kind -eq 'dns'){@([string]$row.Provider,[string]$row.WindowsBuild)}elseif($row.Kind -eq 'profile'){@((Get-TGFHubText 'von ')+[string]$row.Alias,[string]$row.CpuClass,[string]$row.GpuClass,[string]$row.WindowsBuild)}else{@([string]$row.CpuClass,[string]$row.GpuClass,[string]$row.WindowsBuild)}
-     if($row.ProfileShared){$parts=@($parts)+@(if($row.ProfileUnavailable){(Get-TGFHubText 'Profil nicht kompatibel')}else{"Profil · $($row.tweakIds.Count) Tweaks"})}
+     if($row.ProfileShared){$parts=@($parts)+@(if($row.ProfileUnavailable){(Get-TGFHubText 'Profil nicht kompatibel')}else{((Get-TGFHubText 'Profil · {0} Tweaks') -f $row.tweakIds.Count)})}
      [pscustomobject]@{Source=$row;Heading=$rank+$heading;ScoreText=$scoreText;MedalText=$badge.Text;MedalColor=$badge.Color;MedalVisibility=$badge.Visibility;HardwareText=($parts|Where-Object {$_}) -join ' · '}
     })
     $s.Changing=$true;try{$u.Rows.ItemsSource=$display}finally{$s.Changing=$false}
@@ -255,7 +255,7 @@ function Show-TGFOnlineHub {
    }
   }catch{
    $s.Ticket=$null;$s.ShareTicket=$null
-   $u.Result.Text=if($s.CancelRequested){(Get-TGFHubText 'Abruf wurde abgebrochen oder das Zeitlimit erreicht.')}else{$_.Exception.Message}
+   $u.Result.Text=if($s.CancelRequested){(Get-TGFHubText 'Abruf wurde abgebrochen oder das Zeitlimit erreicht.')}else{(Get-TGFHubText $_.Exception.Message)}
    $u.Status.Text=if($action -in 'Submit','Remove'){(Get-TGFHubText 'Ergebnis nicht bestätigt. Vor einer Wiederholung zuerst „Meine Einträge“ prüfen.')}else{(Get-TGFHubText 'Anfrage nicht abgeschlossen. Bitte Verbindung und Meldung prüfen.')}
   }finally{$s.Worker.Dispose();$s.Worker=$null;$s.Handle=$null;$s.Pending='';& $s.SetButtons}
  }.GetNewClosure())

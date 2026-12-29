@@ -59,6 +59,10 @@ function Invoke-TGFParityPolicy {
     $target=Get-TGFAdobeTarget $Option
     $exists=Test-TGFAdobeRule $target
     if(!$exists -and $Action -ne 'Undo'){
+     if(!(Test-Path -LiteralPath $target.Path -PathType Leaf)){
+      if($Action -eq 'Preview'){return [pscustomobject]@{Success=$true;Changed=$false;CanApply=$false;Message=("Das ausgewählte Programm wurde unter $($target.Path) nicht gefunden. Prüfe Installation und gewählte Variante; es wird kein anderes Programm ersatzweise gesperrt.")}}
+      throw 'Das ausgewählte Programm ist nicht vorhanden. Keine Regel erstellt.'
+     }
      $file=Get-Item -LiteralPath $target.Path -ErrorAction Stop
      $sig=Get-AuthenticodeSignature -LiteralPath $file.FullName
      if($file.Attributes -band [IO.FileAttributes]::ReparsePoint -or $sig.Status -ne 'Valid' -or $sig.SignerCertificate.Subject -notmatch '(?i)(^|, )O=Adobe (Inc\.|Systems Incorporated)(,|$)'){throw 'Adobe-Signatur konnte nicht bestätigt werden.'}

@@ -126,6 +126,8 @@ The hub has **System**, **CPU**, **DNS** and **Profile** views. Scored places 1â
 - Administrator rights for changes marked as requiring them
 - Suitable hardware, drivers or additional components depending on the tool. A LAN throughput test, for example, needs a peer.
 
+On Windows 10 the DNS.SB HTTPS test uses the bundled Rust engine with TLS 1.3 and Windows certificate validation. It requires a direct connection. If a proxy is mandatory, the result may be unavailable. [Native build instructions in German](docs/Handbuch.md#den-nativen-kern-selbst-bauen) Â· [Rust licenses](docs/Native-LICENSES.txt)
+
 The WPF interface uses PowerShell modules and a bundled native core. Rust does not need to be installed to use the application. Locally built programs are not digitally signed. If blocked, check their origin and the local execution policy.
 
 ## Data, tests and limits

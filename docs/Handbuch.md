@@ -71,7 +71,7 @@ Die zwölf Einsteigerprofile sind Teil der 27 mitgelieferten Profile. Sie verwen
 
 Die Übersicht zeigt Messwerte des aktuellen PCs. Der CPU-Verlauf entsteht aus aufeinanderfolgenden Windows-Zeitwerten. RAM, freier Platz auf dem Systemlaufwerk und Laufzeit kommen aus derselben lokalen Messung. Beim Minimieren, auf anderen Seiten oder nach einem Klick auf Pause ruht die Anzeige. Nach dem Fortsetzen beginnt eine neue Zeitreihe. Diese Übersicht löst keinen Belastungstest aus.
 
-Die mitgelieferte `src/core/TGF5.Native.dll` übernimmt Registry-Zugriffe, Hardwaremesswerte und die Framezeitstatistik. Der Start prüft die DLL gegen die im Build hinterlegte Prüfsumme. Ein abweichender Kern wird nicht geladen. Zum lokalen Prüfen in der entpackten Ausgabe genügt `TGF5.exe -NativeStatus`. Der Befehl gibt JSON aus und ändert keine Einstellungen. Eine separate Rust-Installation wird zum Benutzen nicht benötigt.
+Die mitgelieferte `src/core/TGF5.Native.dll` übernimmt Registry-Zugriffe, Hardwaremesswerte, die Framezeitstatistik und unter Windows 10 die HTTPS-Abfrage für DNS.SB. Der Start prüft die DLL gegen die im Build hinterlegte Prüfsumme. Ein abweichender Kern wird nicht geladen. Zum lokalen Prüfen in der entpackten Ausgabe genügt `TGF5.exe -NativeStatus`. Der Befehl gibt JSON aus und ändert keine Einstellungen. Eine separate Rust-Installation wird zum Benutzen nicht benötigt.
 
 Der [Offline-Konfigurator](../config-builder.html) kann eine Auswahl als Text übertragen. Unter **Auswahl als Text übertragen** lässt sich JSON einfügen, prüfen und wieder kopieren. Der Text enthält die ausgewählten Kennungen. Er landet weder in einer URL noch auf einem TGF-Server.
 
@@ -180,7 +180,7 @@ Bei Werkzeugen mit „Admin“ fragt Windows vor dem Start nach erhöhten Rechte
 
 ### Verschlüsselter DNS-Vergleich
 
-**DoH testen · experimentell** prüft fünf öffentliche Testnamen über HTTPS mit Cloudflare, Google, Quad9, DNS.SB, AdGuard und Control D. Quad9 verwendet über WinHTTP ausdrücklich HTTP/2. Ältere Windows-Versionen können am TLS-Aufbau einzelner Dienste scheitern. Windows kann für die Namen dieser sechs Dienste den Systemresolver und einen vorhandenen Proxy benutzen. Die Tabelle zeigt vollständige Antworten und den Median. Jede HTTPS-Abfrage verwendet eine neue Verbindung. Windows kann eine frühere TLS-Sitzung wiederverwenden. Die Zeiten enthalten den Verbindungsaufbau und bleiben von der UDP-Rangliste getrennt. Der Test stellt die DNS-Konfiguration nicht um. Eine kurze Probe bewertet weder die Datenschutzpraxis noch die Wirkung eines Filters.
+**DoH testen · experimentell** prüft fünf öffentliche Testnamen über HTTPS mit Cloudflare, Google, Quad9, DNS.SB, AdGuard und Control D. Quad9 verwendet über WinHTTP ausdrücklich HTTP/2. Unter Windows 10 verwendet TGF für [DNS.SB](https://dns.sb/doh/) den mitgelieferten Rust-Kern mit TLS 1.3 und der Windows-Zertifikatsprüfung. Dafür ist eine direkte Verbindung erforderlich. Ist ein Systemproxy für dieses Ziel vorgegeben, wird er nicht umgangen. Unter Windows 11 läuft dieselbe Abfrage über die Windows-HTTPS-Schnittstelle. Windows kann die Hostnamen der Dienste über den Systemresolver auflösen. Die Tabelle zeigt vollständige Antworten und den Median. Jede HTTPS-Abfrage verwendet eine neue Verbindung. Windows kann eine frühere TLS-Sitzung wiederverwenden. Die Zeiten enthalten den Verbindungsaufbau und bleiben von der UDP-Rangliste getrennt. Der Test stellt die DNS-Konfiguration nicht um. Eine kurze Probe bewertet weder die Datenschutzpraxis noch die Wirkung eines Filters.
 
 Für den UDP-Test stehen 31 Profile bereit, darunter [DNS4EU](https://www.joindns4.eu/for-public) und mehrere [Control-D-Filter](https://docs.controld.com/docs/free-dns). Beim Schnellvergleich bleibt die Auswahl kleiner. Bei einer eigenen Auswahl zählt der gewählte Zweck für die Empfehlung. Dienste mit ECS können Teile des Clientnetzes an autoritative Nameserver weitergeben.
 
@@ -358,11 +358,24 @@ TGF vergleicht bei den sechs Herstellerquellen Dateiprüfsummen und Signaturzert
 
 Downloads liegen unter `%LOCALAPPDATA%\TGF5\Downloads` in einem eigenen Ordner je Vorgang. Ein gestartetes Setup ist noch kein Installationsnachweis. Nutze anschließend **Bestand lesen**. Wenn der Tor Browser als portable Anwendung fehlt, prüft TGF den dokumentierten Desktop-Ordner auf Programmdatei, Produktmetadaten und Verzeichnisstruktur. Ein Dateifund bestätigt weder Echtheit noch Funktion.
 
+### Den nativen Kern selbst bauen
+
+Der Windows-x64-Build benötigt Windows PowerShell 5.1, Rust mit passendem C-Compiler und die in ``native/Cargo.lock`` festgelegten Pakete. Für eine erste Einrichtung mit der GNU-Toolchain und MinGW-w64 im Suchpfad kannst du die Pakete vor dem Offline-Build abrufen.
+
+```powershell
+cargo +1.100.0-x86_64-pc-windows-gnu fetch --manifest-path native/Cargo.toml --locked --target x86_64-pc-windows-gnu
+.\scripts\BuildNative.ps1 -Toolchain 1.100.0-x86_64-pc-windows-gnu -Tests
+.\scripts\Build.ps1 -LauncherOnly
+```
+
+Die beiden Build-Schritte gehören zusammen. Der erste aktualisiert die DLL und ihren Hash, der zweite übernimmt den Hash in die EXE. Siehe auch [Lizenzen der eingebundenen Rust-Pakete](Native-LICENSES.txt).
+
 ### Was lässt sich zurücknehmen?
 
 - **Windows-Features** erfasst die Zustände vor und direkt nach dem Aktivieren. Prüfe bei einem Neustartbedarf nach dem Windows-Neustart dieselbe Auswahl erneut. Zusätzlich aktivierte Komponenten werden vor der Rücknahme einzeln aufgelistet und gemeinsam separat bestätigt. Bei unklarer Zuordnung oder neuen fremden Abhängigkeiten bleibt die Sicherung erhalten.
 - **.NET Framework 3.5** nutzt im WinUtil-Dialog bei fehlendem Inhalt nach Bestätigung Windows Update. Unter **Windows-Features** kannst du stattdessen den passenden lokalen Ordner `sources\sxs` auswählen. Windows kann beim Deaktivieren heruntergeladene Komponenten behalten.
-- **Windows-Apps** lassen sich für das aktuelle Konto erneut registrieren, wenn die ursprüngliche Paketidentität weiterhin lokal verfügbar ist und ein passender Entfernungsbeleg vorliegt. Eine Store-Neuinstallation ersetzt keine gelöschten App-Daten. Für alle Benutzer und für die Bereitstellung neuer Konten gibt es keine automatische Rücknahme.
+- **Windows-Apps** lassen sich für das aktuelle Konto erneut registrieren, wenn die ursprüngliche Paketidentität weiterhin lokal verfügbar ist und ein passender Entfernungsbeleg vorliegt. War das Paket nach einer Unterbrechung bereits wieder vorhanden, prüft TGF nach einer neuen Vorschau noch einmal die genaue Identität. Stimmt sie überein, schließt TGF nur den eigenen Beleg ab. Eine Store-Neuinstallation ersetzt keine gelöschten App-Daten. Für alle Benutzer und für die Bereitstellung neuer Konten gibt es keine automatische Rücknahme.
 - **Diagnose und Telemetrie → Nur mein Konto** ändert ausschließlich Benutzereinstellungen. Die Standardvariante bleibt bei abweichenden Richtlinien gesperrt. Nutze für die Rücknahme dasselbe Konto und dieselbe Variante.
 - **RegBack** prüft fünf Dateien auf Aktualität und Inhalt. Eine Windows-Aufgabe kann mit Code 0 enden und leere Dateien hinterlassen. Die Prüfung umfasst keine Wiederherstellung der Registry. Warte bei laufender Aufgabe auf das Ergebnis und lies den Status erneut.
-- **Netzwerkreparatur** kann die Verbindung unterbrechen. Bei einem Fehler bleiben Teilergebnisse möglich. Die Ausgabe des TCP/IP-Resets liegt unter `%LOCALAPPDATA%\TGF5\network-repair`. Prüfe das Ergebnis vor jedem weiteren Eingriff. TGF ändert für diesen Schritt keine Windows-Berechtigungen.
+- **Netzwerkreparatur** kann die Verbindung unterbrechen. Bei einem Fehler bleiben Teilergebnisse möglich. Die Ausgabe des TCP/IP-Resets liegt unter `%LOCALAPPDATA%\TGF5\network-repair`. Prüfe das Ergebnis vor jedem weiteren Eingriff. TGF ändert für diesen Schritt keine Windows-Berechtigungen. Bei einem fehlgeschlagenen TCP/IP-Reset öffnet **Netzwerk in Windows reparieren …** die passenden Einstellungen. [Das Zurücksetzen des Netzwerks in Windows](https://support.microsoft.com/en-us/windows/experience/connectivity-networking/fix-ethernet-connection-problems-in-windows) entfernt Adapter und startet den PC nach einer eigenen Bestätigung neu. Sichere vorher feste IP-Adressen und die Konfiguration von VPNs und virtuellen Switches. Nutze diesen Schritt nur am Gerät mit lokalem Zugriff.
+- **Microsoft Edge** kann über WinGet oder eine geprüfte registrierte Deinstallation entfernt werden, wenn Windows die Entfernung erlaubt. WinGet kann bei erfolgreicher Entfernung durch das Microsoft-Setup einen eigenen Fehler melden. Nur bei eindeutig zugeordnetem Prozessprotokoll, Setup-Code 19 und bestätigtem Fehlen von Browserdatei, Registrierung und laufenden Prozessen weist TGF die Entfernung als erfolgreich aus. Der WinGet-Fehlercode bleibt sichtbar. Eine Neuinstallation stellt keine gelöschten Benutzerdaten wieder her.

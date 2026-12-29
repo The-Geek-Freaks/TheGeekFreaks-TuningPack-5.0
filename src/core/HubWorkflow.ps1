@@ -93,7 +93,7 @@ function Invoke-TGFHubWorkflow {
    'Remove' {
     if(!$Row.Id -or $Row.Kind -cne $Kind){throw (Get-TGFHubWorkflowText 'Keine eigene Freigabe ausgewählt.')}
     $r=Remove-TGFOnlineEntry -Id $Row.Id -Confirmed
-    $outcome.Message=$r.Message
+    $outcome.Message=Get-TGFHubWorkflowText $r.Message
    }
    {$_ -in 'Compare','Open','Save'} {
     if(!$Row -or $Row.kind -cne $Kind -or !(Test-TGFOnlineId $Row.id)){throw (Get-TGFHubWorkflowText 'Eintrag passt nicht zur Liste.')}
@@ -120,7 +120,7 @@ function Invoke-TGFHubWorkflow {
       $lines+=((Get-TGFHubWorkflowText 'Profil {0} · {1} Einstellungen. Im Katalog einzeln prüfen.') -f $profile.name,$profile.tweaks.Count)
       foreach($id in $profile.tweaks){
        $t=$catalog[$id]
-       $label=if($t.NameDE){$t.NameDE}else{$t.Name}
+       $label=if(('TgfLanguage' -as [type]) -and [TgfLanguage]::English -and $t.Name){$t.Name}elseif($t.NameDE){$t.NameDE}else{$t.Name}
        $check=Test-TGFTweakCompatibility -TweakId $id -CompatibilityResult $compat
        $state=if(!$t.IsApplicable() -or !$check.Safe){(Get-TGFHubWorkflowText 'Nicht geeignet')}elseif($id -in $active){(Get-TGFHubWorkflowText 'Im Journal aktiv')}else{((Get-TGFHubWorkflowText 'Risiko {0}') -f $t.Risk)}
        $lines+="$id · $label · $state"
@@ -153,7 +153,7 @@ function Invoke-TGFHubWorkflow {
     if($Action -eq 'Submit'){
      if(!$Stamp -or $Stamp -cne $outcome.Stamp){throw (Get-TGFHubWorkflowText 'Angaben oder Messergebnis geändert. Bitte neu prüfen.')}
      $r=Send-TGFOnlineEntry -Payload $payload -Confirmed
-     $outcome.Message=$r.Message;$outcome.Id=$r.Id
+     $outcome.Message=Get-TGFHubWorkflowText $r.Message;$outcome.Id=$r.Id
     }else{
      $outcome.Message=(Get-TGFHubWorkflowText 'Öffentlich auf thegeekfreaks.de mit UTC-Zeit und den unten gezeigten Daten. Verwende ein Pseudonym. Webserver und Vermittlungsdienste können deine IP-Adresse protokollieren. Das Löschrecht bleibt auf diesem Windows-Konto. Ohne diese lokale Datei ist eine Löschung nur durch den Betreiber möglich.')+[Environment]::NewLine+($payload|ConvertTo-Json -Depth 5)
     }
@@ -161,6 +161,10 @@ function Invoke-TGFHubWorkflow {
    default {throw (Get-TGFHubWorkflowText 'Unbekannte Aktion.')}
   }
   $outcome.Success=$true
- }catch{$outcome.Message=$_.Exception.Message}
+ }catch{
+  $message=$_.Exception.Message
+  if($message -like 'Ungültiges Feld: *'){$outcome.Message=(Get-TGFHubWorkflowText 'Ungültiges Feld: {0}') -f $message.Substring('Ungültiges Feld: '.Length)}
+  else{$outcome.Message=Get-TGFHubWorkflowText $message}
+ }
  return $outcome
 }

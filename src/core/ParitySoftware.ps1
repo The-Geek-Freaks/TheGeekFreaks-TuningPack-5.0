@@ -173,15 +173,49 @@ function Test-TGFParityAppx {
  $matches=@($all|Where-Object {$_.Name -ceq $Name -and -not $_.IsResourcePackage})
  foreach($item in $matches){
   $publisher=if($Name -cin 'MicrosoftWindows.Client.WebExperience','MicrosoftWindows.Client.CoreAI'){'cw5n1h2txyewy'}else{'8wekyb3d8bbwe'}
-  if($item.PublisherId -cne $publisher -or $item.IsFramework -or $item.NonRemovable -or $item.SignatureKind -notin 'Store','System'){throw 'Paketidentität oder Entfernbarkeit nicht bestätigt.'}
+  if($item.NonRemovable -or [string]$item.SignatureKind -ceq 'System'){throw 'Windows meldet das Paket als systemgeschützt oder nicht entfernbar. Es wird nicht entfernt.'}
+  if($item.PublisherId -cne $publisher -or $item.IsFramework -or $item.SignatureKind -cne 'Store'){throw 'Paketidentität oder Entfernbarkeit nicht bestätigt.'}
   foreach($other in $all){if($other.Name -ne $Name -and @($other.Dependencies|Where-Object {$_.PackageFullName -eq $item.PackageFullName}).Count){throw 'Ein anderes Paket hängt von dieser App ab.'}}
  }
  $bundles=@($matches|Where-Object IsBundle)
  if($bundles.Count){return @($bundles|Sort-Object PackageFullName -Unique)}
  return @($matches|Sort-Object PackageFullName -Unique)
 }
+function Test-TGFEdgeWinGetTrace {
+ param([string]$Text,[int]$ProcessNumber)
+ # Only the Windows App Installer log for this particular process can link
+ # WinGet's generic uninstall failure to Chromium's UNINSTALL_SUCCESSFUL.
+ if($ProcessNumber -le 0 -or $Text.Length -gt 1048576){return $false}
+ $steps=@(
+  ('(?m)\[CORE\] Process: winget\.exe\['+$ProcessNumber+'\],'),
+  "(?m)\[CLI \] WinGet invoked with arguments: 'uninstall' '--id' 'Microsoft\.Edge' '--exact' '--source' 'winget'\s*$",
+  '(?m)\[CLI \] UninstallString uninstaller failed: 19\s*$',
+  '(?m)\[CLI \] Terminating context: 0x8a150030(?:\s|$)'
+ )
+ $offset=-1
+ foreach($step in $steps){
+  $hits=[regex]::Matches($Text,$step)
+  if($hits.Count -ne 1 -or $hits[0].Index -le $offset){return $false}
+  $offset=$hits[0].Index
+ }
+ return $true
+}
+function Test-TGFEdgeWinGetOutcome {
+ param([int]$ProcessNumber,[datetime]$SinceUtc)
+ try{
+  $dir=Join-Path $env:LOCALAPPDATA 'Packages\Microsoft.DesktopAppInstaller_8wekyb3d8bbwe\LocalState\DiagOutputDir'
+  $folder=Get-Item -LiteralPath $dir -Force -ErrorAction Stop
+  if(!$folder.PSIsContainer -or ($folder.Attributes -band [IO.FileAttributes]::ReparsePoint)){return $false}
+  $matchCount=0
+  foreach($file in Get-ChildItem -LiteralPath $dir -File -Filter 'WinGet-*.log' -ErrorAction Stop){
+   if($file.CreationTimeUtc -lt $SinceUtc -or $file.Length -gt 1048576 -or ($file.Attributes -band [IO.FileAttributes]::ReparsePoint)){continue}
+   if(Test-TGFEdgeWinGetTrace -Text ([IO.File]::ReadAllText($file.FullName)) -ProcessNumber $ProcessNumber){$matchCount++}
+  }
+  return $matchCount -eq 1
+ }catch{return $false}
+}
 function Get-TGFParityRemovalResult {
- param([ValidateSet('Edge','OneDrive')][string]$Product,[int]$ExitCode,[switch]$RegisteredEdgeSetup)
+ param([ValidateSet('Edge','OneDrive')][string]$Product,[int]$ExitCode,[switch]$RegisteredEdgeSetup,[switch]$RegisteredEdgeMsi,[switch]$WinGetSetupConfirmed)
  # A vendor process can return an error after it has already removed the registration.
  $registered=Get-TGFParityInstalledSoftware $Product
  $processName=if($Product -eq 'Edge'){'msedge.exe'}else{'OneDrive.exe'}
@@ -196,8 +230,20 @@ function Get-TGFParityRemovalResult {
   $status+=" Microsoft-Setup meldet Exitcode $ExitCode. Browserdatei "+$(if($present){'weiter vorhanden.'}else{'nicht mehr vorhanden.'})
   return [pscustomobject]@{Success=(!$registered -and !$running -and !$present);Message=$status;Changed=(!$registered)}
  }
+ if($WinGetSetupConfirmed -and $Product -eq 'Edge' -and $ExitCode -eq -1978335184 -and !$registered -and !$running){
+  $browser=Join-Path (Get-TGFParityEdgeBase) 'msedge.exe'
+  if(!(Test-Path -LiteralPath $browser -ErrorAction Stop)){
+   return [pscustomobject]@{Success=$true;Changed=$true;WinGetExitCode=$ExitCode;SetupExitCode=19;Message='Edge entfernt. WinGet meldet 0x8A150030, das zugehörige Microsoft-Setup meldet Erfolg (19). Installation, Browserdatei und laufende Prozesse sind nicht mehr vorhanden. Keine erneute Deinstallation nötig.'}
+  }
+ }
+ if($RegisteredEdgeMsi -and $Product -eq 'Edge' -and $ExitCode -eq 0){
+  $present=Test-Path -LiteralPath (Join-Path (Get-TGFParityEdgeBase) 'msedge.exe') -ErrorAction Stop
+  $status+=" Windows Installer meldet Exitcode 0. Browserdatei "+$(if($present){'weiter vorhanden.'}else{'nicht mehr vorhanden.'})
+  return [pscustomobject]@{Success=(!$registered -and !$running -and !$present);Message=$status;Changed=(!$registered)}
+ }
  if($ExitCode -ne 0){
-  return [pscustomobject]@{Success=$false;Message="$status Das Deinstallationsprogramm meldete Exitcode $ExitCode. Prüfe den Zustand vor einer Wiederholung.";Changed=(!$registered)}
+  $hex='0x{0:X8}' -f ([BitConverter]::ToUInt32([BitConverter]::GetBytes([int]$ExitCode),0))
+  return [pscustomobject]@{Success=$false;Message="$status Das Deinstallationsprogramm meldete Exitcode $ExitCode ($hex). Der Prozess meldete keinen Erfolg; der Inventarstatus ist keine vollständige Bestätigung der Entfernung. Vor einer Wiederholung Zustand prüfen.";Changed=(!$registered)}
  }
  return [pscustomobject]@{Success=(!$registered -and !$running);Message=$status;Changed=(!$registered)}
 }
@@ -206,18 +252,41 @@ function Get-TGFParityEdgeBase {
  if(!$base){$base=[Environment]::GetFolderPath('ProgramFiles')}
  Join-Path $base 'Microsoft\Edge\Application'
 }
+function Get-TGFParityEdgeBrowserVersion {
+ param([string]$Path)
+ return [string](Get-Item -LiteralPath $Path -ErrorAction Stop).VersionInfo.ProductVersion
+}
+function Get-TGFParityEdgeMsiInfo {
+ param([string]$ProductCode)
+ $installer=New-Object -ComObject WindowsInstaller.Installer
+ try {
+  return [pscustomobject]@{Name=$installer.ProductInfo($ProductCode,'InstalledProductName');Publisher=$installer.ProductInfo($ProductCode,'Publisher');Version=$installer.ProductInfo($ProductCode,'VersionString')}
+ }finally{if([Runtime.InteropServices.Marshal]::IsComObject($installer)){[void][Runtime.InteropServices.Marshal]::FinalReleaseComObject($installer)}}
+}
 function Get-TGFParityEdgeUninstaller {
  param($Entry)
  if(!$Entry -or $Entry.PSPath -notmatch '::HKEY_LOCAL_MACHINE\\' -or $Entry.DisplayName -cne 'Microsoft Edge' -or $Entry.Publisher -cne 'Microsoft Corporation' -or
     $Entry.NoRemove -or $Entry.DisplayVersion -cnotmatch '\A[0-9]+(?:\.[0-9]+){3}\z'){
   throw 'Windows meldet keine eindeutig entfernbare Microsoft-Edge-Installation.'
  }
+ if($Entry.WindowsInstaller -eq 1){
+  $code=[string]$Entry.PSChildName
+  if($code -cnotmatch '\A\{[0-9A-Fa-f]{8}-(?:[0-9A-Fa-f]{4}-){3}[0-9A-Fa-f]{12}\}\z' -or -not ([string]$Entry.PSPath).EndsWith('\'+$code,[StringComparison]::OrdinalIgnoreCase) -or ([string]$Entry.UninstallString).Trim() -cnotmatch ('\AMsiExec\.exe /X'+[regex]::Escape($code)+'\z')){throw 'Nicht unterstützte Edge-MSI-Registrierung.'}
+  $info=Get-TGFParityEdgeMsiInfo $code
+  if($info.Name -cne 'Microsoft Edge' -or $info.Publisher -cne 'Microsoft Corporation' -or $info.Version -cne $Entry.DisplayVersion){throw 'Windows-Installer-Produktidentität nicht bestätigt.'}
+  $browser=Join-Path (Get-TGFParityEdgeBase) 'msedge.exe'
+  $null=Test-TGFParitySignature -Path $browser -Publisher '(?i)(^|,\s*)O=Microsoft Corporation(,|$)' -Product '(?i)\bEdge\b'
+  if((Get-TGFParityEdgeBrowserVersion $browser) -cne $Entry.DisplayVersion){throw 'Edge-Dateiversion stimmt nicht mit der Registrierung überein.'}
+  $exe=Join-Path ([Environment]::SystemDirectory) 'msiexec.exe'
+  $null=Test-TGFParitySignature -Path $exe -Publisher '(?i)(^|,\s*)O=Microsoft Corporation(,|$)' -Product '(?i)Windows Installer'
+  return [pscustomobject]@{Exe=$exe;Arguments=('/X'+$code+' /norestart');Kind='MSI'}
+ }
  $path=Join-Path (Get-TGFParityEdgeBase) "$($Entry.DisplayVersion)\Installer\setup.exe"
  $flags='--uninstall --msedge --system-level --verbose-logging'
  if(([string]$Entry.UninstallString).Trim() -ne ('"'+$path+'" '+$flags)){throw 'Der registrierte Setup-Befehl entspricht keinem unterstützten Edge-Deinstaller.'}
  # Never run the registry command line. Use the fixed path and arguments that were checked.
  $exe=Test-TGFParitySignature -Path $path -Publisher '(?i)(^|,\s*)O=Microsoft Corporation(,|$)' -Product '(?i)\bEdge\b'
- [pscustomobject]@{Exe=$exe;Arguments=$flags}
+ [pscustomobject]@{Exe=$exe;Arguments=$flags;Kind='Setup'}
 }
 function Get-TGFParityOneDriveUninstaller {
  $roots=@('HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall','HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall','HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall')
@@ -415,21 +484,32 @@ function Invoke-TGFParitySoftware {
    if($entry.NoRemove){
     return [pscustomobject]@{Success=($Action -eq 'Preview');CanApply=$false;Message="Windows hat die Deinstallation von Edge $($entry.DisplayVersion) gesperrt (NoRemove). Prüfe Einstellungen → Apps → Installierte Apps.";Changed=$false}
    }
+   $directSetup=$false;$directMsi=$false;$verifiedSetup=$false
    if($Option -ceq 'WinGet'){
     $exe=Get-TGFParityWinGet
     $arguments=@('uninstall','--id','Microsoft.Edge','--exact','--source','winget')
     $note='WinGet benötigt eine erreichbare Paketquelle.'
+    if($Action -eq 'Apply' -and $entry.WindowsInstaller -ne 1 -and $entry.UninstallString){
+     # WinGet remains usable for other registrations. They do not qualify for code 19.
+     try{
+      $registeredSetup=Get-TGFParityEdgeUninstaller $entry
+      $verifiedSetup=$registeredSetup.Kind -ceq 'Setup' -and (Test-Path -LiteralPath (Join-Path (Get-TGFParityEdgeBase) 'msedge.exe') -PathType Leaf -ErrorAction Stop)
+     }catch{$verifiedSetup=$false}
+    }
    }else{
     $setup=Get-TGFParityEdgeUninstaller $entry
     $exe=$setup.Exe
     $arguments=$setup.Arguments
+    $directSetup=($setup.Kind -ceq 'Setup');$directMsi=($setup.Kind -ceq 'MSI')
     $note='Das registrierte, signierte Microsoft-Setup startet direkt.'
    }
    if($Action -eq 'Preview'){return [pscustomobject]@{Success=$true;Message="Edge $($entry.DisplayVersion) entfernen. $note Schließe vorher alle Edge-Fenster.";Changed=$false;CanApply=$true}}
+   $since=[DateTime]::UtcNow
    $p=Start-Process -FilePath $exe -ArgumentList $arguments -PassThru -Wait -ErrorAction Stop
-   try{$code=$p.ExitCode}finally{$p.Dispose()}
+   try{$code=$p.ExitCode;$processNumber=$p.Id}finally{$p.Dispose()}
    $changed=$true
-   return Get-TGFParityRemovalResult -Product Edge -ExitCode $code -RegisteredEdgeSetup:($Option -ceq 'Registrierte Deinstallation')
+   $confirmedSetup=$verifiedSetup -and $code -eq -1978335184 -and (Test-TGFEdgeWinGetOutcome -ProcessNumber $processNumber -SinceUtc $since)
+   return Get-TGFParityRemovalResult -Product Edge -ExitCode $code -WinGetSetupConfirmed:$confirmedSetup -RegisteredEdgeSetup:$directSetup -RegisteredEdgeMsi:$directMsi
   }
   if($Key -eq 'WPFTweaksRemoveOneDrive'){
    if($Option -cnotin '','uninstall'){throw 'Unbekannte OneDrive-Option.'}

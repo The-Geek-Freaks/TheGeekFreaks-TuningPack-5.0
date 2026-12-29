@@ -1,6 +1,7 @@
 //! Stable x64 ABI used by the installed WPF program and Windows PowerShell 5.1.
 //! No Rust-owned memory crosses the boundary. All lengths are element counts.
 #![deny(unsafe_op_in_unsafe_fn)]
+mod dns_sb;
 mod metrics;
 mod registry;
 mod statistics;

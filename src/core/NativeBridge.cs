@@ -2,6 +2,9 @@ using System;
 using System.Collections;
 using System.ComponentModel;
 using System.IO;
+using System.Net;
+using System.Threading;
+using System.Threading.Tasks;
 using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 using System.Text;
@@ -35,6 +38,11 @@ namespace TGF {
         [UnmanagedFunctionPointer(CallingConvention.Winapi)]
         delegate uint FrameSeries([In] double[] samples,uint n,
             [Out,MarshalAs(UnmanagedType.LPArray,SizeConst=104)] double[] result,uint count);
+        [UnmanagedFunctionPointer(CallingConvention.Winapi)]
+        delegate uint DnsSb(uint index, uint timeout,
+            [Out, MarshalAs(UnmanagedType.LPArray, SizeConst=4096)] byte[] data,uint capacity,out uint count);
+        static DnsSb dnsSb;
+        static readonly SemaphoreSlim dnsGate=new SemaphoreSlim(1,1);
         static FrameSeries frames;
         static Metrics sample;
         static ReadValue read;
@@ -65,6 +73,7 @@ namespace TGF {
                     if(module==IntPtr.Zero) throw new Win32Exception(Marshal.GetLastWin32Error());
                     try {
                         if(Bind<ApiVersion>(module,"tgf_abi")()!=Abi) throw new InvalidDataException("Inkompatible Version des Rust-Kerns.");
+                        dnsSb=Bind<DnsSb>(module,"tgf_dns_sb");
                         frames=Bind<FrameSeries>(module,"tgf_frame_series");
                         sample=Bind<Metrics>(module,"tgf_metrics");
                         read=Bind<ReadValue>(module,"tgf_read");
@@ -80,6 +89,26 @@ namespace TGF {
         }
         static void RequireLoaded() {
             if(loaded==null) throw new InvalidOperationException("Nativer Kern fehlt.");
+        }
+        public static Task<byte[]> QueryDnsSb(string name, int timeoutMs) {
+            RequireLoaded();
+            string[] domains={"example.com","example.net","example.org","cloudflare.com","wikipedia.org"};
+            int index=Array.IndexOf(domains,name);
+            if(index<0 || timeoutMs<500 || timeoutMs>10000) throw new ArgumentOutOfRangeException();
+            return Task.Factory.StartNew(delegate {
+                if(!dnsGate.Wait(0)) throw new InvalidOperationException("DNS.SB busy");
+                try {
+                    var uri=new Uri("https://doh.dns.sb/dns-query");
+                    var proxy=WebRequest.DefaultWebProxy;
+                    if(proxy!=null && !proxy.IsBypassed(uri) && proxy.GetProxy(uri)!=uri)
+                        throw new InvalidOperationException("DNS.SB requires a direct TLS connection");
+                    byte[] data=new byte[4096]; uint count;
+                    Check(dnsSb((uint)index,(uint)timeoutMs,data,(uint)data.Length,out count));
+                    if(count<12 || count>data.Length) throw new InvalidDataException("Invalid DNS.SB response size");
+                    Array.Resize(ref data,(int)count);
+                    return data;
+                } finally { dnsGate.Release(); }
+            },CancellationToken.None,TaskCreationOptions.DenyChildAttach,TaskScheduler.Default);
         }
         public static double[] AnalyzeFrames(double[] samples) {
             RequireLoaded();

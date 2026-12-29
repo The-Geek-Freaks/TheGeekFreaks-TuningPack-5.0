@@ -44,6 +44,34 @@ $originalReply=$script:reply.Clone();$script:fakeResponse.ContentLength=-1;$scri
 $r=Invoke-TGFDohQuery -Endpoint $endpoints[0] -Domain 'example.com'
 Assert-True ($r.Status -match '4096') 'Oversized streamed response accepted'
 $script:reply=$originalReply
+& {
+ $dnsSb=@($endpoints|Where-Object Id -ceq DNSSB)[0]
+ function Test-TGFDnsSbNativeRequired { $true }
+ function Initialize-TGFDnsSbNative {}
+ function Start-TGFDnsSbNativeTask {
+  param($Domain,$TimeoutMs)
+  if($Domain -ne 'example.com' -or $TimeoutMs -ne 4000){throw 'bad dispatch'}
+  [pscustomobject]@{IsCompleted=$true;IsFaulted=$false;IsCanceled=$false;Result=$script:reply}
+ }
+ $good=Invoke-TGFDohQuery -Endpoint $dnsSb -Domain 'example.com'
+ Assert-True ($good.Status -eq 'OK' -and $null -ne $good.Ms) 'Windows 10 DNS.SB response rejected'
+ $script:reply[1]=7
+ try{
+  $bad=Invoke-TGFDohQuery -Endpoint $dnsSb -Domain 'example.com'
+  Assert-True ($bad.Status -eq 'Invalid' -and $null -eq $bad.Ms) 'DNS.SB accepted a different question ID'
+ }finally{$script:reply[1]=0}
+ $cancelled=$false
+ try{Invoke-TGFDohQuery -Endpoint $dnsSb -Domain 'example.com' -Sync @{CancelRequested=$true}}catch [OperationCanceledException]{$cancelled=$true}
+ Assert-True $cancelled 'Windows 10 DNS.SB ignored cancellation'
+ $wrong=$false
+ try{Invoke-TGFDohQuery -Endpoint ([pscustomobject]@{Id='DNSSB';Uri='https://invalid.example/dns-query'}) -Domain 'example.com'}catch{$wrong=$true}
+ Assert-True $wrong 'DNS.SB accepted another provider'
+ $code=Get-Content (Join-Path $root '..\native\src\dns_sb.rs') -Raw
+ foreach($domain in Get-TGFDnsDomains){
+  $wire=[Convert]::ToBase64String((New-TGFDohPacket $domain)).TrimEnd('=').Replace('+','-').Replace('/','_')
+  Assert-True ($code.Contains('"'+$wire+'"')) "Native DNS.SB request differs for $domain"
+ }
+}
 $pending=[pscustomobject]@{IsCompleted=$false;AsyncWaitHandle=[Threading.ManualResetEvent]::new($false)}
 try {
  $cancelled=$false;try{Wait-TGFDohAsync -Async $pending -Watch ([Diagnostics.Stopwatch]::StartNew()) -TimeoutMs 1000 -Sync @{CancelRequested=$true}}catch [OperationCanceledException]{$cancelled=$true}
@@ -57,9 +85,9 @@ $cancelled=$false;try{Invoke-TGFDohQuery -Endpoint $endpoints[0] -Domain 'exampl
 Assert-True $cancelled 'Cancellation not propagated'
 $tls=[Net.WebException]::new('mock',[Net.WebExceptionStatus]::SecureChannelFailure)
 $wrapped=[InvalidOperationException]::new('outer',$tls)
-Assert-True ((Get-TGFDohWebError $wrapped) -match 'TLS-Fehler') 'Wrapped SecureChannelFailure not explained'
+Assert-True ((Get-TGFDohWebError $wrapped) -match 'SecureChannelFailure') 'Wrapped SecureChannelFailure not explained'
 $cert=[Net.WebException]::new('mock',[Net.WebExceptionStatus]::TrustFailure)
-Assert-True ((Get-TGFDohWebError $cert) -match 'Zertifikatsprüfung') 'Certificate trust failure not explained'
+Assert-True ((Get-TGFDohWebError $cert) -match 'TrustFailure.*Zertifikatsprüfung') 'Certificate trust failure not explained'
 Add-Type -Path (Join-Path $root 'core\DnsHttpsNative.cs') -ErrorAction Stop
 $blocked=$false;try{[TGF.DohWinHttp]::Start('invalid')}catch{$blocked=$true}
 Assert-True $blocked 'Native Quad9 helper accepted an unchecked packet'

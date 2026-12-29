@@ -200,9 +200,15 @@ try {
   $datastore=Move-TGFParityUpdateComponent -Kind DataStore
   $catroot=Move-TGFParityUpdateComponent -Kind Catroot2
   Assert-True ((Test-Path -LiteralPath $datastore) -and (Test-Path -LiteralPath $catroot)) 'Simulated retained update folders missing'
-  function Invoke-TGFParityIpResetNative {param($ResetLog) $script:ipCalled=($ResetLog -match 'netsh-[a-f0-9]{32}\.txt$');[pscustomobject]@{ExitCode=0;Output='Simulated reset output'}}
+  function Invoke-TGFParityIpResetNative {param($ResetLog) $script:ipCalled=($ResetLog -match 'netsh-[a-f0-9]{32}\.txt$');[IO.File]::WriteAllText($ResetLog,'Reset completed.');[pscustomobject]@{ExitCode=0;Output='Simulated reset output'}}
   $r=Invoke-TGFParityFeatures -Key WPFFixesNetwork -Action Apply -Option 'TCP/IP zurücksetzen' -Confirmed
   Assert-True ($r.Success -and $r.Changed -and $script:ipCalled -and $r.Message -match 'Simulated reset output') ('TCP/IP dispatch failed: '+$r.Message)
+  function Invoke-TGFParityIpResetNative {param($ResetLog) [IO.File]::WriteAllText($ResetLog,'Reset failed. Access is denied.');[pscustomobject]@{ExitCode=0;Output='Reset completed.'}}
+  $r=Invoke-TGFParityFeatures -Key WPFFixesNetwork -Action Apply -Option 'TCP/IP zurücksetzen' -Confirmed
+  Assert-True (-not $r.Success -and $r.Message -match 'Zugriff verweigert') 'Native log failure hidden by zero exit code'
+  function Invoke-TGFParityIpResetNative {param($ResetLog) [pscustomobject]@{ExitCode=0;Output='Reset completed.'}}
+  $r=Invoke-TGFParityFeatures -Key WPFFixesNetwork -Action Apply -Option 'TCP/IP zurücksetzen' -Confirmed
+  Assert-True (-not $r.Success -and $r.Message -match 'Protokoll fehlt') 'Missing native log accepted'
   function Invoke-TGFParityIpResetNative {[pscustomobject]@{ExitCode=0;Output='Reset failed. Access is denied.'}}
   $r=Invoke-TGFParityFeatures -Key WPFFixesNetwork -Action Apply -Option 'TCP/IP zurücksetzen' -Confirmed
   Assert-True (-not $r.Success -and $r.Changed) 'TCP/IP log failure hidden by zero exit code'

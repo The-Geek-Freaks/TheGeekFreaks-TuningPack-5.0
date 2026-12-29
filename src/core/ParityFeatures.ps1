@@ -86,10 +86,20 @@ function Invoke-TGFParityIpReset {
   $bytes=[Text.Encoding]::UTF8.GetBytes($text);$stream.Write($bytes,0,$bytes.Length);$stream.Flush($true)
  }finally{$stream.Dispose()}
  $hasOutput=-not [string]::IsNullOrWhiteSpace($text)
- $failed=$text -match '(?i)\b(failed|error|denied|fehler|fehlgeschlagen|verweigert)\b'
+ $nativeText='';$nativeProblem=''
+ try {
+  if([IO.File]::Exists($nativeLog)){
+   Test-TGFParityNoLink $nativeLog
+   $nativeInfo=Get-Item -LiteralPath $nativeLog -Force -ErrorAction Stop
+   if($nativeInfo.PSIsContainer -or $nativeInfo.Length -gt 1048576){throw 'Windows-Protokoll ist kein reguläres Protokoll bis 1 MiB.'}
+   $nativeText=[IO.File]::ReadAllText($nativeLog)
+  }else{$nativeProblem=' Windows-Protokoll fehlt; der Ablauf kann nicht vollständig bestätigt werden.'}
+ }catch{$nativeProblem=' Windows-Protokoll konnte nicht sicher gelesen werden; der Ablauf kann nicht vollständig bestätigt werden.'}
+ $allText=$text+[Environment]::NewLine+$nativeText
+ $failed=$allText -match '(?i)\b(failed|error|denied|fehler|fehlgeschlagen|verweigert)\b'
  $logDetails=if([IO.File]::Exists($nativeLog)){' Windows-Protokoll: '+$nativeLog+'.'}else{''}
- $denied=if($r.ExitCode -ne 0 -and $text -match '(?i)access\s+is\s+denied|zugriff\s+(?:wurde\s+)?verweigert'){' Windows meldet bei mindestens einem Schritt „Zugriff verweigert“; der Reset ist unvollständig. Windows-Berechtigungen und Protokoll prüfen.'}else{''}
-  return [pscustomobject]@{Success=($r.ExitCode -eq 0 -and $hasOutput -and -not $failed);Changed=$true;Message=('TCP/IP-Reset Exitcode '+$r.ExitCode+'.'+$denied+$logDetails+' Neustart kann erforderlich sein; ein funktionierendes Netzwerk ist nicht nachgewiesen. Vollständige Windows-Ausgabe auf Fehler prüfen: '+$log+'. '+$text)}
+ $denied=if($allText -match '(?i)access\s+is\s+denied|zugriff\s+(?:wurde\s+)?verweigert'){' Windows meldet bei mindestens einem Schritt „Zugriff verweigert“; der Reset ist unvollständig. Windows-Berechtigungen und Protokoll prüfen.'}else{''}
+  return [pscustomobject]@{Success=($r.ExitCode -eq 0 -and $hasOutput -and -not $failed -and -not $nativeProblem);Changed=$true;Message=('TCP/IP-Reset Exitcode '+$r.ExitCode+'.'+$denied+$nativeProblem+$logDetails+' Neustart kann erforderlich sein; ein funktionierendes Netzwerk ist nicht nachgewiesen. Vollständige Windows-Ausgabe auf Fehler prüfen: '+$log+'. '+$text)}
 }
 function Invoke-TGFParityNfsAdmin {
  param([switch]$Apply755)

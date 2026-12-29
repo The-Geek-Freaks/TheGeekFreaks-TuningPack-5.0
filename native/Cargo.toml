@@ -7,6 +7,10 @@ publish = false
 [lib]
 crate-type = ["cdylib"]
 
+[dependencies]
+rustls = { version = "0.23.49", default-features = false, features = ["std", "ring"] }
+ureq = { version = "3.6.1", default-features = false, features = ["rustls-no-provider", "platform-verifier"] }
+
 [profile.release]
 opt-level = 2
 strip = "symbols"

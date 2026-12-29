@@ -7,6 +7,8 @@ function Get-BitLockerVolume {param($MountPoint,$ErrorAction) [pscustomobject]@{
 function Start-Process {param($FilePath,$ArgumentList,$ErrorAction) if($ArgumentList -ne '/name Microsoft.BitLockerDriveEncryption'){throw 'Wrong panel'};$script:launch++}
 function Assert-TGFWriteAccess {}
 function Test-TGFAdobeRule {param($Target) $script:rule}
+$script:adobeExists=$true
+function Test-Path {param($LiteralPath,$PathType) return $script:adobeExists}
 function Get-Item {param($LiteralPath,$ErrorAction) [pscustomobject]@{FullName=$LiteralPath;Attributes=[IO.FileAttributes]::Normal}}
 function Get-AuthenticodeSignature {param($LiteralPath) [pscustomobject]@{Status='Valid';SignerCertificate=@{Subject='CN=Acrobat, O=Adobe Inc., C=US'}}}
 function New-NetFirewallRule {param($PolicyStore,$Name,$DisplayName,$Group,$Direction,$Action,$Profile,$Enabled,$Program)
@@ -29,3 +31,10 @@ if(!$r.Success -or !$script:rule){throw "Missing firewall action $($r.Message)"}
 $r=Invoke-TGFParityPolicy $k Undo 'Acrobat 64-Bit' -Confirmed
 if(!$r.Success -or $script:rule){throw 'Rule undo'}
 'PASS selected application rule, BitLocker status, consent, postconditions and unknown application'
+
+$script:adobeExists=$false;$script:rule=$false
+$r=Invoke-TGFParityPolicy WPFTweaksBlockAdobeNet Preview 'Reader 32-Bit'
+if(!$r.Success -or $r.CanApply -ne $false -or $r.Changed -or $r.Message -notmatch 'nicht gefunden'){throw 'Missing exact target not explained'}
+$r=Invoke-TGFParityPolicy WPFTweaksBlockAdobeNet Apply 'Reader 32-Bit' -Confirmed
+if($r.Success -or $r.Changed -or $script:rule){throw 'Missing target created rule'}
+'PASS absent Reader target reported without substitution'

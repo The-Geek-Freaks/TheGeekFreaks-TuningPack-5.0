@@ -140,7 +140,13 @@ function Get-TGFParityAppxUndoCheck {
  param($Entry,$Record)
  if(!$Record -or $Record.State -cne 'removed'){return @{Available=$false;Reason='Kein bestätigter eigener Entfernungsbeleg vorhanden.'}}
  $current=@(Get-TGFParityRegistered -Scope 'Aktuelles Konto'|Where-Object {$_.Name -ceq $Entry.id -and -not $_.IsResourcePackage})
- if($current.Count){return @{Available=$false;Reason='Das aktuelle Konto enthält bereits eine Paketversion; automatische Rücknahme gesperrt.'}}
+ if($current.Count){
+  if(@($current|Where-Object {$_.PackageFullName -ceq $Record.Package}).Count -eq 1 -and ($Record.Version -ne 2 -or $Record.Identities -ceq (Get-TGFParityAppxIdentities $Entry $current))){
+   $checked=@(Test-TGFParityRegistered -Entry $Entry -All @(Get-TGFParityRegistered -Scope 'Aktuelles Konto'))
+   if($checked.Count -eq 1 -and $checked[0].PackageFullName -ceq $Record.Package){return @{Available=$true;AlreadyRegistered=$true;Reason='Ursprüngliches Paket ist bereits registriert; nur den eigenen Beleg abschließen.'}}
+  }
+  return @{Available=$false;Reason='Das aktuelle Konto enthält bereits eine andere Paketversion; automatische Rücknahme gesperrt.'}
+ }
  $all=@(Get-TGFParityRegistered -Scope 'Alle Konten')
  $same=@($all|Where-Object {$_.Name -ceq $Entry.id -and -not $_.IsResourcePackage})
  if(!$same.Count){return @{Available=$false;Reason='Die ursprüngliche Paketversion ist im Inventar aller Konten nicht nachweisbar.'}}
@@ -177,10 +183,14 @@ function Invoke-TGFParityAppx {
    if(!$held){throw 'Eine andere App-Verwaltung läuft.'}
    $undo=if($Option -ceq 'Aktuelles Konto'){Read-TGFParityAppxUndo $entry}else{$null}
    $undoCheck=if($undo){Get-TGFParityAppxUndoCheck -Entry $entry -Record $undo}else{@{Available=$false;Reason='Kein bestätigter eigener Entfernungsbeleg vorhanden.'}}
-   $undoToken=if($undo){$undo.Sid+'|'+$undo.Package+'|'+$undo.Identities+'|'+$undo.State+'|'+$undoCheck.Available}else{''}
+   $undoToken=if($undo){$undo.Sid+'|'+$undo.Package+'|'+$undo.Identities+'|'+$undo.State+'|'+$undoCheck.Available+'|'+[bool]$undoCheck.AlreadyRegistered}else{''}
    if($Action -eq 'Undo'){
     if(!$undoCheck.Available){throw $undoCheck.Reason}
     if(!$PreviewToken -or $PreviewToken -cne $undoToken){throw 'Rücknahmevorschau ist nicht mehr aktuell.'}
+    if($undoCheck.AlreadyRegistered){
+     Remove-TGFParityAppxUndo $entry
+     return [pscustomobject]@{Success=$true;Changed=$true;Message='Ursprüngliches Paket bereits registriert; eigener Rücknahmebeleg abgeschlossen. App-Daten und Bereitstellung wurden nicht wiederhergestellt.'}
+    }
     $changed=$true
     $null=Add-AppxPackage -RegisterByFamilyName -MainPackage $undo.Package -ErrorAction Stop
     $after=@(Get-TGFParityRegistered -Scope 'Aktuelles Konto')

@@ -281,5 +281,16 @@
   "PRÜFERGEBNISSE": "TEST RESULTS",
   "Für Änderungen gesperrt.": "Blocked for changes.",
   "Keine statischen Zielwerte": "No static target values",
-  "Externer Nachweis geladen. Herkunft nicht authentifiziert.": "External evidence loaded. Its origin is not authenticated."
+  "Externer Nachweis geladen. Herkunft nicht authentifiziert.": "External evidence loaded. Its origin is not authenticated.",
+  "Diagnosedienst": "Diagnostic service",
+  "Falsch bezeichnet": "Misleading name",
+  "Manuelle Anleitung": "Manual instructions",
+  "Nur zur Fehlersuche": "Troubleshooting only",
+  "Richtlinie": "Policy",
+  "Sammelwert": "Combined value",
+  "Sensorhinweis": "Sensor information",
+  "Windows-Vorlage {0}. Eine Leistungssteigerung ist dadurch nicht belegt.": "Windows template {0}. No performance gain has been demonstrated.",
+  "Windows behandelt den Wert 0 bei SystemResponsiveness wie 20. Die versprochene Freigabe der reservierten CPU-Zeit tritt so nicht ein. Für die hohe Klasse behandelt Windows die Aufgabenpriorität als 2. Die kombinierte Aktion enthält zusätzlich weitere Änderungen und wird als Ganzes gesperrt.": "Windows treats a SystemResponsiveness value of 0 as 20. It does not release the reserved CPU time. Windows treats task priority as 2 for the High scheduling category. This combined action affects other settings and is blocked as a whole.",
+  "Microsoft führt GPU Priority und SFIO Priority bei MMCSS als ungenutzt. Für die hohe Klasse behandelt Windows die Aufgabenpriorität als 2. Die kombinierte Aktion enthält zusätzlich weitere Änderungen und wird als Ganzes gesperrt.": "Microsoft lists GPU Priority and SFIO Priority as unused by MMCSS. Windows treats task priority as 2 for the High scheduling category. This combined action affects other settings and is blocked as a whole.",
+  "Windows behandelt den Wert 0 bei SystemResponsiveness wie 20. Die versprochene Freigabe der reservierten CPU-Zeit tritt so nicht ein. Microsoft führt GPU Priority und SFIO Priority bei MMCSS als ungenutzt. Für die hohe Klasse behandelt Windows die Aufgabenpriorität als 2. Die kombinierte Aktion enthält zusätzlich weitere Änderungen und wird als Ganzes gesperrt.": "Windows treats a SystemResponsiveness value of 0 as 20. It does not release the reserved CPU time. Microsoft lists GPU Priority and SFIO Priority as unused by MMCSS. Windows treats task priority as 2 for the High scheduling category. This combined action affects other settings and is blocked as a whole."
 }

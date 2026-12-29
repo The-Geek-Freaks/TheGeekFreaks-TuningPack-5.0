@@ -5,7 +5,7 @@ function Get-TGFDohEndpoints {
   [pscustomobject]@{Id='Cloudflare';Name='Cloudflare';Uri='https://cloudflare-dns.com/dns-query';Purpose='Ungefiltert';Source='https://developers.cloudflare.com/1.1.1.1/encryption/dns-over-https/make-api-requests/'}
   [pscustomobject]@{Id='Google';Name='Google';Uri='https://dns.google/dns-query';Purpose='Ungefiltert';Source='https://developers.google.com/speed/public-dns/docs/doh/'}
   [pscustomobject]@{Id='Quad9';Name='Quad9';Uri='https://dns.quad9.net/dns-query';Purpose='Malwarefilter';Source='https://docs.quad9.net/services/'}
-  [pscustomobject]@{Id='DNSSB';Name='DNS.SB';Uri='https://doh.dns.sb/dns-query';Purpose='Ungefiltert';Source='https://dns.sb/faq/'}
+  [pscustomobject]@{Id='DNSSB';Name='DNS.SB';Uri='https://doh.dns.sb/dns-query';Purpose='Ungefiltert';Source='https://dns.sb/doh/'}
   [pscustomobject]@{Id='AdGuard';Name='AdGuard DNS';Uri='https://dns.adguard-dns.com/dns-query';Purpose='Werbefilter';Source='https://adguard-dns.io/en/public-dns.html'}
   [pscustomobject]@{Id='ControlD';Name='Control D';Uri='https://freedns.controld.com/p0';Purpose='Ungefiltert';Source='https://docs.controld.com/docs/free-dns'}
  )
@@ -80,7 +80,8 @@ function Get-TGFDohWebError {
  $e=$Exception
  while($e){
   if($e -is [Net.WebException]){
-   if($e.Status -eq [Net.WebExceptionStatus]::SecureChannelFailure -or $e.Status -eq [Net.WebExceptionStatus]::TrustFailure){return 'TLS-Fehler: Windows Secure Channel oder Zertifikatsprüfung fehlgeschlagen.'}
+   if($e.Status -eq [Net.WebExceptionStatus]::SecureChannelFailure){return 'TLS-Fehler: SecureChannelFailure; TLS-Aushandlung fehlgeschlagen. Ursache prüfen.'}
+   if($e.Status -eq [Net.WebExceptionStatus]::TrustFailure){return 'TLS-Fehler: TrustFailure; Zertifikatsprüfung fehlgeschlagen. Ursache prüfen.'}
    $response=$e.Response
    try{if($response -and $null -ne $response.StatusCode){return ('HTTP '+[int]$response.StatusCode)}}finally{if($response){$response.Dispose()}}
    return ('HTTPS '+$e.Status)
@@ -89,10 +90,52 @@ function Get-TGFDohWebError {
  }
  return ('Fehler: '+$Exception.Message)
 }
+function Test-TGFDnsSbNativeRequired {
+ return [Environment]::OSVersion.Version.Build -lt 22000
+}
+function Initialize-TGFDnsSbNative {
+ if(!('TGF.NativeEngine' -as [type])){
+  Add-Type -Path @((Join-Path $PSScriptRoot 'NativeStamp.cs'),(Join-Path $PSScriptRoot 'NativeBridge.cs'),(Join-Path $PSScriptRoot 'FrameReader.cs')) -ErrorAction Stop
+ }
+ [TGF.NativeEngine]::Initialize($PSScriptRoot)
+}
+function Start-TGFDnsSbNativeTask {
+ param([string]$Domain,[int]$TimeoutMs)
+ return [TGF.NativeEngine]::QueryDnsSb($Domain,$TimeoutMs)
+}
+function Invoke-TGFDnsSbNative {
+ param([string]$Domain,[int]$TimeoutMs,[hashtable]$Sync)
+ if($Sync.CancelRequested){throw [OperationCanceledException]::new('DoH-Messung abgebrochen.')}
+ try{
+  Initialize-TGFDnsSbNative
+  $watch=[Diagnostics.Stopwatch]::StartNew()
+  $task=Start-TGFDnsSbNativeTask $Domain $TimeoutMs
+  Wait-TGFDohAsync -Async $task -Watch $watch -TimeoutMs $TimeoutMs -Sync $Sync
+  if($task.IsFaulted){throw $task.Exception.GetBaseException()}
+  if($task.IsCanceled){throw [OperationCanceledException]::new('DoH-Messung abgebrochen.')}
+  $bytes=$task.Result
+  $watch.Stop()
+  if($bytes -isnot [byte[]] -or $bytes.Length -lt 12 -or $bytes.Length -gt 4096){throw 'Ungültige DNS.SB-Antwortgröße.'}
+  $status=[TGF.DnsProbe]::Check($bytes,0,$Domain,1)
+  return [pscustomobject]@{Domain=$Domain;Status=$status;Ms=if($status -eq 'OK'){[math]::Round($watch.Elapsed.TotalMilliseconds,3)}else{$null}}
+ }catch [OperationCanceledException]{throw}
+ catch [TimeoutException]{return [pscustomobject]@{Domain=$Domain;Status='Timeout';Ms=$null}}
+ catch{
+  $err=$_.Exception.GetBaseException()
+  $status=switch($err.NativeErrorCode){
+   12002 {'Timeout'}
+   12030 {'DNS.SB · HTTPS connection or certificate validation failed'}
+   12152 {'DNS.SB · Invalid HTTP response or content type'}
+   default {'DNS.SB · '+$err.Message}
+  }
+  return [pscustomobject]@{Domain=$Domain;Status=$status;Ms=$null}
+ }
+}
 function Invoke-TGFDohQuery {
  param([Parameter(Mandatory)]$Endpoint,[Parameter(Mandatory)][string]$Domain,[ValidateRange(500,10000)][int]$TimeoutMs=4000,[hashtable]$Sync=@{})
  $known=@(Get-TGFDohEndpoints|Where-Object {$_.Id -ceq $Endpoint.Id -and $_.Uri -ceq $Endpoint.Uri})
  if($known.Count -ne 1){throw 'DoH-Ziel nicht auf der festen Anbieterliste.'}
+ if($known[0].Id -ceq 'DNSSB' -and (Test-TGFDnsSbNativeRequired)){return Invoke-TGFDnsSbNative -Domain $Domain -TimeoutMs $TimeoutMs -Sync $Sync}
  if($known[0].Id -ceq 'Quad9'){return Invoke-TGFDohQuad9 -Domain $Domain -TimeoutMs $TimeoutMs -Sync $Sync}
  $packet=New-TGFDohPacket -Domain $Domain
  $encoded=[Convert]::ToBase64String($packet).TrimEnd('=').Replace('+','-').Replace('/','_')
@@ -149,6 +192,6 @@ function Start-TGFDohBenchmark {
   $complete=@($rows|Where-Object Eligible|Sort-Object MedianMs)
   $suspicious=@($rows|Where-Object {@($_.Samples|Where-Object Status -eq 'PrivateAddress').Count -gt 0}).Count -gt 0
   $summary=if($suspicious){'DoH: Private Antwort auf öffentlichen Testnamen; keine Rangfolge. Split-DNS oder Filter sind mögliche Ursachen.'}elseif(-not $complete.Count){'DoH: Kein Anbieter beantwortete alle fünf Kontrollnamen positiv.'}elseif($complete.Count -gt 1 -and ($complete[1].MedianMs-$complete[0].MedianMs) -lt 1){'DoH: Kein klarer Zeitvorteil unter 1 ms; Filterzweck und Anbieterangaben beachten.'}else{'DoH-Vergleich: '+$complete[0].Server+' · Median '+$complete[0].MedianMs+' ms; nur fünf öffentliche Namen.'}
-  return [pscustomobject]@{Schema='tgf-doh-v1';Summary=$summary;Results=$rows;Domains=$domains;Requests=$Sync.Total;Answered=(@($rows|Measure-Object -Property Received -Sum)[0].Sum);Note='HTTPS mit Windows-Zertifikatsprüfung und Systemproxy; Quad9 nutzt WinHTTP HTTP/2 ohne automatische Anmeldung. Ein abgelaufener WinHTTP-Auftrag kann kurz intern auslaufen. Der Systemresolver kann die DoH-Hostnamen auflösen. Je Abfrage eine neue Verbindung. TLS-Sitzungen kann Windows wiederverwenden. Zeiten nicht mit UDP-Ranking vergleichbar. Filterwirkung und Datenschutz werden nicht geprüft.'}
+  return [pscustomobject]@{Schema='tgf-doh-v1';Summary=$summary;Results=$rows;Domains=$domains;Requests=$Sync.Total;Answered=(@($rows|Measure-Object -Property Received -Sum)[0].Sum);Note='HTTPS mit Windows-Zertifikatsprüfung. DNS.SB nutzt unter Windows 10 Rustls für TLS 1.3 und erfordert eine direkte Verbindung. Quad9 nutzt WinHTTP HTTP/2 ohne automatische Anmeldung. Ein abgelaufener WinHTTP-Auftrag kann kurz intern auslaufen. Der Systemresolver kann die DoH-Hostnamen auflösen. Je Abfrage eine neue Verbindung. TLS-Sitzungen kann Windows wiederverwenden. Zeiten nicht mit UDP-Ranking vergleichbar. Filterwirkung und Datenschutz werden nicht geprüft.'}
  }finally{if($held){$mutex.ReleaseMutex()};$mutex.Dispose()}
 }

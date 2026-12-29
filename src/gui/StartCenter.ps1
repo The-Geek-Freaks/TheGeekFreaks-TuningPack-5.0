@@ -14,7 +14,7 @@ function Read-TGFSelectionProfile {
         $used[$id] = $true
     }
     # Never carry external commands, machine identifiers or runtime parameters into a plan.
-    return @{ name=$source.name; tweaks=@($source.tweaks); descriptionDE="Geöffnetes Profil · $($source.name) · Nur passende Änderungen sind auswählbar." }
+    return @{ name=$source.name; tweaks=@($source.tweaks); description="Opened profile · $($source.name) · Only compatible changes can be selected."; descriptionDE="Geöffnetes Profil · $($source.name) · Nur passende Änderungen sind auswählbar." }
 }
 
 function Show-TGFStartCenter {
@@ -83,10 +83,10 @@ function Show-TGFStartCenter {
         $view.Detail.Text = $row.Detail
         if ($row.QualityLabel -and $row.QualityReason -ne $row.Description) {
             $view.Detail.Text += [Environment]::NewLine + [Environment]::NewLine + $row.QualityLabel + [Environment]::NewLine + $row.QualityReason
-            if ($row.CanonicalId -and $row.CanonicalId -ne $row.Id) { $view.Detail.Text += [Environment]::NewLine + "Haupteintrag: $($row.CanonicalId)" }
+            if ($row.CanonicalId -and $row.CanonicalId -ne $row.Id) { $view.Detail.Text += [Environment]::NewLine + $(if($inEnglish){"Primary entry · $($row.CanonicalId)"}else{"Haupteintrag · $($row.CanonicalId)"}) }
         }
         if ($row.Tweak.Quality.SourceUrl -match '^https://') {
-            $view.Detail.Text += [Environment]::NewLine + [Environment]::NewLine + 'Quelle · ' + $row.Tweak.Quality.SourceUrl
+            $view.Detail.Text += [Environment]::NewLine + [Environment]::NewLine + $(if($inEnglish){'Source · '}else{'Quelle · '}) + $row.Tweak.Quality.SourceUrl
         }
         $link = $links[[string]$row.Category]
         if ($row.Id -like 'TGF-NEW-DO-*') { $link = 'ms-settings:delivery-optimization' }
@@ -129,7 +129,7 @@ function Show-TGFStartCenter {
             'Pro' { 'Im Profi-Modus einzeln prüfen. Eine vollständige Rücknahme ist nicht garantiert.' }
             'OS' { 'Für diesen Windows-Build oder diese Edition nicht vorgesehen.' }
             'Unavailable' { 'Dienst oder Voraussetzung fehlt auf diesem System.' }
-            'Ready' { if ($row.Id -match '^TGF-(52|PLUS|PLAY|RES|NEW)-') { $row.Tweak.NotesDE } elseif ($row.Reboot) { 'Abmeldung oder Neustart erforderlich.' } else { 'Originalwerte werden beim Anwenden gesichert.' } }
+            'Ready' { if ($row.Id -match '^TGF-(52|PLUS|PLAY|RES|NEW)-') { if($inEnglish){$row.Tweak.Notes}else{$row.Tweak.NotesDE} } elseif ($row.Reboot) { 'Abmeldung oder Neustart erforderlich.' } else { 'Originalwerte werden beim Anwenden gesichert.' } }
             default { '' }
         }
         Update-TGFSelectionInfo
@@ -249,7 +249,8 @@ function Show-TGFStartCenter {
             $view.SystemName.Text = "$($info.OSName) · Build $($info.OSBuild)"
             $view.Hardware.Text = "$($info.CPU)  ·  $($info.GPU)  ·  $($info.RAM) GB RAM"
             $view.Hardware.ToolTip = $view.Hardware.Text
-            $view.Summary.Text = "$($state.Items.Count) Einträge   ·   $(@($state.Items | Where-Object CanApply).Count) bereit"
+            $template='{0} Einträge   ·   {1} bereit'
+            $view.Summary.Text = ($(if($inEnglish){[TgfLanguage]::Text($template)}else{$template}) -f $state.Items.Count,@($state.Items | Where-Object CanApply).Count)
             $view.Profiles.IsEnabled = $true
             $view.Import.IsEnabled = $true
             $view.Search.IsEnabled = $true
@@ -266,7 +267,8 @@ function Show-TGFStartCenter {
                 $state.Profiles['imported']=$received
                 $state.ImportedItem=[Windows.Controls.ListBoxItem]::new()
                 $state.ImportedItem.Tag='imported'
-                $state.ImportedItem.Content='Online-Profil'
+                $state.ImportedItem.Content=if($inEnglish){'Online profile'}else{'Online-Profil'}
+                $state.ImportedItem.ToolTip=$received.name
                 $null=$view.Profiles.Items.Add($state.ImportedItem)
                 $view.Profiles.SelectedItem=$state.ImportedItem
                 $view.Profiles.ScrollIntoView($state.ImportedItem)
@@ -479,6 +481,7 @@ function Show-TGFStartCenter {
         $item = [Windows.Controls.ListBoxItem]::new()
         $item.Tag = $key
         $item.Content = if($inEnglish){[TgfLanguage]::Text($labels[$key])}else{$labels[$key]}
+        $item.ToolTip=$item.Content
         if ($key -eq 'GamingLight') { $item.Margin = '0,14,0,1' }
         $null = $view.Profiles.Items.Add($item)
     }

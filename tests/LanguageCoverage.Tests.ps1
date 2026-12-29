@@ -10,6 +10,29 @@ try{
  . (Join-Path $root 'src\core\TweakEngine.ps1') -ReadOnly
  . (Join-Path $root 'src\core\WinUtilActions.ps1')
  [TgfLanguage]::Override('en')
+ # Cover each newly inventoried static label and dynamically assigned status.
+ $coverage=Get-Content -LiteralPath (Join-Path $root 'src\i18n\coverage.en.json') -Raw -Encoding UTF8|ConvertFrom-Json
+ $coverageProperties=@($coverage.PSObject.Properties)
+ if($coverageProperties.Count -ne 74){throw "Unexpected coverage inventory size: $($coverageProperties.Count)"}
+ foreach($property in $coverageProperties){
+  if([TgfLanguage]::Text($property.Name) -cne [string]$property.Value){throw "Missing or conflicting English text: $($property.Name)"}
+ }
+ [TgfLanguage]::Override('de')
+ foreach($property in $coverageProperties){if([TgfLanguage]::Text($property.Name) -cne $property.Name){throw "German text changed: $($property.Name)"}}
+ [TgfLanguage]::Override('en')
+ $userPath='C:\Temp\Alternative Quelle prüfen\{0}.json'
+ if([TgfLanguage]::Text($userPath) -cne $userPath){throw 'User path modified by translation'}
+ $format=[TgfLanguage]::Text('{0} Einträge   ·   {1} bereit')
+ if(($format -f 'C:\Users\Test {unsafe}',7) -cne 'C:\Users\Test {unsafe} entries   ·   7 ready'){throw 'Dynamic value changed during interpolation'}
+ if([TgfLanguage]::Text('13 Einträge') -notmatch '^13 (entries|items)$'){throw 'Count-prefixed label not translated'}
+ if([TgfLanguage]::Text('UserName Einträge') -cne 'UserName Einträge'){throw 'A user name was treated as a count'}
+ $statuses=@(Get-ChildItem (Join-Path $root 'src\i18n') -Filter '*-status.en.json')
+ foreach($file in $statuses){
+  $map=Get-Content $file.FullName -Raw -Encoding UTF8|ConvertFrom-Json
+  foreach($label in $map.PSObject.Properties){
+   if([TgfLanguage]::Text($label.Name) -cne $label.Value){throw "Status text mismatch in $($file.Name) / $($label.Name)"}
+  }
+ }
  $entries=@(Get-TGFParityCatalog)
  $variants=0
  foreach($entry in $entries){
@@ -23,6 +46,15 @@ try{
  if($variants -ne 314 -or $entries.Count -ne 120){throw "Unexpected action count $variants"}
  $catalog=@(Get-TGFTweakCatalog)
  if($catalog.Count -ne 1694 -or @($catalog|Where-Object {!$_.Name -or !$_.Description}).Count){throw 'Missing English catalog fields'}
+ $quality=@($catalog|ForEach-Object {$_.Quality.Label;$_.Quality.Reason}|Where-Object {$_}|Sort-Object -Unique)
+ foreach($label in $quality){
+  if([TgfLanguage]::Text($label) -ceq $label){throw "Untranslated catalog quality label: $label"}
+ }
+ . (Join-Path $root 'src\core\Planner.ps1')
+ $sample=@($catalog|Where-Object Id -eq 'TGF-52-DRAGX')
+ if($sample.Count -ne 1){throw 'Missing import sample'}
+ $row=Get-TGFPlanRows -Catalog $sample -Compatibility @{Success=$true} -ActiveIds @() -TargetOwners @{} -Language en
+ if($row.RiskLabel -cne 'Low' -or $row.QualityLabel -match 'Wirkung' -or $row.QualityReason -match 'Leistung'){throw 'Imported profile shows German risk or evidence in English'}
  foreach($view in 'AppQueueView','WinUtilActionsView','WindowsFeaturesView','RegistryBackupView'){
   . (Join-Path $root "src\gui\$view.ps1")
  }

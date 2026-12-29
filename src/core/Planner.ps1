@@ -4,6 +4,7 @@ function Get-TGFPlanRows {
     [CmdletBinding()]
     param([array]$Catalog, [hashtable]$Compatibility, [string[]]$ActiveIds, [hashtable]$TargetOwners, [string]$Language = 'de')
     $de = $Language -eq 'de'
+    $translate = !$de -and ('TgfLanguage' -as [type]) -and [TgfLanguage]::English
     $active = @{}
     foreach ($id in $ActiveIds) { $active[$id] = $true }
     if ($null -eq $TargetOwners) { $TargetOwners = Get-TGFActiveTargets -Catalog $Catalog -ActiveIds $ActiveIds }
@@ -49,7 +50,7 @@ function Get-TGFPlanRows {
                 $current = $serviceMap[$service.Name]
                 if ($current -and !(Test-TGFServiceStopSupported $current) -and !$active[$id]) {
                     $state='Unavailable'
-                    $detail += "$($service.Name) · Der Dienst akzeptiert derzeit keinen Stopp."
+                    $detail += if($de){"$($service.Name) · Der Dienst akzeptiert derzeit keinen Stopp."}else{"$($service.Name) · This service cannot be stopped right now."}
                 } elseif ($current) {
                     $state = if ($current.State -eq 'Stopped' -and $current.StartMode -eq $service.StartupType) { 'Set' } else { 'Ready' }
                     $detail += "$($service.Name)    $($current.State) / $($current.StartMode) → Stopped / $($service.StartupType)"
@@ -62,10 +63,10 @@ function Get-TGFPlanRows {
                 $detail += $task.Path
                 if (!$taskState -or $taskState.Running) {
                     $state='Unavailable'
-                    $detail += if($taskState){'Aufgabe läuft.'}else{'Aufgabe fehlt.'}
+                    $detail += if($taskState){if($de){'Aufgabe läuft.'}else{'Task is running.'}}elseif($de){'Aufgabe fehlt.'}else{'Task is missing.'}
                 } else {
                     $state=if($taskState.Enabled){'Ready'}else{'Set'}
-                    $detail += if($taskState.Enabled){'Aktiviert → deaktiviert'}else{'Bereits deaktiviert'}
+                    $detail += if($taskState.Enabled){if($de){'Aktiviert → deaktiviert'}else{'Enabled → disabled'}}elseif($de){'Bereits deaktiviert'}else{'Already disabled'}
                     $supported=$true
                 }
             } elseif ($power = Get-TGFPowerTargetPlan $command) {
@@ -103,9 +104,9 @@ function Get-TGFPlanRows {
         } catch { $state = 'Unavailable'; $detail += $_.Exception.Message }
         if (-not $tweak.IsApplicable()) {
             $state = 'OS'
-            if ($tweak.MinBuild) { $detail += "Ab Windows-Build $($tweak.MinBuild)" }
-            if ($tweak.MinRevision) { $detail += "Ab Revision $($tweak.MinRevision) auf den Builds $($tweak.RevisionBuilds -join ', ')" }
-            if ($tweak.Editions) { $detail += 'Editionen: ' + ($tweak.Editions -join ', ') }
+            if ($tweak.MinBuild) { $detail += if($de){"Ab Windows-Build $($tweak.MinBuild)"}else{"Requires Windows build $($tweak.MinBuild) or later"} }
+            if ($tweak.MinRevision) { $detail += if($de){"Ab Revision $($tweak.MinRevision) auf den Builds $($tweak.RevisionBuilds -join ', ')"}else{"Requires revision $($tweak.MinRevision) or later on builds $($tweak.RevisionBuilds -join ', ')"} }
+            if ($tweak.Editions) { $detail += $(if($de){'Editionen: '}else{'Editions: '}) + ($tweak.Editions -join ', ') }
         }
         elseif (-not $Compatibility.Success -or -not $check.Safe) { $state = 'Conflict'; $detail += $check.Reasons }
         elseif ($supported -and ($risk -eq 'Experimental' -or $tweak.Recommendation -eq 'NotRecommended' -or
@@ -114,7 +115,7 @@ function Get-TGFPlanRows {
         $canUndo = $supported -and $active.ContainsKey($id)
         foreach ($key in $targetKeys) {
             if ($TargetOwners[$key] -and $TargetOwners[$key] -ne $id) {
-                $detail += "Dieses Ziel gehört zu $($TargetOwners[$key]). Zuerst diesen Eintrag zurücknehmen."
+                $detail += if($de){"Dieses Ziel gehört zu $($TargetOwners[$key]). Zuerst diesen Eintrag zurücknehmen."}else{"Undo $($TargetOwners[$key]) first. It controls this setting."}
                 $state = 'Conflict'
             }
         }
@@ -136,15 +137,30 @@ function Get-TGFPlanRows {
                 'Blocked' { 'Gesperrt' } 'Missing' { 'Ohne Sicherung' } 'Ready' { 'Bereit' } 'Set' { 'Bereits gesetzt' } 'Conflict' { 'Konflikt' } 'Active' { 'Im Journal' }
                 'OS' { 'Version / Edition' } 'Unavailable' { 'Nicht verfügbar' } 'Manual' { 'Anleitung' } default { 'Profi-Modus' }
             }
-        } else { $state }
+        } else {
+            switch($state){
+                'Missing' {'No backup'} 'Set' {'Already set'} 'Active' {'In journal'}
+                'OS' {'Version / edition'} 'Pro' {'Advanced mode'} 'Manual' {'Guide'} default {$state}
+            }
+        }
+        $qualityLabel=$tweak.Quality.Label
+        $qualityReason=$tweak.Quality.Reason
+        if($translate){
+            $qualityLabel=[TgfLanguage]::Text($qualityLabel)
+            $qualityReason=[TgfLanguage]::Text($qualityReason)
+        }
         [pscustomobject]@{
-            Id = $id; Name = $name; Description = if ($tweak.Quality.Blocked -and $tweak.Quality.Reason) { $tweak.Quality.Reason } else { $description }; Category = $tweak.Category; Risk = $risk
+            Id = $id; Name = $name; Description = if ($tweak.Quality.Blocked -and $qualityReason) { $qualityReason } else { $description }; Category = $tweak.Category; Risk = $risk
             Mark = ''
-            RiskLabel = switch ($risk) { 'Safe' { 'Niedrig' } 'Fast' { 'Erhöht' } default { 'Hoch' } }
+            RiskLabel = if($de){
+                switch ($risk) { 'Safe' { 'Niedrig' } 'Fast' { 'Erhöht' } default { 'Hoch' } }
+            }else{
+                switch ($risk) { 'Safe' { 'Low' } 'Fast' { 'Elevated' } default { 'High' } }
+            }
             State = $state; Status = $word; Kind = $kind; CanApply = ($state -eq 'Ready' -and $supported)
             CanUndo = $canUndo; Targets = $targetKeys; Reboot = $tweak.RequiresReboot
             Detail = ($detail -join [Environment]::NewLine); Tweak = $tweak
-            QualityLabel = $tweak.Quality.Label; QualityReason = $tweak.Quality.Reason
+            QualityLabel = $qualityLabel; QualityReason = $qualityReason
             CanonicalId = $tweak.Quality.CanonicalId
             SearchText = "$id $($tweak.Quality.Label) $($tweak.Quality.Siblings -join ' ') $($tweak.Name) $($tweak.NameDE) $($tweak.Tags -join ' ') $($tweak.Category) $description"
         }

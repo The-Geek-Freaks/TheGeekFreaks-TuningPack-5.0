@@ -18,6 +18,8 @@ function ConvertTo-TGFActionText {
    'Ein Neustart ist erforderlich; entfernte Erweiterungen können nicht automatisch wiederhergestellt werden.'='Restart required. Removed extensions cannot be restored automatically.'
    'TCP/IP-Reset Exitcode '='TCP/IP reset returned '
    'Windows meldet bei mindestens einem Schritt „Zugriff verweigert“; der Reset ist unvollständig. Windows-Berechtigungen und Protokoll prüfen.'='Windows denied access during at least one step. The reset is incomplete. Check Windows permissions and the log.'
+   'Windows-Protokoll fehlt; der Ablauf kann nicht vollständig bestätigt werden.'='Windows did not create its log. The reset could not be fully verified.'
+   'Windows-Protokoll konnte nicht sicher gelesen werden; der Ablauf kann nicht vollständig bestätigt werden.'='The Windows log could not be read safely. The reset could not be fully verified.'
    'Windows-Protokoll: '='Windows log: '
    'Neustart kann erforderlich sein; ein funktionierendes Netzwerk ist nicht nachgewiesen. Vollständige Windows-Ausgabe auf Fehler prüfen: '='A restart may be required. Connectivity is unconfirmed. Check the full Windows output for errors: '
   }
@@ -39,6 +41,8 @@ function ConvertTo-TGFActionText {
    'Betrifft das aktuelle Konto. App-Daten können verloren gehen.'='Affects the current account. App data may be lost.'
    'Inventar ist keine Sicherung der App-Daten. WinUtil-Zusatzaktionen werden nicht übernommen. Rücknahme:'='Inventory is not an app data backup. Additional WinUtil actions are not included. Undo:'
    'Kein bestätigter eigener Entfernungsbeleg vorhanden.'='No confirmed removal record exists for this account.'
+   'Das aktuelle Konto enthält bereits eine andere Paketversion; automatische Rücknahme gesperrt.'='Another version is already installed in this account. Automatic undo is blocked.'
+   'Ursprüngliches Paket ist bereits registriert; nur den eigenen Beleg abschließen.'='The original package is already registered. Only the local removal record will be closed.'
    'Das aktuelle Konto enthält bereits eine Paketversion; automatische Rücknahme gesperrt.'='The current account already has a package version; automatic undo is blocked.'
    'Die ursprüngliche Paketversion ist im Inventar aller Konten nicht nachweisbar.'='The original package version is not found in the all-accounts inventory.'
    'Eine andere Paketversion ist vorhanden; automatische Rücknahme gesperrt.'='A different package version is present; automatic undo is blocked.'
@@ -68,7 +72,7 @@ function Show-TGFWinUtilActions {
  $w.MinHeight=[Math]::Min($w.MinHeight,$area.Height);$w.MinWidth=[Math]::Min($w.MinWidth,$area.Width)
  $w.MaxHeight=$area.Height;$w.MaxWidth=$area.Width
  $u=@{}
- foreach($n in 'Count','Navigation','Search','Group','Choices','Scope','Heading','Info','OptionLabel','Option','ChooseFile','Reinstall','Warning','Result','Code','Preview','Apply','Undo','Explorer','Refresh','RestartExplorer','Status','Busy'){
+ foreach($n in 'Count','Navigation','Search','Group','Choices','Scope','Heading','Info','OptionLabel','Option','ChooseFile','Reinstall','NetworkRecovery','Warning','Result','Code','Preview','Apply','Undo','Explorer','Refresh','RestartExplorer','Status','Busy'){
   $u[$n]=$w.FindName($n);if(!$u[$n]){throw "Fehlendes Steuerelement $n"}
  }
  $s=@{Entry=$null;Option='';Worker=$null;Ticket=$null;Pending='';Prompt=$false;InSelection=$false}
@@ -85,7 +89,9 @@ function Show-TGFWinUtilActions {
   'paint-fill'='Paint · Generatives Füllen deaktivieren'
   'paint-image'='Paint · Bildersteller deaktivieren'
   'ai-page'='KI-Seite in den Einstellungen ausblenden';'coreai'='CoreAI entfernen, falls Windows dies erlaubt';'office-allusers'='Microsoft 365 Copilot für alle Benutzer entfernen';current='Aktuelles Konto';allusers='Alle Benutzerkonten';'copilot-allusers'='Copilot für alle Benutzer entfernen';download='Von O&O herunterladen und nach Signaturprüfung öffnen';copilot='Copilot im aktuellen Konto entfernen';notepad='KI-Funktionen im Windows-Editor deaktivieren';recall='Windows Recall deaktivieren';fabric='Start des KI-Dienstes abschalten'}
- $u.Group.ItemsSource=@('Alle Bereiche','WinUtil-Vergleich (20)')+@($entries.Category|Sort-Object -Unique)+@('Vorlage · Standard','Vorlage · Minimal','Vorlage · Advanced','Vorlage · AppxDefault')
+ $groupIds=@('Alle Bereiche','WinUtil-Vergleich (20)')+@($entries.Category|Sort-Object -Unique)+@('Vorlage · Standard','Vorlage · Minimal','Vorlage · Advanced','Vorlage · AppxDefault')
+ $u.Group.DisplayMemberPath='Label'
+ $u.Group.ItemsSource=@(foreach($name in $groupIds){[pscustomobject]@{Id=$name;Label=ConvertTo-TGFActionText $name}})
  $u.Group.SelectedIndex=0
  $s.Buttons={
   $busy=$s.Prompt -or $null -ne $s.Worker
@@ -98,6 +104,7 @@ function Show-TGFWinUtilActions {
   $u.Choices.IsEnabled=!$busy
   $u.Option.IsEnabled=!$busy;$u.ChooseFile.IsEnabled=!$busy
   $u.Reinstall.IsEnabled=(!$busy -and $selected)
+  $u.NetworkRecovery.IsEnabled=(!$busy -and $selected)
   $u.Preview.IsEnabled=(!$busy -and $selected)
   $u.Apply.IsEnabled=($ready -and $s.Ticket.CanApply)
   $u.Undo.IsEnabled=($ready -and $canUndo -and $s.Ticket.HasBackup -ne $false)
@@ -109,6 +116,7 @@ function Show-TGFWinUtilActions {
  }.GetNewClosure()
  $s.Reset={
   $s.Ticket=$null
+  $u.NetworkRecovery.Visibility='Collapsed'
   $u.Result.Text=if($s.Entry){ConvertTo-TGFActionText 'Wähle „Vorschau prüfen“, um die Aktion vor der Ausführung zu kontrollieren.'}else{''}
   $u.Status.Text=(ConvertTo-TGFActionText 'Aktives Windows-Konto')+" · $([Security.Principal.WindowsIdentity]::GetCurrent().Name)   ·   "+(ConvertTo-TGFActionText 'Vorschau ohne Änderungen')
   & $s.Buttons
@@ -136,7 +144,7 @@ function Show-TGFWinUtilActions {
   & $s.Reset
  }.GetNewClosure()
  $s.Filter={
-  $term=$u.Search.Text.Trim();$filter=[string]$u.Group.SelectedItem
+  $term=$u.Search.Text.Trim();$filter=if($u.Group.SelectedIndex -ge 0){$groupIds[$u.Group.SelectedIndex]}else{''}
   $result=@(foreach($e in $entries){
    if($filter -ceq 'WinUtil-Vergleich (20)'){if(!$e.Comparison){continue}}
    elseif($filter.StartsWith('Vorlage · ')){if($filter.Substring(10) -notin $e.Presets){continue}}
@@ -223,6 +231,9 @@ function Show-TGFWinUtilActions {
    if($out.Count -ne 1 -or $out[0].Success -isnot [bool]){throw 'Ergebnis unklar. Zustand vor einer Wiederholung prüfen.'}
    $r=$out[0];$u.Result.Text=ConvertTo-TGFActionText $r.Message;$u.Result.ScrollToHome()
    if($s.Pending -eq 'Preview'){$s.Ticket=$r}
+   if($s.Pending -eq 'Apply' -and $s.Entry.Key -ceq 'WPFFixesNetwork' -and $s.Option -in 'TCP/IP zurücksetzen','Winsock und TCP/IP zurücksetzen'){
+    $u.NetworkRecovery.Visibility=if($r.Success){'Collapsed'}else{'Visible'}
+   }
    $u.Status.Text=ConvertTo-TGFActionText $(if(!$r.Success){if($r.Changed){'Nicht abgeschlossen. Mögliche Teiländerung prüfen.'}else{'Aktion nicht verfügbar. Siehe Prüfhinweis.'}}
      elseif($s.Pending -eq 'Preview'){'Vorschau abgeschlossen. Du entscheidest, ob du fortfahren möchtest.'}
      elseif($r.Changed){'Änderung ausgeführt. Vor einem weiteren Schritt erneut prüfen.'}else{'Vorgang beendet. Beachte den Ergebnistext.'})
@@ -233,6 +244,15 @@ function Show-TGFWinUtilActions {
  $u.Group.Add_SelectionChanged({& $s.Filter}.GetNewClosure())
  $u.Choices.Add_SelectionChanged({& $s.Select}.GetNewClosure())
  $u.Option.Add_SelectionChanged({if(!$s.InSelection){$s.Option=[string]$u.Option.SelectedItem.Id;& $s.Reset}}.GetNewClosure())
+ $u.NetworkRecovery.Add_Click({
+  if($s.Worker -or $s.Prompt -or $s.Entry.Key -cne 'WPFFixesNetwork' -or $u.NetworkRecovery.Visibility -ne 'Visible'){return}
+  $modern=[int](Get-ItemPropertyValue 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion' CurrentBuildNumber) -ge 22000
+  $target=if($modern){'ms-settings:network-advancedsettings'}else{'ms-settings:network-status'}
+  try{
+   Start-Process -FilePath $target -ErrorAction Stop
+   $u.Status.Text=ConvertTo-TGFActionText 'In Windows „Netzwerk zurücksetzen“ wählen. Vorher VPN, virtuelle Switches und feste IP-Einstellungen sichern. Die Bestätigung entfernt Adapter und startet den PC neu.'
+  }catch{$u.Status.Text=$_.Exception.Message}
+ }.GetNewClosure())
  $u.Reinstall.Add_Click({
   if($s.Worker -or $s.Prompt -or $s.Entry.Group -cne 'Appx' -or $s.Entry.StoreId -cnotmatch '\A[A-Z0-9]{12,16}\z'){return}
   try{
@@ -266,9 +286,11 @@ function Show-TGFWinUtilActions {
    if(!$u.Apply.IsEnabled){throw 'Freigabe'}
    $u.Option.SelectedIndex=1
    if($u.Apply.IsEnabled -or $s.Ticket){throw 'Veraltete Freigabe'}
-   $u.Search.Clear();$u.Group.SelectedItem='WinUtil-Vergleich (20)'
+   $u.Search.Text='WPFFixesNetwork'
+   if($u.NetworkRecovery.Visibility -ne 'Collapsed'){throw 'Network recovery visible before an error'}
+   $u.Search.Clear();$u.Group.SelectedIndex=[array]::IndexOf($groupIds,'WinUtil-Vergleich (20)')
    if($u.Choices.Items.Count -ne 20 -or $u.Info.Text -notmatch 'WinUtil ·'){throw 'Vergleichsfilter'}
-   $u.Group.SelectedItem='Vorlage · AppxDefault'
+   $u.Group.SelectedIndex=[array]::IndexOf($groupIds,'Vorlage · AppxDefault')
    if($u.Choices.Items.Count -ne 18){throw 'AppX-Auswahl'}
    $u.Search.Text='nichts-finden-42'
    if($u.Apply.IsEnabled -or $u.Preview.IsEnabled -or $u.Undo.IsEnabled){throw 'Leere Auswahl'}

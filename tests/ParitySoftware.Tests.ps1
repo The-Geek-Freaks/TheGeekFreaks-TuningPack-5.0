@@ -194,3 +194,50 @@ $script:template=3;$script:savedTemplate=$null;$script:templateWrites=0
  if(-not (Invoke-TGFParitySoftware -Key WPFTweaksRemoveOneDrive -Option onesync -Action Undo -Confirmed).Success -or $script:template -ne 3){throw 'Vorlagenrücknahme fehlgeschlagen'}
 }
 'PASS feste Wiederinstallation und konfliktgeschützte Dienstvorlage mit Mocks'
+
+# Guest63: Microsoft Edge may be registered through Windows Installer.
+function Get-TGFParityEdgeBrowserVersion {param($Path) '159.0.4402.70'}
+function Get-TGFParityEdgeMsiInfo {param($ProductCode) [pscustomobject]@{Name='Microsoft Edge';Publisher='Microsoft Corporation';Version='159.0.4402.70'}}
+function Test-TGFParitySignature {param($Path,$Publisher,$Product) return $Path}
+$code='{7310277B-2DEA-3F7C-A70E-987D7DB48873}'
+$msi=[pscustomobject]@{PSPath='Microsoft.PowerShell.Core\Registry::HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\'+$code;PSChildName=$code;DisplayName='Microsoft Edge';Publisher='Microsoft Corporation';NoRemove=0;DisplayVersion='159.0.4402.70';WindowsInstaller=1;UninstallString=('MsiExec.exe /X'+$code)}
+$cmd=Get-TGFParityEdgeUninstaller $msi
+if($cmd.Kind -cne 'MSI' -or $cmd.Arguments -cne ('/X'+$code+' /norestart') -or $cmd.Exe -notlike '*\msiexec.exe'){throw 'Known MSI identity rejected'}
+$msi.UninstallString+=' /quiet';try{$null=Get-TGFParityEdgeUninstaller $msi;throw 'Unvalidated MSI arguments accepted'}catch{if($_.Exception.Message -eq 'Unvalidated MSI arguments accepted'){throw}}
+$msi.UninstallString=('MsiExec.exe /X'+$code);$msi.NoRemove=1;try{$null=Get-TGFParityEdgeUninstaller $msi;throw 'NoRemove bypassed'}catch{if($_.Exception.Message -eq 'NoRemove bypassed'){throw}}
+$script:registration=$null;$script:running=$false;$script:browserExists=$false
+if(!(Get-TGFParityRemovalResult -Product Edge -ExitCode 0 -RegisteredEdgeMsi).Success){throw 'MSI success readback rejected'}
+$script:browserExists=$true;if((Get-TGFParityRemovalResult -Product Edge -ExitCode 0 -RegisteredEdgeMsi).Success){throw 'MSI browser still exists'}
+$script:browserExists=$false;$hex=Get-TGFParityRemovalResult -Product Edge -ExitCode ([int]-1978335184)
+if($hex.Success -or !$hex.Changed -or $hex.Message -notmatch '0x8A150030'){throw 'WinGet failure or hex status misreported'}
+'PASS guest63 exact MSI, protection guards, readback and WinGet error distinction'
+
+$script:packages=@([pscustomobject]@{Name='MicrosoftWindows.Client.CoreAI';PackageFullName='MicrosoftWindows.Client.CoreAI_1.0.0.0_x64__cw5n1h2txyewy';PublisherId='cw5n1h2txyewy';IsFramework=$false;IsResourcePackage=$false;NonRemovable=$true;SignatureKind='System';Dependencies=@()})
+$before=$script:calls;$ai=Invoke-TGFParitySoftware -Key WPFTweaksWindowsAI -Action Preview -Option coreai
+if($ai.Success -or $script:calls -ne $before -or $ai.Message -notmatch 'systemgeschützt'){throw 'CoreAI protection incorrectly reported'}
+'PASS CoreAI system protection is explained and preserved'
+
+$msi.NoRemove=0
+function Get-TGFParityEdgeBrowserVersion {param($Path) '1.0.0.0'}
+try{$null=Get-TGFParityEdgeUninstaller $msi;throw 'Mismatched Edge binary version accepted'}catch{if($_.Exception.Message -eq 'Mismatched Edge binary version accepted'){throw}}
+'PASS Edge MSI binary version mismatch blocked'
+
+$trace=@(
+ '00:01 [CORE] Process: winget.exe[8260], Level[1]',
+ "00:02 [CLI ] WinGet invoked with arguments: 'uninstall' '--id' 'Microsoft.Edge' '--exact' '--source' 'winget'",
+ '00:08 [CLI ] UninstallString uninstaller failed: 19',
+ '00:08 [CLI ] Terminating context: 0x8a150030 at WinGet'
+) -join [Environment]::NewLine
+if(!(Test-TGFEdgeWinGetTrace $trace 8260)){throw 'Installer success not correlated'}
+foreach($wrong in @($trace.Replace('8260','8261'),$trace.Replace('19','20'),$trace.Replace('Microsoft.Edge','Microsoft.OneDrive'),$trace.Replace('0030','0031'),($trace+[Environment]::NewLine+$trace))){
+ if(Test-TGFEdgeWinGetTrace $wrong 8260){throw 'Unrelated or ambiguous process trace accepted'}
+}
+$script:stillInstalled=$false;$script:browserActive=$false;$script:browserExists=$false
+$reconciled=Get-TGFParityRemovalResult Edge -1978335184 -WinGetSetupConfirmed
+if(!$reconciled.Success -or $reconciled.SetupExitCode -ne 19 -or $reconciled.WinGetExitCode -ne -1978335184){throw 'Live Edge removal evidence lost'}
+foreach($block in 'stillInstalled','browserActive','browserExists'){
+ Set-Variable -Scope Script -Name $block -Value $true
+ if((Get-TGFParityRemovalResult Edge -1978335184 -WinGetSetupConfirmed).Success){throw "Missing Edge verification: $block"}
+ Set-Variable -Scope Script -Name $block -Value $false
+}
+'PASS WinGet process, command, status, inventory, file and running Edge correlation'

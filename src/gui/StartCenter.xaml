@@ -29,7 +29,7 @@
                 <Setter.Value>
                     <ControlTemplate TargetType="ListBoxItem">
                         <Border x:Name="Row" Background="Transparent" Padding="12,7" CornerRadius="6">
-                            <ContentPresenter/>
+                            <TextBlock Text="{TemplateBinding Content}" TextWrapping="Wrap" FontSize="13" Foreground="{TemplateBinding Foreground}"/>
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Row" Property="Background" Value="#262530"/></Trigger>
@@ -100,7 +100,17 @@
             <DockPanel Margin="0,0,16,0">
                 <TextBlock DockPanel.Dock="Top" Text="PROFILE UND ANSICHTEN" Foreground="#A8A5BC" FontWeight="SemiBold" FontSize="11" Margin="10,10,0,11"/>
                 <Button x:Name="Import" DockPanel.Dock="Bottom" Margin="0,8,0,0" Padding="10,7" FontSize="13" Content="Profil öffnen…" ToolTip="JSON-Datei als Profil anzeigen. Es wird nichts angewendet."/>
-                <ListBox x:Name="Profiles" ScrollViewer.VerticalScrollBarVisibility="Auto" BorderThickness="0" Background="Transparent" ScrollViewer.HorizontalScrollBarVisibility="Disabled" AutomationProperties.Name="Profil auswählen"/>
+                <ListBox x:Name="Profiles" ScrollViewer.VerticalScrollBarVisibility="Auto" BorderThickness="0" Background="#131218" ScrollViewer.HorizontalScrollBarVisibility="Disabled" AutomationProperties.Name="Profil auswählen">
+                    <ListBox.Template>
+                        <ControlTemplate TargetType="ListBox">
+                            <Border Background="{TemplateBinding Background}">
+                                <ScrollViewer Focusable="False" CanContentScroll="True" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+                                    <ItemsPresenter/>
+                                </ScrollViewer>
+                            </Border>
+                        </ControlTemplate>
+                    </ListBox.Template>
+                </ListBox>
             </DockPanel>
             <Grid Grid.Column="1">
                 <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>

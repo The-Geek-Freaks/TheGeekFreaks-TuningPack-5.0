@@ -75,7 +75,7 @@ function Show-TGFTweakFacts {
   }
   $ui.List.ItemsSource=$rows.ToArray()
   if($rows.Count){$ui.List.SelectedIndex=$selected}else{$ui.Details.Text=''}
-  if($state.Catalog.Count){$ui.Status.Text="$($rows.Count) von $($state.Catalog.Count) · Filter für A oder Unterschiede zu B. Herkunft ungeprüft. Keine Leistungsmessung."}
+  if($state.Catalog.Count){$ui.Status.Text=(ConvertTo-TGFTweakViewText '{0} von {1} · Filter für A oder Unterschiede zu B. Herkunft ungeprüft. Keine Leistungsmessung.') -f $rows.Count,$state.Catalog.Count}
  }.GetNewClosure()
  $ui.ProofFilter.Add_SelectionChanged({& $filter}.GetNewClosure())
  $ui.Search.Add_TextChanged({& $filter}.GetNewClosure())

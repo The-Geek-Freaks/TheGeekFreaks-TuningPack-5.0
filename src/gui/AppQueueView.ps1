@@ -157,7 +157,8 @@ function Show-TGFAppQueue {
   $state.Selection=@{};foreach($id in $next){$state.Selection[$id]=$true};$state.Only=$true;$ui.Only.Content='Alle Apps';$ui.Search.Clear();$ui.InventoryFilter.SelectedIndex=0
   & $refresh
   $skipped=@($popup.Rows|Where-Object {-not $_.Included}).Count
-  $ui.Status.Text="App-Profil vorgemerkt · $($selected.Count) übernommen · $skipped als installiert erkannt übersprungen. Nichts installiert."
+  $template='App-Profil vorgemerkt · {0} übernommen · {1} als installiert erkannt übersprungen. Nichts installiert.'
+  $ui.Status.Text=($(if($vendorEnglish){[TgfLanguage]::Text($template)}else{$template}) -f $selected.Count,$skipped)
  }.GetNewClosure())
  $startInventory={
   param([string]$kind)
@@ -191,7 +192,8 @@ function Show-TGFAppQueue {
   $state.Selection=@{};foreach($item in $matching){$state.Selection[$item.Id]=$true}
   $ui.Action.SelectedIndex=1
   & $refresh
-  $ui.Status.Text="$($matching.Count) sichtbare Updates ausgewählt. Die vorherige Auswahl wurde ersetzt."
+  $template='{0} sichtbare Updates ausgewählt. Die vorherige Auswahl wurde ersetzt.'
+  $ui.Status.Text=($(if($vendorEnglish){[TgfLanguage]::Text($template)}else{$template}) -f $matching.Count)
  }.GetNewClosure())
  $timer.Add_Tick({
   if(-not $state.Worker){return}

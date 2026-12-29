@@ -119,6 +119,8 @@ Die Toplisten und Profilansichten bündeln Bereiche für **System**, **CPU**, **
 - Administratorrechte für entsprechend gekennzeichnete Änderungen
 - Je nach Werkzeug passende Hardware, Treiber oder weitere Komponenten. Der LAN-Durchsatztest benötigt beispielsweise eine Gegenstelle.
 
+Unter Windows 10 nutzt der HTTPS-Test für DNS.SB den mitgelieferten Rust-Kern mit TLS 1.3 und Windows-Zertifikatsprüfung. Der Test benötigt eine direkte Verbindung. Auf PCs mit vorgeschriebenem Proxy kann dieser Messwert fehlen. [Build-Hinweise und Rücknahme](docs/Handbuch.md#den-nativen-kern-selbst-bauen) · [Rust-Lizenzen](docs/Native-LICENSES.txt)
+
 Die WPF-Oberfläche nutzt PowerShell-Module und einen mitgelieferten nativen Kern. Eine separate Rust-Installation wird zum Benutzen nicht benötigt. Die lokal gebauten Programme sind nicht digital signiert. Bei einer Sperre prüfe Herkunft und lokale Ausführungsrichtlinie.
 
 ## Daten, Tests und Grenzen

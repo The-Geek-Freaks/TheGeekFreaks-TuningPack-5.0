@@ -68,15 +68,22 @@ public static class TgfLanguage
             if(f.Length>2097152 || (f.Attributes&FileAttributes.ReparsePoint)!=0)throw new InvalidDataException(f.Name);
             foreach(var pair in json.Deserialize<Dictionary<string,string>>(File.ReadAllText(path,Encoding.UTF8))){
                 if(String.IsNullOrWhiteSpace(pair.Key)||String.IsNullOrWhiteSpace(pair.Value))continue;
-                if(Regex.Matches(pair.Key,@"\{[0-5]\}").Cast<Match>().Where((m,i)=>m.Value!="{"+i+"}").Any())continue;
+                // Formatted .NET strings (e.g. {0:N2}) are translated before formatting.
+                // Only plain, consecutive placeholders can also match rendered values.
                 map[pair.Key]=pair.Value;
+                if(Regex.IsMatch(pair.Key,@"\{[0-9]+:"))continue;
+                if(Regex.Matches(pair.Key,@"\{[0-5]\}").Cast<Match>().Where((m,i)=>m.Value!="{"+i+"}").Any())continue;
                 if(pair.Key.Length>512 || !pair.Key.Contains("{0}"))continue;
                 var parts=Regex.Split(pair.Key,@"(\{[0-5]\})");
-                if(parts.Length>13 || parts[0].Length<2)continue;
+                // Labels that start with an item count have no two-letter prefix.
+                // Match only the number, never arbitrary profile names or paths.
+                bool numeric=parts[0].Length==0 && parts.Length>=3 && parts[2].StartsWith(" ",StringComparison.Ordinal)
+                    && !parts[2].Contains("Paket(e)");
+                if(parts.Length>13 || (!numeric && parts[0].Length<2))continue;
                 var re=new StringBuilder(@"\A");
                 for(int i=0;i<parts.Length;i++)
-                    re.Append((i%2)==0?Regex.Escape(parts[i]):@"([^\r\n]{1,160}?)");
-                string pref=parts[0].Substring(0,2);
+                    re.Append((i%2)==0?Regex.Escape(parts[i]):(numeric && i==1?@"([0-9]{1,9})":@"([^\r\n]{1,160}?)"));
+                string pref=numeric?"#":parts[0].Substring(0,2);
                 if(!templates.ContainsKey(pref))templates[pref]=new List<KeyValuePair<Regex,string>>();
                 templates[pref].Add(new KeyValuePair<Regex,string>(new Regex(re.Append(@"\z").ToString(),RegexOptions.CultureInvariant,TimeSpan.FromMilliseconds(8)),pair.Value));
             }
@@ -94,7 +101,7 @@ public static class TgfLanguage
         string plain=value.Trim();
         if(plain!=value)return value.Replace(plain,Text(plain));
         List<KeyValuePair<Regex,string>> list;
-        if(plain.Length>=2 && plain.Length<=512 && templates.TryGetValue(plain.Substring(0,2),out list)){
+        if(plain.Length>=2 && plain.Length<=512 && templates.TryGetValue(Char.IsDigit(plain[0])?"#":plain.Substring(0,2),out list)){
             foreach(var x in list){
                 try{
                     var match=x.Key.Match(plain);
