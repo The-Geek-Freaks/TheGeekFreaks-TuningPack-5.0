@@ -64,6 +64,12 @@ function Test-TGFParityRegistered {
  $targets=if(@($found|Where-Object IsBundle).Count){@($found|Where-Object IsBundle)}else{$found}
  return @($targets|Sort-Object PackageFullName -Unique)
 }
+function Get-TGFParityAppxIdentities {
+ param($Entry,[array]$Packages)
+ # A bundle and its architecture-specific main package can have different versions.
+ # Keep both exact names. No package identifier from this list is run as a command.
+ return (@($Packages|Where-Object {$_.Name -ceq $Entry.id -and !$_.IsResourcePackage}|ForEach-Object PackageFullName|Sort-Object -Unique) -join '|')
+}
 function Get-TGFParityAppxPlan {
  param($Entry,[ValidateSet('Aktuelles Konto','Alle Konten','Bereitstellung')][string]$Scope)
  $all=@(Get-TGFParityRegistered -Scope $Scope)
@@ -81,7 +87,7 @@ function Get-TGFParityAppxPlan {
    $targets+= [string]$p.PackageName
   }
  }else{$targets=@($registered|ForEach-Object PackageFullName)}
- return @{Entry=$Entry;Scope=$Scope;Targets=@($targets|Sort-Object -Unique)}
+ return @{Entry=$Entry;Scope=$Scope;Targets=@($targets|Sort-Object -Unique);Identities=(Get-TGFParityAppxIdentities $Entry $all)}
 }
 function Save-TGFParityAppxReceipt {
  param($Plan)
@@ -109,7 +115,10 @@ function Read-TGFParityAppxUndo {
  if($f.PSIsContainer -or $f.Length -gt 8192 -or ($f.Attributes -band [IO.FileAttributes]::ReparsePoint)){throw 'Ungültiger Rücknahmebeleg.'}
  $v=[IO.File]::ReadAllText($path,[Text.UTF8Encoding]::new($false,$true))|ConvertFrom-Json -ErrorAction Stop
  $pattern='\A'+[regex]::Escape($Entry.id)+'_\d+\.\d+\.\d+\.\d+_(?:neutral|x64|x86|arm|arm64)_~?_'+[regex]::Escape($Entry.publisher)+'\z'
- if($v.Version -ne 1 -or $v.Key -cne $Entry.key -or $v.Sid -cne (Get-TGFParityAppxOwner) -or $v.Family -cne ($Entry.id+'_'+$Entry.publisher) -or $v.Package -cnotmatch $pattern -or $v.State -cnotin @('pending','removed')){throw 'Rücknahmebeleg passt nicht zu Konto oder Paket.'}
+ if($v.Version -eq 2){
+  if($v.Identities -isnot [string] -or $v.Package -cnotin ($v.Identities -split '\|') -or @($v.Identities -split '\|'|Where-Object {$_ -cnotmatch $pattern}).Count){throw 'Rücknahmebeleg passt nicht zu Konto oder Paket.'}
+ }
+ if($v.Version -notin 1,2 -or $v.Key -cne $Entry.key -or $v.Sid -cne (Get-TGFParityAppxOwner) -or $v.Family -cne ($Entry.id+'_'+$Entry.publisher) -or $v.Package -cnotmatch $pattern -or $v.State -cnotin @('pending','removed')){throw 'Rücknahmebeleg passt nicht zu Konto oder Paket.'}
  return $v
 }
 function Write-TGFParityAppxUndo {
@@ -118,7 +127,7 @@ function Write-TGFParityAppxUndo {
  if(!$Commit){[void][IO.Directory]::CreateDirectory((Split-Path -Parent $path));$null=Get-TGFParityAppxUndoPath $Entry}
  if($Commit){
   $current=Read-TGFParityAppxUndo $Entry
-  if(!$current -or $current.State -cne 'pending' -or $current.Package -cne $Record.Package -or $current.Sid -cne $Record.Sid){throw 'Rücknahmebeleg wurde verändert.'}
+  if(!$current -or $current.State -cne 'pending' -or $current.Package -cne $Record.Package -or $current.Sid -cne $Record.Sid -or $current.Identities -cne $Record.Identities){throw 'Rücknahmebeleg wurde verändert.'}
   # Commit in place after verified removal. An interrupted or damaged record fails closed.
   $mode=[IO.FileMode]::Truncate
  }else{$mode=[IO.FileMode]::CreateNew}
@@ -135,8 +144,14 @@ function Get-TGFParityAppxUndoCheck {
  $all=@(Get-TGFParityRegistered -Scope 'Alle Konten')
  $same=@($all|Where-Object {$_.Name -ceq $Entry.id -and -not $_.IsResourcePackage})
  if(!$same.Count){return @{Available=$false;Reason='Die ursprüngliche Paketversion ist im Inventar aller Konten nicht nachweisbar.'}}
- $expectedVersion=($Record.Package -split '_')[1]
- if(@($same|Where-Object {[string]$_.Version -cne $expectedVersion}).Count){return @{Available=$false;Reason='Eine andere Paketversion ist vorhanden; automatische Rücknahme gesperrt.'}}
+ if($Record.Version -eq 2){
+  $matchesInventory=($Record.Identities -ceq (Get-TGFParityAppxIdentities $Entry $same))
+ }else{
+  # Old receipts only recorded the removal target. Preserve their strict version check.
+  $expectedVersion=($Record.Package -split '_')[1]
+  $matchesInventory= -not @($same|Where-Object {[string]$_.Version -cne $expectedVersion}).Count
+ }
+ if(!$matchesInventory){return @{Available=$false;Reason='Eine andere Paketversion ist vorhanden; automatische Rücknahme gesperrt.'}}
  $validated=@(Test-TGFParityRegistered -Entry $Entry -All $all)
  if($validated.Count -ne 1 -or $validated[0].PackageFullName -cne $Record.Package){return @{Available=$false;Reason='Paketversion oder Herausgeber weicht vom Beleg ab.'}}
  return @{Available=$true;Reason='Exakte ursprüngliche Paketidentität ist im Inventar aller Konten nachgewiesen.'}
@@ -162,14 +177,14 @@ function Invoke-TGFParityAppx {
    if(!$held){throw 'Eine andere App-Verwaltung läuft.'}
    $undo=if($Option -ceq 'Aktuelles Konto'){Read-TGFParityAppxUndo $entry}else{$null}
    $undoCheck=if($undo){Get-TGFParityAppxUndoCheck -Entry $entry -Record $undo}else{@{Available=$false;Reason='Kein bestätigter eigener Entfernungsbeleg vorhanden.'}}
-   $undoToken=if($undo){$undo.Sid+'|'+$undo.Package+'|'+$undo.State+'|'+$undoCheck.Available}else{''}
+   $undoToken=if($undo){$undo.Sid+'|'+$undo.Package+'|'+$undo.Identities+'|'+$undo.State+'|'+$undoCheck.Available}else{''}
    if($Action -eq 'Undo'){
     if(!$undoCheck.Available){throw $undoCheck.Reason}
     if(!$PreviewToken -or $PreviewToken -cne $undoToken){throw 'Rücknahmevorschau ist nicht mehr aktuell.'}
     $changed=$true
     $null=Add-AppxPackage -RegisterByFamilyName -MainPackage $undo.Package -ErrorAction Stop
-    $after=@(Get-TGFParityRegistered -Scope 'Aktuelles Konto'|Where-Object {$_.PackageFullName -ceq $undo.Package})
-    if($after.Count -ne 1){throw 'Registrierung der ursprünglichen Version nicht bestätigt; Zustand vor Wiederholung prüfen.'}
+    $after=@(Get-TGFParityRegistered -Scope 'Aktuelles Konto')
+    if(@($after|Where-Object {$_.PackageFullName -ceq $undo.Package}).Count -ne 1 -or ($undo.Version -eq 2 -and $undo.Identities -cne (Get-TGFParityAppxIdentities $entry $after))){throw 'Registrierung der ursprünglichen Version nicht bestätigt; Zustand vor Wiederholung prüfen.'}
     Remove-TGFParityAppxUndo $entry
     return [pscustomobject]@{Success=$true;Changed=$true;Message='Ursprüngliches Paket für das aktuelle Konto registriert und Identität bestätigt. App-Daten und Bereitstellung wurden nicht wiederhergestellt.'}
    }
@@ -185,11 +200,11 @@ function Invoke-TGFParityAppx {
    $receipt=Save-TGFParityAppxReceipt $plan
    $undoRecord=$null
    if($Option -ceq 'Aktuelles Konto'){
-    $undoRecord=[ordered]@{Version=1;Key=$entry.key;Sid=(Get-TGFParityAppxOwner);Family=($entry.id+'_'+$entry.publisher);Package=$plan.Targets[0];State='pending'}
+    $undoRecord=[ordered]@{Version=2;Identities=$plan.Identities;Key=$entry.key;Sid=(Get-TGFParityAppxOwner);Family=($entry.id+'_'+$entry.publisher);Package=$plan.Targets[0];State='pending'}
     Write-TGFParityAppxUndo -Entry $entry -Record $undoRecord
    }
    $again=Get-TGFParityAppxPlan -Entry $entry -Scope $Option
-   if(($again.Targets -join '|') -cne ($plan.Targets -join '|')){throw 'Paketinventar hat sich verändert. Kein Paket entfernt.'}
+   if(($again.Targets -join '|') -cne ($plan.Targets -join '|') -or $again.Identities -cne $plan.Identities){throw 'Paketinventar hat sich verändert. Kein Paket entfernt.'}
    foreach($package in $plan.Targets){
     $changed=$true
     if($Option -eq 'Bereitstellung'){$null=Remove-AppxProvisionedPackage -Online -PackageName $package -ErrorAction Stop}

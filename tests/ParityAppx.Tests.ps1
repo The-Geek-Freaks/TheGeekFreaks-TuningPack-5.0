@@ -162,3 +162,15 @@ if((& $realUndoCheck -Entry $entry -Record $record).Available){throw 'Existing i
 $script:scopeData['Aktuelles Konto']=@();$record.State='pending'
 if((& $realUndoCheck -Entry $entry -Record $record).Available){throw 'Pending receipt accepted'}
 'PASS real undo validation of original version, foreign version, existing install and incomplete receipt'
+$bundle=$script:target.PSObject.Copy()
+$bundle.IsBundle=$true
+$bundle.Version=[version]'2025.331.2057.0'
+$bundle.PackageFullName='Microsoft.BingNews_2025.331.2057.0_neutral_~_8wekyb3d8bbwe'
+$script:scopeData['Alle Konten']=@($bundle,$script:target)
+$record=[pscustomobject]@{State='removed';Version=2;Package=$bundle.PackageFullName;Identities=(Get-TGFParityAppxIdentities $entry @($script:target,$bundle))}
+if(!(& $realUndoCheck -Entry $entry -Record $record).Available){throw 'Unchanged main and bundle rejected'}
+foreach($set in @(@($bundle,$foreign),@($bundle),@($bundle,$script:target,$foreign))){
+ $script:scopeData['Alle Konten']=$set
+ if((& $realUndoCheck -Entry $entry -Record $record).Available){throw 'Changed bundle inventory accepted'}
+}
+'PASS exact main and bundle identities despite different versions, missing, changed and extra packages rejected'

@@ -43,6 +43,16 @@ try{
   . ([scriptblock]::Create($def.Extent.Text))
  }
  [TgfLanguage]::Override('en')
+ foreach($text in 'Im Microsoft Store ansehen','Neuinstallation prüfen. Frühere App-Daten lassen sich damit nicht zurückholen.','Eine andere Paketversion ist vorhanden; automatische Rücknahme gesperrt.','Windows hat die Deinstallation von Edge 159.0.4402.70 gesperrt (NoRemove). Prüfe Einstellungen → Apps → Installierte Apps.'){
+  if((ConvertTo-TGFActionText $text) -ceq $text){throw "Missing translation: $text"}
+ }
+ $log='C:\TGF\dns.log. TCP/IP-Reset Exitcode 1. Windows-Protokoll: Original'
+ $tcp='Winsock-Reset angenommen. TCP/IP-Reset Exitcode 1. Windows meldet bei mindestens einem Schritt „Zugriff verweigert“; der Reset ist unvollständig. Windows-Berechtigungen und Protokoll prüfen. Neustart kann erforderlich sein; ein funktionierendes Netzwerk ist nicht nachgewiesen. Vollständige Windows-Ausgabe auf Fehler prüfen: '+$log
+ $translated=ConvertTo-TGFActionText $tcp
+ if(!$translated.StartsWith('Winsock reset accepted. TCP/IP reset returned 1. Windows denied access') -or !$translated.EndsWith($log)){throw 'Invalid network summary or modified native output'}
+ [TgfLanguage]::Override('de')
+ if((ConvertTo-TGFActionText $tcp) -cne $tcp){throw 'German network message was modified'}
+ [TgfLanguage]::Override('en')
  $value='sample {0} $env:USERNAME'
  $line=(ConvertTo-TGFClassicTabText 'DNS erfolgreich auf {0} gesetzt!') -f $value
  if($line -cne "DNS was set to $value."){throw "Dynamic text changed the supplied value: $line"}

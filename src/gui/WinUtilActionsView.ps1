@@ -2,6 +2,28 @@
 function ConvertTo-TGFActionText {
  param([string]$Text)
  if(-not ('TgfLanguage' -as [type]) -or -not [TgfLanguage]::English){return $Text}
+ # Translate TGF's network summary only. Keep the native log and its paths verbatim.
+ if($Text -match '^(?:Winsock-Reset angenommen\. )?TCP/IP-Reset Exitcode -?\d+\.|^Winsock-Reset(?: fehlgeschlagen| angenommen,|: Exitcode)'){
+  $summary=$Text
+  $native=''
+  if($Text -match '(?s)^(.+?\.log\. |.+?Windows-Protokoll prüfen\. |.+?wiederhergestellt werden\. )(.+)$'){
+   $summary=$Matches[1];$native=$Matches[2]
+  }
+  $parts=[ordered]@{
+   'Winsock-Reset angenommen. '='Winsock reset accepted. '
+   'Winsock-Reset angenommen, TCP/IP-Reset nicht bestätigt: '='Winsock reset accepted. TCP/IP reset not confirmed: '
+   'Winsock-Reset fehlgeschlagen (Exitcode '='Winsock reset failed (exit code '
+   '); TCP/IP wurde nicht gestartet. Neustart und Windows-Protokoll prüfen.'='). TCP/IP reset did not run. Check whether a restart is required and review the Windows log.'
+   'Winsock-Reset: Exitcode '='Winsock reset returned '
+   'Ein Neustart ist erforderlich; entfernte Erweiterungen können nicht automatisch wiederhergestellt werden.'='Restart required. Removed extensions cannot be restored automatically.'
+   'TCP/IP-Reset Exitcode '='TCP/IP reset returned '
+   'Windows meldet bei mindestens einem Schritt „Zugriff verweigert“; der Reset ist unvollständig. Windows-Berechtigungen und Protokoll prüfen.'='Windows denied access during at least one step. The reset is incomplete. Check Windows permissions and the log.'
+   'Windows-Protokoll: '='Windows log: '
+   'Neustart kann erforderlich sein; ein funktionierendes Netzwerk ist nicht nachgewiesen. Vollständige Windows-Ausgabe auf Fehler prüfen: '='A restart may be required. Connectivity is unconfirmed. Check the full Windows output for errors: '
+  }
+  foreach($pair in $parts.GetEnumerator()){$summary=$summary.Replace($pair.Key,$pair.Value)}
+  return $summary+$native
+ }
  $translated=[TgfLanguage]::Text($Text)
  if($translated -cne $Text){return $translated}
  if($Text -match '^([0-9]+) Paket\(e\) für (Aktuelles Konto|Alle Konten|Bereitstellung) entfernt und nicht mehr im entsprechenden Inventar gefunden\. Nur Inventar gesichert: (.+)\. App-Daten sind nicht gesichert\.$'){
