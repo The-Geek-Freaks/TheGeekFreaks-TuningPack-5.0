@@ -1,4 +1,4 @@
-#Requires -Version 5.1
+﻿#Requires -Version 5.1
 
 <#
 .SYNOPSIS
@@ -7,7 +7,7 @@
     Handles automatic updates from CDN and news loading from Markdown files.
 .NOTES
     Author: TheGeekFreaks Team
-    Version: 5.0.3
+    Version: 5.0.0
 #>
 
 $script:UpdateRoot = $PSScriptRoot
@@ -21,7 +21,7 @@ $script:UpdateConfig = @{
     NewsApiUrl = "https://tp5.tgfsense.work/news"
     LocalCachePath = Join-Path $env:LOCALAPPDATA "TGF5\cache"
     LocalUpdatePath = Join-Path $env:LOCALAPPDATA "TGF5\updates"
-    CurrentVersion = "5.0.3"
+    CurrentVersion = "5.0.0"
 }
 
 #region News System
@@ -227,10 +227,9 @@ function Get-TGFUpdateInfo {
     Write-Host "[*] Checking for updates..." -ForegroundColor Cyan
     
     try {
-        $response = Invoke-WebRequest -Uri $script:UpdateConfig.UpdateManifestUrl -TimeoutSec 10 -ErrorAction Stop
-        $manifest = [System.Text.Encoding]::UTF8.GetString($response.Content) | ConvertFrom-Json
-        
-        $latestVersion = [version]$manifest.version
+        $manifest = Invoke-RestMethod -Uri "$($script:UpdateConfig.UpdateCheckUrl)?version=$CurrentVersion" -TimeoutSec 10 -UseBasicParsing -ErrorAction Stop
+        if (-not $manifest.success -or -not $manifest.latestVersion) { throw 'Invalid update response' }
+        $latestVersion = [version]$manifest.latestVersion
         $currentVer = [version]$CurrentVersion
         
         $updateAvailable = $latestVersion -gt $currentVer
@@ -239,7 +238,7 @@ function Get-TGFUpdateInfo {
             Success = $true
             UpdateAvailable = $updateAvailable
             CurrentVersion = $CurrentVersion
-            LatestVersion = $manifest.version
+            LatestVersion = $manifest.latestVersion
             ReleaseDate = $manifest.releaseDate
             ChangeLog = $manifest.changelog
             DownloadUrl = if ($manifest.downloadUrl) { $manifest.downloadUrl } else { $script:UpdateConfig.UpdateZipUrl }
@@ -279,10 +278,6 @@ function Start-TGFUpdate {
     }
     
     $updatePath = $script:UpdateConfig.LocalUpdatePath
-    if (-not (Test-Path $updatePath)) {
-        New-Item -Path $updatePath -ItemType Directory -Force | Out-Null
-    }
-    
     $zipPath = Join-Path $updatePath "TGF5_update_$($UpdateInfo.LatestVersion).zip"
     $extractPath = Join-Path $updatePath "TGF5_$($UpdateInfo.LatestVersion)"
     
@@ -294,7 +289,13 @@ function Start-TGFUpdate {
         return @{ Success = $true; DryRun = $true }
     }
     
+    if ($UpdateInfo.Checksum -notmatch '^[a-f0-9]{64}$' -or
+        $UpdateInfo.DownloadUrl -notmatch '^https://tp5\.tgfsense\.work/' -or
+        $UpdateInfo.LatestVersion -notmatch '^\d+(\.\d+){1,3}$') {
+        return @{ Success = $false; Error = 'Missing checksum or invalid update source.' }
+    }
     try {
+        $null = New-Item -Path $updatePath -ItemType Directory -Force -ErrorAction Stop
         # Download ZIP
         $webClient = New-Object System.Net.WebClient
         $webClient.DownloadFile($UpdateInfo.DownloadUrl, $zipPath)

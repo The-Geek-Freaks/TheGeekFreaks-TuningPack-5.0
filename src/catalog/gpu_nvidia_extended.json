@@ -6,7 +6,7 @@
   "descriptionDE": "Erweiterte NVIDIA GPU-Optimierungen",
   "tweaks": [
     {
-      "id": "TGF-NV-001", "name": "NVIDIA Max Performance Mode", "nameDE": "NVIDIA Max Performance Modus",
+      "id": "TGF-NV-001-GPU-NVIDIA-EXTENDED", "name": "NVIDIA Max Performance Mode", "nameDE": "NVIDIA Max Performance Modus",
       "description": "Set power management to max", "descriptionDE": "Energieverwaltung auf Maximum setzen",
       "category": "gpu_nvidia_extended", "risk": "Safe", "recommendation": "Recommended",
       "tags": ["nvidia", "power", "performance"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
@@ -16,7 +16,7 @@
       "confidence": "High", "why": "Maximum GPU power", "whyDE": "Maximale GPU-Leistung", "beginnerSafe": true
     },
     {
-      "id": "TGF-NV-002", "name": "Disable NVIDIA Game Overlay", "nameDE": "NVIDIA Game Overlay deaktivieren",
+      "id": "TGF-NV-002-GPU-NVIDIA-EXTENDED", "name": "Disable NVIDIA Game Overlay", "nameDE": "NVIDIA Game Overlay deaktivieren",
       "description": "Remove in-game overlay", "descriptionDE": "In-Game Overlay entfernen",
       "category": "gpu_nvidia_extended", "risk": "Safe", "recommendation": "Recommended",
       "tags": ["nvidia", "overlay", "gaming"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
@@ -26,7 +26,7 @@
       "confidence": "High", "why": "No overlay overhead", "whyDE": "Kein Overlay-Overhead", "beginnerSafe": true
     },
     {
-      "id": "TGF-NV-003", "name": "Disable NVIDIA Shader Cache", "nameDE": "NVIDIA Shader Cache deaktivieren",
+      "id": "TGF-NV-003-GPU-NVIDIA-EXTENDED", "name": "Disable NVIDIA Shader Cache", "nameDE": "NVIDIA Shader Cache deaktivieren",
       "description": "Disable disk shader cache", "descriptionDE": "Disk Shader Cache deaktivieren",
       "category": "gpu_nvidia_extended", "risk": "Fast", "recommendation": "NotRecommended",
       "tags": ["nvidia", "shader", "cache"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
@@ -36,7 +36,7 @@
       "confidence": "Low", "why": "May cause stuttering", "whyDE": "Kann Ruckeln verursachen", "beginnerSafe": false
     },
     {
-      "id": "TGF-NV-004", "name": "Force PCIE Gen3/4", "nameDE": "PCIE Gen3/4 erzwingen",
+      "id": "TGF-NV-004-GPU-NVIDIA-EXTENDED", "name": "Force PCIE Gen3/4", "nameDE": "PCIE Gen3/4 erzwingen",
       "description": "Force max PCIE link speed", "descriptionDE": "Max PCIE Link-Geschwindigkeit erzwingen",
       "category": "gpu_nvidia_extended", "risk": "Fast", "recommendation": "Verify",
       "tags": ["nvidia", "pcie", "bandwidth"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": true,
@@ -46,7 +46,7 @@
       "confidence": "Medium", "why": "Max bandwidth", "whyDE": "Maximale Bandbreite", "beginnerSafe": false
     },
     {
-      "id": "TGF-NV-005", "name": "Disable NVIDIA Telemetry Tasks", "nameDE": "NVIDIA Telemetrie-Tasks deaktivieren",
+      "id": "TGF-NV-005-GPU-NVIDIA-EXTENDED", "name": "Disable NVIDIA Telemetry Tasks", "nameDE": "NVIDIA Telemetrie-Tasks deaktivieren",
       "description": "Stop all NVIDIA telemetry", "descriptionDE": "Alle NVIDIA Telemetrie stoppen",
       "category": "gpu_nvidia_extended", "risk": "Safe", "recommendation": "Recommended",
       "tags": ["nvidia", "telemetry", "tasks"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
@@ -56,7 +56,7 @@
       "confidence": "High", "why": "No NVIDIA telemetry", "whyDE": "Keine NVIDIA Telemetrie", "beginnerSafe": true
     },
     {
-      "id": "TGF-NV-006", "name": "Disable NVIDIA GFE Auto-Update", "nameDE": "NVIDIA GFE Auto-Update deaktivieren",
+      "id": "TGF-NV-006-GPU-NVIDIA-EXTENDED", "name": "Disable NVIDIA GFE Auto-Update", "nameDE": "NVIDIA GFE Auto-Update deaktivieren",
       "description": "Stop GFE auto updates", "descriptionDE": "GFE Auto-Updates stoppen",
       "category": "gpu_nvidia_extended", "risk": "Safe", "recommendation": "Recommended",
       "tags": ["nvidia", "gfe", "update"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
@@ -66,7 +66,7 @@
       "confidence": "High", "why": "Manual driver updates", "whyDE": "Manuelle Treiber-Updates", "beginnerSafe": true
     },
     {
-      "id": "TGF-NV-007", "name": "NVIDIA Low Latency Mode (Ultra)", "nameDE": "NVIDIA Low Latency Mode (Ultra)",
+      "id": "TGF-NV-007-GPU-NVIDIA-EXTENDED", "name": "NVIDIA Low Latency Mode (Ultra)", "nameDE": "NVIDIA Low Latency Mode (Ultra)",
       "description": "Enable NULL (Ultra)", "descriptionDE": "NULL (Ultra) aktivieren",
       "category": "gpu_nvidia_extended", "risk": "Safe", "recommendation": "Recommended",
       "tags": ["nvidia", "latency", "null"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
@@ -76,7 +76,7 @@
       "confidence": "High", "why": "Lowest input latency", "whyDE": "Niedrigste Input-Latenz", "beginnerSafe": true
     },
     {
-      "id": "TGF-NV-008", "name": "Disable NVIDIA Image Sharpening", "nameDE": "NVIDIA Image Sharpening deaktivieren",
+      "id": "TGF-NV-008-GPU-NVIDIA-EXTENDED", "name": "Disable NVIDIA Image Sharpening", "nameDE": "NVIDIA Image Sharpening deaktivieren",
       "description": "Turn off image sharpening", "descriptionDE": "Bildschärfung deaktivieren",
       "category": "gpu_nvidia_extended", "risk": "Safe", "recommendation": "Verify",
       "tags": ["nvidia", "sharpening", "image"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
@@ -86,7 +86,7 @@
       "confidence": "High", "why": "Less GPU overhead", "whyDE": "Weniger GPU-Overhead", "beginnerSafe": true
     },
     {
-      "id": "TGF-NV-009", "name": "Force NVIDIA Threaded Optimization On", "nameDE": "NVIDIA Threaded Optimization erzwingen",
+      "id": "TGF-NV-009-GPU-NVIDIA-EXTENDED", "name": "Force NVIDIA Threaded Optimization On", "nameDE": "NVIDIA Threaded Optimization erzwingen",
       "description": "Enable threaded optimization", "descriptionDE": "Threaded Optimization aktivieren",
       "category": "gpu_nvidia_extended", "risk": "Fast", "recommendation": "Verify",
       "tags": ["nvidia", "threaded", "optimization"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
@@ -96,7 +96,7 @@
       "confidence": "Medium", "why": "May help some games", "whyDE": "Kann bei einigen Spielen helfen", "beginnerSafe": false
     },
     {
-      "id": "TGF-NV-010", "name": "Disable NVIDIA Ansel", "nameDE": "NVIDIA Ansel deaktivieren",
+      "id": "TGF-NV-010-GPU-NVIDIA-EXTENDED", "name": "Disable NVIDIA Ansel", "nameDE": "NVIDIA Ansel deaktivieren",
       "description": "Turn off photo mode", "descriptionDE": "Foto-Modus deaktivieren",
       "category": "gpu_nvidia_extended", "risk": "Safe", "recommendation": "Recommended",
       "tags": ["nvidia", "ansel", "photo"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
@@ -156,14 +156,14 @@
       "confidence": "High", "why": "Max texture performance", "whyDE": "Maximale Textur-Leistung", "beginnerSafe": true
     },
     {
-      "id": "TGF-NV-016", "name": "Force Enable Resizable BAR (ReBAR)", "nameDE": "Resizable BAR (ReBAR) erzwingen",
-      "description": "Enable ReBAR support in NVIDIA driver for better GPU memory access", "descriptionDE": "ReBAR-Unterstützung im NVIDIA-Treiber aktivieren für besseren GPU-Speicherzugriff",
+      "id": "TGF-NV-016", "name": "NVIDIA ReBAR driver keys (unverified)", "nameDE": "NVIDIA ReBAR-Treiberschlüssel (nicht belegt)",
+      "description": "Writes driver registry values. It does not establish ReBAR availability.", "descriptionDE": "Schreibt Treiber-Registrywerte. Die ReBAR-Verfügbarkeit wird nicht nachgewiesen.",
       "category": "gpu_nvidia_extended", "risk": "Fast", "recommendation": "Recommended",
       "tags": ["nvidia", "rebar", "bar", "memory"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": true,
       "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}\\0000' -Name 'RMEnableReBAR' -Value 1 -Type DWord -Force -EA SilentlyContinue; Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}\\0000' -Name 'RmGpuReBarScaleFactor' -Value 128 -Type DWord -Force -EA SilentlyContinue",
       "undoCommand": "Remove-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}\\0000' -Name 'RMEnableReBAR' -Force -EA SilentlyContinue; Remove-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}\\0000' -Name 'RmGpuReBarScaleFactor' -Force -EA SilentlyContinue",
       "probeCommand": "(Get-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}\\0000' -Name 'RMEnableReBAR' -EA SilentlyContinue).RMEnableReBAR -eq 1",
-      "confidence": "Medium", "why": "ReBAR allows CPU to access full GPU memory - requires BIOS support", "whyDE": "ReBAR erlaubt CPU vollen GPU-Speicher Zugriff - erfordert BIOS-Unterstützung", "beginnerSafe": false
+      "confidence": "Medium", "why": "Writes driver registry values. It does not establish ReBAR availability.", "whyDE": "Schreibt Treiber-Registrywerte. Die ReBAR-Verfügbarkeit wird nicht nachgewiesen.", "beginnerSafe": false
     },
     {
       "id": "TGF-NV-017", "name": "NVIDIA Profile Inspector Optimizations", "nameDE": "NVIDIA Profile Inspector Optimierungen",

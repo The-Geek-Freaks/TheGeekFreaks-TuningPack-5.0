@@ -1,4 +1,4 @@
-#Requires -Version 5.1
+﻿#Requires -Version 5.1
 
 <#
 .SYNOPSIS
@@ -7,45 +7,47 @@
     Pester tests for TweakEngine, SystemProbe, AdvancedTools
 #>
 
-BeforeAll {
-    $script:ModuleRoot = Split-Path -Parent $PSScriptRoot
-    . (Join-Path $script:ModuleRoot "src\core\TweakEngine.ps1")
-    . (Join-Path $script:ModuleRoot "src\core\SystemProbe.ps1")
-    . (Join-Path $script:ModuleRoot "src\core\AdvancedTools.ps1")
+$loadTGF = {
+    $script:TestRoot = Split-Path -Parent $PSScriptRoot
+    . (Join-Path $script:TestRoot "src\core\TweakEngine.ps1") -ReadOnly
+    . (Join-Path $script:TestRoot "src\core\SystemProbe.ps1")
+    . (Join-Path $script:TestRoot "src\core\AdvancedTools.ps1")
 }
+
+if ((Get-Module Pester).Version.Major -ge 5) { BeforeAll $loadTGF } else { . $loadTGF }
 
 Describe "TweakEngine Core Functions" {
     Context "Get-TGFSystemInfo" {
         It "Should return system information" {
             $sysInfo = Get-TGFSystemInfo
-            $sysInfo | Should -Not -BeNullOrEmpty
-            $sysInfo.OSName | Should -Not -BeNullOrEmpty
-            $sysInfo.CPU | Should -Not -BeNullOrEmpty
-            $sysInfo.GPU | Should -Not -BeNullOrEmpty
-            $sysInfo.RAM | Should -BeGreaterThan 0
+            $sysInfo | Should Not BeNullOrEmpty
+            $sysInfo.OSName | Should Not BeNullOrEmpty
+            $sysInfo.CPU | Should Not BeNullOrEmpty
+            $sysInfo.GPU | Should Not BeNullOrEmpty
+            $sysInfo.RAM | Should BeGreaterThan 0
         }
     }
     
     Context "Get-TGFTweakCatalog" {
         It "Should load tweak catalog" {
             $catalog = Get-TGFTweakCatalog
-            $catalog | Should -Not -BeNullOrEmpty
-            $catalog.Count | Should -BeGreaterThan 0
+            $catalog | Should Not BeNullOrEmpty
+            $catalog.Count | Should BeGreaterThan 0
         }
         
         It "Should have required properties" {
             $catalog = Get-TGFTweakCatalog
             $tweak = $catalog | Select-Object -First 1
-            $tweak.Id | Should -Not -BeNullOrEmpty
-            $tweak.Name | Should -Not -BeNullOrEmpty
-            $tweak.Category | Should -Not -BeNullOrEmpty
+            $tweak.Id | Should Not BeNullOrEmpty
+            $tweak.Name | Should Not BeNullOrEmpty
+            $tweak.Category | Should Not BeNullOrEmpty
         }
     }
     
     Context "Test-TGFTweakApplied" {
         It "Should return false for non-existent tweak" {
             $result = Test-TGFTweakApplied -TweakId "NON-EXISTENT-TWEAK"
-            $result | Should -Be $false
+            $result | Should Be $false
         }
     }
 }
@@ -53,25 +55,25 @@ Describe "TweakEngine Core Functions" {
 Describe "SystemProbe Functions" {
     Context "Get-GPUVendor" {
         It "Should detect GPU vendor" {
-            $vendor = Get-GPUVendor
-            $vendor | Should -BeIn @("NVIDIA", "AMD", "Intel", "Unknown")
+            $vendor = (Get-GPUVendor).Vendor
+            ($vendor -in @("NVIDIA", "AMD", "Intel", "Unknown")) | Should Be $true
         }
     }
     
     Context "Get-CPUInfo" {
         It "Should return CPU information" {
             $cpu = Get-CPUInfo
-            $cpu | Should -Not -BeNullOrEmpty
-            $cpu.Name | Should -Not -BeNullOrEmpty
-            $cpu.Cores | Should -BeGreaterThan 0
-            $cpu.Threads | Should -BeGreaterThan 0
+            $cpu | Should Not BeNullOrEmpty
+            $cpu.Name | Should Not BeNullOrEmpty
+            $cpu.Cores | Should BeGreaterThan 0
+            $cpu.Threads | Should BeGreaterThan 0
         }
     }
     
     Context "Get-NetworkInfo" {
         It "Should detect network adapters" {
             $network = Get-NetworkInfo
-            $network | Should -Not -BeNullOrEmpty
+            $network | Should Not BeNullOrEmpty
         }
     }
 }
@@ -82,9 +84,9 @@ Describe "NIC Tuner Functions" {
             $nic = Get-TGFActiveNIC
             # Can be null if no physical adapters
             if ($nic) {
-                $nic.Name | Should -Not -BeNullOrEmpty
-                $nic.Vendor | Should -Not -BeNullOrEmpty
-                $nic.Score | Should -BeGreaterOrEqual 0
+                $nic.Name | Should Not BeNullOrEmpty
+                $nic.Vendor | Should Not BeNullOrEmpty
+                ($nic.Score -ge 0) | Should Be $true
             }
         }
     }
@@ -94,7 +96,7 @@ Describe "NIC Tuner Functions" {
             $adapters = Get-NetAdapter -EA SilentlyContinue | Select-Object -First 1
             if ($adapters) {
                 $vendor = Get-TGFNICVendor -Adapter $adapters
-                $vendor | Should -Not -BeNullOrEmpty
+                $vendor | Should Not BeNullOrEmpty
             }
         }
     }
@@ -103,11 +105,11 @@ Describe "NIC Tuner Functions" {
 Describe "Journal Functions" {
     Context "Write-TGFJournal" {
         It "Should create journal file" {
-            $journalPath = Join-Path $env:LOCALAPPDATA "TGF5\journal.jsonl"
+            $journalPath = Join-Path $env:LOCALAPPDATA "TGF5\journal-v51.jsonl"
             # Journal should exist after any tweak application
             if (Test-Path $journalPath) {
                 $content = Get-Content $journalPath -Raw
-                $content | Should -Not -BeNullOrEmpty
+                $content | Should Not BeNullOrEmpty
             }
         }
     }

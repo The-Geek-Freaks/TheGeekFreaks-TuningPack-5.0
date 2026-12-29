@@ -6,7 +6,7 @@
   "descriptionDE": "Windows Explorer Registry-Optimierungen",
   "tweaks": [
     {
-      "id": "TGF-EXP-001", "name": "Show File Extensions", "nameDE": "Dateiendungen anzeigen",
+      "id": "TGF-EXP-001-REGISTRY-EXPLORER", "name": "Show File Extensions", "nameDE": "Dateiendungen anzeigen",
       "description": "Always show file extensions", "descriptionDE": "Dateiendungen immer anzeigen",
       "category": "registry_explorer", "risk": "Safe", "recommendation": "Recommended",
       "tags": ["explorer", "extensions", "files"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
@@ -16,7 +16,7 @@
       "confidence": "High", "why": "Security - see real extensions", "whyDE": "Sicherheit - echte Endungen sehen", "beginnerSafe": true
     },
     {
-      "id": "TGF-EXP-002", "name": "Show Hidden Files", "nameDE": "Versteckte Dateien anzeigen",
+      "id": "TGF-EXP-002-REGISTRY-EXPLORER", "name": "Show Hidden Files", "nameDE": "Versteckte Dateien anzeigen",
       "description": "Show hidden files and folders", "descriptionDE": "Versteckte Dateien und Ordner anzeigen",
       "category": "registry_explorer", "risk": "Safe", "recommendation": "Recommended",
       "tags": ["explorer", "hidden", "files"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
@@ -26,7 +26,7 @@
       "confidence": "High", "why": "See all files", "whyDE": "Alle Dateien sehen", "beginnerSafe": true
     },
     {
-      "id": "TGF-EXP-003", "name": "Show System Files", "nameDE": "Systemdateien anzeigen",
+      "id": "TGF-EXP-003-REGISTRY-EXPLORER", "name": "Show System Files", "nameDE": "Systemdateien anzeigen",
       "description": "Show protected OS files", "descriptionDE": "Geschützte OS-Dateien anzeigen",
       "category": "registry_explorer", "risk": "Safe", "recommendation": "Verify",
       "tags": ["explorer", "system", "files"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
@@ -36,7 +36,7 @@
       "confidence": "High", "why": "Power user visibility", "whyDE": "Power-User Sichtbarkeit", "beginnerSafe": false
     },
     {
-      "id": "TGF-EXP-004", "name": "Disable Explorer Thumbnail Cache", "nameDE": "Explorer Thumbnail Cache deaktivieren",
+      "id": "TGF-EXP-004-REGISTRY-EXPLORER", "name": "Disable Explorer Thumbnail Cache", "nameDE": "Explorer Thumbnail Cache deaktivieren",
       "description": "Don't create thumbs.db", "descriptionDE": "Keine thumbs.db erstellen",
       "category": "registry_explorer", "risk": "Safe", "recommendation": "Recommended",
       "tags": ["explorer", "thumbnail", "cache"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
@@ -46,7 +46,7 @@
       "confidence": "High", "why": "No thumbs.db clutter", "whyDE": "Keine thumbs.db Unordnung", "beginnerSafe": true
     },
     {
-      "id": "TGF-EXP-005", "name": "Disable Network Folder Thumbnail Cache", "nameDE": "Netzwerk-Ordner Thumbnail Cache deaktivieren",
+      "id": "TGF-EXP-005-REGISTRY-EXPLORER", "name": "Disable Network Folder Thumbnail Cache", "nameDE": "Netzwerk-Ordner Thumbnail Cache deaktivieren",
       "description": "No network thumbs.db", "descriptionDE": "Keine Netzwerk thumbs.db",
       "category": "registry_explorer", "risk": "Safe", "recommendation": "Recommended",
       "tags": ["explorer", "network", "thumbnail"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
@@ -56,7 +56,7 @@
       "confidence": "High", "why": "Clean network shares", "whyDE": "Saubere Netzwerk-Freigaben", "beginnerSafe": true
     },
     {
-      "id": "TGF-EXP-006", "name": "Launch Explorer to This PC", "nameDE": "Explorer öffnet Dieser PC",
+      "id": "TGF-EXP-006-REGISTRY-EXPLORER", "name": "Launch Explorer to This PC", "nameDE": "Explorer öffnet Dieser PC",
       "description": "Open to This PC not Quick Access", "descriptionDE": "Öffnet Dieser PC statt Schnellzugriff",
       "category": "registry_explorer", "risk": "Safe", "recommendation": "Recommended",
       "tags": ["explorer", "thispc", "launch"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
@@ -66,7 +66,7 @@
       "confidence": "High", "why": "More useful view", "whyDE": "Nützlichere Ansicht", "beginnerSafe": true
     },
     {
-      "id": "TGF-EXP-007", "name": "Disable Recent Files in Quick Access", "nameDE": "Zuletzt verwendete Dateien im Schnellzugriff deaktivieren",
+      "id": "TGF-EXP-007-REGISTRY-EXPLORER", "name": "Disable Recent Files in Quick Access", "nameDE": "Zuletzt verwendete Dateien im Schnellzugriff deaktivieren",
       "description": "Hide recent files", "descriptionDE": "Zuletzt verwendete Dateien ausblenden",
       "category": "registry_explorer", "risk": "Safe", "recommendation": "Recommended",
       "tags": ["explorer", "recent", "privacy"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
@@ -76,7 +76,7 @@
       "confidence": "High", "why": "Privacy - no recent list", "whyDE": "Privatsphäre - keine Zuletzt-Liste", "beginnerSafe": true
     },
     {
-      "id": "TGF-EXP-008", "name": "Disable Frequent Folders in Quick Access", "nameDE": "Häufige Ordner im Schnellzugriff deaktivieren",
+      "id": "TGF-EXP-008-REGISTRY-EXPLORER", "name": "Disable Frequent Folders in Quick Access", "nameDE": "Häufige Ordner im Schnellzugriff deaktivieren",
       "description": "Hide frequent folders", "descriptionDE": "Häufige Ordner ausblenden",
       "category": "registry_explorer", "risk": "Safe", "recommendation": "Recommended",
       "tags": ["explorer", "frequent", "privacy"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
@@ -86,7 +86,7 @@
       "confidence": "High", "why": "Privacy - no frequent list", "whyDE": "Privatsphäre - keine Häufig-Liste", "beginnerSafe": true
     },
     {
-      "id": "TGF-EXP-009", "name": "Show Full Path in Title Bar", "nameDE": "Vollständigen Pfad in Titelleiste anzeigen",
+      "id": "TGF-EXP-009-REGISTRY-EXPLORER", "name": "Show Full Path in Title Bar", "nameDE": "Vollständigen Pfad in Titelleiste anzeigen",
       "description": "Display full path", "descriptionDE": "Vollständigen Pfad anzeigen",
       "category": "registry_explorer", "risk": "Safe", "recommendation": "Recommended",
       "tags": ["explorer", "path", "titlebar"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
@@ -96,7 +96,7 @@
       "confidence": "High", "why": "Always know where you are", "whyDE": "Immer wissen wo man ist", "beginnerSafe": true
     },
     {
-      "id": "TGF-EXP-010", "name": "Disable Sharing Wizard", "nameDE": "Freigabe-Assistent deaktivieren",
+      "id": "TGF-EXP-010-REGISTRY-EXPLORER", "name": "Disable Sharing Wizard", "nameDE": "Freigabe-Assistent deaktivieren",
       "description": "Use advanced sharing", "descriptionDE": "Erweiterte Freigabe verwenden",
       "category": "registry_explorer", "risk": "Safe", "recommendation": "Recommended",
       "tags": ["explorer", "sharing", "wizard"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
@@ -106,7 +106,7 @@
       "confidence": "High", "why": "More control", "whyDE": "Mehr Kontrolle", "beginnerSafe": false
     },
     {
-      "id": "TGF-EXP-011", "name": "Show Encrypted/Compressed NTFS Files in Color", "nameDE": "Verschlüsselte/Komprimierte NTFS-Dateien farbig anzeigen",
+      "id": "TGF-EXP-011-REGISTRY-EXPLORER", "name": "Show Encrypted/Compressed NTFS Files in Color", "nameDE": "Verschlüsselte/Komprimierte NTFS-Dateien farbig anzeigen",
       "description": "Color-coded files", "descriptionDE": "Farbcodierte Dateien",
       "category": "registry_explorer", "risk": "Safe", "recommendation": "Recommended",
       "tags": ["explorer", "ntfs", "color"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
@@ -116,7 +116,7 @@
       "confidence": "High", "why": "Visual status indicator", "whyDE": "Visueller Status-Indikator", "beginnerSafe": true
     },
     {
-      "id": "TGF-EXP-012", "name": "Disable Explorer Search History", "nameDE": "Explorer Suchverlauf deaktivieren",
+      "id": "TGF-EXP-012-REGISTRY-EXPLORER", "name": "Disable Explorer Search History", "nameDE": "Explorer Suchverlauf deaktivieren",
       "description": "No search history", "descriptionDE": "Kein Suchverlauf",
       "category": "registry_explorer", "risk": "Safe", "recommendation": "Recommended",
       "tags": ["explorer", "search", "history"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,

@@ -6,7 +6,7 @@
   "descriptionDE": "Erweiterte GPU und Grafik Tweaks",
   "tweaks": [
     {
-      "id": "TGF-GPU-001", "name": "Set NVIDIA Max Pre-Rendered Frames to 1", "nameDE": "NVIDIA Max Pre-Rendered Frames auf 1 setzen",
+      "id": "TGF-GPU-001-GPU-EXTENDED", "name": "Set NVIDIA Max Pre-Rendered Frames to 1", "nameDE": "NVIDIA Max Pre-Rendered Frames auf 1 setzen",
       "description": "Reduce input lag on NVIDIA", "descriptionDE": "Input-Lag auf NVIDIA reduzieren",
       "category": "gpu_extended", "risk": "Safe", "recommendation": "Recommended",
       "tags": ["nvidia", "prerendered", "latency"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
@@ -16,7 +16,7 @@
       "confidence": "High", "why": "Lower input latency", "whyDE": "Niedrigere Input-Latenz", "beginnerSafe": true
     },
     {
-      "id": "TGF-GPU-002", "name": "Disable NVIDIA Share", "nameDE": "NVIDIA Share deaktivieren",
+      "id": "TGF-GPU-002-GPU-EXTENDED", "name": "Disable NVIDIA Share", "nameDE": "NVIDIA Share deaktivieren",
       "description": "Disable ShadowPlay overlay", "descriptionDE": "ShadowPlay Overlay deaktivieren",
       "category": "gpu_extended", "risk": "Safe", "recommendation": "Verify",
       "tags": ["nvidia", "share", "shadowplay"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
@@ -26,7 +26,7 @@
       "confidence": "High", "why": "No background recording", "whyDE": "Keine Hintergrund-Aufnahme", "beginnerSafe": true
     },
     {
-      "id": "TGF-GPU-003", "name": "Disable NVIDIA Ansel", "nameDE": "NVIDIA Ansel deaktivieren",
+      "id": "TGF-GPU-003-GPU-EXTENDED", "name": "Disable NVIDIA Ansel", "nameDE": "NVIDIA Ansel deaktivieren",
       "description": "Disable photo mode", "descriptionDE": "Foto-Modus deaktivieren",
       "category": "gpu_extended", "risk": "Safe", "recommendation": "Recommended",
       "tags": ["nvidia", "ansel", "photo"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
@@ -36,7 +36,7 @@
       "confidence": "High", "why": "No Ansel injection", "whyDE": "Kein Ansel-Injection", "beginnerSafe": true
     },
     {
-      "id": "TGF-GPU-004", "name": "Set Hardware Accelerated GPU Scheduling", "nameDE": "Hardware-beschleunigte GPU-Planung setzen",
+      "id": "TGF-GPU-004-GPU-EXTENDED", "name": "Set Hardware Accelerated GPU Scheduling", "nameDE": "Hardware-beschleunigte GPU-Planung setzen",
       "description": "Enable HAGS for lower latency", "descriptionDE": "HAGS für niedrigere Latenz aktivieren",
       "category": "gpu_extended", "risk": "Fast", "recommendation": "Verify",
       "tags": ["hags", "gpu", "scheduling"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": true,
@@ -46,7 +46,7 @@
       "confidence": "Medium", "why": "Lower latency on supported GPUs", "whyDE": "Niedrigere Latenz auf unterstützten GPUs", "beginnerSafe": false
     },
     {
-      "id": "TGF-GPU-005", "name": "Disable Variable Refresh Rate", "nameDE": "Variable Refresh Rate deaktivieren",
+      "id": "TGF-GPU-005-GPU-EXTENDED", "name": "Disable Variable Refresh Rate", "nameDE": "Variable Refresh Rate deaktivieren",
       "description": "Disable VRR for testing", "descriptionDE": "VRR zum Testen deaktivieren",
       "category": "gpu_extended", "risk": "Safe", "recommendation": "NotRecommended",
       "tags": ["vrr", "freesync", "gsync"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
@@ -56,7 +56,7 @@
       "confidence": "Low", "why": "VRR is usually beneficial", "whyDE": "VRR ist normalerweise vorteilhaft", "beginnerSafe": false
     },
     {
-      "id": "TGF-GPU-006", "name": "Set GPU Prefer Maximum Performance", "nameDE": "GPU Maximum Performance bevorzugen",
+      "id": "TGF-GPU-006-GPU-EXTENDED", "name": "Set GPU Prefer Maximum Performance", "nameDE": "GPU Maximum Performance bevorzugen",
       "description": "NVIDIA prefer max performance", "descriptionDE": "NVIDIA max Performance bevorzugen",
       "category": "gpu_extended", "risk": "Safe", "recommendation": "Recommended",
       "tags": ["nvidia", "performance", "power"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
@@ -66,7 +66,7 @@
       "confidence": "High", "why": "No GPU clock downscaling", "whyDE": "Kein GPU-Clock Downscaling", "beginnerSafe": true
     },
     {
-      "id": "TGF-GPU-007", "name": "Disable AMD Radeon Anti-Lag", "nameDE": "AMD Radeon Anti-Lag deaktivieren",
+      "id": "TGF-GPU-007-GPU-EXTENDED", "name": "Disable AMD Radeon Anti-Lag", "nameDE": "AMD Radeon Anti-Lag deaktivieren",
       "description": "Test without Anti-Lag", "descriptionDE": "Ohne Anti-Lag testen",
       "category": "gpu_extended", "risk": "Safe", "recommendation": "Verify",
       "tags": ["amd", "antilag", "latency"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
@@ -76,7 +76,7 @@
       "confidence": "Medium", "why": "Test if Anti-Lag helps or hurts", "whyDE": "Testen ob Anti-Lag hilft oder schadet", "beginnerSafe": true
     },
     {
-      "id": "TGF-GPU-008", "name": "Disable AMD Radeon Enhanced Sync", "nameDE": "AMD Radeon Enhanced Sync deaktivieren",
+      "id": "TGF-GPU-008-GPU-EXTENDED", "name": "Disable AMD Radeon Enhanced Sync", "nameDE": "AMD Radeon Enhanced Sync deaktivieren",
       "description": "Disable Enhanced Sync", "descriptionDE": "Enhanced Sync deaktivieren",
       "category": "gpu_extended", "risk": "Safe", "recommendation": "Verify",
       "tags": ["amd", "enhancedsync", "vsync"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
@@ -86,7 +86,7 @@
       "confidence": "Medium", "why": "Can cause stuttering in some games", "whyDE": "Kann Stottern in einigen Spielen verursachen", "beginnerSafe": true
     },
     {
-      "id": "TGF-GPU-009", "name": "Disable AMD Image Sharpening", "nameDE": "AMD Image Sharpening deaktivieren",
+      "id": "TGF-GPU-009-GPU-EXTENDED", "name": "Disable AMD Image Sharpening", "nameDE": "AMD Image Sharpening deaktivieren",
       "description": "No post-processing sharpening", "descriptionDE": "Kein Nachbearbeitungs-Schärfen",
       "category": "gpu_extended", "risk": "Safe", "recommendation": "Verify",
       "tags": ["amd", "sharpening", "postprocess"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
@@ -96,7 +96,7 @@
       "confidence": "High", "why": "Slightly less GPU overhead", "whyDE": "Etwas weniger GPU-Overhead", "beginnerSafe": true
     },
     {
-      "id": "TGF-GPU-010", "name": "Set DWM to Fullscreen Optimizations", "nameDE": "DWM Fullscreen Optimierungen setzen",
+      "id": "TGF-GPU-010-GPU-EXTENDED", "name": "Set DWM to Fullscreen Optimizations", "nameDE": "DWM Fullscreen Optimierungen setzen",
       "description": "Enable FSO globally", "descriptionDE": "FSO global aktivieren",
       "category": "gpu_extended", "risk": "Safe", "recommendation": "Verify",
       "tags": ["dwm", "fullscreen", "optimization"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,

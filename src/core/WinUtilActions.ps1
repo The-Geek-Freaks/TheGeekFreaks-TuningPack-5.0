@@ -1,0 +1,111 @@
+﻿#Requires -Version 5.1
+# WinUtil keys select local handlers. No script or command from an import is executed.
+function Get-TGFParityGroup {
+ param([ValidateSet('Desktop','Appx','Services','Features','Software','System','Policy')][string]$Group)
+ . (Join-Path $PSScriptRoot "Parity$Group.ps1")
+ & ("Get-TGFParity"+$Group)
+}
+function Get-TGFParityCatalog {
+ $ErrorActionPreference='Stop'
+ $groups=[ordered]@{
+  Desktop='Windows & Desktop';Services='Dienste';System='Energie & Netzwerk'
+  Features='Werkzeuge & Reparatur';Software='Programme';Policy='Schutz & Zugriff';Appx='Windows-Apps'
+ }
+ $map=Get-Content -LiteralPath (Join-Path (Split-Path -Parent $PSScriptRoot) 'config\winutil-import.json') -Raw -Encoding UTF8|ConvertFrom-Json
+ $comparison=Get-Content -LiteralPath (Join-Path (Split-Path -Parent $PSScriptRoot) 'config\winutil-comparison.json') -Raw -Encoding UTF8 | ConvertFrom-Json
+ if(@($comparison.PSObject.Properties).Count -ne 20){throw 'Der WinUtil-Vergleich ist unvollständig.'}
+ $expected=@($map.entries|Where-Object status -cne 'Vollständig'|ForEach-Object key)
+ $seen=@{}
+ $rows=@(foreach($group in $groups.Keys){
+   foreach($def in Get-TGFParityGroup $group){
+    $id=[string]$def.Key
+    if($id -cnotmatch '\AWPF[A-Za-z0-9._+-]{1,140}\z' -or $id -cnotin $expected -or $seen.ContainsKey($id) -or
+       !$def.Title -or !$def.Description -or $def.CanUndo -isnot [bool]){throw "Ungültige oder doppelte Funktion $id."}
+    $seen[$id]=$true
+    $choices=@($def.Options|Where-Object {$_})
+    if(@($choices|Sort-Object -Unique).Count -ne $choices.Count){throw "Doppelte Option für $id."}
+    $presets=@(foreach($p in $map.presets.PSObject.Properties){if($id -cin $p.Value){$p.Name}})
+    [pscustomobject]@{
+      Key=$id;Group=$group;Category=$groups[$group];Title=[string]$def.Title
+      Comparison=$comparison.$id
+      Description=[string]$def.Description;Risk=[string]$def.Risk;Options=$choices;Presets=$presets
+      CanUndo=($def.CanUndo -or $id -ceq 'WPFTweaksWindowsAI')
+      Explorer=($id -cin 'WPFToggleDarkMode','WPFToggleShowExt','WPFToggleHiddenFiles','WPFToggleTaskbarAlignment','WPFToggleStartMenuRecommendations','WPFTweaksRightClickMenu','WPFTweaksDisableExplorerAutoDiscovery')
+    }
+   }
+ })
+ if(@($rows|Where-Object Comparison).Count -ne 20 -or $rows.Count -ne $expected.Count -or $map.version -cne '26.12.13'){throw "Aktionsliste unvollständig. Fehlend: $(@($expected|Where-Object {!$seen.ContainsKey($_)}) -join ', ')"}
+ $rows
+}
+function Get-TGFParityStamp {
+ param($Entry,[string]$Option,$Preview)
+ $components=@($Entry.Key,$Entry.Group,$Entry.Title,$Entry.Description,$Option,
+    [Security.Principal.WindowsIdentity]::GetCurrent().User.Value,[string]$Preview.Success,[string]$Preview.CanApply,[string]$Preview.HasBackup,[string]$Preview.Message,[string]$Preview.PreviewToken)
+ $sha=[Security.Cryptography.SHA256]::Create()
+ try{
+  $bytes=[Text.Encoding]::UTF8.GetBytes((ConvertTo-Json -Compress -InputObject $components))
+  [BitConverter]::ToString($sha.ComputeHash($bytes)).Replace('-','')
+ }finally{$sha.Dispose()}
+}
+function Invoke-TGFParityHandler {
+ param([ValidateSet('Desktop','Appx','Services','Features','Software','System','Policy')][string]$Group,
+       [string]$Key,[string]$Action,[string]$Option,[string]$Token)
+ # Each handler has its own function scope so internal helpers cannot shadow each other.
+ . (Join-Path $PSScriptRoot "Parity$Group.ps1")
+ $invokeArgs=@{Key=$Key;Action=$Action;Option=$Option;Confirmed=($Action -ne 'Preview')}
+ if($Group -in 'System','Policy'){$invokeArgs.PreviewToken=$Token}
+ $response=@(& ("Invoke-TGFParity"+$Group) @invokeArgs)
+ if($response.Count -ne 1 -or $response[0].Success -isnot [bool] -or $response[0].Changed -isnot [bool] -or !$response[0].Message){
+  throw "Kein eindeutiges Ergebnis von $Key. Zustand vor einer Wiederholung prüfen."
+ }
+ $response[0]
+}
+function Test-TGFWinUtilUndo {
+ param($Entry,[string]$Option)
+ if(!$Entry.CanUndo){return $false}
+ switch($Entry.Key){
+  'WPFFeaturenfs' {return ($Option -cin 'Client','Client und Verwaltung')}
+  'WPFTweaksWidget' {return ($Option -ceq 'policy')}
+  'WPFTweaksRemoveOneDrive' {return ($Option -cin 'policy','onesync')}
+  'WPFTweaksWindowsAI' {return ($Option -cin 'notepad','recall','fabric','ai-page','paint-cocreator','paint-fill','paint-image')}
+  'WPFFixesNTPPool' {return ($Option -ceq 'NTP-Pool konfigurieren')}
+  'WPFFixesUpdate' {return ($Option -ceq 'WSUS-Clientkennungen zurücksetzen')}
+  'WPFFeatureRegBackup' {return ($Option -ceq 'Aktivieren')}
+  'WPFRemoveUltPerf' {return ($Option -ceq 'Alle Windows-Pläne zurücksetzen')}
+  'WPFTweaksDeleteTempFiles' {return ($Option -ceq 'Quarantäne')}
+  default {return $true}
+ }
+}
+function Invoke-TGFWinUtilAction {
+ [CmdletBinding()]param([Parameter(Mandatory)][string]$Key,
+  [ValidateSet('Preview','Apply','Undo','Refresh','RestartExplorer')][string]$Action='Preview',
+  [string]$Option='',[string]$Stamp='',[switch]$Confirmed)
+ $ErrorActionPreference='Stop'
+ $attempt=$false
+ try{
+  $entry=Get-TGFParityCatalog|Where-Object Key -ceq $Key
+  if(!$entry){throw 'Unbekannter WinUtil-Schlüssel.'}
+  if(!$Option -and $entry.Options.Count){$Option=$entry.Options[0]}
+  $localFile=$Key -ceq 'WPFOOSUbutton' -and $Option -match '\A[a-z]:\\[^:]+\.exe\z'
+  if(!$localFile -and $Option -and $Option -cnotin $entry.Options){throw 'Unbekannte Option.'}
+  if($Action -eq 'Undo' -and !(Test-TGFWinUtilUndo $entry $Option)){throw 'Diese Variante hat keine automatische Rücknahme.'}
+  if($Action -in 'Refresh','RestartExplorer' -and !$entry.Explorer){throw 'Für diese Auswahl ist kein Explorer-Neustart vorgesehen.'}
+  if($Action -ne 'Preview'){
+   if(!$Confirmed -or $Stamp -cnotmatch '\A[A-F0-9]{64}\z'){throw 'Vorschau und Bestätigung fehlen.'}
+   Assert-TGFWriteAccess
+  }
+  $preview=Invoke-TGFParityHandler $entry.Group $Key Preview $Option
+  $current=Get-TGFParityStamp $entry $Option $preview
+  $applyAllowed=$preview.Success -and $preview.CanApply -ne $false -and ($Key -ne 'WPFTweaksDeleteTempFiles' -or !!$preview.PreviewToken)
+  if($Action -eq 'Preview'){
+    return [pscustomobject]@{Success=$preview.Success;Message=$preview.Message;Changed=$false;Stamp=$current;Key=$Key;Option=$Option;CanApply=$applyAllowed;HasBackup=$preview.HasBackup}
+  }
+  if($current -cne $Stamp){throw 'Die Vorschau passt nicht mehr zur Auswahl oder zum System. Bitte erneut prüfen.'}
+  if($Action -eq 'Apply' -and !$applyAllowed){throw $preview.Message}
+  if($Action -eq 'Undo' -and $preview.HasBackup -eq $false){throw 'Keine passende Sicherung für diese Auswahl.'}
+  $attempt=$true
+  Invoke-TGFParityHandler $entry.Group $Key $Action $Option $preview.PreviewToken
+ }catch{
+  [pscustomobject]@{Success=$false;Message=$_.Exception.Message;Changed=$attempt;Stamp='';CanApply=$false;Key=$Key;Option=$Option}
+ }
+}

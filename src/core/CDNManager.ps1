@@ -485,47 +485,6 @@ function Test-TGFUpdate {
     }
 }
 
-# Initialize CDN folder structure (admin only)
-function Initialize-TGFCDNStructure {
-    [CmdletBinding()]
-    param()
-    
-    $config = Get-TGFCDNConfig
-    $creds = Get-TGFCDNCredentials -Prompt
-    
-    if (-not $creds) {
-        throw "Credentials required for CDN initialization"
-    }
-    
-    $folders = @(
-        "/plugins",
-        "/updates",
-        "/manifests",
-        "/news",
-        "/profiles"
-    )
-    
-    foreach ($folder in $folders) {
-        try {
-            $ftpUri = "ftp://$($config.cdn.host)$($config.cdn.basePath)$folder"
-            $request = [System.Net.FtpWebRequest]::Create($ftpUri)
-            $request.Method = [System.Net.WebRequestMethods+Ftp]::MakeDirectory
-            $request.Credentials = New-Object System.Net.NetworkCredential($creds.Username, $creds.Password)
-            
-            $response = $request.GetResponse()
-            $response.Close()
-            Write-Host "[+] Created: $folder" -ForegroundColor Green
-        }
-        catch {
-            if ($_.Exception.Message -match "already exists") {
-                Write-Host "[=] Exists: $folder" -ForegroundColor Yellow
-            } else {
-                Write-Host "[-] Failed: $folder - $($_.Exception.Message)" -ForegroundColor Red
-            }
-        }
-    }
-}
-
 # Export functions (only when loaded as module)
 if ($MyInvocation.MyCommand.ScriptBlock.Module) {
     Export-ModuleMember -Function @(
@@ -533,7 +492,6 @@ if ($MyInvocation.MyCommand.ScriptBlock.Module) {
         'Get-TGFCDNFile',
         'Get-TGFPluginManifest',
         'Test-TGFUpdate',
-        'Initialize-TGFCDNStructure',
         'Invoke-TGFWebRequest',
         'Test-TGFSchema',
         'Assert-TGFSchema',

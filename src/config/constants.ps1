@@ -1,4 +1,4 @@
-#Requires -Version 5.1
+﻿#Requires -Version 5.1
 
 <#
 .SYNOPSIS
@@ -80,7 +80,7 @@ $script:TGFConstants = @{
         LogsFolder = "logs"
         CacheFolder = "cache"
         BackupFolder = "backups"
-        JournalFile = "journal.jsonl"
+        JournalFile = "journal-v51.jsonl"
         SettingsFile = "settings.json"
         ChecksumsFile = "catalog_checksums.json"
     }

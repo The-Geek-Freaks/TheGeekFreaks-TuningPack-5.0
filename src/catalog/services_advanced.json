@@ -6,7 +6,7 @@
   "descriptionDE": "Erweiterte Windows Dienst-Optimierung",
   "tweaks": [
     {
-      "id": "TGF-SVC-001",
+      "id": "TGF-SVC-001-SERVICES-ADVANCED",
       "name": "Disable Connected Devices Platform Service",
       "nameDE": "Connected Devices Platform Dienst deaktivieren",
       "description": "Disable CDP for device sync",
@@ -25,16 +25,16 @@
         "LTSC"
       ],
       "requiresReboot": false,
-      "applyCommand": "Stop-Service -Name 'CDPSvc' -Force -EA SilentlyContinue; Set-Service -Name 'CDPSvc' -StartupType Disabled -EA SilentlyContinue; Stop-Service -Name 'CDPUserSvc' -Force -EA SilentlyContinue",
+      "applyCommand": "Stop-Service -Name 'CDPSvc' -Force -EA SilentlyContinue; Set-Service -Name 'CDPSvc' -StartupType Disabled -EA SilentlyContinue",
       "undoCommand": "Set-Service -Name 'CDPSvc' -StartupType Automatic -EA SilentlyContinue; Start-Service -Name 'CDPSvc' -EA SilentlyContinue",
       "probeCommand": "(Get-Service -Name 'CDPSvc' -EA SilentlyContinue).StartType -eq 'Disabled'",
       "confidence": "High",
       "why": "Syncs devices across Microsoft account - disable if not using",
       "whyDE": "Synchronisiert Geräte über Microsoft-Konto - deaktivieren wenn nicht genutzt",
-      "beginnerSafe": true
+      "beginnerSafe": false
     },
     {
-      "id": "TGF-SVC-002",
+      "id": "TGF-SVC-002-SERVICES-ADVANCED",
       "name": "Disable Downloaded Maps Manager",
       "nameDE": "Heruntergeladene Karten Manager deaktivieren",
       "description": "Disable offline maps download service",
@@ -62,7 +62,7 @@
       "beginnerSafe": true
     },
     {
-      "id": "TGF-SVC-003",
+      "id": "TGF-SVC-003-SERVICES-ADVANCED",
       "name": "Disable Geolocation Service",
       "nameDE": "Geolocation Dienst deaktivieren",
       "description": "Disable location tracking service",
@@ -92,7 +92,7 @@
       "beginnerSafe": true
     },
     {
-      "id": "TGF-SVC-004",
+      "id": "TGF-SVC-004-SERVICES-ADVANCED",
       "name": "Disable Retail Demo Service",
       "nameDE": "Retail Demo Dienst deaktivieren",
       "description": "Disable store demo mode service",
@@ -120,7 +120,7 @@
       "beginnerSafe": true
     },
     {
-      "id": "TGF-SVC-005",
+      "id": "TGF-SVC-005-SERVICES-ADVANCED",
       "name": "Disable Windows Insider Service",
       "nameDE": "Windows Insider Dienst deaktivieren",
       "description": "Disable Windows Insider Program service",
@@ -148,7 +148,7 @@
       "beginnerSafe": true
     },
     {
-      "id": "TGF-SVC-006",
+      "id": "TGF-SVC-006-SERVICES-ADVANCED",
       "name": "Disable Windows Biometric Service",
       "nameDE": "Windows Biometrie Dienst deaktivieren",
       "description": "Disable fingerprint/face recognition service",
@@ -178,7 +178,7 @@
       "beginnerSafe": false
     },
     {
-      "id": "TGF-SVC-007",
+      "id": "TGF-SVC-007-SERVICES-ADVANCED",
       "name": "Disable Bluetooth Support Service",
       "nameDE": "Bluetooth Support Dienst deaktivieren",
       "description": "Disable Bluetooth if not using wireless devices",
@@ -208,7 +208,7 @@
       "beginnerSafe": false
     },
     {
-      "id": "TGF-SVC-008",
+      "id": "TGF-SVC-008-SERVICES-ADVANCED",
       "name": "Disable Phone Service",
       "nameDE": "Telefon Dienst deaktivieren",
       "description": "Disable Your Phone companion service",
@@ -236,7 +236,7 @@
       "beginnerSafe": true
     },
     {
-      "id": "TGF-SVC-009",
+      "id": "TGF-SVC-009-SERVICES-ADVANCED",
       "name": "Disable Tablet Input Service",
       "nameDE": "Tablet Eingabe Dienst deaktivieren",
       "description": "Disable touch/pen input service on desktops",
@@ -266,7 +266,7 @@
       "beginnerSafe": false
     },
     {
-      "id": "TGF-SVC-010",
+      "id": "TGF-SVC-010-SERVICES-ADVANCED",
       "name": "Disable AllJoyn Router Service",
       "nameDE": "AllJoyn Router Dienst deaktivieren",
       "description": "Disable IoT device discovery service",
@@ -294,7 +294,7 @@
       "beginnerSafe": true
     },
     {
-      "id": "TGF-SVC-011",
+      "id": "TGF-SVC-011-SERVICES-ADVANCED",
       "name": "Disable Program Compatibility Assistant",
       "nameDE": "Programmkompatibilitäts-Assistent deaktivieren",
       "description": "Disable compatibility troubleshooting popups",
@@ -322,7 +322,7 @@
       "beginnerSafe": true
     },
     {
-      "id": "TGF-SVC-012",
+      "id": "TGF-SVC-012-SERVICES-ADVANCED",
       "name": "Disable Touch Keyboard Service",
       "nameDE": "Touch-Tastatur Dienst deaktivieren",
       "description": "Disable on-screen keyboard service",

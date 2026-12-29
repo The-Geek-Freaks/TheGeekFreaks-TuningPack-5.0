@@ -1,0 +1,31 @@
+{
+  "id": "EasyEveryday",
+  "name": "Everyday essentials",
+  "nameDE": "Einfacher Alltag",
+  "description": "Fewer Windows tips and visible file extensions.",
+  "descriptionDE": "Weniger Windows-Tipps und sichtbare Dateiendungen.",
+  "goalDE": "Ich möchte weniger Tipps und klarere Dateinamen.",
+  "category": "guided",
+  "riskLevel": "Safe",
+  "targetAudience": "beginner",
+  "guided": true,
+  "estimatedTime": "< 1 min",
+  "requiresReboot": false,
+  "author": "TheGeekFreaks",
+  "version": "5.0.0",
+  "tweaks": [
+    "TGF-DEB-011",
+    "TGF-CDM-008",
+    "TGF-PS-006",
+    "TGF-DESK-CLOUD"
+  ],
+  "excludedTweaks": [],
+  "preApplyChecks": [
+    "isAdmin"
+  ],
+  "postApplyActions": [],
+  "tags": [
+    "guided",
+    "beginner"
+  ]
+}

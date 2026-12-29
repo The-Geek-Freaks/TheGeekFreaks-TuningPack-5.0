@@ -1,0 +1,1454 @@
+{
+  "source": "https://github.com/ChrisTitusTech/winutil/blob/26.12.13/config/applications.json",
+  "license": "MIT · docs/WinUtil-LICENSE.txt",
+  "apps": [
+    {
+      "key": "WPFInstall1password",
+      "id": "AgileBits.1Password",
+      "name": "1Password",
+      "group": "Utilities"
+    },
+    {
+      "key": "WPFInstall7zip",
+      "id": "7zip.7zip",
+      "name": "7-Zip",
+      "group": "Utilities"
+    },
+    {
+      "key": "WPFInstallabdownloadmanager",
+      "id": "amir1376.ABDownloadManager",
+      "name": "AB Download Manager",
+      "group": "Utilities"
+    },
+    {
+      "key": "WPFInstalladobe",
+      "id": "Adobe.Acrobat.Reader.64-bit",
+      "name": "Adobe Acrobat Reader",
+      "group": "Document"
+    },
+    {
+      "key": "WPFInstalladvancedip",
+      "id": "Famatech.AdvancedIPScanner",
+      "name": "Advanced IP Scanner",
+      "group": "Pro Tools"
+    },
+    {
+      "key": "WPFInstallaimp",
+      "id": "AIMP.AIMP",
+      "name": "AIMP (Music Player)",
+      "group": "Multimedia Tools"
+    },
+    {
+      "key": "WPFInstallangryipscanner",
+      "id": "angryziber.AngryIPScanner",
+      "name": "Angry IP Scanner",
+      "group": "Pro Tools"
+    },
+    {
+      "key": "WPFInstallanydesk",
+      "id": "AnyDesk.AnyDesk",
+      "name": "AnyDesk",
+      "group": "Utilities"
+    },
+    {
+      "key": "WPFInstallaudacity",
+      "id": "Audacity.Audacity",
+      "name": "Audacity",
+      "group": "Multimedia Tools"
+    },
+    {
+      "key": "WPFInstallautoruns",
+      "id": "Microsoft.Sysinternals.Autoruns",
+      "name": "Autoruns",
+      "group": "Microsoft Tools"
+    },
+    {
+      "key": "WPFInstallrdcman",
+      "id": "Microsoft.Sysinternals.RDCMan",
+      "name": "RDCMan",
+      "group": "Microsoft Tools"
+    },
+    {
+      "key": "WPFInstallautohotkey",
+      "id": "AutoHotkey.AutoHotkey",
+      "name": "AutoHotkey",
+      "group": "Utilities"
+    },
+    {
+      "key": "WPFInstallbattlenet",
+      "id": "Blizzard.BattleNet",
+      "name": "Battle.net",
+      "group": "Games"
+    },
+    {
+      "key": "WPFInstallbitwarden",
+      "id": "Bitwarden.Bitwarden",
+      "name": "Bitwarden",
+      "group": "Utilities"
+    },
+    {
+      "key": "WPFInstallblender",
+      "id": "BlenderFoundation.Blender",
+      "name": "Blender (3D Graphics)",
+      "group": "Multimedia Tools"
+    },
+    {
+      "key": "WPFInstallbrave",
+      "id": "Brave.Brave",
+      "name": "Brave",
+      "group": "Browsers"
+    },
+    {
+      "key": "WPFInstallbruno",
+      "id": "Bruno.Bruno",
+      "name": "Bruno",
+      "group": "Development"
+    },
+    {
+      "key": "WPFInstallbulkcrapuninstaller",
+      "id": "Klocman.BulkCrapUninstaller",
+      "name": "Bulk Crap Uninstaller",
+      "group": "Utilities"
+    },
+    {
+      "key": "WPFInstallblurautoclicker",
+      "id": "Blur009.BlurAutoClicker",
+      "name": "BlurAutoClicker",
+      "group": "Utilities"
+    },
+    {
+      "key": "WPFInstallcalibre",
+      "id": "calibre.calibre",
+      "name": "Calibre",
+      "group": "Multimedia Tools"
+    },
+    {
+      "key": "WPFInstallcemu",
+      "id": "Cemu.Cemu",
+      "name": "Cemu",
+      "group": "Games"
+    },
+    {
+      "key": "WPFInstallchatterino",
+      "id": "ChatterinoTeam.Chatterino",
+      "name": "Chatterino",
+      "group": "Communications"
+    },
+    {
+      "key": "WPFInstallchrome",
+      "id": "Google.Chrome",
+      "name": "Chrome",
+      "group": "Browsers"
+    },
+    {
+      "key": "WPFInstallchromium",
+      "id": "Hibbiki.Chromium",
+      "name": "Chromium",
+      "group": "Browsers"
+    },
+    {
+      "key": "WPFInstallcinebenchr23",
+      "id": "Maxon.CinebenchR23",
+      "name": "Cinebench R23",
+      "group": "Pro Tools"
+    },
+    {
+      "key": "WPFInstallclaude",
+      "id": "Anthropic.Claude",
+      "name": "Claude Desktop",
+      "group": "Development"
+    },
+    {
+      "key": "WPFInstallclaude-code",
+      "id": "Anthropic.ClaudeCode",
+      "name": "Claude Code",
+      "group": "Development"
+    },
+    {
+      "key": "WPFInstallcmake",
+      "id": "Kitware.CMake",
+      "name": "CMake",
+      "group": "Development"
+    },
+    {
+      "key": "WPFInstallcodex",
+      "id": "OpenAI.Codex",
+      "name": "Codex",
+      "group": "Development"
+    },
+    {
+      "key": "WPFInstallcpuz",
+      "id": "CPUID.CPU-Z",
+      "name": "CPU-Z",
+      "group": "Pro Tools"
+    },
+    {
+      "key": "WPFInstallcrystaldiskinfo",
+      "id": "CrystalDewWorld.CrystalDiskInfo",
+      "name": "Crystal Disk Info",
+      "group": "Utilities"
+    },
+    {
+      "key": "WPFInstallcrystaldiskmark",
+      "id": "CrystalDewWorld.CrystalDiskMark",
+      "name": "Crystal Disk Mark",
+      "group": "Utilities"
+    },
+    {
+      "key": "WPFInstallcursor",
+      "id": "Anysphere.Cursor",
+      "name": "Cursor",
+      "group": "Development"
+    },
+    {
+      "key": "WPFInstallddu",
+      "id": "Wagnardsoft.DisplayDriverUninstaller",
+      "name": "Display Driver Uninstaller",
+      "group": "Pro Tools"
+    },
+    {
+      "key": "WPFInstalldiscord",
+      "id": "Discord.Discord",
+      "name": "Discord",
+      "group": "Communications"
+    },
+    {
+      "key": "WPFInstalldismtools",
+      "id": "CodingWondersSoftware.DISMTools.Stable",
+      "name": "DISMTools",
+      "group": "Microsoft Tools"
+    },
+    {
+      "key": "WPFInstallntlite",
+      "id": "Nlitesoft.NTLite",
+      "name": "NTLite",
+      "group": "Microsoft Tools"
+    },
+    {
+      "key": "WPFInstalldorion",
+      "id": "SpikeHD.Dorion",
+      "name": "Dorion",
+      "group": "Communications"
+    },
+    {
+      "key": "WPFInstalldockerdesktop",
+      "id": "Docker.DockerDesktop",
+      "name": "Docker Desktop",
+      "group": "Development"
+    },
+    {
+      "key": "WPFInstalldotnet6",
+      "id": "Microsoft.DotNet.DesktopRuntime.6",
+      "name": ".NET Desktop Runtime 6",
+      "group": "Microsoft Tools"
+    },
+    {
+      "key": "WPFInstalldotnet8",
+      "id": "Microsoft.DotNet.DesktopRuntime.8",
+      "name": ".NET Desktop Runtime 8",
+      "group": "Microsoft Tools"
+    },
+    {
+      "key": "WPFInstalldotnet9",
+      "id": "Microsoft.DotNet.DesktopRuntime.9",
+      "name": ".NET Desktop Runtime 9",
+      "group": "Microsoft Tools"
+    },
+    {
+      "key": "WPFInstalldotnet10",
+      "id": "Microsoft.DotNet.DesktopRuntime.10",
+      "name": ".NET Desktop Runtime 10",
+      "group": "Microsoft Tools"
+    },
+    {
+      "key": "WPFInstalldropbox",
+      "id": "Dropbox.Dropbox",
+      "name": "Dropbox",
+      "group": "Utilities"
+    },
+    {
+      "key": "WPFInstalleaapp",
+      "id": "ElectronicArts.EADesktop",
+      "name": "EA App",
+      "group": "Games"
+    },
+    {
+      "key": "WPFInstalleartrumpet",
+      "id": "File-New-Project.EarTrumpet",
+      "name": "EarTrumpet (Audio)",
+      "group": "Multimedia Tools"
+    },
+    {
+      "key": "WPFInstalledge",
+      "id": "Microsoft.Edge",
+      "name": "Edge",
+      "group": "Browsers"
+    },
+    {
+      "key": "WPFInstalles-de",
+      "id": "ES-DE.EmulationStation-DE",
+      "name": "EmulationStation Desktop Edition",
+      "group": "Games"
+    },
+    {
+      "key": "WPFInstallenteauth",
+      "id": "ente-io.auth-desktop",
+      "name": "Ente Auth",
+      "group": "Utilities"
+    },
+    {
+      "key": "WPFInstallepicgames",
+      "id": "EpicGames.EpicGamesLauncher",
+      "name": "Epic Games Launcher",
+      "group": "Games"
+    },
+    {
+      "key": "WPFInstallfiles",
+      "id": "FilesCommunity.Files",
+      "name": "Files",
+      "group": "Utilities"
+    },
+    {
+      "key": "WPFInstallfileconverter",
+      "id": "AdrienAllard.FileConverter",
+      "name": "File Converter",
+      "group": "Multimedia Tools"
+    },
+    {
+      "key": "WPFInstallfirefox",
+      "id": "Mozilla.Firefox",
+      "name": "Firefox",
+      "group": "Browsers"
+    },
+    {
+      "key": "WPFInstallfirefoxesr",
+      "id": "Mozilla.Firefox.ESR",
+      "name": "Firefox ESR",
+      "group": "Browsers"
+    },
+    {
+      "key": "WPFInstallfloorp",
+      "id": "Ablaze.Floorp",
+      "name": "Floorp",
+      "group": "Browsers"
+    },
+    {
+      "key": "WPFInstallflux",
+      "id": "flux.flux",
+      "name": "F.lux",
+      "group": "Utilities"
+    },
+    {
+      "key": "WPFInstallfoobar",
+      "id": "PeterPawlowski.foobar2000",
+      "name": "foobar2000 (Music Player)",
+      "group": "Multimedia Tools"
+    },
+    {
+      "key": "WPFInstallfnm",
+      "id": "Schniz.fnm",
+      "name": "Fast Node Manager",
+      "group": "Development"
+    },
+    {
+      "key": "WPFInstallfoxpdfreader",
+      "id": "Foxit.FoxitReader",
+      "name": "Foxit PDF Reader",
+      "group": "Document"
+    },
+    {
+      "key": "WPFInstallgeforcenow",
+      "id": "Nvidia.GeForceNow",
+      "name": "GeForce NOW",
+      "group": "Games"
+    },
+    {
+      "key": "WPFInstallgimp",
+      "id": "GIMP.GIMP.3",
+      "name": "GIMP (Image Editor)",
+      "group": "Multimedia Tools"
+    },
+    {
+      "key": "WPFInstallgit",
+      "id": "Git.Git",
+      "name": "Git",
+      "group": "Development"
+    },
+    {
+      "key": "WPFInstallgitextensions",
+      "id": "GitExtensionsTeam.GitExtensions",
+      "name": "Git Extensions",
+      "group": "Development"
+    },
+    {
+      "key": "WPFInstallgithubcli",
+      "id": "GitHub.cli",
+      "name": "GitHub CLI",
+      "group": "Development"
+    },
+    {
+      "key": "WPFInstallgithubdesktop",
+      "id": "GitHub.GitHubDesktop",
+      "name": "GitHub Desktop",
+      "group": "Development"
+    },
+    {
+      "key": "WPFInstallgog",
+      "id": "GOG.Galaxy",
+      "name": "GOG Galaxy",
+      "group": "Games"
+    },
+    {
+      "key": "WPFInstallgolang",
+      "id": "GoLang.Go",
+      "name": "Go",
+      "group": "Development"
+    },
+    {
+      "key": "WPFInstallgoogledrive",
+      "id": "Google.GoogleDrive",
+      "name": "Google Drive",
+      "group": "Utilities"
+    },
+    {
+      "key": "WPFInstallgpuz",
+      "id": "TechPowerUp.GPU-Z",
+      "name": "GPU-Z",
+      "group": "Pro Tools"
+    },
+    {
+      "key": "WPFInstallgsudo",
+      "id": "gerardog.gsudo",
+      "name": "gsudo",
+      "group": "Pro Tools"
+    },
+    {
+      "key": "WPFInstallhelium",
+      "id": "ImputNet.Helium",
+      "name": "Helium",
+      "group": "Browsers"
+    },
+    {
+      "key": "WPFInstallhugo",
+      "id": "Hugo.Hugo.Extended",
+      "name": "Hugo",
+      "group": "Development"
+    },
+    {
+      "key": "WPFInstallhandbrake",
+      "id": "HandBrake.HandBrake",
+      "name": "HandBrake",
+      "group": "Multimedia Tools"
+    },
+    {
+      "key": "WPFInstallheroiclauncher",
+      "id": "HeroicGamesLauncher.HeroicGamesLauncher",
+      "name": "Heroic Games Launcher",
+      "group": "Games"
+    },
+    {
+      "key": "WPFInstallhwinfo",
+      "id": "REALiX.HWiNFO",
+      "name": "HWiNFO",
+      "group": "Pro Tools"
+    },
+    {
+      "key": "WPFInstallhwmonitor",
+      "id": "CPUID.HWMonitor",
+      "name": "HWMonitor",
+      "group": "Pro Tools"
+    },
+    {
+      "key": "WPFInstallimhex",
+      "id": "WerWolv.ImHex",
+      "name": "ImHex",
+      "group": "Pro Tools"
+    },
+    {
+      "key": "WPFInstallimageglass",
+      "id": "DuongDieuPhap.ImageGlass",
+      "name": "ImageGlass (Image Viewer)",
+      "group": "Multimedia Tools"
+    },
+    {
+      "key": "WPFInstallinternetdownloadmanager",
+      "id": "Tonec.InternetDownloadManager",
+      "name": "Internet Download Manager",
+      "group": "Utilities"
+    },
+    {
+      "key": "WPFInstallirfanview",
+      "id": "IrfanSkiljan.IrfanView",
+      "name": "IrfanView",
+      "group": "Multimedia Tools"
+    },
+    {
+      "key": "WPFInstallitch",
+      "id": "ItchIo.Itch",
+      "name": "Itch.io",
+      "group": "Games"
+    },
+    {
+      "key": "WPFInstallitunes",
+      "id": "Apple.iTunes",
+      "name": "iTunes",
+      "group": "Multimedia Tools"
+    },
+    {
+      "key": "WPFInstalljava8",
+      "id": "Amazon.Corretto.8.JDK",
+      "name": "Amazon Corretto 8 (LTS)",
+      "group": "Development"
+    },
+    {
+      "key": "WPFInstalljava21",
+      "id": "Amazon.Corretto.21.JDK",
+      "name": "Amazon Corretto 21 (LTS)",
+      "group": "Development"
+    },
+    {
+      "key": "WPFInstalljava25",
+      "id": "Amazon.Corretto.25.JDK",
+      "name": "Amazon Corretto 25 (LTS)",
+      "group": "Development"
+    },
+    {
+      "key": "WPFInstalljellyfinmediaplayer",
+      "id": "Jellyfin.JellyfinMediaPlayer",
+      "name": "Jellyfin Media Player",
+      "group": "Selfhosted Tools"
+    },
+    {
+      "key": "WPFInstalljellyfinserver",
+      "id": "Jellyfin.Server",
+      "name": "Jellyfin Server",
+      "group": "Selfhosted Tools"
+    },
+    {
+      "key": "WPFInstalljetbrains",
+      "id": "JetBrains.Toolbox",
+      "name": "Jetbrains Toolbox",
+      "group": "Development"
+    },
+    {
+      "key": "WPFInstalljpegview",
+      "id": "sylikc.JPEGView",
+      "name": "JPEG View",
+      "group": "Utilities"
+    },
+    {
+      "key": "WPFInstalljoplin",
+      "id": "Joplin.Joplin",
+      "name": "Joplin",
+      "group": "Document"
+    },
+    {
+      "key": "WPFInstallkeepassxc",
+      "id": "KeePassXCTeam.KeePassXC",
+      "name": "KeePassXC",
+      "group": "Utilities"
+    },
+    {
+      "key": "WPFInstallklite",
+      "id": "CodecGuide.K-LiteCodecPack.Standard",
+      "name": "K-Lite Codec Standard",
+      "group": "Multimedia Tools"
+    },
+    {
+      "key": "WPFInstallkodi",
+      "id": "XBMCFoundation.Kodi",
+      "name": "Kodi Media Center",
+      "group": "Selfhosted Tools"
+    },
+    {
+      "key": "WPFInstallkrita",
+      "id": "KDE.Krita",
+      "name": "Krita (Image Editor)",
+      "group": "Multimedia Tools"
+    },
+    {
+      "key": "WPFInstalllazygit",
+      "id": "JesseDuffield.lazygit",
+      "name": "Lazygit",
+      "group": "Development"
+    },
+    {
+      "key": "WPFInstalllibreoffice",
+      "id": "TheDocumentFoundation.LibreOffice",
+      "name": "LibreOffice",
+      "group": "Document"
+    },
+    {
+      "key": "WPFInstalllibrewolf",
+      "id": "LibreWolf.LibreWolf",
+      "name": "LibreWolf",
+      "group": "Browsers"
+    },
+    {
+      "key": "WPFInstalllocalsend",
+      "id": "LocalSend.LocalSend",
+      "name": "LocalSend",
+      "group": "Selfhosted Tools"
+    },
+    {
+      "key": "WPFInstallmpc-qt",
+      "id": "mpc-qt.mpc-qt",
+      "name": "mpc-qt",
+      "group": "Multimedia Tools"
+    },
+    {
+      "key": "WPFInstallmpv",
+      "id": "shinchiro.mpv",
+      "name": "mpv",
+      "group": "Multimedia Tools"
+    },
+    {
+      "key": "WPFInstallmatrix",
+      "id": "Element.Element",
+      "name": "Element",
+      "group": "Communications"
+    },
+    {
+      "key": "WPFInstallminitoolpartitionwizard",
+      "id": "MiniTool.PartitionWizard.Free",
+      "name": "MiniTool Partition Wizard",
+      "group": "Utilities"
+    },
+    {
+      "key": "WPFInstallmodrinth",
+      "id": "Modrinth.ModrinthApp",
+      "name": "Modrinth App",
+      "group": "Games"
+    },
+    {
+      "key": "WPFInstallmoonlight",
+      "id": "MoonlightGameStreamingProject.Moonlight",
+      "name": "Moonlight/GameStream Client",
+      "group": "Selfhosted Tools"
+    },
+    {
+      "key": "WPFInstallmpchc",
+      "id": "clsid2.mpc-hc",
+      "name": "Media Player Classic - Home Cinema",
+      "group": "Multimedia Tools"
+    },
+    {
+      "key": "WPFInstallmsedgeredirect",
+      "id": "rcmaehl.MSEdgeRedirect",
+      "name": "MSEdgeRedirect",
+      "group": "Utilities"
+    },
+    {
+      "key": "WPFInstallmsiafterburner",
+      "id": "Guru3D.Afterburner",
+      "name": "MSI Afterburner",
+      "group": "Pro Tools"
+    },
+    {
+      "key": "WPFInstallmullvadvpn",
+      "id": "MullvadVPN.MullvadVPN",
+      "name": "Mullvad VPN",
+      "group": "Pro Tools"
+    },
+    {
+      "key": "WPFInstallmullvadbrowser",
+      "id": "MullvadVPN.MullvadBrowser",
+      "name": "Mullvad Browser",
+      "group": "Browsers"
+    },
+    {
+      "key": "WPFInstallnomacs",
+      "id": "nomacs.nomacs",
+      "name": "nomacs",
+      "group": "Multimedia Tools"
+    },
+    {
+      "key": "WPFInstallnanazip",
+      "id": "M2Team.NanaZip",
+      "name": "NanaZip",
+      "group": "Utilities"
+    },
+    {
+      "key": "WPFInstallnetbird",
+      "id": "Netbird.Netbird",
+      "name": "NetBird",
+      "group": "Selfhosted Tools"
+    },
+    {
+      "key": "WPFInstalltailscale",
+      "id": "Tailscale.Tailscale",
+      "name": "Tailscale",
+      "group": "Pro Tools"
+    },
+    {
+      "key": "WPFInstallnaps2",
+      "id": "Cyanfish.NAPS2",
+      "name": "NAPS2 (Scanner)",
+      "group": "Document"
+    },
+    {
+      "key": "WPFInstallneovim",
+      "id": "Neovim.Neovim",
+      "name": "Neovim",
+      "group": "Development"
+    },
+    {
+      "key": "WPFInstallnextclouddesktop",
+      "id": "Nextcloud.NextcloudDesktop",
+      "name": "Nextcloud Desktop",
+      "group": "Selfhosted Tools"
+    },
+    {
+      "key": "WPFInstallnmap",
+      "id": "Insecure.Nmap",
+      "name": "Nmap",
+      "group": "Pro Tools"
+    },
+    {
+      "key": "WPFInstallnodejs",
+      "id": "OpenJS.NodeJS",
+      "name": "NodeJS",
+      "group": "Development"
+    },
+    {
+      "key": "WPFInstallnodejslts",
+      "id": "OpenJS.NodeJS.LTS",
+      "name": "NodeJS LTS",
+      "group": "Development"
+    },
+    {
+      "key": "WPFInstallpnpm",
+      "id": "pnpm.pnpm",
+      "name": "pnpm",
+      "group": "Development"
+    },
+    {
+      "key": "WPFInstallnotepadplus",
+      "id": "Notepad++.Notepad++",
+      "name": "Notepad++",
+      "group": "Development"
+    },
+    {
+      "key": "WPFInstallnuget",
+      "id": "Microsoft.NuGet",
+      "name": "NuGet",
+      "group": "Microsoft Tools"
+    },
+    {
+      "key": "WPFInstallnvclean",
+      "id": "TechPowerUp.NVCleanstall",
+      "name": "NVCleanstall",
+      "group": "Utilities"
+    },
+    {
+      "key": "WPFInstallobs",
+      "id": "OBSProject.OBSStudio",
+      "name": "OBS Studio",
+      "group": "Multimedia Tools"
+    },
+    {
+      "key": "WPFInstallobsidian",
+      "id": "Obsidian.Obsidian",
+      "name": "Obsidian",
+      "group": "Document"
+    },
+    {
+      "key": "WPFInstallokular",
+      "id": "KDE.Okular",
+      "name": "Okular",
+      "group": "Document"
+    },
+    {
+      "key": "WPFInstallonedrive",
+      "id": "Microsoft.OneDrive",
+      "name": "OneDrive",
+      "group": "Microsoft Tools"
+    },
+    {
+      "key": "WPFInstallonlyoffice",
+      "id": "ONLYOFFICE.DesktopEditors",
+      "name": "ONLYOFFICE Desktop",
+      "group": "Document"
+    },
+    {
+      "key": "WPFInstallOPAutoClicker",
+      "id": "OPAutoClicker.OPAutoClicker",
+      "name": "OPAutoClicker",
+      "group": "Utilities"
+    },
+    {
+      "key": "WPFInstallopencode",
+      "id": "Anomaly.OpenCode",
+      "name": "OpenCode",
+      "group": "Development"
+    },
+    {
+      "key": "WPFInstallopenrgb",
+      "id": "OpenRGB.OpenRGB",
+      "name": "OpenRGB",
+      "group": "Utilities"
+    },
+    {
+      "key": "WPFInstallOpenVPN",
+      "id": "OpenVPNTechnologies.OpenVPNConnect",
+      "name": "OpenVPN Connect",
+      "group": "Pro Tools"
+    },
+    {
+      "key": "WPFInstallOVirtualBox",
+      "id": "Oracle.VirtualBox",
+      "name": "Oracle VirtualBox",
+      "group": "Utilities"
+    },
+    {
+      "key": "WPFInstallpolicyplus",
+      "id": "Fleex255.PolicyPlus",
+      "name": "Policy Plus",
+      "group": "Utilities"
+    },
+    {
+      "key": "WPFInstallprocessexplorer",
+      "id": "Microsoft.Sysinternals.ProcessExplorer",
+      "name": "Process Explorer",
+      "group": "Microsoft Tools"
+    },
+    {
+      "key": "WPFInstallPaintdotnet",
+      "id": "dotPDN.PaintDotNet",
+      "name": "Paint.NET",
+      "group": "Multimedia Tools"
+    },
+    {
+      "key": "WPFInstallparsec",
+      "id": "Parsec.Parsec",
+      "name": "Parsec",
+      "group": "Utilities"
+    },
+    {
+      "key": "WPFInstallpeazip",
+      "id": "Giorgiotani.Peazip",
+      "name": "PeaZip",
+      "group": "Utilities"
+    },
+    {
+      "key": "WPFInstallpdf-xchange",
+      "id": "TrackerSoftware.PDF-XChangeEditor",
+      "name": "PDF-XChange Editor",
+      "group": "Document"
+    },
+    {
+      "key": "WPFInstallpdf24creator",
+      "id": "geeksoftwareGmbH.PDF24Creator",
+      "name": "PDF24 Creator",
+      "group": "Document"
+    },
+    {
+      "key": "WPFInstallpdfgear",
+      "id": "PDFgear.PDFgear",
+      "name": "PDFgear",
+      "group": "Document"
+    },
+    {
+      "key": "WPFInstallpdfsam",
+      "id": "PDFsam.PDFsam",
+      "name": "PDFsam Basic",
+      "group": "Document"
+    },
+    {
+      "key": "WPFInstallplaynite",
+      "id": "Playnite.Playnite",
+      "name": "Playnite",
+      "group": "Games"
+    },
+    {
+      "key": "WPFInstallplex",
+      "id": "Plex.PlexMediaServer",
+      "name": "Plex Media Server",
+      "group": "Selfhosted Tools"
+    },
+    {
+      "key": "WPFInstallplexdesktop",
+      "id": "Plex.Plex",
+      "name": "Plex Desktop",
+      "group": "Selfhosted Tools"
+    },
+    {
+      "key": "WPFInstallposh",
+      "id": "JanDeDobbeleer.OhMyPosh",
+      "name": "Oh My Posh (Prompt)",
+      "group": "Development"
+    },
+    {
+      "key": "WPFInstallpostman",
+      "id": "Postman.Postman",
+      "name": "Postman",
+      "group": "Development"
+    },
+    {
+      "key": "WPFInstallpowershell",
+      "id": "Microsoft.PowerShell",
+      "name": "PowerShell",
+      "group": "Microsoft Tools"
+    },
+    {
+      "key": "WPFInstallpowertoys",
+      "id": "Microsoft.PowerToys",
+      "name": "PowerToys",
+      "group": "Microsoft Tools"
+    },
+    {
+      "key": "WPFInstallprismlauncher",
+      "id": "PrismLauncher.PrismLauncher",
+      "name": "Prism Launcher",
+      "group": "Games"
+    },
+    {
+      "key": "WPFInstallprocesslasso",
+      "id": "BitSum.ProcessLasso",
+      "name": "Process Lasso",
+      "group": "Utilities"
+    },
+    {
+      "key": "WPFInstallprotonauth",
+      "id": "Proton.ProtonAuthenticator",
+      "name": "Proton Authenticator",
+      "group": "Utilities"
+    },
+    {
+      "key": "WPFInstallprotonmail",
+      "id": "Proton.ProtonMail",
+      "name": "Proton Mail",
+      "group": "Communications"
+    },
+    {
+      "key": "WPFInstallprotondrive",
+      "id": "Proton.ProtonDrive",
+      "name": "Proton Drive",
+      "group": "Utilities"
+    },
+    {
+      "key": "WPFInstallprotonpass",
+      "id": "Proton.ProtonPass",
+      "name": "Proton Pass",
+      "group": "Utilities"
+    },
+    {
+      "key": "WPFInstallprotonvpn",
+      "id": "Proton.ProtonVPN",
+      "name": "Proton VPN",
+      "group": "Pro Tools"
+    },
+    {
+      "key": "WPFInstallprocessmonitor",
+      "id": "Microsoft.Sysinternals.ProcessMonitor",
+      "name": "Process Monitor",
+      "group": "Microsoft Tools"
+    },
+    {
+      "key": "WPFInstallpstools",
+      "id": "Microsoft.Sysinternals.PsTools",
+      "name": "PsTools",
+      "group": "Microsoft Tools"
+    },
+    {
+      "key": "WPFInstallputty",
+      "id": "PuTTY.PuTTY",
+      "name": "PuTTY",
+      "group": "Pro Tools"
+    },
+    {
+      "key": "WPFInstallpython3",
+      "id": "Python.Python.3.14",
+      "name": "Python3",
+      "group": "Development"
+    },
+    {
+      "key": "WPFInstallqbittorrent",
+      "id": "qBittorrent.qBittorrent",
+      "name": "qBittorrent",
+      "group": "Utilities"
+    },
+    {
+      "key": "WPFInstallqownnotes",
+      "id": "pbek.QOwnNotes",
+      "name": "QOwnNotes",
+      "group": "Document"
+    },
+    {
+      "key": "WPFInstallqtox",
+      "id": "Tox.qTox",
+      "name": "QTox",
+      "group": "Communications"
+    },
+    {
+      "key": "WPFInstallrevo",
+      "id": "RevoUninstaller.RevoUninstaller",
+      "name": "Revo Uninstaller",
+      "group": "Utilities"
+    },
+    {
+      "key": "WPFInstallWiseProgramUninstaller",
+      "id": "WiseCleaner.WiseProgramUninstaller",
+      "name": "Wise Program Uninstaller (WiseCleaner)",
+      "group": "Utilities"
+    },
+    {
+      "key": "WPFInstallrufus",
+      "id": "Rufus.Rufus",
+      "name": "Rufus Imager",
+      "group": "Pro Tools"
+    },
+    {
+      "key": "WPFInstallrustlang",
+      "id": "Rustlang.Rust.MSVC",
+      "name": "Rust",
+      "group": "Development"
+    },
+    {
+      "key": "WPFInstallsdio",
+      "id": "GlennDelahoy.SnappyDriverInstallerOrigin",
+      "name": "Snappy Driver Installer Origin",
+      "group": "Utilities"
+    },
+    {
+      "key": "WPFInstallsharex",
+      "id": "ShareX.ShareX",
+      "name": "ShareX (Screenshots)",
+      "group": "Multimedia Tools"
+    },
+    {
+      "key": "WPFInstallnilesoftShell",
+      "id": "Nilesoft.Shell",
+      "name": "Nilesoft Shell",
+      "group": "Utilities"
+    },
+    {
+      "key": "WPFInstallsysteminformer",
+      "id": "WinsiderSS.SystemInformer",
+      "name": "System Informer",
+      "group": "Pro Tools"
+    },
+    {
+      "key": "WPFInstallsignal",
+      "id": "OpenWhisperSystems.Signal",
+      "name": "Signal",
+      "group": "Communications"
+    },
+    {
+      "key": "WPFInstallsignalrgb",
+      "id": "WhirlwindFX.SignalRgb",
+      "name": "SignalRGB",
+      "group": "Utilities"
+    },
+    {
+      "key": "WPFInstallsimplenote",
+      "id": "Automattic.Simplenote",
+      "name": "Simplenote",
+      "group": "Document"
+    },
+    {
+      "key": "WPFInstallsimplewall",
+      "id": "Henry++.simplewall",
+      "name": "Simplewall",
+      "group": "Pro Tools"
+    },
+    {
+      "key": "WPFInstallslack",
+      "id": "SlackTechnologies.Slack",
+      "name": "Slack",
+      "group": "Communications"
+    },
+    {
+      "key": "WPFInstallstartallback",
+      "id": "StartIsBack.StartAllBack",
+      "name": "StartAllBack",
+      "group": "Utilities"
+    },
+    {
+      "key": "WPFInstallstarship",
+      "id": "Starship.Starship",
+      "name": "Starship (Shell Prompt)",
+      "group": "Development"
+    },
+    {
+      "key": "WPFInstallsteam",
+      "id": "Valve.Steam",
+      "name": "Steam",
+      "group": "Games"
+    },
+    {
+      "key": "WPFInstallroblox",
+      "id": "Roblox.Roblox",
+      "name": "Roblox",
+      "group": "Games"
+    },
+    {
+      "key": "WPFInstallsublimetext",
+      "id": "SublimeHQ.SublimeText.4",
+      "name": "Sublime Text",
+      "group": "Development"
+    },
+    {
+      "key": "WPFInstallsumatra",
+      "id": "SumatraPDF.SumatraPDF",
+      "name": "Sumatra PDF",
+      "group": "Document"
+    },
+    {
+      "key": "WPFInstallsunshine",
+      "id": "LizardByte.Sunshine",
+      "name": "Sunshine/GameStream Server",
+      "group": "Selfhosted Tools"
+    },
+    {
+      "key": "WPFInstallsynctrayzor",
+      "id": "GermanCoding.SyncTrayzor",
+      "name": "SyncTrayzor",
+      "group": "Selfhosted Tools"
+    },
+    {
+      "key": "WPFInstallsyncthing",
+      "id": "Syncthing.Syncthing",
+      "name": "Syncthing (CLI / Web UI)",
+      "group": "Selfhosted Tools"
+    },
+    {
+      "key": "WPFInstalltcpview",
+      "id": "Microsoft.Sysinternals.TCPView",
+      "name": "TCPView",
+      "group": "Microsoft Tools"
+    },
+    {
+      "key": "WPFInstallteams",
+      "id": "Microsoft.Teams",
+      "name": "Teams",
+      "group": "Communications"
+    },
+    {
+      "key": "WPFInstallteamviewer",
+      "id": "TeamViewer.TeamViewer",
+      "name": "TeamViewer",
+      "group": "Utilities"
+    },
+    {
+      "key": "WPFInstallteamspeak3",
+      "id": "TeamSpeakSystems.TeamSpeakClient",
+      "name": "TeamSpeak 3",
+      "group": "Communications"
+    },
+    {
+      "key": "WPFInstallteamspeak6",
+      "id": "TeamSpeakSystems.TeamSpeakClient.Beta.6",
+      "name": "TeamSpeak 6",
+      "group": "Communications"
+    },
+    {
+      "key": "WPFInstalltelegram",
+      "id": "Telegram.TelegramDesktop",
+      "name": "Telegram",
+      "group": "Communications"
+    },
+    {
+      "key": "WPFInstallterminal",
+      "id": "Microsoft.WindowsTerminal",
+      "name": "Windows Terminal",
+      "group": "Microsoft Tools"
+    },
+    {
+      "key": "WPFInstallthunderbird",
+      "id": "Mozilla.Thunderbird",
+      "name": "Thunderbird",
+      "group": "Communications"
+    },
+    {
+      "key": "WPFInstallbetterbird",
+      "id": "Betterbird.Betterbird",
+      "name": "Betterbird",
+      "group": "Communications"
+    },
+    {
+      "key": "WPFInstalltor",
+      "id": "TorProject.TorBrowser",
+      "name": "Tor Browser",
+      "group": "Browsers"
+    },
+    {
+      "key": "WPFInstalltotalcommander",
+      "id": "Ghisler.TotalCommander",
+      "name": "Total Commander",
+      "group": "Utilities"
+    },
+    {
+      "key": "WPFInstalltreesize",
+      "id": "JAMSoftware.TreeSize.Free",
+      "name": "TreeSize Free",
+      "group": "Utilities"
+    },
+    {
+      "key": "WPFInstallttaskbar",
+      "id": "CharlesMilette.TranslucentTB",
+      "name": "TranslucentTB",
+      "group": "Utilities"
+    },
+    {
+      "key": "WPFInstallubisoft",
+      "id": "Ubisoft.Connect",
+      "name": "Ubisoft Connect",
+      "group": "Games"
+    },
+    {
+      "key": "WPFInstallungoogled",
+      "id": "eloston.ungoogled-chromium",
+      "name": "Ungoogled Chromium",
+      "group": "Browsers"
+    },
+    {
+      "key": "WPFInstallunity",
+      "id": "Unity.UnityHub",
+      "name": "Unity Game Engine",
+      "group": "Development"
+    },
+    {
+      "key": "WPFInstallvagrant",
+      "id": "Hashicorp.Vagrant",
+      "name": "Vagrant",
+      "group": "Development"
+    },
+    {
+      "key": "WPFInstalleverything",
+      "id": "voidtools.Everything",
+      "name": "Everything",
+      "group": "Utilities"
+    },
+    {
+      "key": "WPFInstallvc2015_32",
+      "id": "Microsoft.VCRedist.2015+.x86",
+      "name": "Visual C++ 2015-2022 32-bit",
+      "group": "Microsoft Tools"
+    },
+    {
+      "key": "WPFInstallvc2015_64",
+      "id": "Microsoft.VCRedist.2015+.x64",
+      "name": "Visual C++ 2015-2022 64-bit",
+      "group": "Microsoft Tools"
+    },
+    {
+      "key": "WPFInstallventoy",
+      "id": "Ventoy.Ventoy",
+      "name": "Ventoy",
+      "group": "Pro Tools"
+    },
+    {
+      "key": "WPFInstallvesktop",
+      "id": "Vencord.Vesktop",
+      "name": "Vesktop",
+      "group": "Communications"
+    },
+    {
+      "key": "WPFInstallviber",
+      "id": "Rakuten.Viber",
+      "name": "Viber",
+      "group": "Communications"
+    },
+    {
+      "key": "WPFInstallvisualstudio2022",
+      "id": "Microsoft.VisualStudio.2022.Community",
+      "name": "Visual Studio 2022",
+      "group": "Development"
+    },
+    {
+      "key": "WPFInstallvisualstudio2026",
+      "id": "Microsoft.VisualStudio.Community",
+      "name": "Visual Studio 2026",
+      "group": "Development"
+    },
+    {
+      "key": "WPFInstallvivaldi",
+      "id": "Vivaldi.Vivaldi",
+      "name": "Vivaldi",
+      "group": "Browsers"
+    },
+    {
+      "key": "WPFInstallvlc",
+      "id": "VideoLAN.VLC",
+      "name": "VLC (Video Player)",
+      "group": "Multimedia Tools"
+    },
+    {
+      "key": "WPFInstallvrdesktopstreamer",
+      "id": "VirtualDesktop.Streamer",
+      "name": "Virtual Desktop Streamer",
+      "group": "Games"
+    },
+    {
+      "key": "WPFInstallvscode",
+      "id": "Microsoft.VisualStudioCode",
+      "name": "VS Code",
+      "group": "Development"
+    },
+    {
+      "key": "WPFInstallvscodium",
+      "id": "VSCodium.VSCodium",
+      "name": "VS Codium",
+      "group": "Development"
+    },
+    {
+      "key": "WPFInstallwaterfox",
+      "id": "Waterfox.Waterfox",
+      "name": "Waterfox",
+      "group": "Browsers"
+    },
+    {
+      "key": "WPFInstallwindirstat",
+      "id": "WinDirStat.WinDirStat",
+      "name": "WinDirStat",
+      "group": "Utilities"
+    },
+    {
+      "key": "WPFInstallwingetui",
+      "id": "Devolutions.UniGetUI",
+      "name": "UniGetUI",
+      "group": "Utilities"
+    },
+    {
+      "key": "WPFInstallwinrar",
+      "id": "RARLab.WinRAR",
+      "name": "WinRAR",
+      "group": "Utilities"
+    },
+    {
+      "key": "WPFInstallwinscp",
+      "id": "WinSCP.WinSCP",
+      "name": "WinSCP",
+      "group": "Pro Tools"
+    },
+    {
+      "key": "WPFInstallwireguard",
+      "id": "WireGuard.WireGuard",
+      "name": "WireGuard",
+      "group": "Pro Tools"
+    },
+    {
+      "key": "WPFInstallwireshark",
+      "id": "WiresharkFoundation.Wireshark",
+      "name": "Wireshark",
+      "group": "Pro Tools"
+    },
+    {
+      "key": "WPFInstallwiztree",
+      "id": "AntibodySoftware.WizTree",
+      "name": "WizTree",
+      "group": "Utilities"
+    },
+    {
+      "key": "WPFInstallxeheditor",
+      "id": "MHNexus.HxD",
+      "name": "HxD Hex Editor",
+      "group": "Utilities"
+    },
+    {
+      "key": "WPFInstallxournal",
+      "id": "Xournal++.Xournal++",
+      "name": "Xournal++",
+      "group": "Document"
+    },
+    {
+      "key": "WPFInstallyarn",
+      "id": "Yarn.Yarn",
+      "name": "Yarn",
+      "group": "Development"
+    },
+    {
+      "key": "WPFInstallzoom",
+      "id": "Zoom.Zoom",
+      "name": "Zoom",
+      "group": "Communications"
+    },
+    {
+      "key": "WPFInstalluv",
+      "id": "astral-sh.uv",
+      "name": "uv",
+      "group": "Development"
+    },
+    {
+      "key": "WPFInstalltightvnc",
+      "id": "GlavSoft.TightVNC",
+      "name": "TightVNC",
+      "group": "Utilities"
+    },
+    {
+      "key": "WPFInstallglazewm",
+      "id": "glzr-io.glazewm",
+      "name": "GlazeWM",
+      "group": "Utilities"
+    },
+    {
+      "key": "WPFInstallOverwolf",
+      "id": "Overwolf.CurseForge",
+      "name": "CurseForge",
+      "group": "Games"
+    },
+    {
+      "key": "WPFInstallOFGB",
+      "id": "xM4ddy.OFGB",
+      "name": "OFGB (Oh Frick Go Back)",
+      "group": "Utilities"
+    },
+    {
+      "key": "WPFInstallZenBrowser",
+      "id": "Zen-Team.Zen-Browser",
+      "name": "Zen Browser",
+      "group": "Browsers"
+    },
+    {
+      "key": "WPFInstallZed",
+      "id": "ZedIndustries.Zed",
+      "name": "Zed",
+      "group": "Development"
+    },
+    {
+      "key": "WPFInstallzotero",
+      "id": "DigitalScholar.Zotero",
+      "name": "Zotero",
+      "group": "Document"
+    },
+    {
+      "key": "WPFInstalldeskflow",
+      "id": "Deskflow.Deskflow",
+      "name": "Deskflow",
+      "group": "Utilities"
+    },
+    {
+      "key": "WPFInstallRuby",
+      "id": "RubyInstallerTeam.Ruby.4.0",
+      "name": "Ruby",
+      "group": "Development"
+    },
+    {
+      "key": "WPFInstallLua",
+      "id": "rjpcomputing.luaforwindows",
+      "name": "Lua",
+      "group": "Development"
+    },
+    {
+      "key": "WPFInstallCloudflareWARP",
+      "id": "Cloudflare.Warp",
+      "name": "Cloudflare WARP",
+      "group": "Utilities"
+    },
+    {
+      "key": "WPFInstallchatgpt",
+      "id": "9NT1R1C2HH7J",
+      "name": "ChatGPT Desktop",
+      "group": "Development",
+      "source": "msstore"
+    },
+    {
+      "key": "WPFInstallwhatsapp",
+      "id": "9NKSQGP7F2NH",
+      "name": "WhatsApp Desktop",
+      "group": "Communications",
+      "source": "msstore"
+    }
+  ]
+}

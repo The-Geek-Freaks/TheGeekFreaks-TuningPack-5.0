@@ -1,5 +1,4 @@
-﻿#Requires -RunAsAdministrator
-#Requires -Version 5.1
+﻿#Requires -Version 5.1
 
 <#
 .SYNOPSIS
@@ -10,15 +9,17 @@
     Launch mode: GUI (default) or CLI
 .PARAMETER Language
     Interface language: en (English) or de (German)
-.PARAMETER Profile
+.PARAMETER ApplyProfile
     Apply a profile directly without GUI
+.PARAMETER Preview
+    List built-in profiles or preview a profile without making changes
 .EXAMPLE
     .\launcher.ps1
-    .\launcher.ps1 -Mode CLI -Profile "GamingLight"
+    .\launcher.ps1 -Preview -Profile "GamingLight"
     .\launcher.ps1 -Language de
 .NOTES
     Author: TheGeekFreaks Team
-    Version: 5.0.3
+    Version: 5.0.0
 #>
 
 param(
@@ -29,16 +30,174 @@ param(
     [string]$Language = "de",
     
     [string]$ApplyProfile,
+    [string]$Profile,
+    [Alias('DryRun')][switch]$Preview,
+    [switch]$CheckCatalog,
+    [switch]$Json,
+    [switch]$Inspect,
+    [switch]$SelfTest,
+    [string]$PlanPath,
+    [switch]$ApplyPlan,
+    [string]$ExpectedHash,
+    [switch]$Diagnostics,
+    [string]$NetworkTest,
+    [switch]$DnsBenchmark,
+    [ValidateSet('A','AAAA')][string]$Record='A',
+    [ValidateRange(5,40)][int]$Count = 10,
+    [ValidateSet('Before','After','Manual')][string]$Benchmark,
+    [ValidateSet(1,3,5)][int]$Runs = 1,
+    [ValidateRange(1,64)][int]$CpuWorkers = [Math]::Min(8,[Environment]::ProcessorCount),
+    [switch]$Warmup,
+    [switch]$Compare,
+    [ValidatePattern('^[a-zA-Z0-9_-]+(,[a-zA-Z0-9_-]+)*$')][string]$Selection,
+    [ValidatePattern('^[a-zA-Z0-9_-]+(,[a-zA-Z0-9_-]+)*$')][string]$UndoSelection,
     
     [switch]$SkipDisclaimer,
     
-    [switch]$BeginnerMode
+    [Alias('Guide')][switch]$BeginnerMode
 )
 
 # Script root
 $script:TGFRoot = $PSScriptRoot
-$script:Version = "5.0.3"
+$script:Version = "5.0.0"
 
+if($BeginnerMode -and $Mode -eq 'GUI' -and !@($PSBoundParameters.Keys | Where-Object {$_ -notin 'Mode','Language','BeginnerMode','SkipDisclaimer'}).Count){
+    $app=Join-Path (Split-Path -Parent $TGFRoot) 'TGF5.exe'
+    if(!(Test-Path -LiteralPath $app -PathType Leaf)){throw 'TGF5.exe fehlt. Bitte das vollständige Paket entpacken.'}
+    $process=Start-Process -FilePath $app -ArgumentList '-Guide' -Wait -PassThru -ErrorAction Stop
+    exit $process.ExitCode
+}
+
+if($PlanPath -or $ApplyPlan -or $ExpectedHash){
+    try{
+        $ErrorActionPreference='Stop'
+        $other=@($PSBoundParameters.Keys|Where-Object {$_ -notin 'PlanPath','ApplyPlan','ExpectedHash','Json'})
+        if(!$PlanPath -or $other.Count -or ($ExpectedHash -and !$ApplyPlan) -or ($ApplyPlan -and $ExpectedHash -notmatch '\A[A-Fa-f0-9]{64}\z')){throw 'Für eine Anwendung sind PlanPath, ApplyPlan und der vollständige ExpectedHash erforderlich.'}
+        . (Join-Path $TGFRoot 'core\TweakEngine.ps1') -ReadOnly:(!$ApplyPlan) 6>$null 3>$null
+        . (Join-Path $TGFRoot 'core\SetupPlan.ps1') 6>$null 3>$null
+        $result=Invoke-TGFSetupPlan -Path $PlanPath -Apply:$ApplyPlan -ExpectedHash $ExpectedHash -Unattended 6>$null 3>$null
+        [Console]::OutputEncoding=[Text.UTF8Encoding]::new($false)
+        $result|ConvertTo-Json -Depth 8
+        if(!$result.Success){exit 3}
+        if($result.RestartNeeded){exit 3010}
+        exit 0
+    }catch{[Console]::Error.WriteLine($_.Exception.Message);exit 2}
+}
+if ($Diagnostics -or $DnsBenchmark -or $NetworkTest -or $Benchmark -or $Compare) {
+    try {
+        $ErrorActionPreference = 'Stop'
+        $countOptions = @(@($Diagnostics,$DnsBenchmark,$NetworkTest,$Benchmark,$Compare) | Where-Object { $_ }).Count
+        if ($countOptions -ne 1 -or $Selection -or $UndoSelection -or $ApplyProfile -or $Preview -or $CheckCatalog) { throw 'Bitte genau einen Test auswählen.' }
+        $code = 0
+        if ($Diagnostics) {
+            . (Join-Path $TGFRoot 'core\Diagnostics.ps1')
+            $result = @(Get-TGFDiagnostics)
+        } elseif ($DnsBenchmark) {
+            . (Join-Path $TGFRoot 'core\DnsBenchmark.ps1')
+            $result=Start-TGFDnsBenchmark -Count $Count -Record $Record
+            if (-not $result.Success) { $code=3 }
+        } elseif ($NetworkTest) {
+            . (Join-Path $TGFRoot 'core\NetworkQuality.ps1')
+            $result = Get-TGFNetworkQuality -Target $NetworkTest -Count $Count
+            if (-not $result.Success) { $code=3 }
+        } else {
+            . (Join-Path $TGFRoot 'core\BenchmarkEngine.ps1')
+            . (Join-Path $TGFRoot 'gui\BenchmarkView.ps1')
+            if ($Compare) {
+                $difference = Compare-TGFBenchmarks
+                if (-not $difference.Success) { throw $difference.Message }
+                $result = [ordered]@{
+                    Before=ConvertTo-TGFPublicBenchmark $difference.Before
+                    After=ConvertTo-TGFPublicBenchmark $difference.After
+                    PercentChange=$difference.PercentChange; Warnings=$difference.Warnings; Ranges=$difference.RangeInterpretation
+                }
+            } else {
+                $measurement = Start-TGFBenchmark -Type $Benchmark -Runs $Runs -CpuWorkers $CpuWorkers -Warmup:$Warmup 6>$null 3>$null
+                $result = ConvertTo-TGFPublicBenchmark $measurement
+                if ($measurement.Incomplete) { $code=3 }
+            }
+        }
+        if ($Json) {
+            [Console]::OutputEncoding = [Text.UTF8Encoding]::new($false)
+            ConvertTo-Json -InputObject $result -Depth 12
+        } elseif ($Diagnostics) { $result | Format-Table Section,Title,Status,Value -AutoSize -Wrap | Out-Host }
+        elseif ($DnsBenchmark) {
+            $result.Results | Format-Table Server,Role,Reference,Received,Requested,MedianMs,P95Ms,Empty,Timeouts,Errors -AutoSize -Wrap | Out-Host
+            $result.Summary | Out-Host
+            "Windows-Kontrolle ohne Zeitwertung · $($result.WindowsResolved) von $($result.Domains.Count) Namen aufgelöst" | Out-Host
+        }
+        elseif ($Benchmark -or $Compare) { ConvertTo-Json -InputObject $result -Depth 12 }
+        else { $result | Format-List Target,Received,Lost,LossPercent,MedianMs,P95Ms,JitterMs,Error | Out-Host }
+        exit $code
+    } catch { [Console]::Error.WriteLine($_.Exception.Message); exit 2 }
+}
+if ($SelfTest -or $Inspect -or -not $PSBoundParameters.Count) {
+    try {
+        $ErrorActionPreference = 'Stop'
+        . (Join-Path $TGFRoot 'gui\StartCenter.ps1')
+        Show-TGFStartCenter -SelfTest:$SelfTest
+        if ($SelfTest) {
+            . (Join-Path $TGFRoot 'gui\DiagnosticsView.ps1')
+            . (Join-Path $TGFRoot 'gui\FrameView.ps1')
+            . (Join-Path $TGFRoot 'gui\BenchmarkView.ps1')
+            foreach ($view in 'Show-TGFDiagnosticsView','Show-TGFFrameView','Show-TGFBenchmarkView') {
+                $test = & $view -SelfTest
+                if (-not $test.Success) { throw "Fehler in $view" }
+                "PASS: $view"
+            }
+        }
+        exit 0
+    } catch {
+        if (-not $SelfTest) {
+            Add-Type -AssemblyName PresentationFramework
+            [Windows.MessageBox]::Show($_.Exception.Message, 'TGF 5.0', 'OK', 'Error') | Out-Null
+        }
+        [Console]::Error.WriteLine($_.Exception.Message)
+        exit 1
+    }
+}
+if ($Preview -or $CheckCatalog -or $Profile -or $Json) {
+    try {
+        $ErrorActionPreference = 'Stop'
+        if ($ApplyProfile -and -not $Preview) { throw 'Use -Preview with -ApplyProfile for a dry run.' }
+        if ($Profile -and $ApplyProfile) { throw 'Pass only one profile name.' }
+        if ($ApplyProfile) { $Profile = $ApplyProfile }
+        . (Join-Path $TGFRoot 'core\TweakEngine.ps1') -ReadOnly
+        . (Join-Path $TGFRoot 'core\Preview.ps1')
+        $rows = @(Get-TGFPreview -ProfileName $Profile -Language $Language -CheckCatalog:$CheckCatalog)
+        if ($Json) {
+            [Console]::OutputEncoding = [Text.UTF8Encoding]::new($false)
+            ConvertTo-Json -InputObject $rows -Depth 6
+        } elseif ($CheckCatalog) { $rows | Format-List | Out-Host }
+        elseif ($Profile) { $rows | Format-Table Status,Risk,Name,Undo,Reboot -Wrap -AutoSize | Out-Host }
+        else { $rows | Format-Table Profile,Count,Risk,Description -Wrap -AutoSize | Out-Host }
+        exit 0
+    } catch {
+        [Console]::Error.WriteLine($_.Exception.Message)
+        exit 2
+    }
+}
+$principal = [Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()
+if (-not $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
+    [Console]::Error.WriteLine('Bitte TGF5.exe -Mode GUI starten oder PowerShell als Administrator öffnen. -Preview funktioniert ohne Administratorrechte.')
+    exit 1
+}
+
+if ($Selection -or $UndoSelection) {
+    try {
+        $ErrorActionPreference = 'Stop'
+        if ($Selection -and $UndoSelection) { throw 'Nur eine Aktion pro Auswahl.' }
+        . (Join-Path $TGFRoot 'core\TweakEngine.ps1')
+        . (Join-Path $TGFRoot 'core\Planner.ps1')
+        $ids = if ($UndoSelection) { $UndoSelection -split ',' } else { $Selection -split ',' }
+        $code = Invoke-TGFReviewedSelection -Ids @($ids) -Undo:([bool]$UndoSelection)
+        exit $code
+    } catch {
+        Add-Type -AssemblyName PresentationFramework
+        [Windows.MessageBox]::Show($_.Exception.Message, 'TGF 5.0', 'OK', 'Error') | Out-Null
+        exit 1
+    }
+}
 # Import Requirements Check FIRST (before other modules that may fail)
 try {
     . (Join-Path $TGFRoot "core\RequirementsCheck.ps1")
@@ -48,6 +207,7 @@ try {
 
 # Import core modules
 . (Join-Path $TGFRoot "core\TweakEngine.ps1")
+. (Join-Path $TGFRoot "core\Preview.ps1")
 . (Join-Path $TGFRoot "core\SetupWizard.ps1")
 . (Join-Path $TGFRoot "core\SystemProbe.ps1")
 . (Join-Path $TGFRoot "core\AppInstaller.ps1")
@@ -66,7 +226,7 @@ function Get-TGFStrings {
         $langFile = Join-Path $TGFRoot "i18n\en.json"
     }
     
-    return Get-Content $langFile -Raw | ConvertFrom-Json
+    return Get-Content -LiteralPath $langFile -Raw -Encoding UTF8 | ConvertFrom-Json
 }
 
 $script:Strings = Get-TGFStrings -Lang $Language
@@ -197,7 +357,7 @@ function Show-CLIMenu {
         Write-Host "║                    TGF TUNING PACK 5.0                      ║" -ForegroundColor Cyan
         Write-Host "║                      MAIN MENU                              ║" -ForegroundColor Cyan
         Write-Host "╠════════════════════════════════════════════════════════════╣" -ForegroundColor Cyan
-        Write-Host "║  [1] 🧙 Setup Wizard (15 Questions + Auto-Optimization)    ║" -ForegroundColor Green
+        Write-Host "║  [1] 🧙 Setup Wizard (6 Questions + Auto-Optimization)    ║" -ForegroundColor Green
         Write-Host "║  [2] 📦 Apply Profile                                      ║" -ForegroundColor White
         Write-Host "║  [3] 🔧 Browse Tweaks                                      ║" -ForegroundColor White
         Write-Host "║  [4] 🔌 Manage Plugins                                     ║" -ForegroundColor White
@@ -242,10 +402,13 @@ function Show-ProfileMenu {
     Write-Host "║  [2] Gaming Light     - Gaming focused, low risk           ║" -ForegroundColor Green
     Write-Host "║  [3] Privacy Light    - Privacy without breaking things    ║" -ForegroundColor Green
     Write-Host "║  [4] Low-Latency Pro  - Aggressive latency optimization    ║" -ForegroundColor Yellow
-    Write-Host "║  [5] Debloat Pro      - Remove bloatware extensively       ║" -ForegroundColor Yellow
+    Write-Host "║  [5] Debloat Pro      - Limit promoted apps                ║" -ForegroundColor Yellow
     Write-Host "║  [6] Privacy Hardcore - Maximum privacy                    ║" -ForegroundColor Yellow
     Write-Host "║  [7] Workstation      - Productivity optimized             ║" -ForegroundColor Yellow
-    Write-Host "║  [8] ULTIMATE         - ALL tweaks (EXPERTS ONLY!)         ║" -ForegroundColor Red
+    Write-Host "║  [8] ULTIMATE         - Desktop and power settings         ║" -ForegroundColor Red
+    Write-Host "║  [10] Studio  [11] Streaming  [12] Dateien  [13] Präzision  ║" -ForegroundColor Cyan
+    Write-Host "║  [9] Audio Production - Notification sounds and ducking    ║" -ForegroundColor Green
+    Write-Host "║  [14] Gaming & Sprachchat    [15] Gaming & Clips (Win 11)  ║" -ForegroundColor Cyan
     Write-Host "║  [0] Back                                                  ║" -ForegroundColor White
     Write-Host "╚════════════════════════════════════════════════════════════╝" -ForegroundColor Cyan
     
@@ -261,25 +424,25 @@ function Show-ProfileMenu {
         "6" = "PrivacyHardcore"
         "7" = "Workstation"
         "8" = "Ultimate"
+        "9" = "AudioProduction"
+        "10" = "Studio"
+        "11" = "Streaming"
+        "12" = "FileStudio"
+        "13" = "Precision"
+        "14" = "GameVoice"
+        "15" = "GameClips"
     }
     
     if ($profiles.ContainsKey($choice)) {
         $profileName = $profiles[$choice]
+        Get-TGFPreview -ProfileName $profileName -Language $Language | Format-Table Status,Risk,Name,Undo -Wrap | Out-Host
+        if ((Read-Host "Apply this profile now? [J/Y/N]") -notmatch '^(j|y)$') { return }
         
         Write-Host "`n[?] Create restore point before applying? [Y/N]: " -NoNewline
         $createRP = Read-Host
         
-        Write-Host "[?] Dry run first (preview changes)? [Y/N]: " -NoNewline
-        $dryRun = Read-Host
-        
-        $params = @{
-            ProfileName = $profileName
-            CreateRestorePoint = ($createRP -match "^[Yy]")
-            DryRun = ($dryRun -match "^[Yy]")
-        }
-        
-        Invoke-TGFProfile @params
-        
+        Invoke-TGFProfile -ProfileName $profileName -CreateRestorePoint:($createRP -match '^[jy]') | Out-Null
+
         Write-Host "`nPress Enter to continue..." -NoNewline
         Read-Host
     }
@@ -356,13 +519,16 @@ function Show-CategoryTweaks {
     } else {
         $indices = $choice -split "," | ForEach-Object { $_.Trim() }
         foreach ($idx in $indices) {
-            if ($idx -match "^\d+$") {
+            if ($idx -match "^\d{1,5}$" -and [int]$idx -gt 0 -and [int]$idx -le $Tweaks.Count) {
                 $selected += $Tweaks[[int]$idx - 1]
             }
         }
     }
     
     if ($selected.Count -gt 0) {
+        $selected | Format-Table Id,Name,Risk,RequiresReboot -Wrap | Out-Host
+        if ((Read-Host "Apply selection? [J/Y/N]") -notmatch '^(j|y)$') { return }
+        $TGFChangeSession = [guid]::NewGuid().ToString('N')
         foreach ($tweak in $selected) {
             Write-Host "`n[*] Applying: $($tweak.Name)..." -ForegroundColor Cyan
             $result = Invoke-TGFApply -Tweak $tweak
@@ -451,7 +617,7 @@ function Show-PluginMenu {
 
 # View change log
 function Show-ChangeLog {
-    $journalPath = Join-Path $env:LOCALAPPDATA "TGF5\journal.jsonl"
+    $journalPath = Join-Path $env:LOCALAPPDATA "TGF5\journal-v51.jsonl"
     
     Write-Host "`n╔════════════════════════════════════════════════════════════╗" -ForegroundColor Cyan
     Write-Host "║                       CHANGE LOG                            ║" -ForegroundColor Cyan
@@ -502,8 +668,10 @@ function Invoke-CreateBackup {
     
     $result = Export-TGFRegistryBackup
     
-    if ($result.BackupPath) {
+    if ($result.Success) {
         Write-Host "[+] Backup created at: $($result.BackupPath)" -ForegroundColor Green
+    } else {
+        Write-Warning "Incomplete backup: $($result.BackupPath)"
     }
     
     Write-Host "`n[*] Creating restore point..." -ForegroundColor Cyan
@@ -763,11 +931,11 @@ function Show-NICTunerCLI {
             Write-Host "`n[*] Analyzing network adapters..." -ForegroundColor Cyan
             $report = Get-TGFNICTuningReport
             foreach ($nic in $report) {
-                $color = if ($nic.ScorePercent -ge 80) { "Green" } elseif ($nic.ScorePercent -ge 50) { "Yellow" } else { "Red" }
+                $color = "Gray"
                 Write-Host "`n  $($nic.Adapter)" -ForegroundColor White
                 Write-Host "    Vendor: $($nic.Vendor)" -ForegroundColor Gray
                 Write-Host "    Speed: $($nic.Speed)" -ForegroundColor Gray
-                Write-Host "    Score: " -NoNewline -ForegroundColor Gray
+                Write-Host "    Treiberangaben erfasst: " -NoNewline -ForegroundColor Gray
                 Write-Host "$($nic.Score) - $($nic.Status)" -ForegroundColor $color
                 if ($nic.Issues.Count -gt 0) {
                     Write-Host "    Issues:" -ForegroundColor Yellow
@@ -779,18 +947,16 @@ function Show-NICTunerCLI {
         }
         "2" {
             Write-Host "`n[*] Applying standard NIC tuning..." -ForegroundColor Cyan
-            $results = Invoke-TGFUltraNICTuning
-            $changes = ($results | ForEach-Object { $_.Changes.Count } | Measure-Object -Sum).Sum
-            Write-Host "[+] $changes optimizations applied!" -ForegroundColor Green
+            $outcome = Invoke-TGFAutoTune
+            if(-not $outcome.Success){Write-Warning $outcome.Error}else{Write-Host "$($outcome.Changes.Count) changes. Backup $($outcome.BackupPath)"}
         }
         "3" {
-            Write-Host "`n[?] Apply aggressive Ultra Instinct tuning? [Y/N]: " -NoNewline -ForegroundColor Yellow
+            Write-Host "`n[?] Apply aggressive tuning including RSC and QoS changes outside the adapter backup? [Y/N]: " -NoNewline -ForegroundColor Yellow
             $confirm = Read-Host
             if ($confirm -match "^[Yy]") {
                 Write-Host "[*] Applying Ultra Instinct NIC tuning..." -ForegroundColor Yellow
-                $results = Invoke-TGFUltraNICTuning -Aggressive
-                $changes = ($results | ForEach-Object { $_.Changes.Count } | Measure-Object -Sum).Sum
-                Write-Host "[+] $changes aggressive optimizations applied!" -ForegroundColor Green
+                $outcome = Invoke-TGFAutoTune -Aggressive
+                if(-not $outcome.Success){Write-Warning $outcome.Error}else{Write-Host "$($outcome.Changes.Count) changes. Backup $($outcome.BackupPath)"}
             }
         }
         "4" {
@@ -833,11 +999,13 @@ function Show-AppInstallerCLI {
         foreach ($app in $apps) {
             Write-Host "[*] Installing $app..." -ForegroundColor Cyan
             try {
-                $result = Install-TGFApp -AppId $app
+                $entry = @((Get-TGFAppCatalog).Values | ForEach-Object { $_ } | Where-Object { $_.WinGet -eq $app }) | Select-Object -First 1
+                if (-not $entry) { throw "Unknown application: $app" }
+                $result = Install-TGFApp -App $entry
                 if ($result.Success) {
                     Write-Host "[+] $app installed!" -ForegroundColor Green
                 } else {
-                    Write-Host "[-] $app failed: $($result.Error)" -ForegroundColor Red
+                    Write-Host "[-] $app failed: $($result.Message)" -ForegroundColor Red
                 }
             } catch {
                 Write-Host "[-] $app error: $($_.Exception.Message)" -ForegroundColor Red
@@ -871,35 +1039,18 @@ function Show-RuntimeInstallerCLI {
     Write-Host "`nSelect option: " -NoNewline
     $choice = Read-Host
     
-    switch ($choice) {
-        "1" {
-            Write-Host "[*] Installing Visual C++ Redistributables..." -ForegroundColor Cyan
-            Install-TGFRuntime -RuntimeId "vcredist-all"
-        }
-        "2" {
-            Write-Host "[*] Installing .NET Runtimes..." -ForegroundColor Cyan
-            Install-TGFRuntime -RuntimeId "dotnet6"
-            Install-TGFRuntime -RuntimeId "dotnet8"
-        }
-        "3" {
-            Write-Host "[*] Installing DirectX..." -ForegroundColor Cyan
-            Install-TGFRuntime -RuntimeId "directx"
-        }
-        "4" {
-            Write-Host "[*] Installing XNA Framework..." -ForegroundColor Cyan
-            Install-TGFRuntime -RuntimeId "xna"
-        }
-        "5" {
-            Write-Host "[*] Installing ALL runtimes..." -ForegroundColor Cyan
-            $runtimes = @("vcredist-x64", "vcredist-x86", "dotnet6", "dotnet8", "directx", "xna")
-            foreach ($rt in $runtimes) {
-                Write-Host "  Installing $rt..." -ForegroundColor White
-                try { Install-TGFRuntime -RuntimeId $rt } catch { Write-Host "  [-] Failed: $($_.Exception.Message)" -ForegroundColor Red }
-            }
-            Write-Host "[+] All runtimes installed!" -ForegroundColor Green
-        }
+    $groups = @{
+        '1' = @('VCRedist2015-2022_x64','VCRedist2015-2022_x86')
+        '2' = @('DotNet6Desktop','DotNet8Desktop')
+        '3' = @('DirectX')
+        '4' = @('XNAFramework')
+        '5' = @((Get-TGFRuntimes).Keys)
     }
-    
+    foreach ($key in $groups[$choice]) {
+        $result = Install-TGFRuntime -RuntimeKey $key
+        Write-Host "$key - $($result.Message)" -ForegroundColor $(if ($result.Success) { 'Green' } else { 'Red' })
+    }
+
     Write-Host "`nPress Enter to continue..." -NoNewline
     Read-Host
 }
@@ -910,7 +1061,7 @@ function Start-TGF {
     Show-Banner
     
     # Only show CLI disclaimer if NOT in GUI mode (GUI has its own disclaimer in startup dialog)
-    if (-not $SkipDisclaimer -and $Mode -eq "CLI") {
+    if (-not $SkipDisclaimer -and ($Mode -eq "CLI" -or $ApplyProfile)) {
         Show-Disclaimer
     }
     
@@ -941,7 +1092,8 @@ function Start-TGF {
     # Direct profile apply
     if ($ApplyProfile) {
         Write-Host "[*] Applying profile: $ApplyProfile" -ForegroundColor Cyan
-        Invoke-TGFProfile -ProfileName $ApplyProfile -CreateRestorePoint
+        $outcome = Invoke-TGFProfile -ProfileName $ApplyProfile -CreateRestorePoint -ErrorAction Stop
+        if (-not $outcome.Success) { exit 3 }
         exit 0
     }
     
@@ -952,72 +1104,13 @@ function Start-TGF {
         # Launch WPF GUI
         $guiPath = Join-Path $TGFRoot "gui\MainWindow.ps1"
         if (Test-Path $guiPath) {
-            . $guiPath
+            . $guiPath -Language $Language -BeginnerMode:$BeginnerMode
             Start-TGFGui -Language $Language -BeginnerMode:$BeginnerMode
         } else {
             Write-Host "[!] GUI not found, falling back to CLI mode..." -ForegroundColor Yellow
             Show-CLIMenu
         }
     }
-}
-
-# Global error handler - catches unhandled exceptions
-try {
-    Start-TGF
-}
-catch {
-    $errorMsg = $_.Exception.Message
-    $errorStack = $_.ScriptStackTrace
-    
-    # Log to file
-    $logPath = Join-Path $env:LOCALAPPDATA "TGF5\logs"
-    if (-not (Test-Path $logPath)) {
-        New-Item -Path $logPath -ItemType Directory -Force | Out-Null
-    }
-    $crashLog = Join-Path $logPath "crash_$(Get-Date -Format 'yyyyMMdd_HHmmss').log"
-    @"
-TGF Tuning Pack 5.0 - Crash Report
-===================================
-Time: $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')
-Error: $errorMsg
-
-Stack Trace:
-$errorStack
-
-Full Exception:
-$($_ | Out-String)
-"@ | Set-Content $crashLog -Encoding UTF8
-    
-    # Show error to user
-    Write-Host "`n" -NoNewline
-    Write-Host "╔══════════════════════════════════════════════════════════════╗" -ForegroundColor Red
-    Write-Host "║                    FATAL ERROR                               ║" -ForegroundColor Red
-    Write-Host "╚══════════════════════════════════════════════════════════════╝" -ForegroundColor Red
-    Write-Host ""
-    Write-Host "  An unexpected error occurred:" -ForegroundColor Red
-    Write-Host "  $errorMsg" -ForegroundColor Yellow
-    Write-Host ""
-    Write-Host "  Crash log saved to:" -ForegroundColor Gray
-    Write-Host "  $crashLog" -ForegroundColor White
-    Write-Host ""
-    
-    # Try to show MessageBox if GUI assemblies are loaded
-    try {
-        Add-Type -AssemblyName PresentationFramework -ErrorAction SilentlyContinue
-        [System.Windows.MessageBox]::Show(
-            "Ein unerwarteter Fehler ist aufgetreten:`n`n$errorMsg`n`nCrash-Log: $crashLog",
-            "TGF Tuning Pack - Fehler",
-            "OK",
-            "Error"
-        ) | Out-Null
-    }
-    catch {
-        # GUI not available, console message already shown
-    }
-    
-    Write-Host "  Press Enter to exit..." -NoNewline
-    Read-Host
-    exit 1
 }
 
 # ═══════════════════════════════════════════════════════════════════════════════
@@ -1031,12 +1124,12 @@ function Show-HardcoreToolsCLI {
         Write-Host "╠════════════════════════════════════════════════════════════╣" -ForegroundColor Red
         Write-Host "║  [1] 🧠 CPU Topology Scanner                               ║" -ForegroundColor White
         Write-Host "║  [2] 🎯 Interrupt Affinity Calculator                      ║" -ForegroundColor White
-        Write-Host "║  [3] ⚡ DPC Latency Check                                  ║" -ForegroundColor White
+        Write-Host "║  [3] ⚡ Sleep scheduling jitter                                  ║" -ForegroundColor White
         Write-Host "║  [4] 🔌 MSI-X Device Scanner                               ║" -ForegroundColor White
         Write-Host "║  [5] 📊 CPU Power State Monitor                            ║" -ForegroundColor White
         Write-Host "║  [6] 📝 Generate Full Hardcore Report                      ║" -ForegroundColor Yellow
         Write-Host "╠════════════════════════════════════════════════════════════╣" -ForegroundColor Red
-        Write-Host "║  [7] ☢️  APPLY ALL HARDCORE TWEAKS (DANGEROUS!)             ║" -ForegroundColor Red
+        Write-Host "║  [7] ☢️  REVIEW EXPERIMENTAL TWEAKS                         ║" -ForegroundColor Red
         Write-Host "║  [0] Back                                                  ║" -ForegroundColor White
         Write-Host "╚════════════════════════════════════════════════════════════╝" -ForegroundColor Red
         
@@ -1074,7 +1167,7 @@ function Show-HardcoreToolsCLI {
                 Write-Host "    → $($recommendations.Network.Reason)" -ForegroundColor Gray
             }
             "3" {
-                Write-Host "`n[*] Running DPC Latency Check (10 samples)..." -ForegroundColor Cyan
+                Write-Host "`n[*] Running Sleep scheduling jitter (10 samples)..." -ForegroundColor Cyan
                 $result = Get-TGFDPCLatencyCheck -SampleCount 10 -IntervalMs 100
                 $ratingColor = switch -Regex ($result.Rating) {
                     "Excellent" { "Green" }
@@ -1135,52 +1228,8 @@ function Show-HardcoreToolsCLI {
                 Start-Process notepad.exe $reportPath
             }
             "7" {
-                Write-Host "`n╔════════════════════════════════════════════════════════════╗" -ForegroundColor Red
-                Write-Host "║              ⚠️  WARNING: DANGEROUS OPERATION!              ║" -ForegroundColor Red
-                Write-Host "╠════════════════════════════════════════════════════════════╣" -ForegroundColor Red
-                Write-Host "║  This will apply ALL 33 hardcore tweaks including:         ║" -ForegroundColor Yellow
-                Write-Host "║  • Kernel scheduler modifications                          ║" -ForegroundColor Yellow
-                Write-Host "║  • Memory management changes                               ║" -ForegroundColor Yellow
-                Write-Host "║  • Security mitigation disabling (Spectre/Meltdown)        ║" -ForegroundColor Yellow
-                Write-Host "║  • VBS/HVCI disabling                                      ║" -ForegroundColor Yellow
-                Write-Host "║  • BCD boot configuration changes                          ║" -ForegroundColor Yellow
-                Write-Host "╠════════════════════════════════════════════════════════════╣" -ForegroundColor Red
-                Write-Host "║  ⚠️  ONLY for isolated gaming systems!                      ║" -ForegroundColor Red
-                Write-Host "║  ⚠️  Create a backup BEFORE proceeding!                     ║" -ForegroundColor Red
-                Write-Host "╚════════════════════════════════════════════════════════════╝" -ForegroundColor Red
-                
-                Write-Host "`n  Type 'HARDCORE' to confirm: " -NoNewline -ForegroundColor Yellow
-                $confirm = Read-Host
-                
-                if ($confirm -eq "HARDCORE") {
-                    Write-Host "`n[*] Applying ALL hardcore tweaks..." -ForegroundColor Red
-                    $catalog = Get-TGFTweakCatalog
-                    $hardcoreTweaks = $catalog | Where-Object { $_.Category -match "hardcore" }
-                    $applied = 0
-                    $failed = 0
-                    
-                    foreach ($tweak in $hardcoreTweaks) {
-                        Write-Host "  Applying: $($tweak.Name)..." -NoNewline
-                        try {
-                            $result = Invoke-TGFApply -Tweak $tweak -Silent
-                            if ($result.Success) {
-                                Write-Host " OK" -ForegroundColor Green
-                                $applied++
-                            } else {
-                                Write-Host " FAIL" -ForegroundColor Red
-                                $failed++
-                            }
-                        } catch {
-                            Write-Host " ERROR" -ForegroundColor Red
-                            $failed++
-                        }
-                    }
-                    
-                    Write-Host "`n[+] $applied tweaks applied, $failed failed" -ForegroundColor $(if ($failed -eq 0) { "Green" } else { "Yellow" })
-                    Write-Host "[!] REBOOT REQUIRED for changes to take effect!" -ForegroundColor Yellow
-                } else {
-                    Write-Host "`n  Operation cancelled." -ForegroundColor Gray
-                }
+                Get-TGFTweakCatalog | Where-Object { $_.Category -match 'hardcore' } |
+                    Format-Table Id,Name,Risk,RequiresReboot -Wrap | Out-Host
             }
             "0" { return }
             default { Write-Host "Invalid option" -ForegroundColor Red }
@@ -1189,4 +1238,65 @@ function Show-HardcoreToolsCLI {
         Write-Host "`nPress Enter to continue..." -NoNewline
         Read-Host
     }
+}
+
+# Global error handler - catches unhandled exceptions
+try {
+    Start-TGF
+    exit 0
+}
+catch {
+    $errorMsg = $_.Exception.Message
+    $errorStack = $_.ScriptStackTrace
+
+    # Log to file
+    $logPath = Join-Path $env:LOCALAPPDATA "TGF5\logs"
+    if (-not (Test-Path $logPath)) {
+        New-Item -Path $logPath -ItemType Directory -Force | Out-Null
+    }
+    $crashLog = Join-Path $logPath "crash_$(Get-Date -Format 'yyyyMMdd_HHmmss').log"
+    @"
+TGF Tuning Pack 5.0 - Crash Report
+===================================
+Time: $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')
+Error: $errorMsg
+
+Stack Trace:
+$errorStack
+
+Full Exception:
+$($_ | Out-String)
+"@ | Set-Content $crashLog -Encoding UTF8
+
+    # Show error to user
+    Write-Host "`n" -NoNewline
+    Write-Host "╔══════════════════════════════════════════════════════════════╗" -ForegroundColor Red
+    Write-Host "║                    FATAL ERROR                               ║" -ForegroundColor Red
+    Write-Host "╚══════════════════════════════════════════════════════════════╝" -ForegroundColor Red
+    Write-Host ""
+    Write-Host "  An unexpected error occurred:" -ForegroundColor Red
+    Write-Host "  $errorMsg" -ForegroundColor Yellow
+    Write-Host ""
+    Write-Host "  Crash log saved to:" -ForegroundColor Gray
+    Write-Host "  $crashLog" -ForegroundColor White
+    Write-Host ""
+
+    if ($Mode -eq "CLI" -or $ApplyProfile) { exit 1 }
+    # Try to show MessageBox if GUI assemblies are loaded
+    try {
+        Add-Type -AssemblyName PresentationFramework -ErrorAction SilentlyContinue
+        [System.Windows.MessageBox]::Show(
+            "Ein unerwarteter Fehler ist aufgetreten:`n`n$errorMsg`n`nCrash-Log: $crashLog",
+            "TGF Tuning Pack - Fehler",
+            "OK",
+            "Error"
+        ) | Out-Null
+    }
+    catch {
+        # GUI not available, console message already shown
+    }
+
+    Write-Host "  Press Enter to exit..." -NoNewline
+    Read-Host
+    exit 1
 }

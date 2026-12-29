@@ -6,7 +6,7 @@
   "descriptionDE": "GPU-Optimierung und Grafiktreiber-Tweaks",
   "tweaks": [
     {
-      "id": "TGF-GPU-001",
+      "id": "TGF-GPU-001-GPU-GRAPHICS",
       "name": "Disable MPO (Multi-Plane Overlay) - Stutter Fix",
       "nameDE": "MPO deaktivieren (Multi-Plane Overlay) - Ruckler-Fix",
       "description": "Disable MPO to fix stuttering on some GPU/driver combos",
@@ -37,7 +37,7 @@
       "beginnerSafe": false
     },
     {
-      "id": "TGF-GPU-002",
+      "id": "TGF-GPU-002-GPU-GRAPHICS",
       "name": "Enable Hardware Accelerated GPU Scheduling (HAGS)",
       "nameDE": "Hardware-beschleunigte GPU-Planung aktivieren (HAGS)",
       "description": "Enable HAGS for potentially better frame pacing",
@@ -67,7 +67,7 @@
       "beginnerSafe": false
     },
     {
-      "id": "TGF-GPU-003",
+      "id": "TGF-GPU-003-GPU-GRAPHICS",
       "name": "Disable Fullscreen Optimizations System-Wide",
       "nameDE": "Vollbild-Optimierungen systemweit deaktivieren",
       "description": "Disable FSO for all applications system-wide",
@@ -95,7 +95,7 @@
       "beginnerSafe": false
     },
     {
-      "id": "TGF-GPU-004",
+      "id": "TGF-GPU-004-GPU-GRAPHICS",
       "name": "Set GPU Priority to Maximum (NVIDIA)",
       "nameDE": "GPU-Priorität auf Maximum setzen (NVIDIA)",
       "description": "Increase GPU scheduling priority for NVIDIA cards",
@@ -123,7 +123,7 @@
       "beginnerSafe": true
     },
     {
-      "id": "TGF-GPU-005",
+      "id": "TGF-GPU-005-GPU-GRAPHICS",
       "name": "Disable Desktop Composition Timeout",
       "nameDE": "Desktop-Komposition-Timeout deaktivieren",
       "description": "Prevent DWM composition timeout for better stability",
@@ -153,7 +153,7 @@
       "beginnerSafe": false
     },
     {
-      "id": "TGF-GPU-006",
+      "id": "TGF-GPU-006-GPU-GRAPHICS",
       "name": "Enable MSI Mode for GPU (Performance)",
       "nameDE": "MSI-Modus für GPU aktivieren (Performance)",
       "description": "Enable Message Signaled Interrupts for GPU",
@@ -184,7 +184,7 @@
       "beginnerSafe": false
     },
     {
-      "id": "TGF-GPU-007",
+      "id": "TGF-GPU-007-GPU-GRAPHICS",
       "name": "Force P-State 0 (Max Performance) NVIDIA",
       "nameDE": "P-State 0 erzwingen (Max Performance) NVIDIA",
       "description": "Force NVIDIA GPU to stay at maximum performance state",
@@ -215,7 +215,7 @@
       "beginnerSafe": false
     },
     {
-      "id": "TGF-GPU-008",
+      "id": "TGF-GPU-008-GPU-GRAPHICS",
       "name": "Enable ReBAR / Resizable BAR",
       "nameDE": "ReBAR / Resizable BAR aktivieren",
       "description": "Enable Resizable BAR if supported by GPU and motherboard",
@@ -246,7 +246,7 @@
       "beginnerSafe": false
     },
     {
-      "id": "TGF-GPU-009",
+      "id": "TGF-GPU-009-GPU-GRAPHICS",
       "name": "Disable NVIDIA Telemetry Services",
       "nameDE": "NVIDIA Telemetrie-Dienste deaktivieren",
       "description": "Disable NVIDIA telemetry background services",
@@ -277,7 +277,7 @@
       "beginnerSafe": true
     },
     {
-      "id": "TGF-GPU-010",
+      "id": "TGF-GPU-010-GPU-GRAPHICS",
       "name": "Set High Performance GPU for All Apps",
       "nameDE": "Hochleistungs-GPU für alle Apps setzen",
       "description": "Force all applications to use high performance GPU",

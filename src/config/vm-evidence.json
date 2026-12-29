@@ -1,0 +1,1818 @@
+{
+  "format": "tgf-vm-evidence-v1",
+  "build": "26100",
+  "edition": "EnterpriseSEval",
+  "date": "2026-12-28",
+  "items": [
+    {
+      "id": "TGF-ACC-001",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-ACC-002",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-ACC-003",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-ACC-004",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-ACC-005",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-ACC-006",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-ACC-007",
+      "result": "skipped",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-ACC-008",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-ACC-009",
+      "result": "skipped",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-ACC-010",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-ACC-011",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-ACC-012",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-ACC-013",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-ACC-014",
+      "result": "skipped",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-ACC-015",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-AUD-006-AUDIO-EXTENDED",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-AUD-011",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-AUD-006-AUDIO-LATENCY",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-AUD-003-AUDIO-MULTIMEDIA",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-AUD-007-AUDIO-MULTIMEDIA",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-CDM-001",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-CDM-002",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-CDM-003",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-CDM-004",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-CDM-005",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-CDM-006",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-CDM-007",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-CDM-008",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-CDM-009",
+      "result": "skipped",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-CDM-010",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-CDM-011",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-CDM-012",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-CTX-009",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-DEB-009",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-DEB-011",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-DEB-012",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-52-TYPES",
+      "result": "skipped",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-52-PREVIEW",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-52-DRIVES",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-52-MERGE",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-52-COMPRESS",
+      "result": "skipped",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-52-TIP",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-52-FOLDERSIZE",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-52-REOPEN",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-52-CLOUD",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-52-BADGES",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-52-CORNER",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-52-SCREENS",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-52-SCREENAPPS",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-52-SCREENTEXT",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-52-VTASK",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-52-VALT",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-52-SCROLL",
+      "result": "skipped",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-52-SNAP",
+      "result": "skipped",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-52-LEFT",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-52-DRAGX",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-52-DRAGY",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-DESK-STATUS",
+      "result": "skipped",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-DESK-SELECT",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-DESK-NAV",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-DESK-CLOUD",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-DESK-RECENT",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-DEV-003",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-DEV-004",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-DX-004",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-EXE-001",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-EXE-002",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-EXE-003",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-EXE-004",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-EXE-005",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-EXE-006",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-EXE-007",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-EXE-008",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-EXE-009",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-EXE-010",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-EXE-013",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-EXE-014",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-EXE-015",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-EXE-016",
+      "result": "skipped",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-EXE-017",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-EXE-019",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-EXE-020",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-EXP-001-EXPLORER-SHELL",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-EXP-002-EXPLORER-SHELL",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-EXP-003-EXPLORER-SHELL",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-EXP-004-EXPLORER-SHELL",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-EXP-005-EXPLORER-SHELL",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-EXP-006-EXPLORER-SHELL",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-EXP-007-EXPLORER-SHELL",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-EXP-009-EXPLORER-SHELL",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-EXP-012-EXPLORER-SHELL",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-FPS-001",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-FPS-002",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-FPS-006",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-FPS-007",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-FPS-008",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-FPS-009-FPS-GAMING",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-FPSX-010",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-FPSX-017",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-FPSX-021",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-FPS-065",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-FPS-066",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-FPS-067",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-FPS-068",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-FPS-069",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-FPS-070",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-FPS-072",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-FPS-073",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-FPS-074",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-FPS-075",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-FPS-076",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-FPS-077",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-FPS-078",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-FPS-079",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-FPS-080",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-FPS-083",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-FPS-084",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-FPS-085",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-FPS-104",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-GAM-002",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-GAM-003",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-GAM-007",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-GAM-012",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-PLAY-CURSOR",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-AMD-011",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-AMD-012",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-GPU-002-GPU-EXTENDED",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-GPU-010-GPU-EXTENDED",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-GPU-003-GPU-GRAPHICS",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-NV-002-GPU-NVIDIA-EXTENDED",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-NV-010-GPU-NVIDIA-EXTENDED",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-NV-011",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-GND-012",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-GND-013",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-GND-014",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-INP-001",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-INP-002",
+      "result": "skipped",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-INP-005",
+      "result": "skipped",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-INP-006",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-INP-007",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-INP-008",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-INP-009",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-INP-010",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-INP-012",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-INP-013",
+      "result": "skipped",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-INP-014",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-INP-015",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-INP-016",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-INP-017",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-INP-018",
+      "result": "skipped",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-INP-022",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-LAT-028",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-LEG-016",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-LEG-023",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-MOU-001",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-MOU-003",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-MOU-004",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-MOU-005",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-MOU-006",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-MOU-008",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-MOU-009",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-MOU-010",
+      "result": "skipped",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-NOT-001",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-NOT-002",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-NOT-003",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-NOT-004",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-NOT-005",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-NOT-006",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-NOT-007",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-NOT-008",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-NOT-009",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-NOT-010",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-NOT-011",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-NOT-012",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-OVL-001",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-OVL-003",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-OVL-015",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-PWE-015",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-PWR-FSO-001",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-PWR-GAMEMODE-001",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-PWR-GAMEBAR-001",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-PWR-DXGI-001",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-PWR-MOUSE-001",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-PM-023",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-PM-024",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-PM-025",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-PM-026",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-PM-027",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-PM-028",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-PM-029",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-PM-030",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-PM-031",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-PM-032",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-PM-033",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-PM-034",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-PM-042",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-PM-044",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-PS-002",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-PS-005",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-PS-006",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-PS-007",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-PS-010",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-EXP-001-REGISTRY-EXPLORER",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-EXP-002-REGISTRY-EXPLORER",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-EXP-003-REGISTRY-EXPLORER",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-EXP-004-REGISTRY-EXPLORER",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-EXP-005-REGISTRY-EXPLORER",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-EXP-006-REGISTRY-EXPLORER",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-EXP-007-REGISTRY-EXPLORER",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-EXP-008-REGISTRY-EXPLORER",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-EXP-009-REGISTRY-EXPLORER",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-EXP-010-REGISTRY-EXPLORER",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-EXP-011-REGISTRY-EXPLORER",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-EXP-012-REGISTRY-EXPLORER",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-EXP-013",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-EXP-016",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-EXP-018",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-EXP-019",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-EXP-020",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-REG-011",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-REG-013",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-REG-014",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-REG-015",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-RSP-001",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-RSP-002",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-RSP-007",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-RSP-008",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-RSP-009",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-RSP-010",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-SND-001",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-SND-002",
+      "result": "skipped",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-SND-008",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-SND-010",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-STR-001",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-STR-004",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-BOOT-004",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-TBR-001",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-TBR-002",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-TBR-003",
+      "result": "skipped",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-TBR-004",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-TBR-005",
+      "result": "skipped",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-TBR-006",
+      "result": "skipped",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-TBR-007",
+      "result": "skipped",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-TBR-008",
+      "result": "skipped",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-TBR-009",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-TBR-010",
+      "result": "skipped",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-TBR-011",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-TBR-012",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-TBR-014",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-TBR-015",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-TEL-011",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-TEL-012",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-UIR-001",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-UIR-002",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-UIR-003",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-UIR-004",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-UIR-005",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-UIR-007",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-UIR-009",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-UIR-011",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-UIR-013",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-UIR-014",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-UIR-015",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-VIS-001-VISUAL-EFFECTS",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-VIS-003-VISUAL-EFFECTS",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-VIS-004-VISUAL-EFFECTS",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-VIS-005-VISUAL-EFFECTS",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-VIS-006-VISUAL-EFFECTS",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-VIS-007-VISUAL-EFFECTS",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-VIS-008-VISUAL-EFFECTS",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-VIS-009-VISUAL-EFFECTS",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-VIS-010-VISUAL-EFFECTS",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-VIS-011-VISUAL-EFFECTS",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-VIS-012-VISUAL-EFFECTS",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-VIS-014",
+      "result": "skipped",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-VIS-015",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-VIS-016",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-VIS-017",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-VIS-020",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-VIS-002-VISUAL-UI",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-VIS-003-VISUAL-UI",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-VIS-004-VISUAL-UI",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-VIS-005-VISUAL-UI",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-VIS-006-VISUAL-UI",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-VIS-008-VISUAL-UI",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-VIS-009-VISUAL-UI",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-VIS-010-VISUAL-UI",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-VIS-011-VISUAL-UI",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-W11-003-WIN11-SPECIFIC",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-W11-005-WIN11-SPECIFIC",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-W11-006-WIN11-SPECIFIC",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-W11-007-WIN11-SPECIFIC",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-W11-008-WIN11-SPECIFIC",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-W11-009-WIN11-SPECIFIC",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-W11-011-WIN11-SPECIFIC",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-W11-012-WIN11-SPECIFIC",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-W11-013-WIN11-SPECIFIC",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-W11-015-WIN11-SPECIFIC",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-W11-002-WINDOWS11-EXTENDED",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-W11-004-WINDOWS11-EXTENDED",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-W11-005-WINDOWS11-EXTENDED",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-W11-006-WINDOWS11-EXTENDED",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-W11-007-WINDOWS11-EXTENDED",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-W11-008-WINDOWS11-EXTENDED",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-W11-010-WINDOWS11-EXTENDED",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-W11-011-WINDOWS11-EXTENDED",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-W11-012-WINDOWS11-EXTENDED",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-W11-014-WINDOWS11-EXTENDED",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-W11-015-WINDOWS11-EXTENDED",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-NEW-ICONH",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-NEW-ICONV",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-NEW-SCROLL",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-NEW-BATTERY",
+      "result": "skipped",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-PLUS-LASTCLICK",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-PLUS-PREVIEW",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-PLUS-SNAP",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-PLUS-NEIGHBOR",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-PLUS-SNAPBAR",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-PLUS-RESTORE",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-PLUS-CLASSIC",
+      "result": "skipped",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-PLUS-RUNAS",
+      "result": "skipped",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-PLUS-PROMOTION",
+      "result": "skipped",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-PLUS-BALLOONS",
+      "result": "skipped",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-PLUS-DATEFORMAT",
+      "result": "skipped",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-PLUS-CALENDAR",
+      "result": "skipped",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-PLUS-RUNICON",
+      "result": "skipped",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-PLUS-LOCKBAR",
+      "result": "skipped",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-PLUS-NOREDOCK",
+      "result": "skipped",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-PLUS-NORESIZE",
+      "result": "skipped",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-PLUS-TOOLBARS",
+      "result": "skipped",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-PLUS-NOMULTI",
+      "result": "skipped",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-PLUS-DRIVEFIRST",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-PLUS-BUILDSTAMP",
+      "result": "restored",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-52-SHAKE",
+      "result": "skipped",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-52-NASSHORT",
+      "result": "skipped",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-52-NASICON",
+      "result": "skipped",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-52-LOCK",
+      "result": "skipped",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-52-MIRROR",
+      "result": "skipped",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-52-PREVSNIP",
+      "result": "skipped",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-52-FILENAME",
+      "result": "skipped",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-52-STORE",
+      "result": "skipped",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-52-CAMERA",
+      "result": "skipped",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-52-NEWSTORE",
+      "result": "skipped",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-52-VIEW",
+      "result": "skipped",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-52-TAILOR",
+      "result": "skipped",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-52-THIRD",
+      "result": "skipped",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-52-SPOTINFO",
+      "result": "skipped",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-52-SPOTCFG",
+      "result": "skipped",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-52-WELCOME",
+      "result": "skipped",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-RES-START-WEB",
+      "result": "skipped",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-RES-START-NEW",
+      "result": "skipped",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-RES-START-FREQUENT",
+      "result": "skipped",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-RES-EXPLORER-DELETE",
+      "result": "skipped",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-RES-EXPLORER-LINKS",
+      "result": "skipped",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-RES-LIBRARY-NAS",
+      "result": "skipped",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-RES-THUMB-CACHE",
+      "result": "skipped",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-RES-DIALOG-HISTORY",
+      "result": "skipped",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-RES-ANIMATIONS",
+      "result": "skipped",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-RES-DWM",
+      "result": "skipped",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-RES-PINNING",
+      "result": "skipped",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-RES-BALLOONS",
+      "result": "skipped",
+      "method": "registry-roundtrip"
+    },
+    {
+      "id": "TGF-RES-SPOTLIGHT",
+      "result": "skipped",
+      "method": "registry-roundtrip"
+    }
+  ]
+}

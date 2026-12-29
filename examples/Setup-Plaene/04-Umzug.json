@@ -1,0 +1,16 @@
+{
+  "format": "tgf-setup-v1",
+  "name": "Dateien sortieren und kopieren",
+  "packages": [],
+  "tweaks": [
+    "TGF-DEB-011",
+    "TGF-52-MERGE",
+    "TGF-DESK-SELECT",
+    "TGF-EXP-020",
+    "TGF-52-DRAGX",
+    "TGF-52-DRAGY"
+  ],
+  "features": [],
+  "removeApps": [],
+  "updates": null
+}

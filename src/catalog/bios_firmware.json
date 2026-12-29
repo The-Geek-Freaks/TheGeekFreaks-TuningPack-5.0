@@ -119,10 +119,10 @@
     },
     {
       "id": "TGF-BIOS-005",
-      "name": "Check Above 4G Decoding (ReBAR)",
-      "nameDE": "Above 4G Decoding (ReBAR) prüfen",
-      "description": "Check if ReBAR/SAM is supported and enabled",
-      "descriptionDE": "Prüfen ob ReBAR/SAM unterstützt und aktiviert ist",
+      "name": "ReBAR detection (unverified)",
+      "nameDE": "ReBAR-Erkennung (nicht belegt)",
+      "description": "This registry value does not reliably establish ReBAR status.",
+      "descriptionDE": "Dieser Registrywert weist den ReBAR-Status nicht zuverlässig nach.",
       "category": "bios",
       "risk": "Safe",
       "recommendation": "Recommended",
@@ -141,8 +141,8 @@
       "undoCommand": "Write-Host 'Disable in BIOS'",
       "probeCommand": "$true",
       "confidence": "Medium",
-      "why": "5-15% FPS boost in some games",
-      "whyDE": "5-15% FPS-Steigerung in einigen Spielen",
+      "why": "This registry value does not reliably establish ReBAR status.",
+      "whyDE": "Dieser Registrywert weist den ReBAR-Status nicht zuverlässig nach.",
       "beginnerSafe": true
     },
     {

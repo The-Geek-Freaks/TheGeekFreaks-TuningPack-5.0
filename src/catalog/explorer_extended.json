@@ -561,10 +561,10 @@
     },
     {
       "id": "TGF-EXE-021",
-      "name": "Explorer F11 Navigation Speed Fix",
-      "nameDE": "Explorer F11 Navigations-Geschwindigkeit Fix",
-      "description": "Fix slow folder navigation by disabling column auto-sizing - workaround for the F11 fullscreen bug",
-      "descriptionDE": "Langsame Ordnernavigation beheben durch Deaktivieren der Spalten-Autogröße - Workaround für den F11 Vollbild-Bug",
+      "name": "Explorer folder template (F11 workaround)",
+      "nameDE": "Explorer-Ordnervorlage (F11-Workaround)",
+      "description": "Use the generic folder template. Existing folder views may override it.",
+      "descriptionDE": "Allgemeine Ordnervorlage verwenden. Gespeicherte Ansichten können Vorrang haben.",
       "category": "explorer_extended",
       "risk": "Safe",
       "recommendation": "Recommended",
@@ -581,13 +581,13 @@
         "LTSC"
       ],
       "requiresReboot": false,
-      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'FullRowSelect' -Value 1 -Type DWord -Force; Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Classes\\Local Settings\\Software\\Microsoft\\Windows\\Shell\\Bags\\AllFolders\\Shell' -Name 'FolderType' -Value 'NotSpecified' -Type String -Force -EA SilentlyContinue; New-Item -Path 'HKCU:\\SOFTWARE\\Classes\\Local Settings\\Software\\Microsoft\\Windows\\Shell\\Bags\\AllFolders\\Shell' -Force -EA SilentlyContinue | Out-Null",
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Classes\\Local Settings\\Software\\Microsoft\\Windows\\Shell\\Bags\\AllFolders\\Shell' -Name 'FolderType' -Value 'NotSpecified' -Type String -Force",
       "undoCommand": "Remove-ItemProperty -Path 'HKCU:\\SOFTWARE\\Classes\\Local Settings\\Software\\Microsoft\\Windows\\Shell\\Bags\\AllFolders\\Shell' -Name 'FolderType' -Force -EA SilentlyContinue",
-      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'FullRowSelect' -EA SilentlyContinue).FullRowSelect -eq 1",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\SOFTWARE\\Classes\\Local Settings\\Software\\Microsoft\\Windows\\Shell\\Bags\\AllFolders\\Shell' -Name 'FolderType' -EA SilentlyContinue).FolderType -eq 'NotSpecified'",
       "confidence": "High",
-      "why": "Fixes the well-known Explorer slowdown when navigating folders - same effect as F11 toggle trick",
-      "whyDE": "Behebt die bekannte Explorer-Verlangsamung beim Navigieren durch Ordner - gleicher Effekt wie der F11-Toggle-Trick",
-      "beginnerSafe": true
+      "why": "Avoid content-based template selection. Speed improvements depend on the folder.",
+      "whyDE": "Vermeidet die automatische Vorlagenauswahl. Der Effekt hängt vom Ordner ab.",
+      "beginnerSafe": false
     },
     {
       "id": "TGF-EXE-022",
@@ -611,7 +611,7 @@
         "LTSC"
       ],
       "requiresReboot": false,
-      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Classes\\Local Settings\\Software\\Microsoft\\Windows\\Shell\\Bags\\AllFolders\\Shell' -Name 'FolderType' -Value 'NotSpecified' -Type String -Force -EA SilentlyContinue; New-Item -Path 'HKCU:\\SOFTWARE\\Classes\\Local Settings\\Software\\Microsoft\\Windows\\Shell\\Bags\\AllFolders\\Shell' -Force -EA SilentlyContinue | Out-Null; Remove-Item -Path 'HKCU:\\SOFTWARE\\Classes\\Local Settings\\Software\\Microsoft\\Windows\\Shell\\BagMRU' -Recurse -Force -EA SilentlyContinue -ErrorAction SilentlyContinue; Remove-Item -Path 'HKCU:\\SOFTWARE\\Classes\\Local Settings\\Software\\Microsoft\\Windows\\Shell\\Bags' -Recurse -Force -EA SilentlyContinue -ErrorAction SilentlyContinue",
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Classes\\Local Settings\\Software\\Microsoft\\Windows\\Shell\\Bags\\AllFolders\\Shell' -Name 'FolderType' -Value 'NotSpecified' -Type String -Force -EA SilentlyContinue; New-Item -Path 'HKCU:\\SOFTWARE\\Classes\\Local Settings\\Software\\Microsoft\\Windows\\Shell\\Bags\\AllFolders\\Shell' -Force -EA SilentlyContinue | Out-Null; Remove-Item -Path 'HKCU:\\SOFTWARE\\Classes\\Local Settings\\Software\\Microsoft\\Windows\\Shell\\BagMRU' -Recurse -Force -EA SilentlyContinue; Remove-Item -Path 'HKCU:\\SOFTWARE\\Classes\\Local Settings\\Software\\Microsoft\\Windows\\Shell\\Bags' -Recurse -Force -EA SilentlyContinue",
       "undoCommand": "Remove-ItemProperty -Path 'HKCU:\\SOFTWARE\\Classes\\Local Settings\\Software\\Microsoft\\Windows\\Shell\\Bags\\AllFolders\\Shell' -Name 'FolderType' -Force -EA SilentlyContinue",
       "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\SOFTWARE\\Classes\\Local Settings\\Software\\Microsoft\\Windows\\Shell\\Bags\\AllFolders\\Shell' -Name 'FolderType' -EA SilentlyContinue).FolderType -eq 'NotSpecified'",
       "confidence": "High",

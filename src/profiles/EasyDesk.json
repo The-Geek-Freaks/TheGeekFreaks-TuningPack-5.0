@@ -1,0 +1,30 @@
+{
+  "id": "EasyDesk",
+  "name": "Virtual desktops",
+  "nameDE": "Mehrere Desktops",
+  "description": "Limit taskbar and app switching to the current desktop.",
+  "descriptionDE": "Taskleiste und Fensterwechsel zeigen die Fenster des aktuellen Desktops.",
+  "goalDE": "Ich trenne Arbeit und Privates mit virtuellen Desktops.",
+  "category": "guided",
+  "riskLevel": "Safe",
+  "targetAudience": "beginner",
+  "guided": true,
+  "estimatedTime": "< 1 min",
+  "requiresReboot": false,
+  "author": "TheGeekFreaks",
+  "version": "5.0.0",
+  "tweaks": [
+    "TGF-52-VTASK",
+    "TGF-52-VALT",
+    "TGF-52-BADGES"
+  ],
+  "excludedTweaks": [],
+  "preApplyChecks": [
+    "isAdmin"
+  ],
+  "postApplyActions": [],
+  "tags": [
+    "guided",
+    "beginner"
+  ]
+}

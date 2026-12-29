@@ -1,0 +1,158 @@
+{
+  "profiles": [
+    "EasyEveryday",
+    "EasyGaming",
+    "EasyClips",
+    "EasyCalls",
+    "EasyFiles",
+    "EasyClicks",
+    "EasyPresent",
+    "EasyLaptop",
+    "EasyDesk",
+    "EasyPrivacy",
+    "EasyResume",
+    "EasyMultiDisplay"
+  ],
+  "actions": {
+    "TGF-DEB-011": {
+      "title": "Dateiendungen anzeigen",
+      "hint": "So siehst du zum Beispiel den Unterschied zwischen einer PDF und einem Programm. Beim Umbenennen die Endung stehen lassen.",
+      "commandHash": "4DAFC166A5D48B68EAF6328D81D857E8F074CC13BA9E5F05D83278CB49E69F8D"
+    },
+    "TGF-CDM-008": {
+      "title": "Windows-Tipps reduzieren",
+      "hint": "Kurze Hinweise zu neuen Windows-Funktionen erscheinen seltener. Du kannst sie später wieder einschalten.",
+      "commandHash": "BAE1074B75E7D3F4CAFF2D1655E0D614AE5265FB84CAA86EACB2431286623758"
+    },
+    "TGF-PS-006": {
+      "title": "Weniger Empfehlungen im Startmenü",
+      "hint": "Windows schlägt weniger Apps vor. Bereits installierte Programme bleiben erhalten.",
+      "commandHash": "BA16D6C8F8BA6C68861BF2377CB272F39BD0DDBCE8412C1AE6A8221849932F97"
+    },
+    "TGF-DESK-CLOUD": {
+      "title": "Werbehinweise im Explorer ausblenden",
+      "hint": "Auch hilfreiche Angebote deines Cloud-Anbieters können ausbleiben. Die Synchronisierung bleibt aktiv.",
+      "commandHash": "54981409010088954B5C7C283A1B14ACF9F3F17707A3BF9898613227F9B43BEE"
+    },
+    "TGF-FPS-001": {
+      "title": "Windows-Spielmodus einschalten",
+      "hint": "Windows kann Spielen Vorrang geben. Ob ein Spiel dadurch flüssiger läuft, hängt vom jeweiligen PC ab.",
+      "commandHash": "E2D3589E99F22D69F3120DCFDDDEF32925D8CA2CBC181E2F317A42E12033A9FE"
+    },
+    "TGF-GAM-002": {
+      "title": "Starttipps der Game Bar ausblenden",
+      "hint": "Die Spielleiste bleibt erreichbar. Ihre ersten Bedienhinweise werden ausgeblendet.",
+      "commandHash": "616F14E979C437E49D5A6662208B15C9484997052A44C380F553B84CB34B1C0A"
+    },
+    "TGF-AUD-006-AUDIO-EXTENDED": {
+      "title": "Lautstärke bei Anrufen beibehalten",
+      "hint": "Andere Programme werden bei einem Gespräch nicht automatisch leiser. Das kann Stimmen überdecken.",
+      "commandHash": "3A2BF1D8FE5DDB06E2E540889B4E7A236921CA253391F1014FAC9E6FDE3B9FBB"
+    },
+    "TGF-52-BADGES": {
+      "title": "Zähler in der Taskleiste ausblenden",
+      "hint": "Die Zahl ungelesener Nachrichten verschwindet von App-Symbolen. Nachrichten treffen weiterhin ein.",
+      "commandHash": "A867865CFE74BEEA12F7F00E9981694869D63C17DE6C2BEB9C373E50FC0B3101"
+    },
+    "TGF-NOT-003": {
+      "title": "Hinweistöne stummschalten",
+      "hint": "Windows-Benachrichtigungen bleiben sichtbar. Wichtige Hinweise hörst du eventuell nicht mehr.",
+      "commandHash": "6B4A393EA4F2B946908A06CDAA885CD989B2DD77E90DEFBA4BCA253C5B716082"
+    },
+    "TGF-NOT-002": {
+      "title": "Hinweise auf dem Sperrbildschirm ausblenden",
+      "hint": "Nachrichten bleiben beim Sperren des PCs verborgen. Nach dem Entsperren kannst du sie lesen.",
+      "commandHash": "66054768DEA88457E0BC5EB034EC86A10D571BF05A5CE2EFF2CCA9C3F397469E"
+    },
+    "TGF-52-MERGE": {
+      "title": "Beim Zusammenführen von Ordnern nachfragen",
+      "hint": "Windows fragt beim Kopieren gleichnamiger Ordner häufiger nach. Das kann zusätzliche Klicks erfordern.",
+      "commandHash": "B5D2F0E8F84CDB524D199FA4779FBAB04325606094CB195A3C4273E58A3456D6"
+    },
+    "TGF-DESK-SELECT": {
+      "title": "Dateien mit Häkchen auswählen",
+      "hint": "Du kannst mehrere Dateien ohne gedrückte Taste markieren. Dazu siehst du zusätzliche Kästchen im Explorer.",
+      "commandHash": "69E1EF0EEAAAE3EAB6BB799E41A4AE89C456EDBAE67CBCCA5777AA1E47818D5C"
+    },
+    "TGF-EXP-020": {
+      "title": "Geöffneten Ordner in der Seitenleiste zeigen",
+      "hint": "Der Ordnerbaum klappt automatisch auf und kann dadurch länger werden.",
+      "commandHash": "9F2A527E66A09C0572A727999C013CC05875E7A8CDDE5E2261C687218C16930A"
+    },
+    "TGF-52-DRAGX": {
+      "title": "Versehentliches Ziehen nach links oder rechts reduzieren",
+      "hint": "Die Maus muss acht Pixel zurücklegen, bevor ein Objekt gezogen wird. Bewusstes Ziehen benötigt mehr Bewegung.",
+      "commandHash": "1ECB7CF1319247E35F9954EDA1B8D522A000C62BE3CC3E647477608647E00050"
+    },
+    "TGF-52-DRAGY": {
+      "title": "Versehentliches Ziehen nach oben oder unten reduzieren",
+      "hint": "Die Maus muss acht Pixel zurücklegen, bevor ein Objekt gezogen wird. Bewusstes Ziehen benötigt mehr Bewegung.",
+      "commandHash": "A61A93259FED06907CDACE6D81048932BBD88AD944DF596BB2EEAC7B8B2C8949"
+    },
+    "TGF-EXP-001-EXPLORER-SHELL": {
+      "title": "Zuletzt verwendete Dateien im Explorer ausblenden",
+      "hint": "Auch häufig genutzte Ordner verschwinden aus der automatischen Startansicht. Angeheftetes bleibt sichtbar.",
+      "commandHash": "9A71B5123DFFB86D4184BD35C734D1F2F3BD56F8B997B14FF9A115B9CB4D8CAB"
+    },
+    "TGF-DESK-RECENT": {
+      "title": "Zuletzt geöffnete Dokumente nicht mehr anzeigen",
+      "hint": "Das betrifft das Startmenü und Sprunglisten. Beim Zurücknehmen kommt eine gelöschte Verlaufsliste nicht zurück.",
+      "commandHash": "100792155CD9C7630663BF6ABFD400FFB71FEEBB55F19FCD956B6582CE93D685"
+    },
+    "TGF-FPS-008": {
+      "title": "Durchsichtige Flächen ausschalten",
+      "hint": "Fensterflächen erscheinen deckender. Das kann die Lesbarkeit verbessern.",
+      "commandHash": "B93D0C42ABC7592B87E28FADE1776B80CCC2AEA19CEA7426F2C3D55E1473AADB"
+    },
+    "TGF-TBR-012": {
+      "title": "Fenster ohne Animation verkleinern",
+      "hint": "Fenster werden direkt minimiert oder wiederhergestellt. Der Übergang entfällt.",
+      "commandHash": "FDF4AE9368224DA623C07A28BC76A6603EC9F761E421CA5AED17AB8543DDEE97"
+    },
+    "TGF-VIS-009-VISUAL-EFFECTS": {
+      "title": "Taskleiste ruhiger machen",
+      "hint": "Windows spielt weniger Animationen in der Taskleiste ab.",
+      "commandHash": "00F76E4881A210546CCD5D66367EBFF3407B3814E95AAE435085BB7C6C78EB4A"
+    },
+    "TGF-52-VTASK": {
+      "title": "Taskleiste auf einen Desktop beschränken",
+      "hint": "Geöffnete Fenster anderer virtueller Desktops findest du nach dem Desktopwechsel.",
+      "commandHash": "55604DF78CA2EE75791BB55FDCCBFF430C38DE8CDA3F9C6FB906FD13911C6A60"
+    },
+    "TGF-52-VALT": {
+      "title": "Alt+Tab auf den aktuellen Desktop beschränken",
+      "hint": "Beim Fensterwechsel erscheinen nur die Fenster des aktuellen virtuellen Desktops.",
+      "commandHash": "755CFE2943C7EE3EA3DA2B645B32A654DF794D58789FBBC37ECE076443D8B1B0"
+    },
+    "TGF-FPS-077": {
+      "title": "Personalisierte Hinweise reduzieren",
+      "hint": "Windows nutzt Diagnosedaten weniger für individuelle Vorschläge. Die Diagnoseeinstellungen selbst bleiben gleich.",
+      "commandHash": "2429269A06A514D7F1DD9552BE632169F291E94A5D699AB40B5D6FCAD3CC92C5"
+    },
+    "TGF-52-REOPEN": {
+      "title": "Explorer-Fenster nach Anmeldung wieder öffnen",
+      "hint": "Deine Ordner können nach der nächsten Anmeldung direkt sichtbar sein. Ungeeignet an gemeinsam genutzten Plätzen.",
+      "commandHash": "89D26AE75AF65E3DF6903F89A4A97A71C91DC992590860EF55643D3DD1940FD6"
+    },
+    "TGF-EXE-002": {
+      "title": "Vollständigen Ordnerpfad anzeigen",
+      "hint": "Im Fenstertitel erkennst du den Speicherort. Bei einer Bildschirmfreigabe können andere den Pfad sehen.",
+      "commandHash": "56FF72D522ADAEDF8BB1522D69510B7AEA46EC1F4DB925C628D7251EB29395C1"
+    },
+    "TGF-52-SCREENS": {
+      "title": "Taskleiste auf weiteren Monitoren anzeigen",
+      "hint": "Die Taskleiste nimmt auch dort etwas Platz ein.",
+      "commandHash": "06552D6002223469968A86B8F0B2C46CDAFB873DD2AF905F55B3CE1D1D73F47C"
+    },
+    "TGF-52-SCREENAPPS": {
+      "title": "Fenster auf dem zugehörigen Bildschirm anzeigen",
+      "hint": "Ein Fenster erscheint in der Taskleiste des Monitors, auf dem es geöffnet ist.",
+      "commandHash": "E35B36DBDB04CE1DF14FABF4E7E8FE5D2E31FB1B8E90BB7659EB61873A853D2D"
+    },
+    "TGF-52-SCREENTEXT": {
+      "title": "Schaltflächen auf Zusatzmonitoren getrennt anzeigen",
+      "hint": "Viele offene Fenster benötigen dadurch mehr Platz in der Taskleiste.",
+      "commandHash": "4247DE1D1EA9CBDB22B841E188654A1B10B1BF9C82BBECC18A81D35FD2113421"
+    }
+  }
+}

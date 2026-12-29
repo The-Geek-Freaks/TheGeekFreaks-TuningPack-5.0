@@ -1,5 +1,4 @@
-﻿#Requires -RunAsAdministrator
-#Requires -Version 5.1
+﻿#Requires -Version 5.1
 
 <#
 .SYNOPSIS
@@ -11,12 +10,30 @@
     Version: 5.0.0
 #>
 
+param([switch]$ReadOnly)
+$script:TGFReadOnly = $ReadOnly.IsPresent
+. (Join-Path $PSScriptRoot 'RegistryChanges.ps1')
+. (Join-Path $PSScriptRoot 'MouseFix.ps1')
+. (Join-Path $PSScriptRoot 'PowerPlan.ps1')
+. (Join-Path $PSScriptRoot 'PowerTargets.ps1')
+. (Join-Path $PSScriptRoot 'TaskTargets.ps1')
+. (Join-Path $PSScriptRoot 'CatalogQuality.ps1')
+. (Join-Path $PSScriptRoot 'SessionRollback.ps1')
+. (Join-Path $PSScriptRoot 'ServiceChanges.ps1')
+
+function Assert-TGFWriteAccess {
+    $principal = [Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()
+    if ($script:TGFReadOnly -or -not $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
+        throw 'Apply and undo require an elevated session outside preview mode.'
+    }
+}
+
 # Import required modules
 $script:ModuleRoot = Split-Path -Parent $PSScriptRoot
 
 # Configuration
 $script:Config = @{
-    JournalPath = Join-Path $env:LOCALAPPDATA "TGF5\journal.jsonl"
+    JournalPath = Join-Path $env:LOCALAPPDATA "TGF5\journal-v51.jsonl"
     BackupPath = Join-Path $env:LOCALAPPDATA "TGF5\backups"
     CatalogPath = Join-Path $script:ModuleRoot "catalog"
     PluginsPath = Join-Path $script:ModuleRoot "plugins"
@@ -120,7 +137,11 @@ function Invoke-TGFSafeCommand {
     
     # Execute with error handling
     try {
+        # Propagate PowerShell errors and native command failures.
+        $ErrorActionPreference = 'Stop'
+        $global:LASTEXITCODE = 0
         $result = & $scriptBlock
+        if ($global:LASTEXITCODE -ne 0) { throw "Native command failed with exit code $global:LASTEXITCODE" }
         return $result
     }
     catch {
@@ -241,7 +262,8 @@ function Test-TGFCatalogIntegrity {
     # Load stored checksums
     $storedChecksums = @{}
     if (Test-Path $checksumFile) {
-        $storedChecksums = Get-Content $checksumFile -Raw | ConvertFrom-Json -AsHashtable
+        $saved = Get-Content -LiteralPath $checksumFile -Raw -Encoding UTF8 | ConvertFrom-Json
+        foreach ($prop in $saved.PSObject.Properties) { $storedChecksums[$prop.Name] = $prop.Value }
     }
     
     # Check each catalog
@@ -415,10 +437,12 @@ function Get-TGFCachedOSInfo {
         $build = [int]$os.BuildNumber
         $script:CachedOSInfo = @{
             Build = $build
+            Revision = (Get-ItemProperty -LiteralPath 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion' -Name UBR -ErrorAction SilentlyContinue).UBR
+            EditionID = (Get-ItemProperty -LiteralPath 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion' -Name EditionID -ErrorAction SilentlyContinue).EditionID
             Caption = $os.Caption
-            IsW10 = $build -ge 19041 -and $build -lt 22000
+            IsW10 = $build -ge 17763 -and $build -lt 22000
             IsW11 = $build -ge 22000
-            IsLTSC = $os.Caption -match "LTSC|Enterprise"
+            IsLTSC = $os.Caption -match "LTSC|LTSB"
             Version = $os.Version
         }
     }
@@ -467,6 +491,11 @@ class TGFTweak {
     [TweakRecommendation]$Recommendation
     [string[]]$Tags
     [string[]]$Scope  # W10, W11, LTSC
+    [int]$MinBuild
+    [int]$MaxBuild
+    [int]$MinRevision
+    [int[]]$RevisionBuilds
+    [string[]]$Editions
     [bool]$RequiresReboot
     [string]$ApplyCommand
     [string]$UndoCommand
@@ -477,6 +506,9 @@ class TGFTweak {
     [string]$Notes
     [string]$NotesDE
     [bool]$BeginnerSafe
+    [hashtable]$Quality
+    [string]$PolicyTemplate
+    [string]$SourceUrl
 
     TGFTweak() {}
 
@@ -484,6 +516,10 @@ class TGFTweak {
         # Use cached OS info to avoid repeated WMI queries
         $os = Get-TGFCachedOSInfo
         
+        if ($this.MinBuild -gt 0 -and $os.Build -lt $this.MinBuild) { return $false }
+        if ($this.MinRevision -gt 0 -and $os.Build -in $this.RevisionBuilds -and [int]$os.Revision -lt $this.MinRevision) { return $false }
+        if ($this.MaxBuild -gt 0 -and $os.Build -gt $this.MaxBuild) { return $false }
+        if ($this.Editions.Count -gt 0 -and $os.EditionID -notin $this.Editions) { return $false }
         if ($this.Scope -contains "W10" -and $os.IsW10) { return $true }
         if ($this.Scope -contains "W11" -and $os.IsW11) { return $true }
         if ($this.Scope -contains "LTSC" -and $os.IsLTSC) { return $true }
@@ -494,6 +530,7 @@ class TGFTweak {
 
 # Journal entry for tracking changes
 class JournalEntry {
+    [string]$SessionId
     [datetime]$Timestamp
     [string]$TweakId
     [string]$Action  # Apply, Undo, Probe
@@ -512,9 +549,12 @@ function Write-TGFJournal {
         [JournalEntry]$Entry
     )
     
+    if (-not $Entry.SessionId) {
+        $Entry.SessionId = if ($TGFChangeSession) { $TGFChangeSession } else { [guid]::NewGuid().ToString('N') }
+    }
     $journalPath = $script:Config.JournalPath
-    $json = $Entry | ConvertTo-Json -Compress
-    Add-Content -Path $journalPath -Value $json -Encoding UTF8
+    $json = $Entry | ConvertTo-Json -Compress -Depth 6
+    Add-Content -LiteralPath $journalPath -Value $json -Encoding UTF8 -ErrorAction Stop
 }
 
 # Probe current state before applying tweak
@@ -532,7 +572,16 @@ function Invoke-TGFProbe {
     }
     
     try {
-        if ($Tweak.ProbeCommand) {
+        $plan = @(Get-TGFRegistryPlan $Tweak.ApplyCommand)
+        if ($plan.Count) {
+            $result.State = @{ Value = (Test-TGFRegistryPlan $plan) }
+        } elseif ($servicePlan = Get-TGFServicePlan $Tweak.ApplyCommand) {
+            $result.State = @{ Value = (Test-TGFServicePlan $servicePlan) }
+        } elseif ($powerPlan = Get-TGFPowerTargetPlan $Tweak.ApplyCommand) {
+            $result.State = @{ Value = (Test-TGFPowerTargetPlan $powerPlan) }
+        } elseif ($taskPlan = Get-TGFTaskTargetPlan $Tweak.ApplyCommand) {
+            $result.State = @{ Value = (Test-TGFTaskTargetPlan $taskPlan) }
+        } elseif ($Tweak.ProbeCommand -and $Tweak.ProbeCommand -notin @('$true','$false')) {
             $probeResult = Invoke-TGFSafeCommand -Command $Tweak.ProbeCommand -Context "Probe:$($Tweak.Id)"
             $result.State = @{ Value = $probeResult }
         }
@@ -546,7 +595,7 @@ function Invoke-TGFProbe {
 }
 
 # Apply a tweak
-function Invoke-TGFApply {
+function Invoke-TGFApplyCore {
     param(
         [Parameter(Mandatory)]
         [TGFTweak]$Tweak,
@@ -556,14 +605,21 @@ function Invoke-TGFApply {
         [switch]$Force
     )
     
-    # Check if applicable
-    if (-not $Tweak.IsApplicable()) {
-        Write-Warning "Tweak $($Tweak.Id) is not applicable to this system."
-        return @{ Success = $false; Reason = "NotApplicable" }
+    if ($Tweak.Quality.Blocked) {
+        return @{ Success=$false; TweakId=$Tweak.Id; Reason='Blocked'; Error=$Tweak.Quality.Reason }
     }
-    
+    if (-not $Tweak.IsApplicable()) {
+        return @{ Success = $false; Error = "Not applicable: $($Tweak.Id)"; Reason = 'NotApplicable' }
+    }
+    if ($Tweak.ApplyCommand -match '^\s*Write-Host\b') {
+        return @{ Success = $false; Reason = 'Manual'; Error = $Tweak.ApplyCommand; TweakId = $Tweak.Id }
+    }
+    if ($DryRun) { return @{ Success = $true; DryRun = $true; TweakId = $Tweak.Id; Command = $Tweak.ApplyCommand } }
+    Assert-TGFWriteAccess
+
     # Probe before
     $stateBefore = Invoke-TGFProbe -Tweak $Tweak
+    if ($Tweak.ProbeCommand -and -not $stateBefore.Success) { return @{ Success = $false; Error = "Probe failed: $($stateBefore.ErrorMessage)"; TweakId = $Tweak.Id } }
     
     $entry = [JournalEntry]@{
         Timestamp = Get-Date
@@ -575,17 +631,28 @@ function Invoke-TGFApply {
         Success = $false
     }
     
-    if ($DryRun) {
-        Write-Host "[DRY-RUN] Would execute: $($Tweak.ApplyCommand)" -ForegroundColor Yellow
-        return @{ Success = $true; DryRun = $true }
-    }
-    
     try {
-        # Execute apply command (using safe execution)
-        $null = Invoke-TGFSafeCommand -Command $Tweak.ApplyCommand -Context "Apply:$($Tweak.Id)"
-        
-        # Probe after
+        $plan = @(Get-TGFRegistryPlan $Tweak.ApplyCommand)
+        if ($plan.Count) {
+            Invoke-TGFRegistryChange -Id $Tweak.Id -Plan $plan
+        } elseif ($servicePlan = Get-TGFServicePlan $Tweak.ApplyCommand) {
+            $null = Invoke-TGFServiceChange -Id $Tweak.Id -Plan $servicePlan
+        } elseif ($powerPlan = Get-TGFPowerTargetPlan $Tweak.ApplyCommand) {
+            $null = Invoke-TGFPowerTargetChange -Id $Tweak.Id -Plan $powerPlan
+        } elseif ($taskPlan = Get-TGFTaskTargetPlan $Tweak.ApplyCommand) {
+            $null = Invoke-TGFTaskTargetChange -Id $Tweak.Id -Plan $taskPlan
+        } elseif ($Tweak.ApplyCommand -match '^\s*Stop-Service\b') {
+            throw 'Service plan is unsupported. No changes were made.'
+        } else {
+            $null = Invoke-TGFSafeCommand -Command $Tweak.ApplyCommand -Context "Apply:$($Tweak.Id)"
+        }
+
+        # Never turn an explicit negative readback into a successful journal record.
         $stateAfter = Invoke-TGFProbe -Tweak $Tweak
+        if ($Tweak.ProbeCommand -and -not $stateAfter.Success) { throw "Probe failed for $($Tweak.Id): $($stateAfter.ErrorMessage)" }
+        if (-not $Tweak.RequiresReboot -and $stateAfter.State.Value -is [bool] -and -not $stateAfter.State.Value) {
+            throw "State verification failed for $($Tweak.Id)"
+        }
         $entry.StateAfter = $stateAfter.State
         $entry.Success = $true
         
@@ -600,9 +667,10 @@ function Invoke-TGFApply {
         }
     }
     catch {
+        $entry.Success = $false
         $entry.ErrorMessage = $_.Exception.Message
-        Write-TGFJournal -Entry $entry
-        
+        try { Write-TGFJournal -Entry $entry } catch { Write-Warning "Journal write failed: $($_.Exception.Message)" }
+
         return @{
             Success = $false
             TweakId = $Tweak.Id
@@ -612,7 +680,7 @@ function Invoke-TGFApply {
 }
 
 # Undo a tweak
-function Invoke-TGFUndo {
+function Invoke-TGFUndoCore {
     param(
         [Parameter(Mandatory)]
         [TGFTweak]$Tweak,
@@ -620,8 +688,18 @@ function Invoke-TGFUndo {
         [switch]$DryRun
     )
     
+    $plan = @(Get-TGFRegistryPlan $Tweak.ApplyCommand)
+    $servicePlan = Get-TGFServicePlan $Tweak.ApplyCommand
+    $powerPlan = Get-TGFPowerTargetPlan $Tweak.ApplyCommand
+    $taskPlan = Get-TGFTaskTargetPlan $Tweak.ApplyCommand
+    if (-not $taskPlan -and -not $servicePlan -and -not $powerPlan -and -not $plan.Count -and (-not $Tweak.UndoCommand -or $Tweak.UndoCommand -match '^\s*Write-Host\b')) {
+        return @{ Success = $false; Reason = 'Manual'; Error = "No automatic undo for $($Tweak.Id)" }
+    }
+    if ($DryRun) { return @{ Success = $true; DryRun = $true; TweakId = $Tweak.Id } }
+    Assert-TGFWriteAccess
     $stateBefore = Invoke-TGFProbe -Tweak $Tweak
-    
+    if ($Tweak.ProbeCommand -and -not $stateBefore.Success -and $Tweak.ApplyCommand -ne 'Set-TGFMouseFix') { return @{ Success = $false; Error = "Probe failed: $($stateBefore.ErrorMessage)"; TweakId = $Tweak.Id } }
+
     $entry = [JournalEntry]@{
         Timestamp = Get-Date
         TweakId = $Tweak.Id
@@ -632,19 +710,38 @@ function Invoke-TGFUndo {
         Success = $false
     }
     
-    if ($DryRun) {
-        Write-Host "[DRY-RUN] Would execute: $($Tweak.UndoCommand)" -ForegroundColor Yellow
-        return @{ Success = $true; DryRun = $true }
-    }
-    
     try {
-        $null = Invoke-TGFSafeCommand -Command $Tweak.UndoCommand -Context "Undo:$($Tweak.Id)"
-        
+        if ($plan.Count) {
+            Invoke-TGFRegistryChange -Id $Tweak.Id -Plan $plan -Undo -KeepSnapshot
+        } elseif ($servicePlan) {
+            $null = Invoke-TGFServiceChange -Id $Tweak.Id -Plan $servicePlan -Undo -KeepSnapshot
+        } elseif ($powerPlan) {
+            $null = Invoke-TGFPowerTargetChange -Id $Tweak.Id -Plan $powerPlan -Undo -KeepSnapshot
+        } elseif ($taskPlan) {
+            $null = Invoke-TGFTaskTargetChange -Id $Tweak.Id -Plan $taskPlan -Undo -KeepSnapshot
+        } elseif ($Tweak.ApplyCommand -eq 'Set-TGFMouseFix') {
+            Undo-TGFMouseFix -KeepSnapshot
+        } elseif ($Tweak.ApplyCommand -match '^\s*Stop-Service\b') {
+            throw 'This operation has no service snapshot.'
+        } else {
+            $null = Invoke-TGFSafeCommand -Command $Tweak.UndoCommand -Context "Undo:$($Tweak.Id)"
+        }
+
         $stateAfter = Invoke-TGFProbe -Tweak $Tweak
+        if ($Tweak.ProbeCommand -and -not $stateAfter.Success -and $Tweak.ApplyCommand -ne 'Set-TGFMouseFix') { throw "Probe failed after undo: $($stateAfter.ErrorMessage)" }
         $entry.StateAfter = $stateAfter.State
         $entry.Success = $true
         
         Write-TGFJournal -Entry $entry
+        if ($plan.Count -or $Tweak.ApplyCommand -eq 'Set-TGFMouseFix') {
+            Remove-Item -LiteralPath (Join-Path $script:Config.BackupPath "$($Tweak.Id).clixml") -ErrorAction Stop
+        } elseif ($servicePlan) {
+            Clear-TGFServiceSnapshot (Join-Path $env:LOCALAPPDATA "TGF5\service-state\$($servicePlan.Name).json")
+        } elseif ($powerPlan) {
+            Remove-TGFPowerTargetSnapshot (Join-Path $script:TGFPowerTargetFolder "$($Tweak.Id).json")
+        } elseif ($taskPlan) {
+            Remove-TGFTaskTargetSnapshot (Join-Path $script:TGFTaskTargetFolder "$($Tweak.Id).json")
+        }
         
         return @{
             Success = $true
@@ -653,9 +750,10 @@ function Invoke-TGFUndo {
         }
     }
     catch {
+        $entry.Success = $false
         $entry.ErrorMessage = $_.Exception.Message
-        Write-TGFJournal -Entry $entry
-        
+        try { Write-TGFJournal -Entry $entry } catch { Write-Warning "Journal write failed: $($_.Exception.Message)" }
+
         return @{
             Success = $false
             TweakId = $Tweak.Id
@@ -664,6 +762,14 @@ function Invoke-TGFUndo {
     }
 }
 
+function Invoke-TGFApply {
+    param([Parameter(Mandatory)][TGFTweak]$Tweak, [switch]$DryRun, [switch]$Force)
+    Invoke-TGFSerialized { Invoke-TGFApplyCore -Tweak $Tweak -DryRun:$DryRun -Force:$Force }
+}
+function Invoke-TGFUndo {
+    param([Parameter(Mandatory)][TGFTweak]$Tweak, [switch]$DryRun)
+    Invoke-TGFSerialized { Invoke-TGFUndoCore -Tweak $Tweak -DryRun:$DryRun }
+}
 # Create system restore point
 function New-TGFRestorePoint {
     param(
@@ -701,7 +807,8 @@ function Export-TGFRegistryBackup {
     foreach ($hive in $hives) {
         $file = Join-Path $backupDir $hive.File
         try {
-            reg export $hive.Path $file /y 2>$null
+            & reg.exe export $hive.Path $file /y 2>$null
+            if ($LASTEXITCODE -ne 0) { throw "Registry export failed with exit code $LASTEXITCODE" }
             $results += @{ Hive = $hive.Path; File = $file; Success = $true }
         }
         catch {
@@ -710,6 +817,7 @@ function Export-TGFRegistryBackup {
     }
     
     return @{
+        Success = (@($results | Where-Object { -not $_.Success }).Count -eq 0)
         BackupPath = $backupDir
         Results = $results
     }
@@ -745,9 +853,9 @@ function Get-TGFSystemInfo {
         OSName = $os.Caption
         OSVersion = $os.Version
         OSBuild = $os.BuildNumber
-        IsWindows10 = [int]$os.BuildNumber -ge 19041 -and [int]$os.BuildNumber -lt 22000
+        IsWindows10 = [int]$os.BuildNumber -ge 17763 -and [int]$os.BuildNumber -lt 22000
         IsWindows11 = [int]$os.BuildNumber -ge 22000
-        IsLTSC = $os.Caption -match "LTSC|Enterprise"
+        IsLTSC = $os.Caption -match "LTSC|LTSB"
         IsAdmin = $isAdmin
         RebootPending = $rebootPending
         CPU = $cpu.Name
@@ -766,13 +874,15 @@ function Get-TGFTweakCatalog {
     )
     
     $catalogPath = $script:Config.CatalogPath
-    $tweaks = @()
-    
+    $tweaks = [Collections.Generic.List[object]]::new()
+    $known = @{}
+
     # Load from JSON files
-    $files = Get-ChildItem -Path $catalogPath -Filter "*.json" -Recurse -ErrorAction SilentlyContinue
+    $files = @(Get-ChildItem -LiteralPath $catalogPath -Filter "*.json" -File -ErrorAction Stop)
+    if (-not $files.Count) { throw "No catalog files found in $catalogPath" }
     foreach ($file in $files) {
         try {
-            $data = Get-Content $file.FullName -Raw | ConvertFrom-Json
+            $data = Get-Content -LiteralPath $file.FullName -Raw -Encoding UTF8 -ErrorAction Stop | ConvertFrom-Json -ErrorAction Stop
             foreach ($item in $data.tweaks) {
                 $tweak = [TGFTweak]@{
                     Id = $item.id
@@ -785,6 +895,11 @@ function Get-TGFTweakCatalog {
                     Recommendation = [TweakRecommendation]$item.recommendation
                     Tags = $item.tags
                     Scope = $item.scope
+                    MinBuild = $item.minBuild
+                    MaxBuild = $item.maxBuild
+                    MinRevision = $item.minRevision
+                    RevisionBuilds = $item.revisionBuilds
+                    Editions = $item.editions
                     RequiresReboot = $item.requiresReboot
                     ApplyCommand = $item.applyCommand
                     UndoCommand = $item.undoCommand
@@ -795,31 +910,153 @@ function Get-TGFTweakCatalog {
                     Notes = $item.notes
                     NotesDE = $item.notesDE
                     BeginnerSafe = $item.beginnerSafe
+                    PolicyTemplate = $item.policyTemplate
+                    SourceUrl = $item.source
                 }
-                $tweaks += $tweak
+                if (-not $tweak.Id -or $known.ContainsKey($tweak.Id)) { throw "Missing or duplicate ID: $($tweak.Id)" }
+                $known[$tweak.Id] = $true
+                $tweaks.Add($tweak)
             }
         }
         catch {
-            Write-Warning "Failed to load catalog file: $($file.Name) - $($_.Exception.Message)"
+            throw "Failed to load catalog file: $($file.Name) - $($_.Exception.Message)"
         }
     }
     
+    # Attach the same decisions to CLI, profiles and WPF. Preserve all IDs for migration and undo.
+    $quality = Get-TGFCatalogQuality -Catalog $tweaks.ToArray()
+    foreach ($tweak in $tweaks) { $tweak.Quality = $quality[$tweak.Id] }
+
     # Filter
     if ($Category) {
         $tweaks = $tweaks | Where-Object { $_.Category -eq $Category }
     }
-    if ($MaxRisk) {
+    if ($PSBoundParameters.ContainsKey("MaxRisk")) {
         $tweaks = $tweaks | Where-Object { $_.Risk -le $MaxRisk }
     }
     if ($BeginnerSafeOnly) {
-        $tweaks = $tweaks | Where-Object { $_.BeginnerSafe -eq $true }
+        # Beginner view only offers reviewed choices from the built-in starter profiles.
+        $reviewed = @{}
+        $easy=@(Get-ChildItem (Join-Path $script:ModuleRoot 'profiles') -Filter 'Easy*.json' -File|ForEach-Object BaseName)
+        foreach ($name in (@('SanfterBoost','GamingLight','GameVoice','PrivacyLight','AudioProduction','Studio','Streaming','Precision','FileStudio')+$easy)) {
+            foreach ($id in (Get-TGFProfileDefinition $name).tweaks) { $reviewed[$id] = $true }
+        }
+        $tweaks = $tweaks | Where-Object { $reviewed[$_.Id] -and $_.BeginnerSafe -and $_.Risk -eq 'Safe' -and $_.Recommendation -eq 'Recommended' }
     }
     
     return $tweaks
 }
 
+function Get-TGFProfileDefinition {
+    param([ValidatePattern('^[a-zA-Z0-9_-]+$')][string]$ProfileName)
+    $path = Join-Path $script:ModuleRoot "profiles\$ProfileName.json"
+    $item = Get-Content -LiteralPath $path -Raw -Encoding UTF8 -ErrorAction Stop | ConvertFrom-Json -ErrorAction Stop
+    if ($item.id -ne $ProfileName -or -not $item.tweaks.Count) { throw "Invalid profile: $ProfileName" }
+    return $item
+}
+
+function Get-TGFAppliedTweaks {
+    param([switch]$Legacy)
+    $active = [ordered]@{}
+    $source = if ($Legacy) { Join-Path $env:LOCALAPPDATA 'TGF5\journal.jsonl' } else { $script:Config.JournalPath }
+    if (Test-Path -LiteralPath $source) {
+        foreach ($line in (Get-Content -LiteralPath $source -Encoding UTF8 -ErrorAction Stop)) {
+            try { $item = $line | ConvertFrom-Json -ErrorAction Stop } catch { continue }
+            if (-not $item.Success -or -not $item.TweakId) { continue }
+            if ($item.Action -eq 'Undo') { $active.Remove($item.TweakId) }
+            if ($item.Action -eq 'Apply') { $active[$item.TweakId] = $item }
+        }
+    }
+    return $active.Keys
+}
+
+function Get-TGFRecoveryIds {
+    $ids = @{}
+    if (Test-Path -LiteralPath $script:Config.BackupPath -PathType Container) {
+        foreach ($file in @(Get-ChildItem -LiteralPath $script:Config.BackupPath -Filter '*.clixml' -File -ErrorAction Stop)) {
+            if ($file.BaseName -notmatch '^[A-Za-z0-9_-]+$' -or ($file.Attributes -band [IO.FileAttributes]::ReparsePoint)) { continue }
+            $records = @(Import-Clixml -LiteralPath $file.FullName -ErrorAction Stop)
+            if (-not $records.Count) { throw "Invalid recovery snapshot: $($file.Name)" }
+            foreach ($record in $records) {
+                $defaultKeyboard = $record.Path -ieq 'HKU:\.DEFAULT\Control Panel\Keyboard' -and $record.Name -ieq 'InitialKeyboardIndicators'
+                if ((!$defaultKeyboard -and $record.Path -notmatch '^HK(CU|LM):\\') -or $null -eq $record.Name -or $null -eq $record.Exists) { throw "Invalid recovery snapshot: $($file.Name)" }
+            }
+            $ids[$file.BaseName] = $true
+        }
+    }
+    $serviceDir = Join-Path $env:LOCALAPPDATA 'TGF5\service-state'
+    if (Test-Path -LiteralPath $serviceDir -PathType Container) {
+        foreach ($file in @(Get-ChildItem -LiteralPath $serviceDir -Filter '*.json' -File -ErrorAction Stop)) {
+            if ($file.BaseName -notmatch '^[A-Za-z0-9_.-]+$' -or ($file.Attributes -band [IO.FileAttributes]::ReparsePoint)) { continue }
+            $record = Get-Content -LiteralPath $file.FullName -Raw -Encoding UTF8 -ErrorAction Stop | ConvertFrom-Json -ErrorAction Stop
+            if ($record.Id -notmatch '^[A-Za-z0-9_-]+$' -or $record.Name -ine $file.BaseName) { throw "Invalid service snapshot: $($file.Name)" }
+            $ids[$record.Id] = $true
+        }
+    }
+    if (Test-Path -LiteralPath $script:TGFPowerTargetFolder -PathType Container) {
+        foreach ($file in @(Get-ChildItem -LiteralPath $script:TGFPowerTargetFolder -Filter '*.json' -File -ErrorAction Stop)) {
+            $record=Read-TGFPowerTargetSnapshot $file.FullName
+            if ($record.Id -cne $file.BaseName -or $record.Id -notmatch '^[A-Za-z0-9_-]+$' -or $record.Version -ne 1 -or !$record.Targets.Count) { throw "Ungültige Energiesicherung $($file.Name)" }
+            $ids[$file.BaseName]=$true
+        }
+    }
+    if (Test-Path -LiteralPath $script:TGFTaskTargetFolder -PathType Container) {
+        foreach ($file in @(Get-ChildItem -LiteralPath $script:TGFTaskTargetFolder -Filter '*.json' -File -ErrorAction Stop)) {
+            $record=Read-TGFTaskTargetSnapshot $file.FullName
+            if ($record.Id -cne $file.BaseName -or $record.Id -notmatch '^[A-Za-z0-9_-]+$' -or $record.Version -ne 1 -or $record.Path -cnotin $script:TGFAllowedTasks){throw "Ungültige Aufgabensicherung $($file.Name)"}
+            $ids[$file.BaseName]=$true
+        }
+    }
+    return @($ids.Keys)
+}
+function Get-TGFTweakTargets {
+    param($Tweak)
+    $registry = @(Get-TGFRegistryPlan $Tweak.ApplyCommand)
+    if ($Tweak.ApplyCommand -eq 'Set-TGFMouseFix') { $registry = @(Get-TGFMousePlan 100) }
+    if ($registry.Count) {
+        foreach ($target in $registry) { "$($target.Path)\$($target.Name)" }
+        return
+    }
+    $service = Get-TGFServicePlan $Tweak.ApplyCommand
+    if ($service) { "service/$($service.Name)" }
+    elseif ($Tweak.ApplyCommand -eq 'Set-TGFUltimatePlan') { 'power/active' }
+    elseif ($task = Get-TGFTaskTargetPlan $Tweak.ApplyCommand) { "task/$($task.Path)" }
+    elseif ($power = Get-TGFPowerTargetPlan $Tweak.ApplyCommand) {
+        foreach ($target in $power.Targets) { "power/$($target.Mode)/$($target.Group)/$($target.Guid)" }
+    }
+}
+
+function Get-TGFActiveTargets {
+    param([array]$Catalog, [string[]]$ActiveIds)
+    $active = @{}; foreach ($id in $ActiveIds) { $active[$id] = $true }
+    $targets = @{}
+    foreach ($tweak in $Catalog) {
+        if (-not $active.ContainsKey($tweak.Id)) { continue }
+        foreach ($key in (Get-TGFTweakTargets $tweak)) { $targets[$key] = $tweak.Id }
+    }
+    return $targets
+}
+
+function Assert-TGFBatchTargets {
+    param([array]$Catalog, [string[]]$Ids)
+    $index = @{}
+    foreach ($item in $Catalog) { $index[$item.Id] = $item }
+    $owners = Get-TGFActiveTargets -Catalog $Catalog -ActiveIds (@(Get-TGFAppliedTweaks) + @(Get-TGFRecoveryIds))
+    foreach ($id in $Ids) {
+        if (-not $index.ContainsKey($id)) { throw "Unbekannte Kennung $id" }
+        if ($index[$id].Quality.Blocked) { throw "Gesperrt: $id. $($index[$id].Quality.Reason)" }
+        foreach ($key in (Get-TGFTweakTargets $index[$id])) {
+            if ($owners[$key] -and $owners[$key] -ne $id) {
+                throw "Zielkonflikt zwischen $id und $($owners[$key]). Vor dem Anwenden die Auswahl prüfen."
+            }
+            $owners[$key] = $id
+        }
+    }
+}
+
 # Batch apply profile
 function Invoke-TGFProfile {
+    [CmdletBinding()]
     param(
         [Parameter(Mandatory)]
         [string]$ProfileName,
@@ -831,20 +1068,32 @@ function Invoke-TGFProfile {
         [hashtable]$CompatibilityResult
     )
     
-    $profilePath = Join-Path $script:ModuleRoot "profiles\$ProfileName.json"
-    
-    if (-not (Test-Path $profilePath)) {
-        Write-Error "Profile not found: $ProfileName"
-        return
+    $TGFChangeSession = [guid]::NewGuid().ToString("N")
+    $profileData = Get-TGFProfileDefinition $ProfileName
+    $catalog = @(Get-TGFTweakCatalog)
+    $index = @{}
+    foreach ($item in $catalog) { $index[$item.Id] = $item }
+    $seen = @{}
+    foreach ($id in $profileData.tweaks) {
+        if (-not $index.ContainsKey($id) -or $seen.ContainsKey($id)) { throw "Missing or duplicate tweak in $ProfileName - $id" }
+        $seen[$id] = $true
+        if ($profileData.targetAudience -eq 'beginner' -and
+            (-not $index[$id].BeginnerSafe -or $index[$id].Risk -ne 'Safe' -or $index[$id].Recommendation -ne 'Recommended')) {
+            throw "Unsuitable beginner tweak: $id"
+        }
     }
-    
-    $profileData = Get-Content $profilePath -Raw | ConvertFrom-Json
-    
+    if (-not $DryRun) {
+        Assert-TGFWriteAccess
+        Assert-TGFBatchTargets -Catalog $catalog -Ids $profileData.tweaks
+    }
+    if (-not $CompatibilityResult) { $CompatibilityResult = Get-TGFSystemCompatibility }
+    if ($CompatibilityResult.Success -eq $false) { throw "Compatibility check failed: $($CompatibilityResult.Error)" }
+
     Write-Host "╔════════════════════════════════════════════════════════════╗" -ForegroundColor Cyan
     Write-Host "║  TGF Tuning Pack 5.0 - Applying Profile: $ProfileName" -ForegroundColor Cyan
     Write-Host "╚════════════════════════════════════════════════════════════╝" -ForegroundColor Cyan
     
-    if ($CreateRestorePoint) {
+    if ($CreateRestorePoint -and -not $DryRun) {
         Write-Host "`n[*] Creating restore point..." -ForegroundColor Yellow
         $rp = New-TGFRestorePoint -Description "TGF5 - Before $ProfileName"
         if ($rp.Success) {
@@ -854,12 +1103,15 @@ function Invoke-TGFProfile {
         }
     }
     
-    $catalog = Get-TGFTweakCatalog
     $results = @()
     $skippedTweaks = @()
     
     foreach ($tweakId in $profileData.tweaks) {
-        $tweak = $catalog | Where-Object { $_.Id -eq $tweakId }
+        $tweak = $index[$tweakId]
+        if (-not $tweak.IsApplicable()) {
+            $skippedTweaks += @{ TweakId = $tweakId; Name = $tweak.Name; Reasons = @('Windows version') }
+            continue
+        }
         if ($tweak) {
             # Check compatibility if result is provided
             if ($CompatibilityResult -and $CompatibilityResult.UnsafeTweaks -and $CompatibilityResult.UnsafeTweaks.Count -gt 0) {
@@ -891,9 +1143,9 @@ function Invoke-TGFProfile {
     }
     
     # Summary
-    $successCount = ($results | Where-Object { $_.Success }).Count
-    $failCount = ($results | Where-Object { -not $_.Success }).Count
-    $rebootRequired = ($results | Where-Object { $_.RequiresReboot }).Count -gt 0
+    $successCount = @($results | Where-Object { $_.Success }).Count
+    $failCount = @($results | Where-Object { -not $_.Success }).Count
+    $rebootRequired = @($results | Where-Object { $_.RequiresReboot }).Count -gt 0
     
     Write-Host "`n╔════════════════════════════════════════════════════════════╗" -ForegroundColor Cyan
     Write-Host "║  Summary: $successCount succeeded, $failCount failed" -ForegroundColor Cyan
@@ -907,6 +1159,8 @@ function Invoke-TGFProfile {
     
     return @{
         Profile = $ProfileName
+        Success = ($successCount -gt 0 -and $failCount -eq 0 -and $skippedTweaks.Count -eq 0)
+        DryRun = [bool]$DryRun
         Results = $results
         SuccessCount = $successCount
         FailCount = $failCount
@@ -930,30 +1184,28 @@ function Test-TGFTweakIntegrity {
     
     $journalPath = $script:Config.JournalPath
     if (-not (Test-Path $journalPath)) {
-        return @{ Success = $true; BrokenTweaks = @(); Message = "No journal found" }
+        return @{ Success = $true; TotalChecked = 0; UnknownCount = 0; BrokenTweaks = @(); Message = "No journal found" }
     }
     
     $brokenTweaks = @()
+    $checked = 0
     $catalog = Get-TGFTweakCatalog
     
     try {
-        $appliedEntries = Get-Content $journalPath | 
-            ForEach-Object { $_ | ConvertFrom-Json } | 
-            Where-Object { $_.Action -eq "Apply" -and $_.Success } |
-            Group-Object TweakId |
-            ForEach-Object { $_.Group | Sort-Object Timestamp -Descending | Select-Object -First 1 }
-        
-        foreach ($entry in $appliedEntries) {
+        $appliedEntries = @(Get-TGFAppliedTweaks)
+        foreach ($id in $appliedEntries) {
+            $entry = @{ TweakId = $id }
             $tweak = $catalog | Where-Object { $_.Id -eq $entry.TweakId } | Select-Object -First 1
             if ($tweak -and $tweak.ProbeCommand) {
                 try {
-                    $currentState = Invoke-TGFSafeCommand -Command $tweak.ProbeCommand -Context "IntegrityCheck:$($tweak.Id)"
-                    if (-not $currentState) {
+                    $currentState = Invoke-TGFProbe -Tweak $tweak
+                    if (-not $currentState.Success -or $currentState.State.Value -isnot [bool]) { continue }
+                    $checked++
+                    if (-not $currentState.State.Value) {
                         $brokenTweaks += @{
                             TweakId = $tweak.Id
                             Name = $tweak.Name
                             NameDE = $tweak.NameDE
-                            AppliedAt = $entry.Timestamp
                             Category = $tweak.Category
                         }
                     }
@@ -966,8 +1218,9 @@ function Test-TGFTweakIntegrity {
         return @{
             Success = $true
             BrokenTweaks = $brokenTweaks
-            TotalChecked = $appliedEntries.Count
-            Message = if ($brokenTweaks.Count -gt 0) { "$($brokenTweaks.Count) tweaks need re-application" } else { "All tweaks OK" }
+            TotalChecked = $checked
+            UnknownCount = $appliedEntries.Count - $checked
+            Message = if ($brokenTweaks.Count -gt 0) { "$($brokenTweaks.Count) tweaks need re-application" } else { "No deviation in $checked verified tweaks" }
         }
     } catch {
         return @{ Success = $false; Error = $_.Exception.Message }
@@ -992,30 +1245,7 @@ function Test-TGFTweakApplied {
         [string]$TweakId
     )
     
-    $journalPath = $script:Config.JournalPath
-    if (-not (Test-Path $journalPath)) {
-        return $false
-    }
-    
-    try {
-        $entries = Get-Content $journalPath -ErrorAction Stop | 
-            ForEach-Object { 
-                try { $_ | ConvertFrom-Json } catch { $null } 
-            } | 
-            Where-Object { $_ -ne $null -and $_.TweakId -eq $TweakId -and $_.Success -eq $true }
-        
-        if (-not $entries -or $entries.Count -eq 0) {
-            return $false
-        }
-        
-        $lastEntry = $entries | Sort-Object { [datetime]$_.Timestamp } -Descending | Select-Object -First 1
-        
-        return ($lastEntry.Action -eq "Apply")
-    }
-    catch {
-        Write-TGFLog -Level "Warning" -Message "Test-TGFTweakApplied failed for $TweakId`: $_" -Component "TweakEngine"
-        return $false
-    }
+    return ($TweakId -in @(Get-TGFAppliedTweaks))
 }
 
 # Logging System
@@ -1038,6 +1268,7 @@ function Write-TGFLog {
         [string]$Component = "Core"
     )
     
+    if ($script:TGFReadOnly) { return }
     if (-not $script:CurrentLogFile) { Initialize-TGFLogging }
     
     $timestamp = Get-Date -Format "yyyy-MM-dd HH:mm:ss.fff"
@@ -1561,94 +1792,13 @@ function Optimize-TGFNetworkAdapters {
     }
     
     try {
-        # Get all physical network adapters
-        $adapters = Get-NetAdapter -Physical | Where-Object { $_.Status -eq 'Up' }
-        
-        foreach ($adapter in $adapters) {
-            $adapterInfo = @{
-                Name = $adapter.Name
-                Description = $adapter.InterfaceDescription
-                Speed = $adapter.LinkSpeed
-                MAC = $adapter.MacAddress
-                Changes = @()
-            }
-            
-            # Detect adapter type (WiFi vs Ethernet)
-            $isWifi = $adapter.InterfaceDescription -match 'Wi-Fi|Wireless|WLAN|802\.11'
-            $isEthernet = -not $isWifi
-            
-            if (-not $DryRun) {
-                # Disable power saving on adapter
-                try {
-                    Set-NetAdapterAdvancedProperty -Name $adapter.Name -DisplayName "*Power*" -DisplayValue "Disabled" -EA SilentlyContinue
-                    $adapterInfo.Changes += "Disabled power saving"
-                } catch { Write-Verbose "Power saving property not available on $($adapter.Name)" }
-                
-                # Disable interrupt moderation for low latency
-                if ($LowLatency) {
-                    try {
-                        Set-NetAdapterAdvancedProperty -Name $adapter.Name -DisplayName "*Interrupt Moderation*" -DisplayValue "Disabled" -EA SilentlyContinue
-                        $adapterInfo.Changes += "Disabled interrupt moderation"
-                    } catch { Write-Verbose "Interrupt moderation not available on $($adapter.Name)" }
-                }
-                
-                # Set RSS (Receive Side Scaling) for performance
-                try {
-                    Enable-NetAdapterRss -Name $adapter.Name -EA SilentlyContinue
-                    $adapterInfo.Changes += "Enabled RSS"
-                } catch { Write-Verbose "RSS not available on $($adapter.Name)" }
-                
-                # Disable Large Send Offload for gaming
-                if ($Gaming) {
-                    try {
-                        Set-NetAdapterAdvancedProperty -Name $adapter.Name -DisplayName "*Large Send Offload*" -DisplayValue "Disabled" -EA SilentlyContinue
-                        $adapterInfo.Changes += "Disabled LSO (gaming)"
-                    } catch { Write-Verbose "LSO not available on $($adapter.Name)" }
-                }
-                
-                # Optimize TCP settings
-                if ($isEthernet) {
-                    # Ethernet-specific optimizations
-                    try {
-                        Set-NetAdapterAdvancedProperty -Name $adapter.Name -DisplayName "*Flow Control*" -DisplayValue "Disabled" -EA SilentlyContinue
-                        $adapterInfo.Changes += "Disabled flow control"
-                    } catch { Write-Verbose "Flow control not available on $($adapter.Name)" }
-                    
-                    try {
-                        Set-NetAdapterAdvancedProperty -Name $adapter.Name -DisplayName "*Jumbo*" -DisplayValue "Disabled" -EA SilentlyContinue
-                        $adapterInfo.Changes += "Disabled jumbo frames"
-                    } catch { Write-Verbose "Jumbo frames not available on $($adapter.Name)" }
-                }
-            } else {
-                $adapterInfo.Changes += "[DRY-RUN] Would optimize: power saving, RSS, interrupt moderation"
-            }
-            
-            $result.Adapters += $adapterInfo
-            $result.Changes += $adapterInfo.Changes
-        }
-        
-        # Global TCP optimizations
-        if (-not $DryRun) {
-            # Enable TCP timestamps
-            netsh int tcp set global timestamps=enabled 2>$null
-            $result.Changes += "Enabled TCP timestamps"
-            
-            # Set congestion provider
-            netsh int tcp set global congestionprovider=ctcp 2>$null
-            $result.Changes += "Set CTCP congestion provider"
-            
-            # Disable Nagle's algorithm for gaming
-            if ($Gaming) {
-                Set-ItemProperty -Path 'HKLM:\SYSTEM\CurrentControlSet\Services\Tcpip\Parameters' -Name 'TcpNoDelay' -Value 1 -Type DWord -Force -EA SilentlyContinue
-                Set-ItemProperty -Path 'HKLM:\SYSTEM\CurrentControlSet\Services\Tcpip\Parameters' -Name 'TcpAckFrequency' -Value 1 -Type DWord -Force -EA SilentlyContinue
-                $result.Changes += "Disabled Nagle's algorithm"
-            }
-            
-            # Disable network throttling
-            Set-ItemProperty -Path 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile' -Name 'NetworkThrottlingIndex' -Value 0xFFFFFFFF -Type DWord -Force -EA SilentlyContinue
-            $result.Changes += "Disabled network throttling"
-        }
-        
+        $adapter = Get-TGFRequiredPhysicalAdapter
+        $summary = Invoke-TGFUltraNICTuning -AdapterName $adapter.Name -DryRun:$DryRun -Aggressive:($Gaming -and $LowLatency)
+        if (-not $summary) { throw 'Adapter unavailable' }
+        $result.Adapters = @($summary)
+        $result.Changes = @($summary.Changes)
+        $result.Errors = @($summary.Errors)
+        $result.Success = $result.Errors.Count -eq 0
         Write-TGFLog -Level "Info" -Message "Network optimization complete: $($result.Adapters.Count) adapters, $($result.Changes.Count) changes" -Component "NetworkOptimizer"
         
     } catch {
@@ -1759,9 +1909,11 @@ function Set-TGFMsiMode {
 }
 
 # Initialize on load
-Initialize-TGFEnvironment
-Initialize-TGFLogging
-Write-TGFLog -Level "Info" -Message "TGF5 TweakEngine loaded" -Component "Init"
+if (-not $script:TGFReadOnly) {
+    Initialize-TGFEnvironment
+    Initialize-TGFLogging
+    Write-TGFLog -Level "Info" -Message "TGF5 TweakEngine loaded" -Component "Init"
+}
 
 # Export functions (only when loaded as module)
 if ($MyInvocation.MyCommand.ScriptBlock.Module) {

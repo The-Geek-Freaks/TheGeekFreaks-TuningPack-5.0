@@ -1,0 +1,11 @@
+# TGF5 Community Server
+
+Das Plugin `tgf5-community` stellt unter `wp-json/tgf5/v1` vier Ranglisten und zwei Schreibendpunkte bereit. Die Werte sind freiwillige Selbstauskünfte. Sie werden nicht auf Echtheit oder Reproduzierbarkeit geprüft.
+
+Für die Freigabe von Profilen muss `tgf5-community/ids.json` ein JSON-Array mit den freigegebenen TGF-Kennungen enthalten. Eine fehlende oder ungültige Liste blockiert Profilfreigaben. Vor dem Senden speichert der Client ein lokales, mit DPAPI geschütztes Lösch-Token aus 32 zufälligen Bytes als 64 kleine Hexzeichen. `share` erhält nur dessen SHA-256-Hash als `deleteHash`. Die öffentliche Kennung sind die ersten 32 Hexzeichen von SHA-256 über `tgf5-id:` gefolgt von `deleteHash` in ASCII. So kann der Client die Kennung auch bei einem Verbindungsabbruch ermitteln. Wer dieses Token besitzt, kann den zugehörigen Eintrag über `remove` löschen. Das Plugin speichert davon nur den Hash. Ein verlorenes Token kann nicht wiederhergestellt werden. Personen mit der WordPress-Berechtigung `manage_options` können Einträge unter Werkzeuge verwalten.
+
+`GET /boards/{kind}` unterstützt `system`, `cpu`, `dns` und `profile`. `period` ist `week`, `month` oder `all`. `limit` liegt zwischen 1 und 100. DNS wird aufsteigend, andere Werte werden absteigend sortiert. Einträge gleicher Werte werden nach Erstellungszeit und Kennung sortiert. Die Rangnummer bezieht sich auf den gewählten Zeitraum.
+
+Das Plugin speichert keine Hardware- oder IP-Adresse im Datensatz. Für stündliche Limits werden aus der von PHP bereitgestellten Client-IP und dem WordPress-Salt abgeleitete Kurzzeit-Schlüssel verwendet. Server-, Proxy- oder WordPress-Logs und eigene Plugins können unabhängig davon Daten erfassen. Hinter einem Proxy kann die sichtbare IP die des Proxys sein. Transient-Limits sind keine atomare Sperre und schützen bei gleichzeitig eintreffenden Anfragen nur eingeschränkt. Ein Edge-Limit und Moderation bleiben bei öffentlichem Betrieb wichtig.
+
+Deaktivierung löscht die gespeicherten Einträge nicht. Datenaufbewahrung, Datenschutzinformationen, Sicherung und einen gegebenenfalls nötigen Löschprozess muss der Betreiber vor öffentlicher Nutzung festlegen. Diese Plugin-Datei enthält keine Zugangsdaten und führt kein Deployment durch.

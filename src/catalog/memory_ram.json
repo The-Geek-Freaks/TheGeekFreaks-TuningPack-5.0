@@ -6,7 +6,7 @@
   "descriptionDE": "Speicherverwaltung und RAM-Optimierungs-Tweaks",
   "tweaks": [
     {
-      "id": "TGF-MEM-001",
+      "id": "TGF-MEM-001-MEMORY-RAM",
       "name": "Disable Memory Compression",
       "nameDE": "Speicherkomprimierung deaktivieren",
       "description": "Disable Windows memory compression for more CPU headroom",
@@ -28,7 +28,7 @@
       "beginnerSafe": false
     },
     {
-      "id": "TGF-MEM-002",
+      "id": "TGF-MEM-002-MEMORY-RAM",
       "name": "Disable Prefetch",
       "nameDE": "Prefetch deaktivieren",
       "description": "Disable Prefetch for SSD systems",
@@ -50,7 +50,7 @@
       "beginnerSafe": false
     },
     {
-      "id": "TGF-MEM-003",
+      "id": "TGF-MEM-003-MEMORY-RAM",
       "name": "Optimize Large System Cache",
       "nameDE": "Großen System-Cache optimieren",
       "description": "Enable large system cache for file operations",
@@ -70,7 +70,7 @@
       "beginnerSafe": false
     },
     {
-      "id": "TGF-MEM-004",
+      "id": "TGF-MEM-004-MEMORY-RAM",
       "name": "Set System Responsiveness to Gaming",
       "nameDE": "System-Reaktionsfähigkeit auf Gaming setzen",
       "description": "Prioritize foreground apps (gaming) over background",
@@ -90,7 +90,7 @@
       "beginnerSafe": true
     },
     {
-      "id": "TGF-MEM-005",
+      "id": "TGF-MEM-005-MEMORY-RAM",
       "name": "Disable Paging Executive",
       "nameDE": "Paging Executive deaktivieren",
       "description": "Keep kernel in RAM instead of paging to disk",
@@ -112,7 +112,7 @@
       "beginnerSafe": true
     },
     {
-      "id": "TGF-MEM-006",
+      "id": "TGF-MEM-006-MEMORY-RAM",
       "name": "Clear Page File on Shutdown",
       "nameDE": "Auslagerungsdatei beim Herunterfahren löschen",
       "description": "Clear page file contents on shutdown for security",
@@ -134,7 +134,7 @@
       "beginnerSafe": true
     },
     {
-      "id": "TGF-MEM-007",
+      "id": "TGF-MEM-007-MEMORY-RAM",
       "name": "Enable NTFS Last Access Time Stamp",
       "nameDE": "NTFS Letzter Zugriffszeitstempel deaktivieren",
       "description": "Disable NTFS last access time updates for performance",
@@ -154,7 +154,7 @@
       "beginnerSafe": true
     },
     {
-      "id": "TGF-MEM-008",
+      "id": "TGF-MEM-008-MEMORY-RAM",
       "name": "Increase NTFS Memory Usage",
       "nameDE": "NTFS Speichernutzung erhöhen",
       "description": "Allow NTFS to use more memory for caching",
@@ -176,7 +176,7 @@
       "beginnerSafe": true
     },
     {
-      "id": "TGF-MEM-009",
+      "id": "TGF-MEM-009-MEMORY-RAM",
       "name": "Set SVCHost Split Threshold",
       "nameDE": "SVCHost Split Schwellenwert setzen",
       "description": "Optimize how Windows groups services based on RAM",
@@ -196,7 +196,7 @@
       "beginnerSafe": true
     },
     {
-      "id": "TGF-MEM-010",
+      "id": "TGF-MEM-010-MEMORY-RAM",
       "name": "Disable SuperFetch/SysMain (SSD Only)",
       "nameDE": "SuperFetch/SysMain deaktivieren (nur SSD)",
       "description": "Disable SysMain service for SSD systems",

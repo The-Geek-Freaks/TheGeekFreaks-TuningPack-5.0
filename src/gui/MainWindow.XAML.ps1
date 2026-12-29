@@ -19,6 +19,7 @@ $XAML = @"
         MinHeight="700" MinWidth="1000"
         WindowStartupLocation="CenterScreen"
         Background="$($script:theme.PrimaryBg)"
+        FontFamily="Segoe UI"
         AllowsTransparency="False">
     
     <Window.Resources>
@@ -26,22 +27,23 @@ $XAML = @"
         <SolidColorBrush x:Key="PrimaryBg" Color="$($script:theme.PrimaryBg)"/>
         <SolidColorBrush x:Key="SecondaryBg" Color="$($script:theme.SecondaryBg)"/>
         <SolidColorBrush x:Key="CardBg" Color="$($script:theme.CardBg)"/>
-        <SolidColorBrush x:Key="AccentColor" Color="#9333ea"/>
-        <SolidColorBrush x:Key="AccentHover" Color="#a855f7"/>
-        <SolidColorBrush x:Key="HighlightColor" Color="#ec4899"/>
+        <SolidColorBrush x:Key="AccentColor" Color="$($script:theme.AccentColor)"/>
+        <SolidColorBrush x:Key="AccentHover" Color="#BDA8FF"/>
+        <SolidColorBrush x:Key="HighlightColor" Color="#3559D8"/>
         <SolidColorBrush x:Key="TextPrimary" Color="$($script:theme.TextPrimary)"/>
         <SolidColorBrush x:Key="TextSecondary" Color="$($script:theme.TextSecondary)"/>
         <SolidColorBrush x:Key="TextMuted" Color="$($script:theme.TextMuted)"/>
         <SolidColorBrush x:Key="BorderColor" Color="$($script:theme.BorderColor)"/>
-        <SolidColorBrush x:Key="SafeColor" Color="#22c55e"/>
+        <SolidColorBrush x:Key="SafeColor" Color="$(if ($script:Settings.theme -eq 'dark') {'#66CEF8'} else {'#075985'})"/>
         <SolidColorBrush x:Key="FastColor" Color="#eab308"/>
         <SolidColorBrush x:Key="ExperimentalColor" Color="#ef4444"/>
         
-        <!-- Modern Button Style with Gradient -->
+        <!-- Default buttons retain explicitly selected semantic backgrounds. -->
         <Style TargetType="Button">
-            <Setter Property="Background" Value="#9333ea"/>
+            <Setter Property="Background" Value="$($script:theme.AccentColor)"/>
             <Setter Property="Foreground" Value="White"/>
-            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="BorderBrush" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="Padding" Value="16,10"/>
             <Setter Property="FontSize" Value="13"/>
             <Setter Property="FontWeight" Value="Medium"/>
@@ -49,38 +51,22 @@ $XAML = @"
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border x:Name="border" CornerRadius="8" Padding="{TemplateBinding Padding}">
-                            <Border.Background>
-                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                                    <GradientStop Color="#9333ea" Offset="0"/>
-                                    <GradientStop Color="#7c3aed" Offset="1"/>
-                                </LinearGradientBrush>
-                            </Border.Background>
-                            <Border.Effect>
-                                <DropShadowEffect Color="#9333ea" BlurRadius="15" Opacity="0.3" ShadowDepth="0"/>
-                            </Border.Effect>
-                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        <Border x:Name="border" CornerRadius="8" Padding="{TemplateBinding Padding}"
+                                Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" RecognizesAccessKey="True"/>
                         </Border>
                         <ControlTemplate.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="border" Property="Background">
-                                    <Setter.Value>
-                                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                                            <GradientStop Color="#a855f7" Offset="0"/>
-                                            <GradientStop Color="#8b5cf6" Offset="1"/>
-                                        </LinearGradientBrush>
-                                    </Setter.Value>
-                                </Setter>
-                            </Trigger>
-                            <Trigger Property="IsPressed" Value="True">
-                                <Setter TargetName="border" Property="Background" Value="#7c3aed"/>
-                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="border" Property="BorderBrush" Value="$(if ($script:Settings.theme -eq 'dark') {'#BDA8FF'} else {'#5D27A8'})"/></Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="border" Property="BorderBrush" Value="$(if ($script:Settings.theme -eq 'dark') {'#BDA8FF'} else {'#5D27A8'})"/><Setter TargetName="border" Property="BorderThickness" Value="2"/></Trigger>
+                            <Trigger Property="IsPressed" Value="True"><Setter TargetName="border" Property="Opacity" Value="0.72"/></Trigger>
+                            <Trigger Property="IsEnabled" Value="False"><Setter TargetName="border" Property="Opacity" Value="0.45"/></Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
                 </Setter.Value>
             </Setter>
         </Style>
-        
+
         <!-- Modern Tab Style -->
         <Style TargetType="TabItem">
             <Setter Property="Background" Value="Transparent"/>
@@ -90,7 +76,7 @@ $XAML = @"
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="TabItem">
-                        <Border x:Name="Border" Background="Transparent" CornerRadius="8" Padding="{TemplateBinding Padding}" Margin="2,0">
+                        <Border x:Name="Border" Background="Transparent" BorderBrush="Transparent" BorderThickness="1" CornerRadius="8" Padding="{TemplateBinding Padding}" Margin="2,0">
                             <ContentPresenter ContentSource="Header" HorizontalAlignment="Center"/>
                         </Border>
                         <ControlTemplate.Triggers>
@@ -100,6 +86,10 @@ $XAML = @"
                             </Trigger>
                             <Trigger Property="IsMouseOver" Value="True">
                                 <Setter Property="Foreground" Value="$($script:theme.TextPrimary)"/>
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="Border" Property="BorderBrush" Value="$(if ($script:Settings.theme -eq 'dark') {'#BDA8FF'} else {'#5D27A8'})"/>
+                                <Setter TargetName="Border" Property="BorderThickness" Value="2"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -134,26 +124,32 @@ $XAML = @"
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border Background="{TemplateBinding Background}" 
+                        <Border x:Name="FocusSurface" Background="{TemplateBinding Background}"
                                 BorderBrush="{TemplateBinding BorderBrush}" 
                                 BorderThickness="{TemplateBinding BorderThickness}" 
-                                CornerRadius="6" 
+                                CornerRadius="8"
                                 Padding="{TemplateBinding Padding}">
-                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" RecognizesAccessKey="True"/>
                         </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="FocusSurface" Property="BorderBrush" Value="$(if ($script:Settings.theme -eq 'dark') {'#BDA8FF'} else {'#5D27A8'})"/>
+                                <Setter TargetName="FocusSurface" Property="BorderThickness" Value="2"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
                     </ControlTemplate>
                 </Setter.Value>
             </Setter>
             <Style.Triggers>
-                <Trigger Property="IsMouseOver" Value="True">
-                    <Setter Property="Background" Value="$($script:theme.SecondaryBg)"/>
-                </Trigger>
+                <Trigger Property="IsMouseOver" Value="True"><Setter Property="BorderBrush" Value="$(if ($script:Settings.theme -eq 'dark') {'#BDA8FF'} else {'#5D27A8'})"/></Trigger>
+                <Trigger Property="IsKeyboardFocused" Value="True"><Setter Property="BorderBrush" Value="$(if ($script:Settings.theme -eq 'dark') {'#BDA8FF'} else {'#5D27A8'})"/><Setter Property="BorderThickness" Value="2"/></Trigger>
+                <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.45"/></Trigger>
             </Style.Triggers>
         </Style>
         
         <!-- Accent Button Style -->
         <Style x:Key="AccentButton" TargetType="Button">
-            <Setter Property="Background" Value="#9333ea"/>
+            <Setter Property="Background" Value="#6836F8"/>
             <Setter Property="Foreground" Value="White"/>
             <Setter Property="BorderThickness" Value="0"/>
             <Setter Property="Padding" Value="15,10"/>
@@ -161,18 +157,27 @@ $XAML = @"
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border Background="{TemplateBinding Background}" 
-                                CornerRadius="8" 
+                        <Border x:Name="FocusSurface" Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="8"
                                 Padding="{TemplateBinding Padding}">
-                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" RecognizesAccessKey="True"/>
                         </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="FocusSurface" Property="BorderBrush" Value="$(if ($script:Settings.theme -eq 'dark') {'#BDA8FF'} else {'#5D27A8'})"/>
+                                <Setter TargetName="FocusSurface" Property="BorderThickness" Value="2"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
                     </ControlTemplate>
                 </Setter.Value>
             </Setter>
             <Style.Triggers>
                 <Trigger Property="IsMouseOver" Value="True">
-                    <Setter Property="Background" Value="#a855f7"/>
+                    <Setter Property="Background" Value="#7D58F9"/>
                 </Trigger>
+                <Trigger Property="IsKeyboardFocused" Value="True"><Setter Property="BorderBrush" Value="$(if ($script:Settings.theme -eq 'dark') {'#BDA8FF'} else {'#5D27A8'})"/><Setter Property="BorderThickness" Value="2"/></Trigger>
+                <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.45"/></Trigger>
             </Style.Triggers>
         </Style>
         
@@ -220,7 +225,7 @@ $XAML = @"
                                         </Border>
                                         <ControlTemplate.Triggers>
                                             <Trigger Property="IsMouseOver" Value="True">
-                                                <Setter TargetName="Border" Property="BorderBrush" Value="#9333ea"/>
+                                                <Setter TargetName="Border" Property="BorderBrush" Value="#6836F8"/>
                                             </Trigger>
                                         </ControlTemplate.Triggers>
                                     </ControlTemplate>
@@ -229,7 +234,7 @@ $XAML = @"
                             <ContentPresenter x:Name="ContentSite" IsHitTestVisible="False" Content="{TemplateBinding SelectionBoxItem}" 
                                 Margin="10,8,30,8" VerticalAlignment="Center" HorizontalAlignment="Left"/>
                             <Popup x:Name="Popup" Placement="Bottom" IsOpen="{TemplateBinding IsDropDownOpen}" AllowsTransparency="True" Focusable="False" PopupAnimation="Slide">
-                                <Border Background="$($script:theme.SecondaryBg)" BorderBrush="#374151" BorderThickness="1" CornerRadius="6" Margin="0,2,0,0" MinWidth="{TemplateBinding ActualWidth}">
+                                <Border Background="$($script:theme.SecondaryBg)" BorderBrush="$($script:theme.BorderColor)" BorderThickness="1" CornerRadius="8" Margin="0,2,0,0" MinWidth="{TemplateBinding ActualWidth}">
                                     <ScrollViewer MaxHeight="200">
                                         <ItemsPresenter/>
                                     </ScrollViewer>
@@ -244,7 +249,7 @@ $XAML = @"
         <!-- ComboBoxItem Style -->
         <Style TargetType="ComboBoxItem">
             <Setter Property="Background" Value="Transparent"/>
-            <Setter Property="Foreground" Value="#e5e7eb"/>
+            <Setter Property="Foreground" Value="$($script:theme.TextPrimary)"/>
             <Setter Property="Padding" Value="10,8"/>
             <Setter Property="Template">
                 <Setter.Value>
@@ -254,10 +259,10 @@ $XAML = @"
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="#374151"/>
+                                <Setter TargetName="Bd" Property="Background" Value="$($script:theme.BorderColor)"/>
                             </Trigger>
                             <Trigger Property="IsSelected" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="#9333ea"/>
+                                <Setter TargetName="Bd" Property="Background" Value="#6836F8"/><Setter Property="Foreground" Value="White"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -277,7 +282,7 @@ $XAML = @"
                         </Grid>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsChecked" Value="True">
-                                <Setter TargetName="Background" Property="Background" Value="#9333ea"/>
+                                <Setter TargetName="Background" Property="Background" Value="#6836F8"/>
                                 <Setter TargetName="ThumbOff" Property="Visibility" Value="Collapsed"/>
                                 <Setter TargetName="ThumbOn" Property="Visibility" Value="Visible"/>
                             </Trigger>
@@ -329,10 +334,10 @@ $XAML = @"
                                        Width="12" Background="Transparent">
                                 <ScrollBar.Template>
                                     <ControlTemplate TargetType="ScrollBar">
-                                        <Border Background="#1f2937" CornerRadius="4" Margin="2">
+                                        <Border Background="$($script:theme.SecondaryBg)" CornerRadius="4" Margin="2">
                                             <Track x:Name="PART_Track" IsDirectionReversed="True">
                                                 <Track.Thumb>
-                                                    <Thumb Background="#6366f1">
+                                                    <Thumb Background="#9C7BD5">
                                                         <Thumb.Template>
                                                             <ControlTemplate TargetType="Thumb">
                                                                 <Border Background="{TemplateBinding Background}" CornerRadius="4" Margin="1"/>
@@ -381,21 +386,21 @@ $XAML = @"
                             <ImageBrush x:Name="LogoImage" Stretch="UniformToFill"/>
                         </Ellipse.Fill>
                         <Ellipse.Effect>
-                            <DropShadowEffect Color="#9333ea" BlurRadius="20" Opacity="0.5" ShadowDepth="0"/>
+                            <DropShadowEffect Color="#6836F8" BlurRadius="20" Opacity="0.5" ShadowDepth="0"/>
                         </Ellipse.Effect>
                     </Ellipse>
                     <StackPanel VerticalAlignment="Center">
-                        <TextBlock Text="THEGEEKFREAKS" FontSize="11" FontWeight="Bold" Foreground="$($script:theme.TextSecondary)"/>
+                        <TextBlock Text="THEGEEKFREAKS" FontSize="11" FontWeight="Bold" Foreground="$(if ($script:Settings.theme -eq 'dark') {'#FF893E'} else {'#994000'})"/>
                         <TextBlock Text="TUNING PACK 5.0" FontSize="22" FontWeight="Bold" Foreground="$($script:theme.TextPrimary)" Margin="0,-2,0,0"/>
                     </StackPanel>
                     <Border CornerRadius="6" Padding="10,5" Margin="20,0,0,0" VerticalAlignment="Center">
                         <Border.Background>
                             <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
-                                <GradientStop Color="#9333ea" Offset="0"/>
-                                <GradientStop Color="#ec4899" Offset="1"/>
+                                <GradientStop Color="#6836F8" Offset="0"/>
+                                <GradientStop Color="#3559D8" Offset="1"/>
                             </LinearGradientBrush>
                         </Border.Background>
-                        <TextBlock x:Name="ModeLabel" Text="PROFI MODUS" FontSize="10" FontWeight="Bold" Foreground="$($script:theme.TextPrimary)"/>
+                        <TextBlock x:Name="ModeLabel" Text="PROFI MODUS" FontSize="10" FontWeight="Bold" Foreground="White"/>
                     </Border>
                 </StackPanel>
                 
@@ -432,19 +437,19 @@ $XAML = @"
                             <Border Background="$($script:theme.SecondaryBg)" CornerRadius="12" Padding="20" Margin="6" BorderBrush="$($script:theme.BorderColor)" BorderThickness="1">
                                 <StackPanel>
                                     <TextBlock Text="💻 System" Foreground="$($script:theme.TextSecondary)" FontSize="12"/>
-                                    <TextBlock x:Name="SysOS" Text="Windows 11" Foreground="$($script:theme.TextPrimary)" FontSize="16" FontWeight="Bold" Margin="0,5,0,0"/>
+                                    <TextBlock x:Name="SysOS" Text="Windows 11" Foreground="$($script:theme.TextPrimary)" FontSize="16" FontWeight="Bold" TextWrapping="Wrap" TextTrimming="CharacterEllipsis" MaxHeight="44" Margin="0,5,0,0"/>
                                 </StackPanel>
                             </Border>
                             <Border Background="$($script:theme.SecondaryBg)" CornerRadius="12" Padding="20" Margin="6" BorderBrush="$($script:theme.BorderColor)" BorderThickness="1">
                                 <StackPanel>
                                     <TextBlock Text="🔧 CPU" Foreground="$($script:theme.TextSecondary)" FontSize="12"/>
-                                    <TextBlock x:Name="SysCPU" Text="Loading..." Foreground="$($script:theme.TextPrimary)" FontSize="14" TextTrimming="CharacterEllipsis" Margin="0,5,0,0"/>
+                                    <TextBlock x:Name="SysCPU" Text="Loading..." Foreground="$($script:theme.TextPrimary)" FontSize="14" TextWrapping="Wrap" TextTrimming="CharacterEllipsis" MaxHeight="44" Margin="0,5,0,0"/>
                                 </StackPanel>
                             </Border>
                             <Border Background="$($script:theme.SecondaryBg)" CornerRadius="12" Padding="20" Margin="6" BorderBrush="$($script:theme.BorderColor)" BorderThickness="1">
                                 <StackPanel>
                                     <TextBlock Text="🎮 GPU" Foreground="$($script:theme.TextSecondary)" FontSize="12"/>
-                                    <TextBlock x:Name="SysGPU" Text="Loading..." Foreground="$($script:theme.TextPrimary)" FontSize="14" TextTrimming="CharacterEllipsis" Margin="0,5,0,0"/>
+                                    <TextBlock x:Name="SysGPU" Text="Loading..." Foreground="$($script:theme.TextPrimary)" FontSize="14" TextWrapping="Wrap" TextTrimming="CharacterEllipsis" MaxHeight="44" Margin="0,5,0,0"/>
                                 </StackPanel>
                             </Border>
                             <Border Background="$($script:theme.SecondaryBg)" CornerRadius="12" Padding="20" Margin="6" BorderBrush="$($script:theme.BorderColor)" BorderThickness="1">
@@ -456,11 +461,11 @@ $XAML = @"
                         </UniformGrid>
                         
                         <!-- 🥋 SMART OPTIMIZATION - Hero Button -->
-                        <Border Grid.Row="1" CornerRadius="16" Padding="25" Margin="0,0,0,20" BorderBrush="#a855f7" BorderThickness="2">
+                        <Border Grid.Row="1" CornerRadius="16" Padding="25" Margin="0,0,0,20" BorderBrush="#BDA8FF" BorderThickness="2">
                             <Border.Background>
                                 <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                                    <GradientStop Color="#7c3aed" Offset="0"/>
-                                    <GradientStop Color="#db2777" Offset="1"/>
+                                    <GradientStop Color="#6836F8" Offset="0"/>
+                                    <GradientStop Color="#2959C4" Offset="1"/>
                                 </LinearGradientBrush>
                             </Border.Background>
                             <Grid>
@@ -470,17 +475,17 @@ $XAML = @"
                                 </Grid.ColumnDefinitions>
                                 
                                 <StackPanel Grid.Column="0" VerticalAlignment="Center">
-                                    <TextBlock x:Name="SmartOptTitle" Text="🥋 System-Spezifische Optimierung" Foreground="White" FontSize="22" FontWeight="Bold"/>
-                                    <TextBlock x:Name="SmartOptDesc" Text="Scannt CPU, GPU, RAM, Netzwerk, Windows und installierte Software. Wendet automatisch die optimalen Tweaks für dein System an - sicher und ohne Risiko." Foreground="#e0e0e0" FontSize="13" TextWrapping="Wrap" Margin="0,8,0,0" MaxWidth="600"/>
+                                    <TextBlock x:Name="SmartOptTitle" Text="Automatische Optimierung" Foreground="White" FontSize="22" FontWeight="Bold"/>
+                                    <TextBlock x:Name="SmartOptDesc" HorizontalAlignment="Left" Text="Prüft die installierte Software. Wendet Sanfter Boost an und aktiviert bei erkannten Spielen den Spielmodus." Foreground="#e0e0e0" FontSize="13" TextWrapping="Wrap" Margin="0,8,0,0" MaxWidth="600"/>
                                     <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
-                                        <Border Background="#1a1a2e" CornerRadius="8" Padding="12,6" Margin="0,0,10,0" BorderBrush="#ffffff40" BorderThickness="1">
-                                            <TextBlock x:Name="SmartOptTag1" Text="⏱️ ~3-5 Minuten" Foreground="White" FontSize="12" FontWeight="Bold"/>
+                                        <Border Background="#1a1a2e" CornerRadius="8" Padding="12,6" Margin="0,0,10,0" BorderBrush="#40ffffff" BorderThickness="1">
+                                            <TextBlock x:Name="SmartOptTag1" Text="Systemcheck" Foreground="White" FontSize="12" FontWeight="Bold"/>
                                         </Border>
-                                        <Border Background="#1a1a2e" CornerRadius="8" Padding="12,6" Margin="0,0,10,0" BorderBrush="#ffffff40" BorderThickness="1">
-                                            <TextBlock x:Name="SmartOptTag2" Text="🛡️ Sicher" Foreground="White" FontSize="12" FontWeight="Bold"/>
+                                        <Border Background="#1a1a2e" CornerRadius="8" Padding="12,6" Margin="0,0,10,0" BorderBrush="#40ffffff" BorderThickness="1">
+                                            <TextBlock x:Name="SmartOptTag2" Text="Kompatibilitätsprüfung" Foreground="White" FontSize="12" FontWeight="Bold"/>
                                         </Border>
-                                        <Border Background="#1a1a2e" CornerRadius="8" Padding="12,6" BorderBrush="#ffffff40" BorderThickness="1">
-                                            <TextBlock x:Name="SmartOptTag3" Text="🔄 Backup inkl." Foreground="White" FontSize="12" FontWeight="Bold"/>
+                                        <Border Background="#1a1a2e" CornerRadius="8" Padding="12,6" BorderBrush="#40ffffff" BorderThickness="1">
+                                            <TextBlock x:Name="SmartOptTag3" Text="Registry-Sicherung" Foreground="White" FontSize="12" FontWeight="Bold"/>
                                         </Border>
                                     </StackPanel>
                                 </StackPanel>
@@ -488,7 +493,7 @@ $XAML = @"
                                 <Button x:Name="BtnSmartOptimize" Grid.Column="1" Width="200" Height="75" Margin="20,0,0,0" FontSize="16" FontWeight="Bold" Cursor="Hand">
                                     <Button.Template>
                                         <ControlTemplate TargetType="Button">
-                                            <Border x:Name="border" CornerRadius="14" BorderBrush="#ffffff60" BorderThickness="2">
+                                            <Border x:Name="border" CornerRadius="14" BorderBrush="#60ffffff" BorderThickness="2">
                                                 <Border.Background>
                                                     <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
                                                         <GradientStop Color="#ffffff" Offset="0"/>
@@ -521,18 +526,18 @@ $XAML = @"
                             </Grid>
                         </Border>
                         
-                        <!-- Quick Actions -->
+                        <!-- Schnellzugriff -->
                         <Border Grid.Row="2" Background="$($script:theme.SecondaryBg)" CornerRadius="10" Padding="20" Margin="0,0,0,20" BorderBrush="$($script:theme.BorderColor)" BorderThickness="1">
                             <StackPanel>
-                                <TextBlock Text="⚡ Quick Actions" Foreground="$($script:theme.TextPrimary)" FontSize="18" FontWeight="Bold" Margin="0,0,0,15"/>
+                                <TextBlock Text="⚡ Schnellzugriff" Foreground="$($script:theme.TextPrimary)" FontSize="18" FontWeight="Bold" Margin="0,0,0,15"/>
                                 <WrapPanel>
                                     <Button x:Name="BtnQuickGaming" Content="🎮 Gaming Boost" Margin="5" ToolTip="Schnelle Gaming-Optimierungen anwenden"/>
                                     <Button x:Name="BtnQuickPrivacy" Content="🔒 Privacy Fix" Margin="5" ToolTip="Datenschutz-Tweaks anwenden"/>
-                                    <Button x:Name="BtnQuickDebloat" Content="🗑️ Debloat" Margin="5" ToolTip="Unnötige Apps und Dienste entfernen"/>
+                                    <Button x:Name="BtnQuickDebloat" Content="🗑️ Debloat" Margin="5" ToolTip="App-Vorschläge und automatische Installationen begrenzen"/>
                                     <Button x:Name="BtnCreateBackup" Content="💾 Backup" Margin="5" ToolTip="Registry-Backup erstellen"/>
                                     <Button x:Name="BtnRestorePoint" Content="🔄 Wiederherstellungspunkt" Margin="5" ToolTip="Windows Wiederherstellungspunkt erstellen"/>
-                                    <Button x:Name="BtnStartWizard" Content="🧙 Easy Wizard" Margin="5" Background="#9333ea"/>
-                                    <Button x:Name="BtnCheckAppUpdate" Content="🔄 Update prüfen" Margin="5" Background="#3b82f6" ToolTip="Auf neue Version prüfen"/>
+                                    <Button x:Name="BtnStartWizard" Content="🧙 Easy Wizard" Margin="5" Background="#6836F8"/>
+                                    <Button x:Name="BtnCheckAppUpdate" Content="🔄 Update prüfen" Margin="5" Background="#1D4ED8" ToolTip="Auf neue Version prüfen"/>
                                 </WrapPanel>
                             </StackPanel>
                         </Border>
@@ -556,14 +561,14 @@ $XAML = @"
                                     </Border>
                                     
                                     <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="20,0">
-                                        <TextBlock Text="→" FontSize="32" Foreground="#a855f7" HorizontalAlignment="Center"/>
-                                        <TextBlock x:Name="CompareImprovement" Text="+0%" Foreground="#4ade80" FontWeight="Bold" FontSize="16" HorizontalAlignment="Center" Margin="0,5,0,0"/>
+                                        <TextBlock Text="→" FontSize="32" Foreground="$(if ($script:Settings.theme -eq 'dark') {'#BDA8FF'} else {'#5D27A8'})" HorizontalAlignment="Center"/>
+                                        <TextBlock x:Name="CompareImprovement" Text="+0%" Foreground="{StaticResource SafeColor}" FontWeight="Bold" FontSize="16" HorizontalAlignment="Center" Margin="0,5,0,0"/>
                                     </StackPanel>
                                     
                                     <Border Grid.Column="2" Background="#1e1e1e" CornerRadius="8" Padding="15">
                                         <StackPanel>
-                                            <TextBlock Text="NACH Tweaks" Foreground="#4ade80" FontWeight="Bold" HorizontalAlignment="Center" Margin="0,0,0,10"/>
-                                            <TextBlock x:Name="CompareAfterScore" Text="---" Foreground="#4ade80" FontSize="32" FontWeight="Bold" HorizontalAlignment="Center"/>
+                                            <TextBlock Text="NACH Tweaks" Foreground="{StaticResource SafeColor}" FontWeight="Bold" HorizontalAlignment="Center" Margin="0,0,0,10"/>
+                                            <TextBlock x:Name="CompareAfterScore" Text="---" Foreground="{StaticResource SafeColor}" FontSize="32" FontWeight="Bold" HorizontalAlignment="Center"/>
                                         </StackPanel>
                                     </Border>
                                 </Grid>
@@ -585,7 +590,7 @@ $XAML = @"
                                         <StackPanel>
                                             <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
                                                 <TextBlock Text="Status:" Foreground="$($script:theme.TextSecondary)" Width="60"/>
-                                                <TextBlock x:Name="DashBenchStatus" Text="Bereit" Foreground="#4ade80" FontWeight="Bold"/>
+                                                <TextBlock x:Name="DashBenchStatus" Text="Bereit" Foreground="{StaticResource SafeColor}" FontWeight="Bold"/>
                                             </StackPanel>
                                             <ProgressBar x:Name="BenchmarkProgress" Height="20" Minimum="0" Maximum="100" Value="0" Margin="0,5,0,10"/>
                                             <StackPanel Orientation="Horizontal">
@@ -607,59 +612,15 @@ $XAML = @"
                                 
                                 <!-- Recent Changes -->
                                 <StackPanel Grid.Column="1" Margin="10,0,0,0">
-                                    <TextBlock Text="[L] Letzte Änderungen" Foreground="$($script:theme.TextPrimary)" FontSize="16" FontWeight="Bold" Margin="0,0,0,10"/>
+                                    <TextBlock Text="Letzte Änderungen" Foreground="$($script:theme.TextPrimary)" FontSize="16" FontWeight="Bold" Margin="0,0,0,10"/>
                                     <ListBox x:Name="RecentChangesList" Height="150" Background="Transparent">
-                                        <ListBoxItem Foreground="#4ade80">✓ Keine Änderungen</ListBoxItem>
+                                        <ListBoxItem Foreground="{StaticResource SafeColor}">✓ Keine Änderungen</ListBoxItem>
                                     </ListBox>
                                 </StackPanel>
                             </Grid>
                         </Border>
                     </Grid>
                 </ScrollViewer>
-            </TabItem>
-            
-            <!-- News Tab -->
-            <TabItem x:Name="TabNews" Header="📰 News">
-                <Grid Margin="20">
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="*"/>
-                    </Grid.RowDefinitions>
-                    
-                    <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,15">
-                        <TextBlock Text="📰 TheGeekFreaks News" Foreground="$($script:theme.TextPrimary)" FontSize="20" FontWeight="Bold" VerticalAlignment="Center"/>
-                        <Button x:Name="BtnRefreshNews" Content="🔄 Refresh" Margin="20,0,0,0"/>
-                        <Button x:Name="BtnOpenDiscord" Content="💬 Open Discord" Margin="10,0,0,0"/>
-                    </StackPanel>
-                    
-                    <Border Grid.Row="1" Background="$($script:theme.SecondaryBg)" CornerRadius="10" Padding="20" BorderBrush="$($script:theme.BorderColor)" BorderThickness="1">
-                        <ScrollViewer VerticalScrollBarVisibility="Auto">
-                            <StackPanel x:Name="NewsContainer">
-                                <Border Background="$($script:theme.CardBg)" CornerRadius="8" Padding="15" Margin="0,0,0,10">
-                                    <StackPanel>
-                                        <TextBlock Text="🎉 TGF Tuning Pack 5.0 Released!" Foreground="#ec4899" FontWeight="Bold" FontSize="14"/>
-                                        <TextBlock Text="Januar 2026" Foreground="$($script:theme.TextSecondary)" FontSize="11" Margin="0,3,0,8"/>
-                                        <TextBlock Text="The most comprehensive Windows tweaker is here! 101 catalogs with 1500+ tweaks, modern GUI, plugin system, and full undo support." Foreground="$($script:theme.TextPrimary)" TextWrapping="Wrap"/>
-                                    </StackPanel>
-                                </Border>
-                                <Border Background="$($script:theme.CardBg)" CornerRadius="8" Padding="15" Margin="0,0,0,10">
-                                    <StackPanel>
-                                        <TextBlock Text="📢 Join Our Discord Community" Foreground="#4ade80" FontWeight="Bold" FontSize="14"/>
-                                        <TextBlock Text="Always" Foreground="$($script:theme.TextSecondary)" FontSize="11" Margin="0,3,0,8"/>
-                                        <TextBlock Text="Get support, share benchmarks, and stay updated with the latest tweaks. discord.gg/thegeekfreaks" Foreground="$($script:theme.TextPrimary)" TextWrapping="Wrap"/>
-                                    </StackPanel>
-                                </Border>
-                                <Border Background="$($script:theme.CardBg)" CornerRadius="8" Padding="15" Margin="0,0,0,10">
-                                    <StackPanel>
-                                        <TextBlock Text="⚠️ Windows 11 24H2 Compatibility" Foreground="#facc15" FontWeight="Bold" FontSize="14"/>
-                                        <TextBlock Text="Januar 2026" Foreground="$($script:theme.TextSecondary)" FontSize="11" Margin="0,3,0,8"/>
-                                        <TextBlock Text="All tweaks have been tested and verified on Windows 11 24H2 (Build 26100). Some VBS/HVCI tweaks may require Secure Boot disabled." Foreground="$($script:theme.TextPrimary)" TextWrapping="Wrap"/>
-                                    </StackPanel>
-                                </Border>
-                            </StackPanel>
-                        </ScrollViewer>
-                    </Border>
-                </Grid>
             </TabItem>
             
             <!-- Tweaks Tab -->
@@ -685,7 +646,7 @@ $XAML = @"
                                     <ColumnDefinition Width="*"/>
                                 </Grid.ColumnDefinitions>
                                 <TextBlock Grid.Column="0" Text="🔍" FontSize="16" VerticalAlignment="Center" Margin="0,0,8,0" Foreground="White"/>
-                                <TextBox Grid.Column="1" x:Name="TweakSearch" Text="" Padding="8"/>
+                                <TextBox Grid.Column="1" x:Name="TweakSearch" Height="33" VerticalContentAlignment="Center" ToolTip="In der aktuellen Kategorie nach Name, ID oder Stichwort suchen" Text="" Padding="8"/>
                             </Grid>
                             <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto" CanContentScroll="True">
                                 <ListBox x:Name="CategoryList" Background="Transparent" BorderThickness="0" ScrollViewer.CanContentScroll="True" ScrollViewer.VerticalScrollBarVisibility="Disabled">
@@ -705,91 +666,51 @@ $XAML = @"
                             </Grid.RowDefinitions>
                             
                             <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,15">
-                                <TextBlock x:Name="AvailableTweaksTitle" Text="Verfügbare Tweaks" Foreground="$($script:theme.TextPrimary)" FontSize="16" FontWeight="Bold"/>
-                                <Border Background="#4ade80" CornerRadius="3" Padding="5,2" Margin="10,0,5,0">
+                                <TextBlock x:Name="AvailableTweaksTitle" Text="Auswahl" Foreground="$($script:theme.TextPrimary)" FontSize="16" FontWeight="Bold"/>
+                                <Border Background="#66CEF8" CornerRadius="3" Padding="5,2" Margin="10,0,5,0">
                                     <TextBlock Text="S" Foreground="Black" FontSize="10" FontWeight="Bold"/>
                                 </Border>
-                                <TextBlock x:Name="LblSafe" Text="Sicher" Foreground="$($script:theme.TextSecondary)" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                                <TextBlock x:Name="LblSafe" Text="Niedrig" Foreground="$($script:theme.TextSecondary)" VerticalAlignment="Center" Margin="0,0,10,0"/>
                                 <Border Background="#facc15" CornerRadius="3" Padding="5,2">
                                     <TextBlock Text="F" Foreground="Black" FontSize="10" FontWeight="Bold"/>
                                 </Border>
-                                <TextBlock x:Name="LblFast" Text="Schnell" Foreground="$($script:theme.TextSecondary)" VerticalAlignment="Center" Margin="5,0,10,0"/>
+                                <TextBlock x:Name="LblFast" Text="Erhöht" Foreground="$($script:theme.TextSecondary)" VerticalAlignment="Center" Margin="5,0,10,0"/>
                                 <Border Background="#ef4444" CornerRadius="3" Padding="5,2">
                                     <TextBlock Text="X" Foreground="$($script:theme.TextPrimary)" FontSize="10" FontWeight="Bold"/>
                                 </Border>
                                 <TextBlock x:Name="LblExperimental" Text="Experimentell" Foreground="$($script:theme.TextSecondary)" VerticalAlignment="Center" Margin="5,0,0,0"/>
                             </StackPanel>
                             
-                            <ListBox x:Name="TweakList" Grid.Row="1" Background="Transparent" BorderThickness="0"/>
+                            <ListBox x:Name="TweakList" Grid.Row="1" Background="Transparent" BorderThickness="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                                <ListBox.ItemContainerStyle>
+                                    <Style TargetType="ListBoxItem">
+                                        <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                                        <Setter Property="Padding" Value="0"/>
+                                        <Setter Property="Template">
+                                            <Setter.Value>
+                                                <ControlTemplate TargetType="ListBoxItem">
+                                                    <ContentPresenter HorizontalAlignment="Stretch"/>
+                                                </ControlTemplate>
+                                            </Setter.Value>
+                                        </Setter>
+                                    </Style>
+                                </ListBox.ItemContainerStyle>
+                            </ListBox>
                             
-                            <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,15,0,0">
-                                <Button x:Name="BtnSelectAll" Content="Alle auswählen" Margin="5"/>
-                                <Button x:Name="BtnDeselectAll" Content="Alle abwählen" Margin="5"/>
-                                <Button x:Name="BtnDryRun" Content="🔍 Testlauf" Margin="5"/>
-                                <Button x:Name="BtnApplySelected" Content="✓ Ausgewählte anwenden" Margin="5" Background="#4ade80"/>
-                                <Button x:Name="BtnRollbackAll" Content="↩️ Rollback" Margin="5" Background="#ef4444" Foreground="White"/>
+                            <StackPanel Grid.Row="2" Margin="0,12,0,0">
+                                <WrapPanel HorizontalAlignment="Right">
+                                    <Button x:Name="BtnSelectAll" Content="Alle auswählen" Margin="5"/>
+                                    <Button x:Name="BtnDeselectAll" Content="Alle abwählen" Margin="5"/>
+                                    <Button x:Name="BtnCreateNewProfile" Content="Als Profil speichern" Margin="5" ToolTip="Aktuelle Auswahl speichern, ohne sie anzuwenden"/>
+                                    <Button x:Name="BtnDryRun" Content="🔍 Testlauf" Margin="5"/>
+                                    <Button x:Name="BtnApplySelected" Content="✓ Ausgewählte anwenden" Margin="5" Background="#166534"/>
+                                </WrapPanel>
+                                <WrapPanel HorizontalAlignment="Right">
+                                    <Button x:Name="BtnRollbackAll" Content="↩️ Alle Tweaks zurücknehmen" Margin="5" Background="#B91C1C" Foreground="White" ToolTip="Alle angewendeten Tweaks nach Bestätigung zurücknehmen, soweit möglich"/>
+                                </WrapPanel>
                             </StackPanel>
                         </Grid>
                     </Border>
-                </Grid>
-            </TabItem>
-            
-            <!-- Plugins Tab -->
-            <TabItem x:Name="TabPlugins" Header="🔌 Plugins">
-                <Grid Margin="20">
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="*"/>
-                    </Grid.RowDefinitions>
-                    
-                    <StackPanel Grid.Row="0" Margin="0,0,0,20">
-                        <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
-                            <Button x:Name="BtnRefreshPlugins" Content="🔄 Refresh" Margin="0,0,10,0"/>
-                            <Button x:Name="BtnBrowseStore" Content="🛒 Community Store" Margin="0,0,10,0"/>
-                            <Button x:Name="BtnCheckUpdates" Content="📥 Check Updates" Margin="0,0,10,0"/>
-                            <Button x:Name="BtnCreatePlugin" Content="➕ Create Plugin" Margin="0,0,10,0" Background="#9333ea"/>
-                            <Button x:Name="BtnSubmitPlugin" Content="📤 Plugin einreichen" Background="#f59e0b" Foreground="White"/>
-                        </StackPanel>
-                        <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="Kategorie:" Foreground="$($script:theme.TextSecondary)" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                            <ComboBox x:Name="PluginCategoryFilter" Width="180" Margin="0,0,15,0">
-                                <ComboBoxItem Content="🗂️ Alle Kategorien" IsSelected="True" Tag="all"/>
-                            </ComboBox>
-                            <TextBlock Text="Sortierung:" Foreground="$($script:theme.TextSecondary)" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                            <ComboBox x:Name="PluginSortOrder" Width="150" Margin="0,0,15,0">
-                                <ComboBoxItem Content="📥 Downloads" IsSelected="True" Tag="downloads"/>
-                                <ComboBoxItem Content="🆕 Neueste" Tag="newest"/>
-                                <ComboBoxItem Content="🔤 Name" Tag="name"/>
-                            </ComboBox>
-                            <TextBox x:Name="PluginSearchBox" Width="200" Background="#1e1e1e" Foreground="White" Padding="8,5" ToolTip="Suchen..."/>
-                            <Button x:Name="BtnPluginSearch" Content="🔍" Margin="5,0,0,0" Padding="8,5"/>
-                        </StackPanel>
-                    </StackPanel>
-                    
-                    <Grid Grid.Row="1">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="*"/>
-                        </Grid.ColumnDefinitions>
-                        
-                        <Border Grid.Column="0" Background="$($script:theme.SecondaryBg)" CornerRadius="10" Padding="20" Margin="0,0,10,0" BorderBrush="$($script:theme.BorderColor)" BorderThickness="1">
-                            <StackPanel>
-                                <TextBlock Text="📦 Installierte Plugins" Foreground="$($script:theme.TextPrimary)" FontSize="16" FontWeight="Bold" Margin="0,0,0,15"/>
-                                <ListBox x:Name="InstalledPluginsList" Height="400" Background="Transparent">
-                                    <ListBoxItem Foreground="$($script:theme.TextSecondary)">Keine Plugins installiert</ListBoxItem>
-                                </ListBox>
-                            </StackPanel>
-                        </Border>
-                        
-                        <Border Grid.Column="1" Background="$($script:theme.SecondaryBg)" CornerRadius="10" Padding="20" Margin="10,0,0,0" BorderBrush="$($script:theme.BorderColor)" BorderThickness="1">
-                            <StackPanel>
-                                <TextBlock Text="🌐 Community Store" Foreground="$($script:theme.TextPrimary)" FontSize="16" FontWeight="Bold" Margin="0,0,0,15"/>
-                                <ListBox x:Name="AvailablePluginsList" Height="400" Background="Transparent">
-                                    <ListBoxItem Foreground="$($script:theme.TextSecondary)">Klicke 'Community Store' zum Stöbern</ListBoxItem>
-                                </ListBox>
-                            </StackPanel>
-                        </Border>
-                    </Grid>
                 </Grid>
             </TabItem>
             
@@ -807,37 +728,65 @@ $XAML = @"
                                 <!-- Beginner Profiles -->
                                 <Border Grid.Column="0" Background="$($script:theme.SecondaryBg)" CornerRadius="10" Padding="20" Margin="0,0,10,0" BorderBrush="$($script:theme.BorderColor)" BorderThickness="1">
                                     <StackPanel>
-                                        <TextBlock Text="🌱 Einsteiger Profile" Foreground="#4ade80" FontSize="18" FontWeight="Bold" Margin="0,0,0,20"/>
+                                        <TextBlock Text="🌱 Einsteigerprofile" Foreground="{StaticResource SafeColor}" FontSize="18" FontWeight="Bold" Margin="0,0,0,20"/>
                                         
                                         <Border Background="$($script:theme.CardBg)" CornerRadius="8" Padding="15" Margin="0,0,0,10">
                                             <StackPanel>
                                                 <TextBlock Text="Sanfter Boost" Foreground="$($script:theme.TextPrimary)" FontWeight="Bold"/>
-                                                <TextBlock Text="Sichere minimale Optimierungen" Foreground="$($script:theme.TextSecondary)" TextWrapping="Wrap"/>
-                                                <Button x:Name="BtnProfileSanft2" Content="Anwenden" HorizontalAlignment="Left" Margin="0,10,0,0"/>
+                                                <TextBlock Text="Animationen und personalisierte Vorschläge reduzieren" Foreground="$($script:theme.TextSecondary)" TextWrapping="Wrap"/>
+                                                <Button x:Name="BtnProfileSanft2" Content="Vorschau" HorizontalAlignment="Left" Margin="0,10,0,0"/>
                                             </StackPanel>
                                         </Border>
                                         
                                         <Border Background="$($script:theme.CardBg)" CornerRadius="8" Padding="15" Margin="0,0,0,10">
                                             <StackPanel>
                                                 <TextBlock Text="Gaming Light" Foreground="$($script:theme.TextPrimary)" FontWeight="Bold"/>
-                                                <TextBlock Text="Gaming-fokussiert, geringes Risiko" Foreground="$($script:theme.TextSecondary)" TextWrapping="Wrap"/>
-                                                <Button x:Name="BtnProfileGaming2" Content="Anwenden" HorizontalAlignment="Left" Margin="0,10,0,0"/>
+                                                <TextBlock Text="Spielmodus aktivieren, Mausbeschleunigung ausschalten" Foreground="$($script:theme.TextSecondary)" TextWrapping="Wrap"/>
+                                                <Button x:Name="BtnProfileGaming2" Content="Vorschau" HorizontalAlignment="Left" Margin="0,10,0,0"/>
                                             </StackPanel>
                                         </Border>
                                         
                                         <Border Background="$($script:theme.CardBg)" CornerRadius="8" Padding="15" Margin="0,0,0,10">
                                             <StackPanel>
                                                 <TextBlock Text="Privacy Light" Foreground="$($script:theme.TextPrimary)" FontWeight="Bold"/>
-                                                <TextBlock Text="Datenschutz ohne Probleme" Foreground="$($script:theme.TextSecondary)" TextWrapping="Wrap"/>
-                                                <Button x:Name="BtnProfilePrivacy2" Content="Anwenden" HorizontalAlignment="Left" Margin="0,10,0,0"/>
+                                                <TextBlock Text="Werbe-ID und Vorschläge begrenzen" Foreground="$($script:theme.TextSecondary)" TextWrapping="Wrap"/>
+                                                <Button x:Name="BtnProfilePrivacy2" Content="Vorschau" HorizontalAlignment="Left" Margin="0,10,0,0"/>
                                             </StackPanel>
                                         </Border>
                                         
                                         <Border Background="$($script:theme.CardBg)" CornerRadius="8" Padding="15">
                                             <StackPanel>
                                                 <TextBlock Text="🎵 Audio Production" Foreground="$($script:theme.TextPrimary)" FontWeight="Bold"/>
-                                                <TextBlock Text="Für Musikproduktion &amp; DAWs" Foreground="$($script:theme.TextSecondary)" TextWrapping="Wrap"/>
-                                                <Button x:Name="BtnProfileAudio2" Content="Anwenden" HorizontalAlignment="Left" Margin="0,10,0,0"/>
+                                                <TextBlock Text="Hinweistöne und automatische Absenkung abschalten" Foreground="$($script:theme.TextSecondary)" TextWrapping="Wrap"/>
+                                                <Button x:Name="BtnProfileAudio2" Content="Vorschau" HorizontalAlignment="Left" Margin="0,10,0,0"/>
+                                            </StackPanel>
+                                        </Border>
+                                        <Border Background="$($script:theme.CardBg)" CornerRadius="8" Padding="15" Margin="0,10,0,0">
+                                            <StackPanel>
+                                                <TextBlock Text="Studio &amp; Monitore" Foreground="$($script:theme.TextPrimary)" FontWeight="Bold"/>
+                                                <TextBlock Text="Trennt Taskleisten nach Bildschirm und virtuellem Desktop" Foreground="$($script:theme.TextSecondary)" TextWrapping="Wrap"/>
+                                                <Button x:Name="BtnProfileStudio" Content="Vorschau" HorizontalAlignment="Left" Margin="0,10,0,0"/>
+                                            </StackPanel>
+                                        </Border>
+                                        <Border Background="$($script:theme.CardBg)" CornerRadius="8" Padding="15" Margin="0,10,0,0">
+                                            <StackPanel>
+                                                <TextBlock Text="Streaming &amp; Präsentation" Foreground="$($script:theme.TextPrimary)" FontWeight="Bold"/>
+                                                <TextBlock Text="Blendet zuletzt verwendete Dateien, App-Abzeichen und Hinweistöne aus" Foreground="$($script:theme.TextSecondary)" TextWrapping="Wrap"/>
+                                                <Button x:Name="BtnProfileStreaming" Content="Vorschau" HorizontalAlignment="Left" Margin="0,10,0,0"/>
+                                            </StackPanel>
+                                        </Border>
+                                        <Border Background="$($script:theme.CardBg)" CornerRadius="8" Padding="15" Margin="0,10,0,0">
+                                            <StackPanel>
+                                                <TextBlock Text="Dateien &amp; Medien" Foreground="$($script:theme.TextPrimary)" FontWeight="Bold"/>
+                                                <TextBlock Text="Zeigt Dateiendungen, Dateitypsymbole, leere Kartenleser und Zusammenführungshinweise" Foreground="$($script:theme.TextSecondary)" TextWrapping="Wrap"/>
+                                                <Button x:Name="BtnProfileFileStudio" Content="Vorschau" HorizontalAlignment="Left" Margin="0,10,0,0"/>
+                                            </StackPanel>
+                                        </Border>
+                                        <Border Background="$($script:theme.CardBg)" CornerRadius="8" Padding="15" Margin="0,10,0,0">
+                                            <StackPanel>
+                                                <TextBlock Text="Präzise Eingabe" Foreground="$($script:theme.TextPrimary)" FontWeight="Bold"/>
+                                                <TextBlock Text="Stellt die Ziehschwelle auf acht Pixel" Foreground="$($script:theme.TextSecondary)" TextWrapping="Wrap"/>
+                                                <Button x:Name="BtnProfilePrecision" Content="Vorschau" HorizontalAlignment="Left" Margin="0,10,0,0"/>
                                             </StackPanel>
                                         </Border>
                                     </StackPanel>
@@ -846,37 +795,44 @@ $XAML = @"
                                 <!-- Pro Profiles -->
                                 <Border Grid.Column="1" Background="$($script:theme.SecondaryBg)" CornerRadius="10" Padding="20" Margin="10,0,0,0" BorderBrush="$($script:theme.BorderColor)" BorderThickness="1">
                                     <StackPanel>
-                                        <TextBlock Text="🔥 Profi Profile" Foreground="#ec4899" FontSize="18" FontWeight="Bold" Margin="0,0,0,20"/>
+                                        <TextBlock Text="🔥 Profiprofile" Foreground="$(if ($script:Settings.theme -eq 'dark') {'#FF893E'} else {'#994000'})" FontSize="18" FontWeight="Bold" Margin="0,0,0,20"/>
                                         
                                         <Border Background="$($script:theme.CardBg)" CornerRadius="8" Padding="15" Margin="0,0,0,10">
                                             <StackPanel>
+                                                <TextBlock Text="Privacy Hardcore" Foreground="$($script:theme.TextPrimary)" FontWeight="Bold"/>
+                                                <TextBlock Text="Verlauf, Diagnosedaten und Websuche begrenzen" Foreground="$($script:theme.TextSecondary)" TextWrapping="Wrap"/>
+                                                <Button x:Name="BtnProfileHardPrivacy" Content="Vorschau" HorizontalAlignment="Left" Margin="0,10,0,0"/>
+                                            </StackPanel>
+                                        </Border>
+                                        <Border Background="$($script:theme.CardBg)" CornerRadius="8" Padding="15" Margin="0,0,0,10">
+                                            <StackPanel>
                                                 <TextBlock Text="Low-Latency Pro" Foreground="$($script:theme.TextPrimary)" FontWeight="Bold"/>
-                                                <TextBlock Text="Aggressive Latenz-Optimierung" Foreground="$($script:theme.TextSecondary)" TextWrapping="Wrap"/>
-                                                <Button x:Name="BtnProfileLatency2" Content="Anwenden" HorizontalAlignment="Left" Margin="0,10,0,0"/>
+                                                <TextBlock Text="Maus, Tastatur und Windows-Spielaufnahme" Foreground="$($script:theme.TextSecondary)" TextWrapping="Wrap"/>
+                                                <Button x:Name="BtnProfileLatency2" Content="Vorschau" HorizontalAlignment="Left" Margin="0,10,0,0"/>
                                             </StackPanel>
                                         </Border>
                                         
                                         <Border Background="$($script:theme.CardBg)" CornerRadius="8" Padding="15" Margin="0,0,0,10">
                                             <StackPanel>
                                                 <TextBlock Text="Debloat Pro" Foreground="$($script:theme.TextPrimary)" FontWeight="Bold"/>
-                                                <TextBlock Text="Bloatware umfassend entfernen" Foreground="$($script:theme.TextSecondary)" TextWrapping="Wrap"/>
-                                                <Button x:Name="BtnProfileDebloat2" Content="Anwenden" HorizontalAlignment="Left" Margin="0,10,0,0"/>
+                                                <TextBlock Text="Automatische App-Installationen begrenzen" Foreground="$($script:theme.TextSecondary)" TextWrapping="Wrap"/>
+                                                <Button x:Name="BtnProfileDebloat2" Content="Vorschau" HorizontalAlignment="Left" Margin="0,10,0,0"/>
                                             </StackPanel>
                                         </Border>
                                         
                                         <Border Background="$($script:theme.CardBg)" CornerRadius="8" Padding="15" Margin="0,0,0,10">
                                             <StackPanel>
                                                 <TextBlock Text="💼 Workstation Pro" Foreground="$($script:theme.TextPrimary)" FontWeight="Bold"/>
-                                                <TextBlock Text="Max Datenübertragung &amp; Stabilität" Foreground="$($script:theme.TextSecondary)" TextWrapping="Wrap"/>
-                                                <Button x:Name="BtnProfileWorkstation2" Content="Anwenden" HorizontalAlignment="Left" Margin="0,10,0,0"/>
+                                                <TextBlock Text="Dateiendungen, Pfade und Explorer-Vorlage" Foreground="$($script:theme.TextSecondary)" TextWrapping="Wrap"/>
+                                                <Button x:Name="BtnProfileWorkstation2" Content="Vorschau" HorizontalAlignment="Left" Margin="0,10,0,0"/>
                                             </StackPanel>
                                         </Border>
                                         
                                         <Border Background="$($script:theme.CardBg)" CornerRadius="8" Padding="15" Margin="0,0,0,10" BorderBrush="#ef4444" BorderThickness="1">
                                             <StackPanel>
                                                 <TextBlock Text="⚠️ ULTIMATE" Foreground="#ef4444" FontWeight="Bold"/>
-                                                <TextBlock Text="ALLE Tweaks - NUR FÜR EXPERTEN!" Foreground="$($script:theme.TextSecondary)" TextWrapping="Wrap"/>
-                                                <Button x:Name="BtnProfileUltimate2" Content="Anwenden" HorizontalAlignment="Left" Margin="0,10,0,0" Background="#ef4444"/>
+                                                <TextBlock Text="Gaming und Desktop mit höherem Stromverbrauch" Foreground="$($script:theme.TextSecondary)" TextWrapping="Wrap"/>
+                                                <Button x:Name="BtnProfileUltimate2" Content="Vorschau" HorizontalAlignment="Left" Margin="0,10,0,0" Background="#B91C1C"/>
                                             </StackPanel>
                                         </Border>
                                     </StackPanel>
@@ -895,23 +851,19 @@ $XAML = @"
                             
                             <!-- Header with Actions -->
                             <Border Grid.Row="0" Background="$($script:theme.SecondaryBg)" CornerRadius="10" Padding="15" Margin="0,0,0,15">
-                                <Grid>
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*"/>
-                                        <ColumnDefinition Width="Auto"/>
-                                    </Grid.ColumnDefinitions>
-                                    
-                                    <StackPanel Grid.Column="0">
+                                <StackPanel>
+                                    <StackPanel Margin="0,0,0,8">
                                         <TextBlock Text="💼 Eigene Profile verwalten" FontSize="18" FontWeight="Bold" Foreground="$($script:theme.TextPrimary)"/>
                                         <TextBlock x:Name="ActiveProfileText" Text="Aktives Profil: Keines" Foreground="$($script:theme.TextSecondary)" FontSize="12" Margin="0,5,0,0"/>
                                     </StackPanel>
                                     
-                                    <StackPanel Grid.Column="1" Orientation="Horizontal">
+                                    <WrapPanel>
                                         <Button x:Name="BtnExportCurrentProfile" Content="📤 Aktuelles exportieren" Style="{StaticResource ModernButton}" Margin="0,0,10,0" ToolTip="Exportiert alle aktuellen Einstellungen als Profil"/>
                                         <Button x:Name="BtnImportProfile" Content="📥 Profil importieren" Style="{StaticResource ModernButton}" Margin="0,0,10,0" ToolTip="Importiert ein Profil aus einer Datei"/>
                                         <Button x:Name="BtnRefreshCustomProfiles" Content="🔄 Aktualisieren" Padding="10,5" ToolTip="Profile-Liste aktualisieren"/>
-                                    </StackPanel>
-                                </Grid>
+                                        <Button x:Name="BtnHubProfile" Content="🌐 Profil-Hub" Padding="10,5" Margin="10,0,0,0" ToolTip="Online-Profile im TGF-Hub öffnen"/>
+                                    </WrapPanel>
+                                </StackPanel>
                             </Border>
                             
                             <!-- Custom Profile List -->
@@ -931,7 +883,7 @@ $XAML = @"
                                                         <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
                                                             <TextBlock Text="{Binding TweakCount}" Foreground="#9ca3af" FontSize="11"/>
                                                             <TextBlock Text=" Tweaks | " Foreground="#6b7280" FontSize="11"/>
-                                                            <TextBlock Text="{Binding RiskLevel}" Foreground="#f472b6" FontSize="11"/>
+                                                            <TextBlock Text="{Binding RiskLevel}" Foreground="$(if ($script:Settings.theme -eq 'dark') {'#66CEF8'} else {'#075985'})" FontSize="11"/>
                                                             <TextBlock Text=" | " Foreground="#6b7280" FontSize="11"/>
                                                             <TextBlock Text="{Binding Author}" Foreground="#60a5fa" FontSize="11"/>
                                                         </StackPanel>
@@ -939,9 +891,9 @@ $XAML = @"
                                                     </StackPanel>
                                                     
                                                     <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                                                        <Button Content="▶" Width="32" Height="32" Margin="0,0,5,0" ToolTip="Profil anwenden" Tag="{Binding Id}" Background="#7c3aed"/>
-                                                        <Button Content="📤" Width="32" Height="32" Margin="0,0,5,0" ToolTip="Exportieren" Tag="{Binding Path}"/>
-                                                        <Button Content="🗑️" Width="32" Height="32" ToolTip="Löschen" Tag="{Binding Id}" Background="#dc2626"/>
+                                                        <Button Content="▶" Width="32" Height="32" Margin="0,0,5,0" CommandParameter="Apply" ToolTip="Profil anwenden" Tag="{Binding Id}" Background="#7c3aed"/>
+                                                        <Button Content="📤" Width="32" Height="32" Margin="0,0,5,0" CommandParameter="Export" ToolTip="Exportieren" Tag="{Binding Path}"/>
+                                                        <Button Content="🗑️" Width="32" Height="32" CommandParameter="Delete" ToolTip="Löschen" Tag="{Binding Id}" Background="#B91C1C"/>
                                                     </StackPanel>
                                                 </Grid>
                                             </Border>
@@ -1049,7 +1001,7 @@ $XAML = @"
                                 <StackPanel>
                                     <TextBlock Text="🔍 Kompatibilitäts-Scan" Foreground="$($script:theme.TextPrimary)" FontSize="14" FontWeight="Bold"/>
                                     <TextBlock Text="Prüft Anti-Cheat, Games, Software" Foreground="$($script:theme.TextSecondary)" FontSize="11" TextWrapping="Wrap" Margin="0,5,0,10"/>
-                                    <Button x:Name="BtnTGFCompatScan" Content="Scannen" Padding="10,5" Background="#9333ea" Foreground="White"/>
+                                    <Button x:Name="BtnTGFCompatScan" Content="Scannen" Padding="10,5" Background="#6836F8" Foreground="White"/>
                                 </StackPanel>
                             </Border>
                             
@@ -1071,7 +1023,7 @@ $XAML = @"
                                     <TextBlock Text="⚡ TGF MSI-X Config" Foreground="$($script:theme.TextPrimary)" FontSize="14" FontWeight="Bold"/>
                                     <TextBlock Text="MSI-Mode für GPU/USB/NIC" Foreground="$($script:theme.TextSecondary)" FontSize="11" TextWrapping="Wrap" Margin="0,5,0,10"/>
                                     <StackPanel Orientation="Horizontal">
-                                        <Button x:Name="BtnTGFMsiAll" Content="Alle" Padding="8,5" Background="#9333ea" Foreground="White" Margin="0,0,5,0"/>
+                                        <Button x:Name="BtnTGFMsiAll" Content="Alle" Padding="8,5" Background="#6836F8" Foreground="White" Margin="0,0,5,0"/>
                                         <Button x:Name="BtnTGFMsiGpu" Content="GPU" Padding="8,5" Margin="0,0,5,0"/>
                                         <Button x:Name="BtnTGFMsiUsb" Content="USB" Padding="8,5"/>
                                     </StackPanel>
@@ -1083,7 +1035,7 @@ $XAML = @"
                                 <StackPanel>
                                     <TextBlock Text="[W] DNS Optimizer" Foreground="$($script:theme.TextPrimary)" FontSize="14" FontWeight="Bold"/>
                                     <TextBlock Text="Schnellsten DNS finden" Foreground="$($script:theme.TextSecondary)" FontSize="11" TextWrapping="Wrap" Margin="0,5,0,10"/>
-                                    <Button x:Name="BtnDNSBenchmark" Content="[?] DNS Test starten" Padding="8,5" Background="#22c55e" Foreground="White"/>
+                                    <Button x:Name="BtnDNSBenchmark" Content="[?] DNS Test starten" Padding="8,5" Background="#166534" Foreground="White"/>
                                 </StackPanel>
                             </Border>
                             
@@ -1097,17 +1049,17 @@ $XAML = @"
                             <Border Background="#1a1a2e" CornerRadius="10" Padding="15" Margin="5" Width="200" BorderBrush="#3b82f6" BorderThickness="2">
                                 <StackPanel>
                                     <TextBlock Text="[T] System File Checker" Foreground="$($script:theme.TextPrimary)" FontSize="14" FontWeight="Bold"/>
-                                    <TextBlock Text="SFC + DISM Reparatur" Foreground="$($script:theme.TextSecondary)" FontSize="11" TextWrapping="Wrap" Margin="0,5,0,10"/>
-                                    <Button x:Name="BtnSFCRepair" Content="Reparieren" Padding="10,5" Background="#3b82f6" Foreground="White"/>
+                                    <TextBlock Text="SFC und DISM auswählen" Foreground="$($script:theme.TextSecondary)" FontSize="11" TextWrapping="Wrap" Margin="0,5,0,10"/>
+                                    <Button x:Name="BtnSFCRepair" Content="Prüfen…" Padding="10,5" Background="#1D4ED8" Foreground="White"/>
                                 </StackPanel>
                             </Border>
                             
                             <!-- Windows Update Reset -->
                             <Border Background="#1a1a2e" CornerRadius="10" Padding="15" Margin="5" Width="200" BorderBrush="#3b82f6" BorderThickness="2">
                                 <StackPanel>
-                                    <TextBlock Text="[~] Update Reset" Foreground="$($script:theme.TextPrimary)" FontSize="14" FontWeight="Bold"/>
-                                    <TextBlock Text="Windows Update Cache leeren" Foreground="$($script:theme.TextSecondary)" FontSize="11" TextWrapping="Wrap" Margin="0,5,0,10"/>
-                                    <Button x:Name="BtnResetWU" Content="Reset" Padding="10,5" Background="#3b82f6" Foreground="White"/>
+                                    <TextBlock Text="[~] Windows Update" Foreground="$($script:theme.TextPrimary)" FontSize="14" FontWeight="Bold"/>
+                                    <TextBlock Text="Problembehandlung und Systemprüfung öffnen" Foreground="$($script:theme.TextSecondary)" FontSize="11" TextWrapping="Wrap" Margin="0,5,0,10"/>
+                                    <Button x:Name="BtnResetWU" Content="Öffnen…" Padding="10,5" Background="#1D4ED8" Foreground="White"/>
                                 </StackPanel>
                             </Border>
                             
@@ -1116,17 +1068,17 @@ $XAML = @"
                                 <StackPanel>
                                     <TextBlock Text="[C] Disk Cleanup" Foreground="$($script:theme.TextPrimary)" FontSize="14" FontWeight="Bold"/>
                                     <TextBlock Text="Temp-Dateien &amp; Cache löschen" Foreground="$($script:theme.TextSecondary)" FontSize="11" TextWrapping="Wrap" Margin="0,5,0,10"/>
-                                    <Button x:Name="BtnDiskCleanup" Content="Bereinigen" Padding="10,5" Background="#3b82f6" Foreground="White"/>
+                                    <Button x:Name="BtnDiskCleanup" Content="Bereinigen" Padding="10,5" Background="#1D4ED8" Foreground="White"/>
                                 </StackPanel>
                             </Border>
                             
                             <!-- Profile Export/Import -->
-                            <Border Background="#1a1a2e" CornerRadius="10" Padding="15" Margin="5" Width="200" BorderBrush="#a855f7" BorderThickness="2">
+                            <Border Background="#1a1a2e" CornerRadius="10" Padding="15" Margin="5" Width="200" BorderBrush="#BDA8FF" BorderThickness="2">
                                 <StackPanel>
                                     <TextBlock Text="[S] Tweak Profile" Foreground="$($script:theme.TextPrimary)" FontSize="14" FontWeight="Bold"/>
                                     <TextBlock Text="Einstellungen exportieren/importieren" Foreground="$($script:theme.TextSecondary)" FontSize="11" TextWrapping="Wrap" Margin="0,5,0,10"/>
                                     <StackPanel Orientation="Horizontal">
-                                        <Button x:Name="BtnExportSettingsFile" Content="Export" Padding="8,5" Background="#a855f7" Foreground="White" Margin="0,0,5,0"/>
+                                        <Button x:Name="BtnExportSettingsFile" Content="Export" Padding="8,5" Background="#6D28D9" Foreground="White" Margin="0,0,5,0"/>
                                         <Button x:Name="BtnImportSettingsFile" Content="Import" Padding="8,5"/>
                                     </StackPanel>
                                 </StackPanel>
@@ -1159,9 +1111,9 @@ $XAML = @"
                             <StackPanel>
                                 <TextBlock Text="Prüft ob Windows-Updates deine Tweaks zurückgesetzt haben" Foreground="$($script:theme.TextSecondary)" Margin="0,0,0,10"/>
                                 <StackPanel Orientation="Horizontal">
-                                    <Button x:Name="BtnCheckTweakHealth" Content="🔍 Tweaks prüfen" Padding="12,8" Background="#f59e0b" Foreground="White" Margin="0,0,10,0"/>
+                                    <Button x:Name="BtnCheckTweakHealth" Content="🔍 Tweaks prüfen" Padding="12,8" Background="#92400E" Foreground="White" Margin="0,0,10,0"/>
                                     <Button x:Name="BtnReapplyTweaks" Content="♻️ Tweaks neu anwenden" Padding="12,8" Margin="0,0,10,0"/>
-                                    <TextBlock x:Name="TweakHealthStatus" Text="" Foreground="#22c55e" VerticalAlignment="Center" FontWeight="Bold"/>
+                                    <TextBlock x:Name="TweakHealthStatus" Text="" Foreground="{StaticResource SafeColor}" VerticalAlignment="Center" FontWeight="Bold"/>
                                 </StackPanel>
                             </StackPanel>
                         </Border>
@@ -1418,9 +1370,9 @@ $XAML = @"
                     <!-- Filter Buttons -->
                     <StackPanel Grid.Row="0" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,0,0,10">
                         <Button x:Name="BtnTaskFilterAll" Content="Alle" Padding="12,6" Margin="0,0,5,0"/>
-                        <Button x:Name="BtnTaskFilterTelemetry" Content="🔴 Telemetry" Padding="12,6" Margin="0,0,5,0" Background="#ef4444"/>
-                        <Button x:Name="BtnTaskFilterMaint" Content="🟡 Maintenance" Padding="12,6" Margin="0,0,5,0" Background="#eab308"/>
-                        <Button x:Name="BtnTaskFilterMS" Content="🔵 Microsoft" Padding="12,6" Background="#3b82f6"/>
+                        <Button x:Name="BtnTaskFilterTelemetry" Content="🔴 Telemetry" Padding="12,6" Margin="0,0,5,0" Background="#B91C1C"/>
+                        <Button x:Name="BtnTaskFilterMaint" Content="🟡 Maintenance" Padding="12,6" Margin="0,0,5,0" Background="#854D0E"/>
+                        <Button x:Name="BtnTaskFilterMS" Content="🔵 Microsoft" Padding="12,6" Background="#1D4ED8"/>
                     </StackPanel>
                     
                     <!-- Task List -->
@@ -1431,7 +1383,7 @@ $XAML = @"
                     <!-- Actions -->
                     <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,15,0,0">
                         <Button x:Name="BtnDisableSelectedTasks" Content="🚫 Ausgewählte deaktivieren" Style="{StaticResource AccentButton}" Padding="20,10" Margin="0,0,10,0"/>
-                        <Button x:Name="BtnDisableAllTelemetry" Content="🛡️ Alle Telemetry-Tasks deaktivieren" Padding="20,10" Background="#ef4444" Foreground="White"/>
+                        <Button x:Name="BtnDisableAllTelemetry" Content="🛡️ Alle Telemetry-Tasks deaktivieren" Padding="20,10" Background="#B91C1C" Foreground="White"/>
                         <Button x:Name="BtnRefreshTasks" Content="🔄 Aktualisieren" Padding="20,10" Margin="10,0,0,0"/>
                     </StackPanel>
                 </Grid>
@@ -1454,9 +1406,9 @@ $XAML = @"
                         </StackPanel>
                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                             <Button x:Name="BtnFWFilterAll" Content="Alle" Padding="10,6" Margin="0,0,5,0"/>
-                            <Button x:Name="BtnFWFilterGaming" Content="[G] Gaming" Padding="10,6" Margin="0,0,5,0" Background="#22c55e"/>
-                            <Button x:Name="BtnFWFilterTelemetry" Content="🔴 Telemetry" Padding="10,6" Margin="0,0,5,0" Background="#ef4444"/>
-                            <Button x:Name="BtnFWFilterBlocked" Content="🚫 Blocked" Padding="10,6" Background="#f97316"/>
+                            <Button x:Name="BtnFWFilterGaming" Content="[G] Gaming" Padding="10,6" Margin="0,0,5,0" Background="#166534"/>
+                            <Button x:Name="BtnFWFilterTelemetry" Content="🔴 Telemetry" Padding="10,6" Margin="0,0,5,0" Background="#B91C1C"/>
+                            <Button x:Name="BtnFWFilterBlocked" Content="🚫 Blocked" Padding="10,6" Background="#9A3412"/>
                         </StackPanel>
                     </Grid>
                     
@@ -1468,12 +1420,12 @@ $XAML = @"
                     <!-- Actions -->
                     <Grid Grid.Row="2" Margin="0,15,0,0">
                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Left">
-                            <Button x:Name="BtnAddTelemetryBlocks" Content="🛡️ Telemetry-Blocker hinzufügen" Padding="15,10" Background="#ef4444" Foreground="White" Margin="0,0,10,0"/>
+                            <Button x:Name="BtnAddTelemetryBlocks" Content="🛡️ Telemetry-Blocker hinzufügen" Padding="15,10" Background="#B91C1C" Foreground="White" Margin="0,0,10,0"/>
                             <Button x:Name="BtnAddCustomRule" Content="➕ Neue Regel" Padding="15,10" Style="{StaticResource AccentButton}"/>
                         </StackPanel>
                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                             <Button x:Name="BtnToggleRule" Content="[~] Aktivieren/Deaktivieren" Padding="15,10" Margin="0,0,10,0"/>
-                            <Button x:Name="BtnDeleteRule" Content="🗑️ Löschen" Padding="15,10" Background="#dc2626" Foreground="White"/>
+                            <Button x:Name="BtnDeleteRule" Content="🗑️ Löschen" Padding="15,10" Background="#B91C1C" Foreground="White"/>
                         </StackPanel>
                     </Grid>
                 </Grid>
@@ -1611,7 +1563,7 @@ $XAML = @"
                         
                         <!-- Primary Action (Hero) -->
                         <StackPanel Grid.Row="0" Margin="0,0,0,15">
-                            <Button x:Name="BtnNICAutoTune" Content="🚀 AUTO-TUNE" Padding="30,15" Background="#10b981" Foreground="White" FontWeight="Bold" FontSize="16" HorizontalAlignment="Stretch"/>
+                            <Button x:Name="BtnNICAutoTune" Content="🚀 AUTO-TUNE" Padding="30,15" Background="#047857" Foreground="White" FontWeight="Bold" FontSize="16" HorizontalAlignment="Stretch"/>
                             <TextBlock Text="Automatische Erkennung und Optimierung des aktiven Netzwerkadapters" Foreground="$($script:theme.TextSecondary)" FontSize="11" Margin="0,5,0,0" HorizontalAlignment="Center"/>
                         </StackPanel>
                         
@@ -1621,8 +1573,8 @@ $XAML = @"
                             <StackPanel Orientation="Horizontal">
                                 <Button x:Name="BtnNICAnalyze" Content="🔍 Analysieren" Padding="15,8" Margin="0,0,8,0"/>
                                 <Button x:Name="BtnNICTuneNormal" Content="🎯 Standard" Padding="15,8" Margin="0,0,8,0"/>
-                                <Button x:Name="BtnNICTuneAggressive" Content="⚡ Aggressive" Padding="15,8" Background="#f97316" Foreground="White" Margin="0,0,8,0"/>
-                                <Button x:Name="BtnNICHardcore" Content="🔥 HARDCORE 10GbE" Padding="15,8" Background="#dc2626" Foreground="White" FontWeight="Bold" ToolTip="Kernel-Level TCP/WFP Optimierung für 10GbE"/>
+                                <Button x:Name="BtnNICTuneAggressive" Content="⚡ Aggressive" Padding="15,8" Background="#9A3412" Foreground="White" Margin="0,0,8,0"/>
+                                <Button x:Name="BtnNICHardcore" Content="🔥 HARDCORE 10GbE" Padding="15,8" Background="#B91C1C" Foreground="White" FontWeight="Bold" ToolTip="Adapterbezogene TCP-Einstellungen und Empfangs- bzw. Sendepuffer"/>
                             </StackPanel>
                         </StackPanel>
                         
@@ -1634,7 +1586,7 @@ $XAML = @"
                             </Grid.ColumnDefinitions>
                             <StackPanel Grid.Column="0" Orientation="Horizontal">
                                 <Button x:Name="BtnNICLatencyTest" Content="📶 Latenz" Padding="12,6" Margin="0,0,8,0" FontSize="12"/>
-                                <Button x:Name="BtnNICBonding" Content="🔗 Bonding" Padding="12,6" Background="#6366f1" Foreground="White" Margin="0,0,8,0" FontSize="12" ToolTip="Link Aggregation / Teaming"/>
+                                <Button x:Name="BtnNICBonding" Content="🔗 Bonding" Padding="12,6" Background="#4338CA" Foreground="White" Margin="0,0,8,0" FontSize="12" ToolTip="Link Aggregation / Teaming"/>
                                 <Button x:Name="BtnNICReport" Content="📄 Report" Padding="12,6" Margin="0,0,8,0" FontSize="12"/>
                             </StackPanel>
                             <StackPanel Grid.Column="1" Orientation="Horizontal">
@@ -1677,11 +1629,14 @@ $XAML = @"
                                     </StackPanel>
                                 </Border>
                                 
+                                <Button x:Name="BtnSeries" Content="Messreihen und Verlauf" Margin="0,0,0,10" Padding="12,9"/>
+                                <Button x:Name="BtnFrames" Content="Spielanalyse aus CSV" Margin="0,0,0,10" Padding="12,9"/>
+                                <Button x:Name="BtnSystemScan" Content="System- und Netzdiagnose" Margin="0,0,0,10" Padding="12,9"/>
                                 <!-- Benchmark Buttons -->
                                 <Button x:Name="BtnBenchmarkBefore" Content="📏 Benchmark VOR Tweaks" Margin="0,0,0,10" Padding="15,12"/>
-                                <Button x:Name="BtnBenchmarkAfter" Content="🚀 Benchmark NACH Tweaks" Margin="0,0,0,10" Padding="15,12" Background="#4ade80"/>
+                                <Button x:Name="BtnBenchmarkAfter" Content="🚀 Benchmark NACH Tweaks" Margin="0,0,0,10" Padding="15,12" Background="#166534"/>
                                 <Button x:Name="BtnBenchmarkCompare" Content="[D] Vergleichen" Margin="0,0,0,10" Padding="15,12" Background="#facc15" Foreground="Black"/>
-                                <Button x:Name="BtnBenchmarkCancel" Content="❌ Abbrechen" Margin="0,0,0,20" Padding="15,12" Background="#dc2626" Foreground="White" Visibility="Collapsed"/>
+                                <Button x:Name="BtnBenchmarkCancel" Content="❌ Abbrechen" Margin="0,0,0,20" Padding="15,12" Background="#B91C1C" Foreground="White" Visibility="Collapsed"/>
                                 
                                 <!-- Last Results -->
                                 <TextBlock Text="Letztes Ergebnis:" Foreground="$($script:theme.TextPrimary)" FontWeight="Bold" Margin="0,10,0,10"/>
@@ -1689,15 +1644,15 @@ $XAML = @"
                                     <StackPanel>
                                         <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
                                             <TextBlock Text="CPU:" Foreground="$($script:theme.TextSecondary)" Width="80"/>
-                                            <TextBlock x:Name="BenchCPU" Text="---" Foreground="#4ade80" FontWeight="Bold"/>
+                                            <TextBlock x:Name="BenchCPU" Text="---" Foreground="{StaticResource SafeColor}" FontWeight="Bold"/>
                                         </StackPanel>
                                         <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
-                                            <TextBlock Text="GPU:" Foreground="$($script:theme.TextSecondary)" Width="80"/>
+                                            <TextBlock Text="GPU" ToolTip="Direct3D 11 Compute · Rechentest, keine Spiele-FPS" Foreground="$($script:theme.TextSecondary)" Width="80"/>
                                             <TextBlock x:Name="BenchGPU" Text="---" Foreground="#facc15" FontWeight="Bold"/>
                                         </StackPanel>
                                         <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
                                             <TextBlock Text="Disk:" Foreground="$($script:theme.TextSecondary)" Width="80"/>
-                                            <TextBlock x:Name="BenchDisk" Text="---" Foreground="#22c55e" FontWeight="Bold"/>
+                                            <TextBlock x:Name="BenchDisk" Text="---" Foreground="{StaticResource SafeColor}" FontWeight="Bold"/>
                                         </StackPanel>
                                         <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
                                             <TextBlock Text="RAM:" Foreground="$($script:theme.TextSecondary)" Width="80"/>
@@ -1705,12 +1660,12 @@ $XAML = @"
                                         </StackPanel>
                                         <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
                                             <TextBlock Text="Latency:" Foreground="$($script:theme.TextSecondary)" Width="80"/>
-                                            <TextBlock x:Name="BenchLatency" Text="---" Foreground="#ec4899" FontWeight="Bold"/>
+                                            <TextBlock x:Name="BenchLatency" Text="---" Foreground="$(if ($script:Settings.theme -eq 'dark') {'#FF893E'} else {'#994000'})" FontWeight="Bold"/>
                                         </StackPanel>
                                         <Border Background="$($script:theme.SecondaryBg)" CornerRadius="4" Padding="10" Margin="0,10,0,0">
                                             <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                                                 <TextBlock Text="TOTAL:" Foreground="$($script:theme.TextPrimary)" FontSize="16" FontWeight="Bold" Margin="0,0,10,0"/>
-                                                <TextBlock x:Name="BenchTotal" Text="---" Foreground="#a855f7" FontSize="24" FontWeight="Bold"/>
+                                                <TextBlock x:Name="BenchTotal" Text="---" Foreground="$(if ($script:Settings.theme -eq 'dark') {'#BDA8FF'} else {'#5D27A8'})" FontSize="24" FontWeight="Bold"/>
                                             </StackPanel>
                                         </Border>
                                     </StackPanel>
@@ -1718,39 +1673,11 @@ $XAML = @"
                             </StackPanel>
                         </Border>
                         
-                        <!-- Right: Leaderboard with Tabs -->
+                        <!-- System Hub -->
                         <Border Grid.Column="1" Background="$($script:theme.SecondaryBg)" CornerRadius="10" Padding="15" Margin="10,0,0,0" BorderBrush="$($script:theme.BorderColor)" BorderThickness="1">
-                            <Grid>
-                                <Grid.RowDefinitions>
-                                    <RowDefinition Height="Auto"/>
-                                    <RowDefinition Height="Auto"/>
-                                    <RowDefinition Height="*"/>
-                                    <RowDefinition Height="Auto"/>
-                                </Grid.RowDefinitions>
-                                
-                                <TextBlock Grid.Row="0" Text="🏆 System Leaderboard" Foreground="$($script:theme.TextPrimary)" FontSize="18" FontWeight="Bold" Margin="0,0,0,10"/>
-                                
-                                <!-- Period Tabs -->
-                                <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,0,0,10">
-                                    <Button x:Name="BtnSysLBAll" Content="Gesamt" Padding="12,6" Margin="2" Background="#a855f7" Foreground="White"/>
-                                    <Button x:Name="BtnSysLBWeek" Content="Woche" Padding="12,6" Margin="2"/>
-                                    <Button x:Name="BtnSysLBMonth" Content="Monat" Padding="12,6" Margin="2"/>
-                                </StackPanel>
-                                
-                                <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto" MaxHeight="200">
-                                    <StackPanel x:Name="LeaderboardList">
-                                        <TextBlock Text="Lade Leaderboard..." Foreground="$($script:theme.TextSecondary)" FontStyle="Italic" HorizontalAlignment="Center" Margin="0,20,0,0"/>
-                                    </StackPanel>
-                                </ScrollViewer>
-                                
-                                <StackPanel Grid.Row="3" Margin="0,10,0,0">
-                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                                        <Button x:Name="BtnLoadLeaderboard" Content="Aktualisieren" Margin="3" Padding="10,6"/>
-                                        <Button x:Name="BtnUploadScore" Content="📤 Upload" Margin="3" Padding="10,6" Background="#a855f7"/>
-                                    </StackPanel>
-                                    <CheckBox x:Name="ChkShareTweaks" Content="Tweaks teilen" Foreground="$($script:theme.TextSecondary)" HorizontalAlignment="Center" Margin="0,5,0,0" FontSize="11"/>
-                                </StackPanel>
-                            </Grid>
+                            <StackPanel><TextBlock Text="🏆 System-Rangliste" Foreground="$($script:theme.TextPrimary)" FontSize="18" FontWeight="Bold" Margin="0,0,0,10"/>
+                                <TextBlock Text="Online-Vergleiche und Freigaben findest du im TGF-Hub. Lokale Benchmarks bleiben hier." Foreground="$($script:theme.TextSecondary)" TextWrapping="Wrap" Margin="0,0,0,12"/>
+                                <Button x:Name="BtnHubSystem" Content="System-Hub öffnen" HorizontalAlignment="Left" Padding="12,8" Background="#6D28D9"/></StackPanel>
                         </Border>
                     </Grid>
                     
@@ -1776,7 +1703,7 @@ $XAML = @"
                                     </StackPanel>
                                 </Border>
                                 
-                                <Button x:Name="BtnNetworkBenchmark" Content="📡 Netzwerk testen" Margin="0,0,0,10" Padding="15,12" Background="#3b82f6" Foreground="White"/>
+                                <Button x:Name="BtnNetworkBenchmark" Content="📡 Netzwerk testen" Margin="0,0,0,10" Padding="15,12" Background="#1D4ED8" Foreground="White"/>
                                 
                                 <!-- Network Results -->
                                 <Border Background="$($script:theme.CardBg)" CornerRadius="8" Padding="15" Margin="0,10,0,0">
@@ -1787,7 +1714,7 @@ $XAML = @"
                                         </StackPanel>
                                         <StackPanel Orientation="Horizontal" Margin="0,0,0,5">
                                             <TextBlock Text="Cloudflare:" Foreground="$($script:theme.TextSecondary)" Width="100"/>
-                                            <TextBlock x:Name="NetPingCF" Text="---" Foreground="#22c55e" FontWeight="Bold"/>
+                                            <TextBlock x:Name="NetPingCF" Text="---" Foreground="{StaticResource SafeColor}" FontWeight="Bold"/>
                                         </StackPanel>
                                         <StackPanel Orientation="Horizontal">
                                             <TextBlock Text="Google:" Foreground="$($script:theme.TextSecondary)" Width="100"/>
@@ -1802,49 +1729,24 @@ $XAML = @"
                                 <Border x:Name="DNSBenchRunningIndicator" Background="#1e1e1e" CornerRadius="6" Padding="10" Margin="0,0,0,10" Visibility="Collapsed">
                                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                                         <TextBlock Text="⏳" FontSize="18" Margin="0,0,8,0"/>
-                                        <TextBlock x:Name="DNSBenchRunningText" Text="Teste 50 DNS-Server (3 Runs)..." Foreground="#22c55e" FontWeight="Bold" VerticalAlignment="Center"/>
+                                        <TextBlock x:Name="DNSBenchRunningText" Text="Teste drei DNS-Anfragen je Anbieter…" Foreground="{StaticResource SafeColor}" FontWeight="Bold" VerticalAlignment="Center"/>
                                     </StackPanel>
                                 </Border>
                                 
                                 <StackPanel Orientation="Horizontal">
-                                    <Button x:Name="BtnDNSBenchmark2" Content="🔍 DNS testen" Padding="12,8" Background="#22c55e" Foreground="White" Margin="0,0,10,0"/>
+                                    <Button x:Name="BtnDNSBenchmark2" Content="🔍 DNS-Kurztest" Padding="12,8" Background="#166534" Foreground="White" Margin="0,0,10,0"/>
                                     <Button x:Name="BtnDNSApply2" Content="✓ Besten setzen" Padding="12,8"/>
                                 </StackPanel>
                                 
-                                <TextBlock x:Name="DNSBestResult" Text="" Foreground="#22c55e" FontWeight="Bold" Margin="0,10,0,0"/>
+                                <TextBlock x:Name="DNSBestResult" Text="" Foreground="{StaticResource SafeColor}" FontWeight="Bold" Margin="0,10,0,0"/>
                             </StackPanel>
                         </Border>
                         
-                        <!-- Right: Network Leaderboard with Tabs -->
+                        <!-- DNS Hub -->
                         <Border Grid.Column="1" Background="$($script:theme.SecondaryBg)" CornerRadius="10" Padding="15" Margin="10,0,0,0" BorderBrush="#3b82f6" BorderThickness="2">
-                            <Grid>
-                                <Grid.RowDefinitions>
-                                    <RowDefinition Height="Auto"/>
-                                    <RowDefinition Height="Auto"/>
-                                    <RowDefinition Height="*"/>
-                                    <RowDefinition Height="Auto"/>
-                                </Grid.RowDefinitions>
-                                
-                                <TextBlock Grid.Row="0" Text="🌐 Netzwerk Leaderboard" Foreground="$($script:theme.TextPrimary)" FontSize="18" FontWeight="Bold" Margin="0,0,0,10"/>
-                                
-                                <!-- Period Tabs -->
-                                <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,0,0,10">
-                                    <Button x:Name="BtnNetLBAll" Content="Gesamt" Padding="12,6" Margin="2" Background="#3b82f6" Foreground="White"/>
-                                    <Button x:Name="BtnNetLBWeek" Content="Woche" Padding="12,6" Margin="2"/>
-                                    <Button x:Name="BtnNetLBMonth" Content="Monat" Padding="12,6" Margin="2"/>
-                                </StackPanel>
-                                
-                                <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto" MaxHeight="180">
-                                    <StackPanel x:Name="NetworkLeaderboardList">
-                                        <TextBlock Text="Lade Leaderboard..." Foreground="$($script:theme.TextSecondary)" FontStyle="Italic" HorizontalAlignment="Center" Margin="0,20,0,0"/>
-                                    </StackPanel>
-                                </ScrollViewer>
-                                
-                                <StackPanel Grid.Row="3" Margin="0,10,0,0" Orientation="Horizontal" HorizontalAlignment="Center">
-                                    <Button x:Name="BtnLoadNetworkLeaderboard" Content="Aktualisieren" Margin="3" Padding="10,6"/>
-                                    <Button x:Name="BtnUploadNetworkScore" Content="📤 Upload" Margin="3" Padding="10,6" Background="#3b82f6" Foreground="White"/>
-                                </StackPanel>
-                            </Grid>
+                            <StackPanel><TextBlock Text="🌐 DNS-Rangliste" Foreground="$($script:theme.TextPrimary)" FontSize="18" FontWeight="Bold" Margin="0,0,0,10"/>
+                                <TextBlock Text="DNS-Vergleiche findest du im TGF-Hub. Messungen auf diesem PC bleiben hier verfügbar." Foreground="$($script:theme.TextSecondary)" TextWrapping="Wrap" Margin="0,0,0,12"/>
+                                <Button x:Name="BtnHubDns" Content="DNS-Hub öffnen" HorizontalAlignment="Left" Padding="12,8" Background="#1D4ED8"/></StackPanel>
                         </Border>
                     </Grid>
                     
@@ -1852,6 +1754,109 @@ $XAML = @"
                 </ScrollViewer>
             </TabItem>
             
+            <!-- Plugins Tab -->
+            <TabItem x:Name="TabPlugins" Header="🔌 Plugins">
+                <Grid Margin="20">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <StackPanel Grid.Row="0" Margin="0,0,0,20">
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                            <Button x:Name="BtnRefreshPlugins" Content="🔄 Refresh" Margin="0,0,10,0"/>
+                            <Button x:Name="BtnBrowseStore" Content="🛒 Community Store" Margin="0,0,10,0"/>
+                            <Button x:Name="BtnCheckUpdates" Content="📥 Check Updates" Margin="0,0,10,0"/>
+                            <Button x:Name="BtnCreatePlugin" Content="➕ Create Plugin" Margin="0,0,10,0" Background="#6836F8"/>
+                            <Button x:Name="BtnSubmitPlugin" Content="📤 Plugin einreichen" Background="#92400E" Foreground="White"/>
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="Kategorie:" Foreground="$($script:theme.TextSecondary)" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                            <ComboBox x:Name="PluginCategoryFilter" Width="180" Margin="0,0,15,0">
+                                <ComboBoxItem Content="🗂️ Alle Kategorien" IsSelected="True" Tag="all"/>
+                            </ComboBox>
+                            <TextBlock Text="Sortierung:" Foreground="$($script:theme.TextSecondary)" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                            <ComboBox x:Name="PluginSortOrder" Width="150" Margin="0,0,15,0">
+                                <ComboBoxItem Content="📥 Downloads" IsSelected="True" Tag="downloads"/>
+                                <ComboBoxItem Content="🆕 Neueste" Tag="newest"/>
+                                <ComboBoxItem Content="🔤 Name" Tag="name"/>
+                            </ComboBox>
+                            <TextBox x:Name="PluginSearchBox" Width="200" Background="#1e1e1e" Foreground="White" Padding="8,5" ToolTip="Suchen..."/>
+                            <Button x:Name="BtnPluginSearch" Content="🔍" Margin="5,0,0,0" Padding="8,5"/>
+                        </StackPanel>
+                    </StackPanel>
+
+                    <Grid Grid.Row="1">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <Border Grid.Column="0" Background="$($script:theme.SecondaryBg)" CornerRadius="10" Padding="20" Margin="0,0,10,0" BorderBrush="$($script:theme.BorderColor)" BorderThickness="1">
+                            <StackPanel>
+                                <TextBlock Text="📦 Installierte Plugins" Foreground="$($script:theme.TextPrimary)" FontSize="16" FontWeight="Bold" Margin="0,0,0,15"/>
+                                <ListBox x:Name="InstalledPluginsList" Height="400" Background="Transparent">
+                                    <ListBoxItem Foreground="$($script:theme.TextSecondary)">Keine Plugins installiert</ListBoxItem>
+                                </ListBox>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Grid.Column="1" Background="$($script:theme.SecondaryBg)" CornerRadius="10" Padding="20" Margin="10,0,0,0" BorderBrush="$($script:theme.BorderColor)" BorderThickness="1">
+                            <StackPanel>
+                                <TextBlock Text="🌐 Community Store" Foreground="$($script:theme.TextPrimary)" FontSize="16" FontWeight="Bold" Margin="0,0,0,15"/>
+                                <ListBox x:Name="AvailablePluginsList" Height="400" Background="Transparent">
+                                    <ListBoxItem Foreground="$($script:theme.TextSecondary)">Klicke 'Community Store' zum Stöbern</ListBoxItem>
+                                </ListBox>
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+                </Grid>
+            </TabItem>
+
+            <!-- News Tab -->
+            <TabItem x:Name="TabNews" Header="📰 News">
+                <Grid Margin="20">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,15">
+                        <TextBlock Text="📰 TheGeekFreaks News" Foreground="$($script:theme.TextPrimary)" FontSize="20" FontWeight="Bold" VerticalAlignment="Center"/>
+                        <Button x:Name="BtnRefreshNews" Content="🔄 Refresh" Margin="20,0,0,0"/>
+                        <Button x:Name="BtnOpenDiscord" Content="💬 Open Discord" Margin="10,0,0,0"/>
+                    </StackPanel>
+
+                    <Border Grid.Row="1" Background="$($script:theme.SecondaryBg)" CornerRadius="10" Padding="20" BorderBrush="$($script:theme.BorderColor)" BorderThickness="1">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto">
+                            <StackPanel x:Name="NewsContainer">
+                                <Border Background="$($script:theme.CardBg)" CornerRadius="8" Padding="15" Margin="0,0,0,10">
+                                    <StackPanel>
+                                        <TextBlock Text="🎉 TGF Tuning Pack 5.0" Foreground="$(if ($script:Settings.theme -eq 'dark') {'#FF893E'} else {'#994000'})" FontWeight="Bold" FontSize="14"/>
+                                        <TextBlock Text="Januar 2026" Foreground="$($script:theme.TextSecondary)" FontSize="11" Margin="0,3,0,8"/>
+                                        <TextBlock Text="Preview profile changes and check the available rollback method before applying." Foreground="$($script:theme.TextPrimary)" TextWrapping="Wrap"/>
+                                    </StackPanel>
+                                </Border>
+                                <Border Background="$($script:theme.CardBg)" CornerRadius="8" Padding="15" Margin="0,0,0,10">
+                                    <StackPanel>
+                                        <TextBlock Text="📢 Join Our Discord Community" Foreground="{StaticResource SafeColor}" FontWeight="Bold" FontSize="14"/>
+                                        <TextBlock Text="Always" Foreground="$($script:theme.TextSecondary)" FontSize="11" Margin="0,3,0,8"/>
+                                        <TextBlock Text="Get support, share benchmarks, and stay updated with the latest tweaks. discord.gg/thegeekfreaks" Foreground="$($script:theme.TextPrimary)" TextWrapping="Wrap"/>
+                                    </StackPanel>
+                                </Border>
+                                <Border Background="$($script:theme.CardBg)" CornerRadius="8" Padding="15" Margin="0,0,0,10">
+                                    <StackPanel>
+                                        <TextBlock Text="⚠️ Windows-Kompatibilität" Foreground="#facc15" FontWeight="Bold" FontSize="14"/>
+                                        <TextBlock Text="Vor jeder Änderung prüfen" Foreground="$($script:theme.TextSecondary)" FontSize="11" Margin="0,3,0,8"/>
+                                        <TextBlock Text="Verfügbarkeit und Wirkung hängen von Windows-Version und Hardware ab. Prüfe die Vorschau und den Rückweg für jede Auswahl." Foreground="$($script:theme.TextPrimary)" TextWrapping="Wrap"/>
+                                    </StackPanel>
+                                </Border>
+                            </StackPanel>
+                        </ScrollViewer>
+                    </Border>
+                </Grid>
+            </TabItem>
+
             <!-- Hardcore Tab -->
             <TabItem x:Name="TabHardcore" Header="☢️ Hardcore">
                 <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
@@ -1874,7 +1879,7 @@ $XAML = @"
                                     <TextBlock x:Name="TopologyVendor" Text="Vendor: -" Foreground="$($script:theme.TextSecondary)" FontSize="12"/>
                                     <TextBlock x:Name="TopologyCores" Text="Cores: -" Foreground="$($script:theme.TextSecondary)" FontSize="12"/>
                                     <TextBlock x:Name="TopologyThreads" Text="Threads: -" Foreground="$($script:theme.TextSecondary)" FontSize="12"/>
-                                    <TextBlock x:Name="TopologyCCDs" Text="CCDs: -" Foreground="#f472b6" FontSize="12"/>
+                                    <TextBlock x:Name="TopologyCCDs" Text="CCDs: -" Foreground="$(if ($script:Settings.theme -eq 'dark') {'#66CEF8'} else {'#075985'})" FontSize="12"/>
                                     <TextBlock x:Name="TopologyHybrid" Text="Hybrid: -" Foreground="#60a5fa" FontSize="12"/>
                                 </StackPanel>
                             </Border>
@@ -1883,7 +1888,7 @@ $XAML = @"
                             
                             <Border Background="#1e1e2e" CornerRadius="8" Padding="10">
                                 <StackPanel>
-                                    <TextBlock x:Name="AffinityStrategy" Text="Strategy: -" Foreground="#22c55e" FontSize="12" FontWeight="Bold"/>
+                                    <TextBlock x:Name="AffinityStrategy" Text="Strategy: -" Foreground="{StaticResource SafeColor}" FontSize="12" FontWeight="Bold"/>
                                     <TextBlock x:Name="AffinityUSB" Text="🖱️ USB/Mouse: -" Foreground="$($script:theme.TextSecondary)" FontSize="11" Margin="0,5,0,0"/>
                                     <TextBlock x:Name="AffinityGPU" Text="🎮 GPU: -" Foreground="$($script:theme.TextSecondary)" FontSize="11"/>
                                     <TextBlock x:Name="AffinityNVMe" Text="💾 NVMe: -" Foreground="$($script:theme.TextSecondary)" FontSize="11"/>
@@ -1893,8 +1898,8 @@ $XAML = @"
                             
                             <Button x:Name="BtnApplyAffinity" Content="⚡ Empfohlene Affinität anwenden" Style="{StaticResource ModernButton}" Margin="0,15,0,0" Background="#7c3aed" ToolTip="Zeigt optimale Interrupt-Affinity-Masken für GPU/NVMe/USB"/>
                             
-                            <TextBlock Text="⚡ DPC-Latenz-Prüfung" FontSize="14" FontWeight="SemiBold" Foreground="$($script:theme.TextPrimary)" Margin="0,20,0,10"/>
-                            <Button x:Name="BtnDPCLatencyCheck" Content="🔬 Latenz-Test starten" Style="{StaticResource ModernButton}" Margin="0,0,0,5" ToolTip="Misst DPC/ISR Latenz - Wichtig für Audio und Gaming"/>
+                            <TextBlock Text="⚡ Sleep-Scheduling-Jitter" FontSize="14" FontWeight="SemiBold" Foreground="$($script:theme.TextPrimary)" Margin="0,20,0,10"/>
+                            <Button x:Name="BtnDPCLatencyCheck" Content="🔬 Sleep-Jitter messen" Style="{StaticResource ModernButton}" Margin="0,0,0,5" ToolTip="Misst die Abweichung von Sleep-Intervallen, keine DPC- oder ISR-Latenz"/>
                             <Border Background="#1e1e2e" CornerRadius="8" Padding="10">
                                 <StackPanel>
                                     <TextBlock x:Name="DPCLatencyRating" Text="Rating: -" Foreground="#facc15" FontSize="12" FontWeight="Bold"/>
@@ -1906,7 +1911,7 @@ $XAML = @"
                             
                             <TextBlock Text="🔌 MSI-X Scanner" FontSize="14" FontWeight="SemiBold" Foreground="$($script:theme.TextPrimary)" Margin="0,15,0,10"/>
                             <Button x:Name="BtnScanMSIX" Content="🔍 Scan Devices" Style="{StaticResource ModernButton}" Margin="0,0,0,5" ToolTip="Scannt PCI-Geräte auf MSI/MSI-X Unterstützung"/>
-                            <Button x:Name="BtnEnableAllMSI" Content="⚡ Enable MSI for All" Style="{StaticResource ModernButton}" Background="#059669" ToolTip="Aktiviert Message Signaled Interrupts für geringere Latenz"/>
+                            <Button x:Name="BtnEnableAllMSI" Content="⚡ Enable MSI for All" Style="{StaticResource ModernButton}" Background="#047857" ToolTip="Aktiviert Message Signaled Interrupts für geringere Latenz"/>
                         </StackPanel>
                     </Border>
                     
@@ -1941,7 +1946,7 @@ $XAML = @"
                             
                             <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,10,0,0">
                                 <Button x:Name="BtnExportHardcoreReport" Content="💾 Export Report" Style="{StaticResource ModernButton}" Margin="0,0,10,0"/>
-                                <Button x:Name="BtnApplyAllHardcore" Content="☢️ Apply ALL Hardcore Tweaks" Style="{StaticResource ModernButton}" Background="#dc2626" ToolTip="⚠️ GEFÄHRLICH! Wendet ALLE experimentellen Tweaks an!"/>
+                                <Button x:Name="BtnApplyAllHardcore" Content="Experimentelle Tweaks prüfen" Style="{StaticResource ModernButton}" Background="#B91C1C" ToolTip="Zeigt die betroffenen Einstellungen und Risiken an."/>
                             </StackPanel>
                         </Grid>
                     </Border>
@@ -1961,14 +1966,14 @@ $XAML = @"
                         </StackPanel>
                         <TextBlock Text="The Ultimate Windows Tweaker" FontSize="16" Foreground="$($script:theme.TextSecondary)" HorizontalAlignment="Center" Margin="0,5,0,15"/>
                         
-                        <TextBlock Text="Version 5.0.3" Foreground="#ec4899" HorizontalAlignment="Center"/>
+                        <TextBlock Text="Version 5.0" Foreground="$(if ($script:Settings.theme -eq 'dark') {'#FF893E'} else {'#994000'})" HorizontalAlignment="Center"/>
                         <TextBlock Text="Windows 10/11/LTSC Compatible" Foreground="$($script:theme.TextSecondary)" HorizontalAlignment="Center" Margin="0,5,0,20"/>
                         
                         <!-- Tweak Statistics -->
                         <Border Background="$($script:theme.CardBg)" CornerRadius="8" Padding="15" Margin="0,0,0,20">
                             <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                                 <StackPanel Margin="0,0,30,0">
-                                    <TextBlock x:Name="TweakCountTotal" Text="1509" FontSize="28" FontWeight="Bold" Foreground="#4ade80" HorizontalAlignment="Center"/>
+                                    <TextBlock x:Name="TweakCountTotal" Text="1509" FontSize="28" FontWeight="Bold" Foreground="{StaticResource SafeColor}" HorizontalAlignment="Center"/>
                                     <TextBlock Text="Total Tweaks" Foreground="$($script:theme.TextSecondary)" HorizontalAlignment="Center"/>
                                 </StackPanel>
                                 <StackPanel Margin="0,0,30,0">
@@ -1976,7 +1981,7 @@ $XAML = @"
                                     <TextBlock Text="Catalogs" Foreground="$($script:theme.TextSecondary)" HorizontalAlignment="Center"/>
                                 </StackPanel>
                                 <StackPanel>
-                                    <TextBlock x:Name="TweakCountActive" Text="0" FontSize="28" FontWeight="Bold" Foreground="#ec4899" HorizontalAlignment="Center"/>
+                                    <TextBlock x:Name="TweakCountActive" Text="0" FontSize="28" FontWeight="Bold" Foreground="$(if ($script:Settings.theme -eq 'dark') {'#FF893E'} else {'#994000'})" HorizontalAlignment="Center"/>
                                     <TextBlock Text="Applied" Foreground="$($script:theme.TextSecondary)" HorizontalAlignment="Center"/>
                                 </StackPanel>
                             </StackPanel>
@@ -1990,7 +1995,7 @@ $XAML = @"
                             <Button x:Name="BtnWebsite" Content="🌐 Website" Margin="5"/>
                             <Button x:Name="BtnGitHub" Content="📂 GitHub" Margin="5"/>
                             <Button x:Name="BtnDiscord" Content="[M] Discord" Margin="5"/>
-                            <Button x:Name="BtnBugReport" Content="🐛 Bug Report" Margin="5" Background="#ef4444"/>
+                            <Button x:Name="BtnBugReport" Content="🐛 Bug Report" Margin="5" Background="#B91C1C"/>
                         </StackPanel>
                         
                         <!-- Support/Donate -->
@@ -1998,7 +2003,7 @@ $XAML = @"
                             <StackPanel HorizontalAlignment="Center">
                                 <TextBlock Text="❤️ Support This Project" Foreground="$($script:theme.TextPrimary)" FontWeight="Bold" HorizontalAlignment="Center"/>
                                 <TextBlock Text="If you find this tool useful, consider supporting development" Foreground="$($script:theme.TextSecondary)" HorizontalAlignment="Center" Margin="0,5,0,10" TextWrapping="Wrap"/>
-                                <Button x:Name="BtnDonate" Content="☕ Buy Me a Coffee" Background="#ec4899" Padding="20,10"/>
+                                <Button x:Name="BtnDonate" Content="☕ Buy Me a Coffee" Background="#9D174D" Padding="20,10"/>
                             </StackPanel>
                         </Border>
                         
@@ -2032,18 +2037,18 @@ $XAML = @"
                 </Grid.ColumnDefinitions>
                 
                 <!-- Status + Counters Row -->
-                <TextBlock x:Name="StatusText" Text="Bereit" Foreground="$($script:theme.TextSecondary)" VerticalAlignment="Center" FontSize="13"/>
+                <TextBlock x:Name="StatusText" TextTrimming="CharacterEllipsis" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" Text="Bereit" Foreground="$($script:theme.TextSecondary)" VerticalAlignment="Center" FontSize="13"/>
                 
                 <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="0,0,15,0">
                     <Border Background="$($script:theme.CardBg)" CornerRadius="6" Padding="10,5" Margin="0,0,8,0" BorderBrush="#374151" BorderThickness="1">
-                        <TextBlock x:Name="TweakCounter" Text="[D] 1547 Tweaks" Foreground="#22c55e" FontSize="11"/>
+                        <TextBlock x:Name="TweakCounter" Text="[D] 1547 Tweaks" Foreground="{StaticResource SafeColor}" FontSize="11"/>
                     </Border>
                     <Border Background="$($script:theme.CardBg)" CornerRadius="6" Padding="10,5" BorderBrush="#374151" BorderThickness="1">
                         <TextBlock x:Name="AppliedCounter" Text="✓ 0 Aktiv" Foreground="#eab308" FontSize="11"/>
                     </Border>
                 </StackPanel>
                 
-                <!-- Quick Actions -->
+                <!-- Schnellzugriff -->
                 <StackPanel Grid.Column="2" Orientation="Horizontal" Margin="0,0,15,0">
                     <Button x:Name="BtnFooterBugReport" Content="🐛" ToolTip="Bug melden auf GitHub" Background="Transparent" Foreground="#9ca3af" BorderThickness="0" Padding="8,4" FontSize="14" Cursor="Hand"/>
                     <Button x:Name="BtnFooterDonate" Content="☕" ToolTip="Projekt unterstützen" Background="Transparent" Foreground="#f59e0b" BorderThickness="0" Padding="8,4" FontSize="14" Cursor="Hand"/>
@@ -2052,8 +2057,8 @@ $XAML = @"
                 <!-- Version + Admin -->
                 <StackPanel Grid.Column="3" Orientation="Horizontal">
                     <TextBlock Text="Admin: " Foreground="$($script:theme.TextSecondary)" VerticalAlignment="Center" FontSize="11"/>
-                    <TextBlock x:Name="AdminStatus" Text="✓" Foreground="#22c55e" VerticalAlignment="Center" Margin="0,0,12,0" FontSize="11"/>
-                    <TextBlock x:Name="VersionText" Text="v5.0.3" Foreground="#6b7280" VerticalAlignment="Center" FontSize="11"/>
+                    <TextBlock x:Name="AdminStatus" Text="✓" Foreground="{StaticResource SafeColor}" VerticalAlignment="Center" Margin="0,0,12,0" FontSize="11"/>
+                    <TextBlock x:Name="VersionText" Text="v5.0" Foreground="#6b7280" VerticalAlignment="Center" FontSize="11"/>
                 </StackPanel>
                 
                 <!-- Copyright Row -->

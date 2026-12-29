@@ -1,0 +1,31 @@
+{
+  "id": "EasyFiles",
+  "name": "File organization",
+  "nameDE": "Dateien sicher sortieren",
+  "description": "Show extensions, merge conflicts and file selection checkboxes.",
+  "descriptionDE": "Dateitypen und Namenskonflikte werden sichtbar. Dateien lassen sich mit Häkchen auswählen.",
+  "goalDE": "Ich ziehe und kopiere oft Dateien und Ordner.",
+  "category": "guided",
+  "riskLevel": "Safe",
+  "targetAudience": "beginner",
+  "guided": true,
+  "estimatedTime": "< 1 min",
+  "requiresReboot": false,
+  "author": "TheGeekFreaks",
+  "version": "5.0.0",
+  "tweaks": [
+    "TGF-DEB-011",
+    "TGF-52-MERGE",
+    "TGF-DESK-SELECT",
+    "TGF-EXP-020"
+  ],
+  "excludedTweaks": [],
+  "preApplyChecks": [
+    "isAdmin"
+  ],
+  "postApplyActions": [],
+  "tags": [
+    "guided",
+    "beginner"
+  ]
+}

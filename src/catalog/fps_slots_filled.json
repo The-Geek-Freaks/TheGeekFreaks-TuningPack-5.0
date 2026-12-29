@@ -6,7 +6,7 @@
   "descriptionDE": "Alle FPS Template-Slots mit echten Tweaks gefüllt",
   "tweaks": [
     {
-      "id": "TGF-FPS-009",
+      "id": "TGF-FPS-009-FPS-SLOTS-FILLED",
       "name": "Disable NVIDIA Container",
       "nameDE": "NVIDIA Container deaktivieren",
       "description": "Stop NVIDIA telemetry container",
@@ -34,7 +34,7 @@
       "beginnerSafe": true
     },
     {
-      "id": "TGF-FPS-010",
+      "id": "TGF-FPS-010-FPS-SLOTS-FILLED",
       "name": "Disable NVIDIA Display Container LS",
       "nameDE": "NVIDIA Display Container LS deaktivieren",
       "description": "Stop display container service",

@@ -1,0 +1,33 @@
+﻿#Requires -Version 5.1
+$ErrorActionPreference = 'Stop'
+. (Join-Path (Split-Path -Parent $PSScriptRoot) 'src\core\PowerPlan.ps1')
+$script:previous = '11111111-1111-1111-1111-111111111111'
+$script:created = '22222222-2222-2222-2222-222222222222'
+$script:active = $script:previous
+$script:state = $null
+$script:duplicates = 0
+function Get-TGFUltimateState { return $script:state }
+function Get-TGFUltimateStatePath { return 'C:\mock\ultimate-plan.json' }
+function Test-Path { param($LiteralPath) return $true }
+function Set-Content { param($LiteralPath, $Encoding, [Parameter(ValueFromPipeline)]$Value) process { $script:state = $Value | ConvertFrom-Json } }
+function Invoke-TGFPowerCfg {
+    param([string[]]$Arguments)
+    switch ($Arguments[0]) {
+        '/getactivescheme' { return "Energieschema-GUID: $script:active (Plan)" }
+        '/duplicatescheme' { $script:duplicates++; return "Energieschema-GUID: $script:created (Plan)" }
+        '/setactive' { $script:active = $Arguments[1]; return }
+        default { throw 'Unexpected command' }
+    }
+}
+Set-TGFUltimatePlan
+if (-not (Test-TGFUltimatePlan) -or $script:state.PreviousGuid -ne $script:previous) { throw 'Activation or previous state failed' }
+Set-TGFUltimatePlan
+if ($script:duplicates -ne 1) { throw 'Repeated application duplicated the scheme' }
+Undo-TGFUltimatePlan
+if ($script:active -ne $script:previous -or (Test-TGFUltimatePlan)) { throw 'Undo did not restore the previous scheme' }
+$script:active = '33333333-3333-3333-3333-333333333333'
+Set-TGFUltimatePlan
+if ($script:duplicates -ne 1 -or -not (Test-TGFUltimatePlan)) { throw 'Reactivation failed' }
+Undo-TGFUltimatePlan
+if ($script:active -ne '33333333-3333-3333-3333-333333333333') { throw 'Reactivation reverted to stale plan' }
+Write-Output 'PASS: German output, activation, repeat, undo and reactivation'

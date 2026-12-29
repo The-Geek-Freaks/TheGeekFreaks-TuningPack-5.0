@@ -1,179 +1,35 @@
-# 🚀 TheGeekFreaks Tuning Pack 5.0
+# TGF Tuning Pack 5.0
 
-> **The Ultimate Windows Tweaker** — Faster, Safer, Smarter.
+`../scripts/AppShell.cs` lädt `gui/Shell.xaml` und den Werkzeugkatalog `modules.json`. `gui/OpenModule.ps1` ruft die registrierte Funktion im STA-Runspace auf. Für die klassische Anwendung bleibt der Start über `launcher.ps1` erhalten. Die C++-Quellen für die beiden Direct3D-Messungen liegen in `../scripts`.
 
-![Version](https://img.shields.io/badge/version-5.0.3-purple)
-![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011%20%7C%20LTSC-blue)
-![PowerShell](https://img.shields.io/badge/PowerShell-5.1+-blue)
-![License](https://img.shields.io/badge/license-MIT-green)
+- `core/CatalogQuality.ps1` bewertet die Einträge. `core/SessionRollback.ps1` ermittelt die letzte Sitzung.
+- `core/Experiment.ps1` begrenzt A/B/A-Tests auf freigegebene Prozessorwerte und hält abgebrochene Wiederherstellungen fest.
+- `core/CommunityLab.ps1` prüft die freigegebenen Felder lokaler Berichte.
 
----
+- `gui/WinUtilActionsView.ps1` und `gui/WinUtilActions.xaml` stellen die Einzelfunktionen bereit. `core/WinUtilActions.ps1` prüft die Zuordnung zu den sieben lokalen Parity-Modulen. Eine Importkennung wird nie als Befehl ausgeführt. Die Prüfsummen der beiden statischen Kataloge beziehen sich auf UTF-8 ohne BOM mit LF-Zeilenenden.
+- `gui/GuidedSetupView.ps1` zeigt die Einsteigerprofile aus `config/guided.json`. `core/GuidedSetup.ps1` prüft die Registry-Ziele und die aktive Sitzung. `core/GuideWorker.ps1` führt die Auswahl nach erneuter Prüfung im bestätigten Konto aus. `tests/GuidedSetup.Tests.ps1` prüft die Grenzen mit simulierten Änderungen.
+- `config/app-presets.json` enthält die sieben App-Vorlagen. `core/WinUtilImport.ps1` bewertet importierte Schlüssel. `core/MigrationPlan.ps1` kennt die festen Ziele für die Navigation aus dem Vergleich.
+- `core/SetupPlan.ps1` prüft Auswahl, Konflikte und Freigabe. Der [Konfigurator](../config-builder.html) wird mit Windows PowerShell 5.1 über `scripts/BuildConfigurator.ps1` im Projektstamm aus demselben Katalog erzeugt.
+- `core/AppQueue.ps1`, `core/WindowsFeatures.ps1`, `core/AppxManager.ps1` und `core/UpdatePolicies.ps1` führen die einzelnen Schritte aus. `core/InstallMedia.ps1` bearbeitet eine Offline-Kopie.
+- `core/SandboxLab.ps1` erzeugt die Gastprüfung. `core/TweakFacts.ps1` validiert die Ergebnisse und ordnet sie dem Katalog zu. Der mitgelieferte Nachweis in `config/vm-evidence.json` gehört zum geprüften Stand der Registry-Befehle und muss nach inhaltlichen Änderungen neu geprüft werden.
 
-## ✨ Features
+## Aufbau der Hybridfassung
 
-### 🎯 Core Features
-- **Beginner & Pro Modes** — Safe defaults for newcomers, full power for experts
-- **1000+ Tweaks** — FPS, Latency, Privacy, Network, Debloat, Gaming, Audio, and more
-- **🥋 Smart Optimization** — AI-like system analysis with automatic optimal tweaks
-- **10-Question Setup Wizard** — Personalized profile recommendation for beginners
-- **Full Reversibility** — Every change can be undone with 1-click rollback
-- **System Restore Points** — Automatic backup before applying changes
-- **Interactive Onboarding** — 60-second guided tour for first-time users
+Der WPF-Host und Windows PowerShell 5.1 verwenden denselben Adapter in `core/NativeBridge.cs`. Die x64-DLL wird über ihren lokalen absoluten Pfad geladen. Vorher prüft der Adapter den SHA-256-Wert aus `core/NativeStamp.cs` und anschließend die Schnittstellenversion. Die Prüfsumme erkennt inkonsistente Builds und ersetzt keine Signatur. `scripts/ShellMonitor.cs` zeichnet den Verlauf ohne externen Messprozess.
 
-### 🔌 Plugin System
-- **Community Store** — Browse and install community plugins
-- **Plugin Developer SDK** — Create your own plugins with full documentation
-- **CDN + GitHub Integration** — Automatic updates and fallback
+- `native/src/registry.rs` liest typisierte Werte und vergleicht vor dem Schreiben den erwarteten Zustand. Der erneute Vergleich reduziert das Zeitfenster für fremde Änderungen, bietet aber keine atomare Windows-Transaktion. Sicherungen und Journal bleiben im bestehenden Format. Ein ungewöhnlich terminierter Text lässt sich mit einer passenden Altsicherung zurücknehmen. Neue Änderungen an solchen Ausgangswerten bleiben gesperrt.
+- `native/src/metrics.rs` liest Windows-Zeit, RAM, Laufwerk und Stromstatus. Auf Systemen mit mehreren Prozessorgruppen können CPU-Zähler eine andere Gruppe erfassen als die geräteweite Prozessoranzahl.
+- `core/FrameReader.cs` liest die CSV-Zeilen, trennt Quellen und ermittelt Budgetüberschreitungen. `native/src/statistics.rs` berechnet Perzentile, langsamste Frames, wiederkehrende Spitzen und maximal 90 Zeitabschnitte. Fehlende Zeilen unterbrechen die Auswertung wiederkehrender Spitzen.
+- `scripts/Build.ps1` baut mit Rust und Cargo für Windows x64, Windows PowerShell 5.1 und dem .NET-Framework-Compiler. Standard ist die lokale Toolchain. Mit `-Toolchain 1.100.0-x86_64-pc-windows-gnu` lässt sich die hier geprüfte GNU-Toolchain wählen. Das Rust-Projekt hat keine externen Crates. `scripts/BuildNative.ps1 -Tests` führt die Rust-Tests aus. Nach Änderungen des Katalogs auch `scripts/BuildConfigurator.ps1` ausführen. `scripts/Package.ps1 -Destination <Ordner>` erwartet einen vorhandenen Ausgabeordner ohne gleichnamiges ZIP oder portable EXE.
+- Der vorherige Stand bleibt separat im früheren Ausgabeordner. Die Hybridfassung muss vollständig in einen eigenen Ordner entpackt werden. Dateien unterschiedlicher Builds nicht mischen.
 
-### 📊 Benchmark & Leaderboard
-- **System Benchmark** — Measure CPU, GPU, RAM, Disk, and Latency
-- **Before/After Comparison** — See the impact of your tweaks
-- **Global Leaderboard** — Compare your scores with the community
+[Start, Profile und Rücknahme](../README.md) · [Änderungen](../CHANGELOG.md)
 
-### 🛡️ Compatibility System
-- **Automatic Software Detection** — Scans 1000+ installed programs
-- **Anti-Cheat Protection** — Warns about tweaks that break games
-- **Smart Filtering** — Incompatible tweaks are auto-skipped in Wizard
+- `gui/StartCenter.ps1` und `gui/StartCenter.xaml` zeigen den Systemcheck. `core/Planner.ps1` prüft Auswahlen, Kollisionen und die Freigabe.
+- `launcher.ps1` trennt lesende Vorschau und interaktiven Betrieb.
+- `core/TweakEngine.ps1` lädt den Katalog und steuert Anwenden, Prüfen und Rücknahme. `RegistryChanges.ps1`, `MouseFix.ps1` und `PowerPlan.ps1` übernehmen die jeweiligen Sicherungen.
+- `gui/MainWindow.ps1` lädt die Hauptansicht aus `MainWindow.XAML.ps1` und die aktiven Tab-Handler aus `MainWindow.TabHandlers.ps1`.
+- `profiles` enthält die eingebauten Profile. Importierte Profile verweisen auf bekannte Katalog-IDs.
+- `core/Preview.ps1` prüft Profile und Katalogbefehle ohne deren Ausführung.
 
-### 🌐 Network Optimization (NEW in 5.0.3)
-- **🚀 Ultra Instinct NIC Tuner** — Vendor-specific network adapter optimization
-- **🔥 Hardcore 10GbE Mode** — Kernel-level TCP/WFP tweaks for high-speed networks
-- **🔗 NIC Bonding/Teaming** — Link aggregation with Hyper-V SET auto-installation
-- **📶 Network Latency Testing** — Real-time ping tests to multiple targets
-- **💾 NIC Backup/Restore** — Safe configuration snapshots
-
-### 🎨 UI/UX Improvements (NEW in 5.0.3)
-- **Breadcrumb Navigation** — Always know where you are
-- **Before/After Comparison** — Visual performance improvement display
-- **Toggle-Switches** — Direct apply/undo with single click
-- **Multilingual** — English & German (DE/EN)
-- **News Feed** — Latest updates from TheGeekFreaks
-- **Dark/Light Theme** — Modern UI with theme toggle
-- **Tools Integration** — LatencyMon, TCP Optimizer, and more
-
-### 🏆 Social Features (NEW in 5.0.3)
-- **Achievements System** — Unlock badges for milestones
-- **Share Scores** — Copy benchmark results to clipboard
-- **Community Stats** — See global usage statistics
-
----
-
-## 🚀 Quick Start
-
-```powershell
-# Run as Administrator
-Set-Location "C:\TGF5\src"
-. .\gui\MainWindow.ps1
-Start-TGFGui -Language de
-```
-
-### Command Line Options
-```powershell
-Start-TGFGui -Language de              # German, Mode Selection
-Start-TGFGui -Language en              # English, Mode Selection
-Start-TGFGui -BeginnerMode             # Direct to Beginner Wizard
-Start-TGFGui -SkipModeSelection        # Direct to Pro Mode
-```
-
----
-
-## 📁 Project Structure
-
-```text
-TuningPack5/
-├── src/
-│   ├── core/           # TweakEngine, BenchmarkEngine, Logging
-│   ├── catalog/        # 100+ Tweak category files (JSON)
-│   ├── profiles/       # Pre-built profiles (Gaming, Privacy, etc.)
-│   ├── plugins/        # Plugin Manager & Community Store
-│   ├── gui/            # WPF GUI (MainWindow.ps1)
-│   ├── data/           # Local news & plugin index
-│   ├── docs/           # Plugin Developer Guide
-│   └── Bilder/         # Images & Branding
-├── Konzept             # Project concept document
-├── CHANGELOG.md        # Version history
-└── README.md           # This file
-```
-
----
-
-## 📊 Tweak Categories
-
-| Category | Tweaks | Description |
-|----------|--------|-------------|
-| 🎮 FPS/Gaming | 200+ | Game Mode, GPU Priority, DirectX, Latency |
-| 🔒 Privacy | 150+ | Telemetry, Tracking, Cortana, Ads |
-| 🧹 Debloat | 100+ | Bloatware removal, Services, Tasks |
-| 🌐 Network | 100+ | TCP/UDP, DNS, NIC Optimization |
-| ⚡ Performance | 150+ | CPU, RAM, Disk, Power Plans |
-| 🔊 Audio | 50+ | Latency, Exclusive Mode, Enhancements |
-| 🖱️ Input | 50+ | Mouse, Keyboard, Controller |
-| 🛡️ Security | 100+ | Defender, Firewall, Mitigations |
-
----
-
-## ⚠️ Risk Levels
-
-| Level | Icon | Description |
-|-------|------|-------------|
-| **Safe** | 🟢 | No risk, easily reversible, beginner-friendly |
-| **Fast** | 🟡 | Minor risk, performance-focused, verify first |
-| **Experimental** | 🔴 | High risk, experts only, may require reboot |
-
----
-
-## 🔌 Creating Plugins
-
-Click **"➕ Plugin erstellen"** in the Plugins tab for the full developer guide, or see `src/docs/PLUGIN_GUIDE.md`.
-
-```powershell
-# Minimal plugin structure
-MyPlugin/
-├── plugin.json    # Manifest
-└── main.ps1       # Code
-```
-
----
-
-## 🤝 Contributing
-
-1. Fork the repository
-2. Create a feature branch
-3. Submit a Pull Request
-
-**Bug Reports:** [GitHub Issues](https://github.com/The-Geek-Freaks/TheGeekFreaks-TuningPack-5.0/issues)
-
----
-
-## 📜 Legal
-
-This software is provided "AS IS" without warranty. Use at your own risk.
-Always create a System Restore Point before applying tweaks.
-
-See [LICENSE](LICENSE) and [DISCLAIMER](DISCLAIMER.md) for details.
-
----
-
-## 👏 Credits
-
-- **Alexander Zuber-Jatzke** — Lead Developer
-- **TheGeekFreaks Team** — Testing & Feedback
-- **Community Contributors** — Tweak Research
-- Inspired by: AtlasOS, ReviOS, SophiApp, Chris Titus Tech
-
----
-
-## 💬 Community
-
-- **Discord:** [discord.gg/thegeekfreaks](https://discord.gg/thegeekfreaks)
-- **YouTube:** [@TheGeekFreaks](https://youtube.com/@TheGeekFreaks)
-- **Website:** [thegeekfreaks.de](https://thegeekfreaks.de)
-
----
-
-**© 2026 Alexander Zuber-Jatzke - TheGeekFreaks**
-
-**Version:** 5.0.3  
-**Compatibility:** Windows 10/11/LTSC (22H2+)  
-**PowerShell:** 5.1+  
-**Last Updated:** January 29, 2026
+Systemcheck, Spielanalyse und Messreihen liegen in gui/DiagnosticsView.ps1, gui/FrameView.ps1 und gui/BenchmarkView.ps1. Die Messdaten stammen aus core/Diagnostics.ps1, core/NetworkQuality.ps1, core/FrameTimes.ps1 und core/BenchmarkEngine.ps1. Die zugehörigen Prüfungen liegen in ../tests.

@@ -150,8 +150,8 @@
       "description": "No packet coalescing for lower latency", "descriptionDE": "Kein Paket-Coalescing für niedrigere Latenz",
       "category": "network_competitive", "risk": "Fast", "recommendation": "Verify",
       "tags": ["network", "rsc", "coalescing", "latency"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
-      "applyCommand": "Get-NetAdapter | Set-NetAdapterRsc -IPv4Enabled $false -IPv6Enabled $false -EA SilentlyContinue",
-      "undoCommand": "Get-NetAdapter | Set-NetAdapterRsc -IPv4Enabled $true -IPv6Enabled $true -EA SilentlyContinue",
+      "applyCommand": "Get-TGFRequiredPhysicalAdapter | Set-NetAdapterRsc -IPv4Enabled $false -IPv6Enabled $false",
+      "undoCommand": "Get-TGFRequiredPhysicalAdapter | Set-NetAdapterRsc -IPv4Enabled $true -IPv6Enabled $true",
       "probeCommand": "$true",
       "confidence": "High", "why": "Immediate packet delivery", "whyDE": "Sofortige Paket-Zustellung", "beginnerSafe": false
     }

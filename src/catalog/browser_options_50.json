@@ -1,0 +1,295 @@
+{
+  "category": "browser",
+  "categoryName": "Browser policies",
+  "categoryNameDE": "Browser-Richtlinien",
+  "tweaks": [
+    {
+      "id": "TGF-50-BROWSER-BRAVE-NEWS",
+      "name": "Brave News ausblenden",
+      "nameDE": "Brave News ausblenden",
+      "description": "Brave News im neuen Tab per Richtlinie vollständig ausblenden. Der News-Feed ist danach im Browser nicht mehr nutzbar.",
+      "descriptionDE": "Brave News im neuen Tab per Richtlinie vollständig ausblenden. Der News-Feed ist danach im Browser nicht mehr nutzbar.",
+      "category": "browser",
+      "risk": "Safe",
+      "recommendation": "Verify",
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "minBuild": 17763,
+      "tags": [
+        "browser",
+        "brave",
+        "policy"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\BraveSoftware\\Brave' -Name 'BraveNewsDisabled' -Value 1 -Type DWord -Force",
+      "undoCommand": "Invoke-TGFRegistryChange -Id TGF-50-BROWSER-BRAVE-NEWS -Plan @(Get-TGFRegistryPlan $Tweak.ApplyCommand) -Undo",
+      "probeCommand": "(Get-ItemProperty -LiteralPath 'HKLM:\\SOFTWARE\\Policies\\BraveSoftware\\Brave' -Name 'BraveNewsDisabled' -ErrorAction SilentlyContinue).'BraveNewsDisabled' -eq 1",
+      "why": "Brave News im neuen Tab per Richtlinie vollständig ausblenden. Der News-Feed ist danach im Browser nicht mehr nutzbar.",
+      "whyDE": "Brave News im neuen Tab per Richtlinie vollständig ausblenden. Der News-Feed ist danach im Browser nicht mehr nutzbar.",
+      "confidence": "High",
+      "beginnerSafe": false,
+      "notesDE": "Brave ab Version 1.82. Der Browser kann einen Neustart benötigen. Maschinenweite Richtlinie für diesen Browser. Kann die Browser-Einstellung sperren und als organisationsverwaltet anzeigen. Bestehende Originalwerte werden für die Rücknahme gesichert. Auf verwalteten Geräten können andere Richtlinien Vorrang haben. Keine gemessene Leistungswirkung.",
+      "source": "https://support.brave.app/hc/en-us/articles/360039248271-Group-Policy",
+      "policyTemplate": "Brave Browser"
+    },
+    {
+      "id": "TGF-50-BROWSER-BRAVE-TALK",
+      "name": "Brave Talk ausblenden",
+      "nameDE": "Brave Talk ausblenden",
+      "description": "Brave Talk und die integrierte Schaltfläche für Videoanrufe per Richtlinie ausblenden. Brave Talk ist dann nicht über diese Browserfunktion nutzbar.",
+      "descriptionDE": "Brave Talk und die integrierte Schaltfläche für Videoanrufe per Richtlinie ausblenden. Brave Talk ist dann nicht über diese Browserfunktion nutzbar.",
+      "category": "browser",
+      "risk": "Safe",
+      "recommendation": "Verify",
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "minBuild": 17763,
+      "tags": [
+        "browser",
+        "brave",
+        "policy"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\BraveSoftware\\Brave' -Name 'BraveTalkDisabled' -Value 1 -Type DWord -Force",
+      "undoCommand": "Invoke-TGFRegistryChange -Id TGF-50-BROWSER-BRAVE-TALK -Plan @(Get-TGFRegistryPlan $Tweak.ApplyCommand) -Undo",
+      "probeCommand": "(Get-ItemProperty -LiteralPath 'HKLM:\\SOFTWARE\\Policies\\BraveSoftware\\Brave' -Name 'BraveTalkDisabled' -ErrorAction SilentlyContinue).'BraveTalkDisabled' -eq 1",
+      "why": "Brave Talk und die integrierte Schaltfläche für Videoanrufe per Richtlinie ausblenden. Brave Talk ist dann nicht über diese Browserfunktion nutzbar.",
+      "whyDE": "Brave Talk und die integrierte Schaltfläche für Videoanrufe per Richtlinie ausblenden. Brave Talk ist dann nicht über diese Browserfunktion nutzbar.",
+      "confidence": "High",
+      "beginnerSafe": false,
+      "notesDE": "Brave ab Version 1.82. Vorhandene Videodienste anderer Anbieter bleiben separat. Maschinenweite Richtlinie für diesen Browser. Kann die Browser-Einstellung sperren und als organisationsverwaltet anzeigen. Bestehende Originalwerte werden für die Rücknahme gesichert. Auf verwalteten Geräten können andere Richtlinien Vorrang haben. Keine gemessene Leistungswirkung.",
+      "source": "https://support.brave.app/hc/en-us/articles/360039248271-Group-Policy",
+      "policyTemplate": "Brave Browser"
+    },
+    {
+      "id": "TGF-50-BROWSER-BRAVE-LEO",
+      "name": "Brave Leo deaktivieren",
+      "nameDE": "Brave Leo deaktivieren",
+      "description": "Den integrierten KI-Chat Leo einschließlich seiner Schaltfläche und Adressleisten-Integration per Richtlinie deaktivieren.",
+      "descriptionDE": "Den integrierten KI-Chat Leo einschließlich seiner Schaltfläche und Adressleisten-Integration per Richtlinie deaktivieren.",
+      "category": "browser",
+      "risk": "Safe",
+      "recommendation": "Verify",
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "minBuild": 17763,
+      "tags": [
+        "browser",
+        "brave",
+        "policy"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\BraveSoftware\\Brave' -Name 'BraveAIChatEnabled' -Value 0 -Type DWord -Force",
+      "undoCommand": "Invoke-TGFRegistryChange -Id TGF-50-BROWSER-BRAVE-LEO -Plan @(Get-TGFRegistryPlan $Tweak.ApplyCommand) -Undo",
+      "probeCommand": "(Get-ItemProperty -LiteralPath 'HKLM:\\SOFTWARE\\Policies\\BraveSoftware\\Brave' -Name 'BraveAIChatEnabled' -ErrorAction SilentlyContinue).'BraveAIChatEnabled' -eq 0",
+      "why": "Den integrierten KI-Chat Leo einschließlich seiner Schaltfläche und Adressleisten-Integration per Richtlinie deaktivieren.",
+      "whyDE": "Den integrierten KI-Chat Leo einschließlich seiner Schaltfläche und Adressleisten-Integration per Richtlinie deaktivieren.",
+      "confidence": "High",
+      "beginnerSafe": false,
+      "notesDE": "Nur unterstützte Brave-Versionen. Wer Leo verwendet, sollte diese Einstellung auslassen. Maschinenweite Richtlinie für diesen Browser. Kann die Browser-Einstellung sperren und als organisationsverwaltet anzeigen. Bestehende Originalwerte werden für die Rücknahme gesichert. Auf verwalteten Geräten können andere Richtlinien Vorrang haben. Keine gemessene Leistungswirkung.",
+      "source": "https://support.brave.app/hc/en-us/articles/360039248271-Group-Policy",
+      "policyTemplate": "Brave Browser"
+    },
+    {
+      "id": "TGF-50-BROWSER-BRAVE-REWARDS",
+      "name": "Brave Rewards deaktivieren",
+      "nameDE": "Brave Rewards deaktivieren",
+      "description": "Brave Rewards per Richtlinie ausschalten. Das Rewards-Symbol und die Teilnahme an Rewards-Werbung sind dann nicht verfügbar.",
+      "descriptionDE": "Brave Rewards per Richtlinie ausschalten. Das Rewards-Symbol und die Teilnahme an Rewards-Werbung sind dann nicht verfügbar.",
+      "category": "browser",
+      "risk": "Safe",
+      "recommendation": "Verify",
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "minBuild": 17763,
+      "tags": [
+        "browser",
+        "brave",
+        "policy"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\BraveSoftware\\Brave' -Name 'BraveRewardsDisabled' -Value 1 -Type DWord -Force",
+      "undoCommand": "Invoke-TGFRegistryChange -Id TGF-50-BROWSER-BRAVE-REWARDS -Plan @(Get-TGFRegistryPlan $Tweak.ApplyCommand) -Undo",
+      "probeCommand": "(Get-ItemProperty -LiteralPath 'HKLM:\\SOFTWARE\\Policies\\BraveSoftware\\Brave' -Name 'BraveRewardsDisabled' -ErrorAction SilentlyContinue).'BraveRewardsDisabled' -eq 1",
+      "why": "Brave Rewards per Richtlinie ausschalten. Das Rewards-Symbol und die Teilnahme an Rewards-Werbung sind dann nicht verfügbar.",
+      "whyDE": "Brave Rewards per Richtlinie ausschalten. Das Rewards-Symbol und die Teilnahme an Rewards-Werbung sind dann nicht verfügbar.",
+      "confidence": "High",
+      "beginnerSafe": false,
+      "notesDE": "Nur unterstützte Brave-Versionen. Ein bestehender Rewards-Workflow ist betroffen. Maschinenweite Richtlinie für diesen Browser. Kann die Browser-Einstellung sperren und als organisationsverwaltet anzeigen. Bestehende Originalwerte werden für die Rücknahme gesichert. Auf verwalteten Geräten können andere Richtlinien Vorrang haben. Keine gemessene Leistungswirkung.",
+      "source": "https://support.brave.app/hc/en-us/articles/360039248271-Group-Policy",
+      "policyTemplate": "Brave Browser"
+    },
+    {
+      "id": "TGF-50-BROWSER-EDGE-RECOMMENDATIONS",
+      "name": "Edge-Funktionshinweise ausblenden",
+      "nameDE": "Edge-Funktionshinweise ausblenden",
+      "description": "Edge-Hinweise und Empfehlungen zu Browserfunktionen per Richtlinie unterdrücken.",
+      "descriptionDE": "Edge-Hinweise und Empfehlungen zu Browserfunktionen per Richtlinie unterdrücken.",
+      "category": "browser",
+      "risk": "Safe",
+      "recommendation": "Verify",
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "minBuild": 17763,
+      "tags": [
+        "browser",
+        "edge",
+        "policy"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Edge' -Name 'ShowRecommendationsEnabled' -Value 0 -Type DWord -Force",
+      "undoCommand": "Invoke-TGFRegistryChange -Id TGF-50-BROWSER-EDGE-RECOMMENDATIONS -Plan @(Get-TGFRegistryPlan $Tweak.ApplyCommand) -Undo",
+      "probeCommand": "(Get-ItemProperty -LiteralPath 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Edge' -Name 'ShowRecommendationsEnabled' -ErrorAction SilentlyContinue).'ShowRecommendationsEnabled' -eq 0",
+      "why": "Edge-Hinweise und Empfehlungen zu Browserfunktionen per Richtlinie unterdrücken.",
+      "whyDE": "Edge-Hinweise und Empfehlungen zu Browserfunktionen per Richtlinie unterdrücken.",
+      "confidence": "High",
+      "beginnerSafe": false,
+      "notesDE": "Edge ab Version 89. Laut Microsoft greift diese Richtlinie nicht bei jedem mit Microsoft-Konto angemeldeten Profil. Maschinenweite Richtlinie für diesen Browser. Kann die Browser-Einstellung sperren und als organisationsverwaltet anzeigen. Bestehende Originalwerte werden für die Rücknahme gesichert. Auf verwalteten Geräten können andere Richtlinien Vorrang haben. Keine gemessene Leistungswirkung.",
+      "source": "https://learn.microsoft.com/en-us/deployedge/microsoft-edge-policies/ShowRecommendationsEnabled",
+      "policyTemplate": "Microsoft Edge"
+    },
+    {
+      "id": "TGF-50-BROWSER-EDGE-INSIDER",
+      "name": "Edge-Insider-Hinweise ausblenden",
+      "nameDE": "Edge-Insider-Hinweise ausblenden",
+      "description": "Die Werbung für Edge-Insider-Kanäle auf der Edge-Info-Seite per Richtlinie ausblenden.",
+      "descriptionDE": "Die Werbung für Edge-Insider-Kanäle auf der Edge-Info-Seite per Richtlinie ausblenden.",
+      "category": "browser",
+      "risk": "Safe",
+      "recommendation": "Verify",
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "minBuild": 17763,
+      "tags": [
+        "browser",
+        "edge",
+        "policy"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Edge' -Name 'MicrosoftEdgeInsiderPromotionEnabled' -Value 0 -Type DWord -Force",
+      "undoCommand": "Invoke-TGFRegistryChange -Id TGF-50-BROWSER-EDGE-INSIDER -Plan @(Get-TGFRegistryPlan $Tweak.ApplyCommand) -Undo",
+      "probeCommand": "(Get-ItemProperty -LiteralPath 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Edge' -Name 'MicrosoftEdgeInsiderPromotionEnabled' -ErrorAction SilentlyContinue).'MicrosoftEdgeInsiderPromotionEnabled' -eq 0",
+      "why": "Die Werbung für Edge-Insider-Kanäle auf der Edge-Info-Seite per Richtlinie ausblenden.",
+      "whyDE": "Die Werbung für Edge-Insider-Kanäle auf der Edge-Info-Seite per Richtlinie ausblenden.",
+      "confidence": "High",
+      "beginnerSafe": false,
+      "notesDE": "Edge ab Version 98. Wirksamkeit bei angemeldeten Microsoft-Konten ist laut Microsoft eingeschränkt. Maschinenweite Richtlinie für diesen Browser. Kann die Browser-Einstellung sperren und als organisationsverwaltet anzeigen. Bestehende Originalwerte werden für die Rücknahme gesichert. Auf verwalteten Geräten können andere Richtlinien Vorrang haben. Keine gemessene Leistungswirkung.",
+      "source": "https://learn.microsoft.com/en-us/deployedge/microsoft-edge-policies/MicrosoftEdgeInsiderPromotionEnabled",
+      "policyTemplate": "Microsoft Edge"
+    },
+    {
+      "id": "TGF-50-BROWSER-EDGE-REWARDS",
+      "name": "Microsoft-Rewards-Anzeigen in Edge ausblenden",
+      "nameDE": "Microsoft-Rewards-Anzeigen in Edge ausblenden",
+      "description": "Rewards-Inhalte und Benachrichtigungen in Edge per Richtlinie ausblenden. Die Edge-Einstellung für Rewards wird deaktiviert.",
+      "descriptionDE": "Rewards-Inhalte und Benachrichtigungen in Edge per Richtlinie ausblenden. Die Edge-Einstellung für Rewards wird deaktiviert.",
+      "category": "browser",
+      "risk": "Safe",
+      "recommendation": "Verify",
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "minBuild": 17763,
+      "tags": [
+        "browser",
+        "edge",
+        "policy"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Edge' -Name 'ShowMicrosoftRewards' -Value 0 -Type DWord -Force",
+      "undoCommand": "Invoke-TGFRegistryChange -Id TGF-50-BROWSER-EDGE-REWARDS -Plan @(Get-TGFRegistryPlan $Tweak.ApplyCommand) -Undo",
+      "probeCommand": "(Get-ItemProperty -LiteralPath 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Edge' -Name 'ShowMicrosoftRewards' -ErrorAction SilentlyContinue).'ShowMicrosoftRewards' -eq 0",
+      "why": "Rewards-Inhalte und Benachrichtigungen in Edge per Richtlinie ausblenden. Die Edge-Einstellung für Rewards wird deaktiviert.",
+      "whyDE": "Rewards-Inhalte und Benachrichtigungen in Edge per Richtlinie ausblenden. Die Edge-Einstellung für Rewards wird deaktiviert.",
+      "confidence": "High",
+      "beginnerSafe": false,
+      "notesDE": "Edge ab Version 88. Betrifft Microsoft-Rewards-Funktionen; vor Anwendung prüfen. Maschinenweite Richtlinie für diesen Browser. Kann die Browser-Einstellung sperren und als organisationsverwaltet anzeigen. Bestehende Originalwerte werden für die Rücknahme gesichert. Auf verwalteten Geräten können andere Richtlinien Vorrang haben. Keine gemessene Leistungswirkung.",
+      "source": "https://learn.microsoft.com/en-us/deployedge/microsoft-edge-policies/ShowMicrosoftRewards",
+      "policyTemplate": "Microsoft Edge"
+    },
+    {
+      "id": "TGF-50-BROWSER-EDGE-FEEDBACK",
+      "name": "Edge-Feedbackfunktion ausblenden",
+      "nameDE": "Edge-Feedbackfunktion ausblenden",
+      "description": "Die integrierte Edge-Feedbackfunktion per Richtlinie deaktivieren. Darüber lassen sich dann keine Rückmeldungen mehr absenden.",
+      "descriptionDE": "Die integrierte Edge-Feedbackfunktion per Richtlinie deaktivieren. Darüber lassen sich dann keine Rückmeldungen mehr absenden.",
+      "category": "browser",
+      "risk": "Safe",
+      "recommendation": "Verify",
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "minBuild": 17763,
+      "tags": [
+        "browser",
+        "edge",
+        "policy"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Edge' -Name 'UserFeedbackAllowed' -Value 0 -Type DWord -Force",
+      "undoCommand": "Invoke-TGFRegistryChange -Id TGF-50-BROWSER-EDGE-FEEDBACK -Plan @(Get-TGFRegistryPlan $Tweak.ApplyCommand) -Undo",
+      "probeCommand": "(Get-ItemProperty -LiteralPath 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Edge' -Name 'UserFeedbackAllowed' -ErrorAction SilentlyContinue).'UserFeedbackAllowed' -eq 0",
+      "why": "Die integrierte Edge-Feedbackfunktion per Richtlinie deaktivieren. Darüber lassen sich dann keine Rückmeldungen mehr absenden.",
+      "whyDE": "Die integrierte Edge-Feedbackfunktion per Richtlinie deaktivieren. Darüber lassen sich dann keine Rückmeldungen mehr absenden.",
+      "confidence": "High",
+      "beginnerSafe": false,
+      "notesDE": "Edge ab Version 77. Der Browser muss laut Microsoft neu gestartet werden. Maschinenweite Richtlinie für diesen Browser. Kann die Browser-Einstellung sperren und als organisationsverwaltet anzeigen. Bestehende Originalwerte werden für die Rücknahme gesichert. Auf verwalteten Geräten können andere Richtlinien Vorrang haben. Keine gemessene Leistungswirkung.",
+      "source": "https://learn.microsoft.com/en-us/deployedge/microsoft-edge-policies/UserFeedbackAllowed",
+      "policyTemplate": "Microsoft Edge"
+    },
+    {
+      "id": "TGF-50-BROWSER-EDGE-PERSONALIZATION",
+      "name": "Edge-Browserdaten für Microsoft-Personalisierung einschränken",
+      "nameDE": "Edge-Browserdaten für Microsoft-Personalisierung einschränken",
+      "description": "Die Verwendung von Edge-Browserverlauf, Favoriten und weiteren Browserdaten zur Personalisierung von Microsoft-Diensten per Richtlinie einschränken.",
+      "descriptionDE": "Die Verwendung von Edge-Browserverlauf, Favoriten und weiteren Browserdaten zur Personalisierung von Microsoft-Diensten per Richtlinie einschränken.",
+      "category": "browser",
+      "risk": "Safe",
+      "recommendation": "Verify",
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "minBuild": 17763,
+      "tags": [
+        "browser",
+        "edge",
+        "policy"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Edge' -Name 'PersonalizationReportingEnabled' -Value 0 -Type DWord -Force",
+      "undoCommand": "Invoke-TGFRegistryChange -Id TGF-50-BROWSER-EDGE-PERSONALIZATION -Plan @(Get-TGFRegistryPlan $Tweak.ApplyCommand) -Undo",
+      "probeCommand": "(Get-ItemProperty -LiteralPath 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Edge' -Name 'PersonalizationReportingEnabled' -ErrorAction SilentlyContinue).'PersonalizationReportingEnabled' -eq 0",
+      "why": "Die Verwendung von Edge-Browserverlauf, Favoriten und weiteren Browserdaten zur Personalisierung von Microsoft-Diensten per Richtlinie einschränken.",
+      "whyDE": "Die Verwendung von Edge-Browserverlauf, Favoriten und weiteren Browserdaten zur Personalisierung von Microsoft-Diensten per Richtlinie einschränken.",
+      "confidence": "High",
+      "beginnerSafe": false,
+      "notesDE": "Edge ab Version 80. Laut Microsoft nicht für Kinder- oder Unternehmenskonten verfügbar. Maschinenweite Richtlinie für diesen Browser. Kann die Browser-Einstellung sperren und als organisationsverwaltet anzeigen. Bestehende Originalwerte werden für die Rücknahme gesichert. Auf verwalteten Geräten können andere Richtlinien Vorrang haben. Keine gemessene Leistungswirkung.",
+      "source": "https://learn.microsoft.com/en-us/deployedge/microsoft-edge-policies/PersonalizationReportingEnabled",
+      "policyTemplate": "Microsoft Edge"
+    }
+  ]
+}

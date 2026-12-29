@@ -6,17 +6,17 @@
   "descriptionDE": "Erweiterte Energieplan-Einstellungen",
   "tweaks": [
     {
-      "id": "TGF-PWR-001", "name": "Create Ultimate Performance Power Plan", "nameDE": "Ultimate Performance Energieplan erstellen",
+      "id": "TGF-PWR-001-POWER-PLAN-EXTENDED", "name": "Create Ultimate Performance Power Plan", "nameDE": "Ultimate Performance Energieplan erstellen",
       "description": "Enable hidden power plan", "descriptionDE": "Versteckten Energieplan aktivieren",
       "category": "power_plan_extended", "risk": "Safe", "recommendation": "Recommended",
       "tags": ["power", "ultimate", "performance"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
-      "applyCommand": "powercfg -duplicatescheme e9a42b02-d5df-448d-aa00-03f14749eb61",
-      "undoCommand": "powercfg -delete e9a42b02-d5df-448d-aa00-03f14749eb61 2>$null",
-      "probeCommand": "(powercfg -list) -match 'Ultimate Performance'",
-      "confidence": "High", "why": "Highest performance plan", "whyDE": "Höchster Leistungsplan", "beginnerSafe": true
+      "applyCommand": "Set-TGFUltimatePlan",
+      "undoCommand": "Undo-TGFUltimatePlan",
+      "probeCommand": "Test-TGFUltimatePlan",
+      "confidence": "High", "why": "Highest performance plan", "whyDE": "Höchster Leistungsplan", "beginnerSafe": false
     },
     {
-      "id": "TGF-PWR-002", "name": "Set Active Power Plan to High Performance", "nameDE": "Aktiven Energieplan auf Höchstleistung setzen",
+      "id": "TGF-PWR-002-POWER-PLAN-EXTENDED", "name": "Set Active Power Plan to High Performance", "nameDE": "Aktiven Energieplan auf Höchstleistung setzen",
       "description": "Activate high performance", "descriptionDE": "Höchstleistung aktivieren",
       "category": "power_plan_extended", "risk": "Safe", "recommendation": "Recommended",
       "tags": ["power", "high", "performance"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
@@ -26,7 +26,7 @@
       "confidence": "High", "why": "Maximum performance mode", "whyDE": "Maximaler Leistungsmodus", "beginnerSafe": true
     },
     {
-      "id": "TGF-PWR-003", "name": "Disable Hard Disk Idle Timeout", "nameDE": "Festplatten-Leerlauf-Timeout deaktivieren",
+      "id": "TGF-PWR-003-POWER-PLAN-EXTENDED", "name": "Disable Hard Disk Idle Timeout", "nameDE": "Festplatten-Leerlauf-Timeout deaktivieren",
       "description": "Never spin down disks", "descriptionDE": "Festplatten nie herunterfahren",
       "category": "power_plan_extended", "risk": "Safe", "recommendation": "Recommended",
       "tags": ["power", "disk", "idle"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
@@ -36,7 +36,7 @@
       "confidence": "High", "why": "Instant disk access", "whyDE": "Sofortiger Festplattenzugriff", "beginnerSafe": true
     },
     {
-      "id": "TGF-PWR-004", "name": "Disable Monitor Idle Timeout", "nameDE": "Monitor-Leerlauf-Timeout deaktivieren",
+      "id": "TGF-PWR-004-POWER-PLAN-EXTENDED", "name": "Disable Monitor Idle Timeout", "nameDE": "Monitor-Leerlauf-Timeout deaktivieren",
       "description": "Never turn off display", "descriptionDE": "Display nie ausschalten",
       "category": "power_plan_extended", "risk": "Safe", "recommendation": "Verify",
       "tags": ["power", "monitor", "idle"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
@@ -46,7 +46,7 @@
       "confidence": "High", "why": "Display always on", "whyDE": "Display immer an", "beginnerSafe": false
     },
     {
-      "id": "TGF-PWR-005", "name": "Disable Sleep Mode", "nameDE": "Ruhezustand deaktivieren",
+      "id": "TGF-PWR-005-POWER-PLAN-EXTENDED", "name": "Disable Sleep Mode", "nameDE": "Ruhezustand deaktivieren",
       "description": "Prevent system sleep", "descriptionDE": "System-Schlaf verhindern",
       "category": "power_plan_extended", "risk": "Safe", "recommendation": "Verify",
       "tags": ["power", "sleep", "disable"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
@@ -56,7 +56,7 @@
       "confidence": "High", "why": "System always ready", "whyDE": "System immer bereit", "beginnerSafe": false
     },
     {
-      "id": "TGF-PWR-006", "name": "Disable Hibernation", "nameDE": "Ruhezustand komplett deaktivieren",
+      "id": "TGF-PWR-006-POWER-PLAN-EXTENDED", "name": "Disable Hibernation", "nameDE": "Ruhezustand komplett deaktivieren",
       "description": "No hibernation file", "descriptionDE": "Keine Ruhezustandsdatei",
       "category": "power_plan_extended", "risk": "Safe", "recommendation": "Recommended",
       "tags": ["power", "hibernate", "disable"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
@@ -66,7 +66,7 @@
       "confidence": "High", "why": "Saves disk space", "whyDE": "Spart Festplattenplatz", "beginnerSafe": true
     },
     {
-      "id": "TGF-PWR-007", "name": "Set CPU Minimum State to 100%", "nameDE": "CPU Minimalstatus auf 100% setzen",
+      "id": "TGF-PWR-007-POWER-PLAN-EXTENDED", "name": "Set CPU Minimum State to 100%", "nameDE": "CPU Minimalstatus auf 100% setzen",
       "description": "CPU always at max", "descriptionDE": "CPU immer auf Maximum",
       "category": "power_plan_extended", "risk": "Fast", "recommendation": "Verify",
       "tags": ["power", "cpu", "minimum"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
@@ -76,7 +76,7 @@
       "confidence": "Medium", "why": "No CPU throttling", "whyDE": "Kein CPU-Throttling", "beginnerSafe": false
     },
     {
-      "id": "TGF-PWR-008", "name": "Disable USB Selective Suspend", "nameDE": "USB Selective Suspend deaktivieren",
+      "id": "TGF-PWR-008-POWER-PLAN-EXTENDED", "name": "Disable USB Selective Suspend", "nameDE": "USB Selective Suspend deaktivieren",
       "description": "Keep USB devices awake", "descriptionDE": "USB-Geräte wach halten",
       "category": "power_plan_extended", "risk": "Safe", "recommendation": "Recommended",
       "tags": ["power", "usb", "suspend"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
@@ -86,7 +86,7 @@
       "confidence": "High", "why": "Stable USB connections", "whyDE": "Stabile USB-Verbindungen", "beginnerSafe": true
     },
     {
-      "id": "TGF-PWR-009", "name": "Disable PCI Express ASPM", "nameDE": "PCI Express ASPM deaktivieren",
+      "id": "TGF-PWR-009-POWER-PLAN-EXTENDED", "name": "Disable PCI Express ASPM", "nameDE": "PCI Express ASPM deaktivieren",
       "description": "No PCIe power saving", "descriptionDE": "Kein PCIe-Energiesparen",
       "category": "power_plan_extended", "risk": "Safe", "recommendation": "Recommended",
       "tags": ["power", "pcie", "aspm"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
@@ -96,7 +96,7 @@
       "confidence": "High", "why": "Lower GPU latency", "whyDE": "Niedrigere GPU-Latenz", "beginnerSafe": true
     },
     {
-      "id": "TGF-PWR-010", "name": "Set Processor Performance Boost Mode Aggressive", "nameDE": "Prozessor Performance Boost Mode Aggressiv setzen",
+      "id": "TGF-PWR-010-POWER-PLAN-EXTENDED", "name": "Set Processor Performance Boost Mode Aggressive", "nameDE": "Prozessor Performance Boost Mode Aggressiv setzen",
       "description": "Max turbo boost", "descriptionDE": "Maximaler Turbo Boost",
       "category": "power_plan_extended", "risk": "Safe", "recommendation": "Recommended",
       "tags": ["power", "boost", "turbo"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
@@ -106,7 +106,7 @@
       "confidence": "High", "why": "Aggressive boost behavior", "whyDE": "Aggressives Boost-Verhalten", "beginnerSafe": true
     },
     {
-      "id": "TGF-PWR-011", "name": "Disable Core Parking", "nameDE": "Core Parking deaktivieren",
+      "id": "TGF-PWR-011-POWER-PLAN-EXTENDED", "name": "Disable Core Parking", "nameDE": "Core Parking deaktivieren",
       "description": "All cores always active", "descriptionDE": "Alle Kerne immer aktiv",
       "category": "power_plan_extended", "risk": "Fast", "recommendation": "Verify",
       "tags": ["power", "core", "parking"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
@@ -116,7 +116,7 @@
       "confidence": "Medium", "why": "No core sleeping", "whyDE": "Keine schlafenden Kerne", "beginnerSafe": false
     },
     {
-      "id": "TGF-PWR-012", "name": "Set System Cooling Policy to Active", "nameDE": "System-Kühlrichtlinie auf Aktiv setzen",
+      "id": "TGF-PWR-012-POWER-PLAN-EXTENDED", "name": "Set System Cooling Policy to Active", "nameDE": "System-Kühlrichtlinie auf Aktiv setzen",
       "description": "Fans before throttling", "descriptionDE": "Lüfter vor Drosselung",
       "category": "power_plan_extended", "risk": "Safe", "recommendation": "Recommended",
       "tags": ["power", "cooling", "active"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,

@@ -64,10 +64,10 @@
     },
     {
       "id": "TGF-DX-003",
-      "name": "Set D3D Max Frame Latency to 1",
-      "nameDE": "D3D Max Frame Latency auf 1 setzen",
-      "description": "Minimum frame queue",
-      "descriptionDE": "Minimale Frame-Queue",
+      "name": "DirectX swap effect setting (unverified)",
+      "nameDE": "DirectX Swap-Effect-Einstellung (nicht belegt)",
+      "description": "This writes a composite setting and does not set frame latency.",
+      "descriptionDE": "Schreibt eine zusammengesetzte Einstellung und setzt keine Frame-Latenz.",
       "category": "directx_tweaks",
       "risk": "Safe",
       "recommendation": "Recommended",
@@ -87,8 +87,8 @@
       "undoCommand": "Remove-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\DirectX\\UserGpuPreferences' -Name 'DirectXUserGlobalSettings' -Force -EA SilentlyContinue",
       "probeCommand": "$true",
       "confidence": "High",
-      "why": "Lower input lag",
-      "whyDE": "Niedrigerer Input-Lag",
+      "why": "Unverified and may replace existing settings.",
+      "whyDE": "Nicht belegt und kann bestehende Einstellungen überschreiben.",
       "beginnerSafe": true
     },
     {
@@ -148,10 +148,10 @@
     },
     {
       "id": "TGF-DX-006",
-      "name": "Disable DirectX Shader Cache",
-      "nameDE": "DirectX Shader Cache deaktivieren",
-      "description": "No shader caching to disk",
-      "descriptionDE": "Kein Shader-Caching auf Disk",
+      "name": "DirectX shader cache key (unverified)",
+      "nameDE": "DirectX-Shader-Cache-Schlüssel (nicht belegt)",
+      "description": "Changes an unverified registry value. Cache behavior is not established.",
+      "descriptionDE": "Ändert einen nicht belegten Registrywert. Das Cache-Verhalten ist nicht nachgewiesen.",
       "category": "directx_tweaks",
       "risk": "Fast",
       "recommendation": "NotRecommended",
@@ -170,8 +170,8 @@
       "undoCommand": "Remove-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\DirectX' -Name 'DisableShaderCache' -Force -EA SilentlyContinue",
       "probeCommand": "$true",
       "confidence": "Low",
-      "why": "Causes more stutter",
-      "whyDE": "Verursacht mehr Stutter",
+      "why": "Changes an unverified registry value. Cache behavior is not established.",
+      "whyDE": "Ändert einen nicht belegten Registrywert. Das Cache-Verhalten ist nicht nachgewiesen.",
       "beginnerSafe": false
     },
     {

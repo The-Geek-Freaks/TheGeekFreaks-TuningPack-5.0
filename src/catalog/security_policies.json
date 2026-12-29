@@ -6,7 +6,7 @@
   "descriptionDE": "Windows Sicherheitsrichtlinien-Einstellungen",
   "tweaks": [
     {
-      "id": "TGF-SEC-001",
+      "id": "TGF-SEC-001-SECURITY-POLICIES",
       "name": "Disable Admin Approval Mode",
       "nameDE": "Admin Approval Mode deaktivieren",
       "description": "No UAC for admins",
@@ -34,7 +34,7 @@
       "beginnerSafe": false
     },
     {
-      "id": "TGF-SEC-002",
+      "id": "TGF-SEC-002-SECURITY-POLICIES",
       "name": "Set UAC to Never Notify",
       "nameDE": "UAC auf Nie benachrichtigen setzen",
       "description": "Silent UAC elevation",
@@ -62,7 +62,7 @@
       "beginnerSafe": false
     },
     {
-      "id": "TGF-SEC-003",
+      "id": "TGF-SEC-003-SECURITY-POLICIES",
       "name": "Disable Remote Assistance",
       "nameDE": "Remote Assistance deaktivieren",
       "description": "No remote help",
@@ -90,7 +90,7 @@
       "beginnerSafe": true
     },
     {
-      "id": "TGF-SEC-004",
+      "id": "TGF-SEC-004-SECURITY-POLICIES",
       "name": "Disable Remote Desktop",
       "nameDE": "Remote Desktop deaktivieren",
       "description": "No RDP access",
@@ -118,7 +118,7 @@
       "beginnerSafe": true
     },
     {
-      "id": "TGF-SEC-005",
+      "id": "TGF-SEC-005-SECURITY-POLICIES",
       "name": "Disable AutoRun for All Drives",
       "nameDE": "AutoRun für alle Laufwerke deaktivieren",
       "description": "No auto-execution",
@@ -146,7 +146,7 @@
       "beginnerSafe": true
     },
     {
-      "id": "TGF-SEC-006",
+      "id": "TGF-SEC-006-SECURITY-POLICIES",
       "name": "Enable DEP for All Programs",
       "nameDE": "DEP für alle Programme aktivieren",
       "description": "Full DEP protection",
@@ -174,7 +174,7 @@
       "beginnerSafe": true
     },
     {
-      "id": "TGF-SEC-007",
+      "id": "TGF-SEC-007-SECURITY-POLICIES",
       "name": "Enable SEHOP",
       "nameDE": "SEHOP aktivieren",
       "description": "SEH overwrite protection",
@@ -202,7 +202,7 @@
       "beginnerSafe": true
     },
     {
-      "id": "TGF-SEC-008",
+      "id": "TGF-SEC-008-SECURITY-POLICIES",
       "name": "Disable Windows Script Host",
       "nameDE": "Windows Script Host deaktivieren",
       "description": "Block WSH scripts",
@@ -230,7 +230,7 @@
       "beginnerSafe": false
     },
     {
-      "id": "TGF-SEC-009",
+      "id": "TGF-SEC-009-SECURITY-POLICIES",
       "name": "Disable PowerShell v2",
       "nameDE": "PowerShell v2 deaktivieren",
       "description": "Remove legacy PS",
@@ -258,7 +258,7 @@
       "beginnerSafe": true
     },
     {
-      "id": "TGF-SEC-010",
+      "id": "TGF-SEC-010-SECURITY-POLICIES",
       "name": "Enable PowerShell Script Block Logging",
       "nameDE": "PowerShell Script Block Logging aktivieren",
       "description": "Log PS scripts",
@@ -286,7 +286,7 @@
       "beginnerSafe": false
     },
     {
-      "id": "TGF-SEC-011",
+      "id": "TGF-SEC-011-SECURITY-POLICIES",
       "name": "Disable SMBv1",
       "nameDE": "SMBv1 deaktivieren",
       "description": "Remove legacy SMB",
@@ -314,7 +314,7 @@
       "beginnerSafe": true
     },
     {
-      "id": "TGF-SEC-012",
+      "id": "TGF-SEC-012-SECURITY-POLICIES",
       "name": "Enable SMB Signing",
       "nameDE": "SMB Signierung aktivieren",
       "description": "Require SMB signatures",
@@ -342,7 +342,7 @@
       "beginnerSafe": true
     },
     {
-      "id": "TGF-SEC-013",
+      "id": "TGF-SEC-013-SECURITY-POLICIES",
       "name": "Disable LLMNR",
       "nameDE": "LLMNR deaktivieren",
       "description": "Block link-local name resolution",
@@ -370,7 +370,7 @@
       "beginnerSafe": true
     },
     {
-      "id": "TGF-SEC-014",
+      "id": "TGF-SEC-014-SECURITY-POLICIES",
       "name": "Disable NetBIOS over TCP/IP",
       "nameDE": "NetBIOS über TCP/IP deaktivieren",
       "description": "Block legacy NetBIOS",
@@ -398,7 +398,7 @@
       "beginnerSafe": true
     },
     {
-      "id": "TGF-SEC-015",
+      "id": "TGF-SEC-015-SECURITY-POLICIES",
       "name": "Disable WDigest",
       "nameDE": "WDigest deaktivieren",
       "description": "No plaintext passwords in memory",

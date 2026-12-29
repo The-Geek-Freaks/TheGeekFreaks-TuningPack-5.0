@@ -1,0 +1,30 @@
+{
+  "id": "EasyMultiDisplay",
+  "name": "Multiple displays",
+  "nameDE": "Zwei Bildschirme",
+  "description": "Show taskbars with buttons for windows on each screen.",
+  "descriptionDE": "Auf jedem Monitor eine Taskleiste mit den dort geöffneten Fenstern.",
+  "goalDE": "Ich nutze einen zweiten Monitor.",
+  "category": "guided",
+  "riskLevel": "Safe",
+  "targetAudience": "beginner",
+  "guided": true,
+  "estimatedTime": "< 1 min",
+  "requiresReboot": false,
+  "author": "TheGeekFreaks",
+  "version": "5.0.0",
+  "tweaks": [
+    "TGF-52-SCREENS",
+    "TGF-52-SCREENAPPS",
+    "TGF-52-SCREENTEXT"
+  ],
+  "excludedTweaks": [],
+  "preApplyChecks": [
+    "isAdmin"
+  ],
+  "postApplyActions": [],
+  "tags": [
+    "guided",
+    "beginner"
+  ]
+}

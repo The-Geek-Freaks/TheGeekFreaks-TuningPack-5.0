@@ -7,13 +7,13 @@
   "tweaks": [
     {
       "id": "TGF-AMD-001",
-      "name": "Disable AMD Telemetry Service",
-      "nameDE": "AMD Telemetrie-Service deaktivieren",
-      "description": "Stop AMD telemetry",
-      "descriptionDE": "AMD Telemetrie stoppen",
+      "name": "Review AMD privacy settings in AMD Software",
+      "nameDE": "AMD-Datenerfassung prüfen",
+      "description": "Review AMD privacy settings in AMD Software. Crash Defender is a recovery service.",
+      "descriptionDE": "In AMD Software die Datenschutzeinstellungen prüfen. Der Crash-Defender-Dienst dient der Fehlerbehandlung.",
       "category": "gpu_amd_extended",
       "risk": "Fast",
-      "recommendation": "Recommended",
+      "recommendation": "Verify",
       "tags": [
         "amd",
         "telemetry",
@@ -25,13 +25,13 @@
         "LTSC"
       ],
       "requiresReboot": false,
-      "applyCommand": "Stop-Service -Name 'AMD Crash Defender Service' -Force -EA SilentlyContinue; Set-Service -Name 'AMD Crash Defender Service' -StartupType Disabled -EA SilentlyContinue",
-      "undoCommand": "Set-Service -Name 'AMD Crash Defender Service' -StartupType Automatic -EA SilentlyContinue",
-      "probeCommand": "$true",
+      "applyCommand": "Write-Host 'In AMD Software die Datenschutzeinstellungen prüfen. Der Crash-Defender-Dienst dient der Fehlerbehandlung.'",
+      "undoCommand": "Write-Host 'Manual Windows setting'",
+      "probeCommand": "$false",
       "confidence": "High",
-      "why": "No AMD telemetry",
-      "whyDE": "Keine AMD Telemetrie",
-      "beginnerSafe": true
+      "why": "Review AMD privacy settings in AMD Software. Crash Defender is a recovery service.",
+      "whyDE": "In AMD Software die Datenschutzeinstellungen prüfen. Der Crash-Defender-Dienst dient der Fehlerbehandlung.",
+      "beginnerSafe": false
     },
     {
       "id": "TGF-AMD-002",
@@ -165,7 +165,7 @@
         "LTSC"
       ],
       "requiresReboot": false,
-      "applyCommand": "Remove-Item -Path \"$env:LOCALAPPDATA\\AMD\\DxCache\\*\" -Force -Recurse -EA SilentlyContinue -ErrorAction SilentlyContinue; Remove-Item -Path \"$env:LOCALAPPDATA\\AMD\\VkCache\\*\" -Force -Recurse -EA SilentlyContinue -ErrorAction SilentlyContinue",
+      "applyCommand": "Remove-Item -Path \"$env:LOCALAPPDATA\\AMD\\DxCache\\*\" -Force -Recurse -EA SilentlyContinue; Remove-Item -Path \"$env:LOCALAPPDATA\\AMD\\VkCache\\*\" -Force -Recurse -EA SilentlyContinue",
       "undoCommand": "Write-Host 'Cache cleared - will rebuild'",
       "probeCommand": "$true",
       "confidence": "High",
@@ -343,10 +343,10 @@
     },
     {
       "id": "TGF-AMD-013",
-      "name": "Enable AMD Smart Access Memory (SAM/ReBAR)",
-      "nameDE": "AMD Smart Access Memory (SAM/ReBAR) aktivieren",
-      "description": "Enable Resizable BAR for full GPU memory access",
-      "descriptionDE": "Resizable BAR für vollen GPU-Speicherzugriff aktivieren",
+      "name": "AMD ReBAR driver key (unverified)",
+      "nameDE": "AMD ReBAR-Treiberschlüssel (nicht belegt)",
+      "description": "Writes a driver registry value. It does not establish ReBAR availability.",
+      "descriptionDE": "Schreibt einen Treiber-Registrywert. Die ReBAR-Verfügbarkeit wird nicht nachgewiesen.",
       "category": "gpu_amd_extended",
       "risk": "Fast",
       "recommendation": "Recommended",
@@ -366,8 +366,8 @@
       "undoCommand": "Remove-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}\\0000' -Name 'KMD_EnableLargeBar' -Force -EA SilentlyContinue",
       "probeCommand": "(Get-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}\\0000' -Name 'KMD_EnableLargeBar' -EA SilentlyContinue).KMD_EnableLargeBar -eq 1",
       "confidence": "Medium",
-      "why": "SAM/ReBAR improves performance 5-15% - requires BIOS support",
-      "whyDE": "SAM/ReBAR verbessert Leistung um 5-15% - erfordert BIOS-Unterstützung",
+      "why": "Writes a driver registry value. It does not establish ReBAR availability.",
+      "whyDE": "Schreibt einen Treiber-Registrywert. Die ReBAR-Verfügbarkeit wird nicht nachgewiesen.",
       "beginnerSafe": false
     },
     {

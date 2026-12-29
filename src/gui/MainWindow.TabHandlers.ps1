@@ -56,6 +56,7 @@
                 $checkbox.VerticalAlignment = "Center"
                 $checkbox.Margin = New-Object System.Windows.Thickness(0,0,10,0)
                 $checkbox.Tag = $app.WinGet
+                $checkbox.IsChecked = $script:SelectedApps.Contains($app.WinGet)
                 $checkbox.Add_Checked({ $script:SelectedApps.Add($this.Tag) | Out-Null })
                 $checkbox.Add_Unchecked({ $script:SelectedApps.Remove($this.Tag) | Out-Null })
                 [System.Windows.Controls.Grid]::SetColumn($checkbox, 0)
@@ -140,8 +141,8 @@
             $allApps = $catalog.Values | ForEach-Object { $_ } | Where-Object { $script:SelectedApps.Contains($_.WinGet) }
             
             $results = Install-TGFAppBatch -Apps $allApps -PreferredManager "WinGet"
-            $success = ($results | Where-Object { $_.Success }).Count
-            $failed = ($results | Where-Object { -not $_.Success }).Count
+            $success = @($results | Where-Object { $_.Success }).Count
+            $failed = @($results | Where-Object { -not $_.Success }).Count
             
             $controls['StatusText'].Text = "$success Apps installiert, $failed fehlgeschlagen"
             [System.Windows.MessageBox]::Show("Installation abgeschlossen:`n✅ $success erfolgreich`n❌ $failed fehlgeschlagen", "App Installation", "OK", "Information")
@@ -220,7 +221,8 @@
                     
                     try {
                         $results = Set-TGFDNSProvider -ProviderKey $providerKey -EnableDoH:$enableDoH
-                        $success = ($results | Where-Object { $_.Success }).Count
+                        $success = @($results | Where-Object { $_.Success }).Count
+                        if (-not $success) { throw $results.Error }
                         $controls['StatusText'].Text = "DNS auf $providerKey gesetzt ($success Adapter)"
                         $controls['CurrentDNSText'].Text = (Get-TGFDNSProviders)[$providerKey].Name
                         [System.Windows.MessageBox]::Show("DNS erfolgreich auf $providerKey gesetzt!", "DNS Konfiguration", "OK", "Information")
@@ -247,7 +249,7 @@
     if ($controls['BtnResetDNS']) {
         $controls['BtnResetDNS'].Add_Click({
             $controls['StatusText'].Text = "Setze DNS auf DHCP zurück..."
-            Reset-TGFDNSToDefault
+            try { Reset-TGFDNSToDefault } catch { $controls['StatusText'].Text = "DNS-Fehler: $_"; return }
             $controls['StatusText'].Text = "DNS auf DHCP zurückgesetzt"
             $controls['CurrentDNSText'].Text = "DHCP (Automatisch)"
             [System.Windows.MessageBox]::Show("DNS wurde auf automatisch (DHCP) zurückgesetzt.", "DNS Reset", "OK", "Information")
@@ -262,6 +264,7 @@
             $benchTab = $controls['MainTabControl'].Items | Where-Object { $_.Header -match "Benchmark" }
             if ($benchTab) {
                 $controls['MainTabControl'].SelectedItem = $benchTab
+                if ($controls['BtnDNSBenchmark2'].IsEnabled) { $controls['BtnDNSBenchmark2'].RaiseEvent([Windows.RoutedEventArgs]::new([Windows.Controls.Button]::ClickEvent)) }
             }
         })
     }
@@ -358,8 +361,8 @@
                 $this.Content = "Installiere..."
                 
                 $results = Install-TGFAllRuntimes
-                $success = ($results | Where-Object { $_.Success }).Count
-                $failed = ($results | Where-Object { -not $_.Success }).Count
+                $success = @($results | Where-Object { $_.Success }).Count
+                $failed = @($results | Where-Object { -not $_.Success }).Count
                 
                 $this.Content = "🚀 Alle Essential Runtimes installieren"
                 $this.IsEnabled = $true
@@ -377,19 +380,15 @@
     
     $script:PopulateTaskList = {
         param([string]$Filter = "All")
-        Write-Host "[DEBUG] PopulateTaskList called with filter: $Filter"
         $script:CurrentTaskFilter = $Filter
         
         if ($controls['TaskList']) {
-            Write-Host "[DEBUG] TaskList control found, clearing..."
             $controls['TaskList'].Items.Clear()
             $controls['StatusText'].Text = "Lade geplante Aufgaben..."
             
             try {
                 $tasks = Get-TGFScheduledTasks -Filter $Filter
-                Write-Host "[DEBUG] Got $($tasks.Count) tasks"
             } catch {
-                Write-Host "[DEBUG] Error getting tasks: $_"
                 $tasks = @()
             }
             
@@ -464,13 +463,42 @@
     
     if ($controls['BtnRefreshTasks']) { $controls['BtnRefreshTasks'].Add_Click({ & $script:PopulateTaskList $script:CurrentTaskFilter }) }
     
+    if ($controls['BtnDisableSelectedTasks']) {
+        $controls['BtnDisableSelectedTasks'].Add_Click({
+            $selected = @($controls['TaskList'].Items | ForEach-Object {
+                if ($_ -is [System.Windows.Controls.Border] -and $_.Child -is [System.Windows.Controls.Grid]) {
+                    $_.Child.Children | Where-Object { $_ -is [System.Windows.Controls.CheckBox] -and $_.IsChecked -and $_.Tag } | ForEach-Object { [string]$_.Tag }
+                }
+            })
+            if ($selected.Count -eq 0) { $controls['StatusText'].Text = 'Keine Aufgaben ausgewählt'; return }
+            $answer = [System.Windows.MessageBox]::Show("$($selected.Count) ausgewählte Aufgaben deaktivieren?`n`n$($selected -join "`n")", 'Aufgaben deaktivieren', 'YesNo', 'Warning')
+            if ($answer -ne 'Yes') { return }
+            $ok = 0; $errors = @()
+            foreach ($fullPath in $selected) {
+                try {
+                    $separator = $fullPath.LastIndexOf('\')
+                    if ($separator -lt 0 -or $separator -eq ($fullPath.Length - 1)) { throw "Ungültiger Aufgabenpfad: $fullPath" }
+                    $taskPath = $fullPath.Substring(0, $separator + 1)
+                    $taskName = $fullPath.Substring($separator + 1)
+                    $response = @(Set-TGFScheduledTaskState -TaskPath $taskPath -TaskName $taskName -Action Disable)
+                    $result = $response[-1]
+                    if (-not $result.Success) { throw $result.Message }
+                    $ok++
+                } catch { $errors += "$fullPath : $_" }
+            }
+            & $script:PopulateTaskList $script:CurrentTaskFilter
+            $controls['StatusText'].Text = "$ok Aufgaben deaktiviert, $($errors.Count) fehlgeschlagen"
+            if ($errors.Count) { [System.Windows.MessageBox]::Show(($errors -join "`n"), 'Fehler beim Deaktivieren', 'OK', 'Warning') | Out-Null }
+        })
+    }
+
     if ($controls['BtnDisableAllTelemetry']) {
         $controls['BtnDisableAllTelemetry'].Add_Click({
             $result = [System.Windows.MessageBox]::Show("Alle Telemetry-Tasks deaktivieren?`n`nDies blockiert Windows-Datenerfassung.", "Telemetry Tasks", "YesNo", "Question")
             if ($result -eq "Yes") {
                 $controls['StatusText'].Text = "Deaktiviere Telemetry Tasks..."
                 $results = Disable-TGFAllTelemetryTasks
-                $success = ($results | Where-Object { $_.Success }).Count
+                $success = @($results | Where-Object { $_.Success }).Count
                 $controls['StatusText'].Text = "$success Telemetry-Tasks deaktiviert"
                 & $script:PopulateTaskList "Telemetry"
             }
@@ -500,6 +528,10 @@
             $loadingText.Margin = New-Object System.Windows.Thickness(0,20,0,0)
             $controls['FirewallList'].Items.Add($loadingText)
             
+            if ($script:FWTimer) { $script:FWTimer.Stop() }
+            if ($script:FWJob -and (Get-Job -Id $script:FWJob.Id -ErrorAction SilentlyContinue)) {
+                Remove-Job -Job $script:FWJob -Force -ErrorAction SilentlyContinue
+            }
             # Start background job
             $script:FWJob = Start-Job -ScriptBlock {
                 param($filter)
@@ -611,55 +643,23 @@
         }
     }
     
-    # Auto-load Tasks when Refresh is clicked or first filter click
-    $script:TasksLoaded = $false
-    $script:FirewallLoaded = $false
-    
-    # Load tasks on first filter button click
-    $script:LoadTasksOnce = {
-        if (-not $script:TasksLoaded) {
-            $script:TasksLoaded = $true
-            & $script:PopulateTaskList "All"
-        }
-    }
-    
-    # Load firewall on first filter button click
-    $script:LoadFirewallOnce = {
-        if (-not $script:FirewallLoaded) {
-            $script:FirewallLoaded = $true
-            & $script:PopulateFirewallList "All"
-        }
-    }
-    
-    # Debug: Check if controls are found
-    Write-Host "[DEBUG] BtnTaskFilterAll: $($null -ne $controls['BtnTaskFilterAll'])"
-    Write-Host "[DEBUG] BtnFWFilterAll: $($null -ne $controls['BtnFWFilterAll'])"
-    Write-Host "[DEBUG] TaskList: $($null -ne $controls['TaskList'])"
-    Write-Host "[DEBUG] FirewallList: $($null -ne $controls['FirewallList'])"
-    
-    # Override filter buttons to also trigger initial load
     if ($controls['BtnTaskFilterAll']) { 
         $controls['BtnTaskFilterAll'].Add_Click({ 
-            Write-Host "[DEBUG] BtnTaskFilterAll clicked!"
-            & $script:LoadTasksOnce
             & $script:PopulateTaskList "All" 
         }) 
     }
     if ($controls['BtnTaskFilterTelemetry']) { 
         $controls['BtnTaskFilterTelemetry'].Add_Click({ 
-            & $script:LoadTasksOnce
             & $script:PopulateTaskList "Telemetry" 
         }) 
     }
     if ($controls['BtnTaskFilterMaint']) { 
         $controls['BtnTaskFilterMaint'].Add_Click({ 
-            & $script:LoadTasksOnce
             & $script:PopulateTaskList "Maintenance" 
         }) 
     }
     if ($controls['BtnTaskFilterMS']) { 
         $controls['BtnTaskFilterMS'].Add_Click({ 
-            & $script:LoadTasksOnce
             & $script:PopulateTaskList "Microsoft" 
         }) 
     }
@@ -667,25 +667,21 @@
     # Firewall filter buttons
     if ($controls['BtnFWFilterAll']) { 
         $controls['BtnFWFilterAll'].Add_Click({ 
-            & $script:LoadFirewallOnce
             & $script:PopulateFirewallList "All" 
         }) 
     }
     if ($controls['BtnFWFilterGaming']) { 
         $controls['BtnFWFilterGaming'].Add_Click({ 
-            & $script:LoadFirewallOnce
             & $script:PopulateFirewallList "Gaming" 
         }) 
     }
     if ($controls['BtnFWFilterTelemetry']) { 
         $controls['BtnFWFilterTelemetry'].Add_Click({ 
-            & $script:LoadFirewallOnce
             & $script:PopulateFirewallList "Telemetry" 
         }) 
     }
     if ($controls['BtnFWFilterBlocked']) { 
         $controls['BtnFWFilterBlocked'].Add_Click({ 
-            & $script:LoadFirewallOnce
             & $script:PopulateFirewallList "Blocked" 
         }) 
     }
@@ -696,13 +692,70 @@
             if ($result -eq "Yes") {
                 $controls['StatusText'].Text = "Füge Telemetry-Blocker hinzu..."
                 $results = Add-TGFTelemetryBlockRules
-                $success = ($results | Where-Object { $_.Success }).Count
+                $success = @($results | Where-Object { $_.Success }).Count
                 $controls['StatusText'].Text = "$success Blocker-Regeln hinzugefügt"
                 & $script:PopulateFirewallList "Blocked"
             }
         })
     }
     
+    if ($controls['BtnAddCustomRule']) {
+        $controls['BtnAddCustomRule'].Add_Click({
+            Add-Type -AssemblyName Microsoft.VisualBasic
+            $name = [Microsoft.VisualBasic.Interaction]::InputBox('Name der Regel:', 'Ausgehende Programmverbindung blockieren')
+            if ([string]::IsNullOrWhiteSpace($name)) { return }
+            $program = [Microsoft.VisualBasic.Interaction]::InputBox('Vollständiger Pfad zur EXE:', 'Ausgehende Programmverbindung blockieren')
+            if ([string]::IsNullOrWhiteSpace($program)) { return }
+            if (-not (Test-Path -LiteralPath $program -PathType Leaf) -or [IO.Path]::GetExtension($program) -ine '.exe') {
+                $controls['StatusText'].Text = 'Bitte eine vorhandene EXE-Datei angeben'; return
+            }
+            $answer = [System.Windows.MessageBox]::Show("Ausgehende Verbindungen dieses Programms blockieren?`n`n$name`n$program", 'Firewall-Regel erstellen', 'YesNo', 'Warning')
+            if ($answer -ne 'Yes') { return }
+            try {
+                $response = @(New-TGFFirewallRule -DisplayName $name -Direction Outbound -Action Block -Program $program -Protocol 'Any')
+                $result = $response[-1]
+                if (-not $result.Success) { throw $result.Message }
+                & $script:PopulateFirewallList $script:CurrentFWFilter
+                $controls['StatusText'].Text = 'Firewall-Regel erstellt'
+            } catch { $controls['StatusText'].Text = "Firewall-Fehler: $_" }
+        })
+    }
+
+    $script:GetSelectedFirewallRule = {
+        $item = $controls['FirewallList'].SelectedItem
+        $name = if ($item) { [string]$item.Tag } else { '' }
+        if (-not $name -or [System.Management.Automation.WildcardPattern]::ContainsWildcardCharacters($name)) { throw 'Bitte eine eindeutig identifizierbare Regel auswählen.' }
+        $matches = @(Get-NetFirewallRule -Name $name -ErrorAction Stop | Where-Object { $_.Name -ceq $name })
+        if ($matches.Count -ne 1) { throw 'Die ausgewählte Regel ist nicht mehr eindeutig vorhanden.' }
+        return $matches[0]
+    }
+    if ($controls['BtnToggleRule']) {
+        $controls['BtnToggleRule'].Add_Click({
+            try {
+                $rule = & $script:GetSelectedFirewallRule
+                $action = if ($rule.Enabled.ToString() -eq 'True') { 'Disable' } else { 'Enable' }
+                $verb = if ($action -eq 'Disable') { 'deaktivieren' } else { 'aktivieren' }
+                if ([System.Windows.MessageBox]::Show("Firewall-Regel '$($rule.DisplayName)' $verb?", 'Firewall-Regel', 'YesNo', 'Warning') -ne 'Yes') { return }
+                $result = Set-TGFFirewallRuleState -Name $rule.Name -Action $action
+                if (-not $result.Success) { throw $result.Message }
+                & $script:PopulateFirewallList $script:CurrentFWFilter
+                $controls['StatusText'].Text = "Firewall-Regel: $verb erfolgreich"
+            } catch { $controls['StatusText'].Text = "Firewall-Fehler: $_" }
+        })
+    }
+    if ($controls['BtnDeleteRule']) {
+        $controls['BtnDeleteRule'].Add_Click({
+            try {
+                $rule = & $script:GetSelectedFirewallRule
+                if ([System.Windows.MessageBox]::Show("Firewall-Regel '$($rule.DisplayName)' dauerhaft löschen?", 'Firewall-Regel löschen', 'YesNo', 'Warning') -ne 'Yes') { return }
+                $result = Remove-TGFFirewallRule -Name $rule.Name
+                if (-not $result.Success) { throw $result.Message }
+                & $script:PopulateFirewallList $script:CurrentFWFilter
+                $controls['StatusText'].Text = 'Firewall-Regel gelöscht'
+            } catch { $controls['StatusText'].Text = "Firewall-Fehler: $_" }
+        })
+    }
+
     # ═══════════════════════════════════════════════════════════════════════════════
     # POWER PLAN TAB HANDLERS
     # ═══════════════════════════════════════════════════════════════════════════════
@@ -712,7 +765,11 @@
             $controls['StatusText'].Text = "Erstelle Ultra Performance Plan..."
             $result = New-TGFPowerPlan -PresetName "TGF-UltraPerformance"
             if ($result.Success) {
-                Set-TGFActivePowerPlan -GUID $result.GUID
+                $activation = Set-TGFActivePowerPlan -GUID $result.GUID
+                if (-not $activation.Success) {
+                    $controls['StatusText'].Text = "Energieplan erstellt, Aktivierung fehlgeschlagen: $($activation.Message)"
+                    return
+                }
                 $controls['StatusText'].Text = "Ultra Performance Plan erstellt und aktiviert!"
                 [System.Windows.MessageBox]::Show("Power Plan '$($result.Name)' wurde erstellt und aktiviert!", "Power Plan", "OK", "Information")
             } else {
@@ -726,7 +783,11 @@
             $controls['StatusText'].Text = "Erstelle Low Latency Plan..."
             $result = New-TGFPowerPlan -PresetName "TGF-LowLatency"
             if ($result.Success) {
-                Set-TGFActivePowerPlan -GUID $result.GUID
+                $activation = Set-TGFActivePowerPlan -GUID $result.GUID
+                if (-not $activation.Success) {
+                    $controls['StatusText'].Text = "Energieplan erstellt, Aktivierung fehlgeschlagen: $($activation.Message)"
+                    return
+                }
                 $controls['StatusText'].Text = "Low Latency Plan erstellt und aktiviert!"
                 [System.Windows.MessageBox]::Show("Power Plan '$($result.Name)' wurde erstellt und aktiviert!", "Power Plan", "OK", "Information")
             } else {
@@ -740,7 +801,11 @@
             $controls['StatusText'].Text = "Erstelle Balanced Gaming Plan..."
             $result = New-TGFPowerPlan -PresetName "TGF-Balanced"
             if ($result.Success) {
-                Set-TGFActivePowerPlan -GUID $result.GUID
+                $activation = Set-TGFActivePowerPlan -GUID $result.GUID
+                if (-not $activation.Success) {
+                    $controls['StatusText'].Text = "Energieplan erstellt, Aktivierung fehlgeschlagen: $($activation.Message)"
+                    return
+                }
                 $controls['StatusText'].Text = "Balanced Gaming Plan erstellt und aktiviert!"
                 [System.Windows.MessageBox]::Show("Power Plan '$($result.Name)' wurde erstellt und aktiviert!", "Power Plan", "OK", "Information")
             } else {
@@ -754,7 +819,11 @@
             $controls['StatusText'].Text = "Erstelle Streaming Plan..."
             $result = New-TGFPowerPlan -PresetName "TGF-Streaming"
             if ($result.Success) {
-                Set-TGFActivePowerPlan -GUID $result.GUID
+                $activation = Set-TGFActivePowerPlan -GUID $result.GUID
+                if (-not $activation.Success) {
+                    $controls['StatusText'].Text = "Energieplan erstellt, Aktivierung fehlgeschlagen: $($activation.Message)"
+                    return
+                }
                 $controls['StatusText'].Text = "Streaming Plan erstellt und aktiviert!"
                 [System.Windows.MessageBox]::Show("Power Plan '$($result.Name)' wurde erstellt und aktiviert!", "Power Plan", "OK", "Information")
             } else {
@@ -815,7 +884,7 @@
                 $scoreBar.Maximum = 100
                 $scoreBar.Height = 8
                 $scoreBar.Margin = New-Object System.Windows.Thickness(0,10,0,5)
-                $scoreBar.Foreground = if ($nic.ScorePercent -ge 80) { $script:BrushConverter.ConvertFromString("#22c55e") } elseif ($nic.ScorePercent -ge 50) { $script:BrushConverter.ConvertFromString("#eab308") } else { $script:BrushConverter.ConvertFromString("#ef4444") }
+                $scoreBar.Foreground = $script:BrushConverter.ConvertFromString("#a78bfa")
                 
                 $statusText = New-Object System.Windows.Controls.TextBlock
                 $statusText.Text = "$($nic.Status) ($($nic.Score))"
@@ -869,8 +938,7 @@
                 }
                 
                 # Step 2: Show detected NIC and ask for confirmation
-                $scoreColor = if ($activeNIC.Score -ge 80) { "🟢" } elseif ($activeNIC.Score -ge 50) { "🟡" } else { "🔴" }
-                $issueList = if ($activeNIC.Issues.Count -gt 0) { "`n`nProbleme gefunden:`n• " + ($activeNIC.Issues -join "`n• ") } else { "" }
+                $issueList = ""
                 
                 $msg = "🚀 AUTO-TUNE READY`n`n"
                 $msg += "Erkannter Adapter:`n"
@@ -880,18 +948,24 @@
                 $msg += "⚡ Speed: $($activeNIC.Speed)`n"
                 $msg += "🌐 IP: $($activeNIC.IPAddress)`n"
                 $msg += "🚪 Gateway: $($activeNIC.Gateway)`n"
-                $msg += "$scoreColor Score: $($activeNIC.Score)/100"
+                $msg += "Treiberangaben erfasst: $($activeNIC.Score) %. Keine Leistungsbewertung."
                 $msg += $issueList
                 $msg += "`n`n━━━━━━━━━━━━━━━━━━━━━━━━━━━━`n"
-                $msg += "Backup wird automatisch erstellt.`n`nJetzt optimieren?"
+                $dryRun=[bool]$controls['ChkNICDryRun'].IsChecked
+                $msg += if($dryRun){'Vorschau ohne Änderungen anzeigen?'}else{'Eine Adaptersicherung wird erstellt. Verbindung kann unterbrochen werden. Fortfahren?'}
                 
-                $result = [System.Windows.MessageBox]::Show($msg, "Auto-Tune", "YesNo", "Question")
+                $result = [System.Windows.MessageBox]::Show($msg, "Auto-Tune", "YesNo", "Question", "No")
                 
                 if ($result -eq "Yes") {
                     $controls['StatusText'].Text = "⚡ Auto-Tune: $($activeNIC.Name)..."
                     
                     # Step 3: Run Auto-Tune
-                    $tuneResult = Invoke-TGFAutoTune
+                    $tuneResult = Invoke-TGFAutoTune -DryRun:$dryRun -ExpectedGuid $activeNIC.InterfaceGuid
+                    if($dryRun -and $tuneResult.Success){
+                        $controls['StatusText'].Text="Vorschau · $($tuneResult.Changes.Count) geplante Änderungen"
+                        [void][Windows.MessageBox]::Show(($tuneResult.Changes -join [Environment]::NewLine),'Auto-Tune · Vorschau')
+                        return
+                    }
                     
                     if ($tuneResult.Success) {
                         $changeCount = $tuneResult.Changes.Count
@@ -921,62 +995,38 @@
         })
     }
     
-    if ($controls['BtnNICTuneNormal']) {
-        $controls['BtnNICTuneNormal'].Add_Click({
-            $dryRun = $controls['ChkNICDryRun'].IsChecked
-            $controls['StatusText'].Text = "Führe Standard NIC Tuning durch..."
-            $results = Invoke-TGFUltraNICTuning -DryRun:$dryRun
-            $totalChanges = ($results | ForEach-Object { $_.Changes.Count } | Measure-Object -Sum).Sum
-            $controls['StatusText'].Text = if ($dryRun) { "[DRY-RUN] $totalChanges Änderungen würden vorgenommen" } else { "$totalChanges NIC-Optimierungen angewendet" }
-            & $script:PopulateNICStatus
-        })
-    }
-    
-    if ($controls['BtnNICTuneAggressive']) {
-        $controls['BtnNICTuneAggressive'].Add_Click({
-            $result = [System.Windows.MessageBox]::Show("Ultra Instinct NIC Tuning anwenden?`n`nDies wendet aggressive Low-Latency Einstellungen an:`n• Alle Offloads deaktiviert`n• Nagle's Algorithm deaktiviert`n• RSS CPU Affinity optimiert`n• QoS deaktiviert`n`nKann bei einigen NICs Probleme verursachen.", "Ultra Instinct Tuning", "YesNo", "Warning")
-            if ($result -eq "Yes") {
-                $dryRun = $controls['ChkNICDryRun'].IsChecked
-                $controls['StatusText'].Text = "Führe Ultra Instinct NIC Tuning durch..."
-                $results = Invoke-TGFUltraNICTuning -Aggressive -DryRun:$dryRun
-                $totalChanges = ($results | ForEach-Object { $_.Changes.Count } | Measure-Object -Sum).Sum
-                $controls['StatusText'].Text = if ($dryRun) { "[DRY-RUN] $totalChanges aggressive Änderungen" } else { "🔥 Ultra Instinct: $totalChanges Optimierungen!" }
-                & $script:PopulateNICStatus
-                if (-not $dryRun) {
-                    [System.Windows.MessageBox]::Show("Ultra Instinct NIC Tuning abgeschlossen!`n`n$totalChanges Optimierungen angewendet.`n`nFür volle Wirkung: Netzwerkadapter neu starten oder PC rebooten.", "Ultra Instinct", "OK", "Information")
+    foreach($key in 'BtnNICTuneNormal','BtnNICTuneAggressive') {
+        if (-not $controls[$key]) {continue}
+        $controls[$key].Add_Click({
+            try {
+                $aggressive=$this.Name -eq 'BtnNICTuneAggressive'
+                $dryRun=[bool]$controls['ChkNICDryRun'].IsChecked
+                $adapter=Get-TGFRequiredPhysicalAdapter
+                if(-not $dryRun){
+                    $message="Adapter $($adapter.Name) sichern und Treiber- sowie TCP-Einstellungen ändern? Die Verbindung kann abbrechen."
+                    if($aggressive){$message+=' Zusätzlich werden RSC und QoS deaktiviert. Die Sicherung erfasst diese beiden Optionen nicht vollständig.'}
+                    if([Windows.MessageBox]::Show($message,'Netzwerkadapter','YesNo','Warning','No') -ne 'Yes'){return}
                 }
-            }
+                $r=Invoke-TGFAutoTune -Aggressive:$aggressive -DryRun:$dryRun -ExpectedGuid $adapter.InterfaceGuid
+                if(-not $r.Success){throw $r.Error}
+                $controls['StatusText'].Text=if($dryRun){"Vorschau · $($r.Changes.Count) geplante Änderungen"}else{"$($r.Changes.Count) Änderungen · Sicherung $($r.BackupPath)"}
+                & $script:PopulateNICStatus
+            } catch { $controls['StatusText'].Text="Adapteränderung nicht abgeschlossen. $_" }
         })
     }
-    
+
     # 🔥 HARDCORE 10GbE NIC Tuning
     if ($controls['BtnNICHardcore']) {
         $controls['BtnNICHardcore'].Add_Click({
             $result = [System.Windows.MessageBox]::Show(
-                "🔥 HARDCORE 10GbE Kernel-Level Optimierung`n`n" +
-                "Dies wendet tiefgreifende Kernel-Tweaks an:`n`n" +
-                "SYSTEM:`n" +
-                "• WFP Stealth Mode deaktivieren`n" +
-                "• Network Throttling deaktivieren`n" +
-                "• SystemResponsiveness auf 0`n`n" +
-                "TCP STACK:`n" +
-                "• Autotuning = experimental (>16MB Windows)`n" +
-                "• Scaling Heuristics deaktivieren`n" +
-                "• ECN aktivieren (für DCTCP)`n" +
-                "• DCA/DDIO aktivieren`n" +
-                "• RSS, Timestamps aktivieren`n`n" +
-                "PER-INTERFACE:`n" +
-                "• TcpAckFrequency = 1 (ACK pro Paket)`n" +
-                "• TcpDelAckTicks = 0 (kein Delay)`n" +
-                "• TCPNoDelay = 1 (Nagle aus)`n`n" +
-                "HARDWARE:`n" +
-                "• Receive/Transmit Descriptors maximieren`n" +
-                "• PacketDirect aktivieren (falls verfügbar)`n`n" +
-                "⚠️ NUR für 10GbE oder High-Performance Netzwerke!`n" +
+                "Erweiterte Einstellungen für den aktiven physischen Adapter`n`n" +
+                "Vor dem Schreiben wird der Adapter gesichert. Das Werkzeug ändert TCP-Bestätigungen und verfügbare Empfangs- und Sendepuffer.`n`n" +
+                "Globale TCP-Einstellungen, Firewall und Multimedia-Planung bleiben unverändert. Adapteränderungen können die Verbindung unterbrechen und müssen nicht schneller sein.`n`n" +
                 "Fortfahren?",
-                "🔥 HARDCORE 10GbE",
+                "Erweiterte Adapteroptionen",
                 "YesNo",
-                "Warning"
+                "Warning",
+                "No"
             )
             
             if ($result -eq "Yes") {
@@ -999,7 +1049,7 @@
                         if ($dryRun) {
                             $controls['StatusText'].Text = "[DRY-RUN] $totalTweaks Hardcore-Tweaks würden angewendet"
                         } else {
-                            $controls['StatusText'].Text = "🔥 HARDCORE: $totalTweaks Kernel-Tweaks angewendet!"
+                            $controls['StatusText'].Text = "🔥 HARDCORE: $totalTweaks Adapteränderungen angewendet."
                         }
                         
                         $detailMsg = "🔥 HARDCORE 10GbE Tuning " + $(if ($dryRun) { "(DRY-RUN)" } else { "ABGESCHLOSSEN" }) + "!`n`n"
@@ -1011,7 +1061,7 @@
                         }
                         
                         if (-not $dryRun) {
-                            $detailMsg += "⚠️ WICHTIG: Für volle Wirkung PC neustarten!"
+                            $detailMsg += "Adaptersicherung · $($hardcoreResult.BackupPath)"
                         }
                         
                         [System.Windows.MessageBox]::Show($detailMsg, "HARDCORE 10GbE", "OK", "Information")
@@ -1038,7 +1088,7 @@
                 $reportText += "Adapter: $($nic.Adapter)`n"
                 $reportText += "Vendor: $($nic.Vendor)`n"
                 $reportText += "Speed: $($nic.Speed)`n"
-                $reportText += "Score: $($nic.Score) - $($nic.Status)`n"
+                $reportText += "$($nic.Status): $($nic.Score)`n"
                 if ($nic.Issues.Count -gt 0) {
                     $reportText += "Issues:`n"
                     foreach ($issue in $nic.Issues) { $reportText += "  - $issue`n" }
@@ -1414,116 +1464,13 @@
     
     if ($controls['BtnApplyAllHardcore']) {
         $controls['BtnApplyAllHardcore'].Add_Click({
-            # Get all hardcore tweaks from catalog
-            $hardcoreTweaks = @()
-            try {
-                $catalog = Get-TGFTweakCatalog
-                $hardcoreTweaks = @($catalog | Where-Object { $_.Category -match "hardcore" })
-            } catch { 
-                Write-Warning "Failed to load hardcore tweaks: $_"
-            }
-            
-            # Build detailed tweak list
-            $isDE = $script:Settings.language -eq "de"
-            $tweakList = ""
-            $kernelCount = 0
-            $securityCount = 0
-            
-            foreach ($tweak in $hardcoreTweaks) {
-                $name = if ($isDE -and $tweak.nameDE) { $tweak.nameDE } else { $tweak.name }
-                $risk = $tweak.risk
-                $riskIcon = switch ($risk) { "Fast" { "🟢" } "Medium" { "🟡" } "Slow" { "🔴" } default { "⚪" } }
-                $tweakList += "$riskIcon $name`n"
-                if ($tweak.category -eq "hardcore_kernel") { $kernelCount++ } else { $securityCount++ }
-            }
-            
-            $warningTitle = if ($isDE) { "☢️ HARDCORE MODUS - WARNUNG!" } else { "☢️ HARDCORE MODE - WARNING!" }
-            $warningMsg = if ($isDE) {
-                "⚠️ ACHTUNG: GEFÄHRLICHE OPERATION! ⚠️`n`n" +
-                "Dies wird $($hardcoreTweaks.Count) HARDCORE-TWEAKS anwenden:`n" +
-                "• $kernelCount Kernel-Optimierungen`n" +
-                "• $securityCount Sicherheits-/BCD-Änderungen`n`n" +
-                "═══════════════════════════════════`n" +
-                "ENTHALTENE TWEAKS:`n" +
-                "═══════════════════════════════════`n" +
-                "$tweakList`n" +
-                "═══════════════════════════════════`n`n" +
-                "⚠️ RISIKEN:`n" +
-                "• System kann instabil werden`n" +
-                "• Spectre/Meltdown Schutz wird DEAKTIVIERT`n" +
-                "• VBS/HVCI wird DEAKTIVIERT`n" +
-                "• Einige Tweaks können Boot-Probleme verursachen`n" +
-                "• NUR für isolierte Gaming-Systeme empfohlen`n`n" +
-                "✅ VORAUSSETZUNGEN:`n" +
-                "• Vollständiges System-Backup erstellt`n" +
-                "• Wiederherstellungspunkt vorhanden`n" +
-                "• BIOS-Zugang für Notfall verfügbar`n`n" +
-                "Bist du ABSOLUT SICHER?"
-            } else {
-                "⚠️ WARNING: DANGEROUS OPERATION! ⚠️`n`n" +
-                "This will apply $($hardcoreTweaks.Count) HARDCORE TWEAKS:`n" +
-                "• $kernelCount Kernel optimizations`n" +
-                "• $securityCount Security/BCD modifications`n`n" +
-                "═══════════════════════════════════`n" +
-                "INCLUDED TWEAKS:`n" +
-                "═══════════════════════════════════`n" +
-                "$tweakList`n" +
-                "═══════════════════════════════════`n`n" +
-                "⚠️ RISKS:`n" +
-                "• System may become unstable`n" +
-                "• Spectre/Meltdown protection DISABLED`n" +
-                "• VBS/HVCI will be DISABLED`n" +
-                "• Some tweaks may cause boot issues`n" +
-                "• ONLY recommended for isolated gaming systems`n`n" +
-                "✅ PREREQUISITES:`n" +
-                "• Full system backup created`n" +
-                "• Restore point available`n" +
-                "• BIOS access for emergency available`n`n" +
-                "Are you ABSOLUTELY SURE?"
-            }
-            
-            $result = [System.Windows.MessageBox]::Show($warningMsg, $warningTitle, [System.Windows.MessageBoxButton]::YesNo, [System.Windows.MessageBoxImage]::Warning)
-            
-            if ($result -eq [System.Windows.MessageBoxResult]::Yes) {
-                # Second confirmation
-                $confirm2 = if ($isDE) {
-                    "LETZTE WARNUNG!`n`nDiese Änderungen können NICHT automatisch rückgängig gemacht werden!`n`nTippe 'HARDCORE' ein um fortzufahren:"
-                } else {
-                    "FINAL WARNING!`n`nThese changes CANNOT be automatically undone!`n`nType 'HARDCORE' to proceed:"
-                }
-                
-                # Use InputBox workaround
-                Add-Type -AssemblyName Microsoft.VisualBasic
-                $confirmInput = [Microsoft.VisualBasic.Interaction]::InputBox($confirm2, $warningTitle, "")
-                
-                if ($confirmInput -eq "HARDCORE") {
-                    $controls['StatusText'].Text = if ($isDE) { "Wende Hardcore-Tweaks an..." } else { "Applying hardcore tweaks..." }
-                    $applied = 0
-                    $failed = 0
-                    
-                    foreach ($tweak in $hardcoreTweaks) {
-                        try {
-                            $script:TweakEngine.ApplyTweak($tweak.Id)
-                            $applied++
-                        } catch { 
-                            $failed++
-                        }
-                    }
-                    
-                    $doneMsg = if ($isDE) {
-                        "$applied Hardcore-Tweaks angewendet.`n$failed fehlgeschlagen.`n`nBitte NEUSTARTEN für Änderungen!"
-                    } else {
-                        "$applied hardcore tweaks applied.`n$failed failed.`n`nPlease REBOOT for changes to take effect!"
-                    }
-                    $controls['StatusText'].Text = if ($isDE) { "$applied Tweaks angewendet. NEUSTART ERFORDERLICH!" } else { "$applied tweaks applied. REBOOT REQUIRED!" }
-                    [System.Windows.MessageBox]::Show($doneMsg, "Complete", "OK", "Information")
-                } else {
-                    $controls['StatusText'].Text = if ($isDE) { "Hardcore-Modus abgebrochen." } else { "Hardcore mode cancelled."  }
-                }
-            }
+            $items = @(Get-TGFTweakCatalog | Where-Object { $_.Category -match 'hardcore' })
+            $lines = foreach ($item in $items) { "[$($item.Risk)] $($item.Id)  $($item.NameDE)" }
+            $controls['HardcoreReportText'].Text = (@('Experimentelle Änderungen einzeln im Katalog prüfen. Keine Änderungen durchgeführt.','') + $lines) -join [Environment]::NewLine
+            $controls['StatusText'].Text = "$($items.Count) Einträge geprüft"
         })
     }
-    
+
     if ($controls['BtnApplyAffinity']) {
         $controls['BtnApplyAffinity'].Add_Click({
             # AffinityAutoApply already loaded at startup
@@ -1594,7 +1541,7 @@
     
     if ($controls['BtnDPCLatencyCheck']) {
         $controls['BtnDPCLatencyCheck'].Add_Click({
-            $controls['StatusText'].Text = "Running DPC Latency Test (10 samples)..."
+            $controls['StatusText'].Text = "Measuring sleep scheduling jitter (10 samples)..."
             $controls['DPCLatencyRating'].Text = "Rating: Testing..."
             
             $Window.Dispatcher.BeginInvoke([Action]{
@@ -1615,12 +1562,12 @@
                     $controls['DPCInterrupts'].Text = "Interrupts/s: $($result.InterruptsPerSec)"
                     
                     if ($result.Issues.Count -gt 0) {
-                        $controls['StatusText'].Text = "DPC Test: $($result.Issues -join '; ')"
+                        $controls['StatusText'].Text = "Sleep jitter: $($result.Issues -join '; ')"
                     } else {
-                        $controls['StatusText'].Text = "DPC Latency Test complete - $($result.Rating)"
+                        $controls['StatusText'].Text = "Sleep jitter measurement complete - $($result.Rating)"
                     }
                 } catch {
-                    $controls['StatusText'].Text = "DPC Test Error: $_"
+                    $controls['StatusText'].Text = "Sleep jitter error: $_"
                 }
             }, [System.Windows.Threading.DispatcherPriority]::Background)
         })
@@ -1704,7 +1651,7 @@
     # Helper function to refresh custom profiles list
     $script:RefreshCustomProfiles = {
         try {
-            $customProfiles = Get-TGFCustomProfiles
+            $customProfiles = @(Get-TGFCustomProfiles)
             if ($controls['CustomProfilesList']) {
                 $controls['CustomProfilesList'].ItemsSource = $customProfiles
             }
@@ -1773,7 +1720,7 @@
                         
                         if ($applyNow -eq [System.Windows.MessageBoxResult]::Yes) {
                             $applyResult = Invoke-TGFProfileFromData -ProfileData $result.Profile
-                            $controls['StatusText'].Text = if ($isDE) { "$($applyResult.SuccessCount) Tweaks angewendet" } else { "$($applyResult.SuccessCount) tweaks applied" }
+                            $controls['StatusText'].Text = "$($applyResult.SuccessCount) OK, $($applyResult.FailCount) failed, $($applyResult.SkippedCount) skipped"
                         } else {
                             $controls['StatusText'].Text = if ($isDE) { "Profil importiert (nicht angewendet)" } else { "Profile imported (not applied)" }
                         }
@@ -1791,16 +1738,65 @@
     
     if ($controls['BtnCreateNewProfile']) {
         $controls['BtnCreateNewProfile'].Add_Click({
-            $isDE = $script:Settings.language -eq "de"
-            $msg = if ($isDE) {
-                "Um ein neues Profil zu erstellen:`n`n1. Gehe zum Tweaks Tab`n2. Wähle die gewünschten Tweaks aus`n3. Wende sie an`n4. Komme hierher zurück und klicke 'Aktuelles exportieren'"
-            } else {
-                "To create a new profile:`n`n1. Go to Tweaks tab`n2. Select desired tweaks`n3. Apply them`n4. Come back here and click 'Export current'"
-            }
-            [System.Windows.MessageBox]::Show($msg, $(if ($isDE) { "Neues Profil erstellen" } else { "Create New Profile" }), "OK", "Information")
+            try {
+                $ids = @(foreach ($row in $controls['TweakList'].Items) {
+                    $cb = Get-TweakCheckBox $row
+                    if ($cb.IsEnabled -and $cb.IsChecked -and $row.Visibility -eq 'Visible') { $cb.Tag }
+                })
+                if (-not $ids.Count) { throw 'Zuerst Tweaks auswählen.' }
+                Add-Type -AssemblyName Microsoft.VisualBasic
+                $name = [Microsoft.VisualBasic.Interaction]::InputBox('Name der Auswahl', 'Als Profil speichern')
+                if ([string]::IsNullOrWhiteSpace($name)) { return }
+                $created = New-TGFCustomProfile -Name $name -TweakIds $ids
+                & $script:RefreshCustomProfiles
+                $controls['StatusText'].Text = "Gespeichert unter Eigene Profile: $($created.Profile.name)"
+            } catch { $controls['StatusText'].Text = "Profil nicht gespeichert. $_" }
         })
     }
-    
+
+    if ($controls['CustomProfilesList']) {
+        $controls['CustomProfilesList'].AddHandler([Windows.Controls.Button]::ClickEvent, [Windows.RoutedEventHandler]{
+            param($sender, $eventArgs)
+            $button = $eventArgs.OriginalSource
+            if ($button -isnot [Windows.Controls.Button]) { return }
+            $item = $button.DataContext
+            try {
+                $file = Get-Item -LiteralPath $item.Path -ErrorAction Stop
+                if ($file.DirectoryName -ne $script:CustomProfilesPath -or $file.Extension -ne '.json' -or
+                    ($file.Attributes -band [IO.FileAttributes]::ReparsePoint)) { throw 'Ungültige Profildatei.' }
+                $data = Get-Content -LiteralPath $file.FullName -Raw -Encoding UTF8 | ConvertFrom-TGFProfileJson
+                if ($data.id -ne $item.Id) { throw 'Profil hat sich geändert. Bitte aktualisieren.' }
+                switch ($button.CommandParameter) {
+                    'Apply' {
+                        $message = @($item.Name, '', ($data.tweaks -join ', '), '', 'Profil anwenden?') -join [Environment]::NewLine
+                        if ([Windows.MessageBox]::Show($message,'Profil prüfen','YesNo','Question','No') -ne 'Yes') { return }
+                        $outcome = Invoke-TGFProfileFromData -ProfileData $data
+                        if ($outcome.Success) { $null = Set-TGFActiveProfile -ProfileData $data }
+                        $controls['StatusText'].Text = "$($outcome.SuccessCount) angewendet, $($outcome.FailCount) Fehler, $($outcome.SkippedCount) übersprungen"
+                        Update-TweakCounters
+                    }
+                    'Export' {
+                        $dialog = New-Object Microsoft.Win32.SaveFileDialog
+                        $dialog.Filter = 'TGF Profil (*.json)|*.json'
+                        $dialog.FileName = $file.Name
+                        if (-not $dialog.ShowDialog()) { return }
+                        if ($dialog.FileName -eq $file.FullName) { throw 'Anderen Speicherort auswählen.' }
+                        # Only share settings and their name, not local network, hardware or account details.
+                        @{ name = $data.name; tweaks = @($data.tweaks); formatVersion = 2 } |
+                            ConvertTo-Json -Depth 4 | Set-Content -LiteralPath $dialog.FileName -Encoding UTF8 -ErrorAction Stop
+                        $controls['StatusText'].Text = 'Profil exportiert'
+                    }
+                    'Delete' {
+                        if ([Windows.MessageBox]::Show("Profil '$($item.Name)' löschen? Die Windows-Einstellungen bleiben unverändert.",'Profil entfernen','YesNo','Warning','No') -ne 'Yes') { return }
+                        Remove-Item -LiteralPath $file.FullName -ErrorAction Stop
+                        $controls['StatusText'].Text = 'Profil entfernt'
+                    }
+                }
+                & $script:RefreshCustomProfiles
+            } catch { $controls['StatusText'].Text = "Profilfehler: $_" }
+        })
+    }
+
     if ($controls['BtnRefreshCustomProfiles']) {
         $controls['BtnRefreshCustomProfiles'].Add_Click({
             & $script:RefreshCustomProfiles

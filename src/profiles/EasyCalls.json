@@ -1,0 +1,30 @@
+{
+  "id": "EasyCalls",
+  "name": "Video calls",
+  "nameDE": "Videokonferenzen",
+  "description": "Keep program volume steady during calls and silence notification sounds.",
+  "descriptionDE": "Die Lautstärke anderer Programme bleibt bei Anrufen erhalten. Hinweistöne sind aus.",
+  "goalDE": "Ich möchte beim Telefonieren den Rest weiter hören.",
+  "category": "guided",
+  "riskLevel": "Safe",
+  "targetAudience": "beginner",
+  "guided": true,
+  "estimatedTime": "< 1 min",
+  "requiresReboot": false,
+  "author": "TheGeekFreaks",
+  "version": "5.0.0",
+  "tweaks": [
+    "TGF-AUD-006-AUDIO-EXTENDED",
+    "TGF-NOT-003",
+    "TGF-NOT-002"
+  ],
+  "excludedTweaks": [],
+  "preApplyChecks": [
+    "isAdmin"
+  ],
+  "postApplyActions": [],
+  "tags": [
+    "guided",
+    "beginner"
+  ]
+}

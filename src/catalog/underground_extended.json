@@ -511,13 +511,13 @@
     },
     {
       "id": "TGF-UGX-019",
-      "name": "Disable AMD Crash Defender",
-      "nameDE": "AMD Crash Defender deaktivieren",
-      "description": "Disable AMD Crash Defender service",
-      "descriptionDE": "AMD Crash Defender Dienst deaktivieren",
+      "name": "Check driver recovery in AMD Software",
+      "nameDE": "AMD Crash Defender prüfen",
+      "description": "Check driver recovery in AMD Software.",
+      "descriptionDE": "Die Treiberversion und Wiederherstellung in AMD Software prüfen.",
       "category": "underground_extended",
       "risk": "Fast",
-      "recommendation": "Recommended",
+      "recommendation": "Verify",
       "tags": [
         "amd",
         "crash",
@@ -529,23 +529,23 @@
         "LTSC"
       ],
       "requiresReboot": false,
-      "applyCommand": "Stop-Service -Name 'AMD Crash Defender Service' -Force -EA SilentlyContinue; Set-Service -Name 'AMD Crash Defender Service' -StartupType Disabled -EA SilentlyContinue",
-      "undoCommand": "Set-Service -Name 'AMD Crash Defender Service' -StartupType Automatic -EA SilentlyContinue",
-      "probeCommand": "(Get-Service -Name 'AMD Crash Defender Service' -EA SilentlyContinue).StartType -eq 'Disabled'",
+      "applyCommand": "Write-Host 'Die Treiberversion und Wiederherstellung in AMD Software prüfen.'",
+      "undoCommand": "Write-Host 'Manual Windows setting'",
+      "probeCommand": "$false",
       "confidence": "High",
-      "why": "AMD crash reporting not needed",
-      "whyDE": "AMD Crash Reporting nicht benötigt",
-      "beginnerSafe": true
+      "why": "Check driver recovery in AMD Software.",
+      "whyDE": "Die Treiberversion und Wiederherstellung in AMD Software prüfen.",
+      "beginnerSafe": false
     },
     {
       "id": "TGF-UGX-020",
-      "name": "Disable Intel Driver Update",
-      "nameDE": "Intel Driver Update deaktivieren",
-      "description": "Disable Intel driver auto-update",
-      "descriptionDE": "Intel Treiber Auto-Update deaktivieren",
+      "name": "Adjust notifications in Intel Driver & Support Assistant",
+      "nameDE": "Intel-Treiberbenachrichtigungen verwalten",
+      "description": "Adjust notifications in Intel Driver & Support Assistant.",
+      "descriptionDE": "In Intel Driver & Support Assistant die Benachrichtigungen einstellen.",
       "category": "underground_extended",
       "risk": "Fast",
-      "recommendation": "Recommended",
+      "recommendation": "Verify",
       "tags": [
         "intel",
         "driver",
@@ -557,13 +557,13 @@
         "LTSC"
       ],
       "requiresReboot": false,
-      "applyCommand": "Stop-Service -Name 'Intel(R) Driver & Support Assistant Service' -Force -EA SilentlyContinue; Set-Service -Name 'Intel(R) Driver & Support Assistant Service' -StartupType Disabled -EA SilentlyContinue",
-      "undoCommand": "Set-Service -Name 'Intel(R) Driver & Support Assistant Service' -StartupType Automatic -EA SilentlyContinue",
-      "probeCommand": "(Get-Service -Name 'Intel(R) Driver & Support Assistant Service' -EA SilentlyContinue).StartType -eq 'Disabled'",
+      "applyCommand": "Write-Host 'In Intel Driver & Support Assistant die Benachrichtigungen einstellen.'",
+      "undoCommand": "Write-Host 'Manual Windows setting'",
+      "probeCommand": "$false",
       "confidence": "High",
-      "why": "Manual driver updates preferred",
-      "whyDE": "Manuelle Treiber-Updates bevorzugt",
-      "beginnerSafe": true
+      "why": "Adjust notifications in Intel Driver & Support Assistant.",
+      "whyDE": "In Intel Driver & Support Assistant die Benachrichtigungen einstellen.",
+      "beginnerSafe": false
     }
   ]
 }

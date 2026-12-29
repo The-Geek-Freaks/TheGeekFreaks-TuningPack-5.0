@@ -6,7 +6,7 @@
   "descriptionDE": "Sicherheits-Tweaks für Power-User",
   "tweaks": [
     {
-      "id": "TGF-SEC-001",
+      "id": "TGF-SEC-001-SECURITY-HARDENING",
       "name": "Disable Remote Assistance",
       "nameDE": "Remoteunterstützung deaktivieren",
       "description": "Disable Windows Remote Assistance",
@@ -34,7 +34,7 @@
       "beginnerSafe": true
     },
     {
-      "id": "TGF-SEC-002",
+      "id": "TGF-SEC-002-SECURITY-HARDENING",
       "name": "Disable Remote Desktop",
       "nameDE": "Remotedesktop deaktivieren",
       "description": "Disable RDP if not needed",
@@ -62,7 +62,7 @@
       "beginnerSafe": true
     },
     {
-      "id": "TGF-SEC-003",
+      "id": "TGF-SEC-003-SECURITY-HARDENING",
       "name": "Disable SMBv1",
       "nameDE": "SMBv1 deaktivieren",
       "description": "Disable vulnerable SMB version 1",
@@ -90,7 +90,7 @@
       "beginnerSafe": true
     },
     {
-      "id": "TGF-SEC-004",
+      "id": "TGF-SEC-004-SECURITY-HARDENING",
       "name": "Disable AutoRun",
       "nameDE": "AutoRun deaktivieren",
       "description": "Disable autorun for all drives",
@@ -118,7 +118,7 @@
       "beginnerSafe": true
     },
     {
-      "id": "TGF-SEC-005",
+      "id": "TGF-SEC-005-SECURITY-HARDENING",
       "name": "Disable AutoPlay",
       "nameDE": "AutoPlay deaktivieren",
       "description": "Disable autoplay for all media",
@@ -146,7 +146,7 @@
       "beginnerSafe": true
     },
     {
-      "id": "TGF-SEC-006",
+      "id": "TGF-SEC-006-SECURITY-HARDENING",
       "name": "Disable Windows Script Host",
       "nameDE": "Windows Script Host deaktivieren",
       "description": "Block VBS/JS script execution",
@@ -176,7 +176,7 @@
       "beginnerSafe": false
     },
     {
-      "id": "TGF-SEC-007",
+      "id": "TGF-SEC-007-SECURITY-HARDENING",
       "name": "Disable PowerShell v2",
       "nameDE": "PowerShell v2 deaktivieren",
       "description": "Disable legacy PowerShell engine",
@@ -204,7 +204,7 @@
       "beginnerSafe": true
     },
     {
-      "id": "TGF-SEC-008",
+      "id": "TGF-SEC-008-SECURITY-HARDENING",
       "name": "Enable PowerShell Script Block Logging",
       "nameDE": "PowerShell Script Block Logging aktivieren",
       "description": "Log all PowerShell script execution",
@@ -232,7 +232,7 @@
       "beginnerSafe": true
     },
     {
-      "id": "TGF-SEC-009",
+      "id": "TGF-SEC-009-SECURITY-HARDENING",
       "name": "Disable WinRM",
       "nameDE": "WinRM deaktivieren",
       "description": "Disable Windows Remote Management",
@@ -260,7 +260,7 @@
       "beginnerSafe": true
     },
     {
-      "id": "TGF-SEC-010",
+      "id": "TGF-SEC-010-SECURITY-HARDENING",
       "name": "Disable LLMNR",
       "nameDE": "LLMNR deaktivieren",
       "description": "Disable Link-Local Multicast Name Resolution",
@@ -288,7 +288,7 @@
       "beginnerSafe": true
     },
     {
-      "id": "TGF-SEC-011",
+      "id": "TGF-SEC-011-SECURITY-HARDENING",
       "name": "Disable WPAD",
       "nameDE": "WPAD deaktivieren",
       "description": "Disable Web Proxy Auto-Discovery",
@@ -316,7 +316,7 @@
       "beginnerSafe": true
     },
     {
-      "id": "TGF-SEC-012",
+      "id": "TGF-SEC-012-SECURITY-HARDENING",
       "name": "Disable Windows Ink Workspace",
       "nameDE": "Windows Ink Workspace deaktivieren",
       "description": "Disable pen and touch features",
@@ -344,7 +344,7 @@
       "beginnerSafe": true
     },
     {
-      "id": "TGF-SEC-013",
+      "id": "TGF-SEC-013-SECURITY-HARDENING",
       "name": "Disable Clipboard History",
       "nameDE": "Zwischenablage-Verlauf deaktivieren",
       "description": "Don't store clipboard history",
@@ -372,7 +372,7 @@
       "beginnerSafe": true
     },
     {
-      "id": "TGF-SEC-014",
+      "id": "TGF-SEC-014-SECURITY-HARDENING",
       "name": "Disable Clipboard Sync",
       "nameDE": "Zwischenablage-Sync deaktivieren",
       "description": "Don't sync clipboard across devices",
@@ -400,7 +400,7 @@
       "beginnerSafe": true
     },
     {
-      "id": "TGF-SEC-015",
+      "id": "TGF-SEC-015-SECURITY-HARDENING",
       "name": "Disable Activity History",
       "nameDE": "Aktivitätsverlauf deaktivieren",
       "description": "Don't track user activity",

@@ -1,0 +1,31 @@
+{
+  "id": "EasyClips",
+  "name": "Recording and streaming",
+  "nameDE": "Aufnehmen und streamen",
+  "description": "Reduce notification sounds and tips while preserving capture settings.",
+  "descriptionDE": "Weniger Hinweistöne und Tipps. Die Aufnahmefunktion bleibt unverändert.",
+  "goalDE": "Ich möchte während einer Aufnahme weniger Störungen.",
+  "category": "guided",
+  "riskLevel": "Safe",
+  "targetAudience": "beginner",
+  "guided": true,
+  "estimatedTime": "< 1 min",
+  "requiresReboot": false,
+  "author": "TheGeekFreaks",
+  "version": "5.0.0",
+  "tweaks": [
+    "TGF-NOT-003",
+    "TGF-GAM-002",
+    "TGF-CDM-008",
+    "TGF-52-BADGES"
+  ],
+  "excludedTweaks": [],
+  "preApplyChecks": [
+    "isAdmin"
+  ],
+  "postApplyActions": [],
+  "tags": [
+    "guided",
+    "beginner"
+  ]
+}

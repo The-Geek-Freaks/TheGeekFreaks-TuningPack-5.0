@@ -1,0 +1,16 @@
+.tgf5-release { scroll-margin-top:90px; position:relative; isolation:isolate; display:grid; grid-template-columns:minmax(0,1.7fr) minmax(150px,.65fr); align-items:center; gap:2rem; overflow:hidden; margin:clamp(2.5rem,5vw,4.5rem) 0 0; padding:clamp(1.5rem,4vw,3rem); color:#f8f6ff; background:linear-gradient(125deg,#18121f 5%,#2c193e 62%,#122b39); border:1px solid #73518b; border-radius:1.2rem; box-shadow:0 20px 55px #0005; }
+.tgf5-release::before { content:""; position:absolute; inset:0; z-index:-1; background:linear-gradient(115deg,transparent 58%,#a56aff14 58%,transparent 80%); pointer-events:none; }
+.tgf5-release__eyebrow { margin:0 0 .8rem; color:#e7ad75; font-size:.78rem; font-weight:800; letter-spacing:.14em; }
+.tgf5-release__title { margin:0; color:#fff; font-size:clamp(1.8rem,3.8vw,3rem); line-height:1.08; letter-spacing:-.03em; }
+.tgf5-release__intro { max-width:42rem; margin:1rem 0 1.4rem; color:#e4ddea; font-size:1.05rem; line-height:1.6; }
+.tgf5-release__actions { display:flex; flex-wrap:wrap; align-items:center; gap:.7rem; }
+.tgf5-release__button { display:inline-flex; justify-content:center; align-items:center; min-height:48px; padding:.7rem 1.05rem; color:#fff!important; text-decoration:none!important; font-weight:750; border:1px solid #b8a5ca; border-radius:.6rem; background:#ffffff0b; }
+.tgf5-release__button--primary { background:#e98235; border-color:#e98235; color:#1b1020!important; }
+.tgf5-release__button:hover { filter:brightness(1.12); }
+.tgf5-release__textlink { color:#bfe9f3!important; font-weight:700; padding:.7rem .3rem; text-decoration:underline; text-underline-offset:.2em; }
+.tgf5-release a:focus-visible, .tgf5-hero-link:focus-visible { outline:3px solid #8ce9ff; outline-offset:3px; }
+.tgf5-release__note { margin:1rem 0 0; color:#cec3d7; font-size:.9rem; line-height:1.5; }
+.tgf5-release__mark { display:flex; flex-direction:column; align-items:center; justify-content:center; padding:1.5rem; border:1px solid #a87bca66; border-radius:1rem; color:#c8a9e3; font-weight:800; letter-spacing:.17em; transform:rotate(-4deg); }
+.tgf5-release__mark strong { color:#fff; font-size:clamp(3.5rem,7vw,6rem); letter-spacing:-.06em; line-height:1.1; }
+.tgf5-release__mark span:last-child { font-size:.7rem; }
+@media (max-width:680px) { .tgf5-release { grid-template-columns:1fr; } .tgf5-release__mark { display:none; } .tgf5-release__button { flex:1 1 11rem; } .tgf5-release__textlink { flex-basis:100%; } }

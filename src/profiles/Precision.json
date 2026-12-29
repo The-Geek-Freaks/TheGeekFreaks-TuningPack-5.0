@@ -1,0 +1,30 @@
+{
+  "id": "Precision",
+  "name": "Precise input",
+  "nameDE": "Präzise Eingabe",
+  "description": "Reduce accidental drags and keep pointer position stable when dialogs open.",
+  "descriptionDE": "Stellt die Ziehschwelle auf acht Pixel. Der Zeiger bleibt bei Dialogen am Ort, Beschleunigung und Zeigerspuren werden ausgeschaltet.",
+  "category": "desktop",
+  "riskLevel": "Safe",
+  "targetAudience": "beginner",
+  "estimatedTime": "< 1 min",
+  "requiresReboot": false,
+  "author": "TheGeekFreaks",
+  "version": "5.0.0",
+  "tweaks": [
+    "TGF-52-DRAGX",
+    "TGF-52-DRAGY",
+    "TGF-52-SNAP",
+    "TGF-FPS-007",
+    "TGF-MOU-010"
+  ],
+  "excludedTweaks": [],
+  "preApplyChecks": [
+    "isAdmin"
+  ],
+  "postApplyActions": [],
+  "tags": [
+    "desktop",
+    "precision"
+  ]
+}

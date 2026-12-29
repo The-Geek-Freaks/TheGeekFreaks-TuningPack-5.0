@@ -6,7 +6,7 @@
   "descriptionDE": "Audio-Latenz und Multimedia-Optimierung",
   "tweaks": [
     {
-      "id": "TGF-AUD-001",
+      "id": "TGF-AUD-001-AUDIO-MULTIMEDIA",
       "name": "Disable Audio Enhancements",
       "nameDE": "Audio-Verbesserungen deaktivieren",
       "description": "Disable Windows audio enhancements for lower latency",
@@ -26,7 +26,7 @@
       "beginnerSafe": true
     },
     {
-      "id": "TGF-AUD-002",
+      "id": "TGF-AUD-002-AUDIO-MULTIMEDIA",
       "name": "Set Audio Priority to High",
       "nameDE": "Audio-Priorit\u00e4t auf Hoch setzen",
       "description": "Increase audio thread priority via MMCSS",
@@ -46,7 +46,7 @@
       "beginnerSafe": true
     },
     {
-      "id": "TGF-AUD-003",
+      "id": "TGF-AUD-003-AUDIO-MULTIMEDIA",
       "name": "Disable Windows Sounds",
       "nameDE": "Windows Sounds deaktivieren",
       "description": "Disable all Windows system sounds",
@@ -66,7 +66,7 @@
       "beginnerSafe": true
     },
     {
-      "id": "TGF-AUD-004",
+      "id": "TGF-AUD-004-AUDIO-MULTIMEDIA",
       "name": "Disable Startup Sound",
       "nameDE": "Startsound deaktivieren",
       "description": "Disable Windows startup sound",
@@ -86,7 +86,7 @@
       "beginnerSafe": true
     },
     {
-      "id": "TGF-AUD-005",
+      "id": "TGF-AUD-005-AUDIO-MULTIMEDIA",
       "name": "Set Default Audio Format to 48kHz/24-bit",
       "nameDE": "Standard-Audioformat auf 48kHz/24-bit setzen",
       "description": "Set high quality default audio format",
@@ -106,7 +106,7 @@
       "beginnerSafe": true
     },
     {
-      "id": "TGF-AUD-006",
+      "id": "TGF-AUD-006-AUDIO-MULTIMEDIA",
       "name": "Disable Exclusive Mode for Audio",
       "nameDE": "Exklusiven Modus f\u00fcr Audio deaktivieren",
       "description": "Prevent apps from taking exclusive audio control",
@@ -128,7 +128,7 @@
       "beginnerSafe": false
     },
     {
-      "id": "TGF-AUD-007",
+      "id": "TGF-AUD-007-AUDIO-MULTIMEDIA",
       "name": "Disable Audio Ducking",
       "nameDE": "Audio Ducking deaktivieren",
       "description": "Prevent Windows from lowering audio during calls",
@@ -148,7 +148,7 @@
       "beginnerSafe": true
     },
     {
-      "id": "TGF-AUD-008",
+      "id": "TGF-AUD-008-AUDIO-MULTIMEDIA",
       "name": "Enable Raw Audio Mode",
       "nameDE": "Raw Audio Modus aktivieren",
       "description": "Enable raw audio processing mode",

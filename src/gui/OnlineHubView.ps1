@@ -1,0 +1,308 @@
+﻿#Requires -Version 5.1
+function Show-TGFHubConsent {
+ param($Owner,[string]$Title,[string]$Message,[string]$AcceptText,[switch]$SelfTest)
+ Add-Type -AssemblyName PresentationFramework,PresentationCore,WindowsBase
+ $dialog=[Windows.Window]::new();$dialog.Title=$Title;$dialog.Owner=$Owner;$dialog.WindowStartupLocation='CenterOwner'
+ $dialog.Width=760;$dialog.Height=510;$dialog.MinWidth=420;$dialog.MinHeight=320
+ $dialog.MaxWidth=[Windows.SystemParameters]::WorkArea.Width;$dialog.MaxHeight=[Windows.SystemParameters]::WorkArea.Height
+ $brush=[Windows.Media.BrushConverter]::new();$dialog.Background=$brush.ConvertFromString('#1A1922');$dialog.Foreground=[Windows.Media.Brushes]::White;$dialog.FontFamily=[Windows.Media.FontFamily]::new('Segoe UI');$dialog.FontSize=14
+ $grid=[Windows.Controls.Grid]::new();$grid.Margin='20';$dialog.Content=$grid
+ foreach($height in 'Auto','*','Auto'){$row=[Windows.Controls.RowDefinition]::new();$row.Height=[Windows.GridLengthConverter]::new().ConvertFromString($height);$grid.RowDefinitions.Add($row)}
+ $heading=[Windows.Controls.TextBlock]::new();$heading.Text=$Title;$heading.FontSize=21;$heading.FontWeight='Bold';$heading.Foreground=[Windows.Media.Brushes]::White;$heading.Margin='0,0,0,12';$heading.TextWrapping='Wrap';[void]$grid.Children.Add($heading)
+ $body=[Windows.Controls.TextBox]::new();$body.Text=$Message;$body.IsReadOnly=$true;$body.AcceptsReturn=$true;$body.TextWrapping='Wrap';$body.VerticalScrollBarVisibility='Auto';$body.HorizontalScrollBarVisibility='Disabled';$body.Background=$brush.ConvertFromString('#262530');$body.Foreground=[Windows.Media.Brushes]::White;$body.BorderThickness=0;$body.Padding='12';[Windows.Automation.AutomationProperties]::SetName($body,'Vollständige Datenvorschau');[Windows.Controls.Grid]::SetRow($body,1);[void]$grid.Children.Add($body)
+ $buttons=[Windows.Controls.WrapPanel]::new();$buttons.Margin='0,12,0,0';[Windows.Controls.Grid]::SetRow($buttons,2);[void]$grid.Children.Add($buttons)
+ $cancel=[Windows.Controls.Button]::new();$cancel.Content='Abbrechen';$cancel.Padding='14,8';$cancel.Margin='0,0,8,6';$cancel.IsCancel=$true;$cancel.IsDefault=$true
+ $accept=[Windows.Controls.Button]::new();$accept.Content=$AcceptText;$accept.Padding='14,8';$accept.Background=$brush.ConvertFromString('#6B35FF');$accept.Foreground=[Windows.Media.Brushes]::White
+ [void]$buttons.Children.Add($cancel);[void]$buttons.Children.Add($accept);$accept.Add_Click({$dialog.DialogResult=$true}.GetNewClosure())
+ if($SelfTest){try{return @{Success=($body.Text -ceq $Message -and $body.VerticalScrollBarVisibility -eq 'Auto' -and $cancel.IsDefault -and -not $accept.IsDefault);Displayed=$body.Text}}finally{$dialog.Close()}}
+ return ($dialog.ShowDialog() -eq $true)
+}
+function Show-TGFOnlineHub {
+ [CmdletBinding()]param($Owner,[switch]$SelfTest,[ValidateSet('','system','cpu','dns','profile')][string]$InitialKind='')
+ if([Threading.Thread]::CurrentThread.ApartmentState -ne 'STA'){throw 'Toplisten benötigen einen STA-Thread.'}
+ $ErrorActionPreference='Stop'
+ Add-Type -AssemblyName PresentationFramework,PresentationCore,WindowsBase
+ $consentDialog=${function:Show-TGFHubConsent}
+ $profileDir=Join-Path (Split-Path -Parent $PSScriptRoot) 'profiles'
+ $core=Join-Path (Split-Path -Parent $PSScriptRoot) 'core'
+ $xaml=@"
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="TGF 5.0 · Toplisten und Profile" Width="1120" Height="790" MinWidth="780" MinHeight="540" Background="#131218" Foreground="#F6F5FB" FontFamily="Segoe UI" FontSize="14" WindowStartupLocation="CenterOwner" UseLayoutRounding="True">
+ <Window.Resources>
+  <Style TargetType="TextBlock"><Setter Property="Foreground" Value="#F6F5FB"/><Setter Property="TextWrapping" Value="Wrap"/></Style>
+  <Style TargetType="Button"><Setter Property="Background" Value="#49366B"/><Setter Property="Foreground" Value="White"/><Setter Property="Padding" Value="11,8"/><Setter Property="Margin" Value="0,0,8,7"/><Setter Property="BorderBrush" Value="#665C7B"/><Setter Property="Cursor" Value="Hand"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button"><Border x:Name="Frame" Background="{TemplateBinding Background}" CornerRadius="7" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" Padding="{TemplateBinding Padding}"><ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/></Border><ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Frame" Property="BorderBrush" Value="#C0A2FF"/></Trigger><Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Frame" Property="BorderBrush" Value="White"/></Trigger><Trigger Property="IsEnabled" Value="False"><Setter TargetName="Frame" Property="Opacity" Value=".46"/></Trigger></ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter></Style>
+  <Style TargetType="ComboBox"><Setter Property="Padding" Value="8,6"/><Setter Property="Margin" Value="0,0,8,7"/></Style>
+  <Style TargetType="ListBoxItem"><Setter Property="Margin" Value="1,2,5,2"/><Setter Property="HorizontalContentAlignment" Value="Stretch"/><Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ListBoxItem"><Border x:Name="Tile" CornerRadius="7" Padding="10,8" Background="#262530" BorderBrush="Transparent" BorderThickness="1"><ContentPresenter/></Border><ControlTemplate.Triggers><Trigger Property="IsSelected" Value="True"><Setter TargetName="Tile" Property="Background" Value="#392551"/><Setter TargetName="Tile" Property="BorderBrush" Value="#B9A4FF"/></Trigger><Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Tile" Property="BorderBrush" Value="White"/></Trigger></ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter></Style>
+ </Window.Resources>
+ <Grid Margin="20,16"><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+  <DockPanel Margin="0,0,0,12"><Border DockPanel.Dock="Right" Background="#173E35" CornerRadius="8" Padding="10,6" VerticalAlignment="Center"><TextBlock x:Name="Count" Foreground="#71E6BA" FontWeight="SemiBold" Text="Noch nicht geladen"/></Border><StackPanel><TextBlock Text="TGF 5.0 · COMMUNITY" Foreground="#FF893E" FontSize="11" FontWeight="ExtraBold"/><TextBlock Text="Toplisten &amp; Profile" FontSize="25" FontWeight="Bold"/><TextBlock Text="Vergleichen, Profile prüfen und Ergebnisse bewusst teilen" FontSize="12" Foreground="#CDCBD8"/></StackPanel></DockPanel>
+  <WrapPanel Grid.Row="1" x:Name="Navigation" Margin="0,0,0,9">
+   <Button x:Name="System" Content="System"/><Button x:Name="Cpu" Content="CPU"/><Button x:Name="Dns" Content="DNS"/><Button x:Name="Profiles" Content="Profile"/>
+   <ComboBox x:Name="Period" MinWidth="130" SelectedIndex="2" AutomationProperties.Name="Zeitraum"><ComboBoxItem Content="Woche"/><ComboBoxItem Content="Monat"/><ComboBoxItem Content="Gesamt"/></ComboBox>
+   <Button x:Name="Load" Content="Liste laden" Background="#205548"/><Button x:Name="Own" Content="Meine Einträge"/>
+  </WrapPanel>
+  <Grid Grid.Row="2"><Grid.ColumnDefinitions><ColumnDefinition Width="42*" MinWidth="230"/><ColumnDefinition Width="58*"/></Grid.ColumnDefinitions>
+   <Grid Margin="0,0,14,0"><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+    <TextBlock x:Name="ListTitle" Text="System · Gesamt" FontWeight="SemiBold" Margin="4,0,0,7"/>
+    <ListBox Grid.Row="1" x:Name="Rows" Background="Transparent" BorderThickness="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled" AutomationProperties.Name="Ranglisteneintrag auswählen"><ListBox.ItemTemplate><DataTemplate><StackPanel><DockPanel><TextBlock DockPanel.Dock="Right" Text="{Binding ScoreText}" Foreground="#71E6BA" FontWeight="SemiBold"/><TextBlock Text="{Binding Heading}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"/></DockPanel><TextBlock Text="{Binding HardwareText}" Foreground="#C3BFD0" FontSize="11" Margin="0,3,0,0"/></StackPanel></DataTemplate></ListBox.ItemTemplate></ListBox>
+    <ScrollViewer Grid.Row="1" x:Name="Intro" VerticalScrollBarVisibility="Auto"><Border VerticalAlignment="Top" CornerRadius="12" Background="#201F29" Padding="19">
+     <StackPanel>
+      <TextBlock Text="SO FUNKTIONIERT'S" FontSize="11" Foreground="#FF974E" FontWeight="Bold"/>
+      <TextBlock x:Name="IntroTitle" Text="Deine Vergleichsgruppe" FontSize="20" FontWeight="SemiBold" Margin="0,6,0,9"/>
+      <TextBlock x:Name="IntroText" Foreground="#D8D5E4" Margin="0,0,0,8"/>
+      <Separator Background="#423D4E" Margin="0,10"/>
+      <TextBlock Text="01    Liste laden" FontWeight="SemiBold" Foreground="#79E6B9"/>
+      <TextBlock Text="Wähle oben den Zeitraum. Beim Abruf wird kein eigener Messwert geteilt." Foreground="#CAC5DB" Margin="0,4,0,14"/>
+      <TextBlock Text="02    Einen Eintrag prüfen" FontWeight="SemiBold" Foreground="#79E6B9"/>
+      <TextBlock Text="Vergleiche das Ergebnis mit deinem PC. Achte auf den Windows-Build und die Hardware." Foreground="#CAC5DB" Margin="0,4,0,14"/>
+      <TextBlock Text="03    Profil übernehmen" FontWeight="SemiBold" Foreground="#79E6B9"/>
+      <TextBlock Text="Bei freigegebenen Profilen kannst du jede Einstellung im lokalen Katalog prüfen. Es wird nichts automatisch angewendet." Foreground="#CAC5DB" Margin="0,4,0,0"/>
+     </StackPanel>
+    </Border></ScrollViewer>
+   </Grid>
+   <Border Grid.Column="1" Background="#201F29" CornerRadius="12" Padding="16"><Grid><Grid.RowDefinitions><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"><StackPanel>
+     <TextBlock x:Name="Heading" Text="Eintrag auswählen" FontSize="21" FontWeight="Bold"/>
+     <TextBlock x:Name="Detail" Text="Wähle einen Bereich und lade die Liste. Netzwerkzugriffe starten nur auf deinen Klick." Foreground="#CDCBD8" Margin="0,7,0,12"/>
+     <TextBlock x:Name="SelectionInfo" Foreground="#C2B0EE" FontSize="12"/>
+     <TextBlock Text="VERGLEICH UND PRÜFUNG" FontSize="11" FontWeight="SemiBold" Foreground="#AFA9C2" Margin="0,12,0,5"/>
+     <TextBox x:Name="Result" Background="#15151B" Foreground="#E1DEEE" Padding="10" BorderThickness="0" MinHeight="92" MaxHeight="180" IsReadOnly="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" AutomationProperties.Name="Ergebnis und Datenvorschau"/>
+     <Separator Margin="0,14,0,12" Background="#423D4E"/>
+     <TextBlock x:Name="ShareTitle" Text="EIGENES ERGEBNIS" FontSize="11" FontWeight="SemiBold" Foreground="#AFA9C2" Margin="0,0,0,5"/>
+     <TextBlock Text="Alias · 2 bis 24 Zeichen, Buchstaben, Ziffern, _ oder -" FontSize="12" Foreground="#CDCBD8"/>
+     <TextBox x:Name="Alias" MaxLength="24" Padding="8,6" Background="#262530" Foreground="White" BorderBrush="#5B5870" CaretBrush="White" AutomationProperties.Name="Öffentlicher Alias"/>
+     <TextBlock x:Name="ProfileNameLabel" Text="Öffentlicher Profilname" FontSize="12" Foreground="#CDCBD8" Margin="0,8,0,3"/>
+     <TextBox x:Name="ProfileName" MaxLength="60" Padding="8,6" Background="#262530" Foreground="White" BorderBrush="#5B5870" CaretBrush="White" AutomationProperties.Name="Öffentlicher Profilname"/>
+     <CheckBox x:Name="ShareProfile" Content="Tweak-Auswahl mit Ergebnis teilen" Foreground="White" Margin="0,9,0,5" ToolTip="Standardmäßig ausgeschaltet"/>
+     <StackPanel x:Name="ProfileFilePanel" Visibility="Collapsed"><Button x:Name="ChooseFile" Content="Lokales Profil auswählen" HorizontalAlignment="Left"/><TextBox x:Name="ProfilePath" Text="Noch keine Datei ausgewählt." IsReadOnly="True" TextWrapping="Wrap" MaxHeight="70" VerticalScrollBarVisibility="Auto" Background="#262530" Foreground="White" BorderThickness="0" Padding="8" AutomationProperties.Name="Ausgewählte Profildatei"/></StackPanel>
+     <TextBlock Text="Vorschau prüfen. Erst ein weiterer Klick und eine Bestätigung senden Daten." FontSize="12" Foreground="#C5C1D2" Margin="0,10,0,0"/>
+    </StackPanel></ScrollViewer>
+    <StackPanel Grid.Row="1" Margin="0,10,0,0">
+     <WrapPanel><Button x:Name="Compare" Content="Mit meinem PC vergleichen"/><Button x:Name="ProfileReview" Content="Profil prüfen"/><Button x:Name="Open" Content="Im Tweak-Katalog öffnen"/><Button x:Name="Save" Content="Profil als JSON speichern"/></WrapPanel>
+     <WrapPanel><Button x:Name="Share" Content="Ergebnis teilen · Vorschau"/><Button x:Name="Submit" Content="Veröffentlichen" Background="#6B35FF"/><Button x:Name="Remove" Content="Eigenen Eintrag löschen"/></WrapPanel>
+    </StackPanel>
+   </Grid></Border>
+  </Grid>
+  <DockPanel Grid.Row="3" Margin="0,10,0,0"><Button x:Name="Cancel" DockPanel.Dock="Right" Content="Abruf abbrechen" Padding="8,4" Margin="8,0,0,0" IsEnabled="False"/><ProgressBar x:Name="Busy" DockPanel.Dock="Right" Width="65" Height="5" IsIndeterminate="True" Foreground="#BE9DF9" Visibility="Collapsed"/><TextBlock x:Name="Status" Foreground="#C3C0D3" FontSize="12" Text="Bereit. Noch keine Daten abgerufen."/></DockPanel>
+ </Grid>
+</Window>
+"@
+ $reader=[Xml.XmlReader]::Create([IO.StringReader]::new($xaml));try{$w=[Windows.Markup.XamlReader]::Load($reader)}finally{$reader.Dispose()}
+ if($Owner){$w.Owner=$Owner;$w.WindowStartupLocation='CenterOwner'}
+ $area=[Windows.SystemParameters]::WorkArea;$w.MinWidth=[Math]::Min($w.MinWidth,$area.Width);$w.MinHeight=[Math]::Min($w.MinHeight,$area.Height);$w.MaxWidth=$area.Width;$w.MaxHeight=$area.Height
+ $u=@{};foreach($n in 'Count','Navigation','System','Cpu','Dns','Profiles','Period','Load','Own','ListTitle','Intro','IntroTitle','IntroText','Rows','ProfileNameLabel','Heading','Detail','SelectionInfo','Result','ShareTitle','Alias','ProfileName','ShareProfile','ProfileFilePanel','ChooseFile','ProfilePath','Compare','ProfileReview','Open','Save','Share','Submit','Remove','Cancel','Busy','Status'){$u[$n]=$w.FindName($n);if(!$u[$n]){throw "Fehlendes Element $n"}}
+ $s=@{Kind=if($InitialKind){$InitialKind}else{'system'};Own=$false;Row=$null;Ticket=$null;TicketRow=$null;ShareTicket=$null;Input=$null;Path='';Worker=$null;Handle=$null;Pending='';Prompt=$false;CancelRequested=$false;TimerClock=$null;Rows=@();Changing=$false}
+ $kindLabels=@{system='System';cpu='CPU';dns='DNS';profile='Profile'};$periodIds=@('week','month','all')
+ $s.GetPeriod={ $periodIds[$u.Period.SelectedIndex] }.GetNewClosure()
+ $s.SetButtons={
+  $busy=$s.Prompt -or $null -ne $s.Worker;$selected=$null -ne $s.Row
+  $hasProfile=($selected -and [bool]$s.Row.Id -and -not $s.Own -and $s.Row.ProfileShared -eq $true -and !$s.Row.ProfileUnavailable)
+  $ready=($hasProfile -and $s.Ticket -and $s.Ticket.Success -and $s.Ticket.Stamp -and $s.TicketRow -ceq [string]$s.Row.Id)
+  $u.Navigation.IsEnabled=!$busy;$u.Rows.IsEnabled=!$busy
+  foreach($n in 'Alias','ProfileName','ShareProfile','ChooseFile'){$u[$n].IsEnabled=!$busy}
+  if($s.Kind -in 'dns','profile'){$u.ShareProfile.IsEnabled=$false}
+  $u.ProfileReview.Visibility=if($hasProfile){'Visible'}else{'Collapsed'}
+  $u.Open.Visibility=if($ready -and $s.Ticket.CanOpen){'Visible'}else{'Collapsed'}
+  $u.Save.Visibility=$u.Open.Visibility
+  $u.Remove.Visibility=if($s.Own -and $selected){'Visible'}else{'Collapsed'}
+  $u.Compare.IsEnabled=(!$busy -and $selected -and -not $s.Own);$u.ProfileReview.IsEnabled=(!$busy -and $hasProfile)
+  $u.Open.IsEnabled=([bool](!$busy -and $ready -and $s.Ticket.CanOpen));$u.Save.IsEnabled=([bool](!$busy -and $ready -and $s.Ticket.CanOpen))
+  $u.Remove.IsEnabled=(!$busy -and $selected -and [bool]$s.Row.Id -and $s.Own);$u.Share.IsEnabled=!$busy
+  $u.Submit.IsEnabled=([bool](!$busy -and $s.ShareTicket -and $s.ShareTicket.Success -and $s.ShareTicket.Stamp -and $s.Input))
+  $u.Cancel.IsEnabled=([bool]($s.Worker -and $s.Pending -in 'List','Compare','Own' -and -not $s.CancelRequested))
+  $u.Busy.Visibility=if($busy){'Visible'}else{'Collapsed'}
+  $u.ProfileFilePanel.Visibility=if($s.Kind -eq 'profile'){'Visible'}else{'Collapsed'}
+  $u.ShareProfile.Visibility=if($s.Kind -in 'system','cpu'){'Visible'}else{'Collapsed'}
+  $u.ProfileName.Visibility=if($s.Kind -eq 'profile' -or ($u.ShareProfile.IsChecked -and $s.Kind -ne 'dns')){'Visible'}else{'Collapsed'}
+  $u.ProfileNameLabel.Visibility=$u.ProfileName.Visibility
+  $u.ShareTitle.Text=if($s.Kind -eq 'profile'){'EIGENES PROFIL'}else{'EIGENES ERGEBNIS'}
+  $u.Share.Content=if($s.Kind -eq 'profile'){'Profil teilen · Vorschau'}else{'Ergebnis teilen · Vorschau'}
+ }.GetNewClosure()
+ $s.ResetShare={$s.ShareTicket=$null;$s.Input=$null;& $s.SetButtons}.GetNewClosure()
+ $s.ResetRow={$s.Ticket=$null;$s.TicketRow=$null;$s.Row=$null;$u.Heading.Text='Eintrag auswählen';$u.Detail.Text='Wähle einen Bereich und lade die Liste. Netzwerkzugriffe starten nur auf deinen Klick.';$u.SelectionInfo.Text='';& $s.SetButtons}.GetNewClosure()
+ $s.ClearRows={$s.Changing=$true;try{$u.Rows.ItemsSource=$null;$s.Rows=@()}finally{$s.Changing=$false};& $s.ResetRow;$u.Count.Text='Noch nicht geladen';$u.Result.Text=''
+  $u.Intro.Visibility='Visible';$u.IntroTitle.Text=$kindLabels[$s.Kind]+' vergleichen'
+  $u.IntroText.Text=switch($s.Kind){
+   'cpu'{'Nur die CPU-Teilwertung zählt. Eine Hardware-Grafikkarte ist dafür nicht nötig.'}
+   'dns'{'Der p95 zeigt, wie lange 95 % der Abfragen höchstens dauerten. Kleinere Werte sind besser.'}
+   'profile'{'Finde freigegebene Einstellungen auch ohne Punktzahl. Die neuesten Profile stehen oben.'}
+   default{'Hier zählen fünf Messungen mit Hardware-GPU. Für virtuelle PCs eignet sich meist die CPU-Liste.'}
+  }
+ }.GetNewClosure()
+ $s.Select={
+  $row=$u.Rows.SelectedItem;$s.Ticket=$null;$s.TicketRow=$null;$s.Row=if($row){$row.Source}else{$null}
+  if(!$row){$u.Heading.Text='Eintrag auswählen';$u.Detail.Text='Wähle einen Eintrag aus der Liste.';$u.SelectionInfo.Text=''}
+  else{$r=$row.Source;$u.Heading.Text=if($r.ProfileName){[string]$r.ProfileName}else{[string]$r.Alias}
+   $score=if($s.Own){'Eigener Eintrag'}elseif($r.Kind -eq 'dns'){("DNS p95 des langsameren Servers: {0:N2} ms · niedriger ist besser" -f $r.Score)}elseif($r.Kind -eq 'cpu'){("CPU-Teilwertung: {0:N2} Punkte" -f $r.Score)}elseif($r.Kind -eq 'profile'){'Freigegebenes Profil'}else{("Systemwertung: {0:N2} Punkte" -f $r.Score)}
+   $u.Detail.Text=@("Alias: $($r.Alias)","Rang: $($r.Rank) · $score","CPU: $($r.CpuClass) · GPU: $($r.GpuClass)","Windows-Build: $($r.WindowsBuild) · Läufe: $($r.Runs)","Datum: $($r.Date) · Quelle: $($r.Provider)") -join [Environment]::NewLine
+   $u.SelectionInfo.Text=if($s.Own){'Eigener Eintrag. Löschen erfordert eine Bestätigung.'}elseif($r.ProfileUnavailable){'Profil gesperrt. Dein Katalog kennt oder erlaubt nicht alle enthaltenen Einstellungen.'}elseif($r.ProfileShared -eq $true){'Ein Profil wurde freigegeben. Vor dem Öffnen zuerst mit diesem PC vergleichen.'}else{'Kein freigegebenes Profil verfügbar.'}
+  }
+  $u.Result.Text='';& $s.SetButtons
+ }.GetNewClosure()
+ $timer=[Windows.Threading.DispatcherTimer]::new();$timer.Interval=[TimeSpan]::FromMilliseconds(150)
+ $s.Run={
+  param([ValidateSet('List','Compare','Save','Open','Preview','Submit','Own','Remove')][string]$action,[string]$path='')
+  if($s.Worker -or $s.Prompt){return}
+  $kind=$s.Kind;$period=& $s.GetPeriod;$row=$s.Row;$token=''
+  $alias=$u.Alias.Text.Trim();$name=$u.ProfileName.Text.Trim()
+  $share=if($kind -eq 'profile'){$true}elseif($kind -eq 'dns'){$false}else{[bool]$u.ShareProfile.IsChecked}
+  if($action -in 'Compare','Save','Open','Remove' -and !$row){return}
+  if($action -eq 'Remove'){
+   if(!$s.Own -or $row.Kind -cnotin @('system','cpu','dns','profile') -or !$row.Id){$u.Status.Text='Eigener Eintrag oder Bereich ist nicht eindeutig.';return}
+   $kind=[string]$row.Kind
+  }
+  if($action -in 'Save','Open'){
+   if(!$s.Ticket -or !$s.Ticket.Stamp -or $s.TicketRow -cne [string]$row.Id -or !$s.Ticket.CanOpen){return}
+   $token=[string]$s.Ticket.Stamp
+  }
+  if($action -in 'Preview','Submit'){
+   if($alias -cnotmatch '^[A-Za-z0-9_-]{2,24}$'){$u.Status.Text='Bitte einen Alias mit 2 bis 24 erlaubten Zeichen eingeben.';return}
+   if($share -and ([string]::IsNullOrWhiteSpace($name) -or $name.Length -gt 60 -or $name -match '[\x00-\x1f]')){$u.Status.Text='Bitte einen Profilnamen mit 1 bis 60 Zeichen eingeben.';return}
+   if($kind -eq 'profile' -and !$s.Path){$u.Status.Text='Bitte ein lokales Profil auswählen.';return}
+   if($action -eq 'Preview'){$s.ShareTicket=$null;$s.Input=@{Kind=$kind;Period=$period;Alias=$alias;Name=$name;Share=$share;Path=$s.Path}}
+   else{
+    if(!$s.ShareTicket -or !$s.ShareTicket.Stamp -or !$s.Input){return}
+    $v=$s.Input
+    if($v.Kind -cne $kind -or $v.Alias -cne $alias -or $v.Name -cne $name -or $v.Share -ne $share -or $v.Path -cne $s.Path){& $s.ResetShare;$u.Status.Text='Angaben geändert. Bitte eine neue Vorschau erstellen.';return}
+    $token=[string]$s.ShareTicket.Stamp
+   }
+  }
+  if($action -in 'Open','Submit','Remove'){
+   $title=switch($action){'Open'{'Profil lokal prüfen'}'Submit'{'Daten veröffentlichen'}default{'Eigenen Eintrag löschen'}}
+   $message=switch($action){'Submit'{[string]$s.ShareTicket.Message}'Open'{'Das freigegebene Profil im lokalen Tweak-Katalog öffnen? Es wird dabei nichts angewendet.'+[Environment]::NewLine+[Environment]::NewLine+[string]$s.Ticket.Message}default{"Eigenen Eintrag von $($row.Alias) löschen? Bereich: $kind · Kennung: $($row.Id). Diese Aktion kann nicht automatisch rückgängig gemacht werden."}}
+   $button=switch($action){'Submit'{'Veröffentlichen'}'Open'{'Profil öffnen'}default{'Eintrag löschen'}}
+   $s.Prompt=$true
+   try{& $s.SetButtons;$answer=& $consentDialog -Owner $w -Title $title -Message $message -AcceptText $button}
+   finally{$s.Prompt=$false;& $s.SetButtons}
+   if(!$answer){$u.Status.Text='Abgebrochen. Es wurde nichts gesendet oder geändert.';return}
+   if($action -eq 'Submit'){
+    $v=$s.Input
+    if(!$s.ShareTicket -or $s.ShareTicket.Stamp -cne $token -or !$v -or $v.Kind -cne $s.Kind -or $v.Alias -cne $u.Alias.Text.Trim() -or $v.Name -cne $u.ProfileName.Text.Trim() -or $v.Path -cne $s.Path){& $s.ResetShare;$u.Status.Text='Angaben geändert. Bitte erneut prüfen.';return}
+   }elseif($s.Row -ne $row){$u.Status.Text='Eintrag geändert. Bitte erneut prüfen.';return}
+  }
+  if($action -in 'List','Own'){$s.Own=($action -eq 'Own');& $s.ClearRows}
+  if($action -eq 'Compare'){$s.Ticket=$null;$s.TicketRow=$null;$u.Result.Text=''}
+  if($action -eq 'Submit'){$s.ShareTicket=$null}
+  $s.Pending=$action;$s.CancelRequested=$false
+  try{
+   $s.Worker=[PowerShell]::Create()
+   $null=$s.Worker.AddScript({
+    param($base,$task,$kind,$period,$row,$path,$alias,$profileName,$share,$stamp)
+    $ErrorActionPreference='Stop'
+    . (Join-Path $base 'TweakEngine.ps1') -ReadOnly 6>$null 3>$null
+    . (Join-Path $base 'OnlineHub.ps1')
+    . (Join-Path $base 'HubWorkflow.ps1')
+    Invoke-TGFHubWorkflow -Action $task -Kind $kind -Period $period -Row $row -Path $path -Alias $alias -ProfileName $profileName -ShareProfile:$share -Stamp $stamp -Confirmed:($task -in 'Open','Submit','Remove')
+   }).AddArgument($core).AddArgument($action).AddArgument($kind).AddArgument($period).AddArgument($row).AddArgument($(if($action -in 'Preview','Submit'){$s.Path}else{$path})).AddArgument($alias).AddArgument($name).AddArgument([bool]$share).AddArgument($token)
+   & $s.SetButtons
+   $u.Status.Text=if($action -in 'List','Own'){'Daten werden abgerufen …'}elseif($action -eq 'Submit'){'Daten werden gesendet …'}elseif($action -eq 'Remove'){'Eintrag wird gelöscht …'}else{'Auswahl wird geprüft …'}
+   $s.Handle=$s.Worker.BeginInvoke();$s.TimerClock=[Diagnostics.Stopwatch]::StartNew();$timer.Start()
+  }catch{if($s.Worker){$s.Worker.Dispose();$s.Worker=$null};$s.Pending='';& $s.SetButtons;$u.Status.Text="Start fehlgeschlagen: $($_.Exception.Message)"}
+ }.GetNewClosure()
+ $timer.Add_Tick({
+  if(!$s.Worker -or !$s.Handle){return}
+  if(!$s.Handle.IsCompleted){
+   if($s.Pending -in 'List','Compare','Own' -and $s.TimerClock.Elapsed.TotalSeconds -gt 30 -and !$s.CancelRequested){$s.CancelRequested=$true;$u.Status.Text='Zeitlimit erreicht. Abruf wird abgebrochen …';try{$null=$s.Worker.BeginStop($null,$null)}catch{};& $s.SetButtons}
+   return
+  }
+  $timer.Stop();$action=$s.Pending
+  try{
+   $out=@($s.Worker.EndInvoke($s.Handle))
+   if($s.Worker.HadErrors){throw $s.Worker.Streams.Error[0]}
+   if($out.Count -ne 1 -or $out[0].Success -isnot [bool]){throw 'Antwort ist unvollständig.'}
+   $r=$out[0]
+   if(!$r.Success){$u.Result.Text=[string]$r.Message;$u.Status.Text=if($action -in 'Submit','Remove'){'Ergebnis nicht bestätigt. Vor einer Wiederholung zuerst „Meine Einträge“ prüfen.'}else{'Anfrage nicht abgeschlossen.'}}
+   elseif($action -in 'List','Own'){
+    $s.Rows=@($r.Rows|Where-Object {$null -ne $_});$display=@(foreach($row in $s.Rows){
+     $rank=if($row.Rank){'#'+$row.Rank+' · '}else{''}
+     $scoreText=if($s.Own -or $row.Kind -eq 'profile' -or $null -eq $row.Score){''}elseif($row.Kind -eq 'dns'){('{0:N2} ms' -f $row.Score)}elseif($row.Kind -eq 'cpu'){('{0:N2} CPU-Pkt.' -f $row.Score)}else{('{0:N2} Pkt.' -f $row.Score)}
+     $heading=if($row.Kind -eq 'profile' -and $row.ProfileName){[string]$row.ProfileName}else{[string]$row.Alias}
+     $parts=if($row.Kind -eq 'dns'){@([string]$row.Provider,[string]$row.WindowsBuild)}elseif($row.Kind -eq 'profile'){@('von '+[string]$row.Alias,[string]$row.CpuClass,[string]$row.GpuClass,[string]$row.WindowsBuild)}else{@([string]$row.CpuClass,[string]$row.GpuClass,[string]$row.WindowsBuild)}
+     if($row.ProfileShared){$parts=@($parts)+@(if($row.ProfileUnavailable){'Profil nicht kompatibel'}else{"Profil · $($row.tweakIds.Count) Tweaks"})}
+     [pscustomobject]@{Source=$row;Heading=$rank+$heading;ScoreText=$scoreText;HardwareText=($parts|Where-Object {$_}) -join ' · '}
+    })
+    $s.Changing=$true;try{$u.Rows.ItemsSource=$display}finally{$s.Changing=$false}
+    $u.Intro.Visibility=if($display.Count){'Collapsed'}else{'Visible'}
+    if(!$display.Count){
+     $u.IntroTitle.Text=if($s.Own){'Noch keine eigenen Einträge'}else{'Noch keine Einträge'}
+     $u.IntroText.Text=if($s.Own){'Du kannst deine Freigaben hier mit demselben Windows-Konto zurücknehmen.'}else{'Versuche einen längeren Zeitraum oder eine andere Liste.'}
+    }
+    $u.Count.Text=if($display.Count -eq 1){'1 Eintrag'}else{"$($display.Count) Einträge"};$u.ListTitle.Text=if($s.Own){'Meine Einträge'}else{$kindLabels[$s.Kind]+' · '+[string]$u.Period.SelectedItem.Content+$(if($s.Kind -eq 'dns'){' · p95 in ms, kleiner ist besser'}else{''})}
+    $u.Status.Text=if($display.Count){'Eintrag auswählen. Freiwillige Angaben sind nicht unabhängig geprüft.'}else{'Keine Einträge gefunden.'}
+   }elseif($action -eq 'Compare'){
+    $s.Ticket=$r;$s.TicketRow=[string]$s.Row.Id;$u.Result.Text=[string]$r.Message;$u.Result.ScrollToHome();$u.Status.Text=if($r.CanOpen){'Lokale Prüfung abgeschlossen. Profil kann geöffnet oder gespeichert werden.'}else{'Vergleichsergebnis und Hinweise prüfen.'}
+   }elseif($action -eq 'Preview'){
+    if(!$r.Stamp){throw 'Vorschau enthält keine Prüfkennung.'}
+    $s.ShareTicket=$r;$u.Result.Text=[string]$r.Message;$u.Result.ScrollToHome();$u.Status.Text='Datenvorschau prüfen. Erst „Veröffentlichen“ öffnet die Bestätigung.'
+   }else{
+    $u.Result.Text=[string]$r.Message;$u.Status.Text=if($action -eq 'Remove'){'Löschanfrage abgeschlossen. Liste bei Bedarf neu laden.'}elseif($action -eq 'Submit'){'Veröffentlichung abgeschlossen. Liste bei Bedarf neu laden.'}else{'Aktion abgeschlossen.'}
+    if($action -eq 'Remove'){$s.Changing=$true;try{$s.Row=$null;$u.Rows.ItemsSource=$null}finally{$s.Changing=$false};$u.Heading.Text='Eintrag entfernt';$u.Detail.Text='Für den aktuellen Stand die eigenen Einträge erneut laden.';$u.SelectionInfo.Text='';$u.Count.Text='Liste neu laden';$u.Intro.Visibility='Visible';$u.IntroTitle.Text='Freigabe zurückgenommen';$u.IntroText.Text='Meine Einträge zeigt deine übrigen Freigaben.'}
+   }
+  }catch{
+   $s.Ticket=$null;$s.ShareTicket=$null
+   $u.Result.Text=if($s.CancelRequested){'Abruf wurde abgebrochen oder das Zeitlimit erreicht.'}else{$_.Exception.Message}
+   $u.Status.Text=if($action -in 'Submit','Remove'){'Ergebnis nicht bestätigt. Vor einer Wiederholung zuerst „Meine Einträge“ prüfen.'}else{'Anfrage nicht abgeschlossen. Bitte Verbindung und Meldung prüfen.'}
+  }finally{$s.Worker.Dispose();$s.Worker=$null;$s.Handle=$null;$s.Pending='';& $s.SetButtons}
+ }.GetNewClosure())
+ $s.Switch={
+  param([string]$kind)
+  if($s.Worker -or $s.Prompt){return}
+  $s.Kind=$kind;$s.Own=$false;$s.Path='';$u.ProfilePath.Text='Noch keine Datei ausgewählt.'
+  $s.Changing=$true;try{$u.ShareProfile.IsChecked=$false}finally{$s.Changing=$false}
+  & $s.ResetShare;& $s.ClearRows;$u.ListTitle.Text=$kindLabels[$kind]+' · '+[string]$u.Period.SelectedItem.Content
+  foreach($n in 'System','Cpu','Dns','Profiles'){$u[$n].Background=[Windows.Media.BrushConverter]::new().ConvertFromString('#49366B')}
+  $active=switch($kind){'cpu'{'Cpu'}'dns'{'Dns'}'profile'{'Profiles'}default{'System'}}
+  $u[$active].Background=[Windows.Media.BrushConverter]::new().ConvertFromString('#7146BC')
+  $u.Status.Text='Bereich ausgewählt. Liste nur auf Klick laden.';& $s.SetButtons
+ }.GetNewClosure()
+ foreach($name in 'System','Cpu','Dns','Profiles'){
+  $u[$name].Tag=switch($name){'Cpu'{'cpu'}'Dns'{'dns'}'Profiles'{'profile'}default{'system'}}
+  $u[$name].Add_Click({& $s.Switch ([string]$this.Tag)}.GetNewClosure())
+ }
+ $u.Period.Add_SelectionChanged({if(!$s.Changing){$s.Own=$false;& $s.ResetShare;& $s.ClearRows;$u.ListTitle.Text=$kindLabels[$s.Kind]+' · '+[string]$u.Period.SelectedItem.Content}}.GetNewClosure())
+ $u.Rows.Add_SelectionChanged({if(!$s.Changing){& $s.Select}}.GetNewClosure())
+ foreach($n in 'Alias','ProfileName'){$u[$n].Add_TextChanged({if(!$s.Changing){& $s.ResetShare}}.GetNewClosure())}
+ $u.ShareProfile.Add_Checked({if(!$s.Changing){& $s.ResetShare}}.GetNewClosure());$u.ShareProfile.Add_Unchecked({if(!$s.Changing){& $s.ResetShare}}.GetNewClosure())
+ $u.ChooseFile.Add_Click({
+  if($s.Worker -or $s.Prompt){return}
+  $dialog=[Microsoft.Win32.OpenFileDialog]::new();$dialog.Filter='TGF-Profil (*.json)|*.json';$dialog.Title='Lokales oder mitgeliefertes Profil auswählen';$dialog.CheckFileExists=$true
+  $profiles=$profileDir;if(Test-Path -LiteralPath $profiles -PathType Container){$dialog.InitialDirectory=$profiles}
+  if($dialog.ShowDialog($w) -ne $true){return}
+  try{$f=Get-Item -LiteralPath $dialog.FileName -ErrorAction Stop;if($f.PSIsContainer -or $f.Length -gt 1MB -or ($f.Attributes -band [IO.FileAttributes]::ReparsePoint) -or $f.Extension -ine '.json'){throw 'Bitte eine reguläre JSON-Datei bis 1 MiB auswählen.'};$full=[IO.Path]::GetFullPath($f.FullName);if($s.Path -cne $full){$s.Path=$full;$u.ProfilePath.Text=$full;& $s.ResetShare;$u.Status.Text='Profil ausgewählt. Bitte Datenvorschau erstellen.'}}catch{$u.Status.Text=$_.Exception.Message}
+ }.GetNewClosure())
+ $u.Load.Add_Click({& $s.Run 'List'}.GetNewClosure());$u.Own.Add_Click({& $s.Run 'Own'}.GetNewClosure())
+ $u.Compare.Add_Click({& $s.Run 'Compare'}.GetNewClosure());$u.ProfileReview.Add_Click({& $s.Run 'Compare'}.GetNewClosure())
+ $u.Open.Add_Click({& $s.Run 'Open'}.GetNewClosure());$u.Share.Add_Click({& $s.Run 'Preview'}.GetNewClosure())
+ $u.Submit.Add_Click({& $s.Run 'Submit'}.GetNewClosure());$u.Remove.Add_Click({& $s.Run 'Remove'}.GetNewClosure())
+ $u.Save.Add_Click({if(!$u.Save.IsEnabled -or !$s.Row -or !$s.Ticket){return};$dialog=[Microsoft.Win32.SaveFileDialog]::new();$dialog.Filter='TGF-Profil (*.json)|*.json';$dialog.FileName='TGF-Profil.json';$dialog.OverwritePrompt=$true;if($dialog.ShowDialog($w)){& $s.Run 'Save' $dialog.FileName}}.GetNewClosure())
+ $u.Cancel.Add_Click({if($s.Worker -and $s.Pending -in 'List','Compare','Own' -and !$s.CancelRequested){$s.CancelRequested=$true;$u.Status.Text='Abruf wird abgebrochen …';try{$null=$s.Worker.BeginStop($null,$null)}catch{$u.Status.Text='Abbruch angefordert. Bitte warten.'};& $s.SetButtons}}.GetNewClosure())
+ $w.Add_Closing({param($sender,$eventArgs)if($s.Worker){$eventArgs.Cancel=$true;$u.Status.Text=if($s.Pending -in 'Submit','Remove'){'Die laufende Anfrage erst abwarten. Bei unklarem Ergebnis „Meine Einträge“ prüfen.'}else{'Bitte den laufenden Abruf abwarten oder abbrechen.'}}}.GetNewClosure())
+ & $s.Switch $s.Kind
+ if($SelfTest){
+  try{
+   if($s.Worker -or $s.Rows.Count -or $s.Ticket -or $s.ShareTicket -or $u.Submit.IsEnabled -or $u.Open.IsEnabled -or $u.ShareProfile.IsChecked){throw 'Ungültiger Anfangszustand.'}
+   $rows=@(
+    [pscustomobject]@{Source=[pscustomobject]@{Id='A';Alias='A';ProfileShared=$false};Heading='A';ScoreText='';HardwareText=''},
+    [pscustomobject]@{Source=[pscustomobject]@{Id='B';Alias='B';ProfileShared=$true};Heading='B';ScoreText='';HardwareText=''}
+   )
+   $u.Rows.ItemsSource=$rows;$u.Rows.SelectedIndex=0
+   if(!$u.Compare.IsEnabled -or $u.ProfileReview.IsEnabled -or $u.Open.IsEnabled -or $u.Save.IsEnabled){throw 'Nicht geteiltes Profil wurde freigegeben.'}
+   $u.Rows.SelectedIndex=1
+   if(!$u.ProfileReview.IsEnabled -or $u.Open.IsEnabled -or $u.Save.IsEnabled){throw 'Profilvorschau fehlt oder Prüfung wurde umgangen.'}
+   $s.Ticket=[pscustomobject]@{Success=$true;Stamp='mock';CanOpen=$true};$s.TicketRow='B';& $s.SetButtons
+   if(!$u.Open.IsEnabled -or !$u.Save.IsEnabled){throw 'Bestätigtes Profil nicht verfügbar.'}
+   $u.Rows.SelectedIndex=0
+   if($u.Open.IsEnabled -or $u.Save.IsEnabled -or $s.Ticket){throw 'Alte Profilprüfung blieb bei Auswahlwechsel gültig.'}
+   & $s.ClearRows
+   $u.Alias.Text='Test_User';$u.ProfileName.Text='Testprofil'
+   $u.Profiles.RaiseEvent([Windows.RoutedEventArgs]::new([Windows.Controls.Primitives.ButtonBase]::ClickEvent))
+   if($s.Kind -ne 'profile' -or $u.ProfileFilePanel.Visibility -ne 'Visible' -or $u.Share.Content -ne 'Profil teilen · Vorschau' -or $s.Worker){throw 'Profilbereich fehlerhaft.'}
+   $u.Dns.RaiseEvent([Windows.RoutedEventArgs]::new([Windows.Controls.Primitives.ButtonBase]::ClickEvent))
+   if($s.Kind -ne 'dns' -or $u.ShareProfile.Visibility -ne 'Collapsed' -or $s.Worker){throw 'DNS-Bereich fehlerhaft.'}
+   $warning=('Testdaten '+('X'*500))
+   $proof=Show-TGFHubConsent -Title 'Vorschau' -Message $warning -AcceptText 'Senden' -SelfTest
+   if(!$proof.Success -or $proof.Displayed -cne $warning){throw 'Vorschau im Dialog unvollständig.'}
+   return @{Success=$true;Kinds=4}
+  }finally{$timer.Stop();$w.Close()}
+ }
+ $null=$w.ShowDialog()
+}

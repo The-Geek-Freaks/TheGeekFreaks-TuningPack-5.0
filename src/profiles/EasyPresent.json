@@ -1,0 +1,31 @@
+{
+  "id": "EasyPresent",
+  "name": "Screen sharing",
+  "nameDE": "Bildschirm teilen",
+  "description": "Hide recent files in Explorer and Start and quiet notification sounds.",
+  "descriptionDE": "Weniger Spuren zuletzt geöffneter Dateien und weniger Hinweistöne. Kein vollständiger Sichtschutz.",
+  "goalDE": "Ich teile meinen Bildschirm bei der Arbeit.",
+  "category": "guided",
+  "riskLevel": "Safe",
+  "targetAudience": "beginner",
+  "guided": true,
+  "estimatedTime": "< 1 min",
+  "requiresReboot": false,
+  "author": "TheGeekFreaks",
+  "version": "5.0.0",
+  "tweaks": [
+    "TGF-EXP-001-EXPLORER-SHELL",
+    "TGF-DESK-RECENT",
+    "TGF-NOT-003",
+    "TGF-52-BADGES"
+  ],
+  "excludedTweaks": [],
+  "preApplyChecks": [
+    "isAdmin"
+  ],
+  "postApplyActions": [],
+  "tags": [
+    "guided",
+    "beginner"
+  ]
+}

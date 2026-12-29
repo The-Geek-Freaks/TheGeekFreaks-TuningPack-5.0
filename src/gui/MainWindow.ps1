@@ -7,7 +7,7 @@
     Modern WPF-based graphical user interface for TGF Tuning Pack 5.0
 .NOTES
     Author: TheGeekFreaks Team - Alex
-    Version: 5.0.3
+    Version: 5.0.0
 #>
 
 param(
@@ -25,7 +25,9 @@ $script:ModuleRoot = Split-Path -Parent $PSScriptRoot
 
 # Import core modules
 . (Join-Path $script:ModuleRoot "core\SecretManager.ps1")
-. (Join-Path $script:ModuleRoot "core\TweakEngine.ps1")
+if (-not (Get-Command Get-TGFTweakCatalog -ErrorAction SilentlyContinue)) {
+    . (Join-Path $script:ModuleRoot "core\TweakEngine.ps1")
+}
 . (Join-Path $script:ModuleRoot "core\SystemProbe.ps1")
 . (Join-Path $script:ModuleRoot "core\SetupWizard.ps1")
 . (Join-Path $script:ModuleRoot "core\CDNManager.ps1")
@@ -47,7 +49,8 @@ try { Reset-TGFCircuitBreaker } catch { }
 $script:BrushConverter = [System.Windows.Media.BrushConverter]::new()
 
 # Settings path
-$script:SettingsPath = Join-Path $script:ModuleRoot "config\settings.json"
+$script:SettingsPath = Join-Path $env:LOCALAPPDATA "TGF5\settings.json"
+$script:LegacySettingsPath = Join-Path $script:ModuleRoot "config\settings.json"
 
 # Default settings
 $script:DefaultSettings = @{
@@ -64,9 +67,10 @@ $script:DefaultSettings = @{
 
 # Load settings from file
 function Get-TGFSettings {
-    if (Test-Path $script:SettingsPath) {
+    $source = if (Test-Path -LiteralPath $script:SettingsPath) { $script:SettingsPath } else { $script:LegacySettingsPath }
+    if (Test-Path -LiteralPath $source) {
         try {
-            $loaded = Get-Content $script:SettingsPath -Raw | ConvertFrom-Json
+            $loaded = Get-Content -LiteralPath $source -Raw -Encoding UTF8 | ConvertFrom-Json
             $settings = @{}
             foreach ($key in $script:DefaultSettings.Keys) {
                 $settings[$key] = if ($null -ne $loaded.$key) { $loaded.$key } else { $script:DefaultSettings[$key] }
@@ -88,7 +92,7 @@ function Save-TGFSettings {
         New-Item -ItemType Directory -Path $configDir -Force | Out-Null
     }
     
-    $Settings | ConvertTo-Json -Depth 10 | Set-Content $script:SettingsPath -Encoding UTF8
+    $Settings | ConvertTo-Json -Depth 10 | Set-Content -LiteralPath $script:SettingsPath -Encoding UTF8 -ErrorAction Stop
 }
 
 # Load current settings
@@ -99,7 +103,7 @@ function Get-Strings {
     param([string]$Lang = "en")
     $langFile = Join-Path $script:ModuleRoot "i18n\$Lang.json"
     if (-not (Test-Path $langFile)) { $langFile = Join-Path $script:ModuleRoot "i18n\en.json" }
-    return Get-Content $langFile -Raw | ConvertFrom-Json
+    return Get-Content -LiteralPath $langFile -Raw -Encoding UTF8 | ConvertFrom-Json
 }
 
 $script:Strings = Get-Strings -Lang $Language
@@ -112,9 +116,9 @@ $isDarkTheme = ($script:Settings.theme -eq "dark")
 # Color definitions
 $script:theme = if ($isDarkTheme) {
     @{
-        PrimaryBg = "#0d0d0d"; SecondaryBg = "#1a1a1a"; CardBg = "#242424"
-        TextPrimary = "#ffffff"; TextSecondary = "#9ca3af"; TextMuted = "#6b7280"
-        BorderColor = "#374151"; HeaderBg = "#0d0d0d"; AccentColor = "#9333ea"
+        PrimaryBg = "#131218"; SecondaryBg = "#201F29"; CardBg = "#262530"
+        TextPrimary = "#FAF9FF"; TextSecondary = "#CDCBD8"; TextMuted = "#CDCBD8"
+        BorderColor = "#3B3848"; HeaderBg = "#131218"; AccentColor = "#6836F8"
     }
 } else {
     @{
@@ -128,6 +132,26 @@ $script:theme = if ($isDarkTheme) {
 
 # Load XAML definition (extracted for maintainability)
 . (Join-Path $script:GUIRoot "MainWindow.XAML.ps1")
+
+function Set-TGFClassicDialogStyle {
+    param([Windows.Window]$Window)
+    if([Windows.SystemParameters]::HighContrast){return}
+    $Window.UseLayoutRounding=$true
+    $Window.FontFamily='Segoe UI'
+    $Window.MaxHeight=[Windows.SystemParameters]::WorkArea.Height
+    $Window.MaxWidth=[Windows.SystemParameters]::WorkArea.Width
+    if($Window.Background.Color.R -gt 65){return}
+    if(!$script:TGFDialogPalette){
+        $path=Join-Path $script:GUIRoot 'ToolTheme.xaml'
+        $script:TGFDialogPalette=[Windows.Markup.XamlReader]::Parse([IO.File]::ReadAllText($path))
+    }
+    foreach($key in 'Action','Picker','Field','Scroll','Toggle','Choice','Tip'){
+        $shared=$script:TGFDialogPalette[$key]
+        if(!$Window.Resources.Contains($shared.TargetType)){
+            $Window.Resources[$shared.TargetType]=$shared
+        }
+    }
+}
 
 function Show-ModeSelectionDialog {
     param([string]$Lang = "de")
@@ -183,14 +207,15 @@ function Show-ModeSelectionDialog {
             <Image x:Name="BannerImage" Stretch="UniformToFill"/>
         </Border>
         
-        <Grid Grid.Row="1" Margin="30">
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <Grid Margin="28,20">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="Auto"/>
-                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
             </Grid.RowDefinitions>
-            
+
             <!-- Language Selector at top -->
             <StackPanel Grid.Row="0" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,0,0,15">
                 <TextBlock Text="$($strings.LangLabel)" Foreground="$($script:theme.TextSecondary)" VerticalAlignment="Center" Margin="0,0,10,0"/>
@@ -201,9 +226,9 @@ function Show-ModeSelectionDialog {
             </StackPanel>
             
             <TextBlock Grid.Row="1" Text="⚡ $($strings.Welcome)" FontSize="28" FontWeight="Bold" 
-                       Foreground="$($script:theme.TextPrimary)" HorizontalAlignment="Center" Margin="0,10,0,10"/>
+                       Foreground="$($script:theme.TextPrimary)" HorizontalAlignment="Center" Margin="0,4,0,7"/>
             <TextBlock Grid.Row="2" Text="$($strings.Question)" FontSize="16" 
-                       Foreground="$($script:theme.TextSecondary)" HorizontalAlignment="Center" Margin="0,0,0,25"/>
+                       Foreground="$($script:theme.TextSecondary)" HorizontalAlignment="Center" Margin="0,0,0,17"/>
             
             <StackPanel Grid.Row="3" VerticalAlignment="Center">
                 <Button x:Name="BtnBeginner" Margin="0,0,0,10" Padding="15,12" Background="$($script:theme.SecondaryBg)" BorderThickness="1" BorderBrush="$($script:theme.BorderColor)" Cursor="Hand">
@@ -211,16 +236,16 @@ function Show-ModeSelectionDialog {
                         <TextBlock Text="🛡️" FontSize="28" Foreground="#22c55e" VerticalAlignment="Center" Margin="0,0,15,0"/>
                         <StackPanel VerticalAlignment="Center">
                             <TextBlock Text="$($strings.BeginnerTitle)" FontSize="16" FontWeight="Bold" Foreground="#22c55e"/>
-                            <TextBlock Text="$($strings.BeginnerDesc)" FontSize="11" Foreground="$($script:theme.TextSecondary)" Margin="0,3,0,0"/>
+                            <TextBlock Text="$($strings.BeginnerDesc)" FontSize="12" TextWrapping="Wrap" MaxWidth="350" Foreground="$($script:theme.TextSecondary)" Margin="0,3,0,0"/>
                         </StackPanel>
                     </StackPanel>
                 </Button>
                 <Button x:Name="BtnPro" Margin="0,0,0,10" Padding="15,12" Background="$($script:theme.SecondaryBg)" BorderThickness="1" BorderBrush="$($script:theme.BorderColor)" Cursor="Hand">
                     <StackPanel Orientation="Horizontal">
-                        <TextBlock Text="⚡" FontSize="28" Foreground="#ec4899" VerticalAlignment="Center" Margin="0,0,15,0"/>
+                        <TextBlock Text="⚡" FontSize="28" Foreground="$(if ($script:Settings.theme -eq 'dark') {'#FF893E'} else {'#994000'})" VerticalAlignment="Center" Margin="0,0,15,0"/>
                         <StackPanel VerticalAlignment="Center">
-                            <TextBlock Text="$($strings.ProTitle)" FontSize="16" FontWeight="Bold" Foreground="#ec4899"/>
-                            <TextBlock Text="$($strings.ProDesc)" FontSize="11" Foreground="$($script:theme.TextSecondary)" Margin="0,3,0,0"/>
+                            <TextBlock Text="$($strings.ProTitle)" FontSize="16" FontWeight="Bold" Foreground="$(if ($script:Settings.theme -eq 'dark') {'#FF893E'} else {'#994000'})"/>
+                            <TextBlock Text="$($strings.ProDesc)" FontSize="12" TextWrapping="Wrap" MaxWidth="350" Foreground="$($script:theme.TextSecondary)" Margin="0,3,0,0"/>
                         </StackPanel>
                     </StackPanel>
                 </Button>
@@ -229,7 +254,7 @@ function Show-ModeSelectionDialog {
                         <TextBlock Text="💻" FontSize="28" Foreground="#6366f1" VerticalAlignment="Center" Margin="0,0,15,0"/>
                         <StackPanel VerticalAlignment="Center">
                             <TextBlock Text="$($strings.CliTitle)" FontSize="16" FontWeight="Bold" Foreground="#6366f1"/>
-                            <TextBlock Text="$($strings.CliDesc)" FontSize="11" Foreground="$($script:theme.TextSecondary)" Margin="0,3,0,0"/>
+                            <TextBlock Text="$($strings.CliDesc)" FontSize="12" TextWrapping="Wrap" MaxWidth="350" Foreground="$($script:theme.TextSecondary)" Margin="0,3,0,0"/>
                         </StackPanel>
                     </StackPanel>
                 </Button>
@@ -240,6 +265,7 @@ function Show-ModeSelectionDialog {
                 </Border>
             </StackPanel>
         </Grid>
+        </ScrollViewer>
     </Grid>
 </Window>
 "@
@@ -270,6 +296,7 @@ function Show-ModeSelectionDialog {
     $dialog.FindName('BtnPro').Add_Click({ $script:SelectedMode = "Pro"; $dialog.Close() })
     $dialog.FindName('BtnCli').Add_Click({ $script:SelectedMode = "CLI"; $dialog.Close() })
     
+    Set-TGFClassicDialogStyle $dialog
     $dialog.ShowDialog() | Out-Null
     
     return $script:SelectedMode
@@ -390,6 +417,7 @@ function Show-PluginRatingDialog {
         }
     }.GetNewClosure())
     
+    Set-TGFClassicDialogStyle $ratingWindow
     $ratingWindow.ShowDialog() | Out-Null
 }
 
@@ -404,17 +432,9 @@ function Show-SetupWizardGUI {
     $modeTitle = if ($Lang -eq "de") { "Setup Wizard - Modus wählen" } else { "Setup Wizard - Select Mode" }
     $modeQuestion = if ($Lang -eq "de") { "Wie möchtest du dein System optimieren?" } else { "How would you like to optimize your system?" }
     $autoLabel = if ($Lang -eq "de") { "🥋 Auto-Tuner (Empfohlen)" } else { "🥋 Auto-Tuner (Recommended)" }
-    $autoDesc = if ($Lang -eq "de") { 
-        "Scannt CPU, GPU, RAM, Netzwerk und Software automatisch.`nWendet die optimalen Tweaks für dein System an.`n⏱️ ~3-5 Minuten | 🛡️ Sicher | 🔄 Backup inkl."
-    } else { 
-        "Automatically scans CPU, GPU, RAM, network and software.`nApplies optimal tweaks for your system.`n⏱️ ~3-5 minutes | 🛡️ Safe | 🔄 Backup incl."
-    }
-    $questionsLabel = if ($Lang -eq "de") { "📝 Fragen-Wizard" } else { "📝 Question Wizard" }
-    $questionsDesc = if ($Lang -eq "de") { 
-        "Beantworte 15 Fragen für eine personalisierte Optimierung.`nMehr Kontrolle über jeden einzelnen Tweak.`n⏱️ ~5-10 Minuten | Interaktiv"
-    } else { 
-        "Answer 15 questions for personalized optimization.`nMore control over each individual tweak.`n⏱️ ~5-10 minutes | Interactive"
-    }
+    $autoDesc = if ($Lang -eq 'de') { 'Sanfter Boost und ggf. Spielmodus mit Registry-Sicherung' } else { 'Gentle Boost and optional Game Mode with registry backup' }
+    $questionsLabel = if ($Lang -eq 'de') { 'Fragen-Wizard' } else { 'Question Wizard' }
+    $questionsDesc = if ($Lang -eq 'de') { 'Sechs Fragen für eine persönliche Profilempfehlung' } else { 'Six questions to recommend a profile' }
     $selectBtnText = if ($Lang -eq "de") { "Auswählen" } else { "Select" }
     
     $modeXaml = @"
@@ -434,7 +454,7 @@ function Show-SetupWizardGUI {
             <Border.Background>
                 <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
                     <GradientStop Color="#7c3aed" Offset="0"/>
-                    <GradientStop Color="#db2777" Offset="1"/>
+                    <GradientStop Color="#2959C4" Offset="1"/>
                 </LinearGradientBrush>
             </Border.Background>
             <StackPanel>
@@ -519,7 +539,7 @@ function Show-SetupWizardGUI {
     $modeReader = [System.Xml.XmlReader]::Create([System.IO.StringReader]::new($modeXaml))
     $modeWindow = [Windows.Markup.XamlReader]::Load($modeReader)
     
-    $script:SelectedMode = "auto"
+    $script:SelectedMode = $null
     
     $modeWindow.FindName('BtnSelect').Add_Click({
         if ($modeWindow.FindName('OptAuto').IsChecked) {
@@ -530,7 +550,9 @@ function Show-SetupWizardGUI {
         $modeWindow.Close()
     })
     
+    Set-TGFClassicDialogStyle $modeWindow
     $modeWindow.ShowDialog() | Out-Null
+    if (-not $script:SelectedMode) { return $null }
     
     # ═══════════════════════════════════════════════════════════════════════════
     # AUTO-TUNER MODE: Run Smart Optimization
@@ -548,17 +570,17 @@ function Show-SetupWizardGUI {
             $(if ($Lang -eq "de") {
                 "Der Auto-Tuner wird jetzt dein System scannen und optimieren.`n`n" +
                 "• CPU, GPU, RAM und Speicher analysieren`n" +
-                "• Netzwerkadapter optimieren`n" +
+                "• Netzwerkadapter erkennen`n" +
                 "• Installierte Software erkennen`n" +
-                "• Optimale Tweaks anwenden`n" +
+                "• Sanfter Boost und ggf. Spielmodus anwenden`n" +
                 "• Backup erstellen`n`n" +
                 "Dies kann 3-5 Minuten dauern. Fortfahren?"
             } else {
                 "The Auto-Tuner will now scan and optimize your system.`n`n" +
                 "• Analyze CPU, GPU, RAM and storage`n" +
-                "• Optimize network adapters`n" +
+                "• Detect network adapters`n" +
                 "• Detect installed software`n" +
-                "• Apply optimal tweaks`n" +
+                "• Apply Gentle Boost and Game Mode if games are detected`n" +
                 "• Create backup`n`n" +
                 "This may take 3-5 minutes. Continue?"
             }),
@@ -614,14 +636,14 @@ function Show-SetupWizardGUI {
         $optionsXaml = ""
         $i = 0
         foreach ($opt in $q.Options) {
-            $optionsXaml += "<RadioButton x:Name=`"Opt$i`" Content=`"$($opt.Label)`" GroupName=`"Q$($q.Id)`" Foreground=`"#e5e7eb`" FontSize=`"14`" Margin=`"0,8,0,0`"/>`n"
+            $optionsXaml += "<RadioButton x:Name=`"Opt$i`" Content=`"$([Security.SecurityElement]::Escape($opt.Label))`" GroupName=`"Q$($q.Id)`" Foreground=`"#e5e7eb`" FontSize=`"14`" Margin=`"0,8,0,0`"/>`n"
             $i++
         }
         
         $wizardXaml = @"
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Setup Wizard - Frage $($q.Id)/$($questions.Count)" Height="450" Width="550"
+        Title="Setup Wizard - Frage $($q.Step)/$($questions.Count)" Height="525" Width="550"
         WindowStartupLocation="CenterScreen" ResizeMode="NoResize"
         Background="$($script:theme.PrimaryBg)">
     <Grid>
@@ -635,18 +657,18 @@ function Show-SetupWizardGUI {
         <Border Grid.Row="0" Background="$($script:theme.SecondaryBg)" Padding="15">
             <StackPanel>
                 <Image x:Name="BannerImage" Height="50" Stretch="Uniform"/>
-                <ProgressBar x:Name="Progress" Height="4" Margin="0,10,0,0" Background="#374151" Foreground="#9333ea" Value="$([math]::Round($q.Id / $questions.Count * 100))" Maximum="100"/>
+                <ProgressBar x:Name="Progress" Height="4" Margin="0,10,0,0" Background="#374151" Foreground="#9333ea" Value="$([math]::Round($q.Step / $questions.Count * 100))" Maximum="100"/>
             </StackPanel>
         </Border>
         
         <!-- Question -->
         <Border Grid.Row="1" Margin="30">
             <StackPanel>
-                <TextBlock Text="Frage $($q.Id) von $($questions.Count)" Foreground="$($script:theme.TextSecondary)" FontSize="12" Margin="0,0,0,10"/>
-                <TextBlock Text="$($q.Question)" Foreground="$($script:theme.TextPrimary)" FontSize="18" FontWeight="Bold" TextWrapping="Wrap" Margin="0,0,0,20"/>
-                <StackPanel x:Name="OptionsPanel">
+                <TextBlock Text="Frage $($q.Step) von $($questions.Count)" Foreground="$($script:theme.TextSecondary)" FontSize="12" Margin="0,0,0,10"/>
+                <TextBlock Text="$([Security.SecurityElement]::Escape($q.Question))" Foreground="$($script:theme.TextPrimary)" FontSize="18" FontWeight="Bold" TextWrapping="Wrap" Margin="0,0,0,20"/>
+                <ScrollViewer VerticalScrollBarVisibility="Auto" MaxHeight="178"><StackPanel x:Name="OptionsPanel">
                     $optionsXaml
-                </StackPanel>
+                </StackPanel></ScrollViewer>
             </StackPanel>
         </Border>
         
@@ -717,6 +739,7 @@ function Show-SetupWizardGUI {
             }
         })
         
+        Set-TGFClassicDialogStyle $wizardWindow
         $wizardWindow.ShowDialog() | Out-Null
         
         if ($script:WizardCancelled) {
@@ -730,8 +753,10 @@ function Show-SetupWizardGUI {
     }
     
     # Get recommended profile
+    if ($BeginnerMode) { $answers[2] = "beginner" }
     $recommendedProfile = Get-RecommendedProfile -Answers $answers -Tags $allTags
     
+    $profileSummary = [Security.SecurityElement]::Escape($(if ($Lang -eq 'de') { $recommendedProfile.DescriptionDE } else { $recommendedProfile.Description }))
     # Show result
     $resultXaml = @"
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
@@ -744,7 +769,8 @@ function Show-SetupWizardGUI {
             <TextBlock Text="✅ Wizard abgeschlossen!" FontSize="28" FontWeight="Bold" Foreground="#22c55e" HorizontalAlignment="Center" Margin="0,0,0,20"/>
             <TextBlock Text="Empfohlenes Profil:" Foreground="$($script:theme.TextSecondary)" FontSize="14" HorizontalAlignment="Center"/>
             <TextBlock Text="$($recommendedProfile.Name)" FontSize="24" FontWeight="Bold" Foreground="#9333ea" HorizontalAlignment="Center" Margin="0,5,0,15"/>
-            <TextBlock Text="$($recommendedProfile.TweakCount) Tweaks werden angewendet" Foreground="$($script:theme.TextSecondary)" HorizontalAlignment="Center" Margin="0,0,0,30"/>
+            <TextBlock Text="$profileSummary" TextWrapping="Wrap" MaxWidth="440" Foreground="$($script:theme.TextPrimary)" Margin="0,0,0,10"/>
+            <TextBlock Text="$($recommendedProfile.TweakCount) Tweaks im Profil" Foreground="$($script:theme.TextSecondary)" HorizontalAlignment="Center" Margin="0,0,0,30"/>
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                 <Button x:Name="BtnApply" Content="✓ Profil anwenden" Padding="20,12" Background="#22c55e" Foreground="$($script:theme.TextPrimary)" BorderThickness="0" Margin="0,0,10,0"/>
                 <Button x:Name="BtnSkip" Content="Überspringen" Padding="20,12" Background="#374151" Foreground="$($script:theme.TextPrimary)" BorderThickness="0"/>
@@ -768,15 +794,18 @@ function Show-SetupWizardGUI {
         $resultWindow.Close()
     })
     
+    Set-TGFClassicDialogStyle $resultWindow
     $resultWindow.ShowDialog() | Out-Null
     
     if ($script:ApplyProfile) {
         # Apply the recommended profile with compatibility filtering
         try {
-            New-TGFRestorePoint -Description "TGF5 Wizard - Vor $($recommendedProfile.Name)" | Out-Null
-            
             # Pass compatibility result to filter out incompatible tweaks
-            $profileResult = Invoke-TGFProfile -ProfileName $recommendedProfile.Name -CreateRestorePoint -CompatibilityResult $script:CompatibilityResult
+            $profileResult = Invoke-TGFProfile -ProfileName $recommendedProfile.ProfileId -CreateRestorePoint:($allTags -contains 'restore_point') -CompatibilityResult $script:CompatibilityResult -ErrorAction Stop
+            if (-not $profileResult -or $profileResult.FailCount -gt 0) {
+                $script:ApplyProfile = $false
+                throw "Profil konnte nicht vollstaendig angewendet werden. Erfolgreich: $($profileResult.SuccessCount), fehlgeschlagen: $($profileResult.FailCount)."
+            }
             
             # Show summary of skipped tweaks if any
             if ($profileResult.SkippedCount -gt 0) {
@@ -788,7 +817,8 @@ function Show-SetupWizardGUI {
                 [System.Windows.MessageBox]::Show($skippedMsg, "Übersprungene Tweaks", "OK", "Information")
             }
         } catch {
-            # Silent fail - will show in main GUI
+            $script:ApplyProfile = $false
+            [System.Windows.MessageBox]::Show("Fehler beim Anwenden: $_", "Profil", "OK", "Error") | Out-Null
         }
     }
     
@@ -832,6 +862,7 @@ function Start-TGFGui {
         try {
             # TweakEngine already loaded at startup (line 27)
             $script:CompatibilityResult = Get-TGFSystemCompatibility
+            if (-not $script:CompatibilityResult.Success) { throw "Kompatibilitätsprüfung fehlgeschlagen." }
             $script:CompatibilityChecked = $true
             
             if ($script:CompatibilityResult -and $script:CompatibilityResult.UnsafeTweaks -and $script:CompatibilityResult.UnsafeTweaks.Count -gt 0) {
@@ -850,10 +881,11 @@ function Start-TGFGui {
                 
                 [System.Windows.MessageBox]::Show($msg, "Kompatibilitäts-Check", "OK", "Warning")
             } else {
-                [System.Windows.MessageBox]::Show("✅ Kompatibilitäts-Check abgeschlossen!`n`nKeine Inkompatibilitäten erkannt.`nAlle Tweaks sind sicher für dein System.", "Kompatibilitäts-Check", "OK", "Information")
+                [System.Windows.MessageBox]::Show("✅ Kompatibilitäts-Check abgeschlossen!`n`nKeine Inkompatibilitäten erkannt.`nDie Prüfung deckt nur bekannte Konflikte ab.", "Kompatibilitäts-Check", "OK", "Information")
             }
         } catch {
-            Write-Warning "Compatibility check failed: $_"
+            [System.Windows.MessageBox]::Show("Kompatibilitätsprüfung fehlgeschlagen. Keine Änderungen durchgeführt. $_") | Out-Null
+            return
         }
         
         $wizardResult = Show-SetupWizardGUI -Lang $Language
@@ -868,6 +900,16 @@ function Start-TGFGui {
             Write-Error "XAML parsing returned NULL window"
             return
         }
+        # Fit the first frame to the usable desktop in device-independent units.
+        # Avoid MaxHeight/MaxWidth caps so the user can move to a larger monitor.
+        $workArea=[Windows.SystemParameters]::WorkArea
+        $Window.MinWidth=[Math]::Min($Window.MinWidth,$workArea.Width)
+        $Window.MinHeight=[Math]::Min($Window.MinHeight,$workArea.Height)
+        $Window.Width=[Math]::Min($Window.Width,$workArea.Width)
+        $Window.Height=[Math]::Min($Window.Height,$workArea.Height)
+        $Window.WindowStartupLocation='Manual'
+        $Window.Left=$workArea.Left+($workArea.Width-$Window.Width)/2
+        $Window.Top=$workArea.Top+($workArea.Height-$Window.Height)/2
     } catch {
         Write-Error "XAML PARSING ERROR: $($_.Exception.Message)"
         Write-Error "Inner Exception: $($_.Exception.InnerException.Message)"
@@ -877,6 +919,7 @@ function Start-TGFGui {
     # Get controls
     $controls = @{}
     $controlNames = @(
+        'BtnExportSettingsFile', 'BtnImportSettingsFile',
         'ModeLabel', 'LanguageSelector', 'HelpBtn', 'SettingsBtn', 'ThemeToggle', 'LogoImage',
         'SysOS', 'SysCPU', 'SysGPU', 'SysRAM',
         'BtnSmartOptimize', 'SmartOptTitle', 'SmartOptDesc', 'SmartOptTag1', 'SmartOptTag2', 'SmartOptTag3',
@@ -884,7 +927,7 @@ function Start-TGFGui {
         'RecentChangesList', 'TweakSearch', 'CategoryList', 'TweakList',
         'BtnSelectAll', 'BtnDeselectAll', 'BtnDryRun', 'BtnApplySelected', 'BtnRollbackAll',
         'BtnProfileSanft2', 'BtnProfileGaming2', 'BtnProfilePrivacy2', 'BtnProfileAudio2',
-        'BtnProfileLatency2', 'BtnProfileDebloat2', 'BtnProfileWorkstation2', 'BtnProfileUltimate2',
+        'BtnProfileHardPrivacy', 'BtnProfileLatency2', 'BtnProfileDebloat2', 'BtnProfileWorkstation2', 'BtnProfileUltimate2',
         'BtnRefreshPlugins', 'BtnBrowseStore', 'BtnCheckUpdates', 'BtnCreatePlugin', 'BtnSubmitPlugin',
         'PluginCategoryFilter', 'PluginSortOrder', 'PluginSearchBox', 'BtnPluginSearch',
         'InstalledPluginsList', 'AvailablePluginsList',
@@ -896,10 +939,10 @@ function Start-TGFGui {
         'TweakCounter', 'AppliedCounter',
         'StatusText', 'AdminStatus', 'VersionText', 'CopyrightText',
         'BtnFooterBugReport', 'BtnFooterDonate',
-        'BtnBenchmarkBefore', 'BtnBenchmarkAfter', 'BtnBenchmarkCompare', 'BtnBenchmarkCancel',
+        'BtnBenchmarkBefore', 'BtnBenchmarkAfter', 'BtnBenchmarkCompare', 'BtnBenchmarkCancel', 'BtnSeries', 'BtnFrames', 'BtnSystemScan',
         'BenchCPU', 'BenchGPU', 'BenchDisk', 'BenchRAM', 'BenchLatency', 'BenchTotal',
-        'LeaderboardList', 'BtnLoadLeaderboard', 'BtnUploadScore', 'ChkShareTweaks',
-        'BtnSysLBAll', 'BtnSysLBWeek', 'BtnSysLBMonth', 'BtnNetLBAll', 'BtnNetLBWeek', 'BtnNetLBMonth',
+        'BtnHubSystem', 'BtnHubDns', 'BtnHubProfile',
+
         'BenchmarkProgressPanel', 'DashBenchStatus', 'BenchmarkProgress', 'DashBenchCurrent',
         'DashLastScore', 'DashScoreType',
         'BenchRunningIndicator', 'BenchRunningIcon', 'BenchRunningText',
@@ -910,7 +953,7 @@ function Start-TGFGui {
         'BtnDNSBenchmark', 'BtnDNSApply', 'BtnNetworkBenchmark',
         'BtnDNSBenchmark2', 'BtnDNSApply2', 'DNSBenchRunningIndicator', 'DNSBenchRunningText', 'DNSBestResult',
         'NetBenchRunningIndicator', 'NetBenchRunningText', 'NetPingCDN', 'NetPingCF', 'NetPingGoogle',
-        'NetworkLeaderboardList', 'BtnLoadNetworkLeaderboard', 'BtnUploadNetworkScore',
+
         'BtnOpenLogFolder', 'BtnExportDebugInfo', 'BtnClearLogs', 'ChkVerboseLogging', 'DebugLogOutput',
         'BtnCheckTweakHealth', 'BtnReapplyTweaks', 'TweakHealthStatus',
         'BtnSFCRepair', 'BtnResetWU', 'BtnDiskCleanup', 'BtnExportProfile', 'BtnImportProfile',
@@ -953,6 +996,7 @@ function Start-TGFGui {
     $controls['SysOS'].Text = $sysInfo.OSName
     $controls['SysCPU'].Text = $sysInfo.CPU
     $controls['SysGPU'].Text = $sysInfo.GPU
+    foreach($part in 'SysOS','SysCPU','SysGPU'){$controls[$part].ToolTip=$controls[$part].Text}
     $controls['SysRAM'].Text = "$($sysInfo.RAM) GB"
     $controls['AdminStatus'].Text = if ($sysInfo.IsAdmin) { "✓" } else { "✗" }
     $controls['AdminStatus'].Foreground = if ($sysInfo.IsAdmin) { "#4ade80" } else { "#ef4444" }
@@ -972,6 +1016,12 @@ function Start-TGFGui {
     $script:IsDarkMode = ($script:Settings.theme -eq "dark")
     $script:CurrentLang = $Language  # Use the actual Language parameter
     
+    if ($BeginnerMode) {
+        foreach ($name in 'BtnProfileHardPrivacy','BtnProfileLatency2','BtnProfileDebloat2','BtnProfileWorkstation2','BtnProfileUltimate2','BtnQuickDebloat','TabHardcore') {
+            if ($controls[$name]) { $controls[$name].IsEnabled = $false; $controls[$name].ToolTip = 'Im Profi-Modus verfügbar' }
+        }
+    }
+
     # Apply saved theme
     if (-not $script:IsDarkMode) {
         $Window.Background = $script:BrushConverter.ConvertFromString("#f5f5f5")
@@ -1033,7 +1083,7 @@ function Start-TGFGui {
         
         # Set language selector to German
         $langSelector = $controls['LanguageSelector']
-        if ($langSelector) { $langSelector.SelectedIndex = 1 }
+        if ($langSelector) { $langSelector.SelectedIndex = 0 }
         
         # TweakCounter text will be updated later by Update-TweakCounters
         # Just mark for German translation
@@ -1063,7 +1113,7 @@ function Start-TGFGui {
     # Load categories dynamically from catalog
     function Get-TGFCategories {
         try {
-            $catalog = Get-TGFTweakCatalog
+            $catalog = Get-TGFTweakCatalog -BeginnerSafeOnly:$BeginnerMode
             if (-not $catalog) { 
                 Write-Warning "No catalog loaded"
                 return 
@@ -1097,7 +1147,7 @@ function Start-TGFGui {
                 $item.Content = "$icon $displayName ($count)"
                 $item.Tag = $catName
                 # Dynamic foreground based on theme
-                $fgColor = if ($script:IsDarkMode) { "#e5e7eb" } else { "#1a1a1a" }
+                $fgColor = if ($script:IsDarkMode) { "#FAF9FF" } else { "#1a1a1a" }
                 $item.Foreground = $script:BrushConverter.ConvertFromString($fgColor)
                 $item.Padding = New-Object System.Windows.Thickness(5, 8, 5, 8)
                 
@@ -1120,7 +1170,7 @@ function Start-TGFGui {
         try {
             if (-not $controls['TweakList']) { return }
             $controls['TweakList'].Items.Clear()
-            $catalog = Get-TGFTweakCatalog
+            $catalog = Get-TGFTweakCatalog -BeginnerSafeOnly:$BeginnerMode
             if (-not $catalog) { return }
             $tweaks = $catalog | Where-Object { $_.Category -eq $Category }
         
@@ -1170,7 +1220,6 @@ function Start-TGFGui {
             $itemBorder.CornerRadius = New-Object System.Windows.CornerRadius(6)
             $itemBorder.Padding = New-Object System.Windows.Thickness(10,8,10,8)
             $itemBorder.Margin = New-Object System.Windows.Thickness(0,0,0,4)
-            $itemBorder.Tag = $tweak.Id
             
             $itemGrid = New-Object System.Windows.Controls.Grid
             $col1 = New-Object System.Windows.Controls.ColumnDefinition; $col1.Width = "Auto"
@@ -1195,8 +1244,8 @@ function Start-TGFGui {
             }
             if (-not $skipProbe -and $tweak.ProbeCommand -and $tweak.ProbeCommand -ne '$true' -and $tweak.ProbeCommand -ne '$false') {
                 try {
-                    $probeBlock = [ScriptBlock]::Create($tweak.ProbeCommand)
-                    $isActive = [bool](& $probeBlock 2>$null)
+                    $state = Invoke-TGFProbe -Tweak $tweak -WarningAction SilentlyContinue
+                    $isActive = $state.Success -and $state.State.Value -is [bool] -and $state.State.Value
                 } catch { $isActive = $false }
             }
             
@@ -1212,7 +1261,7 @@ function Start-TGFGui {
             $statusIcon.FontSize = 10
             $statusIcon.VerticalAlignment = "Center"
             $statusIcon.Margin = New-Object System.Windows.Thickness(0,0,6,0)
-            $statusIcon.ToolTip = if ($isActive) { "Aktiv" } else { "Inaktiv" }
+            $statusIcon.ToolTip = if ($isActive) { "Aktiv" } else { "Inaktiv oder nicht überprüfbar" }
             $statusPanel.Children.Add($statusIcon) | Out-Null
             
             # Risk indicator bar
@@ -1246,72 +1295,23 @@ function Start-TGFGui {
             # Toggle switch (CheckBox styled as toggle)
             $item = New-Object System.Windows.Controls.CheckBox
             $item.Tag = $tweak.Id
+            [Windows.Automation.AutomationProperties]::SetName($item, $tweakName)
             $item.VerticalAlignment = "Center"
             $item.Margin = New-Object System.Windows.Thickness(10,0,0,0)
             $item.Style = $Window.FindResource("ToggleSwitch")
             
-            # Set IsChecked based on actual tweak status (from journal)
-            try {
-                $item.IsChecked = Test-TGFTweakApplied -TweakId $tweak.Id
-            } catch {
-                $item.IsChecked = $false
-            }
-            
-            # Add event handlers for direct apply/undo
-            $item.Add_Checked({
-                $toggledTweakId = $this.Tag
-                $catalog = Get-TGFTweakCatalog
-                $toggledTweak = $catalog | Where-Object { $_.Id -eq $toggledTweakId } | Select-Object -First 1
-                
-                if ($toggledTweak) {
-                    # Disable toggle during operation to prevent race conditions
-                    $this.IsEnabled = $false
-                    try {
-                        $controls['StatusText'].Text = "Wende an: $($toggledTweak.Name)..."
-                        $applyResult = Invoke-TGFApply -Tweak $toggledTweak
-                        
-                        if ($applyResult.Success) {
-                            $controls['StatusText'].Text = "✅ $($toggledTweak.Name) angewendet"
-                        } else {
-                            $controls['StatusText'].Text = "❌ Fehler: $($applyResult.Error)"
-                            $this.IsChecked = $false
-                        }
-                    } catch {
-                        $controls['StatusText'].Text = "❌ Fehler: $_"
-                        $this.IsChecked = $false
-                    } finally {
-                        $this.IsEnabled = $true
-                    }
-                }
-            })
-            
-            $item.Add_Unchecked({
-                $toggledTweakId = $this.Tag
-                $catalog = Get-TGFTweakCatalog
-                $toggledTweak = $catalog | Where-Object { $_.Id -eq $toggledTweakId } | Select-Object -First 1
-                
-                if ($toggledTweak) {
-                    # Disable toggle during operation to prevent race conditions
-                    $this.IsEnabled = $false
-                    try {
-                        $controls['StatusText'].Text = "Rückgängig: $($toggledTweak.Name)..."
-                        $undoResult = Invoke-TGFUndo -Tweak $toggledTweak
-                        
-                        if ($undoResult.Success) {
-                            $controls['StatusText'].Text = "✅ $($toggledTweak.Name) zurückgesetzt"
-                        } else {
-                            $controls['StatusText'].Text = "❌ Fehler: $($undoResult.Error)"
-                            $this.IsChecked = $true
-                        }
-                    } catch {
-                        $controls['StatusText'].Text = "❌ Fehler: $_"
-                        $this.IsChecked = $true
-                    } finally {
-                        $this.IsEnabled = $true
-                    }
-                }
-            })
-            
+            # Checkboxes select operations. Applying is an explicit action below.
+            $item.IsChecked = $false
+            $servicePlan = Get-TGFServicePlan $tweak.ApplyCommand
+            $unsupported = $tweak.ApplyCommand -match '^\s*Stop-Service\b' -and -not $servicePlan
+            $manual = $tweak.ApplyCommand -match '^\s*Write-Host\b'
+            $item.IsEnabled = -not ($manual -or $isIncompatible -or $unsupported -or $tweak.Quality.Blocked) -and $tweak.IsApplicable()
+            if ($manual) { $nameText.Text = "[Info] " + $nameText.Text }
+            if ($tweak.Quality.Blocked) { $nameText.Text = "[Gesperrt] " + $nameText.Text }
+            if ($tweak.Quality.Label) { $itemBorder.ToolTip = $tweak.Quality.Reason }
+            if ($unsupported) { $nameText.Text = "[Dienst nicht unterstützt] " + $nameText.Text }
+            $itemBorder.Tag = "$($tweak.Id) $($tweak.Name) $($tweak.NameDE) $($tweak.Description) $($tweak.DescriptionDE) $($tweak.Tags -join ' ')".ToLowerInvariant()
+
             [System.Windows.Controls.Grid]::SetColumn($item, 2)
             $itemGrid.Children.Add($item) | Out-Null
             
@@ -1323,7 +1323,7 @@ function Start-TGFGui {
             
             # Title
             $titleBlock = New-Object System.Windows.Controls.TextBlock
-            $titleBlock.Text = $tweak.Name
+            $titleBlock.Text = "$($tweak.Id)  $($tweak.Name)"
             $titleBlock.FontWeight = "Bold"
             $titleBlock.FontSize = 14
             $titleBlock.Foreground = [System.Windows.Media.Brushes]::White
@@ -1389,10 +1389,14 @@ function Start-TGFGui {
             
             # Risk and Tags info
             $infoBlock = New-Object System.Windows.Controls.TextBlock
-            $riskText = switch ($(if ($tweak.Risk) { $tweak.Risk.ToString() } else { "Safe" })) { "Safe" { "Sicher" } "Fast" { "Schnell" } "Experimental" { "Experimentell" } default { "Unbekannt" } }
+            $riskText = switch ($(if ($tweak.Risk) { $tweak.Risk.ToString() } else { "Safe" })) { "Safe" { "Niedrig" } "Fast" { "Erhöht" } "Experimental" { "Experimentell" } default { "Unbekannt" } }
             $tagsText = if ($tweak.Tags) { ($tweak.Tags -join ", ") } else { "-" }
-            $infoBlock.Text = "`n⚠️ Risiko: $riskText`n🏷️ Tags: $tagsText"
-            $infoBlock.Foreground = [System.Windows.Media.Brushes]::Gray
+            $undoMode = if ($manual) { 'Anleitung' } elseif ($servicePlan -or (Get-TGFRegistryPlan $tweak.ApplyCommand) -or $tweak.ApplyCommand -in 'Set-TGFMouseFix','Set-TGFUltimatePlan') { 'Sicherung' } elseif ($tweak.UndoCommand -match '^Write-Host') { 'Manuell' } else { 'Katalogbefehl' }
+            $infoBlock.Text = "`n⚠️ Risiko: $riskText | Rücknahme: $undoMode`n🏷️ Tags: $tagsText"
+            if ($tweak.Quality.Reason) { $infoBlock.Text += [Environment]::NewLine + $tweak.Quality.Reason }
+            if ($manual) { $infoBlock.Text += [Environment]::NewLine + ($tweak.ApplyCommand -replace '^Write-Host\s+', '') }
+            $infoBlock.TextWrapping = 'Wrap'
+            $infoBlock.Foreground = [System.Windows.Media.Brushes]::LightGray
             $infoBlock.FontSize = 11
             $tooltipPanel.Children.Add($infoBlock) | Out-Null
             
@@ -1405,8 +1409,8 @@ function Start-TGFGui {
                 $tooltip.BorderBrush = $script:BrushConverter.ConvertFromString("#dc2626")
                 $tooltip.BorderThickness = New-Object System.Windows.Thickness(2)
             } else {
-                $tooltip.Background = $script:BrushConverter.ConvertFromString("#1a1a1a")
-                $tooltip.BorderBrush = $script:BrushConverter.ConvertFromString("#9333ea")
+                $tooltip.Background = $script:BrushConverter.ConvertFromString("#201F29")
+                $tooltip.BorderBrush = $script:BrushConverter.ConvertFromString("#BDA8FF")
             }
             $tooltip.Padding = New-Object System.Windows.Thickness(12)
             
@@ -1524,6 +1528,7 @@ function Start-TGFGui {
                 $category = $selected.Tag
                 if ($category) {
                     Update-TweakList -Category $category
+                    Update-TGFVisibleSelection
                 }
             }
         } catch {
@@ -1531,32 +1536,19 @@ function Start-TGFGui {
         }
     })
     
-    # Tweak Search functionality
-    $controls['TweakSearch'].Add_TextChanged({
-        $searchText = $controls['TweakSearch'].Text.ToLower()
-        if ($searchText.Length -lt 2) {
-            # Show all items if search is too short
-            foreach ($item in $controls['TweakList'].Items) {
-                $item.Visibility = "Visible"
-            }
-            return
-        }
-        
+    function Update-TGFVisibleSelection {
+        $searchText = $controls['TweakSearch'].Text.Trim().ToLowerInvariant()
         foreach ($item in $controls['TweakList'].Items) {
-            if ($item -is [System.Windows.Controls.Border]) {
-                $grid = $item.Child
-                $nameText = $grid.Children | Where-Object { $_ -is [System.Windows.Controls.TextBlock] } | Select-Object -First 1
-                $content = if ($nameText) { $nameText.Text.ToLower() } else { "" }
-                $tooltip = if ($item.ToolTip) { $item.ToolTip.Content.ToString().ToLower() } else { "" }
-                if ($content -match $searchText -or $tooltip -match $searchText) {
-                    $item.Visibility = "Visible"
-                } else {
-                    $item.Visibility = "Collapsed"
-                }
+            $visible = (-not $searchText -or ([string]$item.Tag).Contains($searchText))
+            $item.Visibility = if ($visible) { 'Visible' } else { 'Collapsed' }
+            if (-not $visible) {
+                $cb = Get-TweakCheckBox $item
+                if ($cb) { $cb.IsChecked = $false }
             }
         }
-    })
-    
+    }
+    $controls['TweakSearch'].Add_TextChanged({ Update-TGFVisibleSelection })
+
     # Helper function to run profile async
     function Invoke-ProfileAsync {
         param([string]$ProfileName, [string]$StatusControl, [object]$Window)
@@ -1566,7 +1558,7 @@ function Start-TGFGui {
         
         try {
             $result = Invoke-TGFProfile -ProfileName $ProfileName -CreateRestorePoint
-            if ($result.Success) {
+            if ($result -and $result.FailCount -eq 0) {
                 $controls['StatusText'].Text = "$ProfileName Profil angewendet! ($($result.SuccessCount) Tweaks)"
             } else {
                 $controls['StatusText'].Text = "$ProfileName - $($result.SuccessCount) OK, $($result.FailCount) Fehler"
@@ -1586,7 +1578,7 @@ function Start-TGFGui {
             
             $title = if ($lang -eq "DE") { "System-Spezifische Optimierung" } else { "System-Specific Optimization" }
             $message = if ($lang -eq "DE") {
-                "Diese Funktion wird dein System vollständig analysieren und automatisch die optimalen Tweaks anwenden.`n`n" +
+                "Sanfter Boost anwenden und bei erkannten Spielen den Spielmodus aktivieren.`n`n" +
                 "Was wird gescannt:`n" +
                 "• CPU, GPU, RAM, Speicher`n" +
                 "• Netzwerkadapter (NIC)`n" +
@@ -1596,7 +1588,7 @@ function Start-TGFGui {
                 "🛡️ Ein Backup wird automatisch erstellt`n`n" +
                 "Fortfahren?"
             } else {
-                "This function will fully analyze your system and automatically apply optimal tweaks.`n`n" +
+                "Apply Gentle Boost and enable Game Mode if games are detected.`n`n" +
                 "What will be scanned:`n" +
                 "• CPU, GPU, RAM, Storage`n" +
                 "• Network Adapter (NIC)`n" +
@@ -1729,71 +1721,16 @@ $runspace.SessionStateProxy.SetVariable("syncHash", $syncHash)
         })
     }
     
-    # Quick action buttons
-    $controls['BtnQuickGaming'].Add_Click({
-        $controls['StatusText'].Text = "Wende Gaming Light Profil an..."
-        $Window.Dispatcher.Invoke([Action]{
-            try {
-                Invoke-TGFProfile -ProfileName "GamingLight" -CreateRestorePoint
-                $controls['StatusText'].Text = "Gaming Light Profil angewendet!"
-            } catch {
-                $controls['StatusText'].Text = "Fehler: $_"
-            }
-        }, [System.Windows.Threading.DispatcherPriority]::Background)
-    })
-    
-    $controls['BtnQuickPrivacy'].Add_Click({
-        $controls['StatusText'].Text = "Wende Privacy Light Profil an..."
-        $Window.Dispatcher.Invoke([Action]{
-            try {
-                Invoke-TGFProfile -ProfileName "PrivacyLight" -CreateRestorePoint
-                $controls['StatusText'].Text = "Privacy Light Profil angewendet!"
-            } catch {
-                $controls['StatusText'].Text = "Fehler: $_"
-            }
-        }, [System.Windows.Threading.DispatcherPriority]::Background)
-    })
-    
-    $controls['BtnQuickDebloat'].Add_Click({
-        $isDE = $script:Settings.language -eq "de"
-        $title = if ($isDE) { "🧹 Schnell-Debloat" } else { "🧹 Quick Debloat" }
-        $msg = if ($isDE) {
-            "Wähle Debloat-Stufe:`n`n[1] 🟢 Light - Nur offensichtlicher Bloat`n[2] 🟡 Standard - Entfernt Telemetrie + Bloatware`n[3] 🔴 Hardcore - Aggressiv + Kernel-Optimierungen`n`nWähle 1, 2 oder 3:"
-        } else {
-            "Choose Debloat level:`n`n[1] 🟢 Light - Only obvious bloat`n[2] 🟡 Standard - Removes telemetry + bloatware`n[3] 🔴 Hardcore - Aggressive + kernel optimizations`n`nChoose 1, 2 or 3:"
-        }
-        
-        Add-Type -AssemblyName Microsoft.VisualBasic
-        $choice = [Microsoft.VisualBasic.Interaction]::InputBox($msg, $title, "2")
-        
-        if ($choice -in @("1", "2", "3")) {
-            $profileName = switch ($choice) {
-                "1" { "SanfterBoost" }
-                "2" { "DebloatPro" }
-                "3" { "Ultimate" }
-            }
-            $levelName = switch ($choice) {
-                "1" { if ($isDE) { "Light" } else { "Light" } }
-                "2" { if ($isDE) { "Standard" } else { "Standard" } }
-                "3" { if ($isDE) { "Hardcore" } else { "Hardcore" } }
-            }
-            
-            $controls['StatusText'].Text = if ($isDE) { "Wende $levelName Debloat an..." } else { "Applying $levelName Debloat..." }
-            $Window.Dispatcher.BeginInvoke([Action]{
-                try {
-                    Invoke-TGFProfile -ProfileName $profileName -CreateRestorePoint
-                    $controls['StatusText'].Text = if ($isDE) { "$levelName Debloat angewendet!" } else { "$levelName Debloat applied!" }
-                } catch {
-                    $controls['StatusText'].Text = if ($isDE) { "Fehler: $_" } else { "Error: $_" }
-                }
-            }, [System.Windows.Threading.DispatcherPriority]::Background)
-        }
-    })
-    
+    # Quick actions and profile cards share the same preview and confirmation.
+    $controls['BtnQuickGaming'].Add_Click({ Invoke-ProfileWithSkippedInfo -ProfileName 'GamingLight' -DisplayName 'Gaming Light' })
+    $controls['BtnQuickPrivacy'].Add_Click({ Invoke-ProfileWithSkippedInfo -ProfileName 'PrivacyLight' -DisplayName 'Privacy Light' })
+    $controls['BtnQuickDebloat'].Add_Click({ Invoke-ProfileWithSkippedInfo -ProfileName 'DebloatPro' -DisplayName 'Debloat Pro' })
+
     $controls['BtnCreateBackup'].Add_Click({
         $controls['StatusText'].Text = "Erstelle Backup..."
         try {
             $result = Export-TGFRegistryBackup
+            if (-not $result.Success) { throw "Unvollständige Sicherung unter $($result.BackupPath)" }
             $controls['StatusText'].Text = "Backup erstellt: $($result.BackupPath)"
         } catch {
             $controls['StatusText'].Text = "Backup Fehler: $_"
@@ -1862,10 +1799,9 @@ $runspace.SessionStateProxy.SetVariable("syncHash", $syncHash)
         $controls['BtnCheckAppUpdate'].IsEnabled = $false
         $Window.Dispatcher.BeginInvoke([Action]{
             try {
-                $currentVersion = "5.0.3"
-                $response = Invoke-WebRequest -Uri "https://tp5.tgfsense.work/updates/check?version=$currentVersion" -UseBasicParsing -TimeoutSec 10
-                $updateInfo = $response.Content | ConvertFrom-Json
-                
+                $currentVersion = $script:Version
+                $updateInfo = Get-TGFUpdateInfo -CurrentVersion $currentVersion
+                if (-not $updateInfo.Success) { throw $updateInfo.Error }
                 if ($updateInfo.success -and $updateInfo.updateAvailable) {
                     $changelog = if ($updateInfo.changelog) { ($updateInfo.changelog | Select-Object -First 5) -join "`n• " } else { "" }
                     $msg = "🎉 Neue Version verfügbar!`n`n"
@@ -1878,6 +1814,7 @@ $runspace.SessionStateProxy.SetVariable("syncHash", $syncHash)
                     
                     $result = [System.Windows.MessageBox]::Show($msg, "Update verfügbar", "YesNo", "Information")
                     if ($result -eq "Yes" -and $updateInfo.downloadUrl) {
+                        if ($updateInfo.downloadUrl -notmatch '^https://tp5\.tgfsense\.work/') { throw 'Unbekannte Download-Adresse' }
                         Start-Process $updateInfo.downloadUrl
                         $controls['StatusText'].Text = "Download gestartet..."
                     } else {
@@ -1901,14 +1838,29 @@ $runspace.SessionStateProxy.SetVariable("syncHash", $syncHash)
         
         $controls['StatusText'].Text = "Wende $DisplayName an..."
         try {
+            $definition = Get-TGFProfileDefinition $ProfileName
+            $languageTag = if ($script:CurrentLang -eq 'en') { 'en' } else { 'de' }
+            $description = if ($languageTag -eq 'de') { $definition.descriptionDE } else { $definition.description }
+            $rows = @(Get-TGFPreview -ProfileName $ProfileName -Language $languageTag)
+            $summary = ($rows | Group-Object Status | ForEach-Object { "$($_.Name) ($($_.Count))" }) -join ', '
+            $lines = ($rows | Select-Object -First 12 | ForEach-Object { "• $($_.Name)" }) -join [Environment]::NewLine
+            if ($rows.Count -gt 12) { $lines += [Environment]::NewLine + "… + $($rows.Count - 12)" }
+            $question = if ($languageTag -eq 'de') { 'Profil anwenden?' } else { 'Apply profile?' }
+            $message = @($description, '', $summary, $lines, '', $question) -join [Environment]::NewLine
+            if ([System.Windows.MessageBox]::Show($message, $DisplayName, 'YesNo', 'Question', 'No') -ne 'Yes') {
+                $controls['StatusText'].Text = 'Abgebrochen'
+                return
+            }
             # Use compatibility result if available
-            $result = Invoke-TGFProfile -ProfileName $ProfileName -CreateRestorePoint -CompatibilityResult $script:CompatibilityResult
+            $result = Invoke-TGFProfile -ProfileName $ProfileName -CreateRestorePoint:([bool]$script:Settings.createRestorePoints)
             
-            $statusMsg = "$DisplayName angewendet! ($($result.SuccessCount) Tweaks)"
+            if (-not $result) { throw "Profil lieferte kein Ergebnis" }
+            $statusMsg = "$DisplayName : $($result.SuccessCount) erfolgreich, $($result.FailCount) fehlgeschlagen"
             if ($result.SkippedCount -gt 0) {
                 $statusMsg += " - $($result.SkippedCount) übersprungen"
             }
             $controls['StatusText'].Text = $statusMsg
+            Update-TweakCounters
             
             # Show skipped tweaks dialog if any were skipped
             if ($result.SkippedCount -gt 0) {
@@ -1947,6 +1899,15 @@ $runspace.SessionStateProxy.SetVariable("syncHash", $syncHash)
     if ($controls['BtnProfileSanft2']) { $controls['BtnProfileSanft2'].Add_Click({ Invoke-ProfileWithSkippedInfo -ProfileName "SanfterBoost" -DisplayName "Sanfter Boost" }) }
     if ($controls['BtnProfileGaming2']) { $controls['BtnProfileGaming2'].Add_Click({ Invoke-ProfileWithSkippedInfo -ProfileName "GamingLight" -DisplayName "Gaming Light" }) }
     if ($controls['BtnProfilePrivacy2']) { $controls['BtnProfilePrivacy2'].Add_Click({ Invoke-ProfileWithSkippedInfo -ProfileName "PrivacyLight" -DisplayName "Privacy Light" }) }
+    if ($controls['BtnProfileHardPrivacy']) { $controls['BtnProfileHardPrivacy'].Add_Click({ Invoke-ProfileWithSkippedInfo -ProfileName 'PrivacyHardcore' -DisplayName 'Privacy Hardcore' }) }
+    foreach ($name in 'Studio','Streaming','FileStudio','Precision') {
+        $control = $Window.FindName("BtnProfile$name")
+        $control.Tag = $name
+        $control.Add_Click({
+            $definition = Get-TGFProfileDefinition $this.Tag
+            Invoke-ProfileWithSkippedInfo -ProfileName $definition.id -DisplayName $definition.nameDE
+        })
+    }
     if ($controls['BtnProfileAudio2']) { $controls['BtnProfileAudio2'].Add_Click({ Invoke-ProfileWithSkippedInfo -ProfileName "AudioProduction" -DisplayName "Audio Production" }) }
     if ($controls['BtnProfileLatency2']) { $controls['BtnProfileLatency2'].Add_Click({ Invoke-ProfileWithSkippedInfo -ProfileName "LowLatencyPro" -DisplayName "Low-Latency Pro" }) }
     if ($controls['BtnProfileDebloat2']) { $controls['BtnProfileDebloat2'].Add_Click({ Invoke-ProfileWithSkippedInfo -ProfileName "DebloatPro" -DisplayName "Debloat Pro" }) }
@@ -1956,7 +1917,7 @@ $runspace.SessionStateProxy.SetVariable("syncHash", $syncHash)
     # Rollback Button - Undo all applied tweaks from journal
     $controls['BtnRollbackAll'].Add_Click({
         $controls['StatusText'].Text = "Lade Rollback-Journal..."
-        $journalPath = Join-Path $env:LOCALAPPDATA "TGF5\journal.jsonl"
+        $journalPath = Join-Path $env:LOCALAPPDATA "TGF5\journal-v51.jsonl"
         
         if (-not (Test-Path $journalPath)) {
             [System.Windows.MessageBox]::Show("Kein Journal gefunden. Es wurden noch keine Tweaks angewendet.", "Rollback", "OK", "Information")
@@ -1965,34 +1926,37 @@ $runspace.SessionStateProxy.SetVariable("syncHash", $syncHash)
         }
         
         $result = [System.Windows.MessageBox]::Show(
-            "Möchtest du alle angewendeten Tweaks rückgängig machen?`n`nDies wird alle Änderungen aus dem Journal zurücksetzen.",
+            "Möchtest du alle angewendeten Tweaks rückgängig machen?`n`nGesicherte Registry-Werte werden wiederhergestellt. Andere Tweaks nutzen die Rücknahme aus dem Katalog, soweit vorhanden.",
             "Rollback bestätigen",
             "YesNo",
-            "Warning"
+            "Warning",
+            "No"
         )
         
         if ($result -eq "Yes") {
             $controls['StatusText'].Text = "Führe Rollback aus..."
             try {
-                $entries = Get-Content $journalPath | ForEach-Object { $_ | ConvertFrom-Json } | Where-Object { $_.Action -eq "Apply" -and $_.Success }
                 $undoCount = 0
+                $failCount = 0
                 $catalog = Get-TGFTweakCatalog
-                
-                foreach ($entry in $entries | Sort-Object Timestamp -Descending) {
-                    $tweak = $catalog | Where-Object { $_.Id -eq $entry.TweakId } | Select-Object -First 1
-                    if ($tweak -and $tweak.UndoCommand) {
-                        try {
-                            $undoBlock = [ScriptBlock]::Create($tweak.UndoCommand)
-                            & $undoBlock | Out-Null
-                            $undoCount++
-                        } catch {
-                            Write-Warning "Fehler beim Undo von $($tweak.Id): $_"
-                        }
+                $ids = @(Get-TGFAppliedTweaks)
+                [array]::Reverse($ids)
+                foreach ($id in $ids) {
+                    $tweak = $catalog | Where-Object { $_.Id -eq $id } | Select-Object -First 1
+                    try {
+                        if (-not $tweak) { throw "Tweak nicht gefunden: $id" }
+                        $undoResult = Invoke-TGFUndo -Tweak $tweak
+                        if (-not $undoResult.Success) { throw $undoResult.Error }
+                        $undoCount++
+                    } catch {
+                        $failCount++
+                        Write-Warning "Fehler beim Undo von $id : $_"
                     }
                 }
-                
-                $controls['StatusText'].Text = "$undoCount Tweaks zurückgesetzt!"
-                [System.Windows.MessageBox]::Show("$undoCount Tweaks wurden erfolgreich zurückgesetzt.`n`nEin Neustart wird empfohlen.", "Rollback abgeschlossen", "OK", "Information")
+                Update-TweakCounters
+                $controls['StatusText'].Text = "$undoCount Tweaks zurückgesetzt, $failCount fehlgeschlagen"
+                $icon = if ($failCount) { "Warning" } else { "Information" }
+                [System.Windows.MessageBox]::Show("$undoCount Tweaks zurückgesetzt, $failCount fehlgeschlagen. Details stehen im Log.", "Rollback abgeschlossen", "OK", $icon)
             } catch {
                 $controls['StatusText'].Text = "Rollback Fehler: $_"
                 [System.Windows.MessageBox]::Show("Fehler beim Rollback: $_", "Fehler", "OK", "Error")
@@ -2006,7 +1970,7 @@ $runspace.SessionStateProxy.SetVariable("syncHash", $syncHash)
     $controls['BtnSelectAll'].Add_Click({
         foreach ($item in $controls['TweakList'].Items) {
             $cb = Get-TweakCheckBox -item $item
-            if ($cb) { $cb.IsChecked = $true }
+            if ($cb -and $cb.IsEnabled -and $item.Visibility -eq "Visible") { $cb.IsChecked = $true }
         }
         $controls['StatusText'].Text = "Alle Tweaks ausgewählt"
     })
@@ -2025,7 +1989,7 @@ $runspace.SessionStateProxy.SetVariable("syncHash", $syncHash)
         $selectedTweaks = @()
         foreach ($item in $controls['TweakList'].Items) {
             $cb = Get-TweakCheckBox -item $item
-            if ($cb -and $cb.IsChecked) {
+            if ($cb -and $cb.IsChecked -and $cb.IsEnabled -and $item.Visibility -eq "Visible") {
                 $selectedTweaks += $cb.Tag
             }
         }
@@ -2057,7 +2021,7 @@ $runspace.SessionStateProxy.SetVariable("syncHash", $syncHash)
         $selectedTweaks = @()
         foreach ($item in $controls['TweakList'].Items) {
             $cb = Get-TweakCheckBox -item $item
-            if ($cb -and $cb.IsChecked) {
+            if ($cb -and $cb.IsChecked -and $cb.IsEnabled -and $item.Visibility -eq "Visible") {
                 $selectedTweaks += $cb.Tag
             }
         }
@@ -2067,6 +2031,10 @@ $runspace.SessionStateProxy.SetVariable("syncHash", $syncHash)
             return
         }
         
+        if (-not $script:CompatibilityChecked -or -not $script:CompatibilityResult.Success) {
+            $controls['StatusText'].Text = 'Zuerst die Kompatibilität prüfen.'
+            return
+        }
         $result = [System.Windows.MessageBox]::Show(
             "Möchtest du $($selectedTweaks.Count) Tweaks anwenden?`n`nEs wird empfohlen, vorher einen Wiederherstellungspunkt zu erstellen.",
             "Tweaks anwenden",
@@ -2077,26 +2045,32 @@ $runspace.SessionStateProxy.SetVariable("syncHash", $syncHash)
         if ($result -eq "Yes") {
             $controls['StatusText'].Text = "Wende $($selectedTweaks.Count) Tweaks an..."
             $catalog = Get-TGFTweakCatalog
+            try { Assert-TGFBatchTargets -Catalog $catalog -Ids $selectedTweaks }
+            catch { $controls['StatusText'].Text = $_.Exception.Message; return }
             $successCount = 0
             $failCount = 0
-            
+
+            $TGFChangeSession = [guid]::NewGuid().ToString('N')
             foreach ($tweakId in $selectedTweaks) {
                 $tweak = $catalog | Where-Object { $_.Id -eq $tweakId } | Select-Object -First 1
-                if ($tweak -and $tweak.ApplyCommand) {
-                    try {
-                        $applyBlock = [ScriptBlock]::Create($tweak.ApplyCommand)
-                        & $applyBlock | Out-Null
-                        $successCount++
-                        Write-TGFLog -Level "Info" -Message "Applied: $tweakId" -Component "GUI"
-                    } catch {
-                        $failCount++
-                        Write-TGFLog -Level "Error" -Message "Failed: $tweakId - $_" -Component "GUI"
-                    }
+                try {
+                    if (-not $tweak) { throw "Tweak nicht gefunden: $tweakId" }
+                    $applyResult = Invoke-TGFApply -Tweak $tweak
+                    if (-not $applyResult.Success) { throw $applyResult.Error }
+                    $successCount++
+                } catch {
+                    $failCount++
+                    Write-TGFLog -Level "Error" -Message "Failed: $tweakId - $_" -Component "GUI"
                 }
             }
             
             $controls['StatusText'].Text = "$successCount Tweaks angewendet, $failCount fehlgeschlagen"
-            $controls['AppliedCounter'].Text = "✓ $successCount Angewendet"
+            Update-TweakCounters
+            $controls['AppliedCounter'].Text = "✓ $(@(Get-TGFAppliedTweaks).Count) Angewendet"
+            if ($controls['CategoryList'].SelectedItem) {
+                Update-TweakList -Category $controls['CategoryList'].SelectedItem.Tag
+                Update-TGFVisibleSelection
+            }
             
             if ($failCount -gt 0) {
                 [System.Windows.MessageBox]::Show("$successCount Tweaks erfolgreich, $failCount fehlgeschlagen.`n`nDetails im Log.", "Ergebnis", "OK", "Warning")
@@ -2108,14 +2082,14 @@ $runspace.SessionStateProxy.SetVariable("syncHash", $syncHash)
     
     # About links
     $controls['BtnWebsite'].Add_Click({ Start-Process "https://thegeekfreaks.de" })
-    $controls['BtnGitHub'].Add_Click({ Start-Process "https://github.com/TheGeekFreaks/TGF5-Tuning-Pack" })
+    $controls['BtnGitHub'].Add_Click({ Start-Process "https://github.com/The-Geek-Freaks/TheGeekFreaks-TuningPack-5.0" })
     $controls['BtnDiscord'].Add_Click({ Start-Process "https://discord.gg/thegeekfreaks" })
-    $controls['BtnBugReport'].Add_Click({ Start-Process "https://github.com/TheGeekFreaks/TGF5-Tuning-Pack/issues/new" })
+    $controls['BtnBugReport'].Add_Click({ Start-Process "https://github.com/The-Geek-Freaks/TheGeekFreaks-TuningPack-5.0/issues/new" })
     $controls['BtnDonate'].Add_Click({ Start-Process "https://paypal.me/thegeekfreaks" })
     
     # Footer quick buttons
     if ($controls['BtnFooterBugReport']) {
-        $controls['BtnFooterBugReport'].Add_Click({ Start-Process "https://github.com/TheGeekFreaks/TGF5-Tuning-Pack/issues/new" })
+        $controls['BtnFooterBugReport'].Add_Click({ Start-Process "https://github.com/The-Geek-Freaks/TheGeekFreaks-TuningPack-5.0/issues/new" })
     }
     if ($controls['BtnFooterDonate']) {
         $controls['BtnFooterDonate'].Add_Click({ Start-Process "https://paypal.me/thegeekfreaks" })
@@ -2147,7 +2121,7 @@ $runspace.SessionStateProxy.SetVariable("syncHash", $syncHash)
                         $card.Margin = New-Object System.Windows.Thickness(0,0,0,10)
                         
                         $badgeColor = switch ($item.type) {
-                            "RELEASE" { "#ec4899" }
+                            "RELEASE" { if ($script:IsDarkMode) { "#FF893E" } else { "#A44300" } }
                             "UPDATE" { "#3b82f6" }
                             "FEATURE" { "#22c55e" }
                             "INFO" { "#8b5cf6" }
@@ -2214,21 +2188,21 @@ $runspace.SessionStateProxy.SetVariable("syncHash", $syncHash)
                     $Window.FindName('TabTools').Header = "🛠️ Tools"
                     $Window.FindName('TabBenchmark').Header = "📊 Benchmarks"
                     $Window.FindName('TabHardcore').Header = "☢️ Hardcore"
-                    $Window.FindName('TabProfileManager').Header = "💼 Profil Manager"
                     $Window.FindName('TabAbout').Header = "ℹ️ Über"
                     # Profile Manager Tab DE
                     if ($controls['BtnExportCurrentProfile']) { $controls['BtnExportCurrentProfile'].Content = "📤 Aktuelles exportieren" }
                     if ($controls['BtnImportProfile']) { $controls['BtnImportProfile'].Content = "📥 Profil importieren" }
-                    if ($controls['BtnCreateNewProfile']) { $controls['BtnCreateNewProfile'].Content = "➕ Neues Profil" }
+                    if ($controls['BtnCreateNewProfile']) { $controls['BtnCreateNewProfile'].Content = "Als Profil speichern" }
+                    if ($controls['BtnRollbackAll']) { $controls['BtnRollbackAll'].Content = "↩️ Alle Tweaks zurücknehmen" }
                     # Hardcore Tab DE
                     if ($controls['BtnScanTopology']) { $controls['BtnScanTopology'].Content = "🔍 CPU-Topologie scannen" }
                     if ($controls['BtnApplyAffinity']) { $controls['BtnApplyAffinity'].Content = "⚡ Empfohlene Affinität anwenden" }
-                    if ($controls['BtnDPCLatencyCheck']) { $controls['BtnDPCLatencyCheck'].Content = "🔬 Latenz-Test starten" }
+                    if ($controls['BtnDPCLatencyCheck']) { $controls['BtnDPCLatencyCheck'].Content = "🔬 Sleep-Jitter messen" }
                     if ($controls['BtnScanMSIX']) { $controls['BtnScanMSIX'].Content = "🔍 Geräte scannen" }
                     if ($controls['BtnEnableAllMSI']) { $controls['BtnEnableAllMSI'].Content = "⚡ MSI für alle aktivieren" }
                     if ($controls['BtnGenerateHardcoreReport']) { $controls['BtnGenerateHardcoreReport'].Content = "📊 Vollständigen Report erstellen" }
                     if ($controls['BtnExportHardcoreReport']) { $controls['BtnExportHardcoreReport'].Content = "💾 Report exportieren" }
-                    if ($controls['BtnApplyAllHardcore']) { $controls['BtnApplyAllHardcore'].Content = "☢️ ALLE Hardcore-Tweaks anwenden" }
+                    if ($controls['BtnApplyAllHardcore']) { $controls['BtnApplyAllHardcore'].Content = "Experimentelle Tweaks prüfen" }
                     $controls['BtnQuickGaming'].Content = "🎮 Gaming Boost"
                     $controls['BtnQuickPrivacy'].Content = "🔒 Datenschutz Fix"
                     $controls['BtnQuickDebloat'].Content = "🧹 Schnell-Debloat"
@@ -2247,10 +2221,10 @@ $runspace.SessionStateProxy.SetVariable("syncHash", $syncHash)
                     $controls['BtnOpenDiscord'].Content = "💬 Discord öffnen"
                     # Smart Optimization DE
                     if ($controls['SmartOptTitle']) { $controls['SmartOptTitle'].Text = "🥋 System-Spezifische Optimierung" }
-                    if ($controls['SmartOptDesc']) { $controls['SmartOptDesc'].Text = "Scannt CPU, GPU, RAM, Netzwerk, Windows und installierte Software. Wendet automatisch die optimalen Tweaks für dein System an - sicher und ohne Risiko." }
-                    if ($controls['SmartOptTag1']) { $controls['SmartOptTag1'].Text = "⏱️ ~3-5 Minuten" }
-                    if ($controls['SmartOptTag2']) { $controls['SmartOptTag2'].Text = "🛡️ Sicher" }
-                    if ($controls['SmartOptTag3']) { $controls['SmartOptTag3'].Text = "🔄 Backup inkl." }
+                    if ($controls['SmartOptDesc']) { $controls['SmartOptDesc'].Text = "Prüft die installierte Software. Wendet Sanfter Boost an und aktiviert bei erkannten Spielen den Spielmodus." }
+                    if ($controls['SmartOptTag1']) { $controls['SmartOptTag1'].Text = "Systemcheck" }
+                    if ($controls['SmartOptTag2']) { $controls['SmartOptTag2'].Text = "Kompatibilitätsprüfung" }
+                    if ($controls['SmartOptTag3']) { $controls['SmartOptTag3'].Text = "Registry-Sicherung" }
                 } else {
                     # English UI
                     $controls['StatusText'].Text = "Language: English"
@@ -2262,21 +2236,21 @@ $runspace.SessionStateProxy.SetVariable("syncHash", $syncHash)
                     $Window.FindName('TabTools').Header = "🛠️ Tools"
                     $Window.FindName('TabBenchmark').Header = "📊 Benchmarks"
                     $Window.FindName('TabHardcore').Header = "☢️ Hardcore"
-                    $Window.FindName('TabProfileManager').Header = "💼 Profile Manager"
                     $Window.FindName('TabAbout').Header = "ℹ️ About"
                     # Profile Manager Tab EN
                     if ($controls['BtnExportCurrentProfile']) { $controls['BtnExportCurrentProfile'].Content = "📤 Export current" }
                     if ($controls['BtnImportProfile']) { $controls['BtnImportProfile'].Content = "📥 Import profile" }
-                    if ($controls['BtnCreateNewProfile']) { $controls['BtnCreateNewProfile'].Content = "➕ New profile" }
+                    if ($controls['BtnCreateNewProfile']) { $controls['BtnCreateNewProfile'].Content = "Save selection as profile" }
+                    if ($controls['BtnRollbackAll']) { $controls['BtnRollbackAll'].Content = "↩️ Undo all tweaks" }
                     # Hardcore Tab EN
                     if ($controls['BtnScanTopology']) { $controls['BtnScanTopology'].Content = "🔍 Scan CPU Topology" }
                     if ($controls['BtnApplyAffinity']) { $controls['BtnApplyAffinity'].Content = "⚡ Apply Recommended Affinity" }
-                    if ($controls['BtnDPCLatencyCheck']) { $controls['BtnDPCLatencyCheck'].Content = "🔬 Run Latency Test" }
+                    if ($controls['BtnDPCLatencyCheck']) { $controls['BtnDPCLatencyCheck'].Content = "🔬 Measure sleep jitter" }
                     if ($controls['BtnScanMSIX']) { $controls['BtnScanMSIX'].Content = "🔍 Scan Devices" }
                     if ($controls['BtnEnableAllMSI']) { $controls['BtnEnableAllMSI'].Content = "⚡ Enable MSI for All" }
                     if ($controls['BtnGenerateHardcoreReport']) { $controls['BtnGenerateHardcoreReport'].Content = "📊 Generate Full Report" }
                     if ($controls['BtnExportHardcoreReport']) { $controls['BtnExportHardcoreReport'].Content = "💾 Export Report" }
-                    if ($controls['BtnApplyAllHardcore']) { $controls['BtnApplyAllHardcore'].Content = "☢️ Apply ALL Hardcore Tweaks" }
+                    if ($controls['BtnApplyAllHardcore']) { $controls['BtnApplyAllHardcore'].Content = "Review experimental tweaks" }
                     $controls['BtnQuickGaming'].Content = "🎮 Gaming Boost"
                     $controls['BtnQuickPrivacy'].Content = "🔒 Privacy Fix"
                     $controls['BtnQuickDebloat'].Content = "🧹 Quick Debloat"
@@ -2295,10 +2269,10 @@ $runspace.SessionStateProxy.SetVariable("syncHash", $syncHash)
                     $controls['BtnOpenDiscord'].Content = "💬 Open Discord"
                     # Smart Optimization EN
                     if ($controls['SmartOptTitle']) { $controls['SmartOptTitle'].Text = "🥋 System-Specific Optimization" }
-                    if ($controls['SmartOptDesc']) { $controls['SmartOptDesc'].Text = "Scans CPU, GPU, RAM, Network, Windows and installed software. Automatically applies optimal tweaks for your system - safe and without risk." }
-                    if ($controls['SmartOptTag1']) { $controls['SmartOptTag1'].Text = "⏱️ ~3-5 minutes" }
-                    if ($controls['SmartOptTag2']) { $controls['SmartOptTag2'].Text = "🛡️ Safe" }
-                    if ($controls['SmartOptTag3']) { $controls['SmartOptTag3'].Text = "🔄 Backup incl." }
+                    if ($controls['SmartOptDesc']) { $controls['SmartOptDesc'].Text = "Checks software compatibility and applies Gentle Boost with Game Mode when games are detected." }
+                    if ($controls['SmartOptTag1']) { $controls['SmartOptTag1'].Text = "System check" }
+                    if ($controls['SmartOptTag2']) { $controls['SmartOptTag2'].Text = "Compatibility check" }
+                    if ($controls['SmartOptTag3']) { $controls['SmartOptTag3'].Text = "Registry backup" }
                 }
                 
                 # Reload categories and tweaks with new language
@@ -2307,231 +2281,113 @@ $runspace.SessionStateProxy.SetVariable("syncHash", $syncHash)
         }
     })
     
-    # Benchmark Tab Buttons - IN-PROCESS using Runspace (visible in Task Manager)
-    $controls['BtnBenchmarkBefore'].Add_Click({
-        # Disable buttons and show status
-        $controls['BenchRunningIndicator'].Visibility = "Visible"
-        $controls['BenchRunningIcon'].Text = "⏳"
-        $controls['BenchRunningText'].Text = "CPU Test laeuft..."
-        $controls['BenchRunningText'].Foreground = $script:BrushConverter.ConvertFromString("#facc15")
+    # Cancel between phases so the active benchmark can clean up its workers and files.
+    $controls['BtnBenchmarkCancel'].Add_Click({
+        if ($script:BenchSyncHash -and -not $script:BenchSyncHash.Done) {
+            $script:BenchSyncHash.CancelRequested = $true
+            $controls['BtnBenchmarkCancel'].IsEnabled = $false
+            $controls['StatusText'].Text = 'Abbruch nach dem laufenden Test…'
+        }
+    })
+
+    function Show-TGFBenchmarkResult {
+        param($Result)
+        if ($Result.SchemaVersion -ne 5) { return }
+        $script:LastBenchmarkResult = $Result
+        foreach ($part in 'CPU','GPU','Disk','RAM','Latency') {
+            $value = $Result.Scores.$part
+            $controls["Bench$part"].Text = if ($null -eq $value) { '–' } else { [string]$value }
+            $controls["Bench$part"].ToolTip = if ($null -eq $value) { $Result.Details.$part.Error } else { $Result.Details.$part.Method }
+        }
+        $controls['DashScoreType'].Text = if ($Result.Type -eq 'Before') { 'Vorher' } else { 'Nachher' }
+        $summary = if ($Result.Incomplete) { "Teilwert $($Result.TotalScore) · fehlt: $($Result.MissingComponents -join ', ')" } else { "Gesamtwert $($Result.TotalScore)" }
+        $score = if ($Result.Incomplete) { '–' } else { [string]$Result.TotalScore }
+        $controls['BenchTotal'].Text = $score
+        $controls['DashLastScore'].Text = $score
+        $controls['BenchRunningIcon'].Text = if ($Result.Incomplete) { '!' } else { '✓' }
+        $color = if ($Result.Incomplete) { '#facc15' } else { '#4ade80' }
+        $controls['DashBenchStatus'].Foreground = $script:BrushConverter.ConvertFromString($color)
+        $controls['BenchRunningText'].Foreground = $controls['DashBenchStatus'].Foreground
+        $controls['BenchRunningText'].Text = $summary
+        $controls['DashBenchStatus'].Text = if ($Result.Incomplete) { 'Unvollständig' } else { 'Fertig' }
+        $controls['DashBenchCurrent'].Text = $summary
+        $controls['StatusText'].Text = $summary
+        $controls['BenchmarkProgress'].Value = 100
+    }
+
+    function Start-TGFGuiBenchmark {
+        param([string]$Kind)
+        if ($script:BenchPowerShell) { return }
+        $controls['BenchRunningIndicator'].Visibility = 'Visible'
+        $controls['BenchRunningIcon'].Text = '⏳'
+        $controls['BenchRunningText'].Text = 'Benchmark startet…'
+        $controls['BenchmarkProgress'].Value = 0
+        $controls['DashBenchStatus'].Text = 'Läuft'
+        $controls['BtnSeries'].IsEnabled = $false
         $controls['BtnBenchmarkBefore'].IsEnabled = $false
         $controls['BtnBenchmarkAfter'].IsEnabled = $false
-        $controls['BtnBenchmarkCancel'].Visibility = "Visible"
-        $controls['StatusText'].Text = "Benchmark (VOR Tweaks) laeuft - sichtbar im Task Manager!"
-        $controls['DashBenchStatus'].Text = "Laeuft..."
-        $controls['DashBenchStatus'].Foreground = $script:BrushConverter.ConvertFromString("#facc15")
-        $controls['BenchmarkProgress'].Value = 5
-        $controls['DashBenchCurrent'].Text = "CPU Test..."
-        
-        # Start benchmark in Runspace (same process - visible in Task Manager)
-        $enginePath = Join-Path $script:ModuleRoot "core\BenchmarkEngine.ps1"
-        $syncHash = [hashtable]::Synchronized(@{
-            Phase = "Starting"
-            Percent = 0
-            Result = $null
-            Error = $null
-            Done = $false
-        })
-        
-        $runspace = [RunspaceFactory]::CreateRunspace()
-        $runspace.ApartmentState = "STA"
-        $runspace.ThreadOptions = "ReuseThread"
-        $runspace.Open()
-        $runspace.SessionStateProxy.SetVariable("syncHash", $syncHash)
-        $runspace.SessionStateProxy.SetVariable("enginePath", $enginePath)
-        
-        $script:BenchRunspace = $runspace
-        $script:BenchSyncHash = $syncHash
-        
-        $ps = [PowerShell]::Create()
-        $ps.Runspace = $runspace
-        [void]$ps.AddScript({
-            try {
-                . $enginePath
-                $progressCallback = {
-                    param($Phase, $Percent)
-                    $syncHash.Phase = $Phase
-                    $syncHash.Percent = $Percent
-                }
-                $result = Start-TGFBenchmark -Type "Before" -ProgressCallback $progressCallback
-                $syncHash.Result = $result
-            } catch {
-                $syncHash.Error = $_.Exception.Message
+        $controls['BtnBenchmarkCancel'].IsEnabled = $true
+        $controls['BtnBenchmarkCancel'].Visibility = 'Visible'
+        $script:BenchSyncHash = [hashtable]::Synchronized(@{ Phase = 'CPU'; Percent = 0; Done = $false; CancelRequested = $false })
+        $script:BenchPowerShell = [PowerShell]::Create()
+        $null = $script:BenchPowerShell.AddScript({
+            param($enginePath, $kind, $sync)
+            $ErrorActionPreference = 'Stop'
+            . $enginePath
+            $progress = {
+                param($Phase, $Percent)
+                $sync.Phase = $Phase
+                $sync.Percent = $Percent
             }
-            $syncHash.Done = $true
-        })
-        
-        $script:BenchPowerShell = $ps
-        $script:BenchHandle = $ps.BeginInvoke()
-        
-        # Progress timer to check runspace status and update UI
-        $script:BenchTimer = New-Object System.Windows.Threading.DispatcherTimer
-        $script:BenchTimer.Interval = [TimeSpan]::FromMilliseconds(200)
+            $sync.Result = Start-TGFBenchmark -Type $kind -ProgressCallback $progress -CancelState $sync
+        }).AddArgument((Join-Path $script:ModuleRoot 'core\BenchmarkEngine.ps1')).AddArgument($Kind).AddArgument($script:BenchSyncHash)
+        $script:BenchHandle = $script:BenchPowerShell.BeginInvoke()
+        $script:BenchTimer = New-Object Windows.Threading.DispatcherTimer
+        $script:BenchTimer.Interval = [TimeSpan]::FromMilliseconds(150)
         $script:BenchTimer.Add_Tick({
             $sync = $script:BenchSyncHash
-            
-            # Update progress from sync hash
             $controls['BenchmarkProgress'].Value = $sync.Percent
             $controls['DashBenchCurrent'].Text = $sync.Phase
             $controls['BenchRunningText'].Text = $sync.Phase
-            
-            if ($sync.Done) {
-                $script:BenchTimer.Stop()
-                
-                # Cleanup runspace
-                $script:BenchPowerShell.EndInvoke($script:BenchHandle)
+            if (-not $script:BenchHandle.IsCompleted) { return }
+            $script:BenchTimer.Stop()
+            try {
+                $null = $script:BenchPowerShell.EndInvoke($script:BenchHandle)
+                if (-not $sync.Result) { throw 'Keine Messdaten erhalten.' }
+                Show-TGFBenchmarkResult $sync.Result
+            } catch {
+                $msg = if ($sync.CancelRequested) { 'Benchmark abgebrochen.' } else { "Benchmark-Fehler: $_" }
+                $controls['StatusText'].Text = $msg
+                $controls['BenchRunningText'].Text = $msg
+                $controls['BenchRunningIcon'].Text = '!'
+                $controls['DashBenchStatus'].Text = 'Gestoppt'
+            } finally {
+                $sync.Done = $true
                 $script:BenchPowerShell.Dispose()
-                $script:BenchRunspace.Close()
-                
-                # Hide cancel button
-                $controls['BtnBenchmarkCancel'].Visibility = "Collapsed"
-                
-                if ($sync.Error) {
-                    $controls['BenchRunningIcon'].Text = "❌"
-                    $controls['BenchRunningText'].Text = "Fehler: $($sync.Error)"
-                    $controls['BenchRunningText'].Foreground = $script:BrushConverter.ConvertFromString("#ef4444")
-                } else {
-                    $result = $sync.Result
-                    
-                    # Update UI with results
-                    $controls['BenchmarkProgress'].Value = 100
-                    $controls['DashBenchStatus'].Text = "Fertig!"
-                    $controls['DashBenchStatus'].Foreground = $script:BrushConverter.ConvertFromString("#4ade80")
-                    $controls['DashBenchCurrent'].Text = "Abgeschlossen"
-                    $controls['DashLastScore'].Text = $result.TotalScore.ToString()
-                    $controls['DashScoreType'].Text = "(VOR Tweaks)"
-                    
-                    $controls['BenchCPU'].Text = $result.Scores.CPU.ToString()
-                    $controls['BenchGPU'].Text = $result.Scores.GPU.ToString()
-                    $controls['BenchDisk'].Text = $result.Scores.Disk.ToString()
-                    $controls['BenchRAM'].Text = $result.Scores.RAM.ToString()
-                    $controls['BenchLatency'].Text = $result.Scores.Latency.ToString()
-                    $controls['BenchTotal'].Text = $result.TotalScore.ToString()
-                    
-                    $controls['BenchRunningIcon'].Text = "✅"
-                    $controls['BenchRunningText'].Text = "Fertig! Score: $($result.TotalScore)"
-                    $controls['BenchRunningText'].Foreground = $script:BrushConverter.ConvertFromString("#4ade80")
-                    $controls['StatusText'].Text = "Benchmark VOR: $($result.TotalScore)"
-                    $script:LastBenchmarkResult = $result
-                }
-                
+                $script:BenchPowerShell = $null
+                $controls['BtnBenchmarkCancel'].Visibility = 'Collapsed'
+                $controls['BtnSeries'].IsEnabled = $true
                 $controls['BtnBenchmarkBefore'].IsEnabled = $true
                 $controls['BtnBenchmarkAfter'].IsEnabled = $true
             }
         })
         $script:BenchTimer.Start()
+    }
+    $controls['BtnSeries'].Add_Click({
+        try { . (Join-Path $script:GUIRoot 'BenchmarkView.ps1'); Show-TGFBenchmarkView -Owner $Window; Get-TGFLastBenchmarkResult }
+        catch { $controls['StatusText'].Text = "Benchmark: $_" }
     })
-    
-    $controls['BtnBenchmarkAfter'].Add_Click({
-        # Disable buttons and show status
-        $controls['BenchRunningIndicator'].Visibility = "Visible"
-        $controls['BenchRunningIcon'].Text = "⏳"
-        $controls['BenchRunningText'].Text = "CPU Test laeuft..."
-        $controls['BenchRunningText'].Foreground = $script:BrushConverter.ConvertFromString("#facc15")
-        $controls['BtnBenchmarkBefore'].IsEnabled = $false
-        $controls['BtnBenchmarkAfter'].IsEnabled = $false
-        $controls['StatusText'].Text = "Benchmark (NACH Tweaks) laeuft - sichtbar im Task Manager!"
-        $controls['DashBenchStatus'].Text = "Laeuft..."
-        $controls['DashBenchStatus'].Foreground = $script:BrushConverter.ConvertFromString("#facc15")
-        $controls['BenchmarkProgress'].Value = 5
-        $controls['DashBenchCurrent'].Text = "CPU Test..."
-        
-        # Start benchmark in Runspace (same process - visible in Task Manager)
-        $enginePath = Join-Path $script:ModuleRoot "core\BenchmarkEngine.ps1"
-        $syncHash = [hashtable]::Synchronized(@{
-            Phase = "Starting"
-            Percent = 0
-            Result = $null
-            Error = $null
-            Done = $false
-        })
-        
-        $runspace = [RunspaceFactory]::CreateRunspace()
-        $runspace.ApartmentState = "STA"
-        $runspace.ThreadOptions = "ReuseThread"
-        $runspace.Open()
-        $runspace.SessionStateProxy.SetVariable("syncHash", $syncHash)
-        $runspace.SessionStateProxy.SetVariable("enginePath", $enginePath)
-        
-        $script:BenchRunspace = $runspace
-        $script:BenchSyncHash = $syncHash
-        
-        $ps = [PowerShell]::Create()
-        $ps.Runspace = $runspace
-        [void]$ps.AddScript({
-            try {
-                . $enginePath
-                $progressCallback = {
-                    param($Phase, $Percent)
-                    $syncHash.Phase = $Phase
-                    $syncHash.Percent = $Percent
-                }
-                $result = Start-TGFBenchmark -Type "After" -ProgressCallback $progressCallback
-                $syncHash.Result = $result
-            } catch {
-                $syncHash.Error = $_.Exception.Message
-            }
-            $syncHash.Done = $true
-        })
-        
-        $script:BenchPowerShell = $ps
-        $script:BenchHandle = $ps.BeginInvoke()
-        
-        # Progress timer to check runspace status and update UI
-        $script:BenchTimer = New-Object System.Windows.Threading.DispatcherTimer
-        $script:BenchTimer.Interval = [TimeSpan]::FromMilliseconds(200)
-        $script:BenchTimer.Add_Tick({
-            $sync = $script:BenchSyncHash
-            
-            # Update progress from sync hash
-            $controls['BenchmarkProgress'].Value = $sync.Percent
-            $controls['DashBenchCurrent'].Text = $sync.Phase
-            $controls['BenchRunningText'].Text = $sync.Phase
-            
-            if ($sync.Done) {
-                $script:BenchTimer.Stop()
-                
-                # Cleanup runspace
-                $script:BenchPowerShell.EndInvoke($script:BenchHandle)
-                $script:BenchPowerShell.Dispose()
-                $script:BenchRunspace.Close()
-                
-                if ($sync.Error) {
-                    $controls['BenchRunningIcon'].Text = "❌"
-                    $controls['BenchRunningText'].Text = "Fehler: $($sync.Error)"
-                    $controls['BenchRunningText'].Foreground = $script:BrushConverter.ConvertFromString("#ef4444")
-                } else {
-                    $result = $sync.Result
-                    
-                    # Update UI with results
-                    $controls['BenchmarkProgress'].Value = 100
-                    $controls['DashBenchStatus'].Text = "Fertig!"
-                    $controls['DashBenchStatus'].Foreground = $script:BrushConverter.ConvertFromString("#4ade80")
-                    $controls['DashBenchCurrent'].Text = "Abgeschlossen"
-                    $controls['DashLastScore'].Text = $result.TotalScore.ToString()
-                    $controls['DashScoreType'].Text = "(NACH Tweaks)"
-                    
-                    $controls['BenchCPU'].Text = $result.Scores.CPU.ToString()
-                    $controls['BenchGPU'].Text = $result.Scores.GPU.ToString()
-                    $controls['BenchDisk'].Text = $result.Scores.Disk.ToString()
-                    $controls['BenchRAM'].Text = $result.Scores.RAM.ToString()
-                    $controls['BenchLatency'].Text = $result.Scores.Latency.ToString()
-                    $controls['BenchTotal'].Text = $result.TotalScore.ToString()
-                    
-                    $controls['BenchRunningIcon'].Text = "✅"
-                    $controls['BenchRunningText'].Text = "Fertig! Score: $($result.TotalScore)"
-                    $controls['BenchRunningText'].Foreground = $script:BrushConverter.ConvertFromString("#4ade80")
-                    $controls['StatusText'].Text = "Benchmark NACH: $($result.TotalScore)"
-                    $script:LastBenchmarkResult = $result
-                }
-                
-                $controls['BtnBenchmarkBefore'].IsEnabled = $true
-                $controls['BtnBenchmarkAfter'].IsEnabled = $true
-            }
-        })
-        $script:BenchTimer.Start()
+    $controls['BtnFrames'].Add_Click({
+        try { . (Join-Path $script:GUIRoot 'FrameView.ps1'); Show-TGFFrameView -Owner $Window }
+        catch { $controls['StatusText'].Text = "Spielanalyse: $_" }
     })
-    
+    $controls['BtnSystemScan'].Add_Click({
+        try { . (Join-Path $script:GUIRoot 'DiagnosticsView.ps1'); Show-TGFDiagnosticsView -Owner $Window }
+        catch { $controls['StatusText'].Text = "Diagnose: $_" }
+    })
+    $controls['BtnBenchmarkBefore'].Add_Click({ Start-TGFGuiBenchmark 'Before' })
+    $controls['BtnBenchmarkAfter'].Add_Click({ Start-TGFGuiBenchmark 'After' })
+
     $controls['BtnBenchmarkCompare'].Add_Click({
         try {
             if (-not (Get-Command Compare-TGFBenchmarks -EA SilentlyContinue)) {
@@ -2551,329 +2407,46 @@ $runspace.SessionStateProxy.SetVariable("syncHash", $syncHash)
             $msg += "RAM:     $($comparison.Before.Scores.RAM) → $($comparison.After.Scores.RAM) ($($comparison.PercentChange.RAM)%)`n"
             $msg += "Latency: $($comparison.Before.Scores.Latency) → $($comparison.After.Scores.Latency) ($($comparison.PercentChange.Latency)%)`n`n"
             $msg += "TOTAL:   $($comparison.Before.TotalScore) → $($comparison.After.TotalScore)`n"
-            $msg += "Verbesserung: $($comparison.Improvements.Total) Punkte ($($comparison.PercentChange.Total)%)"
+            $msg += "Differenz: $($comparison.Improvements.Total) Punkte ($($comparison.PercentChange.Total)%)"
             
+            if ($comparison.Warnings) { $msg += [Environment]::NewLine + ($comparison.Warnings -join ' ') }
             [System.Windows.MessageBox]::Show($msg, "Benchmark Vergleich", "OK", "Information")
-            $controls['StatusText'].Text = "Verbesserung: $($comparison.PercentChange.Total)%"
+            $controls['StatusText'].Text = "Differenz: $($comparison.PercentChange.Total)%"
         } catch {
             [System.Windows.MessageBox]::Show("Fehler: $_", "Vergleich Fehler", "OK", "Error")
         }
     })
     
-    # Leaderboard Period State
-    $script:SysLBPeriod = "all"
-    $script:NetLBPeriod = "all"
-    $script:LBControls = $controls
-    
-    # Helper function to style tab buttons
-    $script:StyleLBTabs = {
-        param($type, $active)
-        $color = if ($type -eq "sys") { "#a855f7" } else { "#3b82f6" }
-        $prefix = if ($type -eq "sys") { "BtnSysLB" } else { "BtnNetLB" }
-        foreach ($p in @("All", "Week", "Month")) {
-            $btn = $script:LBControls["$prefix$p"]
-            if ($btn) {
-                if ($p.ToLower() -eq $active -or ($p -eq "All" -and $active -eq "all")) {
-                    $btn.Background = $script:BrushConverter.ConvertFromString($color)
-                    $btn.Foreground = [System.Windows.Media.Brushes]::White
-                } else {
-                    $btn.Background = $script:BrushConverter.ConvertFromString("#2d2d2d")
-                    $btn.Foreground = $script:BrushConverter.ConvertFromString("#9ca3af")
-                }
-            }
-        }
-    }
-    
-    # Reusable leaderboard loader function (defined BEFORE handlers that use it)
-    $script:LoadSystemLeaderboard = {
-        $lbList = $script:LBControls['LeaderboardList']
-        $statusText = $script:LBControls['StatusText']
-        $period = $script:SysLBPeriod
-        $periodText = switch ($period) { "all" { "Gesamt" } "week" { "Woche" } "month" { "Monat" } }
-        
-        if (-not $lbList) { return }
-        
-        $statusText.Text = "Lade System Leaderboard ($periodText)..."
-        $lbList.Children.Clear()
-        
-        try {
-            # Use new secure API
-            $apiResult = Get-TGFLeaderboardAPI -Limit 100
-            
-            # Get entries array
-            $entries = @()
-            if ($apiResult.Success -and $apiResult.Data.entries) { 
-                $entries = @($apiResult.Data.entries) 
-            }
-            
-            if ($entries.Count -eq 0) {
-                $emptyText = New-Object System.Windows.Controls.TextBlock
-                $emptyText.Text = "Keine Einträge gefunden."
-                $emptyText.Foreground = $script:BrushConverter.ConvertFromString("#9ca3af")
-                $emptyText.TextAlignment = "Center"
-                $emptyText.Margin = New-Object System.Windows.Thickness(0,20,0,0)
-                $lbList.Children.Add($emptyText)
-                $statusText.Text = "Leaderboard leer"
-                return
-            }
-            
-            # Filter by date period (for week/month, only show entries WITH dates in range)
-            $now = Get-Date
-            
-            $filteredEntries = @()
-            foreach ($e in $entries) {
-                $includeEntry = $false
-                
-                if ($period -eq "all") {
-                    $includeEntry = $true
-                } else {
-                    # Week/Month require valid date
-                    if ($e.date) {
-                        try {
-                            $entryDate = [DateTime]::Parse($e.date)
-                            if ($period -eq "week" -and $entryDate -gt $now.AddDays(-7)) {
-                                $includeEntry = $true
-                            } elseif ($period -eq "month" -and $entryDate -gt $now.AddDays(-30)) {
-                                $includeEntry = $true
-                            }
-                        } catch { }
-                    }
-                }
-                
-                if ($includeEntry) { $filteredEntries += $e }
-            }
-            
-            $filteredEntries = @($filteredEntries)
-            if ($filteredEntries.Count -eq 0) {
-                $emptyText = New-Object System.Windows.Controls.TextBlock
-                $emptyText.Text = "Keine Einträge für $periodText gefunden."
-                $emptyText.Foreground = $script:BrushConverter.ConvertFromString("#9ca3af")
-                $emptyText.TextAlignment = "Center"
-                $emptyText.Margin = New-Object System.Windows.Thickness(0,20,0,0)
-                $lbList.Children.Add($emptyText)
-                $statusText.Text = "Keine Einträge ($periodText)"
-                return
-            }
-            
-            # Sort by score (CDN uses 'score')
-            $sortedEntries = $filteredEntries | Sort-Object -Property { if ($_.score) { [int]$_.score } else { 0 } } -Descending | Select-Object -First 15
-            $rank = 1
-            
-            foreach ($entry in $sortedEntries) {
-                $item = New-Object System.Windows.Controls.Border
-                $item.Background = if ($rank -le 3) { "#1a1a2e" } else { "#1e1e1e" }
-                $item.CornerRadius = "6"
-                $item.Padding = "10,8"
-                $item.Margin = "0,3"
-                
-                $grid = New-Object System.Windows.Controls.Grid
-                $col1 = New-Object System.Windows.Controls.ColumnDefinition; $col1.Width = "40"
-                $col2 = New-Object System.Windows.Controls.ColumnDefinition; $col2.Width = "*"
-                $col3 = New-Object System.Windows.Controls.ColumnDefinition; $col3.Width = "Auto"
-                $grid.ColumnDefinitions.Add($col1)
-                $grid.ColumnDefinitions.Add($col2)
-                $grid.ColumnDefinitions.Add($col3)
-                
-                $rankIcon = if ($rank -eq 1) { "🥇" } elseif ($rank -eq 2) { "🥈" } elseif ($rank -eq 3) { "🥉" } else { "#$rank" }
-                $rankText = New-Object System.Windows.Controls.TextBlock
-                $rankText.Text = $rankIcon
-                $rankText.Foreground = "#ffffff"
-                $rankText.FontWeight = "Bold"
-                $rankText.VerticalAlignment = "Center"
-                [System.Windows.Controls.Grid]::SetColumn($rankText, 0)
-                
-                $nameText = New-Object System.Windows.Controls.TextBlock
-                $nickname = if ($entry.nickname) { $entry.nickname } else { "Anonym" }
-                $nameText.Text = $nickname
-                $nameText.Foreground = "#9ca3af"
-                $nameText.VerticalAlignment = "Center"
-                [System.Windows.Controls.Grid]::SetColumn($nameText, 1)
-                
-                $scoreText = New-Object System.Windows.Controls.TextBlock
-                $scoreVal = if ($entry.score) { $entry.score } elseif ($entry.totalScore) { $entry.totalScore } else { 0 }
-                $scoreText.Text = "{0:N0}" -f $scoreVal
-                $scoreText.Foreground = "#a855f7"
-                $scoreText.FontSize = 14
-                $scoreText.VerticalAlignment = "Center"
-                [System.Windows.Controls.Grid]::SetColumn($scoreText, 2)
-                
-                $grid.Children.Add($rankText)
-                $grid.Children.Add($nameText)
-                $grid.Children.Add($scoreText)
-                $item.Child = $grid
-                
-                # Store entry data for context menu
-                $item.Tag = $entry
-                
-                # Add context menu for profile import
-                $contextMenu = New-Object System.Windows.Controls.ContextMenu
-                
-                # Import profile menu item
-                $menuImport = New-Object System.Windows.Controls.MenuItem
-                $menuImport.Header = "📥 Profil importieren"
-                $menuImport.Tag = $entry
-                $menuImport.IsEnabled = ($entry.shareTweaks -eq $true -and $entry.tweakIds -and $entry.tweakIds.Count -gt 0)
-                if (-not $menuImport.IsEnabled) {
-                    $menuImport.Header = "📥 Profil nicht verfügbar"
-                }
-                $menuImport.Add_Click({
-                    param($menuSender, $e)
-                    $entryData = $menuSender.Tag
-                    if ($entryData.tweakIds -and $entryData.tweakIds.Count -gt 0) {
-                        $result = [System.Windows.MessageBox]::Show(
-                            "Profil von '$($entryData.nickname)' importieren?`n`nScore: $($entryData.score)`nTweaks: $($entryData.tweakIds.Count)`nCPU: $($entryData.cpu)`nGPU: $($entryData.gpu)",
-                            "Profil importieren",
-                            "YesNo",
-                            "Question"
-                        )
-                        if ($result -eq "Yes") {
-                            try {
-                                $profileName = "LB_$($entryData.nickname)_$($entryData.score)"
-                                $profilePath = Join-Path $env:LOCALAPPDATA "TGF5\profiles\$profileName.json"
-                                $profileDir = Split-Path $profilePath
-                                if (-not (Test-Path $profileDir)) { New-Item -Path $profileDir -ItemType Directory -Force | Out-Null }
-                                
-                                $profileData = @{
-                                    name = $profileName
-                                    description = "Importiert von Leaderboard - Score: $($entryData.score)"
-                                    author = $entryData.nickname
-                                    tweaks = $entryData.tweakIds
-                                    importedAt = (Get-Date).ToString("o")
-                                    source = "leaderboard"
-                                    originalScore = $entryData.score
-                                    hardware = @{ cpu = $entryData.cpu; gpu = $entryData.gpu }
-                                }
-                                $profileData | ConvertTo-Json -Depth 10 | Set-Content $profilePath -Encoding UTF8
-                                [System.Windows.MessageBox]::Show("Profil '$profileName' wurde gespeichert!`n`nDu findest es unter 'Profile'.", "Import erfolgreich", "OK", "Information")
-                            } catch {
-                                [System.Windows.MessageBox]::Show("Import fehlgeschlagen: $_", "Fehler", "OK", "Error")
-                            }
-                        }
-                    } else {
-                        [System.Windows.MessageBox]::Show("Dieser Benutzer hat seine Tweaks nicht geteilt.", "Nicht verfügbar", "OK", "Warning")
-                    }
-                })
-                $contextMenu.Items.Add($menuImport)
-                
-                # Show details menu item
-                $menuDetails = New-Object System.Windows.Controls.MenuItem
-                $menuDetails.Header = "ℹ️ Details anzeigen"
-                $menuDetails.Tag = $entry
-                $menuDetails.Add_Click({
-                    param($sender, $e)
-                    $entryData = $sender.Tag
-                    $tweakInfo = if ($entryData.shareTweaks -and $entryData.tweakIds) { "$($entryData.tweakIds.Count) Tweaks geteilt" } else { "Tweaks nicht geteilt" }
-                    [System.Windows.MessageBox]::Show(
-                        "Nickname: $($entryData.nickname)`nScore: $($entryData.score)`n`nCPU: $($entryData.cpu)`nGPU: $($entryData.gpu)`n`nBefore: $($entryData.beforeScore)`nAfter: $($entryData.afterScore)`n`n$tweakInfo`n`nDatum: $($entryData.date)",
-                        "Leaderboard Details",
-                        "OK",
-                        "Information"
-                    )
-                })
-                $contextMenu.Items.Add($menuDetails)
-                
-                $item.ContextMenu = $contextMenu
-                $item.Cursor = [System.Windows.Input.Cursors]::Hand
-                
-                $lbList.Children.Add($item)
-                $rank++
-            }
-            
-            $statusText.Text = "System LB ($periodText): $(@($sortedEntries).Count) Einträge"
-        } catch {
-            $errorText = New-Object System.Windows.Controls.TextBlock
-            $errorText.Text = "Leaderboard nicht verfügbar`n(Server offline)"
-            $errorText.Foreground = "#6b7280"
-            $errorText.HorizontalAlignment = "Center"
-            $errorText.TextAlignment = "Center"
-            $errorText.Margin = "0,20,0,0"
-            $lbList.Children.Add($errorText)
-            $statusText.Text = "Leaderboard offline"
-        }
-    }
-    
-    $controls['BtnLoadLeaderboard'].Add_Click({ & $script:LoadSystemLeaderboard })
-    
-    # System Leaderboard Tab Handlers (after function definition)
-    $controls['BtnSysLBAll'].Add_Click({ $script:SysLBPeriod = "all"; & $script:StyleLBTabs "sys" "all"; & $script:LoadSystemLeaderboard })
-    $controls['BtnSysLBWeek'].Add_Click({ $script:SysLBPeriod = "week"; & $script:StyleLBTabs "sys" "week"; & $script:LoadSystemLeaderboard })
-    $controls['BtnSysLBMonth'].Add_Click({ $script:SysLBPeriod = "month"; & $script:StyleLBTabs "sys" "month"; & $script:LoadSystemLeaderboard })
-    
-    # Network Leaderboard Tab Handlers moved to after LoadNetworkLeaderboard definition (line ~5517)
-    
-    $controls['BtnUploadScore'].Add_Click({
-        if (-not $script:LastBenchmarkResult) {
-            [System.Windows.MessageBox]::Show("Bitte führe zuerst einen Benchmark durch!", "Upload", "OK", "Warning")
-            return
-        }
-        
-        # Always show nickname input dialog so user can change it
-        $userSettings = $null
-        try { $userSettings = Get-TGFUserSettings } catch { }
-        $defaultNick = if ($userSettings -and $userSettings.nickname) { $userSettings.nickname } else { $env:USERNAME }
-        
-        Add-Type -AssemblyName Microsoft.VisualBasic
-        $nickname = [Microsoft.VisualBasic.Interaction]::InputBox(
-            "Gib deinen Nickname für das Leaderboard ein:`n`n(Dieser wird mit deiner Hardware-ID verknüpft um Betrug zu verhindern)",
-            "System Benchmark Nickname",
-            $defaultNick
-        )
-        
-        if (-not $nickname -or $nickname.Trim() -eq "") {
-            [System.Windows.MessageBox]::Show("Nickname ist erforderlich für den Upload!", "Upload", "OK", "Warning")
-            return
-        }
-        
-        # Save nickname for future use
-        try { Set-TGFBenchmarkNickname -Nickname $nickname | Out-Null } catch { }
-        
-        $shareTweaks = $controls['ChkShareTweaks'].IsChecked
-        $hardwareId = Get-TGFUniqueHardwareId
-        
-        $result = [System.Windows.MessageBox]::Show(
-            "Score hochladen?`n`nNickname: $nickname`nHardware-ID: $($hardwareId.Substring(0,8))...`nScore: $($script:LastBenchmarkResult.TotalScore)`nTweaks teilen: $(if ($shareTweaks) { 'Ja' } else { 'Nein' })",
-            "Score hochladen",
-            "YesNo",
-            "Question"
-        )
-        
-        if ($result -eq "Yes") {
-            $controls['StatusText'].Text = "Lade Score hoch (API)..."
+    # The Hub opens only on an explicit click; Classic never uploads or loads leaderboards.
+    $hubLauncher = Join-Path (Split-Path -Parent $script:ModuleRoot) 'TGF5.exe'
+    foreach ($pair in @(@('BtnHubSystem','system'), @('BtnHubDns','dns'), @('BtnHubProfile','profile'))) {
+        $button = $controls[$pair[0]]
+        $button.Tag = $pair[1]
+        $button.Add_Click({
+            $hub = [string]$this.Tag
+            if ($hub -notin @('system','dns','profile')) { return }
             try {
-                # Use new secure API for upload
-                $upload = Submit-TGFLeaderboardAPI -BenchmarkResult $script:LastBenchmarkResult -Nickname $nickname -ShareTweaks:$shareTweaks
-                
-                if ($upload.Success) {
-                    [System.Windows.MessageBox]::Show("Score hochgeladen!`nRang: $($upload.Rank)`nHardware-ID: $($upload.HardwareId)", "Upload erfolgreich", "OK", "Information")
-                    $controls['StatusText'].Text = "Score hochgeladen! Rang: $($upload.Rank)"
-                    # Refresh leaderboard after successful upload
-                    Start-Sleep -Milliseconds 500
-                    & $script:LoadSystemLeaderboard
-                } else {
-                    [System.Windows.MessageBox]::Show("Upload fehlgeschlagen: $($upload.Error)", "Fehler", "OK", "Error")
-                    $controls['StatusText'].Text = "Upload fehlgeschlagen"
-                }
+                if (-not (Test-Path -LiteralPath $hubLauncher -PathType Leaf)) { throw 'TGF5.exe nicht gefunden.' }
+                Start-Process -FilePath $hubLauncher -ArgumentList @('-Hub', $hub) -WindowStyle Hidden -ErrorAction Stop
             } catch {
-                [System.Windows.MessageBox]::Show("Fehler: $_", "Upload Fehler", "OK", "Error")
-                $controls['StatusText'].Text = "Upload Fehler: $_"
+                $controls['StatusText'].Text = "Hub konnte nicht geöffnet werden: $($_.Exception.Message)"
             }
-        }
-    })
-    
+        }.GetNewClosure())
+    }
     # Apply Theme Function
     function Set-TGFTheme {
         param([bool]$IsDark)
         
         $converter = [System.Windows.Media.BrushConverter]::new()
         
-        $bgMain = $converter.ConvertFromString($(if ($IsDark) { "#0d0d0d" } else { "#f0f0f0" }))
-        $bgCard = $converter.ConvertFromString($(if ($IsDark) { "#1a1a1a" } else { "#ffffff" }))
-        $fgMain = $converter.ConvertFromString($(if ($IsDark) { "#e5e7eb" } else { "#1a1a1a" }))
-        $fgMuted = $converter.ConvertFromString($(if ($IsDark) { "#9ca3af" } else { "#4b5563" }))
+        $bgMain = $converter.ConvertFromString($(if ($IsDark) { "#131218" } else { "#f0f0f0" }))
+        $bgCard = $converter.ConvertFromString($(if ($IsDark) { "#201F29" } else { "#ffffff" }))
+        $fgMain = $converter.ConvertFromString($(if ($IsDark) { "#FAF9FF" } else { "#1a1a1a" }))
+        $fgMuted = $converter.ConvertFromString($(if ($IsDark) { "#CDCBD8" } else { "#4b5563" }))
         
         # Main window background
         $Window.Background = $bgMain
-        
+
         # Update all borders/cards recursively
         function Update-Children {
             param($element)
@@ -2990,7 +2563,7 @@ $runspace.SessionStateProxy.SetVariable("syncHash", $syncHash)
 ☢️ HARDCORE
   • CPU-Topologie Scanner (CCDs, P/E-Cores)
   • Interrupt Affinity Empfehlungen
-  • DPC Latency Check
+  • Sleep scheduling jitter check
   • MSI-X Scanner und Aktivierung
   • ⚠️ NUR FÜR EXPERTEN!
 
@@ -3056,7 +2629,7 @@ $runspace.SessionStateProxy.SetVariable("syncHash", $syncHash)
 ☢️ HARDCORE
   • CPU Topology Scanner (CCDs, P/E-Cores)
   • Interrupt Affinity Recommendations
-  • DPC Latency Check
+  • Sleep scheduling jitter check
   • MSI-X Scanner and Activation
   • ⚠️ EXPERTS ONLY!
 
@@ -3218,31 +2791,83 @@ $runspace.SessionStateProxy.SetVariable("syncHash", $syncHash)
             $settingsWindow.Close()
         })
         
+        Set-TGFClassicDialogStyle $settingsWindow
         $settingsWindow.ShowDialog() | Out-Null
     })
     
     # Plugin Tab buttons
-    $controls['BtnRefreshPlugins'].Add_Click({
+    function Update-TGFInstalledPlugins {
         $controls['StatusText'].Text = "Lade Plugins..."
         try {
-            $installed = Get-InstalledPlugins
-            $controls['InstalledPluginsList'].Items.Clear()
-            if (-not $installed -or $installed.Count -eq 0) {
-                $controls['InstalledPluginsList'].Items.Add("Keine Plugins installiert")
-            } else {
-                foreach ($plugin in $installed) {
-                    $item = New-Object System.Windows.Controls.ListBoxItem
-                    $item.Content = "📦 $($plugin.Name) v$($plugin.Version)"
-                    $item.Foreground = "#e5e7eb"
-                    $controls['InstalledPluginsList'].Items.Add($item)
+            $installed = @(Get-InstalledPlugins)
+            $list = $controls['InstalledPluginsList']
+            $list.Items.Clear()
+            if (-not $installed.Count) { $null = $list.Items.Add('Keine Plugins installiert') }
+            foreach ($plugin in $installed) {
+                if ($plugin.Id -notmatch '^[A-Za-z0-9][A-Za-z0-9_-]*$') { continue }
+                $stack = New-Object Windows.Controls.StackPanel
+                $stack.Margin = '6,8'
+                $title = New-Object Windows.Controls.TextBlock
+                $title.Text = "$($plugin.Name) · $($plugin.Version) · $($plugin.Author)"
+                $title.Foreground = [Windows.Media.Brushes]::White
+                $title.FontWeight = 'Bold'
+                $null = $stack.Children.Add($title)
+                $commands = New-Object Windows.Controls.WrapPanel
+                $instance = (Get-LoadedPlugins)[$plugin.Id]
+                $buttons = @()
+                if ($instance) {
+                    foreach ($action in $instance.Actions) {
+                        $buttons += @{ Caption = $action.Name; Kind = 'Run'; Action = $action.Id }
+                    }
+                    $buttons += @{ Caption = 'Deaktivieren'; Kind = 'Disable' }
+                } else {
+                    $buttons += @{ Caption = 'Prüfen und laden'; Kind = 'Load' }
                 }
+                foreach ($descriptor in $buttons) {
+                    $button = New-Object Windows.Controls.Button
+                    $button.Content = $descriptor.Caption
+                    $button.Margin = '0,6,6,0'
+                    $button.Tag = @{ Id = $plugin.Id; Kind = $descriptor.Kind; Action = $descriptor.Action }
+                    $button.Add_Click({
+                        $info = $this.Tag
+                        try {
+                            if ($info.Kind -eq 'Run') {
+                                if ([Windows.MessageBox]::Show("Aktion '$($info.Action)' des Plugins '$($info.Id)' ausführen?",'Plugin','YesNo','Question','No') -ne 'Yes') { return }
+                                $result = Invoke-TGFPluginAction -PluginId $info.Id -Action $info.Action
+                                if (-not $result.Success) { throw $result.Error }
+                                $controls['StatusText'].Text = "Plugin ausgeführt. $($result.Message)"
+                                return
+                            }
+                            if ($info.Kind -eq 'Disable') {
+                                $changed = Set-TGFPluginState -PluginId $info.Id -Enabled $false
+                                if (-not $changed.Success) { throw $changed.Message }
+                            } else {
+                                $folder = Join-Path $script:PluginConfig.InstalledPath $info.Id
+                                $check = Test-PluginSignature $folder
+                                if (-not $check.Valid) { throw "Signatur nicht bestätigt. $($check.Reason) $($check.Status)" }
+                                $message = "Plugin '$($info.Id)' aktivieren und mit Administratorrechten laden? Nur fortfahren, wenn du dem Herausgeber vertraust."
+                                if ([Windows.MessageBox]::Show($message,'Signatur geprüft','YesNo','Warning','No') -ne 'Yes') { return }
+                                $changed = Set-TGFPluginState -PluginId $info.Id -Enabled $true
+                                if (-not $changed.Success) { throw $changed.Message }
+                                $loaded = Import-TGFPlugin -PluginId $info.Id -ConfirmExecution
+                                if (-not $loaded.Success) {
+                                    $null = Set-TGFPluginState -PluginId $info.Id -Enabled $false
+                                    throw $loaded.Error
+                                }
+                            }
+                            Update-TGFInstalledPlugins
+                        } catch { $controls['StatusText'].Text = "Plugin-Fehler: $_" }
+                    })
+                    $null = $commands.Children.Add($button)
+                }
+                $null = $stack.Children.Add($commands)
+                $null = $list.Items.Add($stack)
             }
             $controls['StatusText'].Text = "$($installed.Count) Plugin(s) gefunden"
-        } catch {
-            $controls['StatusText'].Text = "Fehler beim Laden: $_"
-        }
-    })
-    
+        } catch { $controls['StatusText'].Text = "Plugin-Fehler: $_" }
+    }
+    $controls['BtnRefreshPlugins'].Add_Click({ Update-TGFInstalledPlugins })
+
     $controls['BtnBrowseStore'].Add_Click({
         $controls['StatusText'].Text = "Öffne Community Store..."
         $Window.Dispatcher.BeginInvoke([Action]{
@@ -3282,7 +2907,7 @@ $runspace.SessionStateProxy.SetVariable("syncHash", $syncHash)
                         $statusBadge.HorizontalAlignment = "Left"
                         $statusBadge.Margin = New-Object System.Windows.Thickness(0,0,0,8)
                         $statusText = New-Object System.Windows.Controls.TextBlock
-                        $statusLabel = switch ($plugin.status) { "coming_soon" { "COMING SOON" } "available" { "VERFÜGBAR" } "beta" { "BETA" } default { $plugin.status.ToUpper() } }
+                        $statusLabel = switch ($plugin.status) { "coming_soon" { "COMING SOON" } "available" { "VERFÜGBAR" } "beta" { "BETA" } default { "INFO" } }
                         $statusText.Text = $statusLabel
                         $statusText.FontSize = 9
                         $statusText.FontWeight = "Bold"
@@ -3406,13 +3031,14 @@ $runspace.SessionStateProxy.SetVariable("syncHash", $syncHash)
                                 $plugId = $btnSender.Tag
                                 $controls['StatusText'].Text = "Installiere $plugId..."
                                 try {
+                                    if ([Windows.MessageBox]::Show("Plugin '$plugId' herunterladen und die Signatur prüfen?",'Plugin installieren','YesNo','Question','No') -ne 'Yes') { return }
                                     $res = Install-TGFPlugin -PluginId $plugId
                                     if ($res.Success) {
-                                        [System.Windows.MessageBox]::Show("Plugin installiert! Neustart empfohlen.", "OK", "OK", "Information")
-                                        $controls['StatusText'].Text = "Plugin installiert!"
-                                    } else { $controls['StatusText'].Text = "Fehler: $($res.Reason)" }
+                                        [System.Windows.MessageBox]::Show("Plugin installiert. Unter Installiert kannst du es laden.", "OK", "OK", "Information")
+                                        Update-TGFInstalledPlugins
+                                    } else { $controls['StatusText'].Text = "Fehler: $($res.Reason) $($res.Message)" }
                                 } catch { $controls['StatusText'].Text = "Fehler: $_" }
-                            }.GetNewClosure())
+                            })
                         } else {
                             $installBtn.Content = "🔒 Bald verfügbar"
                             $installBtn.Background = $script:BrushConverter.ConvertFromString("#4b5563")
@@ -4034,42 +3660,11 @@ Das Manifest sagt TGF5 alles über dein Plugin:
         })
     })
     
-    # Ultra Instinct NIC Tuner - Direct tuning from home screen
+    # Reuse the adapter action so the home shortcut also respects preview mode.
     $controls['BtnTGFNetOptimize'].Add_Click({
-        $result = [System.Windows.MessageBox]::Show(
-            "⚡ ULTRA INSTINCT NIC TUNING ⚡`n`nVendor-optimierte Einstellungen für:`n• Intel (I219, I225, I226, X550, E810)`n• Realtek (RTL8xxx)`n• Killer (E2xxx, E3xxx)`n• Aquantia/Marvell (AQC, AQtion)`n• Broadcom (NetXtreme)`n• Mellanox (ConnectX)`n• MediaTek/Ralink (WiFi)`n• Qualcomm/Atheros (WiFi)`n• Intel WiFi (AX201-411, BE200)`n`nOptimierungen:`n✓ Flow Control OFF`n✓ Interrupt Moderation OFF`n✓ EEE/Power Saving OFF`n✓ Nagle's Algorithm OFF`n✓ RSS aktiviert`n`nFortfahren?",
-            "Ultra Instinct NIC Tuner", "YesNo", "Question"
-        )
-        if ($result -eq "Yes") {
-            $controls['StatusText'].Text = "⚡ Ultra Instinct NIC Tuning läuft..."
-            try {
-                # Create backup first
-                $backupResult = Backup-TGFNICSettings
-                if ($backupResult.Success) {
-                    $controls['StatusText'].Text = "Backup erstellt: $($backupResult.Path)"
-                }
-                
-                # Apply tuning
-                $tuningResults = Invoke-TGFUltraNICTuning
-                $totalChanges = ($tuningResults | ForEach-Object { $_.Changes.Count } | Measure-Object -Sum).Sum
-                
-                $msg = "⚡ ULTRA INSTINCT TUNING ABGESCHLOSSEN ⚡`n`n"
-                foreach ($r in $tuningResults) {
-                    $msg += "📡 $($r.Adapter) [$($r.Vendor)]`n"
-                    $msg += "   $($r.Changes.Count) Optimierungen`n"
-                }
-                $msg += "`n━━━━━━━━━━━━━━━━━━━━━━━━━━━━`n"
-                $msg += "Gesamt: $totalChanges Änderungen`n"
-                $msg += "Backup: $($backupResult.Path)`n`n"
-                $msg += "💡 Tipp: Netzwerkadapter neustarten`n   oder PC rebooten für volle Wirkung!"
-                
-                [System.Windows.MessageBox]::Show($msg, "Ultra Instinct Complete", "OK", "Information")
-                $controls['StatusText'].Text = "⚡ $totalChanges NIC-Optimierungen angewendet!"
-            } catch {
-                [System.Windows.MessageBox]::Show("Fehler: $_", "Fehler", "OK", "Error")
-                $controls['StatusText'].Text = "Tuning fehlgeschlagen"
-            }
-        }
+        $target=$controls['BtnNICTuneNormal']
+        if(-not $target){ $controls['StatusText'].Text='Netzwerkwerkzeug nicht verfügbar.';return }
+        $target.RaiseEvent([System.Windows.RoutedEventArgs]::new([System.Windows.Controls.Button]::ClickEvent))
     })
     
     # NIC Settings Backup Button
@@ -4273,7 +3868,7 @@ Das Manifest sagt TGF5 alles über dein Plugin:
                     RAM = [math]::Round((Get-CimInstance Win32_ComputerSystem).TotalPhysicalMemory / 1GB, 1)
                     CPU = (Get-CimInstance Win32_Processor).Name
                     GPU = (Get-CimInstance Win32_VideoController | Select-Object -First 1).Name
-                    TGFVersion = "5.0.3"
+                    TGFVersion = "5.0.0"
                     PowerShell = $PSVersionTable.PSVersion.ToString()
                     Admin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
                 }
@@ -4310,39 +3905,17 @@ Das Manifest sagt TGF5 alles über dein Plugin:
             
             $Window.Dispatcher.BeginInvoke([Action]{
                 try {
-                    $journalPath = Join-Path $env:LOCALAPPDATA "TGF5\journal.jsonl"
+                    $journalPath = Join-Path $env:LOCALAPPDATA "TGF5\journal-v51.jsonl"
                     if (-not (Test-Path $journalPath)) {
                         $controls['TweakHealthStatus'].Text = "⚠️ Keine Tweaks angewendet"
                         $controls['StatusText'].Text = "Keine Tweaks im Journal"
                         return
                     }
                     
-                    $journal = Get-Content $journalPath | ForEach-Object { $_ | ConvertFrom-Json }
-                    $catalog = Get-TGFTweakCatalog
-                    
-                    $active = 0
-                    $inactive = 0
-                    $inactiveTweaks = @()
-                    
-                    foreach ($entry in $journal) {
-                        $tweak = $catalog | Where-Object { $_.Id -eq $entry.TweakId } | Select-Object -First 1
-                        if ($tweak -and $tweak.Probe) {
-                            try {
-                                $probeBlock = [ScriptBlock]::Create($tweak.Probe)
-                                $isActive = & $probeBlock
-                                if ($isActive) { $active++ } else { $inactive++; $inactiveTweaks += $tweak.Name }
-                            } catch { $inactive++; $inactiveTweaks += $tweak.Name }
-                        }
-                    }
-                    
-                    if ($inactive -eq 0) {
-                        $controls['TweakHealthStatus'].Text = "✅ Alle $active Tweaks aktiv"
-                        $controls['TweakHealthStatus'].Foreground = "#22c55e"
-                    } else {
-                        $controls['TweakHealthStatus'].Text = "⚠️ $inactive von $($active + $inactive) Tweaks inaktiv"
-                        $controls['TweakHealthStatus'].Foreground = "#f59e0b"
-                    }
-                    $controls['StatusText'].Text = "Health Check: $active aktiv, $inactive inaktiv"
+                    $health = Test-TGFTweakIntegrity
+                    if (-not $health.Success) { throw $health.Error }
+                    $controls['TweakHealthStatus'].Text = "$($health.TotalChecked) geprüft, $($health.BrokenTweaks.Count) abweichend, $($health.UnknownCount) ungeprüft"
+                    $controls['StatusText'].Text = $controls['TweakHealthStatus'].Text
                 } catch {
                     $controls['TweakHealthStatus'].Text = "❌ Fehler"
                     $controls['StatusText'].Text = "Health Check fehlgeschlagen: $_"
@@ -4357,22 +3930,13 @@ Das Manifest sagt TGF5 alles über dein Plugin:
             if ($result -eq "Yes") {
                 $controls['StatusText'].Text = "♻️ Wende Tweaks neu an..."
                 try {
-                    $journalPath = Join-Path $env:LOCALAPPDATA "TGF5\journal.jsonl"
+                    $journalPath = Join-Path $env:LOCALAPPDATA "TGF5\journal-v51.jsonl"
                     if (Test-Path $journalPath) {
-                        $journal = Get-Content $journalPath | ForEach-Object { $_ | ConvertFrom-Json }
-                        $catalog = Get-TGFTweakCatalog
-                        $applied = 0
-                        
-                        foreach ($entry in $journal) {
-                            $tweak = $catalog | Where-Object { $_.Id -eq $entry.TweakId } | Select-Object -First 1
-                            if ($tweak) {
-                                $result = Invoke-TGFApply -Tweak $tweak
-                                if ($result.Success) { $applied++ }
-                            }
-                        }
-                        
-                        [System.Windows.MessageBox]::Show("$applied Tweaks neu angewendet!", "Tweaks angewendet", "OK", "Information")
-                        $controls['StatusText'].Text = "$applied Tweaks neu angewendet"
+                        $ids = @(Get-TGFAppliedTweaks)
+                        if (-not $ids.Count) { $controls['StatusText'].Text = 'Keine aktiven Tweaks'; return }
+                        $outcome = Invoke-TGFProfileFromData -ProfileData @{ tweaks = $ids }
+                        $controls['StatusText'].Text = "$($outcome.SuccessCount) angewendet, $($outcome.FailCount) Fehler, $($outcome.SkippedCount) übersprungen"
+                        Update-TweakCounters
                     }
                 } catch {
                     [System.Windows.MessageBox]::Show("Fehler: $_", "Fehler", "OK", "Error")
@@ -4381,44 +3945,18 @@ Das Manifest sagt TGF5 alles über dein Plugin:
         })
     }
     
-    # System Repair Tools
-    if ($controls['BtnSFCRepair']) {
-        $controls['BtnSFCRepair'].Add_Click({
-            $result = [System.Windows.MessageBox]::Show(
-                "System-Reparatur starten?`n`nDies führt folgende Befehle aus:`n• DISM /Online /Cleanup-Image /RestoreHealth`n• SFC /scannow`n`nDauer: ca. 10-30 Minuten`nErfordert Administrator-Rechte!",
-                "System Reparatur", "YesNo", "Question"
-            )
-            if ($result -eq "Yes") {
-                $controls['StatusText'].Text = "[T] Starte System-Reparatur..."
-                Start-Process powershell -Verb RunAs -ArgumentList "-NoExit -Command `"Write-Host 'TGF5 System Reparatur' -ForegroundColor Cyan; Write-Host ''; Write-Host '[1/2] DISM RestoreHealth...' -ForegroundColor Yellow; DISM /Online /Cleanup-Image /RestoreHealth; Write-Host ''; Write-Host '[2/2] SFC Scannow...' -ForegroundColor Yellow; sfc /scannow; Write-Host ''; Write-Host 'Fertig! Druecke Enter zum Schliessen.' -ForegroundColor Green; Read-Host`""
-                $controls['StatusText'].Text = "System-Reparatur gestartet (externes Fenster)"
-            }
-        })
-    }
-    
-    if ($controls['BtnResetWU']) {
-        $controls['BtnResetWU'].Add_Click({
-            $result = [System.Windows.MessageBox]::Show(
-                "Windows Update zurücksetzen?`n`nDies stoppt den Update-Dienst und löscht den Cache.`nDanach werden Updates neu heruntergeladen.",
-                "Update Reset", "YesNo", "Warning"
-            )
-            if ($result -eq "Yes") {
-                $controls['StatusText'].Text = "[~] Setze Windows Update zurück..."
+    # Both legacy shortcuts open the same explicit Windows repair dialog.
+    foreach ($repairButton in @('BtnSFCRepair','BtnResetWU')) {
+        if ($controls[$repairButton]) {
+            $controls[$repairButton].Add_Click({
                 try {
-                    Stop-Service wuauserv -Force -ErrorAction SilentlyContinue
-                    Stop-Service bits -Force -ErrorAction SilentlyContinue
-                    Remove-Item "$env:SystemRoot\SoftwareDistribution\*" -Recurse -Force -ErrorAction SilentlyContinue
-                    Start-Service wuauserv
-                    Start-Service bits
-                    [System.Windows.MessageBox]::Show("Windows Update Cache gelöscht!`n`nBitte führe Windows Update erneut aus.", "Erfolg", "OK", "Information")
-                    $controls['StatusText'].Text = "✅ Windows Update zurückgesetzt"
-                } catch {
-                    [System.Windows.MessageBox]::Show("Fehler: $_", "Fehler", "OK", "Error")
-                }
-            }
-        })
+                    . (Join-Path $script:GUIRoot 'WindowsRepairView.ps1')
+                    Show-TGFWindowsRepair -Owner $Window
+                } catch { $controls['StatusText'].Text = "Reparaturansicht nicht verfügbar: $($_.Exception.Message)" }
+            })
+        }
     }
-    
+
     if ($controls['BtnDiskCleanup']) {
         $controls['BtnDiskCleanup'].Add_Click({
             $controls['StatusText'].Text = "[C] Starte Bereinigung..."
@@ -4445,543 +3983,153 @@ Das Manifest sagt TGF5 alles über dein Plugin:
         })
     }
     
-    if ($controls['BtnExportProfile']) {
-        $controls['BtnExportProfile'].Add_Click({
+    $controls['BtnExportSettingsFile'].Add_Click({
+        $dialog = New-Object Microsoft.Win32.SaveFileDialog
+        $dialog.Filter = 'TGF Einstellungen (*.json)|*.json'
+        $dialog.FileName = 'TGF5-Settings.json'
+        if ($dialog.ShowDialog()) {
             try {
-                $dialog = New-Object Microsoft.Win32.SaveFileDialog
-                $dialog.Filter = "JSON Profile (*.json)|*.json"
-                $dialog.DefaultExt = ".json"
-                $dialog.FileName = "TGF5_Profile_$(Get-Date -Format 'yyyyMMdd')"
-                
-                if ($dialog.ShowDialog()) {
-                    $tweakProfile = @{
-                        ExportDate = (Get-Date).ToString("o")
-                        Version = "5.0"
-                        AppliedTweaks = Get-TGFAppliedTweaks
-                        Settings = Get-TGFSettings
-                    }
-                    $tweakProfile | ConvertTo-Json -Depth 10 | Set-Content $dialog.FileName -Encoding UTF8
-                    [System.Windows.MessageBox]::Show("Profil exportiert nach:`n$($dialog.FileName)", "Export", "OK", "Information")
-                    $controls['StatusText'].Text = "Profil exportiert"
-                }
-            } catch {
-                [System.Windows.MessageBox]::Show("Fehler: $_", "Export Fehler", "OK", "Error")
-            }
-        })
-    }
-    
-    if ($controls['BtnImportProfile']) {
-        $controls['BtnImportProfile'].Add_Click({
-            try {
-                $dialog = New-Object Microsoft.Win32.OpenFileDialog
-                $dialog.Filter = "JSON Profile (*.json)|*.json"
-                
-                if ($dialog.ShowDialog()) {
-                    $tweakProfile = Get-Content $dialog.FileName -Raw | ConvertFrom-Json
-                    $tweakCount = if ($tweakProfile.AppliedTweaks) { $tweakProfile.AppliedTweaks.Count } else { 0 }
-                    
-                    $result = [System.Windows.MessageBox]::Show(
-                        "Profil importieren?`n`nVersion: $($tweakProfile.Version)`nExport-Datum: $($tweakProfile.ExportDate)`nTweaks: $tweakCount",
-                        "Import", "YesNo", "Question"
-                    )
-                    
-                    if ($result -eq "Yes") {
-                        [System.Windows.MessageBox]::Show("Profil-Import wird in zukünftiger Version unterstützt!", "Info", "OK", "Information")
-                        $controls['StatusText'].Text = "Profil geladen (Preview)"
-                    }
-                }
-            } catch {
-                [System.Windows.MessageBox]::Show("Fehler: $_", "Import Fehler", "OK", "Error")
-            }
-        })
-    }
-    
-    # DNS Benchmark in Benchmarks Tab (BtnDNSBenchmark2) - Top German DNS Servers (Timer-based async)
-    if ($controls['BtnDNSBenchmark2']) {
-        $controls['BtnDNSBenchmark2'].Add_Click({
-            $controls['BtnDNSBenchmark2'].IsEnabled = $false
-            if ($controls['DNSBenchRunningIndicator']) {
-                $controls['DNSBenchRunningIndicator'].Visibility = "Visible"
-            }
-            
-            # Top 50 German DNS Servers
-            $script:DNSServerList = @(
-                # Public High-Speed Resolver (1-20)
-                @{Name="DNSForge"; IP="176.9.93.198"; Location="Nuernberg"},
-                @{Name="DNSForge 2"; IP="176.9.1.117"; Location="Nuernberg"},
-                @{Name="Dismail"; IP="116.203.32.217"; Location="Falkenstein"},
-                @{Name="Dismail 2"; IP="159.69.114.157"; Location="Nuernberg"},
-                @{Name="Digitalcourage"; IP="5.9.164.112"; Location="Deutschland"},
-                @{Name="LibreDNS"; IP="116.202.176.26"; Location="Deutschland"},
-                @{Name="FFMUC Frankfurt"; IP="5.1.66.255"; Location="Frankfurt"},
-                @{Name="FFMUC Muenchen"; IP="185.150.99.255"; Location="Muenchen"},
-                @{Name="DNS.SB"; IP="185.222.222.222"; Location="Falkenstein"},
-                @{Name="DNS.SB 2"; IP="45.11.45.11"; Location="Deutschland"},
-                @{Name="Digitale Ges."; IP="185.95.218.42"; Location="Zuerich"},
-                @{Name="Quad9"; IP="9.9.9.9"; Location="Frankfurt"},
-                @{Name="Quad9 Sec"; IP="9.9.9.10"; Location="Frankfurt"},
-                @{Name="Cloudflare"; IP="1.1.1.1"; Location="Diverse DE"},
-                @{Name="Cloudflare 2"; IP="1.0.0.1"; Location="Diverse DE"},
-                @{Name="Google"; IP="8.8.8.8"; Location="Diverse DE"},
-                @{Name="Google 2"; IP="8.8.4.4"; Location="Diverse DE"},
-                @{Name="UncensoredDNS"; IP="91.239.100.100"; Location="Frankfurt"},
-                @{Name="OpenDNS"; IP="208.67.222.222"; Location="Frankfurt"},
-                @{Name="CleanBrowsing"; IP="185.228.168.9"; Location="Frankfurt"},
-                # ISP Resolver (21-35)
-                @{Name="Telekom"; IP="194.25.225.19"; Location="Deutschland"},
-                @{Name="Telekom 2"; IP="194.25.225.3"; Location="Deutschland"},
-                @{Name="Vodafone"; IP="145.253.2.19"; Location="Duesseldorf"},
-                @{Name="Vodafone 2"; IP="145.253.2.75"; Location="Essen"},
-                @{Name="O2"; IP="62.109.121.1"; Location="Muenchen"},
-                @{Name="O2 2"; IP="62.109.121.2"; Location="Muenchen"},
-                @{Name="1&1 Versatel W"; IP="62.220.18.8"; Location="West"},
-                @{Name="1&1 Versatel N"; IP="89.246.64.8"; Location="Nord"},
-                @{Name="EWE Tel"; IP="212.6.64.161"; Location="Oldenburg"},
-                @{Name="EWE Tel 2"; IP="212.6.64.162"; Location="Oldenburg"},
-                @{Name="NetCologne"; IP="194.8.194.60"; Location="Koeln"},
-                @{Name="M-Net"; IP="82.135.31.211"; Location="Muenchen"},
-                @{Name="Wilhelm.tel"; IP="213.209.104.220"; Location="Norderstedt"},
-                @{Name="Pyur"; IP="85.239.118.208"; Location="Berlin"},
-                @{Name="DNS0.eu"; IP="193.110.81.0"; Location="EU"},
-                # Universities (36-45)
-                @{Name="BelWue"; IP="129.143.2.1"; Location="Stuttgart"},
-                @{Name="BelWue 2"; IP="129.143.2.4"; Location="Stuttgart"},
-                @{Name="TU Dresden"; IP="141.30.1.1"; Location="Dresden"},
-                @{Name="RWTH Aachen"; IP="134.130.4.1"; Location="Aachen"},
-                @{Name="Uni Freiburg"; IP="132.230.200.200"; Location="Freiburg"},
-                @{Name="TU Berlin"; IP="130.149.4.20"; Location="Berlin"},
-                @{Name="LMU Muenchen"; IP="129.187.214.135"; Location="Muenchen"},
-                @{Name="KIT Karlsruhe"; IP="129.13.64.5"; Location="Karlsruhe"},
-                @{Name="Uni Koeln"; IP="134.95.4.1"; Location="Koeln"},
-                @{Name="Uni Frankfurt"; IP="141.2.1.1"; Location="Frankfurt"},
-                # Hosting (46-50)
-                @{Name="Hetzner"; IP="213.133.98.98"; Location="Nuernberg"},
-                @{Name="Hetzner 2"; IP="213.133.99.99"; Location="Nuernberg"},
-                @{Name="Strato"; IP="81.169.163.106"; Location="Berlin"},
-                @{Name="IONOS"; IP="212.227.123.16"; Location="Karlsruhe"},
-                @{Name="AdGuard"; IP="94.140.14.14"; Location="Frankfurt"}
-            )
-            $script:DNSResults = @()
-            $script:DNSIndex = 0
-            $script:DNSTotal = $script:DNSServerList.Count
-            
-            # Store controls reference for timer
-            $script:DNSControls = $controls
-            $script:DNSSpinner = @('|', '/', '-', '\')
-            $script:DNSSpinIdx = 0
-            
-            $controls['DNSBenchRunningText'].Text = "Starte Test..."
-            $controls['DNSBestResult'].Text = "Initialisiere..."
-            
-            # Sequential timer-based ping with 3 runs for accuracy
-            $script:DNSRun = 1
-            $script:DNSMaxRuns = 3
-            $script:DNSAllResults = @{}  # Hash: IP -> array of times
-            $script:DNSIndex = 0
-            
-            $script:DNSTimer = New-Object System.Windows.Threading.DispatcherTimer
-            $script:DNSTimer.Interval = [TimeSpan]::FromMilliseconds(80)
-            $script:DNSTimer.Add_Tick({
-                if ($script:DNSIndex -ge $script:DNSTotal) {
-                    # End of current run
-                    if ($script:DNSRun -lt $script:DNSMaxRuns) {
-                        # Start next run
-                        $script:DNSRun++
-                        $script:DNSIndex = 0
-                        $script:DNSControls['DNSBestResult'].Text = "Run $($script:DNSRun)/$($script:DNSMaxRuns)..."
-                        return
-                    }
-                    
-                    # All 3 runs done - calculate averages
-                    $script:DNSTimer.Stop()
-                    $script:DNSControls['DNSBenchRunningIndicator'].Visibility = "Collapsed"
-                    $script:DNSControls['BtnDNSBenchmark2'].IsEnabled = $true
-                    
-                    # Calculate average for each server
-                    $script:DNSResults = @()
-                    foreach ($dns in $script:DNSServerList) {
-                        $times = $script:DNSAllResults[$dns.IP]
-                        if ($times -and $times.Count -gt 0) {
-                            $avg = [math]::Round(($times | Measure-Object -Average).Average, 1)
-                            $script:DNSResults += [PSCustomObject]@{ Name = $dns.Name; IP = $dns.IP; Location = $dns.Location; AvgMs = $avg }
-                        }
-                    }
-                    
-                    if ($script:DNSResults.Count -gt 0) {
-                        $sorted = $script:DNSResults | Sort-Object AvgMs
-                        $best = $sorted | Select-Object -First 1
-                        $script:BestDNS = $best
-                        
-                        $script:DNSControls['DNSBestResult'].Text = "Bester: $($best.Name) - $($best.AvgMs) ms"
-                        $script:DNSControls['StatusText'].Text = "DNS: $($best.Name) ($($best.AvgMs) ms)"
-                        
-                        $top5 = $sorted | Select-Object -First 5
-                        $msg = "DNS Benchmark (3 Runs Durchschnitt):`n`n"
-                        $rank = 1
-                        foreach ($r in $top5) {
-                            $msg += "#$rank $($r.Name): $($r.AvgMs) ms`n"
-                            $rank++
-                        }
-                        $msg += "`nBester: $($best.Name) - $($best.IP)"
-                        $msg += "`n`n━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
-                        $msg += "`n💡 TIPP: Ultra Instinct NIC Tuner"
-                        $msg += "`nFür noch bessere Latenz den NIC Tuner"
-                        $msg += "`nim Tools-Tab ausführen! Er optimiert"
-                        $msg += "`nNagle, Flow Control, Interrupt Mod."
-                        [System.Windows.MessageBox]::Show($msg, "DNS Benchmark", "OK", "Information")
-                    } else {
-                        $script:DNSControls['DNSBestResult'].Text = "Keine Ergebnisse"
-                    }
-                    return
-                }
-                
-                # Test one DNS server per tick
-                $dns = $script:DNSServerList[$script:DNSIndex]
-                $current = $script:DNSIndex + 1
-                $totalProgress = (($script:DNSRun - 1) * $script:DNSTotal) + $current
-                $totalMax = $script:DNSMaxRuns * $script:DNSTotal
-                
-                $script:DNSControls['StatusText'].Text = "Run $($script:DNSRun)/3 [$current/$($script:DNSTotal)] $($dns.Name)"
-                $script:DNSControls['DNSBenchRunningText'].Text = "[$totalProgress/$totalMax] $($dns.Name)"
-                $script:DNSControls['DNSBestResult'].Text = "Run $($script:DNSRun): $($dns.IP)"
-                
-                # Quick ping with short timeout
-                try {
-                    $ping = New-Object System.Net.NetworkInformation.Ping
-                    $reply = $ping.Send($dns.IP, 400)  # 400ms timeout
-                    $ms = if ($reply.Status -eq 'Success') { $reply.RoundtripTime } else { 999 }
-                    $ping.Dispose()
-                } catch {
-                    $ms = 999
-                }
-                
-                # Store result
-                if (-not $script:DNSAllResults.ContainsKey($dns.IP)) {
-                    $script:DNSAllResults[$dns.IP] = @()
-                }
-                $script:DNSAllResults[$dns.IP] += $ms
-                $script:DNSIndex++
-            })
-            $script:DNSTimer.Start()
-        })
-    }
-    
-    # DNS Apply in Benchmarks Tab (BtnDNSApply2)
-    if ($controls['BtnDNSApply2']) {
-        $controls['BtnDNSApply2'].Add_Click({
-            if (-not $script:BestDNS) {
-                [System.Windows.MessageBox]::Show("Bitte zuerst DNS Benchmark ausführen!", "DNS Setzen", "OK", "Warning")
-                return
-            }
-            
-            $result = [System.Windows.MessageBox]::Show("DNS auf $($script:BestDNS.Name) ($($script:BestDNS.IP)) setzen?", "DNS Setzen", "YesNo", "Question")
-            if ($result -eq "Yes") {
-                try {
-                    $adapters = Get-NetAdapter | Where-Object { $_.Status -eq "Up" }
-                    foreach ($adapter in $adapters) {
-                        Set-DnsClientServerAddress -InterfaceIndex $adapter.ifIndex -ServerAddresses @($script:BestDNS.IP, "1.0.0.1") -ErrorAction SilentlyContinue
-                    }
-                    [System.Windows.MessageBox]::Show("DNS auf $($script:BestDNS.Name) gesetzt!", "DNS Setzen", "OK", "Information")
-                    $controls['StatusText'].Text = "DNS gesetzt: $($script:BestDNS.Name)"
-                } catch {
-                    [System.Windows.MessageBox]::Show("Fehler: $_", "DNS Setzen", "OK", "Error")
-                }
-            }
-        })
-    }
-    
-    # Network Leaderboard - Reusable loader function
-    $script:LoadNetworkLeaderboard = {
-        $netList = $script:LBControls['NetworkLeaderboardList']
-        $statusText = $script:LBControls['StatusText']
-        $period = $script:NetLBPeriod
-        $periodText = switch ($period) { "all" { "Gesamt" } "week" { "Woche" } "month" { "Monat" } }
-        
-        if (-not $netList) { return }
-        
-        $statusText.Text = "Lade Netzwerk LB ($periodText)..."
-        $netList.Children.Clear()
-        
-        try {
-            # Use new secure API
-            $apiResult = Get-TGFNetworkLeaderboardAPI -Limit 100
-            
-            $entries = @()
-            if ($apiResult.Success -and $apiResult.Data.entries) { 
-                $entries = @($apiResult.Data.entries) 
-            }
-            
-            if ($entries.Count -eq 0) {
-                $emptyText = New-Object System.Windows.Controls.TextBlock
-                $emptyText.Text = "Keine Leaderboard-Daten verfuegbar"
-                $emptyText.Foreground = "#9ca3af"
-                $emptyText.HorizontalAlignment = "Center"
-                $netList.Children.Add($emptyText)
-                $statusText.Text = "Leaderboard leer"
-                return
-            }
-            
-            # Filter by period using foreach (same pattern as System LB)
-            $now = Get-Date
-            $filteredEntries = @()
-            foreach ($e in $entries) {
-                $includeEntry = $false
-                
-                if ($period -eq "all") {
-                    $includeEntry = $true
-                } else {
-                    # Check both 'date' and 'timestamp' fields (CDN uses timestamp)
-                    $dateStr = if ($e.date) { $e.date } elseif ($e.timestamp) { $e.timestamp } else { $null }
-                    if ($dateStr) {
-                        try {
-                            $entryDate = [DateTime]::Parse($dateStr)
-                            if ($period -eq "week" -and $entryDate -gt $now.AddDays(-7)) {
-                                $includeEntry = $true
-                            } elseif ($period -eq "month" -and $entryDate -gt $now.AddDays(-30)) {
-                                $includeEntry = $true
-                            }
-                        } catch { }
-                    }
-                }
-                
-                if ($includeEntry) { $filteredEntries += $e }
-            }
-            
-            if ($filteredEntries.Count -eq 0) {
-                $emptyText = New-Object System.Windows.Controls.TextBlock
-                $emptyText.Text = "Keine Einträge für $periodText gefunden."
-                $emptyText.Foreground = "#9ca3af"
-                $emptyText.HorizontalAlignment = "Center"
-                $emptyText.TextAlignment = "Center"
-                $emptyText.Margin = New-Object System.Windows.Thickness(0,20,0,0)
-                $netList.Children.Add($emptyText)
-                $statusText.Text = "Keine Einträge ($periodText)"
-                return
-            }
-            
-            # Sort by avgPing (lower is better)
-            $sortedEntries = $filteredEntries | Sort-Object -Property { if ($_.avgPing) { [double]$_.avgPing } else { 9999 } } | Select-Object -First 15
-            $rank = 1
-            
-            foreach ($entry in $sortedEntries) {
-                $item = New-Object System.Windows.Controls.Border
-                $item.Background = if ($rank -le 3) { "#1a1a2e" } else { "#1e1e1e" }
-                $item.CornerRadius = "6"
-                $item.Padding = "10,8"
-                $item.Margin = "0,3"
-                
-                $grid = New-Object System.Windows.Controls.Grid
-                $col1 = New-Object System.Windows.Controls.ColumnDefinition; $col1.Width = "30"
-                $col2 = New-Object System.Windows.Controls.ColumnDefinition; $col2.Width = "*"
-                $col3 = New-Object System.Windows.Controls.ColumnDefinition; $col3.Width = "Auto"
-                $grid.ColumnDefinitions.Add($col1)
-                $grid.ColumnDefinitions.Add($col2)
-                $grid.ColumnDefinitions.Add($col3)
-                
-                $rankIcon = if ($rank -eq 1) { "🥇" } elseif ($rank -eq 2) { "🥈" } elseif ($rank -eq 3) { "🥉" } else { "#$rank" }
-                $rankText = New-Object System.Windows.Controls.TextBlock
-                $rankText.Text = $rankIcon
-                $rankText.Foreground = "#ffffff"
-                $rankText.VerticalAlignment = "Center"
-                [System.Windows.Controls.Grid]::SetColumn($rankText, 0)
-                
-                $nameText = New-Object System.Windows.Controls.TextBlock
-                $nameText.Text = if ($entry.nickname) { $entry.nickname } elseif ($entry.username) { $entry.username } else { "Anonym" }
-                $nameText.Foreground = "#9ca3af"
-                $nameText.VerticalAlignment = "Center"
-                [System.Windows.Controls.Grid]::SetColumn($nameText, 1)
-                
-                $scoreText = New-Object System.Windows.Controls.TextBlock
-                $pingVal = if ($entry.avgPing) { $entry.avgPing } else { "?" }
-                $scoreText.Text = "$pingVal ms"
-                $scoreText.Foreground = "#3b82f6"
-                $scoreText.FontWeight = "Bold"
-                $scoreText.VerticalAlignment = "Center"
-                [System.Windows.Controls.Grid]::SetColumn($scoreText, 2)
-                
-                $grid.Children.Add($rankText)
-                $grid.Children.Add($nameText)
-                $grid.Children.Add($scoreText)
-                $item.Child = $grid
-                
-                $netList.Children.Add($item)
-                $rank++
-            }
-            
-            $statusText.Text = "Netzwerk LB ($periodText): $(@($sortedEntries).Count) Einträge"
-        } catch {
-            $errorText = New-Object System.Windows.Controls.TextBlock
-            $errorText.Text = "Leaderboard nicht verfügbar`n(Server offline)"
-            $errorText.Foreground = "#6b7280"
-            $errorText.HorizontalAlignment = "Center"
-            $errorText.TextAlignment = "Center"
-            $errorText.Margin = "0,20,0,0"
-            $netList.Children.Add($errorText)
-            $statusText.Text = "Netzwerk-Leaderboard offline"
+                $script:Settings | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath $dialog.FileName -Encoding UTF8 -ErrorAction Stop
+                $controls['StatusText'].Text = 'Einstellungen exportiert'
+            } catch { $controls['StatusText'].Text = "Export fehlgeschlagen: $_" }
         }
-    }
-    
-    # Network Leaderboard Buttons
-    if ($controls['BtnLoadNetworkLeaderboard']) {
-        $controls['BtnLoadNetworkLeaderboard'].Add_Click({ & $script:LoadNetworkLeaderboard })
-    }
-    
-    # Network Leaderboard Tab Handlers (after function definition)
-    $controls['BtnNetLBAll'].Add_Click({ $script:NetLBPeriod = "all"; & $script:StyleLBTabs "net" "all"; & $script:LoadNetworkLeaderboard })
-    $controls['BtnNetLBWeek'].Add_Click({ $script:NetLBPeriod = "week"; & $script:StyleLBTabs "net" "week"; & $script:LoadNetworkLeaderboard })
-    $controls['BtnNetLBMonth'].Add_Click({ $script:NetLBPeriod = "month"; & $script:StyleLBTabs "net" "month"; & $script:LoadNetworkLeaderboard })
-    
-    if ($controls['BtnUploadNetworkScore']) {
-        $controls['BtnUploadNetworkScore'].Add_Click({
+    })
+    $controls['BtnImportSettingsFile'].Add_Click({
+        $dialog = New-Object Microsoft.Win32.OpenFileDialog
+        $dialog.Filter = 'TGF Einstellungen (*.json)|*.json'
+        if ($dialog.ShowDialog()) {
             try {
-                if (-not $script:LastNetworkBenchmark) {
-                    [System.Windows.MessageBox]::Show("Bitte führe zuerst einen Netzwerk-Benchmark durch!", "Upload", "OK", "Warning")
-                    return
+                $data = Get-Content -LiteralPath $dialog.FileName -Raw -Encoding UTF8 -ErrorAction Stop | ConvertFrom-Json -ErrorAction Stop
+                $settings = $script:Settings.Clone()
+                if ($data.language -notin 'de','en' -or $data.theme -notin 'dark','light') { throw 'Ungültige Einstellungen' }
+                $settings.language = $data.language
+                $settings.theme = $data.theme
+                foreach ($flag in 'createRestorePoints','autoCheckUpdates','showExperimental') {
+                    if ($data.$flag -is [bool]) { $settings[$flag] = $data.$flag }
                 }
-                
-                # Try to load BenchmarkEngine if not already loaded
-                $benchmarkPath = Join-Path $script:ModuleRoot "core\BenchmarkEngine.ps1"
-                if (Test-Path $benchmarkPath) {
-                    . $benchmarkPath
-                }
-                
-                # Get nickname - always show input dialog so user can change it
-                $userSettings = $null
-                try { $userSettings = Get-TGFUserSettings } catch { }
-                $defaultNick = if ($userSettings -and $userSettings.nickname) { $userSettings.nickname } else { $env:USERNAME }
-                
-                Add-Type -AssemblyName Microsoft.VisualBasic
-                $nickname = [Microsoft.VisualBasic.Interaction]::InputBox(
-                    "Gib deinen Nickname für das Netzwerk-Leaderboard ein:",
-                    "Netzwerk Benchmark Nickname",
-                    $defaultNick
-                )
-                if (-not $nickname -or $nickname.Trim() -eq "") {
-                    [System.Windows.MessageBox]::Show("Nickname erforderlich!", "Upload", "OK", "Warning")
-                    return
-                }
-                
-                # Save nickname for future use
-                try { Set-TGFBenchmarkNickname -Nickname $nickname | Out-Null } catch { }
-                
-                $hardwareId = Get-TGFUniqueHardwareId
-                $avgPing = $script:LastNetworkBenchmark.AvgPing
-                
-                $confirmResult = [System.Windows.MessageBox]::Show(
-                    "Netzwerk-Score hochladen?`n`nNickname: $nickname`nHardware-ID: $($hardwareId.Substring(0,8))...`nØ Ping: $avgPing ms`nCDN: $($script:LastNetworkBenchmark.CDN) ms`nCloudflare: $($script:LastNetworkBenchmark.CF) ms`nGoogle: $($script:LastNetworkBenchmark.Google) ms",
-                    "Netzwerk Score hochladen",
-                    "YesNo",
-                    "Question"
-                )
-                
-                if ($confirmResult -eq "Yes") {
-                    $controls['StatusText'].Text = "Lade Netzwerk-Score hoch (API)..."
-                    
-                    # Use new secure API for upload
-                    $upload = Submit-TGFNetworkLeaderboardAPI -Nickname $nickname -AvgPing $avgPing -CDNPing $script:LastNetworkBenchmark.CDN -CFPing $script:LastNetworkBenchmark.CF -GooglePing $script:LastNetworkBenchmark.Google -BestDNS $script:LastNetworkBenchmark.BestDNS
-                    
-                    if ($upload.Success) {
-                        [System.Windows.MessageBox]::Show("Netzwerk-Score hochgeladen!`nRang: $($upload.Rank)`nØ Ping: $avgPing ms", "Upload erfolgreich", "OK", "Information")
-                        $controls['StatusText'].Text = "Netzwerk-Score hochgeladen! Rang: $($upload.Rank)"
-                    } else {
-                        [System.Windows.MessageBox]::Show("Upload fehlgeschlagen: $($upload.Error)", "Upload Fehler", "OK", "Warning")
-                        $controls['StatusText'].Text = "Netzwerk-Score Upload fehlgeschlagen"
-                    }
-                    
-                    # Refresh leaderboard display
-                    & $script:LoadNetworkLeaderboard
-                }
+                Save-TGFSettings $settings
+                $script:Settings = $settings
+                $controls['StatusText'].Text = 'Einstellungen importiert. Änderungen gelten ab dem nächsten Start.'
+            } catch { $controls['StatusText'].Text = "Import fehlgeschlagen: $_" }
+        }
+    })
+
+    # Resolve names off the UI thread. Clear the previous winner before every run.
+    $controls['BtnDNSBenchmark2'].Add_Click({
+        $script:BestDNS = $null
+        $controls['BtnDNSBenchmark2'].IsEnabled = $false
+        $controls['BtnDNSApply2'].IsEnabled = $false
+        $controls['DNSBenchRunningIndicator'].Visibility = 'Visible'
+        $controls['DNSBestResult'].Text = 'Teste DNS-Auflösung…'
+        $script:DNSWorker = [PowerShell]::Create()
+        $null = $script:DNSWorker.AddScript({
+            param($module)
+            $ErrorActionPreference = 'Stop'
+            . $module
+            Measure-TGFDNSProviders | Sort-Object AvgMs
+        }).AddArgument((Join-Path $script:ModuleRoot 'core\AppInstaller.ps1'))
+        $script:DNSHandle = $script:DNSWorker.BeginInvoke()
+        $script:DNSTimer = New-Object Windows.Threading.DispatcherTimer
+        $script:DNSTimer.Interval = [TimeSpan]::FromMilliseconds(150)
+        $script:DNSTimer.Add_Tick({
+            if (-not $script:DNSHandle.IsCompleted) { return }
+            $script:DNSTimer.Stop()
+            try {
+                $results = @($script:DNSWorker.EndInvoke($script:DNSHandle))
+                if (-not $results.Count) { throw 'Kein Anbieter beantwortete alle drei Anfragen.' }
+                $script:BestDNS = $results[0]
+                $controls['DNSBestResult'].Text = "$($results[0].Name) · $($results[0].AvgMs) ms"
+                $controls['BtnDNSApply2'].IsEnabled = $true
+                $report = ($results | ForEach-Object { "$($_.Name)  $($_.AvgMs) ms" }) -join [Environment]::NewLine
+                $report += [Environment]::NewLine + [Environment]::NewLine + 'Dies ist ein Kurztest der Hauptserver. Für Ausfälle, Ersatzserver und den Vergleich mit deiner Konfiguration in der Übersicht „DNS-Benchmark“ öffnen.'
+                [Windows.MessageBox]::Show($report, 'DNS · Mittelwert aus drei Anfragen', 'OK', 'Information') | Out-Null
             } catch {
-                [System.Windows.MessageBox]::Show("Upload Fehler: $_", "Fehler", "OK", "Error")
+                $controls['DNSBestResult'].Text = "DNS-Test fehlgeschlagen. $_"
+            } finally {
+                $script:DNSWorker.Dispose()
+                $script:DNSWorker = $null
+                $controls['DNSBenchRunningIndicator'].Visibility = 'Collapsed'
+                $controls['BtnDNSBenchmark2'].IsEnabled = $true
             }
         })
-    }
-    
+        $script:DNSTimer.Start()
+    })
+    $controls['BtnDNSApply2'].IsEnabled = $false
+    $controls['BtnDNSApply2'].Add_Click({
+        if (-not $script:BestDNS) { return }
+        try {
+            $adapter = Get-TGFRequiredPhysicalAdapter
+            $question = "DNS für $($adapter.Name) auf $($script:BestDNS.Name) setzen? $($script:BestDNS.IP) und $($script:BestDNS.Secondary)"
+            if ([Windows.MessageBox]::Show($question,'DNS','YesNo','Question','No') -ne 'Yes') { return }
+            $result = Set-TGFDNSProvider -ProviderKey $script:BestDNS.Key -InterfaceIndex $adapter.ifIndex
+            if (-not $result.Success) { throw $result.Error }
+            $controls['StatusText'].Text = "DNS gesetzt für $($result.Adapter)"
+            $controls['CurrentDNSText'].Text = $result.Provider
+        } catch { $controls['StatusText'].Text = "DNS-Fehler: $_" }
+    })
+    $Window.Add_Closed({
+        if ($script:BenchTimer) { $script:BenchTimer.Stop() }
+        if ($script:BenchPowerShell) {
+            $script:BenchSyncHash.CancelRequested = $true
+            try { $null = $script:BenchPowerShell.EndInvoke($script:BenchHandle) } catch { Write-Verbose $_ }
+            $script:BenchPowerShell.Dispose()
+            $script:BenchPowerShell = $null
+        }
+        if ($script:DNSTimer) { $script:DNSTimer.Stop() }
+        if ($script:DNSWorker) { $script:DNSWorker.Stop(); $script:DNSWorker.Dispose(); $script:DNSWorker = $null }
+        if ($script:FWTimer) { $script:FWTimer.Stop() }
+        if ($script:FWJob -and (Get-Job -Id $script:FWJob.Id -ErrorAction SilentlyContinue)) {
+            Remove-Job -Job $script:FWJob -Force -ErrorAction SilentlyContinue
+        }
+    })
+
     # Load last benchmark result from local storage
     function Get-TGFLastBenchmarkResult {
-        $benchPath = Join-Path $env:LOCALAPPDATA "TGF5\benchmarks\my_score.json"
-        if (Test-Path $benchPath) {
-            try {
-                $saved = Get-Content $benchPath -Raw | ConvertFrom-Json
-                
-                # Update Benchmark Tab display
-                if ($saved.totalScore) {
-                    $controls['BenchCPU'].Text = $saved.scores.CPU.ToString()
-                    $controls['BenchGPU'].Text = $saved.scores.GPU.ToString()
-                    $controls['BenchDisk'].Text = $saved.scores.Disk.ToString()
-                    $controls['BenchRAM'].Text = $saved.scores.RAM.ToString()
-                    $controls['BenchLatency'].Text = $saved.scores.Latency.ToString()
-                    $controls['BenchTotal'].Text = $saved.totalScore.ToString()
-                    
-                    # Update Dashboard
-                    $controls['DashLastScore'].Text = $saved.totalScore.ToString()
-                    
-                    # Determine type based on before/after
-                    if ($saved.afterScore -gt 0) {
-                        $controls['DashScoreType'].Text = "(NACH Tweaks)"
-                    } elseif ($saved.beforeScore -gt 0) {
-                        $controls['DashScoreType'].Text = "(VOR Tweaks)"
-                    }
-                    
-                    # Store for comparison
-                    $script:LastBenchmarkResult = @{
-                        Id = $saved.id
-                        Type = if ($saved.afterScore -gt 0) { "After" } else { "Before" }
-                        TotalScore = $saved.totalScore
-                        Scores = @{
-                            CPU = $saved.scores.CPU
-                            GPU = $saved.scores.GPU
-                            Disk = $saved.scores.Disk
-                            RAM = $saved.scores.RAM
-                            Latency = $saved.scores.Latency
-                        }
-                        SystemInfo = $saved.systemInfo
-                    }
-                    
-                    Write-Host "[Benchmark] Loaded last result: $($saved.totalScore)" -ForegroundColor Green
-                }
-            } catch {
-                Write-Warning "Failed to load last benchmark: $_"
-            }
-        }
+        $benchPath = Join-Path $env:LOCALAPPDATA 'TGF5\benchmarks'
+        if (-not (Test-Path -LiteralPath $benchPath)) { return }
+        $latest = Get-ChildItem -LiteralPath $benchPath -File -Filter 'benchmark_*.json' | Sort-Object LastWriteTimeUtc -Descending | Select-Object -First 1
+        if (-not $latest) { return }
+        try {
+            $saved = Get-Content -LiteralPath $latest.FullName -Raw -Encoding UTF8 | ConvertFrom-TGFProfileJson
+            Show-TGFBenchmarkResult $saved
+        } catch { $controls['StatusText'].Text = "Benchmark nicht lesbar: $_" }
     }
-    
+
     # Update tweak counters
     function Update-TweakCounters {
         $catalogPath = Join-Path $script:ModuleRoot "catalog"
         $catalogs = Get-ChildItem $catalogPath -Filter "*.json" -EA SilentlyContinue
         $totalTweaks = 0
         foreach ($cat in $catalogs) {
-            $content = Get-Content $cat.FullName -Raw | ConvertFrom-Json
+            $content = Get-Content -LiteralPath $cat.FullName -Encoding UTF8 -Raw | ConvertFrom-Json
             $totalTweaks += $content.tweaks.Count
         }
         $catalogCount = $catalogs.Count
         
-        # Count applied tweaks from journal
-        $appliedCount = 0
-        $journalPath = Join-Path $env:LOCALAPPDATA "TGF5\journal.jsonl"
-        if (Test-Path $journalPath) {
-            try {
-                $journalEntries = Get-Content $journalPath | ForEach-Object { $_ | ConvertFrom-Json }
-                $appliedTweaks = @{}
-                foreach ($entry in $journalEntries) {
-                    if ($entry.Action -eq "Apply" -and $entry.Success) {
-                        $appliedTweaks[$entry.TweakId] = $true
-                    } elseif ($entry.Action -eq "Undo" -and $entry.Success) {
-                        $appliedTweaks.Remove($entry.TweakId)
-                    }
-                }
-                $appliedCount = $appliedTweaks.Count
-            } catch {
-                Write-Warning "Failed to count applied tweaks: $_"
+        $appliedCount = @(Get-TGFAppliedTweaks).Count
+        $list = $controls['RecentChangesList']
+        $journal = Join-Path $env:LOCALAPPDATA 'TGF5\journal-v51.jsonl'
+        if ($list -and (Test-Path -LiteralPath $journal)) {
+            $list.Items.Clear()
+            $recent = @(Get-Content -LiteralPath $journal -Tail 8 -Encoding UTF8)
+            [array]::Reverse($recent)
+            foreach ($line in $recent) {
+                try { $entry = $line | ConvertFrom-Json -ErrorAction Stop } catch { continue }
+                if (-not $entry.TweakId) { continue }
+                $row = New-Object System.Windows.Controls.ListBoxItem
+                $row.Foreground = if ($entry.Success) { '#4ade80' } else { '#f87171' }
+                $row.Content = "$($entry.Action)  $($entry.TweakId)"
+                $row.ToolTip = if ($entry.Success) { [string]$entry.Timestamp } else { $entry.ErrorMessage }
+                $null = $list.Items.Add($row)
             }
         }
-        
+
         $controls['TweakCountTotal'].Text = $totalTweaks.ToString()
         $controls['CatalogCount'].Text = $catalogCount.ToString()
         $controls['TweakCountActive'].Text = $appliedCount.ToString()
+        $controls['AppliedCounter'].Text = "✓ $appliedCount Angewendet"
         $catalogLabel = if ($script:UseGermanCounter -or $script:CurrentLang -eq "de") { "Kataloge" } else { "Catalogs" }
-        $controls['TweakCounter'].Text = "[D] $totalTweaks Tweaks | $catalogCount $catalogLabel | $appliedCount Aktiv"
+        $controls['TweakCounter'].Text = "$totalTweaks Tweaks | $catalogCount $catalogLabel | $appliedCount Aktiv"
     }
     
     # Initialize counters
@@ -5000,7 +4148,9 @@ Das Manifest sagt TGF5 alles über dein Plugin:
     
     # Auto-load content when tabs are selected
     $controls['MainTabControl'].Add_SelectionChanged({
+        param($sender, $eventArgs)
         try {
+            if ($eventArgs.OriginalSource -ne $sender) { return }
             $selectedTab = $controls['MainTabControl'].SelectedItem
             if (-not $selectedTab) { return }
             
@@ -5011,12 +4161,17 @@ Das Manifest sagt TGF5 alles über dein Plugin:
             
             # TWEAKS TAB - Run compatibility check synchronously with popup
             if (($tabName -eq "TabTweaks" -or $tabHeader -match "Tweaks") -and -not $script:CompatibilityChecked) {
-                $script:CompatibilityChecked = $true
-                $controls['StatusText'].Text = "Pruefe Kompatibilitaet..."
+                $controls['StatusText'].Text = "Prüfe Kompatibilität…"
                 
                 try {
                     $script:CompatibilityResult = Get-TGFSystemCompatibility
                     
+                    if (-not $script:CompatibilityResult.Success) { throw 'Kompatibilitätsprüfung nicht möglich' }
+                    $script:CompatibilityChecked = $true
+                    if ($controls['CategoryList'].SelectedItem) {
+                        Update-TweakList $controls['CategoryList'].SelectedItem.Tag
+                        Update-TGFVisibleSelection
+                    }
                     if ($script:CompatibilityResult) {
                         $unsafeTweaks = @($script:CompatibilityResult.UnsafeTweaks)
                         $warnings = @($script:CompatibilityResult.Warnings)
@@ -5035,23 +4190,14 @@ Das Manifest sagt TGF5 alles über dein Plugin:
                             [System.Windows.MessageBox]::Show($msg, "Kompatibilitaets-Warnung", "OK", "Warning")
                             $controls['StatusText'].Text = "$($unsafeTweaks.Count) inkompatible Tweaks"
                         } else {
-                            $controls['StatusText'].Text = "System kompatibel"
+                            $controls['StatusText'].Text = "Keine bekannten Konflikte gefunden"
                         }
                     } else {
                         $controls['StatusText'].Text = "Tweaks bereit"
                     }
                 } catch {
-                    $controls['StatusText'].Text = "Tweaks bereit"
+                    $controls['StatusText'].Text = "Kompatibilitätsprüfung fehlgeschlagen"
                 }
-            }
-            
-            # BENCHMARK TAB - Load leaderboard on EVERY tab switch
-            elseif ($tabName -eq "TabBenchmark" -or $tabHeader -match "Benchmark") {
-                $controls['StatusText'].Text = "Lade Leaderboards..."
-                $Window.Dispatcher.BeginInvoke([Action]{
-                    & $script:LoadSystemLeaderboard
-                    & $script:LoadNetworkLeaderboard
-                }, [System.Windows.Threading.DispatcherPriority]::Background)
             }
             
             # PLUGINS TAB - Load plugins and store (always refresh)
@@ -5059,180 +4205,12 @@ Das Manifest sagt TGF5 alles über dein Plugin:
                 $controls['StatusText'].Text = "Lade Plugins und Store..."
                 $Window.Dispatcher.BeginInvoke([Action]{
                     try {
-                        # Load installed plugins with mod-like UI
-                        if ($controls['InstalledPluginsList']) {
-                            $controls['InstalledPluginsList'].Items.Clear()
-                            
-                            # Use new PluginManager to get installed plugins
-                            $installedPlugins = Get-InstalledPlugins
-                            
-                            if ($installedPlugins -and $installedPlugins.Count -gt 0) {
-                                foreach ($plugin in $installedPlugins) {
-                                    # Create plugin card
-                                    $pluginCard = New-Object System.Windows.Controls.Border
-                                    $pluginCard.Background = $script:BrushConverter.ConvertFromString("#1e1e1e")
-                                    $pluginCard.CornerRadius = New-Object System.Windows.CornerRadius(8)
-                                    $pluginCard.Padding = New-Object System.Windows.Thickness(12)
-                                    $pluginCard.Margin = New-Object System.Windows.Thickness(0,0,0,10)
-                                    $pluginCard.Tag = $plugin.Id
-                                    
-                                    $stack = New-Object System.Windows.Controls.StackPanel
-                                    
-                                    # Header with name and status
-                                    $headerPanel = New-Object System.Windows.Controls.DockPanel
-                                    $headerPanel.LastChildFill = $true
-                                    
-                                    # Enabled toggle
-                                    $enabledBadge = New-Object System.Windows.Controls.Border
-                                    $enabledColor = if ($plugin.Enabled) { "#22c55e" } else { "#6b7280" }
-                                    $enabledBadge.Background = $script:BrushConverter.ConvertFromString($enabledColor)
-                                    $enabledBadge.CornerRadius = New-Object System.Windows.CornerRadius(4)
-                                    $enabledBadge.Padding = New-Object System.Windows.Thickness(6,2,6,2)
-                                    $enabledBadge.Margin = New-Object System.Windows.Thickness(0,0,8,0)
-                                    [System.Windows.Controls.DockPanel]::SetDock($enabledBadge, "Right")
-                                    $enabledText = New-Object System.Windows.Controls.TextBlock
-                                    $enabledText.Text = if ($plugin.Enabled) { "AKTIV" } else { "DEAKTIVIERT" }
-                                    $enabledText.FontSize = 9
-                                    $enabledText.FontWeight = "Bold"
-                                    $enabledText.Foreground = [System.Windows.Media.Brushes]::White
-                                    $enabledBadge.Child = $enabledText
-                                    $headerPanel.Children.Add($enabledBadge)
-                                    
-                                    # Plugin name
-                                    $nameText = New-Object System.Windows.Controls.TextBlock
-                                    $pluginName = if ($script:CurrentLang -eq "de" -and $plugin.NameDE) { $plugin.NameDE } else { $plugin.Name }
-                                    $nameText.Text = "🔌 $pluginName v$($plugin.Version)"
-                                    $nameText.FontWeight = "Bold"
-                                    $nameText.FontSize = 14
-                                    $nameText.Foreground = [System.Windows.Media.Brushes]::White
-                                    $headerPanel.Children.Add($nameText)
-                                    $stack.Children.Add($headerPanel)
-                                    
-                                    # Author and category
-                                    $metaText = New-Object System.Windows.Controls.TextBlock
-                                    $metaText.Text = "von $($plugin.Author) • $($plugin.Category)"
-                                    $metaText.FontSize = 11
-                                    $metaText.Foreground = $script:BrushConverter.ConvertFromString("#9ca3af")
-                                    $metaText.Margin = New-Object System.Windows.Thickness(0,4,0,8)
-                                    $stack.Children.Add($metaText)
-                                    
-                                    # Description
-                                    $descText = New-Object System.Windows.Controls.TextBlock
-                                    $pluginDesc = if ($script:CurrentLang -eq "de" -and $plugin.DescriptionDE) { $plugin.DescriptionDE } else { $plugin.Description }
-                                    $descText.Text = $pluginDesc
-                                    $descText.TextWrapping = "Wrap"
-                                    $descText.FontSize = 12
-                                    $descText.Foreground = $script:BrushConverter.ConvertFromString("#e5e7eb")
-                                    $descText.Margin = New-Object System.Windows.Thickness(0,0,0,10)
-                                    $stack.Children.Add($descText)
-                                    
-                                    # Try to load plugin actions
-                                    $pluginId = $plugin.Id
-                                    try {
-                                        $loadResult = Import-TGFPlugin -PluginId $pluginId
-                                        if ($loadResult.Success -and $loadResult.Actions -and $loadResult.Actions.Count -gt 0) {
-                                            # Action buttons panel
-                                            $actionsLabel = New-Object System.Windows.Controls.TextBlock
-                                            $actionsLabel.Text = "Aktionen:"
-                                            $actionsLabel.FontSize = 11
-                                            $actionsLabel.Foreground = $script:BrushConverter.ConvertFromString("#9ca3af")
-                                            $actionsLabel.Margin = New-Object System.Windows.Thickness(0,0,0,6)
-                                            $stack.Children.Add($actionsLabel)
-                                            
-                                            $buttonPanel = New-Object System.Windows.Controls.WrapPanel
-                                            foreach ($action in $loadResult.Actions) {
-                                                $btn = New-Object System.Windows.Controls.Button
-                                                $actionName = if ($script:CurrentLang -eq "de" -and $action.NameDE) { $action.NameDE } else { $action.Name }
-                                                $btn.Content = $actionName
-                                                $btn.Padding = New-Object System.Windows.Thickness(10,5,10,5)
-                                                $btn.Margin = New-Object System.Windows.Thickness(0,0,6,6)
-                                                $riskColor = switch ($action.Risk) { "Safe" { "#22c55e" } "Fast" { "#f59e0b" } "Experimental" { "#ef4444" } default { "#3b82f6" } }
-                                                $btn.Background = $script:BrushConverter.ConvertFromString($riskColor)
-                                                $btn.Foreground = [System.Windows.Media.Brushes]::White
-                                                $btn.Tag = @{ PluginId = $pluginId; ActionId = $action.Id; ActionName = $actionName }
-                                                $btn.Add_Click({
-                                                    param($clickSender, $clickArgs)
-                                                    $actionInfo = $clickSender.Tag
-                                                    $confirmResult = [System.Windows.MessageBox]::Show(
-                                                        "Plugin-Aktion ausführen?`n`nPlugin: $($actionInfo.PluginId)`nAktion: $($actionInfo.ActionName)",
-                                                        "Plugin-Aktion",
-                                                        "YesNo",
-                                                        "Question"
-                                                    )
-                                                    if ($confirmResult -eq "Yes") {
-                                                        try {
-                                                            $script:LBControls['StatusText'].Text = "Führe Plugin-Aktion aus..."
-                                                            $execResult = Invoke-TGFPluginAction -PluginId $actionInfo.PluginId -Action $actionInfo.ActionId
-                                                            if ($execResult.Success) {
-                                                                $msg = "Aktion erfolgreich!`n`n$($execResult.Message)"
-                                                                if ($execResult.Changes) { $msg += "`n`nÄnderungen:`n$($execResult.Changes -join "`n")" }
-                                                                if ($execResult.Results) { $msg += "`n`nErgebnisse: $($execResult.Results | ConvertTo-Json -Compress)" }
-                                                                [System.Windows.MessageBox]::Show($msg, "Erfolg", "OK", "Information")
-                                                                $script:LBControls['StatusText'].Text = "Plugin-Aktion abgeschlossen"
-                                                            } else {
-                                                                [System.Windows.MessageBox]::Show("Fehler: $($execResult.Error)", "Fehler", "OK", "Error")
-                                                                $script:LBControls['StatusText'].Text = "Plugin-Aktion fehlgeschlagen"
-                                                            }
-                                                        } catch {
-                                                            [System.Windows.MessageBox]::Show("Ausführungsfehler: $_", "Fehler", "OK", "Error")
-                                                        }
-                                                    }
-                                                })
-                                                $buttonPanel.Children.Add($btn)
-                                            }
-                                            $stack.Children.Add($buttonPanel)
-                                        }
-                                    } catch { }
-                                    
-                                    $pluginCard.Child = $stack
-                                    $controls['InstalledPluginsList'].Items.Add($pluginCard)
-                                }
-                            } else {
-                                $emptyItem = New-Object System.Windows.Controls.ListBoxItem
-                                $emptyItem.Content = "Keine Plugins installiert"
-                                $emptyItem.Foreground = $script:BrushConverter.ConvertFromString("#9ca3af")
-                                $controls['InstalledPluginsList'].Items.Add($emptyItem)
-                            }
-                        }
-                        
-                        # Load community store using Get-AvailablePlugins (API -> CDN -> GitHub -> Local)
-                        if ($controls['AvailablePluginsList']) {
-                            $controls['AvailablePluginsList'].Items.Clear()
-                            $controls['AvailablePluginsList'].Items.Add("Lade Community Store...")
-                            try {
-                                # Use new PluginManager function with proper fallback chain
-                                $storeResponse = Get-AvailablePlugins
-                                $storePlugins = if ($storeResponse.plugins) { $storeResponse.plugins } else { @() }
-                                $storeSource = if ($storeResponse.source) { $storeResponse.source } else { "unknown" }
-                                
-                                $controls['AvailablePluginsList'].Items.Clear()
-                                if ($storePlugins -and $storePlugins.Count -gt 0) {
-                                    foreach ($sp in $storePlugins) {
-                                        $item = New-Object System.Windows.Controls.ListBoxItem
-                                        $spName = if ($script:CurrentLang -eq "de" -and $sp.nameDE) { $sp.nameDE } else { $sp.name }
-                                        $spDesc = if ($script:CurrentLang -eq "de" -and $sp.descriptionDE) { $sp.descriptionDE } else { $sp.description }
-                                        $item.Content = "$spName v$($sp.version) - $spDesc"
-                                        $item.Foreground = $script:BrushConverter.ConvertFromString("#d1d5db")
-                                        $item.Tag = $sp
-                                        $controls['AvailablePluginsList'].Items.Add($item)
-                                    }
-                                    $controls['StatusText'].Text = "$($storePlugins.Count) Plugins geladen ($storeSource)"
-                                } else {
-                                    $controls['AvailablePluginsList'].Items.Add("Keine Plugins im Store verfuegbar")
-                                    $controls['StatusText'].Text = "Store leer ($storeSource)"
-                                }
-                            } catch {
-                                $controls['AvailablePluginsList'].Items.Clear()
-                                $controls['AvailablePluginsList'].Items.Add("Store nicht erreichbar - Offline-Modus")
-                                $controls['StatusText'].Text = "Store Fehler: $_"
-                            }
-                        } else {
-                            $controls['StatusText'].Text = "Plugins geladen"
-                        }
-                    } catch { $controls['StatusText'].Text = "Plugins bereit" }
+                        Update-TGFInstalledPlugins
+                        $controls['BtnBrowseStore'].RaiseEvent([Windows.RoutedEventArgs]::new([Windows.Controls.Button]::ClickEvent))
+                    } catch { $controls['StatusText'].Text = "Plugin-Fehler: $_" }
                 })
             }
-            
+
             # NEWS TAB - Load news (always refresh)
             elseif ($tabName -eq "TabNews" -or $tabHeader -match "News|Neuigkeiten") {
                 $controls['StatusText'].Text = "Lade News..."
@@ -5256,7 +4234,7 @@ Das Manifest sagt TGF5 alles über dein Plugin:
                                 
                                 # Color based on type
                                 $badgeColor = switch ($item.type) {
-                                    "RELEASE" { "#ec4899" }
+                                    "RELEASE" { if ($script:IsDarkMode) { "#FF893E" } else { "#A44300" } }
                                     "UPDATE" { "#3b82f6" }
                                     "FEATURE" { "#22c55e" }
                                     "INFO" { "#8b5cf6" }
@@ -5327,27 +4305,9 @@ Das Manifest sagt TGF5 alles über dein Plugin:
                 # Tasks Sub-Tab
                 if ($tabHeader -match "Tasks" -and -not $script:TasksAutoLoaded) {
                     $script:TasksAutoLoaded = $true
-                    Write-Host "[DEBUG] Auto-loading Tasks..."
-                    if ($controls['TaskList']) {
-                        $controls['TaskList'].Items.Clear()
-                        $controls['StatusText'].Text = "Lade Tasks..."
-                        try {
-                            $tasks = Get-TGFScheduledTasks -Filter "All"
-                            foreach ($task in ($tasks | Select-Object -First 50)) {
-                                $item = New-Object System.Windows.Controls.ListBoxItem
-                                $state = if ($task.State -eq "Ready") { "✅" } elseif ($task.State -eq "Disabled") { "⛔" } else { "⏸️" }
-                                $item.Content = "$state $($task.Name) [$($task.Category)]"
-                                $item.Foreground = $script:BrushConverter.ConvertFromString("#e2e8f0")
-                                $item.Tag = $task
-                                $controls['TaskList'].Items.Add($item)
-                            }
-                            $controls['StatusText'].Text = "$($tasks.Count) Tasks geladen"
-                        } catch {
-                            $controls['StatusText'].Text = "Fehler beim Laden der Tasks"
-                        }
-                    }
+                    & $script:PopulateTaskList $script:CurrentTaskFilter
                 }
-                
+
                 # Apps Sub-Tab - Auto-load Gaming category
                 if ($tabHeader -match "Apps" -and -not $script:AppsAutoLoaded) {
                     $script:AppsAutoLoaded = $true
@@ -5360,53 +4320,9 @@ Das Manifest sagt TGF5 alles über dein Plugin:
                 # Firewall Sub-Tab - Simple async load
                 if ($tabHeader -match "Firewall" -and -not $script:FirewallAutoLoaded) {
                     $script:FirewallAutoLoaded = $true
-                    Write-Host "[DEBUG] Auto-loading Firewall..."
-                    $controls['StatusText'].Text = "Lade Firewall-Regeln..."
-                    
-                    # Use dispatcher to load async and not freeze GUI
-                    $Window.Dispatcher.BeginInvoke([Action]{
-                        try {
-                            if ($controls['FirewallList']) {
-                                $controls['FirewallList'].Items.Clear()
-                                $loadingText = New-Object System.Windows.Controls.TextBlock
-                                $loadingText.Text = "Lade Firewall-Regeln..."
-                                $loadingText.Foreground = $script:BrushConverter.ConvertFromString("#facc15")
-                                $loadingText.HorizontalAlignment = "Center"
-                                $controls['FirewallList'].Items.Add($loadingText)
-                            }
-                        } catch { }
-                        
-                        # Defer actual loading to let UI update
-                        $Window.Dispatcher.BeginInvoke([Action]{
-                            try {
-                                $rules = Get-NetFirewallRule -EA SilentlyContinue | Select-Object -First 50 | ForEach-Object {
-                                    [PSCustomObject]@{
-                                        Name = $_.Name
-                                        DisplayName = $_.DisplayName
-                                        Direction = $_.Direction.ToString()
-                                        Action = $_.Action.ToString()
-                                        Enabled = $_.Enabled.ToString()
-                                    }
-                                }
-                                
-                                $controls['FirewallList'].Items.Clear()
-                                foreach ($rule in $rules) {
-                                    $item = New-Object System.Windows.Controls.ListBoxItem
-                                    $action = if ($rule.Action -eq "Allow") { "[ALLOW]" } else { "[BLOCK]" }
-                                    $dir = if ($rule.Direction -eq "Inbound") { "[IN]" } else { "[OUT]" }
-                                    $item.Content = "$action $dir $($rule.DisplayName)"
-                                    $item.Foreground = if ($rule.Action -eq "Allow") { $script:BrushConverter.ConvertFromString("#4ade80") } else { $script:BrushConverter.ConvertFromString("#ef4444") }
-                                    $item.Tag = $rule.Name
-                                    $controls['FirewallList'].Items.Add($item)
-                                }
-                                $controls['StatusText'].Text = "$(@($rules).Count) Firewall-Regeln geladen"
-                            } catch {
-                                $controls['StatusText'].Text = "Firewall-Regeln: Fehler"
-                            }
-                        }, [System.Windows.Threading.DispatcherPriority]::Background)
-                    }, [System.Windows.Threading.DispatcherPriority]::Background)
+                    & $script:PopulateFirewallList $script:CurrentFWFilter
                 }
-            } catch { }
+            } catch { $controls['StatusText'].Text = "Fehler beim Laden: $_" }
         })
     }
     $script:TasksAutoLoaded = $false
@@ -5435,7 +4351,7 @@ Das Manifest sagt TGF5 alles über dein Plugin:
     # INITIALIZE NEW TABS ON LOAD
     # ═══════════════════════════════════════════════════════════════════════════════
     
-    $Window.Dispatcher.InvokeAsync({
+    $null = $Window.Dispatcher.InvokeAsync({
         try {
             # Check package manager status
             try {
@@ -5463,7 +4379,7 @@ Das Manifest sagt TGF5 alles über dein Plugin:
             
             # Show current DNS
             try {
-                $currentDNS = Get-TGFCurrentDNS
+                $currentDNS = @(Get-TGFCurrentDNS)
                 if ($controls['CurrentDNSText']) {
                     if ($currentDNS -and $currentDNS.Count -gt 0 -and $currentDNS[0] -and $currentDNS[0].DNSServers) {
                         $controls['CurrentDNSText'].Text = $currentDNS[0].DNSServers -join ", "

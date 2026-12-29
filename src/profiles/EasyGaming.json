@@ -1,0 +1,31 @@
+{
+  "id": "EasyGaming",
+  "name": "Gaming and voice chat",
+  "nameDE": "Gaming mit Sprachchat",
+  "description": "Enable Game Mode and keep volume steady during calls without changing capture settings.",
+  "descriptionDE": "Spielmodus und gleichbleibende Lautstärke bei Anrufen. Die Aufnahme bleibt verfügbar.",
+  "goalDE": "Ich nutze Discord oder Teams beim Spielen.",
+  "category": "guided",
+  "riskLevel": "Safe",
+  "targetAudience": "beginner",
+  "guided": true,
+  "estimatedTime": "< 1 min",
+  "requiresReboot": false,
+  "author": "TheGeekFreaks",
+  "version": "5.0.0",
+  "tweaks": [
+    "TGF-FPS-001",
+    "TGF-GAM-002",
+    "TGF-AUD-006-AUDIO-EXTENDED",
+    "TGF-52-BADGES"
+  ],
+  "excludedTweaks": [],
+  "preApplyChecks": [
+    "isAdmin"
+  ],
+  "postApplyActions": [],
+  "tags": [
+    "guided",
+    "beginner"
+  ]
+}

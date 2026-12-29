@@ -1,0 +1,233 @@
+{
+  "category": "gaming",
+  "categoryName": "Gaming preferences",
+  "categoryNameDE": "Gaming-Einstellungen",
+  "tweaks": [
+    {
+      "id": "TGF-PLAY-CURSOR",
+      "name": "Mauszeiger aus Spielaufnahmen ausblenden",
+      "nameDE": "Mauszeiger aus Spielaufnahmen ausblenden",
+      "description": "Bei Xbox-Game-Bar-Aufnahmen den Mauszeiger nicht ins Video einblenden. Gilt nur für unterstützte Aufnahmen im aktuellen Benutzerkonto.",
+      "descriptionDE": "Bei Xbox-Game-Bar-Aufnahmen den Mauszeiger nicht ins Video einblenden. Gilt nur für unterstützte Aufnahmen im aktuellen Benutzerkonto.",
+      "category": "gaming",
+      "risk": "Safe",
+      "recommendation": "Verify",
+      "scope": [
+        "W11"
+      ],
+      "minBuild": 22000,
+      "tags": [
+        "gaming",
+        "capture",
+        "gamebar"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\GameDVR' -Name 'CursorCaptureEnabled' -Value 0 -Type DWord -Force",
+      "undoCommand": "Invoke-TGFRegistryChange -Id TGF-PLAY-CURSOR -Plan @(Get-TGFRegistryPlan $Tweak.ApplyCommand) -Undo",
+      "probeCommand": "(Get-ItemProperty -LiteralPath 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\GameDVR' -Name 'CursorCaptureEnabled' -ErrorAction SilentlyContinue).'CursorCaptureEnabled' -eq 0",
+      "why": "Mauszeiger aus Spielaufnahmen ausblenden",
+      "whyDE": "Bei Xbox-Game-Bar-Aufnahmen den Mauszeiger nicht ins Video einblenden. Gilt nur für unterstützte Aufnahmen im aktuellen Benutzerkonto.",
+      "confidence": "Medium",
+      "beginnerSafe": false,
+      "notesDE": "Wirkt nur auf die Xbox Game Bar. Ein Windows-Update oder eine andere Richtlinie kann die Einstellung beeinflussen. Bei Änderung der App die Aufzeichnung prüfen.",
+      "source": "https://geekrewind.com/how-to-enable-or-disable-capture-mouse-cursor-when-recording-game-in-windows-11/"
+    },
+    {
+      "id": "TGF-PLAY-REPLAY",
+      "name": "Automatische Hintergrundaufnahme ausschalten",
+      "nameDE": "Automatische Hintergrundaufnahme ausschalten",
+      "description": "Einstellungen > Spielen > Aufzeichnungen öffnen. Die Funktion „Aufzeichnen, was passiert ist“ nach Bedarf ein- oder ausschalten. Manuelle Aufnahmen bleiben separat einstellbar.",
+      "descriptionDE": "Einstellungen > Spielen > Aufzeichnungen öffnen. Die Funktion „Aufzeichnen, was passiert ist“ nach Bedarf ein- oder ausschalten. Manuelle Aufnahmen bleiben separat einstellbar.",
+      "category": "gaming",
+      "risk": "Safe",
+      "recommendation": "Verify",
+      "scope": [
+        "W11"
+      ],
+      "minBuild": 22000,
+      "tags": [
+        "gaming",
+        "guide",
+        "capture"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Write-Host 'Einstellungen > Spielen > Aufzeichnungen öffnen. Die Funktion „Aufzeichnen, was passiert ist“ nach Bedarf ein- oder ausschalten. Manuelle Aufnahmen bleiben separat einstellbar.'",
+      "undoCommand": "Write-Host 'Die Einstellung in Windows auf den zuvor gewählten Wert zurückstellen.'",
+      "probeCommand": "$false",
+      "why": "Automatische Hintergrundaufnahme ausschalten",
+      "whyDE": "Schaltet die kontinuierliche Funktion „Aufzeichnen, was passiert ist“ aus. Manuell gestartete Aufnahmen bleiben verfügbar, sofern sie nicht separat deaktiviert wurden.",
+      "confidence": "Medium",
+      "beginnerSafe": false,
+      "notesDE": "Anleitung. Das Programm führt keine Windows-Änderung aus. Ein vorhandener Katalogeintrag ändert dieselbe Einstellung gemeinsam mit der Aufnahmefunktion.",
+      "source": "https://github-wiki-see.page/m/stephenh678/TrayTrigger/wiki/Disable-Game-Bar-Captures-and-Background-Recording"
+    },
+    {
+      "id": "TGF-PLAY-AUDIO",
+      "name": "Ton für Spielclips auswählen",
+      "nameDE": "Ton für Spielclips auswählen",
+      "description": "Einstellungen > Spielen > Aufzeichnungen öffnen und bei Audio prüfen, ob Spiel-, System- oder Mikrofonton aufgenommen werden soll.",
+      "descriptionDE": "Einstellungen > Spielen > Aufzeichnungen öffnen und bei Audio prüfen, ob Spiel-, System- oder Mikrofonton aufgenommen werden soll.",
+      "category": "gaming",
+      "risk": "Safe",
+      "recommendation": "Verify",
+      "scope": [
+        "W11"
+      ],
+      "minBuild": 22000,
+      "tags": [
+        "gaming",
+        "guide"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Write-Host 'Einstellungen > Spielen > Aufzeichnungen öffnen und bei Audio prüfen, ob Spiel-, System- oder Mikrofonton aufgenommen werden soll.'",
+      "undoCommand": "Write-Host 'Die Einstellung in Windows auf den zuvor gewählten Wert zurückstellen.'",
+      "probeCommand": "$false",
+      "why": "Ton für Spielclips auswählen",
+      "whyDE": "Einstellungen > Spielen > Aufzeichnungen öffnen und bei Audio prüfen, ob Spiel-, System- oder Mikrofonton aufgenommen werden soll.",
+      "confidence": "High",
+      "beginnerSafe": false,
+      "notesDE": "Anleitung. Das Programm führt keine Windows-Änderung aus. Verfügbarkeit kann von Windows-Version und Hardware abhängen.",
+      "source": "https://support.microsoft.com/en-au/accessibility/windows/use-a-screen-reader-to-record-your-screen-with-xbox-game-bar"
+    },
+    {
+      "id": "TGF-PLAY-LENGTH",
+      "name": "Aufnahmelänge für Spielclips einstellen",
+      "nameDE": "Aufnahmelänge für Spielclips einstellen",
+      "description": "Einstellungen > Spielen > Aufzeichnungen öffnen und die maximale Aufnahmelänge sowie den Speicherplatz prüfen.",
+      "descriptionDE": "Einstellungen > Spielen > Aufzeichnungen öffnen und die maximale Aufnahmelänge sowie den Speicherplatz prüfen.",
+      "category": "gaming",
+      "risk": "Safe",
+      "recommendation": "Verify",
+      "scope": [
+        "W11"
+      ],
+      "minBuild": 22000,
+      "tags": [
+        "gaming",
+        "guide"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Write-Host 'Einstellungen > Spielen > Aufzeichnungen öffnen und die maximale Aufnahmelänge sowie den Speicherplatz prüfen.'",
+      "undoCommand": "Write-Host 'Die Einstellung in Windows auf den zuvor gewählten Wert zurückstellen.'",
+      "probeCommand": "$false",
+      "why": "Aufnahmelänge für Spielclips einstellen",
+      "whyDE": "Einstellungen > Spielen > Aufzeichnungen öffnen und die maximale Aufnahmelänge sowie den Speicherplatz prüfen.",
+      "confidence": "High",
+      "beginnerSafe": false,
+      "notesDE": "Anleitung. Das Programm führt keine Windows-Änderung aus. Verfügbarkeit kann von Windows-Version und Hardware abhängen.",
+      "source": "https://support.microsoft.com/en-au/accessibility/windows/use-a-screen-reader-to-record-your-screen-with-xbox-game-bar"
+    },
+    {
+      "id": "TGF-PLAY-FOCUS",
+      "name": "Benachrichtigungen beim Spielen verwalten",
+      "nameDE": "Benachrichtigungen beim Spielen verwalten",
+      "description": "Einstellungen > System > Benachrichtigungen > Nicht stören öffnen und die automatische Regel beim Spielen gezielt wählen.",
+      "descriptionDE": "Einstellungen > System > Benachrichtigungen > Nicht stören öffnen und die automatische Regel beim Spielen gezielt wählen.",
+      "category": "gaming",
+      "risk": "Safe",
+      "recommendation": "Verify",
+      "scope": [
+        "W11"
+      ],
+      "minBuild": 22000,
+      "tags": [
+        "gaming",
+        "guide"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Write-Host 'Einstellungen > System > Benachrichtigungen > Nicht stören öffnen und die automatische Regel beim Spielen gezielt wählen.'",
+      "undoCommand": "Write-Host 'Die Einstellung in Windows auf den zuvor gewählten Wert zurückstellen.'",
+      "probeCommand": "$false",
+      "why": "Benachrichtigungen beim Spielen verwalten",
+      "whyDE": "Einstellungen > System > Benachrichtigungen > Nicht stören öffnen und die automatische Regel beim Spielen gezielt wählen.",
+      "confidence": "High",
+      "beginnerSafe": false,
+      "notesDE": "Anleitung. Das Programm führt keine Windows-Änderung aus. Verfügbarkeit kann von Windows-Version und Hardware abhängen.",
+      "source": "https://support.microsoft.com/en-us/windows/experience/notifications-and-do-not-disturb-in-windows"
+    },
+    {
+      "id": "TGF-PLAY-ACCESS",
+      "name": "Tastaturhilfen im Spiel konfigurieren",
+      "nameDE": "Tastaturhilfen im Spiel konfigurieren",
+      "description": "Einstellungen > Barrierefreiheit > Tastatur öffnen. Tastenkombinationen für Einrast-, Filter- und Umschalttasten nur nach eigener Wahl ändern.",
+      "descriptionDE": "Einstellungen > Barrierefreiheit > Tastatur öffnen. Tastenkombinationen für Einrast-, Filter- und Umschalttasten nur nach eigener Wahl ändern.",
+      "category": "gaming",
+      "risk": "Safe",
+      "recommendation": "Verify",
+      "scope": [
+        "W11"
+      ],
+      "minBuild": 22000,
+      "tags": [
+        "gaming",
+        "guide"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Write-Host 'Einstellungen > Barrierefreiheit > Tastatur öffnen. Tastenkombinationen für Einrast-, Filter- und Umschalttasten nur nach eigener Wahl ändern.'",
+      "undoCommand": "Write-Host 'Die Einstellung in Windows auf den zuvor gewählten Wert zurückstellen.'",
+      "probeCommand": "$false",
+      "why": "Tastaturhilfen im Spiel konfigurieren",
+      "whyDE": "Einstellungen > Barrierefreiheit > Tastatur öffnen. Tastenkombinationen für Einrast-, Filter- und Umschalttasten nur nach eigener Wahl ändern.",
+      "confidence": "High",
+      "beginnerSafe": false,
+      "notesDE": "Anleitung. Das Programm führt keine Windows-Änderung aus. Verfügbarkeit kann von Windows-Version und Hardware abhängen.",
+      "source": "https://support.microsoft.com/en-us/accessibility/windows/make-your-mouse-keyboard-and-other-input-devices-easier-to-use"
+    },
+    {
+      "id": "TGF-PLAY-HDR",
+      "name": "HDR für ein Spiel prüfen",
+      "nameDE": "HDR für ein Spiel prüfen",
+      "description": "Einstellungen > System > Anzeige > HDR öffnen. Monitorunterstützung und Auto HDR prüfen und bei Bedarf Windows HDR-Kalibrierung verwenden.",
+      "descriptionDE": "Einstellungen > System > Anzeige > HDR öffnen. Monitorunterstützung und Auto HDR prüfen und bei Bedarf Windows HDR-Kalibrierung verwenden.",
+      "category": "gaming",
+      "risk": "Safe",
+      "recommendation": "Verify",
+      "scope": [
+        "W11"
+      ],
+      "minBuild": 22000,
+      "tags": [
+        "gaming",
+        "guide"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Write-Host 'Einstellungen > System > Anzeige > HDR öffnen. Monitorunterstützung und Auto HDR prüfen und bei Bedarf Windows HDR-Kalibrierung verwenden.'",
+      "undoCommand": "Write-Host 'Die Einstellung in Windows auf den zuvor gewählten Wert zurückstellen.'",
+      "probeCommand": "$false",
+      "why": "HDR für ein Spiel prüfen",
+      "whyDE": "Einstellungen > System > Anzeige > HDR öffnen. Monitorunterstützung und Auto HDR prüfen und bei Bedarf Windows HDR-Kalibrierung verwenden.",
+      "confidence": "High",
+      "beginnerSafe": false,
+      "notesDE": "Anleitung. Das Programm führt keine Windows-Änderung aus. Verfügbarkeit kann von Windows-Version und Hardware abhängen.",
+      "source": "https://support.microsoft.com/en-us/windows/hardware/display-graphics/calibrate-your-hdr-display-using-the-windows-hdr-calibration-app"
+    },
+    {
+      "id": "TGF-PLAY-WINDOWED",
+      "name": "Fensterspieloptimierung pro Spiel prüfen",
+      "nameDE": "Fensterspieloptimierung pro Spiel prüfen",
+      "description": "Einstellungen > System > Anzeige > Grafik öffnen. Für das ausgewählte Spiel die Optimierungen für Fensterspiele prüfen und bei Bedarf gezielt umschalten.",
+      "descriptionDE": "Einstellungen > System > Anzeige > Grafik öffnen. Für das ausgewählte Spiel die Optimierungen für Fensterspiele prüfen und bei Bedarf gezielt umschalten.",
+      "category": "gaming",
+      "risk": "Safe",
+      "recommendation": "Verify",
+      "scope": [
+        "W11"
+      ],
+      "minBuild": 22000,
+      "tags": [
+        "gaming",
+        "guide"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Write-Host 'Einstellungen > System > Anzeige > Grafik öffnen. Für das ausgewählte Spiel die Optimierungen für Fensterspiele prüfen und bei Bedarf gezielt umschalten.'",
+      "undoCommand": "Write-Host 'Die Einstellung in Windows auf den zuvor gewählten Wert zurückstellen.'",
+      "probeCommand": "$false",
+      "why": "Fensterspieloptimierung pro Spiel prüfen",
+      "whyDE": "Einstellungen > System > Anzeige > Grafik öffnen. Für das ausgewählte Spiel die Optimierungen für Fensterspiele prüfen und bei Bedarf gezielt umschalten.",
+      "confidence": "High",
+      "beginnerSafe": false,
+      "notesDE": "Anleitung. Das Programm führt keine Windows-Änderung aus. Verfügbarkeit kann von Windows-Version und Hardware abhängen.",
+      "source": "https://support.microsoft.com/en-us/windows/hardware/display-graphics/optimizations-for-windowed-games-in-windows-11"
+    }
+  ]
+}

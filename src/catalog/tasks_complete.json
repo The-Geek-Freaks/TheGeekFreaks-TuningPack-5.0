@@ -6,7 +6,7 @@
   "descriptionDE": "Komplette Liste deaktivierbarer geplanter Aufgaben",
   "tweaks": [
     {
-      "id": "TGF-TSK-001",
+      "id": "TGF-TSK-001-TASKS-COMPLETE",
       "name": "Disable Application Experience Tasks",
       "nameDE": "Application Experience Tasks deaktivieren",
       "description": "Disable all Application Experience tasks",
@@ -26,7 +26,7 @@
       "beginnerSafe": true
     },
     {
-      "id": "TGF-TSK-002",
+      "id": "TGF-TSK-002-TASKS-COMPLETE",
       "name": "Disable Autochk Tasks",
       "nameDE": "Autochk Tasks deaktivieren",
       "description": "Disable automatic disk checking",
@@ -46,7 +46,7 @@
       "beginnerSafe": false
     },
     {
-      "id": "TGF-TSK-003",
+      "id": "TGF-TSK-003-TASKS-COMPLETE",
       "name": "Disable Bluetooth Tasks",
       "nameDE": "Bluetooth Tasks deaktivieren",
       "description": "Disable Bluetooth uninstall device tasks",
@@ -66,7 +66,7 @@
       "beginnerSafe": true
     },
     {
-      "id": "TGF-TSK-004",
+      "id": "TGF-TSK-004-TASKS-COMPLETE",
       "name": "Disable Cloud Experience Host Tasks",
       "nameDE": "Cloud Experience Host Tasks deaktivieren",
       "description": "Disable cloud sync and OneDrive tasks",
@@ -86,7 +86,7 @@
       "beginnerSafe": true
     },
     {
-      "id": "TGF-TSK-005",
+      "id": "TGF-TSK-005-TASKS-COMPLETE",
       "name": "Disable Device Information Tasks",
       "nameDE": "Geräteinformations-Tasks deaktivieren",
       "description": "Disable device telemetry collection",
@@ -106,7 +106,7 @@
       "beginnerSafe": true
     },
     {
-      "id": "TGF-TSK-006",
+      "id": "TGF-TSK-006-TASKS-COMPLETE",
       "name": "Disable Diagnosis Tasks",
       "nameDE": "Diagnose-Tasks deaktivieren",
       "description": "Disable Windows diagnostic tasks",
@@ -126,7 +126,7 @@
       "beginnerSafe": true
     },
     {
-      "id": "TGF-TSK-007",
+      "id": "TGF-TSK-007-TASKS-COMPLETE",
       "name": "Disable DiskFootprint Tasks",
       "nameDE": "DiskFootprint Tasks deaktivieren",
       "description": "Disable disk usage tracking",
@@ -146,7 +146,7 @@
       "beginnerSafe": true
     },
     {
-      "id": "TGF-TSK-008",
+      "id": "TGF-TSK-008-TASKS-COMPLETE",
       "name": "Disable ErrorReporting Tasks",
       "nameDE": "Fehlerberichterstattungs-Tasks deaktivieren",
       "description": "Disable Windows Error Reporting tasks",
@@ -166,7 +166,7 @@
       "beginnerSafe": true
     },
     {
-      "id": "TGF-TSK-009",
+      "id": "TGF-TSK-009-TASKS-COMPLETE",
       "name": "Disable Feedback Tasks",
       "nameDE": "Feedback-Tasks deaktivieren",
       "description": "Disable Windows feedback collection",
@@ -186,7 +186,7 @@
       "beginnerSafe": true
     },
     {
-      "id": "TGF-TSK-010",
+      "id": "TGF-TSK-010-TASKS-COMPLETE",
       "name": "Disable File History Tasks",
       "nameDE": "Dateiversionsverlauf-Tasks deaktivieren",
       "description": "Disable File History backup tasks",
@@ -206,7 +206,7 @@
       "beginnerSafe": true
     },
     {
-      "id": "TGF-TSK-011",
+      "id": "TGF-TSK-011-TASKS-COMPLETE",
       "name": "Disable Flighting Tasks",
       "nameDE": "Flighting-Tasks deaktivieren",
       "description": "Disable A/B testing and feature flighting",
@@ -226,7 +226,7 @@
       "beginnerSafe": true
     },
     {
-      "id": "TGF-TSK-012",
+      "id": "TGF-TSK-012-TASKS-COMPLETE",
       "name": "Disable Location Tasks",
       "nameDE": "Standort-Tasks deaktivieren",
       "description": "Disable location tracking tasks",
@@ -246,7 +246,7 @@
       "beginnerSafe": true
     },
     {
-      "id": "TGF-TSK-013",
+      "id": "TGF-TSK-013-TASKS-COMPLETE",
       "name": "Disable Maintenance Tasks",
       "nameDE": "Wartungs-Tasks deaktivieren",
       "description": "Disable automatic maintenance",
@@ -266,7 +266,7 @@
       "beginnerSafe": false
     },
     {
-      "id": "TGF-TSK-014",
+      "id": "TGF-TSK-014-TASKS-COMPLETE",
       "name": "Disable Maps Tasks",
       "nameDE": "Karten-Tasks deaktivieren",
       "description": "Disable offline maps download",
@@ -286,7 +286,7 @@
       "beginnerSafe": true
     },
     {
-      "id": "TGF-TSK-015",
+      "id": "TGF-TSK-015-TASKS-COMPLETE",
       "name": "Disable NetTrace Tasks",
       "nameDE": "NetTrace-Tasks deaktivieren",
       "description": "Disable network trace collection",
@@ -306,7 +306,7 @@
       "beginnerSafe": true
     },
     {
-      "id": "TGF-TSK-016",
+      "id": "TGF-TSK-016-TASKS-COMPLETE",
       "name": "Disable PI Tasks",
       "nameDE": "PI-Tasks deaktivieren",
       "description": "Disable Secure assessment browser tasks",
@@ -326,7 +326,7 @@
       "beginnerSafe": true
     },
     {
-      "id": "TGF-TSK-017",
+      "id": "TGF-TSK-017-TASKS-COMPLETE",
       "name": "Disable Power Efficiency Diagnostics",
       "nameDE": "Energieeffizienz-Diagnose deaktivieren",
       "description": "Disable power efficiency reporting",
@@ -346,7 +346,7 @@
       "beginnerSafe": true
     },
     {
-      "id": "TGF-TSK-018",
+      "id": "TGF-TSK-018-TASKS-COMPLETE",
       "name": "Disable Shell Tasks",
       "nameDE": "Shell-Tasks deaktivieren",
       "description": "Disable shell indexing and crawl tasks",
@@ -366,7 +366,7 @@
       "beginnerSafe": true
     },
     {
-      "id": "TGF-TSK-019",
+      "id": "TGF-TSK-019-TASKS-COMPLETE",
       "name": "Disable Speech Tasks",
       "nameDE": "Sprach-Tasks deaktivieren",
       "description": "Disable speech model updates",
@@ -386,7 +386,7 @@
       "beginnerSafe": true
     },
     {
-      "id": "TGF-TSK-020",
+      "id": "TGF-TSK-020-TASKS-COMPLETE",
       "name": "Disable WDI Tasks",
       "nameDE": "WDI-Tasks deaktivieren",
       "description": "Disable Windows Diagnostic Infrastructure",

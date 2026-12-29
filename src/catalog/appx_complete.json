@@ -6,7 +6,7 @@
   "descriptionDE": "Komplette Liste entfernbarer Windows-Apps",
   "tweaks": [
     {
-      "id": "TGF-APX-001",
+      "id": "TGF-APX-001-APPX-COMPLETE",
       "name": "Remove Bing Weather",
       "nameDE": "Bing Wetter entfernen",
       "description": "Remove Windows Weather app",
@@ -26,7 +26,7 @@
       "beginnerSafe": true
     },
     {
-      "id": "TGF-APX-002",
+      "id": "TGF-APX-002-APPX-COMPLETE",
       "name": "Remove Bing News",
       "nameDE": "Bing News entfernen",
       "description": "Remove Windows News app",
@@ -46,7 +46,7 @@
       "beginnerSafe": true
     },
     {
-      "id": "TGF-APX-003",
+      "id": "TGF-APX-003-APPX-COMPLETE",
       "name": "Remove Bing Finance",
       "nameDE": "Bing Finanzen entfernen",
       "description": "Remove Windows Finance app",
@@ -66,7 +66,7 @@
       "beginnerSafe": true
     },
     {
-      "id": "TGF-APX-004",
+      "id": "TGF-APX-004-APPX-COMPLETE",
       "name": "Remove Bing Sports",
       "nameDE": "Bing Sport entfernen",
       "description": "Remove Windows Sports app",
@@ -86,7 +86,7 @@
       "beginnerSafe": true
     },
     {
-      "id": "TGF-APX-005",
+      "id": "TGF-APX-005-APPX-COMPLETE",
       "name": "Remove Groove Music",
       "nameDE": "Groove Musik entfernen",
       "description": "Remove Groove Music app",
@@ -106,7 +106,7 @@
       "beginnerSafe": true
     },
     {
-      "id": "TGF-APX-006",
+      "id": "TGF-APX-006-APPX-COMPLETE",
       "name": "Remove Movies & TV",
       "nameDE": "Filme & TV entfernen",
       "description": "Remove Movies & TV app",
@@ -126,7 +126,7 @@
       "beginnerSafe": true
     },
     {
-      "id": "TGF-APX-007",
+      "id": "TGF-APX-007-APPX-COMPLETE",
       "name": "Remove Voice Recorder",
       "nameDE": "Sprachrekorder entfernen",
       "description": "Remove Voice Recorder app",
@@ -146,7 +146,7 @@
       "beginnerSafe": true
     },
     {
-      "id": "TGF-APX-008",
+      "id": "TGF-APX-008-APPX-COMPLETE",
       "name": "Remove Alarms & Clock",
       "nameDE": "Wecker & Uhr entfernen",
       "description": "Remove Alarms & Clock app",
@@ -166,7 +166,7 @@
       "beginnerSafe": true
     },
     {
-      "id": "TGF-APX-009",
+      "id": "TGF-APX-009-APPX-COMPLETE",
       "name": "Remove Calculator",
       "nameDE": "Rechner entfernen",
       "description": "Remove Windows Calculator app",
@@ -186,7 +186,7 @@
       "beginnerSafe": true
     },
     {
-      "id": "TGF-APX-010",
+      "id": "TGF-APX-010-APPX-COMPLETE",
       "name": "Remove Mail & Calendar",
       "nameDE": "Mail & Kalender entfernen",
       "description": "Remove Windows Mail and Calendar",
@@ -206,7 +206,7 @@
       "beginnerSafe": true
     },
     {
-      "id": "TGF-APX-011",
+      "id": "TGF-APX-011-APPX-COMPLETE",
       "name": "Remove Camera App",
       "nameDE": "Kamera-App entfernen",
       "description": "Remove Windows Camera app",
@@ -226,7 +226,7 @@
       "beginnerSafe": true
     },
     {
-      "id": "TGF-APX-012",
+      "id": "TGF-APX-012-APPX-COMPLETE",
       "name": "Remove Sticky Notes",
       "nameDE": "Kurznotizen entfernen",
       "description": "Remove Sticky Notes app",
@@ -246,7 +246,7 @@
       "beginnerSafe": true
     },
     {
-      "id": "TGF-APX-013",
+      "id": "TGF-APX-013-APPX-COMPLETE",
       "name": "Remove OneNote",
       "nameDE": "OneNote entfernen",
       "description": "Remove OneNote UWP app",
@@ -266,7 +266,7 @@
       "beginnerSafe": true
     },
     {
-      "id": "TGF-APX-014",
+      "id": "TGF-APX-014-APPX-COMPLETE",
       "name": "Remove Paint 3D",
       "nameDE": "Paint 3D entfernen",
       "description": "Remove Paint 3D app",
@@ -286,7 +286,7 @@
       "beginnerSafe": true
     },
     {
-      "id": "TGF-APX-015",
+      "id": "TGF-APX-015-APPX-COMPLETE",
       "name": "Remove Print 3D",
       "nameDE": "3D-Druck entfernen",
       "description": "Remove 3D Print app",

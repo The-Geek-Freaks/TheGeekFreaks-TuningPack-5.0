@@ -1,0 +1,77 @@
+{
+  "schema": "tgf-app-presets-v1",
+  "presets": [
+    {
+      "id": "Base",
+      "name": "Basis",
+      "description": "Packen, Dateien durchsuchen und Medien abspielen.",
+      "packages": [
+        "7zip.7zip",
+        "voidtools.Everything",
+        "VideoLAN.VLC"
+      ]
+    },
+    {
+      "id": "Office",
+      "name": "Browser & Büro",
+      "description": "Browser, Büroprogramme und schlanker PDF-Betrachter.",
+      "packages": [
+        "Mozilla.Firefox",
+        "TheDocumentFoundation.LibreOffice",
+        "SumatraPDF.SumatraPDF"
+      ]
+    },
+    {
+      "id": "Gaming",
+      "name": "Gaming",
+      "description": "Spieleplattformen und Sprachchat. Eigene Konten und Nutzungsbedingungen beachten.",
+      "packages": [
+        "Valve.Steam",
+        "GOG.Galaxy",
+        "Discord.Discord"
+      ]
+    },
+    {
+      "id": "Creative",
+      "name": "Kreativ",
+      "description": "Bildbearbeitung, digitale Malerei und 3D.",
+      "packages": [
+        "GIMP.GIMP.3",
+        "KDE.Krita",
+        "BlenderFoundation.Blender"
+      ]
+    },
+    {
+      "id": "Studio",
+      "name": "Streaming & Audio",
+      "description": "Aufnahme, Audiobearbeitung, Videokonvertierung und Bildschirmfotos.",
+      "packages": [
+        "OBSProject.OBSStudio",
+        "Audacity.Audacity",
+        "HandBrake.HandBrake",
+        "ShareX.ShareX"
+      ]
+    },
+    {
+      "id": "Dev",
+      "name": "Entwicklung",
+      "description": "Editor, Versionsverwaltung, Terminal und Node.js.",
+      "packages": [
+        "Microsoft.VisualStudioCode",
+        "Git.Git",
+        "Microsoft.WindowsTerminal",
+        "OpenJS.NodeJS.LTS"
+      ]
+    },
+    {
+      "id": "Maintenance",
+      "name": "Werkzeuge",
+      "description": "Systemwerkzeuge für Dateisuche, Speicherübersicht und Autostart-Prüfung.",
+      "packages": [
+        "Microsoft.PowerToys",
+        "JAMSoftware.TreeSize.Free",
+        "Microsoft.Sysinternals.Autoruns"
+      ]
+    }
+  ]
+}

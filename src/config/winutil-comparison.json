@@ -1,0 +1,82 @@
+{
+  "WPFFeaturenfs": {
+    "status": "Teilweise",
+    "note": "Client und Verwaltung, Modus 755 ohne Rechteausweitung und Neustart von Client und Treiber. Kerberos und anonyme Benutzer-IDs bleiben erhalten."
+  },
+  "WPFFixesNetwork": {
+    "status": "Gleiche Schritte",
+    "note": "Die kombinierte Option setzt Winsock und anschließend TCP/IP zurück. Bei einem Fehler prüfe das lokale Protokoll und starte Windows erst nach Sicherung deiner Arbeit neu."
+  },
+  "WPFFixesUpdate": {
+    "status": "Teilweise",
+    "note": "Einzelreparaturen und gemeinsamer Lauf für Download-Cache und Updatesuche. Richtlinien, Dienstberechtigungen, fremde Übertragungen und Proxy-Einstellungen bleiben erhalten."
+  },
+  "WPFWinUtilInstallPSProfile": {
+    "status": "Angepasst",
+    "note": "CTT Offline und CTT Lokal verwenden einen fest geprüften Stand. Lokal ergänzt einen Farb-Prompt. Keine automatischen Updates, Drittmodule oder Schriftinstallationen."
+  },
+  "WPFWinUtilUninstallPSProfile": {
+    "status": "Angepasst",
+    "note": "Stellt die zur Variante passende Sicherung wieder her. Eigene Farbschemata, fremde Änderungen, Pakete und Schriften bleiben erhalten."
+  },
+  "WPFRemoveUltPerf": {
+    "status": "Gleiche Schritte",
+    "note": "Der globale Reset läuft über Windows. TGF exportiert zuerst alle Pläne. Bei abweichenden Einstellungen unter derselben Kennung kann die Rücknahme eine Kopie anlegen."
+  },
+  "WPFTweaksBlockAdobeNet": {
+    "status": "Angepasst",
+    "note": "Die lokale Statistikliste beschränkt sich auf adobestats.io. Fremde Dienste, Zertifikatsprüfung und Aktivierungsadressen sind aus dieser Liste ausgeschlossen."
+  },
+  "WPFTweaksDeleteTempFiles": {
+    "status": "Gleiche Zielordner",
+    "note": "Beide Temp-Ordner sind mit Unterordnern auswählbar. Geöffnete Dateien, Verknüpfungen, Hardlinks und vorhandene Quarantänen werden ausgelassen."
+  },
+  "WPFTweaksDisableBitLocker": {
+    "status": "Nur Verwaltung",
+    "note": "Windows zeigt den Schutzstatus und verwaltet das Laufwerk. TGF deaktiviert die Verschlüsselung nicht."
+  },
+  "WPFTweaksDisableIPv6": {
+    "status": "Gleiche Schritte",
+    "note": "Alle Adapter umfasst die regulär sichtbaren Windows-Adapter. Versteckte Tunnel- und Debug-Schnittstellen werden nicht einzeln umgestellt."
+  },
+  "WPFTweaksDisableStoreSearch": {
+    "status": "Angepasst",
+    "note": "TGF kann bei vorhandenen Store-Katalogen Lesen und Schreiben sperren. Der Ordner bleibt lesbar. Die Wirkung hängt von der Store-Version ab."
+  },
+  "WPFTweaksDisableWarningForUnsignedRdp": {
+    "status": "Teilweise",
+    "note": "Der Dialog ist wählbar. Eine gespeicherte Erstbestätigung lässt sich zurücksetzen. TGF speichert keine pauschale Zustimmung im Namen des Benutzers."
+  },
+  "WPFTweaksDiskCleanup": {
+    "status": "Gleiche Schritte",
+    "note": "Die Option mit ResetBase kombiniert die automatische Datenträgerbereinigung und DISM. Bereits installierte Windows-Updates können danach nicht mehr einzeln entfernt werden."
+  },
+  "WPFTweaksLogiBlock": {
+    "status": "Angepasst",
+    "note": "TGF kann den vollständigen Herstellerordner sichern und einen leeren schreibgeschützten Ersatz anlegen. Laufende Programme werden nicht erzwungen beendet."
+  },
+  "WPFTweaksRazerBlock": {
+    "status": "Angepasst",
+    "note": "Die zwei Treiberrichtlinien wirken systemweit. TGF kann den gesamten Originalordner unter einem anderen Namen erhalten und einen leeren Ersatz anlegen."
+  },
+  "WPFTweaksRemoveEdge": {
+    "status": "Systemabhängig",
+    "note": "WinGet oder das registrierte Microsoft-Setup deinstallieren Edge, sofern Windows dies erlaubt. Eine Neuinstallation über WinGet erfordert eine erreichbare Paketquelle."
+  },
+  "WPFTweaksRemoveOneDrive": {
+    "status": "Angepasst",
+    "note": "Deinstallation, Neuinstallation, Synchronisierungsrichtlinie und OneSyncSvc-Vorlage sind getrennt. TGF löscht keine Nutzerdaten oder Profilreste."
+  },
+  "WPFTweaksTeredo": {
+    "status": "Gleiche Schritte",
+    "note": "Die erweiterte Variante kombiniert das Komponentenbit mit dem Windows-Befehl für den Teredo-Modus."
+  },
+  "WPFTweaksWidget": {
+    "status": "Angepasst",
+    "note": "Widgets lassen sich für bestehende Konten entfernen oder per Geräterichtlinie deaktivieren. Kein erzwungener Abbruch von Prozessen."
+  },
+  "WPFTweaksWindowsAI": {
+    "status": "Teilweise",
+    "note": "Zusätzlich zu den Kontooptionen kann TGF die Bereitstellung von Copilot und Microsoft 365 für neue Konten entfernen. Geschützte CoreAI-Komponenten bleiben bestehen."
+  }
+}

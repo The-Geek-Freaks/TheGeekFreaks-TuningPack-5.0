@@ -6,7 +6,7 @@
   "descriptionDE": "Erweiterte Audio und Multimedia Tweaks",
   "tweaks": [
     {
-      "id": "TGF-AUD-001", "name": "Set Audio Latency to Minimum", "nameDE": "Audio Latenz auf Minimum setzen",
+      "id": "TGF-AUD-001-AUDIO-EXTENDED", "name": "Set Audio Latency to Minimum", "nameDE": "Audio Latenz auf Minimum setzen",
       "description": "Low latency audio buffer", "descriptionDE": "Low-Latency Audio-Buffer",
       "category": "audio_extended", "risk": "Fast", "recommendation": "Verify",
       "tags": ["audio", "latency", "buffer"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
@@ -16,7 +16,7 @@
       "confidence": "High", "why": "Lower audio delay", "whyDE": "Niedrigere Audio-Verzögerung", "beginnerSafe": true
     },
     {
-      "id": "TGF-AUD-002", "name": "Disable Audio Enhancements", "nameDE": "Audio Verbesserungen deaktivieren",
+      "id": "TGF-AUD-002-AUDIO-EXTENDED", "name": "Disable Audio Enhancements", "nameDE": "Audio Verbesserungen deaktivieren",
       "description": "Disable all audio enhancements", "descriptionDE": "Alle Audio-Verbesserungen deaktivieren",
       "category": "audio_extended", "risk": "Safe", "recommendation": "Recommended",
       "tags": ["audio", "enhancements", "processing"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
@@ -26,7 +26,7 @@
       "confidence": "High", "why": "No post-processing delay", "whyDE": "Keine Nachbearbeitungs-Verzögerung", "beginnerSafe": true
     },
     {
-      "id": "TGF-AUD-003", "name": "Set Exclusive Mode", "nameDE": "Exklusiv-Modus setzen",
+      "id": "TGF-AUD-003-AUDIO-EXTENDED", "name": "Set Exclusive Mode", "nameDE": "Exklusiv-Modus setzen",
       "description": "Allow exclusive mode access", "descriptionDE": "Exklusiven Modus-Zugriff erlauben",
       "category": "audio_extended", "risk": "Safe", "recommendation": "Recommended",
       "tags": ["audio", "exclusive", "wasapi"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
@@ -36,7 +36,7 @@
       "confidence": "High", "why": "Direct audio access", "whyDE": "Direkter Audio-Zugriff", "beginnerSafe": true
     },
     {
-      "id": "TGF-AUD-004", "name": "Set Sample Rate to 48000 Hz", "nameDE": "Sample Rate auf 48000 Hz setzen",
+      "id": "TGF-AUD-004-AUDIO-EXTENDED", "name": "Set Sample Rate to 48000 Hz", "nameDE": "Sample Rate auf 48000 Hz setzen",
       "description": "Standard sample rate for games", "descriptionDE": "Standard Sample-Rate für Spiele",
       "category": "audio_extended", "risk": "Safe", "recommendation": "Recommended",
       "tags": ["audio", "samplerate", "quality"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
@@ -46,7 +46,7 @@
       "confidence": "High", "why": "Game audio is usually 48kHz", "whyDE": "Spiele-Audio ist normalerweise 48kHz", "beginnerSafe": true
     },
     {
-      "id": "TGF-AUD-005", "name": "Disable Spatial Sound", "nameDE": "Spatial Sound deaktivieren",
+      "id": "TGF-AUD-005-AUDIO-EXTENDED", "name": "Disable Spatial Sound", "nameDE": "Spatial Sound deaktivieren",
       "description": "Disable Windows Sonic/Dolby", "descriptionDE": "Windows Sonic/Dolby deaktivieren",
       "category": "audio_extended", "risk": "Safe", "recommendation": "Verify",
       "tags": ["audio", "spatial", "3d"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
@@ -56,7 +56,7 @@
       "confidence": "High", "why": "Use game's own audio positioning", "whyDE": "Spiel's eigene Audio-Positionierung verwenden", "beginnerSafe": true
     },
     {
-      "id": "TGF-AUD-006", "name": "Disable Communication Device Reduction", "nameDE": "Kommunikationsgeräte-Reduktion deaktivieren",
+      "id": "TGF-AUD-006-AUDIO-EXTENDED", "name": "Disable Communication Device Reduction", "nameDE": "Kommunikationsgeräte-Reduktion deaktivieren",
       "description": "No volume reduction on calls", "descriptionDE": "Keine Lautstärke-Reduktion bei Anrufen",
       "category": "audio_extended", "risk": "Safe", "recommendation": "Recommended",
       "tags": ["audio", "communication", "volume"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
@@ -66,7 +66,7 @@
       "confidence": "High", "why": "No audio ducking", "whyDE": "Kein Audio-Ducking", "beginnerSafe": true
     },
     {
-      "id": "TGF-AUD-007", "name": "Disable Windows Audio Service Recovery", "nameDE": "Windows Audio Service Recovery deaktivieren",
+      "id": "TGF-AUD-007-AUDIO-EXTENDED", "name": "Disable Windows Audio Service Recovery", "nameDE": "Windows Audio Service Recovery deaktivieren",
       "description": "Faster audio service restart", "descriptionDE": "Schnellerer Audio-Dienst Neustart",
       "category": "audio_extended", "risk": "Safe", "recommendation": "Verify",
       "tags": ["audio", "service", "recovery"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
@@ -76,7 +76,7 @@
       "confidence": "High", "why": "Immediate audio recovery", "whyDE": "Sofortige Audio-Wiederherstellung", "beginnerSafe": true
     },
     {
-      "id": "TGF-AUD-008", "name": "Set AudioEndpointBuilder to Auto Start", "nameDE": "AudioEndpointBuilder auf Auto Start setzen",
+      "id": "TGF-AUD-008-AUDIO-EXTENDED", "name": "Set AudioEndpointBuilder to Auto Start", "nameDE": "AudioEndpointBuilder auf Auto Start setzen",
       "description": "Ensure audio endpoints ready", "descriptionDE": "Audio-Endpoints bereit sicherstellen",
       "category": "audio_extended", "risk": "Safe", "recommendation": "Recommended",
       "tags": ["audio", "endpoint", "service"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
@@ -86,7 +86,7 @@
       "confidence": "High", "why": "Audio devices always detected", "whyDE": "Audio-Geräte immer erkannt", "beginnerSafe": true
     },
     {
-      "id": "TGF-AUD-009", "name": "Disable Realtek HD Audio Manager Autostart", "nameDE": "Realtek HD Audio Manager Autostart deaktivieren",
+      "id": "TGF-AUD-009-AUDIO-EXTENDED", "name": "Disable Realtek HD Audio Manager Autostart", "nameDE": "Realtek HD Audio Manager Autostart deaktivieren",
       "description": "Remove Realtek from startup", "descriptionDE": "Realtek aus Autostart entfernen",
       "category": "audio_extended", "risk": "Safe", "recommendation": "Recommended",
       "tags": ["realtek", "startup", "autorun"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
@@ -96,7 +96,7 @@
       "confidence": "High", "why": "Audio still works without tray icon", "whyDE": "Audio funktioniert noch ohne Tray-Icon", "beginnerSafe": true
     },
     {
-      "id": "TGF-AUD-010", "name": "Disable Audio Device Startup Sound", "nameDE": "Audio Device Startup Sound deaktivieren",
+      "id": "TGF-AUD-010-AUDIO-EXTENDED", "name": "Disable Audio Device Startup Sound", "nameDE": "Audio Device Startup Sound deaktivieren",
       "description": "No Windows startup sound", "descriptionDE": "Kein Windows Startup-Sound",
       "category": "audio_extended", "risk": "Safe", "recommendation": "Recommended",
       "tags": ["audio", "startup", "sound"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,

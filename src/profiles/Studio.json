@@ -1,0 +1,31 @@
+{
+  "id": "Studio",
+  "name": "Studio displays",
+  "nameDE": "Studio & Monitore",
+  "description": "Separate window switching, taskbar buttons and highlights across multiple monitors.",
+  "descriptionDE": "Trennt Taskleisten nach Bildschirm und virtuellem Desktop. Blendet App-Abzeichen aus und lässt den Mauszeiger bei Dialogen am Ort.",
+  "category": "desktop",
+  "riskLevel": "Safe",
+  "targetAudience": "beginner",
+  "estimatedTime": "< 1 min",
+  "requiresReboot": false,
+  "author": "TheGeekFreaks",
+  "version": "5.0.0",
+  "tweaks": [
+    "TGF-52-SCREENS",
+    "TGF-52-SCREENAPPS",
+    "TGF-52-VTASK",
+    "TGF-52-VALT",
+    "TGF-52-BADGES",
+    "TGF-52-SNAP"
+  ],
+  "excludedTweaks": [],
+  "preApplyChecks": [
+    "isAdmin"
+  ],
+  "postApplyActions": [],
+  "tags": [
+    "desktop",
+    "studio"
+  ]
+}

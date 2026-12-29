@@ -1,0 +1,33 @@
+{
+  "id": "Streaming",
+  "name": "Streaming",
+  "nameDE": "Streaming & Präsentation",
+  "description": "Hide recent files, notification sounds, badges and jump list history without disabling recording.",
+  "descriptionDE": "Blendet zuletzt verwendete Dateien, App-Abzeichen und Hinweistöne aus. Die Spielaufnahme bleibt verfügbar.",
+  "category": "desktop",
+  "riskLevel": "Safe",
+  "targetAudience": "beginner",
+  "estimatedTime": "< 1 min",
+  "requiresReboot": false,
+  "author": "TheGeekFreaks",
+  "version": "5.0.0",
+  "tweaks": [
+    "TGF-52-BADGES",
+    "TGF-52-VALT",
+    "TGF-52-VTASK",
+    "TGF-DESK-RECENT",
+    "TGF-DESK-CLOUD",
+    "TGF-NOT-003",
+    "TGF-EXP-001-EXPLORER-SHELL",
+    "TGF-SND-008"
+  ],
+  "excludedTweaks": [],
+  "preApplyChecks": [
+    "isAdmin"
+  ],
+  "postApplyActions": [],
+  "tags": [
+    "desktop",
+    "streaming"
+  ]
+}

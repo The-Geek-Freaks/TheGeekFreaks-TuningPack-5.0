@@ -1,0 +1,392 @@
+﻿ID 5.0.3;ID 5.1;Funktion;Katalog
+TGF-APX-001;TGF-APX-001-APPX-COMPLETE;Bing Wetter entfernen;appx_complete.json
+TGF-APX-001;TGF-APX-001-APPX-DEBLOAT;Xbox Apps entfernen;appx_debloat.json
+TGF-APX-002;TGF-APX-002-APPX-COMPLETE;Bing News entfernen;appx_complete.json
+TGF-APX-002;TGF-APX-002-APPX-DEBLOAT;Cortana entfernen;appx_debloat.json
+TGF-APX-003;TGF-APX-003-APPX-COMPLETE;Bing Finanzen entfernen;appx_complete.json
+TGF-APX-003;TGF-APX-003-APPX-DEBLOAT;Feedback Hub entfernen;appx_debloat.json
+TGF-APX-004;TGF-APX-004-APPX-COMPLETE;Bing Sport entfernen;appx_complete.json
+TGF-APX-004;TGF-APX-004-APPX-DEBLOAT;Hilfe anfordern entfernen;appx_debloat.json
+TGF-APX-005;TGF-APX-005-APPX-COMPLETE;Groove Musik entfernen;appx_complete.json
+TGF-APX-005;TGF-APX-005-APPX-DEBLOAT;Tipps entfernen;appx_debloat.json
+TGF-APX-006;TGF-APX-006-APPX-COMPLETE;Filme & TV entfernen;appx_complete.json
+TGF-APX-006;TGF-APX-006-APPX-DEBLOAT;Karten entfernen;appx_debloat.json
+TGF-APX-007;TGF-APX-007-APPX-COMPLETE;Sprachrekorder entfernen;appx_complete.json
+TGF-APX-007;TGF-APX-007-APPX-DEBLOAT;Kontakte App entfernen;appx_debloat.json
+TGF-APX-008;TGF-APX-008-APPX-COMPLETE;Wecker & Uhr entfernen;appx_complete.json
+TGF-APX-008;TGF-APX-008-APPX-DEBLOAT;Solitaire Collection entfernen;appx_debloat.json
+TGF-APX-009;TGF-APX-009-APPX-COMPLETE;Rechner entfernen;appx_complete.json
+TGF-APX-009;TGF-APX-009-APPX-DEBLOAT;Skype entfernen;appx_debloat.json
+TGF-APX-010;TGF-APX-010-APPX-COMPLETE;Mail & Kalender entfernen;appx_complete.json
+TGF-APX-010;TGF-APX-010-APPX-DEBLOAT;Mixed Reality Portal entfernen;appx_debloat.json
+TGF-APX-011;TGF-APX-011-APPX-COMPLETE;Kamera-App entfernen;appx_complete.json
+TGF-APX-011;TGF-APX-011-APPX-DEBLOAT;3D-Viewer entfernen;appx_debloat.json
+TGF-APX-012;TGF-APX-012-APPX-COMPLETE;Kurznotizen entfernen;appx_complete.json
+TGF-APX-012;TGF-APX-012-APPX-DEBLOAT;Clipchamp entfernen;appx_debloat.json
+TGF-APX-013;TGF-APX-013-APPX-COMPLETE;OneNote entfernen;appx_complete.json
+TGF-APX-013;TGF-APX-013-APPX-DEBLOAT;News App entfernen;appx_debloat.json
+TGF-APX-014;TGF-APX-014-APPX-COMPLETE;Paint 3D entfernen;appx_complete.json
+TGF-APX-014;TGF-APX-014-APPX-DEBLOAT;Wetter App entfernen;appx_debloat.json
+TGF-APX-015;TGF-APX-015-APPX-COMPLETE;3D-Druck entfernen;appx_complete.json
+TGF-APX-015;TGF-APX-015-APPX-DEBLOAT;OneDrive (Consumer) entfernen;appx_debloat.json
+TGF-AUD-001;TGF-AUD-001-AUDIO-EXTENDED;Audio Latenz auf Minimum setzen;audio_extended.json
+TGF-AUD-001;TGF-AUD-001-AUDIO-LATENCY;Audio Exclusive Mode Priority setzen;audio_latency.json
+TGF-AUD-001;TGF-AUD-001-AUDIO-MULTIMEDIA;Audio-Verbesserungen deaktivieren;audio_multimedia.json
+TGF-AUD-002;TGF-AUD-002-AUDIO-EXTENDED;Audio Verbesserungen deaktivieren;audio_extended.json
+TGF-AUD-002;TGF-AUD-002-AUDIO-LATENCY;Pro Audio Task Priority setzen;audio_latency.json
+TGF-AUD-002;TGF-AUD-002-AUDIO-MULTIMEDIA;Audio-Priorität auf Hoch setzen;audio_multimedia.json
+TGF-AUD-003;TGF-AUD-003-AUDIO-EXTENDED;Exklusiv-Modus setzen;audio_extended.json
+TGF-AUD-003;TGF-AUD-003-AUDIO-LATENCY;Audio DPC Latency Tolerance erhöhen;audio_latency.json
+TGF-AUD-003;TGF-AUD-003-AUDIO-MULTIMEDIA;Windows Sounds deaktivieren;audio_multimedia.json
+TGF-AUD-004;TGF-AUD-004-AUDIO-EXTENDED;Sample Rate auf 48000 Hz setzen;audio_extended.json
+TGF-AUD-004;TGF-AUD-004-AUDIO-LATENCY;Audio Enhancements Global deaktivieren;audio_latency.json
+TGF-AUD-004;TGF-AUD-004-AUDIO-MULTIMEDIA;Startsound deaktivieren;audio_multimedia.json
+TGF-AUD-005;TGF-AUD-005-AUDIO-EXTENDED;Spatial Sound deaktivieren;audio_extended.json
+TGF-AUD-005;TGF-AUD-005-AUDIO-LATENCY;Audio Buffer auf Minimum setzen;audio_latency.json
+TGF-AUD-005;TGF-AUD-005-AUDIO-MULTIMEDIA;Standard-Audioformat auf 48kHz/24-bit setzen;audio_multimedia.json
+TGF-AUD-006;TGF-AUD-006-AUDIO-EXTENDED;Kommunikationsgeräte-Reduktion deaktivieren;audio_extended.json
+TGF-AUD-006;TGF-AUD-006-AUDIO-LATENCY;Audio Ducking deaktivieren;audio_latency.json
+TGF-AUD-006;TGF-AUD-006-AUDIO-MULTIMEDIA;Exklusiven Modus für Audio deaktivieren;audio_multimedia.json
+TGF-AUD-007;TGF-AUD-007-AUDIO-EXTENDED;Windows Audio Service Recovery deaktivieren;audio_extended.json
+TGF-AUD-007;TGF-AUD-007-AUDIO-LATENCY;Windows Audio Enhancement Services stoppen;audio_latency.json
+TGF-AUD-007;TGF-AUD-007-AUDIO-MULTIMEDIA;Audio Ducking deaktivieren;audio_multimedia.json
+TGF-AUD-008;TGF-AUD-008-AUDIO-EXTENDED;AudioEndpointBuilder auf Auto Start setzen;audio_extended.json
+TGF-AUD-008;TGF-AUD-008-AUDIO-LATENCY;Sample Rate auf 48000Hz setzen;audio_latency.json
+TGF-AUD-008;TGF-AUD-008-AUDIO-MULTIMEDIA;Raw Audio Modus aktivieren;audio_multimedia.json
+TGF-AUD-009;TGF-AUD-009-AUDIO-EXTENDED;Realtek HD Audio Manager Autostart deaktivieren;audio_extended.json
+TGF-AUD-009;TGF-AUD-009-AUDIO-LATENCY;Bit Depth auf 24-bit setzen;audio_latency.json
+TGF-AUD-010;TGF-AUD-010-AUDIO-EXTENDED;Audio Device Startup Sound deaktivieren;audio_extended.json
+TGF-AUD-010;TGF-AUD-010-AUDIO-LATENCY;Audio Service Recovery deaktivieren;audio_latency.json
+TGF-EXP-001;TGF-EXP-001-EXPLORER-SHELL;Schnellzugriff Zuletzt verwendet deaktivieren;explorer_shell.json
+TGF-EXP-001;TGF-EXP-001-REGISTRY-EXPLORER;Dateiendungen anzeigen;registry_explorer.json
+TGF-EXP-002;TGF-EXP-002-EXPLORER-SHELL;Explorer zu Dieser PC öffnen;explorer_shell.json
+TGF-EXP-002;TGF-EXP-002-REGISTRY-EXPLORER;Versteckte Dateien anzeigen;registry_explorer.json
+TGF-EXP-003;TGF-EXP-003-EXPLORER-SHELL;Thumbnail Cache deaktivieren;explorer_shell.json
+TGF-EXP-003;TGF-EXP-003-REGISTRY-EXPLORER;Systemdateien anzeigen;registry_explorer.json
+TGF-EXP-004;TGF-EXP-004-EXPLORER-SHELL;Immer vollständigen Pfad in Titelleiste anzeigen;explorer_shell.json
+TGF-EXP-004;TGF-EXP-004-REGISTRY-EXPLORER;Explorer Thumbnail Cache deaktivieren;registry_explorer.json
+TGF-EXP-005;TGF-EXP-005-EXPLORER-SHELL;Versteckte Dateien und Ordner anzeigen;explorer_shell.json
+TGF-EXP-005;TGF-EXP-005-REGISTRY-EXPLORER;Netzwerk-Ordner Thumbnail Cache deaktivieren;registry_explorer.json
+TGF-EXP-006;TGF-EXP-006-EXPLORER-SHELL;Geschützte Betriebssystemdateien anzeigen;explorer_shell.json
+TGF-EXP-006;TGF-EXP-006-REGISTRY-EXPLORER;Explorer öffnet Dieser PC;registry_explorer.json
+TGF-EXP-007;TGF-EXP-007-EXPLORER-SHELL;Suchverlauf deaktivieren;explorer_shell.json
+TGF-EXP-007;TGF-EXP-007-REGISTRY-EXPLORER;Zuletzt verwendete Dateien im Schnellzugriff deaktivieren;registry_explorer.json
+TGF-EXP-008;TGF-EXP-008-EXPLORER-SHELL;Netzwerk Navigationsbereich deaktivieren;explorer_shell.json
+TGF-EXP-008;TGF-EXP-008-REGISTRY-EXPLORER;Häufige Ordner im Schnellzugriff deaktivieren;registry_explorer.json
+TGF-EXP-009;TGF-EXP-009-EXPLORER-SHELL;Kompaktmodus aktivieren (Win11);explorer_shell.json
+TGF-EXP-009;TGF-EXP-009-REGISTRY-EXPLORER;Vollständigen Pfad in Titelleiste anzeigen;registry_explorer.json
+TGF-EXP-010;TGF-EXP-010-EXPLORER-SHELL;Ordnertyp Auto-Erkennung deaktivieren;explorer_shell.json
+TGF-EXP-010;TGF-EXP-010-REGISTRY-EXPLORER;Freigabe-Assistent deaktivieren;registry_explorer.json
+TGF-EXP-011;TGF-EXP-011-EXPLORER-SHELL;Icon Cache Größe erhöhen;explorer_shell.json
+TGF-EXP-011;TGF-EXP-011-REGISTRY-EXPLORER;Verschlüsselte/Komprimierte NTFS-Dateien farbig anzeigen;registry_explorer.json
+TGF-EXP-012;TGF-EXP-012-EXPLORER-SHELL;Aero Shake deaktivieren;explorer_shell.json
+TGF-EXP-012;TGF-EXP-012-REGISTRY-EXPLORER;Explorer Suchverlauf deaktivieren;registry_explorer.json
+TGF-FPS-009;TGF-FPS-009-FPS-GAMING;Windows Animationen deaktivieren;fps_gaming.json
+TGF-FPS-009;TGF-FPS-009-FPS-SLOTS-FILLED;NVIDIA Container deaktivieren;fps_slots_filled.json
+TGF-FPS-010;TGF-FPS-010-FPS-GAMING;Ruhezustand deaktivieren;fps_gaming.json
+TGF-FPS-010;TGF-FPS-010-FPS-SLOTS-FILLED;NVIDIA Display Container LS deaktivieren;fps_slots_filled.json
+TGF-GPU-001;TGF-GPU-001-GPU-EXTENDED;NVIDIA Max Pre-Rendered Frames auf 1 setzen;gpu_extended.json
+TGF-GPU-001;TGF-GPU-001-GPU-GRAPHICS;MPO deaktivieren (Multi-Plane Overlay) - Ruckler-Fix;gpu_graphics.json
+TGF-GPU-002;TGF-GPU-002-GPU-EXTENDED;NVIDIA Share deaktivieren;gpu_extended.json
+TGF-GPU-002;TGF-GPU-002-GPU-GRAPHICS;Hardware-beschleunigte GPU-Planung aktivieren (HAGS);gpu_graphics.json
+TGF-GPU-003;TGF-GPU-003-GPU-EXTENDED;NVIDIA Ansel deaktivieren;gpu_extended.json
+TGF-GPU-003;TGF-GPU-003-GPU-GRAPHICS;Vollbild-Optimierungen systemweit deaktivieren;gpu_graphics.json
+TGF-GPU-004;TGF-GPU-004-GPU-EXTENDED;Hardware-beschleunigte GPU-Planung setzen;gpu_extended.json
+TGF-GPU-004;TGF-GPU-004-GPU-GRAPHICS;GPU-Priorität auf Maximum setzen (NVIDIA);gpu_graphics.json
+TGF-GPU-005;TGF-GPU-005-GPU-EXTENDED;Variable Refresh Rate deaktivieren;gpu_extended.json
+TGF-GPU-005;TGF-GPU-005-GPU-GRAPHICS;Desktop-Komposition-Timeout deaktivieren;gpu_graphics.json
+TGF-GPU-006;TGF-GPU-006-GPU-EXTENDED;GPU Maximum Performance bevorzugen;gpu_extended.json
+TGF-GPU-006;TGF-GPU-006-GPU-GRAPHICS;MSI-Modus für GPU aktivieren (Performance);gpu_graphics.json
+TGF-GPU-007;TGF-GPU-007-GPU-EXTENDED;AMD Radeon Anti-Lag deaktivieren;gpu_extended.json
+TGF-GPU-007;TGF-GPU-007-GPU-GRAPHICS;P-State 0 erzwingen (Max Performance) NVIDIA;gpu_graphics.json
+TGF-GPU-008;TGF-GPU-008-GPU-EXTENDED;AMD Radeon Enhanced Sync deaktivieren;gpu_extended.json
+TGF-GPU-008;TGF-GPU-008-GPU-GRAPHICS;ReBAR / Resizable BAR aktivieren;gpu_graphics.json
+TGF-GPU-009;TGF-GPU-009-GPU-EXTENDED;AMD Image Sharpening deaktivieren;gpu_extended.json
+TGF-GPU-009;TGF-GPU-009-GPU-GRAPHICS;NVIDIA Telemetrie-Dienste deaktivieren;gpu_graphics.json
+TGF-GPU-010;TGF-GPU-010-GPU-EXTENDED;DWM Fullscreen Optimierungen setzen;gpu_extended.json
+TGF-GPU-010;TGF-GPU-010-GPU-GRAPHICS;Hochleistungs-GPU für alle Apps setzen;gpu_graphics.json
+TGF-MEM-001;TGF-MEM-001-MEMORY-HARDCORE;Large System Cache aktivieren;memory_hardcore.json
+TGF-MEM-001;TGF-MEM-001-MEMORY-RAM;Speicherkomprimierung deaktivieren;memory_ram.json
+TGF-MEM-002;TGF-MEM-002-MEMORY-HARDCORE;Lock Pages in Memory;memory_hardcore.json
+TGF-MEM-002;TGF-MEM-002-MEMORY-RAM;Prefetch deaktivieren;memory_ram.json
+TGF-MEM-003;TGF-MEM-003-MEMORY-HARDCORE;Pagefile deaktivieren (nur 16GB+ RAM);memory_hardcore.json
+TGF-MEM-003;TGF-MEM-003-MEMORY-RAM;Großen System-Cache optimieren;memory_ram.json
+TGF-MEM-004;TGF-MEM-004-MEMORY-HARDCORE;System Managed Pagefile setzen;memory_hardcore.json
+TGF-MEM-004;TGF-MEM-004-MEMORY-RAM;System-Reaktionsfähigkeit auf Gaming setzen;memory_ram.json
+TGF-MEM-005;TGF-MEM-005-MEMORY-HARDCORE;Feste Pagefile-Größe setzen;memory_hardcore.json
+TGF-MEM-005;TGF-MEM-005-MEMORY-RAM;Paging Executive deaktivieren;memory_ram.json
+TGF-MEM-006;TGF-MEM-006-MEMORY-HARDCORE;Standby Memory On Demand löschen;memory_hardcore.json
+TGF-MEM-006;TGF-MEM-006-MEMORY-RAM;Auslagerungsdatei beim Herunterfahren löschen;memory_ram.json
+TGF-MEM-007;TGF-MEM-007-MEMORY-HARDCORE;Memory Compression deaktivieren;memory_hardcore.json
+TGF-MEM-007;TGF-MEM-007-MEMORY-RAM;NTFS Letzter Zugriffszeitstempel deaktivieren;memory_ram.json
+TGF-MEM-008;TGF-MEM-008-MEMORY-HARDCORE;Non-Paged Pool erhöhen;memory_hardcore.json
+TGF-MEM-008;TGF-MEM-008-MEMORY-RAM;NTFS Speichernutzung erhöhen;memory_ram.json
+TGF-MEM-009;TGF-MEM-009-MEMORY-HARDCORE;Second Level Data Cache setzen;memory_hardcore.json
+TGF-MEM-009;TGF-MEM-009-MEMORY-RAM;SVCHost Split Schwellenwert setzen;memory_ram.json
+TGF-MEM-010;TGF-MEM-010-MEMORY-HARDCORE;Page Combining deaktivieren;memory_hardcore.json
+TGF-MEM-010;TGF-MEM-010-MEMORY-RAM;SuperFetch/SysMain deaktivieren (nur SSD);memory_ram.json
+TGF-NIC-001;TGF-NIC-001-NIC-ADVANCED-PROPERTIES;Flow Control deaktivieren;nic_advanced_properties.json
+TGF-NIC-001;TGF-NIC-001-NIC-PROPERTIES;Checksum Offload IPv4 TX deaktivieren;nic_properties.json
+TGF-NIC-002;TGF-NIC-002-NIC-ADVANCED-PROPERTIES;Interrupt Moderation deaktivieren;nic_advanced_properties.json
+TGF-NIC-002;TGF-NIC-002-NIC-PROPERTIES;Checksum Offload IPv4 RX deaktivieren;nic_properties.json
+TGF-NIC-003;TGF-NIC-003-NIC-ADVANCED-PROPERTIES;Large Send Offload v2 IPv4 deaktivieren;nic_advanced_properties.json
+TGF-NIC-003;TGF-NIC-003-NIC-PROPERTIES;UDP Checksum Offload deaktivieren;nic_properties.json
+TGF-NIC-004;TGF-NIC-004-NIC-ADVANCED-PROPERTIES;Large Send Offload v2 IPv6 deaktivieren;nic_advanced_properties.json
+TGF-NIC-004;TGF-NIC-004-NIC-PROPERTIES;RSS Queues auf 2 setzen;nic_properties.json
+TGF-NIC-005;TGF-NIC-005-NIC-ADVANCED-PROPERTIES;Receive Side Coalescing deaktivieren;nic_advanced_properties.json
+TGF-NIC-005;TGF-NIC-005-NIC-PROPERTIES;Jumbo Frames deaktivieren;nic_properties.json
+TGF-NIC-006;TGF-NIC-006-NIC-ADVANCED-PROPERTIES;Jumbo Frame 9014 aktivieren;nic_advanced_properties.json
+TGF-NIC-006;TGF-NIC-006-NIC-PROPERTIES;Wake on Magic Packet deaktivieren;nic_properties.json
+TGF-NIC-007;TGF-NIC-007-NIC-ADVANCED-PROPERTIES;NIC Energiesparen deaktivieren;nic_advanced_properties.json
+TGF-NIC-007;TGF-NIC-007-NIC-PROPERTIES;Wake on Pattern Match deaktivieren;nic_properties.json
+TGF-NIC-008;TGF-NIC-008-NIC-ADVANCED-PROPERTIES;Wake on Magic Packet deaktivieren;nic_advanced_properties.json
+TGF-NIC-008;TGF-NIC-008-NIC-PROPERTIES;Geschwindigkeit & Duplex auf 1Gbps Full setzen;nic_properties.json
+TGF-NIC-009;TGF-NIC-009-NIC-ADVANCED-PROPERTIES;Wake on Pattern Match deaktivieren;nic_advanced_properties.json
+TGF-NIC-009;TGF-NIC-009-NIC-PROPERTIES;Gigabit Master/Slave Modus aktivieren;nic_properties.json
+TGF-NIC-010;TGF-NIC-010-NIC-ADVANCED-PROPERTIES;RSS (Receive Side Scaling) aktivieren;nic_advanced_properties.json
+TGF-NIC-010;TGF-NIC-010-NIC-PROPERTIES;Adaptive Inter-Frame Spacing deaktivieren;nic_properties.json
+TGF-NIC-011;TGF-NIC-011-NIC-ADVANCED-PROPERTIES;RSS Queues auf Maximum setzen;nic_advanced_properties.json
+TGF-NIC-011;TGF-NIC-011-NIC-PROPERTIES;Receive Side Coalescing deaktivieren;nic_properties.json
+TGF-NIC-012;TGF-NIC-012-NIC-ADVANCED-PROPERTIES;Energy Efficient Ethernet deaktivieren;nic_advanced_properties.json
+TGF-NIC-012;TGF-NIC-012-NIC-PROPERTIES;Packet Coalescing deaktivieren;nic_properties.json
+TGF-NIC-013;TGF-NIC-013-NIC-ADVANCED-PROPERTIES;Geschwindigkeit auf 1Gbps Full Duplex setzen;nic_advanced_properties.json
+TGF-NIC-013;TGF-NIC-013-NIC-PROPERTIES;Interrupt Throttle Rate setzen;nic_properties.json
+TGF-NIC-014;TGF-NIC-014-NIC-ADVANCED-PROPERTIES;Receive Buffers erhöhen;nic_advanced_properties.json
+TGF-NIC-014;TGF-NIC-014-NIC-PROPERTIES;Gigabit Lite deaktivieren;nic_properties.json
+TGF-NIC-015;TGF-NIC-015-NIC-ADVANCED-PROPERTIES;Transmit Buffers erhöhen;nic_advanced_properties.json
+TGF-NIC-015;TGF-NIC-015-NIC-PROPERTIES;Ultra Low Power Modus deaktivieren;nic_properties.json
+TGF-NV-001;TGF-NV-001-GPU-NVIDIA-EXTENDED;NVIDIA Max Performance Modus;gpu_nvidia_extended.json
+TGF-NV-001;TGF-NV-001-NVIDIA-AMD;ReBAR erzwingen (NVIDIA);nvidia_amd.json
+TGF-NV-002;TGF-NV-002-GPU-NVIDIA-EXTENDED;NVIDIA Game Overlay deaktivieren;gpu_nvidia_extended.json
+TGF-NV-002;TGF-NV-002-NVIDIA-AMD;NVIDIA Telemetrie-Dienst deaktivieren;nvidia_amd.json
+TGF-NV-003;TGF-NV-003-GPU-NVIDIA-EXTENDED;NVIDIA Shader Cache deaktivieren;gpu_nvidia_extended.json
+TGF-NV-003;TGF-NV-003-NVIDIA-AMD;NVIDIA Max Power Modus;nvidia_amd.json
+TGF-NV-004;TGF-NV-004-GPU-NVIDIA-EXTENDED;PCIE Gen3/4 erzwingen;gpu_nvidia_extended.json
+TGF-NV-004;TGF-NV-004-NVIDIA-AMD;NVIDIA Niedrige Latenz Modus;nvidia_amd.json
+TGF-NV-005;TGF-NV-005-GPU-NVIDIA-EXTENDED;NVIDIA Telemetrie-Tasks deaktivieren;gpu_nvidia_extended.json
+TGF-NV-005;TGF-NV-005-NVIDIA-AMD;AMD SAM (Smart Access Memory);nvidia_amd.json
+TGF-NV-006;TGF-NV-006-GPU-NVIDIA-EXTENDED;NVIDIA GFE Auto-Update deaktivieren;gpu_nvidia_extended.json
+TGF-NV-006;TGF-NV-006-NVIDIA-AMD;AMD Anti-Lag;nvidia_amd.json
+TGF-NV-007;TGF-NV-007-GPU-NVIDIA-EXTENDED;NVIDIA Low Latency Mode (Ultra);gpu_nvidia_extended.json
+TGF-NV-007;TGF-NV-007-NVIDIA-AMD;NVIDIA Container-Prozesse deaktivieren;nvidia_amd.json
+TGF-NV-008;TGF-NV-008-GPU-NVIDIA-EXTENDED;NVIDIA Image Sharpening deaktivieren;gpu_nvidia_extended.json
+TGF-NV-008;TGF-NV-008-NVIDIA-AMD;AMD Radeon Chill deaktivieren;nvidia_amd.json
+TGF-NV-009;TGF-NV-009-GPU-NVIDIA-EXTENDED;NVIDIA Threaded Optimization erzwingen;gpu_nvidia_extended.json
+TGF-NV-009;TGF-NV-009-NVIDIA-AMD;NVIDIA Shader Cache Größe;nvidia_amd.json
+TGF-NV-010;TGF-NV-010-GPU-NVIDIA-EXTENDED;NVIDIA Ansel deaktivieren;gpu_nvidia_extended.json
+TGF-NV-010;TGF-NV-010-NVIDIA-AMD;AMD ReLive deaktivieren;nvidia_amd.json
+TGF-PWR-001;TGF-PWR-001-POWER-ENERGY;Ultimative Leistung Energieplan;power_energy.json
+TGF-PWR-001;TGF-PWR-001-POWER-PLAN-EXTENDED;Ultimate Performance Energieplan erstellen;power_plan_extended.json
+TGF-PWR-002;TGF-PWR-002-POWER-ENERGY;USB Selektives Anhalten deaktivieren;power_energy.json
+TGF-PWR-002;TGF-PWR-002-POWER-PLAN-EXTENDED;Aktiven Energieplan auf Höchstleistung setzen;power_plan_extended.json
+TGF-PWR-003;TGF-PWR-003-POWER-ENERGY;PCI Express Link State Energieverwaltung deaktivieren;power_energy.json
+TGF-PWR-003;TGF-PWR-003-POWER-PLAN-EXTENDED;Festplatten-Leerlauf-Timeout deaktivieren;power_plan_extended.json
+TGF-PWR-004;TGF-PWR-004-POWER-ENERGY;CPU Min/Max auf 100% setzen;power_energy.json
+TGF-PWR-004;TGF-PWR-004-POWER-PLAN-EXTENDED;Monitor-Leerlauf-Timeout deaktivieren;power_plan_extended.json
+TGF-PWR-005;TGF-PWR-005-POWER-ENERGY;Core Parking deaktivieren;power_energy.json
+TGF-PWR-005;TGF-PWR-005-POWER-PLAN-EXTENDED;Ruhezustand deaktivieren;power_plan_extended.json
+TGF-PWR-006;TGF-PWR-006-POWER-ENERGY;Festplatten-Schlaf deaktivieren;power_energy.json
+TGF-PWR-006;TGF-PWR-006-POWER-PLAN-EXTENDED;Ruhezustand komplett deaktivieren;power_plan_extended.json
+TGF-PWR-007;TGF-PWR-007-POWER-ENERGY;Display-Schlaf deaktivieren (Gaming);power_energy.json
+TGF-PWR-007;TGF-PWR-007-POWER-PLAN-EXTENDED;CPU Minimalstatus auf 100% setzen;power_plan_extended.json
+TGF-PWR-008;TGF-PWR-008-POWER-ENERGY;Schlafmodus deaktivieren;power_energy.json
+TGF-PWR-008;TGF-PWR-008-POWER-PLAN-EXTENDED;USB Selective Suspend deaktivieren;power_plan_extended.json
+TGF-PWR-009;TGF-PWR-009-POWER-ENERGY;Ruhezustand deaktivieren;power_energy.json
+TGF-PWR-009;TGF-PWR-009-POWER-PLAN-EXTENDED;PCI Express ASPM deaktivieren;power_plan_extended.json
+TGF-PWR-010;TGF-PWR-010-POWER-ENERGY;Power Throttling deaktivieren;power_energy.json
+TGF-PWR-010;TGF-PWR-010-POWER-PLAN-EXTENDED;Prozessor Performance Boost Mode Aggressiv setzen;power_plan_extended.json
+TGF-PWR-011;TGF-PWR-011-POWER-ENERGY;High Performance NVMe Power State aktivieren;power_energy.json
+TGF-PWR-011;TGF-PWR-011-POWER-PLAN-EXTENDED;Core Parking deaktivieren;power_plan_extended.json
+TGF-PWR-012;TGF-PWR-012-POWER-ENERGY;CPU Idle States (C-States) deaktivieren;power_energy.json
+TGF-PWR-012;TGF-PWR-012-POWER-PLAN-EXTENDED;System-Kühlrichtlinie auf Aktiv setzen;power_plan_extended.json
+TGF-SEC-001;TGF-SEC-001-SECURITY-EXTENDED;NetBIOS Name Resolution deaktivieren;security_extended.json
+TGF-SEC-001;TGF-SEC-001-SECURITY-HARDENING;Remoteunterstützung deaktivieren;security_hardening.json
+TGF-SEC-001;TGF-SEC-001-SECURITY-POLICIES;Admin Approval Mode deaktivieren;security_policies.json
+TGF-SEC-002;TGF-SEC-002-SECURITY-EXTENDED;WPAD deaktivieren;security_extended.json
+TGF-SEC-002;TGF-SEC-002-SECURITY-HARDENING;Remotedesktop deaktivieren;security_hardening.json
+TGF-SEC-002;TGF-SEC-002-SECURITY-POLICIES;UAC auf Nie benachrichtigen setzen;security_policies.json
+TGF-SEC-003;TGF-SEC-003-SECURITY-EXTENDED;Remote-Unterstützung deaktivieren;security_extended.json
+TGF-SEC-003;TGF-SEC-003-SECURITY-HARDENING;SMBv1 deaktivieren;security_hardening.json
+TGF-SEC-003;TGF-SEC-003-SECURITY-POLICIES;Remote Assistance deaktivieren;security_policies.json
+TGF-SEC-004;TGF-SEC-004-SECURITY-EXTENDED;AutoRun für alle Laufwerke deaktivieren;security_extended.json
+TGF-SEC-004;TGF-SEC-004-SECURITY-HARDENING;AutoRun deaktivieren;security_hardening.json
+TGF-SEC-004;TGF-SEC-004-SECURITY-POLICIES;Remote Desktop deaktivieren;security_policies.json
+TGF-SEC-005;TGF-SEC-005-SECURITY-EXTENDED;SMB Signing aktivieren;security_extended.json
+TGF-SEC-005;TGF-SEC-005-SECURITY-HARDENING;AutoPlay deaktivieren;security_hardening.json
+TGF-SEC-005;TGF-SEC-005-SECURITY-POLICIES;AutoRun für alle Laufwerke deaktivieren;security_policies.json
+TGF-SEC-006;TGF-SEC-006-SECURITY-EXTENDED;SMB1 Client deaktivieren;security_extended.json
+TGF-SEC-006;TGF-SEC-006-SECURITY-HARDENING;Windows Script Host deaktivieren;security_hardening.json
+TGF-SEC-006;TGF-SEC-006-SECURITY-POLICIES;DEP für alle Programme aktivieren;security_policies.json
+TGF-SEC-007;TGF-SEC-007-SECURITY-EXTENDED;SMB1 Server deaktivieren;security_extended.json
+TGF-SEC-007;TGF-SEC-007-SECURITY-HARDENING;PowerShell v2 deaktivieren;security_hardening.json
+TGF-SEC-007;TGF-SEC-007-SECURITY-POLICIES;SEHOP aktivieren;security_policies.json
+TGF-SEC-008;TGF-SEC-008-SECURITY-EXTENDED;SMB Encryption aktivieren;security_extended.json
+TGF-SEC-008;TGF-SEC-008-SECURITY-HARDENING;PowerShell Script Block Logging aktivieren;security_hardening.json
+TGF-SEC-008;TGF-SEC-008-SECURITY-POLICIES;Windows Script Host deaktivieren;security_policies.json
+TGF-SEC-009;TGF-SEC-009-SECURITY-EXTENDED;WinRM Service deaktivieren;security_extended.json
+TGF-SEC-009;TGF-SEC-009-SECURITY-HARDENING;WinRM deaktivieren;security_hardening.json
+TGF-SEC-009;TGF-SEC-009-SECURITY-POLICIES;PowerShell v2 deaktivieren;security_policies.json
+TGF-SEC-010;TGF-SEC-010-SECURITY-EXTENDED;PowerShell v2 deaktivieren;security_extended.json
+TGF-SEC-010;TGF-SEC-010-SECURITY-HARDENING;LLMNR deaktivieren;security_hardening.json
+TGF-SEC-010;TGF-SEC-010-SECURITY-POLICIES;PowerShell Script Block Logging aktivieren;security_policies.json
+TGF-SEC-011;TGF-SEC-011-SECURITY-EXTENDED;PowerShell Script Block Logging aktivieren;security_extended.json
+TGF-SEC-011;TGF-SEC-011-SECURITY-HARDENING;WPAD deaktivieren;security_hardening.json
+TGF-SEC-011;TGF-SEC-011-SECURITY-POLICIES;SMBv1 deaktivieren;security_policies.json
+TGF-SEC-012;TGF-SEC-012-SECURITY-EXTENDED;Constrained Language Mode aktivieren;security_extended.json
+TGF-SEC-012;TGF-SEC-012-SECURITY-HARDENING;Windows Ink Workspace deaktivieren;security_hardening.json
+TGF-SEC-012;TGF-SEC-012-SECURITY-POLICIES;SMB Signierung aktivieren;security_policies.json
+TGF-SEC-013;TGF-SEC-013-SECURITY-EXTENDED;Cached Logon Count deaktivieren;security_extended.json
+TGF-SEC-013;TGF-SEC-013-SECURITY-HARDENING;Zwischenablage-Verlauf deaktivieren;security_hardening.json
+TGF-SEC-013;TGF-SEC-013-SECURITY-POLICIES;LLMNR deaktivieren;security_policies.json
+TGF-SEC-014;TGF-SEC-014-SECURITY-EXTENDED;LSA Protection aktivieren;security_extended.json
+TGF-SEC-014;TGF-SEC-014-SECURITY-HARDENING;Zwischenablage-Sync deaktivieren;security_hardening.json
+TGF-SEC-014;TGF-SEC-014-SECURITY-POLICIES;NetBIOS über TCP/IP deaktivieren;security_policies.json
+TGF-SEC-015;TGF-SEC-015-SECURITY-EXTENDED;WDigest deaktivieren;security_extended.json
+TGF-SEC-015;TGF-SEC-015-SECURITY-HARDENING;Aktivitätsverlauf deaktivieren;security_hardening.json
+TGF-SEC-015;TGF-SEC-015-SECURITY-POLICIES;WDigest deaktivieren;security_policies.json
+TGF-SVC-001;TGF-SVC-001-SERVICES-ADVANCED;Connected Devices Platform Dienst deaktivieren;services_advanced.json
+TGF-SVC-001;TGF-SVC-001-SERVICES-COMPLETE;Windows Search Dienst deaktivieren;services_complete.json
+TGF-SVC-002;TGF-SVC-002-SERVICES-ADVANCED;Heruntergeladene Karten Manager deaktivieren;services_advanced.json
+TGF-SVC-002;TGF-SVC-002-SERVICES-COMPLETE;Druckwarteschlange deaktivieren;services_complete.json
+TGF-SVC-003;TGF-SVC-003-SERVICES-ADVANCED;Geolocation Dienst deaktivieren;services_advanced.json
+TGF-SVC-003;TGF-SVC-003-SERVICES-COMPLETE;BITS deaktivieren;services_complete.json
+TGF-SVC-004;TGF-SVC-004-SERVICES-ADVANCED;Retail Demo Dienst deaktivieren;services_advanced.json
+TGF-SVC-004;TGF-SVC-004-SERVICES-COMPLETE;Windows Update Dienst deaktivieren;services_complete.json
+TGF-SVC-005;TGF-SVC-005-SERVICES-ADVANCED;Windows Insider Dienst deaktivieren;services_advanced.json
+TGF-SVC-005;TGF-SVC-005-SERVICES-COMPLETE;Windows Defender Dienst deaktivieren;services_complete.json
+TGF-SVC-006;TGF-SVC-006-SERVICES-ADVANCED;Windows Biometrie Dienst deaktivieren;services_advanced.json
+TGF-SVC-006;TGF-SVC-006-SERVICES-COMPLETE;SysMain (Superfetch) deaktivieren;services_complete.json
+TGF-SVC-007;TGF-SVC-007-SERVICES-ADVANCED;Bluetooth Support Dienst deaktivieren;services_advanced.json
+TGF-SVC-007;TGF-SVC-007-SERVICES-COMPLETE;Windows Insider Dienst deaktivieren;services_complete.json
+TGF-SVC-008;TGF-SVC-008-SERVICES-ADVANCED;Telefon Dienst deaktivieren;services_advanced.json
+TGF-SVC-008;TGF-SVC-008-SERVICES-COMPLETE;Xbox Dienste deaktivieren;services_complete.json
+TGF-SVC-009;TGF-SVC-009-SERVICES-ADVANCED;Tablet Eingabe Dienst deaktivieren;services_advanced.json
+TGF-SVC-009;TGF-SVC-009-SERVICES-COMPLETE;Hyper-V Dienste deaktivieren;services_complete.json
+TGF-SVC-010;TGF-SVC-010-SERVICES-ADVANCED;AllJoyn Router Dienst deaktivieren;services_advanced.json
+TGF-SVC-010;TGF-SVC-010-SERVICES-COMPLETE;QWAVE deaktivieren;services_complete.json
+TGF-SVC-011;TGF-SVC-011-SERVICES-ADVANCED;Programmkompatibilitäts-Assistent deaktivieren;services_advanced.json
+TGF-SVC-011;TGF-SVC-011-SERVICES-COMPLETE;Windows Bilderfassung deaktivieren;services_complete.json
+TGF-SVC-012;TGF-SVC-012-SERVICES-ADVANCED;Touch-Tastatur Dienst deaktivieren;services_advanced.json
+TGF-SVC-012;TGF-SVC-012-SERVICES-COMPLETE;Windows Biometrie-Dienst deaktivieren;services_complete.json
+TGF-TSK-001;TGF-TSK-001-SCHEDULED-TASKS;Telemetrie-Aufgaben deaktivieren;scheduled_tasks.json
+TGF-TSK-001;TGF-TSK-001-SCHEDULED-TASKS-EXTENDED;Compatibility Appraiser deaktivieren;scheduled_tasks_extended.json
+TGF-TSK-001;TGF-TSK-001-TASKS-COMPLETE;Application Experience Tasks deaktivieren;tasks_complete.json
+TGF-TSK-002;TGF-TSK-002-SCHEDULED-TASKS;Customer Experience Aufgaben deaktivieren;scheduled_tasks.json
+TGF-TSK-002;TGF-TSK-002-SCHEDULED-TASKS-EXTENDED;Program Data Updater deaktivieren;scheduled_tasks_extended.json
+TGF-TSK-002;TGF-TSK-002-TASKS-COMPLETE;Autochk Tasks deaktivieren;tasks_complete.json
+TGF-TSK-003;TGF-TSK-003-SCHEDULED-TASKS;Festplatten-Diagnose-Aufgaben deaktivieren;scheduled_tasks.json
+TGF-TSK-003;TGF-TSK-003-SCHEDULED-TASKS-EXTENDED;CEIP Consolidator deaktivieren;scheduled_tasks_extended.json
+TGF-TSK-003;TGF-TSK-003-TASKS-COMPLETE;Bluetooth Tasks deaktivieren;tasks_complete.json
+TGF-TSK-004;TGF-TSK-004-SCHEDULED-TASKS;Feedback-Aufgaben deaktivieren;scheduled_tasks.json
+TGF-TSK-004;TGF-TSK-004-SCHEDULED-TASKS-EXTENDED;USB CEIP deaktivieren;scheduled_tasks_extended.json
+TGF-TSK-004;TGF-TSK-004-TASKS-COMPLETE;Cloud Experience Host Tasks deaktivieren;tasks_complete.json
+TGF-TSK-005;TGF-TSK-005-SCHEDULED-TASKS;Karten-Download-Aufgaben deaktivieren;scheduled_tasks.json
+TGF-TSK-005;TGF-TSK-005-SCHEDULED-TASKS-EXTENDED;Kernel CEIP Task deaktivieren;scheduled_tasks_extended.json
+TGF-TSK-005;TGF-TSK-005-TASKS-COMPLETE;Geräteinformations-Tasks deaktivieren;tasks_complete.json
+TGF-TSK-006;TGF-TSK-006-SCHEDULED-TASKS;Windows Fehlerberichterstattung-Aufgaben deaktivieren;scheduled_tasks.json
+TGF-TSK-006;TGF-TSK-006-SCHEDULED-TASKS-EXTENDED;Disk Diagnostic Data Collector deaktivieren;scheduled_tasks_extended.json
+TGF-TSK-006;TGF-TSK-006-TASKS-COMPLETE;Diagnose-Tasks deaktivieren;tasks_complete.json
+TGF-TSK-007;TGF-TSK-007-SCHEDULED-TASKS;Office Telemetrie-Aufgaben deaktivieren;scheduled_tasks.json
+TGF-TSK-007;TGF-TSK-007-SCHEDULED-TASKS-EXTENDED;Queue Reporting deaktivieren;scheduled_tasks_extended.json
+TGF-TSK-007;TGF-TSK-007-TASKS-COMPLETE;DiskFootprint Tasks deaktivieren;tasks_complete.json
+TGF-TSK-008;TGF-TSK-008-SCHEDULED-TASKS;Consolidator-Aufgabe deaktivieren;scheduled_tasks.json
+TGF-TSK-008;TGF-TSK-008-SCHEDULED-TASKS-EXTENDED;SmartScreen Specific Tasks deaktivieren;scheduled_tasks_extended.json
+TGF-TSK-008;TGF-TSK-008-TASKS-COMPLETE;Fehlerberichterstattungs-Tasks deaktivieren;tasks_complete.json
+TGF-TSK-009;TGF-TSK-009-SCHEDULED-TASKS;Defrag-Aufgabe deaktivieren (nur SSD);scheduled_tasks.json
+TGF-TSK-009;TGF-TSK-009-SCHEDULED-TASKS-EXTENDED;Proxy Task deaktivieren;scheduled_tasks_extended.json
+TGF-TSK-009;TGF-TSK-009-TASKS-COMPLETE;Feedback-Tasks deaktivieren;tasks_complete.json
+TGF-TSK-010;TGF-TSK-010-SCHEDULED-TASKS;Sprachmodell-Update deaktivieren;scheduled_tasks.json
+TGF-TSK-010;TGF-TSK-010-SCHEDULED-TASKS-EXTENDED;Startup App Task deaktivieren;scheduled_tasks_extended.json
+TGF-TSK-010;TGF-TSK-010-TASKS-COMPLETE;Dateiversionsverlauf-Tasks deaktivieren;tasks_complete.json
+TGF-TSK-011;TGF-TSK-011-SCHEDULED-TASKS;Familiensicherheit-Aufgaben deaktivieren;scheduled_tasks.json
+TGF-TSK-011;TGF-TSK-011-SCHEDULED-TASKS-EXTENDED;File History Tasks deaktivieren;scheduled_tasks_extended.json
+TGF-TSK-011;TGF-TSK-011-TASKS-COMPLETE;Flighting-Tasks deaktivieren;tasks_complete.json
+TGF-TSK-012;TGF-TSK-012-SCHEDULED-TASKS;Cloud Experience Aufgaben deaktivieren;scheduled_tasks.json
+TGF-TSK-012;TGF-TSK-012-SCHEDULED-TASKS-EXTENDED;Maps Update Task deaktivieren;scheduled_tasks_extended.json
+TGF-TSK-012;TGF-TSK-012-TASKS-COMPLETE;Standort-Tasks deaktivieren;tasks_complete.json
+TGF-TSK-013;TGF-TSK-013-SCHEDULED-TASKS-EXTENDED;Maps Toast Task deaktivieren;scheduled_tasks_extended.json
+TGF-TSK-013;TGF-TSK-013-TASKS-COMPLETE;Wartungs-Tasks deaktivieren;tasks_complete.json
+TGF-TSK-014;TGF-TSK-014-SCHEDULED-TASKS-EXTENDED;Family Safety Tasks deaktivieren;scheduled_tasks_extended.json
+TGF-TSK-014;TGF-TSK-014-TASKS-COMPLETE;Karten-Tasks deaktivieren;tasks_complete.json
+TGF-TSK-015;TGF-TSK-015-SCHEDULED-TASKS-EXTENDED;Speech Model Download deaktivieren;scheduled_tasks_extended.json
+TGF-TSK-015;TGF-TSK-015-TASKS-COMPLETE;NetTrace-Tasks deaktivieren;tasks_complete.json
+TGF-TSK-016;TGF-TSK-016-SCHEDULED-TASKS-EXTENDED;Xbox GameSave Task deaktivieren;scheduled_tasks_extended.json
+TGF-TSK-016;TGF-TSK-016-TASKS-COMPLETE;PI-Tasks deaktivieren;tasks_complete.json
+TGF-TSK-017;TGF-TSK-017-SCHEDULED-TASKS-EXTENDED;WinSAT Task deaktivieren;scheduled_tasks_extended.json
+TGF-TSK-017;TGF-TSK-017-TASKS-COMPLETE;Energieeffizienz-Diagnose deaktivieren;tasks_complete.json
+TGF-TSK-018;TGF-TSK-018-SCHEDULED-TASKS-EXTENDED;Defrag Schedule deaktivieren;scheduled_tasks_extended.json
+TGF-TSK-018;TGF-TSK-018-TASKS-COMPLETE;Shell-Tasks deaktivieren;tasks_complete.json
+TGF-TSK-019;TGF-TSK-019-SCHEDULED-TASKS-EXTENDED;Automatic App Update deaktivieren;scheduled_tasks_extended.json
+TGF-TSK-019;TGF-TSK-019-TASKS-COMPLETE;Sprach-Tasks deaktivieren;tasks_complete.json
+TGF-TSK-020;TGF-TSK-020-SCHEDULED-TASKS-EXTENDED;Network Info Gather deaktivieren;scheduled_tasks_extended.json
+TGF-TSK-020;TGF-TSK-020-TASKS-COMPLETE;WDI-Tasks deaktivieren;tasks_complete.json
+TGF-USB-001;TGF-USB-001-USB-DEVICES;USB Selektives Anhalten deaktivieren;usb_devices.json
+TGF-USB-001;TGF-USB-001-USB-TWEAKS;USB Energiesparen deaktivieren;usb_tweaks.json
+TGF-USB-002;TGF-USB-002-USB-DEVICES;USB-Hub Energieverwaltung deaktivieren;usb_devices.json
+TGF-USB-002;TGF-USB-002-USB-TWEAKS;USB Legacy Support deaktivieren;usb_tweaks.json
+TGF-USB-003;TGF-USB-003-USB-DEVICES;USB Legacy Support in UEFI deaktivieren;usb_devices.json
+TGF-USB-003;TGF-USB-003-USB-TWEAKS;USB 3.0 xHCI Mode aktivieren;usb_tweaks.json
+TGF-USB-004;TGF-USB-004-USB-DEVICES;USB-Abfragerate auf 1000Hz setzen;usb_devices.json
+TGF-USB-004;TGF-USB-004-USB-TWEAKS;USB Hub Energiesparen deaktivieren;usb_tweaks.json
+TGF-USB-005;TGF-USB-005-USB-DEVICES;PnP Energiesparen deaktivieren;usb_devices.json
+TGF-USB-005;TGF-USB-005-USB-TWEAKS;USB Transfer Size erhöhen;usb_tweaks.json
+TGF-USB-006;TGF-USB-006-USB-DEVICES;MSI für USB-Controller aktivieren;usb_devices.json
+TGF-USB-006;TGF-USB-006-USB-TWEAKS;USB Device Wake deaktivieren;usb_tweaks.json
+TGF-USB-007;TGF-USB-007-USB-DEVICES;Geräte-Energiesparen über Geräte-Manager deaktivieren;usb_devices.json
+TGF-USB-007;TGF-USB-007-USB-TWEAKS;Write Caching für USB aktivieren;usb_tweaks.json
+TGF-USB-008;TGF-USB-008-USB-DEVICES;Bluetooth Energiesparen deaktivieren;usb_devices.json
+TGF-USB-008;TGF-USB-008-USB-TWEAKS;USB Attached SCSI deaktivieren;usb_tweaks.json
+TGF-VIS-001;TGF-VIS-001-VISUAL-EFFECTS;Alle Animationen deaktivieren;visual_effects.json
+TGF-VIS-001;TGF-VIS-001-VISUAL-UI;Alle visuellen Effekte deaktivieren (Beste Leistung);visual_ui.json
+TGF-VIS-002;TGF-VIS-002-VISUAL-EFFECTS;Fade-Effekte deaktivieren;visual_effects.json
+TGF-VIS-002;TGF-VIS-002-VISUAL-UI;Transparenzeffekte deaktivieren;visual_ui.json
+TGF-VIS-003;TGF-VIS-003-VISUAL-EFFECTS;Visuelle Effekte auf Beste Leistung setzen;visual_effects.json
+TGF-VIS-003;TGF-VIS-003-VISUAL-UI;Fenster-Animationen deaktivieren;visual_ui.json
+TGF-VIS-004;TGF-VIS-004-VISUAL-EFFECTS;Cursor-Schatten deaktivieren;visual_effects.json
+TGF-VIS-004;TGF-VIS-004-VISUAL-UI;Sanftes Scrollen deaktivieren;visual_ui.json
+TGF-VIS-005;TGF-VIS-005-VISUAL-EFFECTS;Fenster-Schatten deaktivieren;visual_effects.json
+TGF-VIS-005;TGF-VIS-005-VISUAL-UI;Mauszeiger-Schatten deaktivieren;visual_ui.json
+TGF-VIS-006;TGF-VIS-006-VISUAL-EFFECTS;Menü-Fade Animation deaktivieren;visual_effects.json
+TGF-VIS-006;TGF-VIS-006-VISUAL-UI;Taskleisten-Animationen deaktivieren;visual_ui.json
+TGF-VIS-007;TGF-VIS-007-VISUAL-EFFECTS;Combo Box Animation deaktivieren;visual_effects.json
+TGF-VIS-007;TGF-VIS-007-VISUAL-UI;Schriftglättung deaktivieren;visual_ui.json
+TGF-VIS-008;TGF-VIS-008-VISUAL-EFFECTS;Smooth Scrolling deaktivieren;visual_effects.json
+TGF-VIS-008;TGF-VIS-008-VISUAL-UI;Schlagschatten für Icons deaktivieren;visual_ui.json
+TGF-VIS-009;TGF-VIS-009-VISUAL-EFFECTS;Taskleisten-Animationen deaktivieren;visual_effects.json
+TGF-VIS-009;TGF-VIS-009-VISUAL-UI;Klassisches Alt+Tab aktivieren;visual_ui.json
+TGF-VIS-010;TGF-VIS-010-VISUAL-EFFECTS;Tooltip Fade deaktivieren;visual_effects.json
+TGF-VIS-010;TGF-VIS-010-VISUAL-UI;Edge Tabs in Alt+Tab deaktivieren;visual_ui.json
+TGF-VIS-011;TGF-VIS-011-VISUAL-EFFECTS;Auswahl-Fade deaktivieren;visual_effects.json
+TGF-VIS-011;TGF-VIS-011-VISUAL-UI;Fenster Snap Assist deaktivieren;visual_ui.json
+TGF-VIS-012;TGF-VIS-012-VISUAL-EFFECTS;Cursor-Blinken deaktivieren;visual_effects.json
+TGF-VIS-012;TGF-VIS-012-VISUAL-UI;Widgets deaktivieren;visual_ui.json
+TGF-W11-001;TGF-W11-001-WIN11-SPECIFIC;Windows 10 Kontextmenü wiederherstellen;win11_specific.json
+TGF-W11-001;TGF-W11-001-WINDOWS11-EXTENDED;Klassisches Kontextmenü wiederherstellen;windows11_extended.json
+TGF-W11-002;TGF-W11-002-WIN11-SPECIFIC;Windows 10 Datei-Explorer wiederherstellen;win11_specific.json
+TGF-W11-002;TGF-W11-002-WINDOWS11-EXTENDED;Taskleiste nach links verschieben;windows11_extended.json
+TGF-W11-003;TGF-W11-003-WIN11-SPECIFIC;Taskleiste nach Links verschieben;win11_specific.json
+TGF-W11-003;TGF-W11-003-WINDOWS11-EXTENDED;Widgets deaktivieren;windows11_extended.json
+TGF-W11-004;TGF-W11-004-WIN11-SPECIFIC;Widgets deaktivieren;win11_specific.json
+TGF-W11-004;TGF-W11-004-WINDOWS11-EXTENDED;Chat Icon deaktivieren;windows11_extended.json
+TGF-W11-005;TGF-W11-005-WIN11-SPECIFIC;Chat-Symbol deaktivieren;win11_specific.json
+TGF-W11-005;TGF-W11-005-WINDOWS11-EXTENDED;Suchfeld in Taskleiste deaktivieren;windows11_extended.json
+TGF-W11-006;TGF-W11-006-WIN11-SPECIFIC;Such-Highlights deaktivieren;win11_specific.json
+TGF-W11-006;TGF-W11-006-WINDOWS11-EXTENDED;Empfohlen im Startmenü deaktivieren;windows11_extended.json
+TGF-W11-007;TGF-W11-007-WIN11-SPECIFIC;Copilot deaktivieren;win11_specific.json
+TGF-W11-007;TGF-W11-007-WINDOWS11-EXTENDED;Mehr Pins im Startmenü anzeigen;windows11_extended.json
+TGF-W11-008;TGF-W11-008-WIN11-SPECIFIC;Sekunden in Taskleisten-Uhr anzeigen;win11_specific.json
+TGF-W11-008;TGF-W11-008-WINDOWS11-EXTENDED;Snap Layouts deaktivieren;windows11_extended.json
+TGF-W11-009;TGF-W11-009-WIN11-SPECIFIC;Snap Layouts Flyout deaktivieren;win11_specific.json
+TGF-W11-009;TGF-W11-009-WINDOWS11-EXTENDED;VBS/HVCI deaktivieren;windows11_extended.json
+TGF-W11-010;TGF-W11-010-WIN11-SPECIFIC;VBS (Virtualisierungsbasierte Sicherheit) deaktivieren;win11_specific.json
+TGF-W11-010;TGF-W11-010-WINDOWS11-EXTENDED;Mica Effekt deaktivieren;windows11_extended.json
+TGF-W11-011;TGF-W11-011-WIN11-SPECIFIC;Recall KI-Feature deaktivieren;win11_specific.json
+TGF-W11-011;TGF-W11-011-WINDOWS11-EXTENDED;Windows Copilot deaktivieren;windows11_extended.json
+TGF-W11-012;TGF-W11-012-WIN11-SPECIFIC;Vorgeschlagene Aktionen deaktivieren;win11_specific.json
+TGF-W11-012;TGF-W11-012-WINDOWS11-EXTENDED;Beenden in Taskleiste aktivieren;windows11_extended.json
+TGF-W11-013;TGF-W11-013-WIN11-SPECIFIC;Task beenden in Taskleiste aktivieren;win11_specific.json
+TGF-W11-013;TGF-W11-013-WINDOWS11-EXTENDED;Abgerundete Ecken deaktivieren;windows11_extended.json
+TGF-W11-014;TGF-W11-014-WIN11-SPECIFIC;Startmenü-Empfehlungen deaktivieren;win11_specific.json
+TGF-W11-014;TGF-W11-014-WINDOWS11-EXTENDED;Taskleisten-Schaltflächen nie gruppieren aktivieren;windows11_extended.json
+TGF-W11-015;TGF-W11-015-WIN11-SPECIFIC;Mehr Pins im Startmenü anzeigen;win11_specific.json
+TGF-W11-015;TGF-W11-015-WINDOWS11-EXTENDED;Vorgeschlagene Aktionen deaktivieren;windows11_extended.json

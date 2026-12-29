@@ -6,7 +6,7 @@
   "descriptionDE": "Netzwerkadapter erweiterte Eigenschaften - aus Template-Slots gefüllt",
   "tweaks": [
     {
-      "id": "TGF-NIC-001",
+      "id": "TGF-NIC-001-NIC-PROPERTIES",
       "name": "Disable Checksum Offload IPv4 TX",
       "nameDE": "Checksum Offload IPv4 TX deaktivieren",
       "description": "Disable IPv4 transmit checksum offload",
@@ -17,8 +17,8 @@
       "tags": ["nic", "checksum", "offload"],
       "scope": ["W10", "W11", "LTSC"],
       "requiresReboot": false,
-      "applyCommand": "Get-NetAdapter | Where-Object {$_.Status -eq 'Up'} | ForEach-Object { Set-NetAdapterAdvancedProperty -Name $_.Name -RegistryKeyword '*TCPChecksumOffloadIPv4' -RegistryValue 0 -EA SilentlyContinue }",
-      "undoCommand": "Get-NetAdapter | Where-Object {$_.Status -eq 'Up'} | ForEach-Object { Set-NetAdapterAdvancedProperty -Name $_.Name -RegistryKeyword '*TCPChecksumOffloadIPv4' -RegistryValue 3 -EA SilentlyContinue }",
+      "applyCommand": "Get-TGFRequiredPhysicalAdapter | Where-Object {$_.Status -eq 'Up'} | ForEach-Object { Set-NetAdapterAdvancedProperty -Name $_.Name -RegistryKeyword '*TCPChecksumOffloadIPv4' -RegistryValue 0 }",
+      "undoCommand": "Get-TGFRequiredPhysicalAdapter | Where-Object {$_.Status -eq 'Up'} | ForEach-Object { Set-NetAdapterAdvancedProperty -Name $_.Name -RegistryKeyword '*TCPChecksumOffloadIPv4' -RegistryValue 3 }",
       "probeCommand": "$true",
       "confidence": "Medium",
       "why": "CPU calculates checksums - can reduce latency on some NICs",
@@ -26,7 +26,7 @@
       "beginnerSafe": false
     },
     {
-      "id": "TGF-NIC-002",
+      "id": "TGF-NIC-002-NIC-PROPERTIES",
       "name": "Disable Checksum Offload IPv4 RX",
       "nameDE": "Checksum Offload IPv4 RX deaktivieren",
       "description": "Disable IPv4 receive checksum offload",
@@ -37,8 +37,8 @@
       "tags": ["nic", "checksum", "offload"],
       "scope": ["W10", "W11", "LTSC"],
       "requiresReboot": false,
-      "applyCommand": "Get-NetAdapter | Where-Object {$_.Status -eq 'Up'} | ForEach-Object { Set-NetAdapterAdvancedProperty -Name $_.Name -RegistryKeyword '*IPChecksumOffloadIPv4' -RegistryValue 0 -EA SilentlyContinue }",
-      "undoCommand": "Get-NetAdapter | Where-Object {$_.Status -eq 'Up'} | ForEach-Object { Set-NetAdapterAdvancedProperty -Name $_.Name -RegistryKeyword '*IPChecksumOffloadIPv4' -RegistryValue 3 -EA SilentlyContinue }",
+      "applyCommand": "Get-TGFRequiredPhysicalAdapter | Where-Object {$_.Status -eq 'Up'} | ForEach-Object { Set-NetAdapterAdvancedProperty -Name $_.Name -RegistryKeyword '*IPChecksumOffloadIPv4' -RegistryValue 0 }",
+      "undoCommand": "Get-TGFRequiredPhysicalAdapter | Where-Object {$_.Status -eq 'Up'} | ForEach-Object { Set-NetAdapterAdvancedProperty -Name $_.Name -RegistryKeyword '*IPChecksumOffloadIPv4' -RegistryValue 3 }",
       "probeCommand": "$true",
       "confidence": "Medium",
       "why": "CPU handles verification - more consistent latency",
@@ -46,7 +46,7 @@
       "beginnerSafe": false
     },
     {
-      "id": "TGF-NIC-003",
+      "id": "TGF-NIC-003-NIC-PROPERTIES",
       "name": "Disable UDP Checksum Offload",
       "nameDE": "UDP Checksum Offload deaktivieren",
       "description": "Disable UDP checksum offload for gaming",
@@ -57,8 +57,8 @@
       "tags": ["nic", "udp", "checksum"],
       "scope": ["W10", "W11", "LTSC"],
       "requiresReboot": false,
-      "applyCommand": "Get-NetAdapter | Where-Object {$_.Status -eq 'Up'} | ForEach-Object { Set-NetAdapterAdvancedProperty -Name $_.Name -RegistryKeyword '*UDPChecksumOffloadIPv4' -RegistryValue 0 -EA SilentlyContinue }",
-      "undoCommand": "Get-NetAdapter | Where-Object {$_.Status -eq 'Up'} | ForEach-Object { Set-NetAdapterAdvancedProperty -Name $_.Name -RegistryKeyword '*UDPChecksumOffloadIPv4' -RegistryValue 3 -EA SilentlyContinue }",
+      "applyCommand": "Get-TGFRequiredPhysicalAdapter | Where-Object {$_.Status -eq 'Up'} | ForEach-Object { Set-NetAdapterAdvancedProperty -Name $_.Name -RegistryKeyword '*UDPChecksumOffloadIPv4' -RegistryValue 0 }",
+      "undoCommand": "Get-TGFRequiredPhysicalAdapter | Where-Object {$_.Status -eq 'Up'} | ForEach-Object { Set-NetAdapterAdvancedProperty -Name $_.Name -RegistryKeyword '*UDPChecksumOffloadIPv4' -RegistryValue 3 }",
       "probeCommand": "$true",
       "confidence": "Medium",
       "why": "Games use UDP - CPU handling may be faster",
@@ -66,7 +66,7 @@
       "beginnerSafe": false
     },
     {
-      "id": "TGF-NIC-004",
+      "id": "TGF-NIC-004-NIC-PROPERTIES",
       "name": "Set RSS Queues to 2",
       "nameDE": "RSS Queues auf 2 setzen",
       "description": "Limit RSS queues for simpler interrupt model",
@@ -77,8 +77,8 @@
       "tags": ["nic", "rss", "queues"],
       "scope": ["W10", "W11", "LTSC"],
       "requiresReboot": false,
-      "applyCommand": "Get-NetAdapter | Where-Object {$_.Status -eq 'Up'} | ForEach-Object { Set-NetAdapterAdvancedProperty -Name $_.Name -RegistryKeyword '*NumRssQueues' -RegistryValue 2 -EA SilentlyContinue }",
-      "undoCommand": "Get-NetAdapter | Where-Object {$_.Status -eq 'Up'} | ForEach-Object { Set-NetAdapterAdvancedProperty -Name $_.Name -RegistryKeyword '*NumRssQueues' -RegistryValue 4 -EA SilentlyContinue }",
+      "applyCommand": "Get-TGFRequiredPhysicalAdapter | Where-Object {$_.Status -eq 'Up'} | ForEach-Object { Set-NetAdapterAdvancedProperty -Name $_.Name -RegistryKeyword '*NumRssQueues' -RegistryValue 2 }",
+      "undoCommand": "Get-TGFRequiredPhysicalAdapter | Where-Object {$_.Status -eq 'Up'} | ForEach-Object { Set-NetAdapterAdvancedProperty -Name $_.Name -RegistryKeyword '*NumRssQueues' -RegistryValue 4 }",
       "probeCommand": "$true",
       "confidence": "Medium",
       "why": "Fewer queues = simpler interrupt distribution",
@@ -86,7 +86,7 @@
       "beginnerSafe": false
     },
     {
-      "id": "TGF-NIC-005",
+      "id": "TGF-NIC-005-NIC-PROPERTIES",
       "name": "Disable Jumbo Frames",
       "nameDE": "Jumbo Frames deaktivieren",
       "description": "Disable jumbo frames for gaming",
@@ -97,8 +97,8 @@
       "tags": ["nic", "jumbo", "mtu"],
       "scope": ["W10", "W11", "LTSC"],
       "requiresReboot": false,
-      "applyCommand": "Get-NetAdapter | Where-Object {$_.Status -eq 'Up'} | ForEach-Object { Set-NetAdapterAdvancedProperty -Name $_.Name -RegistryKeyword '*JumboPacket' -RegistryValue 1514 -EA SilentlyContinue }",
-      "undoCommand": "Get-NetAdapter | Where-Object {$_.Status -eq 'Up'} | ForEach-Object { Set-NetAdapterAdvancedProperty -Name $_.Name -RegistryKeyword '*JumboPacket' -RegistryValue 1514 -EA SilentlyContinue }",
+      "applyCommand": "Get-TGFRequiredPhysicalAdapter | Where-Object {$_.Status -eq 'Up'} | ForEach-Object { Set-NetAdapterAdvancedProperty -Name $_.Name -RegistryKeyword '*JumboPacket' -RegistryValue 1514 }",
+      "undoCommand": "Get-TGFRequiredPhysicalAdapter | Where-Object {$_.Status -eq 'Up'} | ForEach-Object { Set-NetAdapterAdvancedProperty -Name $_.Name -RegistryKeyword '*JumboPacket' -RegistryValue 1514 }",
       "probeCommand": "$true",
       "confidence": "High",
       "why": "Jumbo frames add latency - standard MTU is better for gaming",
@@ -106,7 +106,7 @@
       "beginnerSafe": true
     },
     {
-      "id": "TGF-NIC-006",
+      "id": "TGF-NIC-006-NIC-PROPERTIES",
       "name": "Disable Wake on Magic Packet",
       "nameDE": "Wake on Magic Packet deaktivieren",
       "description": "Disable WoL magic packet",
@@ -117,8 +117,8 @@
       "tags": ["nic", "wol", "power"],
       "scope": ["W10", "W11", "LTSC"],
       "requiresReboot": false,
-      "applyCommand": "Get-NetAdapter | Where-Object {$_.Status -eq 'Up'} | ForEach-Object { Set-NetAdapterAdvancedProperty -Name $_.Name -RegistryKeyword '*WakeOnMagicPacket' -RegistryValue 0 -EA SilentlyContinue }",
-      "undoCommand": "Get-NetAdapter | Where-Object {$_.Status -eq 'Up'} | ForEach-Object { Set-NetAdapterAdvancedProperty -Name $_.Name -RegistryKeyword '*WakeOnMagicPacket' -RegistryValue 1 -EA SilentlyContinue }",
+      "applyCommand": "Get-TGFRequiredPhysicalAdapter | Where-Object {$_.Status -eq 'Up'} | ForEach-Object { Set-NetAdapterAdvancedProperty -Name $_.Name -RegistryKeyword '*WakeOnMagicPacket' -RegistryValue 0 }",
+      "undoCommand": "Get-TGFRequiredPhysicalAdapter | Where-Object {$_.Status -eq 'Up'} | ForEach-Object { Set-NetAdapterAdvancedProperty -Name $_.Name -RegistryKeyword '*WakeOnMagicPacket' -RegistryValue 1 }",
       "probeCommand": "$true",
       "confidence": "High",
       "why": "Reduces power state transitions",
@@ -126,7 +126,7 @@
       "beginnerSafe": true
     },
     {
-      "id": "TGF-NIC-007",
+      "id": "TGF-NIC-007-NIC-PROPERTIES",
       "name": "Disable Wake on Pattern Match",
       "nameDE": "Wake on Pattern Match deaktivieren",
       "description": "Disable WoL pattern matching",
@@ -137,8 +137,8 @@
       "tags": ["nic", "wol", "power"],
       "scope": ["W10", "W11", "LTSC"],
       "requiresReboot": false,
-      "applyCommand": "Get-NetAdapter | Where-Object {$_.Status -eq 'Up'} | ForEach-Object { Set-NetAdapterAdvancedProperty -Name $_.Name -RegistryKeyword '*WakeOnPattern' -RegistryValue 0 -EA SilentlyContinue }",
-      "undoCommand": "Get-NetAdapter | Where-Object {$_.Status -eq 'Up'} | ForEach-Object { Set-NetAdapterAdvancedProperty -Name $_.Name -RegistryKeyword '*WakeOnPattern' -RegistryValue 1 -EA SilentlyContinue }",
+      "applyCommand": "Get-TGFRequiredPhysicalAdapter | Where-Object {$_.Status -eq 'Up'} | ForEach-Object { Set-NetAdapterAdvancedProperty -Name $_.Name -RegistryKeyword '*WakeOnPattern' -RegistryValue 0 }",
+      "undoCommand": "Get-TGFRequiredPhysicalAdapter | Where-Object {$_.Status -eq 'Up'} | ForEach-Object { Set-NetAdapterAdvancedProperty -Name $_.Name -RegistryKeyword '*WakeOnPattern' -RegistryValue 1 }",
       "probeCommand": "$true",
       "confidence": "High",
       "why": "Reduces CPU overhead for pattern matching",
@@ -146,7 +146,7 @@
       "beginnerSafe": true
     },
     {
-      "id": "TGF-NIC-008",
+      "id": "TGF-NIC-008-NIC-PROPERTIES",
       "name": "Set Speed & Duplex to 1Gbps Full",
       "nameDE": "Geschwindigkeit & Duplex auf 1Gbps Full setzen",
       "description": "Force gigabit full duplex",
@@ -157,8 +157,8 @@
       "tags": ["nic", "speed", "duplex"],
       "scope": ["W10", "W11", "LTSC"],
       "requiresReboot": false,
-      "applyCommand": "Get-NetAdapter | Where-Object {$_.Status -eq 'Up'} | ForEach-Object { Set-NetAdapterAdvancedProperty -Name $_.Name -RegistryKeyword '*SpeedDuplex' -RegistryValue 6 -EA SilentlyContinue }",
-      "undoCommand": "Get-NetAdapter | Where-Object {$_.Status -eq 'Up'} | ForEach-Object { Set-NetAdapterAdvancedProperty -Name $_.Name -RegistryKeyword '*SpeedDuplex' -RegistryValue 0 -EA SilentlyContinue }",
+      "applyCommand": "Get-TGFRequiredPhysicalAdapter | Where-Object {$_.Status -eq 'Up'} | ForEach-Object { Set-NetAdapterAdvancedProperty -Name $_.Name -RegistryKeyword '*SpeedDuplex' -RegistryValue 6 }",
+      "undoCommand": "Get-TGFRequiredPhysicalAdapter | Where-Object {$_.Status -eq 'Up'} | ForEach-Object { Set-NetAdapterAdvancedProperty -Name $_.Name -RegistryKeyword '*SpeedDuplex' -RegistryValue 0 }",
       "probeCommand": "$true",
       "confidence": "Medium",
       "why": "Avoids auto-negotiation delays",
@@ -168,7 +168,7 @@
       "beginnerSafe": false
     },
     {
-      "id": "TGF-NIC-009",
+      "id": "TGF-NIC-009-NIC-PROPERTIES",
       "name": "Enable Gigabit Master/Slave Mode",
       "nameDE": "Gigabit Master/Slave Modus aktivieren",
       "description": "Force master mode for faster link establishment",
@@ -179,8 +179,8 @@
       "tags": ["nic", "master", "slave"],
       "scope": ["W10", "W11", "LTSC"],
       "requiresReboot": false,
-      "applyCommand": "Get-NetAdapter | Where-Object {$_.Status -eq 'Up'} | ForEach-Object { Set-NetAdapterAdvancedProperty -Name $_.Name -RegistryKeyword 'MasterSlave' -RegistryValue 1 -EA SilentlyContinue }",
-      "undoCommand": "Get-NetAdapter | Where-Object {$_.Status -eq 'Up'} | ForEach-Object { Set-NetAdapterAdvancedProperty -Name $_.Name -RegistryKeyword 'MasterSlave' -RegistryValue 0 -EA SilentlyContinue }",
+      "applyCommand": "Get-TGFRequiredPhysicalAdapter | Where-Object {$_.Status -eq 'Up'} | ForEach-Object { Set-NetAdapterAdvancedProperty -Name $_.Name -RegistryKeyword 'MasterSlave' -RegistryValue 1 }",
+      "undoCommand": "Get-TGFRequiredPhysicalAdapter | Where-Object {$_.Status -eq 'Up'} | ForEach-Object { Set-NetAdapterAdvancedProperty -Name $_.Name -RegistryKeyword 'MasterSlave' -RegistryValue 0 }",
       "probeCommand": "$true",
       "confidence": "Low",
       "why": "Master mode can reduce link establishment time",
@@ -188,7 +188,7 @@
       "beginnerSafe": false
     },
     {
-      "id": "TGF-NIC-010",
+      "id": "TGF-NIC-010-NIC-PROPERTIES",
       "name": "Disable Adaptive Inter-Frame Spacing",
       "nameDE": "Adaptive Inter-Frame Spacing deaktivieren",
       "description": "Disable AIFS for consistent latency",
@@ -199,8 +199,8 @@
       "tags": ["nic", "aifs", "latency"],
       "scope": ["W10", "W11", "LTSC"],
       "requiresReboot": false,
-      "applyCommand": "Get-NetAdapter | Where-Object {$_.Status -eq 'Up'} | ForEach-Object { Set-NetAdapterAdvancedProperty -Name $_.Name -RegistryKeyword 'ITR' -RegistryValue 0 -EA SilentlyContinue }",
-      "undoCommand": "Get-NetAdapter | Where-Object {$_.Status -eq 'Up'} | ForEach-Object { Set-NetAdapterAdvancedProperty -Name $_.Name -RegistryKeyword 'ITR' -RegistryValue 1 -EA SilentlyContinue }",
+      "applyCommand": "Get-TGFRequiredPhysicalAdapter | Where-Object {$_.Status -eq 'Up'} | ForEach-Object { Set-NetAdapterAdvancedProperty -Name $_.Name -RegistryKeyword 'ITR' -RegistryValue 0 }",
+      "undoCommand": "Get-TGFRequiredPhysicalAdapter | Where-Object {$_.Status -eq 'Up'} | ForEach-Object { Set-NetAdapterAdvancedProperty -Name $_.Name -RegistryKeyword 'ITR' -RegistryValue 1 }",
       "probeCommand": "$true",
       "confidence": "Medium",
       "why": "Fixed inter-frame timing for consistent latency",
@@ -208,7 +208,7 @@
       "beginnerSafe": false
     },
     {
-      "id": "TGF-NIC-011",
+      "id": "TGF-NIC-011-NIC-PROPERTIES",
       "name": "Set Receive Side Coalescing to Disabled",
       "nameDE": "Receive Side Coalescing deaktivieren",
       "description": "Disable RSC for lower latency",
@@ -219,8 +219,8 @@
       "tags": ["nic", "rsc", "coalescing"],
       "scope": ["W10", "W11", "LTSC"],
       "requiresReboot": false,
-      "applyCommand": "Get-NetAdapter | Where-Object {$_.Status -eq 'Up'} | ForEach-Object { Disable-NetAdapterRsc -Name $_.Name -EA SilentlyContinue }",
-      "undoCommand": "Get-NetAdapter | Where-Object {$_.Status -eq 'Up'} | ForEach-Object { Enable-NetAdapterRsc -Name $_.Name -EA SilentlyContinue }",
+      "applyCommand": "Get-TGFRequiredPhysicalAdapter | Where-Object {$_.Status -eq 'Up'} | ForEach-Object { Disable-NetAdapterRsc -Name $_.Name }",
+      "undoCommand": "Get-TGFRequiredPhysicalAdapter | Where-Object {$_.Status -eq 'Up'} | ForEach-Object { Enable-NetAdapterRsc -Name $_.Name }",
       "probeCommand": "$true",
       "confidence": "High",
       "why": "RSC adds latency by coalescing packets",
@@ -228,7 +228,7 @@
       "beginnerSafe": true
     },
     {
-      "id": "TGF-NIC-012",
+      "id": "TGF-NIC-012-NIC-PROPERTIES",
       "name": "Disable Packet Coalescing",
       "nameDE": "Packet Coalescing deaktivieren",
       "description": "Disable packet coalescing for gaming",
@@ -239,8 +239,8 @@
       "tags": ["nic", "coalescing", "latency"],
       "scope": ["W10", "W11", "LTSC"],
       "requiresReboot": false,
-      "applyCommand": "Get-NetAdapter | Where-Object {$_.Status -eq 'Up'} | ForEach-Object { Set-NetAdapterAdvancedProperty -Name $_.Name -RegistryKeyword '*PacketCoalescing' -RegistryValue 0 -EA SilentlyContinue }",
-      "undoCommand": "Get-NetAdapter | Where-Object {$_.Status -eq 'Up'} | ForEach-Object { Set-NetAdapterAdvancedProperty -Name $_.Name -RegistryKeyword '*PacketCoalescing' -RegistryValue 1 -EA SilentlyContinue }",
+      "applyCommand": "Get-TGFRequiredPhysicalAdapter | Where-Object {$_.Status -eq 'Up'} | ForEach-Object { Set-NetAdapterAdvancedProperty -Name $_.Name -RegistryKeyword '*PacketCoalescing' -RegistryValue 0 }",
+      "undoCommand": "Get-TGFRequiredPhysicalAdapter | Where-Object {$_.Status -eq 'Up'} | ForEach-Object { Set-NetAdapterAdvancedProperty -Name $_.Name -RegistryKeyword '*PacketCoalescing' -RegistryValue 1 }",
       "probeCommand": "$true",
       "confidence": "High",
       "why": "Immediate packet delivery for gaming",
@@ -248,7 +248,7 @@
       "beginnerSafe": true
     },
     {
-      "id": "TGF-NIC-013",
+      "id": "TGF-NIC-013-NIC-PROPERTIES",
       "name": "Set Interrupt Throttle Rate",
       "nameDE": "Interrupt Throttle Rate setzen",
       "description": "Set interrupt throttle rate for Intel NICs",
@@ -259,8 +259,8 @@
       "tags": ["nic", "interrupt", "throttle"],
       "scope": ["W10", "W11", "LTSC"],
       "requiresReboot": false,
-      "applyCommand": "Get-NetAdapter | Where-Object {$_.Status -eq 'Up'} | ForEach-Object { Set-NetAdapterAdvancedProperty -Name $_.Name -RegistryKeyword '*InterruptThrottleRate' -RegistryValue 65535 -EA SilentlyContinue }",
-      "undoCommand": "Get-NetAdapter | Where-Object {$_.Status -eq 'Up'} | ForEach-Object { Set-NetAdapterAdvancedProperty -Name $_.Name -RegistryKeyword '*InterruptThrottleRate' -RegistryValue 2000 -EA SilentlyContinue }",
+      "applyCommand": "Get-TGFRequiredPhysicalAdapter | Where-Object {$_.Status -eq 'Up'} | ForEach-Object { Set-NetAdapterAdvancedProperty -Name $_.Name -RegistryKeyword '*InterruptThrottleRate' -RegistryValue 65535 }",
+      "undoCommand": "Get-TGFRequiredPhysicalAdapter | Where-Object {$_.Status -eq 'Up'} | ForEach-Object { Set-NetAdapterAdvancedProperty -Name $_.Name -RegistryKeyword '*InterruptThrottleRate' -RegistryValue 2000 }",
       "probeCommand": "$true",
       "confidence": "Medium",
       "why": "Higher rate = more interrupts = lower latency but more CPU",
@@ -268,7 +268,7 @@
       "beginnerSafe": false
     },
     {
-      "id": "TGF-NIC-014",
+      "id": "TGF-NIC-014-NIC-PROPERTIES",
       "name": "Disable Gigabit Lite",
       "nameDE": "Gigabit Lite deaktivieren",
       "description": "Disable energy-saving gigabit lite mode",
@@ -279,8 +279,8 @@
       "tags": ["nic", "gigabit", "power"],
       "scope": ["W10", "W11", "LTSC"],
       "requiresReboot": false,
-      "applyCommand": "Get-NetAdapter | Where-Object {$_.Status -eq 'Up'} | ForEach-Object { Set-NetAdapterAdvancedProperty -Name $_.Name -RegistryKeyword 'GigaLite' -RegistryValue 0 -EA SilentlyContinue }",
-      "undoCommand": "Get-NetAdapter | Where-Object {$_.Status -eq 'Up'} | ForEach-Object { Set-NetAdapterAdvancedProperty -Name $_.Name -RegistryKeyword 'GigaLite' -RegistryValue 1 -EA SilentlyContinue }",
+      "applyCommand": "Get-TGFRequiredPhysicalAdapter | Where-Object {$_.Status -eq 'Up'} | ForEach-Object { Set-NetAdapterAdvancedProperty -Name $_.Name -RegistryKeyword 'GigaLite' -RegistryValue 0 }",
+      "undoCommand": "Get-TGFRequiredPhysicalAdapter | Where-Object {$_.Status -eq 'Up'} | ForEach-Object { Set-NetAdapterAdvancedProperty -Name $_.Name -RegistryKeyword 'GigaLite' -RegistryValue 1 }",
       "probeCommand": "$true",
       "confidence": "High",
       "why": "Full speed gigabit without power saving limitations",
@@ -288,7 +288,7 @@
       "beginnerSafe": true
     },
     {
-      "id": "TGF-NIC-015",
+      "id": "TGF-NIC-015-NIC-PROPERTIES",
       "name": "Disable Ultra Low Power Mode",
       "nameDE": "Ultra Low Power Modus deaktivieren",
       "description": "Disable Intel ULPM for consistent performance",
@@ -299,8 +299,8 @@
       "tags": ["nic", "ulpm", "power"],
       "scope": ["W10", "W11", "LTSC"],
       "requiresReboot": false,
-      "applyCommand": "Get-NetAdapter | Where-Object {$_.Status -eq 'Up'} | ForEach-Object { Set-NetAdapterAdvancedProperty -Name $_.Name -RegistryKeyword 'ULPMode' -RegistryValue 0 -EA SilentlyContinue; Set-NetAdapterAdvancedProperty -Name $_.Name -RegistryKeyword 'ReduceSpeedOnPowerDown' -RegistryValue 0 -EA SilentlyContinue }",
-      "undoCommand": "Get-NetAdapter | Where-Object {$_.Status -eq 'Up'} | ForEach-Object { Set-NetAdapterAdvancedProperty -Name $_.Name -RegistryKeyword 'ULPMode' -RegistryValue 1 -EA SilentlyContinue }",
+      "applyCommand": "Get-TGFRequiredPhysicalAdapter | Where-Object {$_.Status -eq 'Up'} | ForEach-Object { Set-NetAdapterAdvancedProperty -Name $_.Name -RegistryKeyword 'ULPMode' -RegistryValue 0; Set-NetAdapterAdvancedProperty -Name $_.Name -RegistryKeyword 'ReduceSpeedOnPowerDown' -RegistryValue 0 }",
+      "undoCommand": "Get-TGFRequiredPhysicalAdapter | Where-Object {$_.Status -eq 'Up'} | ForEach-Object { Set-NetAdapterAdvancedProperty -Name $_.Name -RegistryKeyword 'ULPMode' -RegistryValue 1 }",
       "probeCommand": "$true",
       "confidence": "High",
       "why": "No power-related latency spikes",

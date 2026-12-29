@@ -1,12 +1,12 @@
 ﻿{
-    "mode":  "pro",
-    "autoCheckUpdates":  true,
-    "createRestorePoints":  true,
-    "showExperimental":  true,
-    "debugMode":  null,
-    "lastProfile":  null,
-    "windowHeight":  800,
-    "theme":  "dark",
-    "language":  "de",
-    "windowWidth":  1200
+  "mode": "pro",
+  "autoCheckUpdates": true,
+  "createRestorePoints": true,
+  "showExperimental": false,
+  "debugMode": false,
+  "lastProfile": null,
+  "windowHeight": 800,
+  "theme": "dark",
+  "language": "de",
+  "windowWidth": 1200
 }

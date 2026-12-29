@@ -6,7 +6,7 @@
   "descriptionDE": "Windows Store Apps und Bloatware entfernen",
   "tweaks": [
     {
-      "id": "TGF-APX-001",
+      "id": "TGF-APX-001-APPX-DEBLOAT",
       "name": "Remove Xbox Apps",
       "nameDE": "Xbox Apps entfernen",
       "description": "Remove all Xbox-related apps (Gaming Services remains)",
@@ -28,7 +28,7 @@
       "beginnerSafe": false
     },
     {
-      "id": "TGF-APX-002",
+      "id": "TGF-APX-002-APPX-DEBLOAT",
       "name": "Remove Cortana",
       "nameDE": "Cortana entfernen",
       "description": "Remove Cortana app",
@@ -48,7 +48,7 @@
       "beginnerSafe": true
     },
     {
-      "id": "TGF-APX-003",
+      "id": "TGF-APX-003-APPX-DEBLOAT",
       "name": "Remove Feedback Hub",
       "nameDE": "Feedback Hub entfernen",
       "description": "Remove Windows Feedback Hub app",
@@ -68,7 +68,7 @@
       "beginnerSafe": true
     },
     {
-      "id": "TGF-APX-004",
+      "id": "TGF-APX-004-APPX-DEBLOAT",
       "name": "Remove Get Help",
       "nameDE": "Hilfe anfordern entfernen",
       "description": "Remove Get Help app",
@@ -88,7 +88,7 @@
       "beginnerSafe": true
     },
     {
-      "id": "TGF-APX-005",
+      "id": "TGF-APX-005-APPX-DEBLOAT",
       "name": "Remove Tips",
       "nameDE": "Tipps entfernen",
       "description": "Remove Microsoft Tips app",
@@ -108,7 +108,7 @@
       "beginnerSafe": true
     },
     {
-      "id": "TGF-APX-006",
+      "id": "TGF-APX-006-APPX-DEBLOAT",
       "name": "Remove Maps",
       "nameDE": "Karten entfernen",
       "description": "Remove Windows Maps app",
@@ -128,7 +128,7 @@
       "beginnerSafe": true
     },
     {
-      "id": "TGF-APX-007",
+      "id": "TGF-APX-007-APPX-DEBLOAT",
       "name": "Remove People App",
       "nameDE": "Kontakte App entfernen",
       "description": "Remove Microsoft People app",
@@ -148,7 +148,7 @@
       "beginnerSafe": true
     },
     {
-      "id": "TGF-APX-008",
+      "id": "TGF-APX-008-APPX-DEBLOAT",
       "name": "Remove Solitaire Collection",
       "nameDE": "Solitaire Collection entfernen",
       "description": "Remove Microsoft Solitaire Collection",
@@ -168,7 +168,7 @@
       "beginnerSafe": true
     },
     {
-      "id": "TGF-APX-009",
+      "id": "TGF-APX-009-APPX-DEBLOAT",
       "name": "Remove Skype",
       "nameDE": "Skype entfernen",
       "description": "Remove Skype app",
@@ -188,7 +188,7 @@
       "beginnerSafe": true
     },
     {
-      "id": "TGF-APX-010",
+      "id": "TGF-APX-010-APPX-DEBLOAT",
       "name": "Remove Mixed Reality Portal",
       "nameDE": "Mixed Reality Portal entfernen",
       "description": "Remove Windows Mixed Reality Portal",
@@ -208,7 +208,7 @@
       "beginnerSafe": true
     },
     {
-      "id": "TGF-APX-011",
+      "id": "TGF-APX-011-APPX-DEBLOAT",
       "name": "Remove 3D Viewer",
       "nameDE": "3D-Viewer entfernen",
       "description": "Remove 3D Viewer app",
@@ -228,7 +228,7 @@
       "beginnerSafe": true
     },
     {
-      "id": "TGF-APX-012",
+      "id": "TGF-APX-012-APPX-DEBLOAT",
       "name": "Remove Clipchamp",
       "nameDE": "Clipchamp entfernen",
       "description": "Remove Clipchamp video editor",
@@ -248,7 +248,7 @@
       "beginnerSafe": true
     },
     {
-      "id": "TGF-APX-013",
+      "id": "TGF-APX-013-APPX-DEBLOAT",
       "name": "Remove News App",
       "nameDE": "News App entfernen",
       "description": "Remove Microsoft News / Start app",
@@ -268,7 +268,7 @@
       "beginnerSafe": true
     },
     {
-      "id": "TGF-APX-014",
+      "id": "TGF-APX-014-APPX-DEBLOAT",
       "name": "Remove Weather App",
       "nameDE": "Wetter App entfernen",
       "description": "Remove Microsoft Weather app",
@@ -290,7 +290,7 @@
       "beginnerSafe": true
     },
     {
-      "id": "TGF-APX-015",
+      "id": "TGF-APX-015-APPX-DEBLOAT",
       "name": "Remove OneDrive (Consumer)",
       "nameDE": "OneDrive (Consumer) entfernen",
       "description": "Remove personal OneDrive - keeps OneDrive for Business",

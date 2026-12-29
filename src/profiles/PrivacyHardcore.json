@@ -2,54 +2,35 @@
   "id": "PrivacyHardcore",
   "name": "Privacy Hardcore",
   "nameDE": "Privacy Hardcore",
-  "description": "Maximum privacy - disables all telemetry, removes bloatware, hardens system. 120+ privacy tweaks for complete data control.",
-  "descriptionDE": "Maximale Privatsphäre - deaktiviert alle Telemetrie, entfernt Bloatware, härtet System. 120+ Privacy-Tweaks für komplette Datenkontrolle.",
+  "description": "Limit activity history, diagnostic data, web suggestions and recent items. Some policies affect all accounts.",
+  "descriptionDE": "Begrenzt Aktivitätsverlauf, Diagnosedaten, Webvorschläge und zuletzt verwendete Dateien. Einzelne Richtlinien gelten für alle Konten.",
   "category": "privacy",
   "riskLevel": "Fast",
   "targetAudience": "pro",
-  "estimatedTime": "15-20 minutes",
-  "requiresReboot": true,
+  "estimatedTime": "< 1 min",
+  "requiresReboot": false,
   "author": "TheGeekFreaks",
-  "version": "2.0.0",
+  "version": "5.0.0",
   "tweaks": [
-    "TGF-PS-001", "TGF-PS-002", "TGF-PS-003", "TGF-PS-004", "TGF-PS-005",
-    "TGF-PS-006", "TGF-PS-007", "TGF-PS-008", "TGF-PS-009", "TGF-PS-010",
-    "TGF-PRI-001", "TGF-PRI-002", "TGF-PRI-003", "TGF-PRI-004", "TGF-PRI-005",
-    "TGF-PRI-006", "TGF-PRI-007", "TGF-PRI-008", "TGF-PRI-009", "TGF-PRI-010",
-    "TGF-TEL-001", "TGF-TEL-002", "TGF-TEL-003", "TGF-TEL-004", "TGF-TEL-005",
-    "TGF-TEL-006", "TGF-TEL-007", "TGF-TEL-008", "TGF-TEL-009", "TGF-TEL-010",
-    "TGF-DEB-001", "TGF-DEB-002", "TGF-DEB-003", "TGF-DEB-004", "TGF-DEB-005",
-    "TGF-DEB-006", "TGF-DEB-007", "TGF-DEB-008", "TGF-DEB-009", "TGF-DEB-010",
-    "TGF-DEB-011", "TGF-DEB-012",
-    "TGF-TSK-001", "TGF-TSK-002", "TGF-TSK-003", "TGF-TSK-004", "TGF-TSK-005",
-    "TGF-TSK-006", "TGF-TSK-007", "TGF-TSK-008", "TGF-TSK-009", "TGF-TSK-010",
-    "TGF-TSK-011", "TGF-TSK-012", "TGF-TSK-013", "TGF-TSK-014", "TGF-TSK-015",
-    "TGF-APX-001", "TGF-APX-002", "TGF-APX-003", "TGF-APX-004", "TGF-APX-005",
-    "TGF-APX-006", "TGF-APX-007", "TGF-APX-008", "TGF-APX-009", "TGF-APX-010",
-    "TGF-APX-011", "TGF-APX-012", "TGF-APX-013", "TGF-APX-014", "TGF-APX-015",
-    "TGF-SVC-001", "TGF-SVC-002", "TGF-SVC-003", "TGF-SVC-004", "TGF-SVC-005",
-    "TGF-SVC-006", "TGF-SVC-007", "TGF-SVC-008", "TGF-SVC-009", "TGF-SVC-010",
-    "TGF-UIR-001", "TGF-UIR-002", "TGF-UIR-003", "TGF-UIR-004", "TGF-UIR-005",
-    "TGF-UIR-006", "TGF-UIR-007", "TGF-UIR-008", "TGF-UIR-009", "TGF-UIR-010",
-    "TGF-VIS-001", "TGF-VIS-002", "TGF-VIS-003", "TGF-VIS-004", "TGF-VIS-005",
-    "TGF-VIS-006", "TGF-VIS-007", "TGF-VIS-008", "TGF-VIS-009", "TGF-VIS-010",
-    "TGF-USR-001", "TGF-USR-002", "TGF-USR-003", "TGF-USR-004", "TGF-USR-005",
-    "TGF-USR-006", "TGF-USR-007", "TGF-USR-008", "TGF-USR-009", "TGF-USR-010",
-    "TGF-PWR-GAMEDVR-001", "TGF-PWR-GAMEBAR-001"
+    "TGF-PS-002",
+    "TGF-PS-005",
+    "TGF-PS-006",
+    "TGF-PS-007",
+    "TGF-DESK-CLOUD",
+    "TGF-PS-001",
+    "TGF-PS-003",
+    "TGF-PS-010",
+    "TGF-DESK-RECENT",
+    "TGF-EXP-001-EXPLORER-SHELL",
+    "TGF-CDM-015"
   ],
   "excludedTweaks": [],
   "preApplyChecks": [
-    "isAdmin",
-    "confirmPrivacy"
+    "isAdmin"
   ],
-  "postApplyActions": [
-    "suggestReboot"
-  ],
-  "warnings": [
-    "This profile removes many Windows features for privacy",
-    "Some Microsoft services will stop working (Cortana, etc.)",
-    "Windows Search may be slower",
-    "Some apps may prompt for permissions more often"
-  ],
-  "tags": ["privacy", "hardened", "telemetry", "debloat"]
+  "postApplyActions": [],
+  "tags": [
+    "privacy",
+    "pro"
+  ]
 }

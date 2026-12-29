@@ -1,0 +1,142 @@
+{
+  "category": "explorer",
+  "categoryName": "Desktop preferences",
+  "categoryNameDE": "Desktop-Einstellungen",
+  "tweaks": [
+    {
+      "id": "TGF-DESK-STATUS",
+      "name": "Show the Explorer status bar",
+      "nameDE": "Statusleiste im Explorer anzeigen",
+      "description": "Show the Explorer status bar for this account. Reopen Explorer or sign out.",
+      "descriptionDE": "Statusleiste im Explorer anzeigen (aktuelles Konto). Explorer neu öffnen oder abmelden.",
+      "category": "explorer",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "explorer",
+        "desktop"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'ShowStatusBar' -Value 1 -Type DWord -Force",
+      "undoCommand": "Invoke-TGFRegistryChange -Id TGF-DESK-STATUS -Plan @(Get-TGFRegistryPlan $Tweak.ApplyCommand) -Undo",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'ShowStatusBar' -EA SilentlyContinue).ShowStatusBar -eq 1",
+      "confidence": "Medium",
+      "why": "Windows may override this preference through policy.",
+      "whyDE": "Eine Windows-Richtlinie kann die Einstellung übersteuern.",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-DESK-SELECT",
+      "name": "Show check boxes for file selection",
+      "nameDE": "Dateien mit Kontrollkästchen auswählen",
+      "description": "Show check boxes for file selection for this account. Reopen Explorer or sign out.",
+      "descriptionDE": "Dateien mit Kontrollkästchen auswählen (aktuelles Konto). Explorer neu öffnen oder abmelden.",
+      "category": "explorer",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "explorer",
+        "desktop"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'AutoCheckSelect' -Value 1 -Type DWord -Force",
+      "undoCommand": "Invoke-TGFRegistryChange -Id TGF-DESK-SELECT -Plan @(Get-TGFRegistryPlan $Tweak.ApplyCommand) -Undo",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'AutoCheckSelect' -EA SilentlyContinue).AutoCheckSelect -eq 1",
+      "confidence": "Medium",
+      "why": "Windows may override this preference through policy.",
+      "whyDE": "Eine Windows-Richtlinie kann die Einstellung übersteuern.",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-DESK-NAV",
+      "name": "Show all folders in the navigation pane",
+      "nameDE": "Alle Ordner im Navigationsbereich anzeigen",
+      "description": "Show all folders in the navigation pane for this account. Reopen Explorer or sign out.",
+      "descriptionDE": "Alle Ordner im Navigationsbereich anzeigen (aktuelles Konto). Explorer neu öffnen oder abmelden.",
+      "category": "explorer",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "explorer",
+        "desktop"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'NavPaneShowAllFolders' -Value 1 -Type DWord -Force",
+      "undoCommand": "Invoke-TGFRegistryChange -Id TGF-DESK-NAV -Plan @(Get-TGFRegistryPlan $Tweak.ApplyCommand) -Undo",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'NavPaneShowAllFolders' -EA SilentlyContinue).NavPaneShowAllFolders -eq 1",
+      "confidence": "Medium",
+      "why": "Windows may override this preference through policy.",
+      "whyDE": "Eine Windows-Richtlinie kann die Einstellung übersteuern.",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-DESK-CLOUD",
+      "name": "Hide sync provider notifications in Explorer",
+      "nameDE": "Hinweise von Synchronisierungsanbietern im Explorer ausblenden",
+      "description": "Hide sync provider notifications in Explorer for this account. Reopen Explorer or sign out.",
+      "descriptionDE": "Hinweise von Synchronisierungsanbietern im Explorer ausblenden (aktuelles Konto). Explorer neu öffnen oder abmelden.",
+      "category": "explorer",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "explorer",
+        "desktop"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'ShowSyncProviderNotifications' -Value 0 -Type DWord -Force",
+      "undoCommand": "Invoke-TGFRegistryChange -Id TGF-DESK-CLOUD -Plan @(Get-TGFRegistryPlan $Tweak.ApplyCommand) -Undo",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'ShowSyncProviderNotifications' -EA SilentlyContinue).ShowSyncProviderNotifications -eq 0",
+      "confidence": "Medium",
+      "why": "Windows may override this preference through policy.",
+      "whyDE": "Eine Windows-Richtlinie kann die Einstellung übersteuern.",
+      "beginnerSafe": true
+    },
+    {
+      "id": "TGF-DESK-RECENT",
+      "name": "Hide recently opened documents in Start and jump lists",
+      "nameDE": "Zuletzt geöffnete Dokumente im Startmenü und in Sprunglisten ausblenden",
+      "description": "Hide recently opened documents in Start and jump lists for this account. Reopen Explorer or sign out.",
+      "descriptionDE": "Zuletzt geöffnete Dokumente im Startmenü und in Sprunglisten ausblenden (aktuelles Konto). Explorer neu öffnen oder abmelden.",
+      "category": "explorer",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "explorer",
+        "desktop"
+      ],
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'Start_TrackDocs' -Value 0 -Type DWord -Force",
+      "undoCommand": "Invoke-TGFRegistryChange -Id TGF-DESK-RECENT -Plan @(Get-TGFRegistryPlan $Tweak.ApplyCommand) -Undo",
+      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'Start_TrackDocs' -EA SilentlyContinue).Start_TrackDocs -eq 0",
+      "confidence": "Medium",
+      "why": "Windows may override this preference through policy.",
+      "whyDE": "Eine Windows-Richtlinie kann die Einstellung übersteuern.",
+      "beginnerSafe": true
+    }
+  ]
+}

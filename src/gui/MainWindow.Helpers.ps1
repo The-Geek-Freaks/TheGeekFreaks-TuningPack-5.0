@@ -1,4 +1,4 @@
-#Requires -Version 5.1
+﻿#Requires -Version 5.1
 
 <#
 .SYNOPSIS
@@ -131,14 +131,14 @@ function Get-TGFThemeColors {
     
     if ($IsDarkMode) {
         return @{
-            PrimaryBg = "#0d0d0d"
-            SecondaryBg = "#1a1a1a"
-            CardBg = "#262626"
-            TextPrimary = "#ffffff"
-            TextSecondary = "#9ca3af"
-            BorderColor = "#333333"
-            AccentPurple = "#9333ea"
-            AccentGreen = "#22c55e"
+            PrimaryBg = "#131218"
+            SecondaryBg = "#201F29"
+            CardBg = "#262530"
+            TextPrimary = "#FAF9FF"
+            TextSecondary = "#CDCBD8"
+            BorderColor = "#3B3848"
+            AccentPurple = "#BDA8FF"
+            AccentGreen = "#66CEF8"
             AccentBlue = "#3b82f6"
             AccentRed = "#ef4444"
             AccentYellow = "#facc15"

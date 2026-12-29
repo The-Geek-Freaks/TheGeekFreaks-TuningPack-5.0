@@ -1,0 +1,29 @@
+{
+  "id": "GameClips",
+  "name": "Gaming & Clips",
+  "nameDE": "Gaming & Clips",
+  "description": "For Windows 11. Hides the mouse cursor in supported Game Bar clips and hides app badges. Enables Game Mode and silences notification sounds.",
+  "descriptionDE": "Für Windows 11. Blendet den Mauszeiger bei unterstützten Xbox-Spielclips sowie App-Abzeichen aus, reduziert Hinweistöne und aktiviert den Spielmodus. Die Aufnahme bleibt separat steuerbar.",
+  "category": "gaming",
+  "riskLevel": "Safe",
+  "targetAudience": "pro",
+  "estimatedTime": "< 1 min",
+  "requiresReboot": false,
+  "author": "TheGeekFreaks",
+  "version": "5.0.0",
+  "tweaks": [
+    "TGF-FPS-001",
+    "TGF-PLAY-CURSOR",
+    "TGF-52-BADGES",
+    "TGF-NOT-003"
+  ],
+  "excludedTweaks": [],
+  "preApplyChecks": [
+    "isAdmin"
+  ],
+  "postApplyActions": [],
+  "tags": [
+    "gaming",
+    "capture"
+  ]
+}

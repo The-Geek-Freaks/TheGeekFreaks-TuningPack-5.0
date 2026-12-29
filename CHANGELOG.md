@@ -1,9 +1,94 @@
 # Changelog
 
-All notable changes to TGF Tuning Pack 5.0 will be documented in this file.
+## TGF Tuning Pack 5.0 · 29.12.2026
 
-The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
-and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+- 50 Hauptkarten, ein gemeinsames Gaming-Center mit separaten Cyberpunk-Berichten und direkte Wege zu DNS, Messungen und Toplisten.
+- 22 DNS-Anbieterprofile, 25 Adapterprofile und ein TCP- und UDP-Labor mit 14 einzeln prüfbaren Optionen. Windows und der jeweilige Treiber bestimmen die Verfügbarkeit.
+- Community-Listen für System, CPU, DNS und Profile. Geteilte Einstellungen lassen sich lokal prüfen und als TGF-Profil speichern. Die App sichert den Löschschlüssel vor der Übertragung.
+- Software-Rendering erhält keine GPU-Punktzahl. Für Systeme ohne Hardware-GPU gibt es eine CPU-Teilwertung.
+- WinGet prüft erforderliche Abhängigkeiten und installiert fehlende Laufzeiten vor dem App Installer.
+- Die Tweak-Prüfung zeigt 65 bisher gesperrte Alteinträge. Für 58 gibt es zustandsabhängige Einzelaktionen oder Alternativen, für sieben eine Diagnose. Zugänge befinden sich im Dashboard, im Tweak-Katalog und in den Steckbriefen.
+- Neue Varianten für Widgets, den OneDrive-Client, OneSyncSvc, die Neuinstallation von Edge und OneDrive sowie die Bereitstellung von Copilot und Microsoft 365.
+- Rücknehmbare Ordnersicherung für Razer und Logitech, gezielte Lesesperre für Store-Kataloge und zusätzliche lokale CTT-Profilvariante.
+- Der NFS-Neustart berücksichtigt den Redirector-Treiber. Der Update-Reparaturlauf prüft die Dienstzustände und meldet das Ergebnis der anschließenden Updatesuche separat.
+
+- Dashboard im Stil der Tuning-Pack-Seite mit horizontaler Navigation, Systemkarten, Live-Messwerten und Schnellaktionen. Gemeinsame Bedienelemente für die Werkzeugfenster und angepasste klassische Dialoge.
+- Drei einzeln rücknehmbare Paint-Richtlinien sowie Prüfungen für Update-Verlauf, Neustartbedarf und WinHTTP-Proxy.
+- NFS-Rücknahme prüft die gesicherte Auswahl. Die Edge-Deinstallation berücksichtigt Windows-Sperren und prüft beim direkten Microsoft-Setup zusätzlich den Programmpfad.
+- Vergleichsfilter für 20 WinUtil-Funktionen mit eigenen Hinweisen und zur gewählten Option passender Rücknahme.
+- Erweiterte Adapter- und Teredo-Optionen, Energieplan-Export vor dem globalen Reset, Update-Reparaturen und NFS-Abfrage.
+- Signierte Herstellerdateien rücknehmbar sichern, optionale endgültige Temp-Bereinigung und DISM mit eigener Bestätigung.
+- CTT-Profil für PowerShell 7 als geprüfter Offline-Stand, Widgets und KI separat für alle Konten, Statistikfilter und verbesserte Softwareprüfung.
+
+## TGF Tuning Pack 5.0 · 28.12.2026
+
+Diese Ausgabe vereint die bisherigen Entwicklungsschritte unter dem Produktnamen **5.0**. Die früheren Bezeichnungen 5.1 und 5.2 bleiben weiter unten als Entwicklungshistorie erhalten. Katalogkennungen und Journalnamen bleiben kompatibel.
+
+- Eigene Ansicht für 120 WinUtil-Einzelaktionen. Der PC-Umzug öffnet die ausgewählte Funktion. Vorschau, Bestätigung und Rücknahme sind getrennt.
+- Ergänzt um die drei AppX-Bereiche, elf DNS-Optionen, Explorer-Ansichtstausch, erweiterte Dienstsicherungen, ACL-Rücknahme und den gezielten NumLock-Zugriff für die Windows-Anmeldung.
+- Neuer Einstieg **Einfach starten** mit fünf Schritten, zwölf Profilen, eigener Rücknahme und getrenntem Diagnoseweg bei Abstürzen. Direkter Start mit `-Guide`.
+- Sieben App-Profile in der Warteschlange und im Offline-Konfigurator. Vorschau, Auswahl und Filter für bereits erkannte Installationen.
+- Vier WinUtil-Vorlagen, ältere gruppierte Exporte und einzeln bestätigte App-Auswahl für das aktuelle Konto. 62 Verweise auf passende Werkzeuge und Systemansichten im PC-Umzug.
+- Vergleiche für acht Dienste, Vorschau für temporäre Dateien und Prüfung neuer Wiederherstellungspunkte. Neue Updateoptionen für Treiber, Nutzungszeiten und 365 Tage.
+- Im Windows-Abbild kann das geprüfte TGF-Paket zusammen mit dem Setup-Plan hinterlegt werden. `-OpenPlan` lädt den Plan zur Prüfung.
+- Rust-Kern für Registry-Zugriffe, Rücklesekontrolle, Live-Messwerte und Framezeitstatistik. Neuer CSV-Import und JSON-Abfrage über `-NativeStatus`.
+- Überarbeitete Startseite mit CPU-Verlauf, RAM, Systemlaufwerk und pausierbarer Messung. VM-Vergleich mit zwei Statuskarten. Lokaler Konfigurationstransfer als Text.
+- RegBack-Ansicht und NFS-Clientkomponenten, OpenSSH-Status, WinGet-Bestandsabfrage und explizite Übernahme passender Teilziele aus WinUtil.
+- Mehrfach genannte Registry-Ziele werden vor dem Schreiben zusammengefasst. Abweichende Werte und alte Sicherungen mit unklarer Zuordnung werden nicht überschrieben.
+- Mehrwortsuche, Favoriten, Adminfilter und 30 Windows-Schnellzugriffe. Der Tweak-Steckbrief vergleicht zwei Windows-Systeme inklusive Build und Prüfgrund.
+- 12 Richtlinien für Windows, Edge und Brave. Erweiterte Rücknahme für Registry, Energiepläne und einzeln erkannte geplante Aufgaben. Rechte und Stoppfähigkeit laufender Dienste werden vorab geprüft.
+- WinUtil-Import für bekannte Apps, exakt zugeordnete Registry- und Feature-Auswahlen. WinGet-Inventar, Updatefilter, kontrollierte Deinstallation und AppX-Neuregistrierung.
+- Windows-Setup mit optionaler Antwortdatei und 16 Features. Zeitdienst, WinGet-Diagnose und zusätzliche Reparaturwege.
+- Neue WPF-Übersicht mit 44 Werkzeugen, Stichwortsuche und Modulstart.
+- Lokaler Konfigurator, Vorschau und SHA-256-gebundene Anwendung über Setup-Plan und Konsole.
+- Windows-ISO mit Editionsauswahl, Windows-Features, AppX-Prüfung, Update-Profile und vollständige Zuordnung der 241 App-Einträge aus WinUtil 26.12.13.
+- Nutzungsberater, übertragbare Explorer-Einstellungen beim PC-Umzug, Systemvergleich, Sandbox-Dateien und prüfbare VM-Ergebnisse in den Steckbriefen.
+- Sechs Varianten geschützter Taskleistenwerte führen zur Windows-Einstellung. Die Konsole trennt beim Anwenden eines Plans Protokoll und JSON.
+- 1.694 Katalogkennungen, Qualitätsangaben, gebündelte Dubletten, Sperren für irreführende Aktionen und Auswahl der letzten Sitzung zur Rücknahme.
+- Spielprofile und temporärer Boost, Hardware-, Display- und Eingabediagnose, Netzwerk-, Energie- und Autostartwerkzeuge.
+- Studio Doctor, Audio- und App-Profile, 3D-Messung, Praxistests, Framezeitspitzen, A/B/A-Test und lokaler Community-Vergleich.
+
+- DNS-Benchmark mit Adaptervergleich, Haupt- und Ersatzservern, A und AAAA, Windows-Kontrolle und lokalem Berichtimport.
+- Zusätzliche Windows-Optionen, Frame-Budget im Spielprofil, Laufwerkszähler, verbesserte direkte I/O-Tests und kurzer Aufnahmetest im Zielordner.
+- Sicherung der Audiopegel vor dem Laden eines Profils unter Windows PowerShell 5.1 korrigiert.
+
+- Gaming-Check, lesender Stabilitätsverlauf, neue Profile für Sprachchat und Clips, sieben zusätzliche Windows-Anleitungen und ein neuer Game-Bar-Schalter.
+- Spielberichte mit Ziel-FPS, Budgetüberschreitungen und Offlinevergleich. Sechs einzeln rücknehmbare Grafikoptionen für Cyberpunk 2077. Keine automatische Spielausführung.
+- Korrekturen für Profillisten, Prozesspriorität und die temporäre Zuordnung physischer Kerne. Eine bereits hohe Priorität wird nicht herabgesetzt.
+
+- 16 einzeln rücknehmbare Windows-Optionen, 13 zusätzliche Benutzerrichtlinien und zwei Anleitungen für die neue Start- und Taskleistenansicht.
+- Neue Quellennachweise und Sperren für weitere 40 Kennungen mit ungenutzten MMCSS-Werten, Boot-Debugschaltern und pauschalen Effektmasken.
+- VRR-Rechner, OBS-Auswertung auch bei Angaben mit Gesamtzahl, erweiterte Adapterdiagnose und Prüfung der Adapteridentität vor dem Anwenden.
+
+- Neue Paketwarteschlange und Offline-PC-Umzug mit WinUtil-Zuordnung. Die Paketmetadaten stammen zum Teil aus WinUtil 26.12.13 unter [MIT-Lizenz](docs/WinUtil-LICENSE.txt).
+- Änderungswächter, Konfliktschutz für die Registry-Rücknahme und ein gemeinsamer Dialog für DISM, SFC und die Windows-Problembehandlung.
+- Neun zusätzliche Katalogziele und eigene Werkzeuge für 21 Terminaloptionen, acht Eingabewerte, sechs Energieoptionen und fünf Ereignisklänge.
+
+## Entwicklungshistorie
+
+## [5.2.0] - 2026-12-28
+
+- 44 new registry choices and four starter profiles. Build and edition filtering, cross-category selection import/export and quick access to Windows settings.
+- Read-only diagnostics include devices, volume health, routes, MTU and DNS. A separate opt-in network test measures round trips, jitter and packet loss.
+- Benchmark schema 5 introduces bounded component indices, series of 1, 3 or 5 runs, optional warm-up, worker count, method and hardware validation, distribution summaries and a shareable JSON export.
+- Offline PresentMon and CapFrameX frame-time analysis compares two captures with matching application and metric.
+- Serialized changes, cross-session target checks and recoverable registry and service snapshots after failed journal writes.
+
+## [5.1.0] - 2026-12-28
+
+- Portable single-file starter with a verified local extraction and a separate ZIP distribution.
+- A non-elevated start window supports cross-category selection and a second check before applying or restoring the selection.
+- Service state snapshots, separate 5.1 journal, legacy history protection and refusal of conflicting targets.
+- Hardware Direct3D 11 compute benchmark, schema 4. Partial results are flagged. The new comparison rejects incompatible measurements.
+- Explicit plug-in consent, script signature checks and disabled-by-default installation.
+
+- Read-only profile previews, JSON output and offline catalog checks in both launchers.
+- Unique catalog IDs, legacy ID lookup, 5 Explorer preferences, 9 curated profiles and a shorter wizard.
+- Explicit WPF selection and confirmation, custom profiles from selections, status and history based on successful journal entries.
+- Value snapshots for supported registry changes, classic TGF mouse curves and previous power plan restoration.
+- DNS queries with provider-specific addresses and physical default-route selection. Network tuning is no longer an automatic side effect of the starter profile.
+- Experimental bulk actions now open a review. Authenticated API writes require a separately configured credential.
+- Local Windows build. Elevated live system changes, third-party installers and authenticated online writes require separate validation.
 
 ## [5.0.3] - 2026-01-29
 

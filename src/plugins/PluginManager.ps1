@@ -90,7 +90,7 @@ function Get-InstalledPlugins {
             
             if (Test-Path $manifestPath) {
                 try {
-                    $manifest = Get-Content $manifestPath -Raw | ConvertFrom-Json
+                    $manifest = Get-Content -LiteralPath $manifestPath -Raw -Encoding UTF8 -ErrorAction Stop | ConvertFrom-Json -ErrorAction Stop
                     
                     $plugin = [TGFPlugin]@{
                         Id = $manifest.id
@@ -190,72 +190,44 @@ function Get-AvailablePlugins {
 
 # Install a plugin from CDN
 function Install-TGFPlugin {
-    param(
-        [Parameter(Mandatory)]
-        [string]$PluginId,
-        
-        [switch]$Force
-    )
-    
-    $installedPath = Join-Path $script:PluginConfig.InstalledPath $PluginId
-    
-    # Check if already installed
-    if ((Test-Path $installedPath) -and -not $Force) {
-        Write-Warning "Plugin '$PluginId' is already installed. Use -Force to reinstall."
-        return @{ Success = $false; Reason = "AlreadyInstalled" }
-    }
-    
+    param([Parameter(Mandatory)][string]$PluginId, [switch]$Force)
+    if ($PluginId -notmatch '^[A-Za-z0-9][A-Za-z0-9_-]*$') { return @{ Success = $false; Reason = 'InvalidId' } }
+    $destination = Join-Path $script:PluginConfig.InstalledPath $PluginId
+    if (Test-Path -LiteralPath $destination) { return @{ Success = $false; Reason = 'AlreadyInstalled'; Message = 'Existing plugin was kept.' } }
+    $zip = Join-Path $script:PluginConfig.CachePath ([guid]::NewGuid().ToString() + '.zip')
+    $stage = Join-Path $script:PluginConfig.CachePath ([guid]::NewGuid().ToString())
     try {
-        # Get plugin info from index
         $index = Get-AvailablePlugins
-        $pluginInfo = $index.plugins | Where-Object { $_.id -eq $PluginId }
-        
-        if (-not $pluginInfo) {
-            return @{ Success = $false; Reason = "NotFound"; Message = "Plugin not found in index" }
-        }
-        
-        Write-Host "[*] Installing plugin: $($pluginInfo.name) v$($pluginInfo.version)..." -ForegroundColor Cyan
-        
-        # Download plugin
-        $downloadUrl = $pluginInfo.downloadUrl
-        $tempZip = Join-Path $script:PluginConfig.CachePath "$PluginId.zip"
-        
-        Invoke-WebRequest -Uri $downloadUrl -OutFile $tempZip -TimeoutSec 60
-        
-        # Extract
-        if (Test-Path $installedPath) {
-            Remove-Item $installedPath -Recurse -Force
-        }
-        
-        Expand-Archive -Path $tempZip -DestinationPath $installedPath -Force
-        
-        # Update manifest with install info
-        $manifestPath = Join-Path $installedPath "plugin.json"
-        if (Test-Path $manifestPath) {
-            $manifest = Get-Content $manifestPath -Raw | ConvertFrom-Json
-            $manifest | Add-Member -NotePropertyName "installedDate" -NotePropertyValue (Get-Date).ToString("o") -Force
-            $manifest | Add-Member -NotePropertyName "enabled" -NotePropertyValue $true -Force
-            $manifest | ConvertTo-Json -Depth 10 | Set-Content $manifestPath -Encoding UTF8
-        }
-        
-        # Cleanup
-        Remove-Item $tempZip -Force -ErrorAction SilentlyContinue
-        
-        Write-Host "[+] Plugin installed successfully!" -ForegroundColor Green
-        
-        return @{
-            Success = $true
-            PluginId = $PluginId
-            Version = $pluginInfo.version
-            Path = $installedPath
-        }
-    }
-    catch {
-        Write-Error "Failed to install plugin: $($_.Exception.Message)"
-        return @{ Success = $false; Reason = "InstallFailed"; Message = $_.Exception.Message }
+        $info = @($index.plugins | Where-Object { $_.id -eq $PluginId })
+        if ($info.Count -ne 1) { throw 'Plugin not found or duplicated in index.' }
+        $uri = $null
+        if (-not [uri]::TryCreate([string]$info[0].downloadUrl, [UriKind]::Absolute, [ref]$uri) -or $uri.Scheme -ne 'https') { throw 'Plugin download URL is missing or is not HTTPS.' }
+        Invoke-WebRequest -UseBasicParsing -Uri $uri.AbsoluteUri -OutFile $zip -TimeoutSec 60 -ErrorAction Stop
+        Add-Type -AssemblyName System.IO.Compression.FileSystem
+        $archive = [System.IO.Compression.ZipFile]::OpenRead($zip)
+        try {
+            foreach ($entry in $archive.Entries) {
+                $name = $entry.FullName.Replace('\','/')
+                if ($name.StartsWith('/') -or $name -match '(^|/)\.\.(/|$)' -or $name -match '(^|/)[^/]*:') { throw 'Unsafe path in plugin archive.' }
+            }
+        } finally { $archive.Dispose() }
+        Expand-Archive -LiteralPath $zip -DestinationPath $stage -ErrorAction Stop
+        $verification = Test-PluginSignature -PluginPath $stage
+        if (-not $verification.Valid) { throw "Plugin verification failed: $($verification.Reason) $($verification.Status)" }
+        $manifestPath = Join-Path $stage 'plugin.json'
+        $manifest = Get-Content -LiteralPath $manifestPath -Raw -ErrorAction Stop | ConvertFrom-Json -ErrorAction Stop
+        if ($manifest.id -ne $PluginId) { throw 'Plugin ID does not match the requested ID.' }
+        $manifest | Add-Member -NotePropertyName enabled -NotePropertyValue $false -Force
+        $manifest | Add-Member -NotePropertyName installedDate -NotePropertyValue (Get-Date).ToString('o') -Force
+        $manifest | ConvertTo-Json -Depth 20 | Set-Content -LiteralPath $manifestPath -Encoding UTF8 -ErrorAction Stop
+        Move-Item -LiteralPath $stage -Destination $destination -ErrorAction Stop
+        return @{ Success = $true; PluginId = $PluginId; Path = $destination; Message = 'Installed disabled. Explicit execution consent is required.' }
+    } catch { return @{ Success = $false; Reason = 'InstallFailed'; Message = $_.Exception.Message } }
+    finally {
+        if (Test-Path -LiteralPath $zip) { Remove-Item -LiteralPath $zip -Force -ErrorAction SilentlyContinue }
+        if (Test-Path -LiteralPath $stage) { Remove-Item -LiteralPath $stage -Recurse -Force -ErrorAction SilentlyContinue }
     }
 }
-
 # Uninstall a plugin
 function Uninstall-TGFPlugin {
     param(
@@ -263,6 +235,7 @@ function Uninstall-TGFPlugin {
         [string]$PluginId
     )
     
+    if ($PluginId -notmatch '^[A-Za-z0-9][A-Za-z0-9_-]*$') { throw 'Invalid plugin ID' }
     $installedPath = Join-Path $script:PluginConfig.InstalledPath $PluginId
     
     if (-not (Test-Path $installedPath)) {
@@ -291,6 +264,7 @@ function Set-TGFPluginState {
         [bool]$Enabled
     )
     
+    if ($PluginId -notmatch '^[A-Za-z0-9][A-Za-z0-9_-]*$') { throw 'Invalid plugin ID' }
     $installedPath = Join-Path $script:PluginConfig.InstalledPath $PluginId
     $manifestPath = Join-Path $installedPath "plugin.json"
     
@@ -299,9 +273,10 @@ function Set-TGFPluginState {
     }
     
     try {
-        $manifest = Get-Content $manifestPath -Raw | ConvertFrom-Json
-        $manifest.enabled = $Enabled
-        $manifest | ConvertTo-Json -Depth 10 | Set-Content $manifestPath -Encoding UTF8
+        $manifest = Get-Content -LiteralPath $manifestPath -Raw -Encoding UTF8 -ErrorAction Stop | ConvertFrom-Json -ErrorAction Stop
+        $manifest | Add-Member -NotePropertyName enabled -NotePropertyValue $Enabled -Force
+        $manifest | ConvertTo-Json -Depth 20 | Set-Content -LiteralPath $manifestPath -Encoding UTF8 -ErrorAction Stop
+        if (-not $Enabled) { $script:LoadedPlugins.Remove($PluginId) }
         
         $state = if ($Enabled) { "enabled" } else { "disabled" }
         Write-Host "[+] Plugin '$PluginId' $state." -ForegroundColor Green
@@ -320,6 +295,7 @@ function Get-PluginTweaks {
         [string]$PluginId
     )
     
+    if ($PluginId -notmatch '^[A-Za-z0-9][A-Za-z0-9_-]*$') { throw 'Invalid plugin ID' }
     $installedPath = Join-Path $script:PluginConfig.InstalledPath $PluginId
     $manifestPath = Join-Path $installedPath "plugin.json"
     
@@ -328,12 +304,13 @@ function Get-PluginTweaks {
     }
     
     try {
-        $manifest = Get-Content $manifestPath -Raw | ConvertFrom-Json
+        $manifest = Get-Content -LiteralPath $manifestPath -Raw -Encoding UTF8 -ErrorAction Stop | ConvertFrom-Json -ErrorAction Stop
         
         if ($manifest.enabled -eq $false) {
             return @()
         }
         
+        if (-not $script:LoadedPlugins.ContainsKey($PluginId)) { return @() }
         return $manifest.tweaks
     }
     catch {
@@ -366,35 +343,24 @@ function Get-PluginUpdates {
 
 # Verify plugin signature (placeholder for future implementation)
 function Test-PluginSignature {
-    param(
-        [Parameter(Mandatory)]
-        [string]$PluginPath
-    )
-    
-    # TODO: Implement plugin signature verification
-    # For now, just check if manifest exists and is valid JSON
-    
-    $manifestPath = Join-Path $PluginPath "plugin.json"
-    
-    if (-not (Test-Path $manifestPath)) {
-        return @{ Valid = $false; Reason = "NoManifest" }
-    }
-    
+    param([Parameter(Mandatory)][string]$PluginPath)
     try {
-        $manifest = Get-Content $manifestPath -Raw | ConvertFrom-Json
-        
-        # Basic validation
-        if (-not $manifest.id -or -not $manifest.name -or -not $manifest.version) {
-            return @{ Valid = $false; Reason = "InvalidManifest" }
+        $manifestPath = Join-Path $PluginPath 'plugin.json'
+        if (-not (Test-Path -LiteralPath $manifestPath -PathType Leaf)) { return @{ Valid = $false; Reason = 'NoManifest' } }
+        $manifest = Get-Content -LiteralPath $manifestPath -Raw -ErrorAction Stop | ConvertFrom-Json -ErrorAction Stop
+        if (-not $manifest.id -or -not $manifest.name -or -not $manifest.version) { return @{ Valid = $false; Reason = 'InvalidManifest' } }
+        $scripts = @(Get-ChildItem -LiteralPath $PluginPath -File -Recurse -ErrorAction Stop | Where-Object { $_.Extension -in @('.ps1', '.psm1', '.psd1') })
+        if (-not $scripts.Count) { return @{ Valid = $false; Reason = 'NoScript'; Message = 'No signed script found.' } }
+        $unsigned = $null
+        foreach ($scriptFile in $scripts) {
+            $signature = Get-AuthenticodeSignature -LiteralPath $scriptFile.FullName -ErrorAction Stop
+            if ($signature.Status -eq 'NotSigned') { $unsigned = $scriptFile.FullName; continue }
+            if ($signature.Status -ne 'Valid') { return @{ Valid = $false; Reason = 'InvalidSignature'; Status = [string]$signature.Status; Path = $scriptFile.FullName } }
         }
-        
-        return @{ Valid = $true; Verified = $manifest.verified; Official = $manifest.official }
-    }
-    catch {
-        return @{ Valid = $false; Reason = "ParseError"; Message = $_.Exception.Message }
-    }
+        if ($unsigned) { return @{ Valid = $false; Reason = 'InvalidSignature'; Status = 'NotSigned'; Path = $unsigned } }
+        return @{ Valid = $true; Verified = $true; Official = $false }
+    } catch { return @{ Valid = $false; Reason = 'VerificationError'; Message = $_.Exception.Message } }
 }
-
 # Create a new plugin template
 function New-TGFPluginTemplate {
     param(
@@ -506,9 +472,14 @@ function Import-TGFPlugin {
     #>
     param(
         [Parameter(Mandatory)]
-        [string]$PluginId
+        [string]$PluginId,
+        [switch]$AllowUnsignedLocal,
+        [switch]$ConfirmExecution
     )
     
+    if (-not $ConfirmExecution) { return @{ Success = $false; Error = "Explicit execution consent required" } }
+    if ($PluginId -notmatch '^[A-Za-z0-9][A-Za-z0-9_-]*$') { return @{ Success = $false; Error = "Invalid plugin ID" } }
+    if ($PluginId -notmatch '^[A-Za-z0-9][A-Za-z0-9_-]*$') { throw 'Invalid plugin ID' }
     $installedPath = Join-Path $script:PluginConfig.InstalledPath $PluginId
     $manifestPath = Join-Path $installedPath "plugin.json"
     $mainScript = Join-Path $installedPath "main.ps1"
@@ -518,12 +489,19 @@ function Import-TGFPlugin {
     }
     
     try {
-        $manifest = Get-Content $manifestPath -Raw | ConvertFrom-Json
+        $manifest = Get-Content -LiteralPath $manifestPath -Raw -Encoding UTF8 -ErrorAction Stop | ConvertFrom-Json -ErrorAction Stop
         
         if ($manifest.enabled -eq $false) {
             return @{ Success = $false; Error = "Plugin is disabled" }
         }
         
+        if ($PluginId -notmatch '^[A-Za-z0-9][A-Za-z0-9_-]*$' -or $manifest.id -ne $PluginId) { return @{ Success = $false; Error = 'Invalid plugin ID' } }
+        $verification = Test-PluginSignature -PluginPath $installedPath
+        if (-not $verification.Valid) {
+            if (-not $AllowUnsignedLocal -or $verification.Reason -ne 'InvalidSignature' -or $verification.Status -ne 'NotSigned') {
+                return @{ Success = $false; Error = "Plugin verification failed: $($verification.Reason) $($verification.Status)" }
+            }
+        }
         # Check if main.ps1 exists (for mod-like plugins)
         $hasMainScript = Test-Path $mainScript
         
@@ -546,10 +524,11 @@ function Import-TGFPlugin {
                 # Store script block for later execution
                 $pluginInstance.ScriptBlock = $pluginScope
                 $pluginInstance.ScriptPath = $mainScript
+                $pluginInstance.ScriptHash = (Get-FileHash -LiteralPath $mainScript -Algorithm SHA256 -ErrorAction Stop).Hash
                 
                 # Try to get plugin info (actions, etc.)
                 Push-Location $installedPath
-                . $mainScript
+                $null = . $mainScript
                 
                 if (Get-Command "Get-PluginInfo" -ErrorAction SilentlyContinue) {
                     $info = Get-PluginInfo
@@ -560,13 +539,14 @@ function Import-TGFPlugin {
                 if (Get-Command "Initialize-Plugin" -ErrorAction SilentlyContinue) {
                     $initResult = Initialize-Plugin
                     $pluginInstance.Initialized = $initResult.Success -eq $true
+                    if (-not $pluginInstance.Initialized) { throw "Plugin initialization failed" }
                 }
                 
                 Pop-Location
             } catch {
                 Pop-Location
                 Write-Warning "Plugin initialization failed: $_"
-                $pluginInstance.InitError = $_.Exception.Message
+                return @{ Success = $false; Error = "Plugin initialization failed: $($_.Exception.Message)" }
             }
         }
         
@@ -618,9 +598,10 @@ function Invoke-TGFPluginAction {
         return @{ Success = $false; Error = "Plugin has no main.ps1 - tweaks only" }
     }
     
+    if ((Get-FileHash -LiteralPath $plugin.ScriptPath -Algorithm SHA256 -ErrorAction Stop).Hash -ne $plugin.ScriptHash) { return @{ Success = $false; Error = "Plugin script changed after consent. Reload and verify it." } }
     try {
         Push-Location $plugin.Path
-        . $plugin.ScriptPath
+        $null = . $plugin.ScriptPath
         
         $params = $Parameters.Clone()
         $params['Action'] = $Action
@@ -661,9 +642,10 @@ function Get-TGFPluginUI {
     
     if (-not $plugin.HasMainScript) { return $null }
     
+    if ((Get-FileHash -LiteralPath $plugin.ScriptPath -Algorithm SHA256 -ErrorAction Stop).Hash -ne $plugin.ScriptHash) { return @{ Success = $false; Error = "Plugin script changed after consent. Reload and verify it." } }
     try {
         Push-Location $plugin.Path
-        . $plugin.ScriptPath
+        $null = . $plugin.ScriptPath
         
         if (Get-Command "Get-PluginUI" -ErrorAction SilentlyContinue) {
             $ui = Get-PluginUI

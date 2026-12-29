@@ -1,4 +1,4 @@
-#Requires -Version 5.1
+﻿#Requires -Version 5.1
 
 <#
 .SYNOPSIS
@@ -98,6 +98,21 @@ function New-TGFProfileTemplate {
 }
 
 # ═══════════════════════════════════════════════════════════════════════════════
+function ConvertTo-TGFProfileHashtable {
+    param($Value)
+    if ($Value -is [System.Management.Automation.PSCustomObject]) {
+        $result = @{}
+        foreach ($property in $Value.PSObject.Properties) { $result[$property.Name] = ConvertTo-TGFProfileHashtable $property.Value }
+        return $result
+    }
+    if ($Value -is [array]) { return ,@($Value | ForEach-Object { ConvertTo-TGFProfileHashtable $_ }) }
+    return $Value
+}
+
+function ConvertFrom-TGFProfileJson {
+    param([Parameter(ValueFromPipeline = $true)][string]$Json)
+    process { ConvertTo-TGFProfileHashtable (ConvertFrom-Json -InputObject $Json -ErrorAction Stop) }
+}
 # ACTIVE PROFILE TRACKING
 # ═══════════════════════════════════════════════════════════════════════════════
 
@@ -111,7 +126,7 @@ function Get-TGFActiveProfile {
     
     if (Test-Path $script:ActiveProfilePath) {
         try {
-            return Get-Content $script:ActiveProfilePath -Raw | ConvertFrom-Json -AsHashtable
+            return Get-Content $script:ActiveProfilePath -Raw | ConvertFrom-TGFProfileJson
         } catch {
             Write-Warning "Failed to load active profile: $_"
         }
@@ -171,17 +186,9 @@ function Export-TGFProfile {
     $profileObj.descriptionDE = $Description
     
     try {
-        # Get applied tweaks from journal
-        $journalPath = Join-Path $env:LOCALAPPDATA "TGF5\journal.jsonl"
-        if (Test-Path $journalPath) {
-            $appliedTweaks = Get-Content $journalPath | ForEach-Object {
-                try { $_ | ConvertFrom-Json } catch { }
-            } | Where-Object { $_.Action -eq "Apply" -and $_.Success } | 
-            Select-Object -ExpandProperty TweakId -Unique
-            
-            $profileObj.tweaks = @($appliedTweaks)
-        }
-        
+        $profileObj.tweaks = @(Get-TGFAppliedTweaks)
+        if (-not $profileObj.tweaks.Count) { throw "Noch keine aktiven Tweaks zum Exportieren." }
+
         # Capture power plan
         $activePlan = powercfg /getactivescheme 2>$null
         if ($activePlan -match "GUID:\s*(\S+)") {
@@ -231,7 +238,7 @@ function Export-TGFProfile {
         if ($IncludeBenchmark) {
             $benchPath = Join-Path $env:LOCALAPPDATA "TGF5\benchmark_results.json"
             if (Test-Path $benchPath) {
-                $bench = Get-Content $benchPath -Raw | ConvertFrom-Json
+                $bench = Get-Content $benchPath -Raw -Encoding UTF8 | ConvertFrom-Json
                 $profileObj.benchmarkResults = @{
                     cpuScore = $bench.cpuScore
                     networkLatency = $bench.networkLatency
@@ -254,14 +261,14 @@ function Export-TGFProfile {
         # Set output path
         if (-not $OutputPath) {
             $safeName = $Name -replace '[^\w\-]', '_'
-            $OutputPath = Join-Path $script:CustomProfilesPath "$safeName.json"
+            $OutputPath = Join-Path $script:CustomProfilesPath "$($safeName)_$([Guid]::NewGuid().ToString("N").Substring(0,8)).json"
         }
         
         # Save profile
-        $profileObj | ConvertTo-Json -Depth 10 | Set-Content -Path $OutputPath -Encoding UTF8
+        $profileObj | ConvertTo-Json -Depth 10 | Set-Content -LiteralPath $OutputPath -Encoding UTF8 -ErrorAction Stop
         
         # Also set as active profile
-        Set-TGFActiveProfile -ProfileData $profileObj
+        $null = Set-TGFActiveProfile -ProfileData $profileObj
         
         return @{
             Success = $true
@@ -311,21 +318,35 @@ function Import-TGFProfile {
         $profileData = $null
         
         if ($Path -and (Test-Path $Path)) {
-            $profileData = Get-Content $Path -Raw | ConvertFrom-Json -AsHashtable
+            $profileData = Get-Content -LiteralPath $Path -Raw -Encoding UTF8 | ConvertFrom-TGFProfileJson
         } elseif ($JsonString) {
-            $profileData = $JsonString | ConvertFrom-Json -AsHashtable
+            $profileData = $JsonString | ConvertFrom-TGFProfileJson
         } else {
             throw "No valid profile source provided"
         }
         
+        if ($profileData.AppliedTweaks -and -not $profileData.tweaks) {
+            $profileData.tweaks = @($profileData.AppliedTweaks)
+            $profileData.name = 'TGF5 Legacy'
+        }
         # Validate profile structure
         if (-not $profileData.tweaks -or -not $profileData.name) {
             throw "Invalid profile format: missing required fields"
         }
         
+        $catalogIds = @{}
+        foreach ($tweak in Get-TGFTweakCatalog) { $catalogIds[$tweak.Id] = $true }
+        $duplicates = @{}
+        foreach ($id in $profileData.tweaks) {
+            if ($id -isnot [string] -or -not $catalogIds.ContainsKey($id) -or $duplicates.ContainsKey($id)) {
+                throw "Unknown or ambiguous tweak ID: $id"
+            }
+            $duplicates[$id] = $true
+        }
+
         # Save to custom profiles
         $safeName = $profileData.name -replace '[^\w\-]', '_'
-        $importPath = Join-Path $script:CustomProfilesPath "$safeName`_imported_$(Get-Date -Format 'yyyyMMdd').json"
+        $importPath = Join-Path $script:CustomProfilesPath "$safeName`_imported_$(Get-Date -Format 'yyyyMMdd_HHmmss_fff').json"
         
         # Update metadata
         $profileData.modifiedAt = (Get-Date).ToString("o")
@@ -333,7 +354,7 @@ function Import-TGFProfile {
             $profileData.id = "imported_$(Get-Date -Format 'yyyyMMddHHmmss')"
         }
         
-        $profileData | ConvertTo-Json -Depth 10 | Set-Content -Path $importPath -Encoding UTF8
+        $profileData | ConvertTo-Json -Depth 10 | Set-Content -LiteralPath $importPath -Encoding UTF8 -ErrorAction Stop
         
         $result = @{
             Success = $true
@@ -345,16 +366,18 @@ function Import-TGFProfile {
         
         # Apply if requested
         if ($Apply) {
+            Assert-TGFBatchTargets -Catalog @(Get-TGFTweakCatalog) -Ids $profileData.tweaks
             if ($CreateRestorePoint) {
-                New-TGFRestorePoint -Description "TGF5 Before Profile Import: $($profileData.name)"
+                $null = New-TGFRestorePoint -Description "TGF5 Before Profile Import: $($profileData.name)"
             }
             
             $applyResult = Invoke-TGFProfileFromData -ProfileData $profileData
             $result.Applied = $applyResult.Success
+            $result.Success = $applyResult.Success
             $result.ApplyResult = $applyResult
             
             if ($applyResult.Success) {
-                Set-TGFActiveProfile -Profile $profileData
+                Set-TGFActiveProfile -ProfileData $profileData | Out-Null
             }
         }
         
@@ -382,10 +405,29 @@ function Invoke-TGFProfileFromData {
     $successCount = 0
     $failCount = 0
     $skippedCount = 0
-    $catalog = Get-TGFTweakCatalog
-    
+    $index = @{}
+    $catalog = @(Get-TGFTweakCatalog)
+    foreach ($tweak in $catalog) { $index[$tweak.Id] = $tweak }
+    if (-not $ProfileData.tweaks.Count) { throw 'Empty tweak selection' }
+    $seen = @{}
+    $missingIds = @(foreach ($id in $ProfileData.tweaks) {
+        if ($id -isnot [string] -or -not $index.ContainsKey($id) -or $seen.ContainsKey($id)) { $id }
+        else { $seen[$id] = $true }
+    })
+    if ($missingIds.Count -gt 0) {
+        return @{ Success = $false; SuccessCount = 0; FailCount = 0; SkippedCount = $missingIds.Count; TotalTweaks = $ProfileData.tweaks.Count; MissingIds = $missingIds }
+    }
+
+    Assert-TGFBatchTargets -Catalog $catalog -Ids $ProfileData.tweaks
+    $compatibility = Get-TGFSystemCompatibility
+    if (-not $compatibility.Success) { throw 'Compatibility scan failed.' }
+    $TGFChangeSession = [guid]::NewGuid().ToString('N')
     foreach ($tweakId in $ProfileData.tweaks) {
-        $tweak = $catalog | Where-Object { $_.Id -eq $tweakId }
+        $tweak = $index[$tweakId]
+        if (-not (Test-TGFTweakCompatibility -TweakId $tweakId -CompatibilityResult $compatibility).Safe) {
+            $skippedCount++
+            continue
+        }
         
         if (-not $tweak) {
             $skippedCount++
@@ -393,7 +435,7 @@ function Invoke-TGFProfileFromData {
         }
         
         try {
-            $result = Invoke-TGFApply -Tweak $tweak -Silent
+            $result = Invoke-TGFApply -Tweak $tweak
             if ($result.Success) {
                 $successCount++
             } else {
@@ -404,21 +446,9 @@ function Invoke-TGFProfileFromData {
         }
     }
     
-    # Apply system settings if present
-    if ($ProfileData.systemSettings) {
-        # Apply power plan
-        if ($ProfileData.systemSettings.powerPlan) {
-            try {
-                powercfg /setactive $ProfileData.systemSettings.powerPlan 2>$null
-            } catch { }
-        }
-        
-        # Apply DNS (optional - prompt user)
-        # DNS application would require user confirmation in GUI
-    }
-    
+    # Exported machine-specific details are informational. Only catalog IDs are applied.
     return @{
-        Success = $failCount -eq 0
+        Success = ($failCount -eq 0 -and $skippedCount -eq 0)
         SuccessCount = $successCount
         FailCount = $failCount
         SkippedCount = $skippedCount
@@ -525,8 +555,8 @@ function New-TGFCustomProfile {
     
     # Save
     $safeName = $Name -replace '[^\w\-]', '_'
-    $path = Join-Path $script:CustomProfilesPath "$safeName.json"
-    $newProfile | ConvertTo-Json -Depth 10 | Set-Content -Path $path -Encoding UTF8
+    $path = Join-Path $script:CustomProfilesPath "$($safeName)_$([Guid]::NewGuid().ToString("N").Substring(0,8)).json"
+    $newProfile | ConvertTo-Json -Depth 10 | Set-Content -LiteralPath $path -Encoding UTF8 -ErrorAction Stop
     
     return @{
         Success = $true
@@ -552,17 +582,7 @@ function Get-TGFBenchmarkProfileData {
     $activeProfile = Get-TGFActiveProfile
     
     if (-not $activeProfile) {
-        # Build from current state
-        $journalPath = Join-Path $env:LOCALAPPDATA "TGF5\journal.jsonl"
-        $appliedTweaks = @()
-        
-        if (Test-Path $journalPath) {
-            $appliedTweaks = Get-Content $journalPath | ForEach-Object {
-                try { $_ | ConvertFrom-Json } catch { }
-            } | Where-Object { $_.Action -eq "Apply" -and $_.Success } | 
-            Select-Object -ExpandProperty TweakId -Unique
-        }
-        
+        $appliedTweaks = @(Get-TGFAppliedTweaks)
         $activeProfile = @{
             name = "Current System State"
             tweaks = @($appliedTweaks)

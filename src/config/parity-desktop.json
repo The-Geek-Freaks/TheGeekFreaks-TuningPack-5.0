@@ -1,0 +1,803 @@
+[
+  {
+    "key": "WPFTweaksActivity",
+    "title": "Aktivitätsverlauf",
+    "description": "Stops Windows from publishing or uploading user activities while preserving clipboard history.",
+    "partial": false,
+    "targets": [
+      {
+        "path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\System",
+        "name": "EnableActivityFeed",
+        "kind": "DWord",
+        "value": "1"
+      },
+      {
+        "path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\System",
+        "name": "PublishUserActivities",
+        "kind": "DWord",
+        "value": "0"
+      },
+      {
+        "path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\System",
+        "name": "UploadUserActivities",
+        "kind": "DWord",
+        "value": "0"
+      }
+    ]
+  },
+  {
+    "key": "WPFTweaksRevertStartMenu",
+    "title": "Startmenü-Variante",
+    "description": "Bring back the old Start Menu layout from before the gradual rollout of the new one in 25H2. On newer versions of Windows !!THIS TWEAK WILL NOT WORK!!",
+    "partial": false,
+    "targets": [
+      {
+        "path": "HKLM:\\SYSTEM\\ControlSet001\\Control\\FeatureManagement\\Overrides\\8\\3036241548",
+        "name": "EnabledState",
+        "kind": "DWord",
+        "value": "1"
+      }
+    ]
+  },
+  {
+    "key": "WPFTweaksDisableStoreSearch",
+    "title": "Store-Suche",
+    "description": "Blocks Store search catalogs and all new files directly in the Store LocalState folder. This may affect other Store functionality. Undo restores permissions saved by WinUtil; older restrictions without saved state are left unchanged.",
+    "partial": true,
+    "targets": []
+  },
+  {
+    "key": "WPFTweaksBraveDebloat",
+    "title": "Brave-Richtlinien",
+    "description": "Disables various annoyances like Brave Rewards, Leo AI, Crypto Wallet and VPN.",
+    "partial": false,
+    "targets": [
+      {
+        "path": "HKLM:\\SOFTWARE\\Policies\\BraveSoftware\\Brave",
+        "name": "BraveRewardsDisabled",
+        "kind": "DWord",
+        "value": "1"
+      },
+      {
+        "path": "HKLM:\\SOFTWARE\\Policies\\BraveSoftware\\Brave",
+        "name": "BraveWalletDisabled",
+        "kind": "DWord",
+        "value": "1"
+      },
+      {
+        "path": "HKLM:\\SOFTWARE\\Policies\\BraveSoftware\\Brave",
+        "name": "BraveVPNDisabled",
+        "kind": "DWord",
+        "value": "1"
+      },
+      {
+        "path": "HKLM:\\SOFTWARE\\Policies\\BraveSoftware\\Brave",
+        "name": "BraveAIChatEnabled",
+        "kind": "DWord",
+        "value": "0"
+      },
+      {
+        "path": "HKLM:\\SOFTWARE\\Policies\\BraveSoftware\\Brave",
+        "name": "BraveStatsPingEnabled",
+        "kind": "DWord",
+        "value": "0"
+      },
+      {
+        "path": "HKLM:\\SOFTWARE\\Policies\\BraveSoftware\\Brave",
+        "name": "BraveNewsDisabled",
+        "kind": "DWord",
+        "value": "1"
+      },
+      {
+        "path": "HKLM:\\SOFTWARE\\Policies\\BraveSoftware\\Brave",
+        "name": "BraveTalkDisabled",
+        "kind": "DWord",
+        "value": "1"
+      },
+      {
+        "path": "HKLM:\\SOFTWARE\\Policies\\BraveSoftware\\Brave",
+        "name": "TorDisabled",
+        "kind": "DWord",
+        "value": "1"
+      },
+      {
+        "path": "HKLM:\\SOFTWARE\\Policies\\BraveSoftware\\Brave",
+        "name": "BraveP3AEnabled",
+        "kind": "DWord",
+        "value": "0"
+      },
+      {
+        "path": "HKLM:\\SOFTWARE\\Policies\\BraveSoftware\\Brave",
+        "name": "UrlKeyedAnonymizedDataCollectionEnabled",
+        "kind": "DWord",
+        "value": "0"
+      },
+      {
+        "path": "HKLM:\\SOFTWARE\\Policies\\BraveSoftware\\Brave",
+        "name": "SafeBrowsingExtendedReportingEnabled",
+        "kind": "DWord",
+        "value": "0"
+      },
+      {
+        "path": "HKLM:\\SOFTWARE\\Policies\\BraveSoftware\\Brave",
+        "name": "MetricsReportingEnabled",
+        "kind": "DWord",
+        "value": "0"
+      }
+    ]
+  },
+  {
+    "key": "WPFTweaksEdgeDebloat",
+    "title": "Edge-Richtlinien",
+    "description": "Disables various telemetry options, popups, and other annoyances in Edge.",
+    "partial": false,
+    "targets": [
+      {
+        "path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\EdgeUpdate",
+        "name": "CreateDesktopShortcutDefault",
+        "kind": "DWord",
+        "value": "0"
+      },
+      {
+        "path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Edge",
+        "name": "PersonalizationReportingEnabled",
+        "kind": "DWord",
+        "value": "0"
+      },
+      {
+        "path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Edge\\ExtensionInstallBlocklist",
+        "name": "1",
+        "kind": "String",
+        "value": "ofefcgjbeghpigppfmkologfjadafddi"
+      },
+      {
+        "path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Edge",
+        "name": "ShowRecommendationsEnabled",
+        "kind": "DWord",
+        "value": "0"
+      },
+      {
+        "path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Edge",
+        "name": "HideFirstRunExperience",
+        "kind": "DWord",
+        "value": "1"
+      },
+      {
+        "path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Edge",
+        "name": "UserFeedbackAllowed",
+        "kind": "DWord",
+        "value": "0"
+      },
+      {
+        "path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Edge",
+        "name": "ConfigureDoNotTrack",
+        "kind": "DWord",
+        "value": "1"
+      },
+      {
+        "path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Edge",
+        "name": "AlternateErrorPagesEnabled",
+        "kind": "DWord",
+        "value": "0"
+      },
+      {
+        "path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Edge",
+        "name": "EdgeCollectionsEnabled",
+        "kind": "DWord",
+        "value": "0"
+      },
+      {
+        "path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Edge",
+        "name": "EdgeShoppingAssistantEnabled",
+        "kind": "DWord",
+        "value": "0"
+      },
+      {
+        "path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Edge",
+        "name": "MicrosoftEdgeInsiderPromotionEnabled",
+        "kind": "DWord",
+        "value": "0"
+      },
+      {
+        "path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Edge",
+        "name": "ShowMicrosoftRewards",
+        "kind": "DWord",
+        "value": "0"
+      },
+      {
+        "path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Edge",
+        "name": "WebWidgetAllowed",
+        "kind": "DWord",
+        "value": "0"
+      },
+      {
+        "path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Edge",
+        "name": "DiagnosticData",
+        "kind": "DWord",
+        "value": "0"
+      },
+      {
+        "path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Edge",
+        "name": "EdgeAssetDeliveryServiceEnabled",
+        "kind": "DWord",
+        "value": "0"
+      },
+      {
+        "path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Edge",
+        "name": "WalletDonationEnabled",
+        "kind": "DWord",
+        "value": "0"
+      },
+      {
+        "path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Edge",
+        "name": "DefaultBrowserSettingsCampaignEnabled",
+        "kind": "DWord",
+        "value": "0"
+      }
+    ]
+  },
+  {
+    "key": "WPFTweaksUTC",
+    "title": "Hardwareuhr in UTC",
+    "description": "Essential for computers that are dual booting. Fixes the time sync with Linux systems.",
+    "partial": false,
+    "targets": [
+      {
+        "path": "HKLM:\\SYSTEM\\CurrentControlSet\\Control\\TimeZoneInformation",
+        "name": "RealTimeIsUniversal",
+        "kind": "QWord",
+        "value": "1"
+      }
+    ]
+  },
+  {
+    "key": "WPFTweaksRemoveHomeAndGallery",
+    "title": "Explorer-Startseite und Galerie",
+    "description": "Removes the Home and Gallery from Explorer and sets This PC as default.",
+    "partial": false,
+    "targets": [
+      {
+        "path": "HKCU:\\Software\\Classes\\CLSID\\{f874310e-b6b7-47dc-bc84-b9e6b38f5903}",
+        "name": "System.IsPinnedToNameSpaceTree",
+        "kind": "DWord",
+        "value": "0"
+      },
+      {
+        "path": "HKCU:\\Software\\Classes\\CLSID\\{e88865ea-0e1c-4e20-9aa6-edcd0212c87c}",
+        "name": "System.IsPinnedToNameSpaceTree",
+        "kind": "DWord",
+        "value": "0"
+      },
+      {
+        "path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+        "name": "LaunchTo",
+        "kind": "DWord",
+        "value": "1"
+      }
+    ]
+  },
+  {
+    "key": "WPFTweaksDisplay",
+    "title": "Visuelle Effekte",
+    "description": "Sets the system preferences to performance. You can do this manually with sysdm.cpl as well.",
+    "partial": true,
+    "targets": [
+      {
+        "path": "HKCU:\\Control Panel\\Desktop",
+        "name": "DragFullWindows",
+        "kind": "String",
+        "value": "0"
+      },
+      {
+        "path": "HKCU:\\Control Panel\\Desktop",
+        "name": "MenuShowDelay",
+        "kind": "String",
+        "value": "200"
+      },
+      {
+        "path": "HKCU:\\Control Panel\\Desktop\\WindowMetrics",
+        "name": "MinAnimate",
+        "kind": "String",
+        "value": "0"
+      },
+      {
+        "path": "HKCU:\\Control Panel\\Keyboard",
+        "name": "KeyboardDelay",
+        "kind": "String",
+        "value": "0"
+      },
+      {
+        "path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+        "name": "ListviewAlphaSelect",
+        "kind": "DWord",
+        "value": "0"
+      },
+      {
+        "path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+        "name": "ListviewShadow",
+        "kind": "DWord",
+        "value": "0"
+      },
+      {
+        "path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+        "name": "TaskbarAnimations",
+        "kind": "DWord",
+        "value": "0"
+      },
+      {
+        "path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\VisualEffects",
+        "name": "VisualFXSetting",
+        "kind": "DWord",
+        "value": "3"
+      },
+      {
+        "path": "HKCU:\\Software\\Microsoft\\Windows\\DWM",
+        "name": "EnableAeroPeek",
+        "kind": "DWord",
+        "value": "0"
+      },
+      {
+        "path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+        "name": "TaskbarMn",
+        "kind": "DWord",
+        "value": "0"
+      }
+    ]
+  },
+  {
+    "key": "WPFTweaksWPBT",
+    "title": "Windows Platform Binary Table",
+    "description": "If enabled, WPBT allows your computer vendor to execute programs at boot time, such as anti-theft software, software drivers, as well as force install software without user consent. Poses potential security risk.",
+    "partial": false,
+    "targets": [
+      {
+        "path": "HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Session Manager",
+        "name": "DisableWpbtExecution",
+        "kind": "DWord",
+        "value": "1"
+      }
+    ]
+  },
+  {
+    "key": "WPFTweaksDisableNotifications",
+    "title": "Benachrichtigungen",
+    "description": "Disables all Notifications INCLUDING Calendar.",
+    "partial": false,
+    "targets": [
+      {
+        "path": "HKCU:\\Software\\Policies\\Microsoft\\Windows\\Explorer",
+        "name": "DisableNotificationCenter",
+        "kind": "DWord",
+        "value": "1"
+      },
+      {
+        "path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\PushNotifications",
+        "name": "ToastEnabled",
+        "kind": "DWord",
+        "value": "0"
+      }
+    ]
+  },
+  {
+    "key": "WPFTweaksRightClickMenu",
+    "title": "Kontextmenü",
+    "description": "Attempts to restore the classic Windows 11 File Explorer context menu on newer builds. Compatibility may vary.",
+    "partial": true,
+    "targets": []
+  },
+  {
+    "key": "WPFTweaksDisableExplorerAutoDiscovery",
+    "title": "Explorer-Netzwerkerkennung",
+    "description": "Windows Explorer automatically tries to guess the type of the folder based on its contents, slowing down the browsing experience. WARNING! Will disable File Explorer grouping.",
+    "partial": true,
+    "targets": []
+  },
+  {
+    "key": "WPFToggleDetailedBSoD",
+    "title": "Detaillierter Bluescreen",
+    "description": "Gives more information when you blue screen.",
+    "partial": false,
+    "targets": [
+      {
+        "path": "HKLM:\\SYSTEM\\CurrentControlSet\\Control\\CrashControl",
+        "name": "DisplayParameters",
+        "kind": "DWord",
+        "value": "1",
+        "inverse": "0"
+      },
+      {
+        "path": "HKLM:\\SYSTEM\\CurrentControlSet\\Control\\CrashControl",
+        "name": "DisableEmoticon",
+        "kind": "DWord",
+        "value": "1",
+        "inverse": "0"
+      }
+    ],
+    "toggle": true
+  },
+  {
+    "key": "WPFToggleDarkMode",
+    "title": "Dunkles Design",
+    "description": "Dark Mode for the system and applications.",
+    "partial": true,
+    "targets": [
+      {
+        "path": "HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize",
+        "name": "AppsUseLightTheme",
+        "kind": "DWord",
+        "value": "0",
+        "inverse": "1"
+      },
+      {
+        "path": "HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize",
+        "name": "SystemUsesLightTheme",
+        "kind": "DWord",
+        "value": "0",
+        "inverse": "1"
+      }
+    ],
+    "toggle": true
+  },
+  {
+    "key": "WPFToggleShowExt",
+    "title": "Dateiendungen anzeigen",
+    "description": "Shows .file extensions in Explorer (.exe, .png, etc.)",
+    "partial": true,
+    "targets": [
+      {
+        "path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+        "name": "HideFileExt",
+        "kind": "DWord",
+        "value": "0",
+        "inverse": "1"
+      }
+    ],
+    "toggle": true
+  },
+  {
+    "key": "WPFToggleHiddenFiles",
+    "title": "Versteckte Dateien anzeigen",
+    "description": "Reveals hidden files in Explorer.",
+    "partial": true,
+    "targets": [
+      {
+        "path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+        "name": "Hidden",
+        "kind": "DWord",
+        "value": "1",
+        "inverse": "0"
+      }
+    ],
+    "toggle": true
+  },
+  {
+    "key": "WPFToggleVerboseLogon",
+    "title": "Ausführliche Anmeldung",
+    "description": "Show detailed messages during startup/shutdown.",
+    "partial": false,
+    "targets": [
+      {
+        "path": "HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System",
+        "name": "VerboseStatus",
+        "kind": "DWord",
+        "value": "1",
+        "inverse": "0"
+      }
+    ],
+    "toggle": true
+  },
+  {
+    "key": "WPFToggleNewOutlook",
+    "title": "Neues Outlook",
+    "description": "This will ensure the new Outlook application is used.",
+    "partial": false,
+    "targets": [
+      {
+        "path": "HKCU:\\SOFTWARE\\Microsoft\\Office\\16.0\\Outlook\\Preferences",
+        "name": "UseNewOutlook",
+        "kind": "DWord",
+        "value": "1",
+        "inverse": "0"
+      },
+      {
+        "path": "HKCU:\\Software\\Microsoft\\Office\\16.0\\Outlook\\Options\\General",
+        "name": "HideNewOutlookToggle",
+        "kind": "DWord",
+        "value": "0",
+        "inverse": "1"
+      },
+      {
+        "path": "HKCU:\\Software\\Policies\\Microsoft\\Office\\16.0\\Outlook\\Options\\General",
+        "name": "DoNewOutlookAutoMigration",
+        "kind": "DWord",
+        "value": "0",
+        "inverse": "0"
+      },
+      {
+        "path": "HKCU:\\Software\\Policies\\Microsoft\\Office\\16.0\\Outlook\\Preferences",
+        "name": "NewOutlookMigrationUserSetting",
+        "kind": "DWord",
+        "value": "0",
+        "inverse": "<RemoveEntry>"
+      }
+    ],
+    "toggle": true
+  },
+  {
+    "key": "WPFMultiplaneOverlay",
+    "title": "Multiplane Overlay",
+    "description": "Multiplane Overlay composes multiple image layers, which can sometimes cause issues with graphics cards. Changes to this preference are applied immediately.",
+    "partial": true,
+    "targets": []
+  },
+  {
+    "key": "WPFToggleMouseAcceleration",
+    "title": "Mausbeschleunigung",
+    "description": "Makes it so Cursor movement is affected by the speed of your physical mouse movements.",
+    "partial": false,
+    "targets": [
+      {
+        "path": "HKCU:\\Control Panel\\Mouse",
+        "name": "MouseSpeed",
+        "kind": "String",
+        "value": "1",
+        "inverse": "0"
+      },
+      {
+        "path": "HKCU:\\Control Panel\\Mouse",
+        "name": "MouseThreshold1",
+        "kind": "String",
+        "value": "6",
+        "inverse": "0"
+      },
+      {
+        "path": "HKCU:\\Control Panel\\Mouse",
+        "name": "MouseThreshold2",
+        "kind": "String",
+        "value": "10",
+        "inverse": "0"
+      }
+    ],
+    "toggle": true
+  },
+  {
+    "key": "WPFToggleNumLock",
+    "title": "NumLock",
+    "description": "Toggle the Num Lock key state when your computer starts.",
+    "partial": true,
+    "targets": [
+      {
+        "path": "HKU:\\.Default\\Control Panel\\Keyboard",
+        "name": "InitialKeyboardIndicators",
+        "kind": "String",
+        "value": "2",
+        "inverse": "0"
+      },
+      {
+        "path": "HKCU:\\Control Panel\\Keyboard",
+        "name": "InitialKeyboardIndicators",
+        "kind": "String",
+        "value": "2",
+        "inverse": "0"
+      }
+    ],
+    "toggle": true
+  },
+  {
+    "key": "WPFToggleWindowSnapping",
+    "title": "Fenster einrasten",
+    "description": "Toggles the window snapping feature when dragging windows.",
+    "partial": false,
+    "targets": [
+      {
+        "path": "HKCU:\\Control Panel\\Desktop",
+        "name": "WindowArrangementActive",
+        "kind": "String",
+        "value": "1",
+        "inverse": "0"
+      }
+    ],
+    "toggle": true
+  },
+  {
+    "key": "WPFToggleStandbyFix",
+    "title": "Standby-Richtlinie",
+    "description": "Toggles network connectivity during S0 Sleep which is low power idle in modern laptops.",
+    "partial": false,
+    "targets": [
+      {
+        "path": "HKCU:\\SOFTWARE\\Policies\\Microsoft\\Power\\PowerSettings\\f15576e8-98b7-4186-b944-eafa664402d9",
+        "name": "ACSettingIndex",
+        "kind": "DWord",
+        "value": "1",
+        "inverse": "0"
+      }
+    ],
+    "toggle": true
+  },
+  {
+    "key": "WPFToggleS3Sleep",
+    "title": "S3-Standby",
+    "description": "Toggles between Modern Standby and S3 Sleep, which cuts off power to the CPU while continuing to refresh the memory.",
+    "partial": false,
+    "targets": [
+      {
+        "path": "HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Power",
+        "name": "PlatformAoAcOverride",
+        "kind": "DWord",
+        "value": "0",
+        "inverse": "<RemoveEntry>"
+      }
+    ],
+    "toggle": true
+  },
+  {
+    "key": "WPFToggleHideSettingsHome",
+    "title": "Einstellungen-Startseite",
+    "description": "Toggles the Home Page in the Windows Settings app.",
+    "partial": false,
+    "targets": [
+      {
+        "path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer",
+        "name": "SettingsPageVisibility",
+        "kind": "String",
+        "value": "show:home",
+        "inverse": "hide:home"
+      }
+    ],
+    "toggle": true
+  },
+  {
+    "key": "WPFToggleBingSearch",
+    "title": "Bing-Suche",
+    "description": "Toggles Bing web search results in Windows Search.",
+    "partial": false,
+    "targets": [
+      {
+        "path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Search",
+        "name": "BingSearchEnabled",
+        "kind": "DWord",
+        "value": "1",
+        "inverse": "0"
+      }
+    ],
+    "toggle": true
+  },
+  {
+    "key": "WPFToggleLoginBlur",
+    "title": "Anmeldehintergrund",
+    "description": "Toggles the acrylic blur effect on login screen background.",
+    "partial": false,
+    "targets": [
+      {
+        "path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\System",
+        "name": "DisableAcrylicBackgroundOnLogon",
+        "kind": "DWord",
+        "value": "0",
+        "inverse": "1"
+      }
+    ],
+    "toggle": true
+  },
+  {
+    "key": "WPFToggleStartMenuRecommendations",
+    "title": "Startmenü-Empfehlungen",
+    "description": "Toggles the recommendations section in the Start Menu. WARNING: This will also disable Windows Spotlight on your Lock Screen as a side effect.",
+    "partial": true,
+    "targets": [
+      {
+        "path": "HKLM:\\SOFTWARE\\Microsoft\\PolicyManager\\current\\device\\Start",
+        "name": "HideRecommendedSection",
+        "kind": "DWord",
+        "value": "0",
+        "inverse": "1"
+      },
+      {
+        "path": "HKLM:\\SOFTWARE\\Microsoft\\PolicyManager\\current\\device\\Education",
+        "name": "IsEducationEnvironment",
+        "kind": "DWord",
+        "value": "0",
+        "inverse": "1"
+      },
+      {
+        "path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\Explorer",
+        "name": "HideRecommendedSection",
+        "kind": "DWord",
+        "value": "0",
+        "inverse": "1"
+      }
+    ],
+    "toggle": true
+  },
+  {
+    "key": "WPFToggleStickyKeys",
+    "title": "Einrastfunktion",
+    "description": "Toggles the Sticky Keys, which activate when clicking shift rapidly.",
+    "partial": false,
+    "targets": [
+      {
+        "path": "HKCU:\\Control Panel\\Accessibility\\StickyKeys",
+        "name": "Flags",
+        "kind": "DWord",
+        "value": "506",
+        "inverse": "58"
+      }
+    ],
+    "toggle": true
+  },
+  {
+    "key": "WPFToggleTaskbarAlignment",
+    "title": "Taskleisten-Ausrichtung",
+    "description": "Toggles the Taskbar alignment either to the left or center.",
+    "partial": true,
+    "targets": [
+      {
+        "path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+        "name": "TaskbarAl",
+        "kind": "DWord",
+        "value": "1",
+        "inverse": "0"
+      }
+    ],
+    "toggle": true
+  },
+  {
+    "key": "WPFToggleTaskbarSearch",
+    "title": "Taskleisten-Suche",
+    "description": "Toggles the Search Button on the Taskbar.",
+    "partial": false,
+    "targets": [
+      {
+        "path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Search",
+        "name": "SearchboxTaskbarMode",
+        "kind": "DWord",
+        "value": "1",
+        "inverse": "0"
+      }
+    ],
+    "toggle": true
+  },
+  {
+    "key": "WPFToggleTaskView",
+    "title": "Taskansicht-Schaltfläche",
+    "description": "Toggles the Task View Button in the Taskbar.",
+    "partial": false,
+    "targets": [
+      {
+        "path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+        "name": "ShowTaskViewButton",
+        "kind": "DWord",
+        "value": "1",
+        "inverse": "0"
+      }
+    ],
+    "toggle": true
+  },
+  {
+    "key": "WPFTweaksRazerBlock",
+    "title": "Razer-Autoinstallation",
+    "description": "",
+    "partial": true,
+    "targets": [
+      {
+        "path": "HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\DriverSearching",
+        "name": "SearchOrderConfig",
+        "kind": "DWord",
+        "value": "0"
+      },
+      {
+        "path": "HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Device Installer",
+        "name": "DisableCoInstallers",
+        "kind": "DWord",
+        "value": "1"
+      }
+    ]
+  },
+  {
+    "key": "WPFTweaksLogiBlock",
+    "title": "Logitech-Download-Assistent",
+    "description": "",
+    "partial": true,
+    "targets": []
+  }
+]

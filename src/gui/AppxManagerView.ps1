@@ -1,0 +1,31 @@
+﻿#Requires -Version 5.1
+function Show-TGFAppxManager {
+ param($Owner,[switch]$SelfTest)
+ Add-Type -AssemblyName PresentationFramework
+ . (Join-Path (Split-Path -Parent $PSScriptRoot) 'core\AppxManager.ps1')
+ $xaml=@'
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="TGF 5.0 · Optionale Windows-Apps" Width="940" Height="690" MinWidth="780" MinHeight="560" Background="#131218" Foreground="White" FontFamily="Segoe UI" WindowStartupLocation="CenterOwner"><Grid Margin="24"><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions><StackPanel><TextBlock Text="TGF 5.0    /    WINDOWS-SETUP" FontSize="11" Foreground="#FF893E" FontWeight="ExtraBold" Margin="0,0,0,3"/><TextBlock Text="Optionale Windows-Apps" FontSize="26" FontWeight="Bold"/><TextBlock Text="Ausgewählte Pakete für dieses Konto prüfen. App-Daten können verloren gehen." Foreground="#C5C4D8" Margin="0,6,0,14" TextWrapping="Wrap"/></StackPanel><WrapPanel Grid.Row="1"><TextBlock Text="Suche" VerticalAlignment="Center" Margin="0,0,8,0"/><TextBox x:Name="Search" Width="180" Padding="7" Margin="0,0,10,0"/><TextBlock Text="Gruppe" VerticalAlignment="Center" Margin="0,0,8,0"/><ComboBox x:Name="Group" Width="160" Padding="6"/><Button x:Name="Refresh" Content="Installierte prüfen" Padding="10,7" Margin="10,0,0,0"/></WrapPanel><ListView x:Name="List" Grid.Row="2" SelectionMode="Extended" Background="#201F29" Foreground="White" Margin="0,12,0,10"><ListView.View><GridView><GridViewColumn Header="App" Width="250" DisplayMemberBinding="{Binding Name}"/><GridViewColumn Header="Gruppe" Width="160" DisplayMemberBinding="{Binding Group}"/><GridViewColumn Header="Paketkennung" Width="320" DisplayMemberBinding="{Binding Id}"/></GridView></ListView.View></ListView><WrapPanel Grid.Row="3"><Button x:Name="Preview" Content="Auswahl prüfen" Padding="12,8" Margin="0,0,8,8"/><Button x:Name="Remove" Content="Auswahl entfernen" Padding="12,8" Margin="0,0,8,8"/><Button x:Name="Register" Content="Lokal erneut registrieren" Padding="12,8" Margin="0,0,8,8"/><Button x:Name="Store" Content="Im Store suchen" Padding="12,8" Margin="0,0,8,8"/></WrapPanel><TextBox x:Name="Status" Grid.Row="4" Height="112" Background="#201F29" Foreground="White" IsReadOnly="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" Text="Suche nach bekannten optionalen Apps. Die Auswahl verändert noch nichts."/></Grid></Window>
+'@
+ $reader=[Xml.XmlReader]::Create([IO.StringReader]::new($xaml));try{$w=[Windows.Markup.XamlReader]::Load($reader)}finally{$reader.Dispose()};if($Owner){$w.Owner=$Owner}else{$w.WindowStartupLocation='CenterScreen'}
+ $area=[Windows.SystemParameters]::WorkArea
+ $w.MinHeight=[Math]::Min($w.MinHeight,$area.Height);$w.MinWidth=[Math]::Min($w.MinWidth,$area.Width)
+ $w.MaxHeight=$area.Height;$w.MaxWidth=$area.Width
+ $ui=@{};foreach($n in 'Search','Group','Refresh','List','Preview','Remove','Register','Store','Status'){$ui[$n]=$w.FindName($n)}
+ if($SelfTest){try{return @{Success=($null -ne $ui.List -and $null -ne $ui.Preview)}}finally{$w.Close()}}
+ $choices=@(Get-TGFAppxChoices);$groups=@('Alle')+@($choices.Group|Sort-Object -Unique);$ui.Group.ItemsSource=$groups;$ui.Group.SelectedIndex=0
+ $filter={ $q=$ui.Search.Text.Trim();$g=[string]$ui.Group.SelectedItem;$ui.List.ItemsSource=@($choices|Where-Object {($g -eq 'Alle' -or $_.Group -eq $g) -and (-not $q -or ("$($_.Id) $($_.Name) Microsoft 8wekyb3d8bbwe").IndexOf($q,[StringComparison]::OrdinalIgnoreCase) -ge 0)}) }.GetNewClosure()
+ $ui.Search.Add_TextChanged({& $filter}.GetNewClosure());$ui.Group.Add_SelectionChanged({& $filter}.GetNewClosure())
+ $ids={@($ui.List.SelectedItems|ForEach-Object Id)}.GetNewClosure()
+ $ui.Refresh.Add_Click({try{$all=@(Get-TGFAppxInventory);$ui.Status.Text="Windows meldet $($all.Count) Pakete für dieses Konto. Auswahl prüfen zeigt den genauen Status."}catch{$ui.Status.Text='Paketinventar konnte nicht gelesen werden.'}}.GetNewClosure())
+ $ui.Preview.Add_Click({$result=Get-TGFAppxPreview -Ids @(& $ids);$lines=@($result.Details|ForEach-Object {"$($_.Id) · $($_.Status)"});$ui.Status.Text=($result.Message+[Environment]::NewLine+($lines -join [Environment]::NewLine))}.GetNewClosure())
+ $ui.Remove.Add_Click({$selection=@(& $ids);$result=Get-TGFAppxPreview -Ids $selection;if(-not $result.Success){$ui.Status.Text=$result.Message;return};$details=@($result.Details|ForEach-Object {"$($_.Id) · $($_.Status)"});if([Windows.MessageBox]::Show(($result.Message+[Environment]::NewLine+($details -join [Environment]::NewLine)+[Environment]::NewLine+'Für dieses Konto entfernen?'),'Windows-Apps','YesNo','Warning','No') -ne 'Yes'){return};$result=Invoke-TGFAppxSelection -Ids $selection -Confirmed;$ui.Status.Text=$result.Message}.GetNewClosure())
+ $ui.Register.Add_Click({
+  $selected=@($ui.List.SelectedItems);if($selected.Count -ne 1){$ui.Status.Text='Bitte genau eine App auswählen.';return}
+  try {$candidate=Get-TGFAppxRegistrationCandidate $selected[0].Id}catch{$ui.Status.Text=$_.Exception.Message+' Die Store-Seite kann alternativ geöffnet werden.';return}
+  $question="Für das aktuelle Konto erneut registrieren?`n`n$($selected[0].Name)`n$($candidate.Package)`n`nApp-Daten und funktionierender Start sind nicht garantiert."
+  if([Windows.MessageBox]::Show($w,$question,'Lokale Registrierung','YesNo','Warning','No') -ne 'Yes'){return}
+  $result=Invoke-TGFAppxRegistration -Id $selected[0].Id -Confirmed;$ui.Status.Text=$result.Message
+ }.GetNewClosure())
+ $ui.Store.Add_Click({$selected=@($ui.List.SelectedItems);if($selected.Count -ne 1){$ui.Status.Text='Für die Store-Suche eine App auswählen.';return};$store=[string]$selected[0].StoreId;$q=[uri]::EscapeDataString([string]$selected[0].Name);$uri=if($store -cmatch '^[-A-Z0-9]{12,16}$'){"ms-windows-store://pdp/?productid=$store"}else{"ms-windows-store://search/?query=$q"};try{Start-Process $uri -ErrorAction Stop;$ui.Status.Text='Suche im Microsoft Store geöffnet. Verfügbarkeit und Installation dort prüfen.'}catch{$ui.Status.Text='Microsoft Store konnte nicht geöffnet werden.'}}.GetNewClosure())
+ & $filter;$null=$w.ShowDialog()
+}

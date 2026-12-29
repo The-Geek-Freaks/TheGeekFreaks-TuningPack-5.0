@@ -1,0 +1,30 @@
+{
+  "id": "EasyLaptop",
+  "name": "Quiet laptop",
+  "nameDE": "Ruhiger Laptop",
+  "description": "Reduce transparency and animations without changing the power plan.",
+  "descriptionDE": "Reduziert Transparenz und Animationen. Akkulaufzeit und Energieplan bleiben ungeprüft.",
+  "goalDE": "Ich möchte weniger Bewegung auf dem Bildschirm.",
+  "category": "guided",
+  "riskLevel": "Safe",
+  "targetAudience": "beginner",
+  "guided": true,
+  "estimatedTime": "< 1 min",
+  "requiresReboot": false,
+  "author": "TheGeekFreaks",
+  "version": "5.0.0",
+  "tweaks": [
+    "TGF-FPS-008",
+    "TGF-TBR-012",
+    "TGF-VIS-009-VISUAL-EFFECTS"
+  ],
+  "excludedTweaks": [],
+  "preApplyChecks": [
+    "isAdmin"
+  ],
+  "postApplyActions": [],
+  "tags": [
+    "guided",
+    "beginner"
+  ]
+}

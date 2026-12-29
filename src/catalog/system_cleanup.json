@@ -25,7 +25,7 @@
         "LTSC"
       ],
       "requiresReboot": false,
-      "applyCommand": "Remove-Item -Path \"$env:TEMP\\*\" -Recurse -Force -EA SilentlyContinue -ErrorAction SilentlyContinue; Remove-Item -Path \"$env:SystemRoot\\Temp\\*\" -Recurse -Force -EA SilentlyContinue -ErrorAction SilentlyContinue",
+      "applyCommand": "Remove-Item -Path \"$env:TEMP\\*\" -Recurse -Force -EA SilentlyContinue; Remove-Item -Path \"$env:SystemRoot\\Temp\\*\" -Recurse -Force -EA SilentlyContinue",
       "undoCommand": "Write-Host 'Temp files cannot be restored'",
       "probeCommand": "$true",
       "confidence": "High",
@@ -35,13 +35,13 @@
     },
     {
       "id": "TGF-CLN-002",
-      "name": "Clear Windows Update Cache",
-      "nameDE": "Windows Update Cache löschen",
-      "description": "Remove downloaded Windows Update files",
-      "descriptionDE": "Heruntergeladene Windows Update Dateien entfernen",
+      "name": "Use the Windows Update Cleanup option under Storage, Temporary files",
+      "nameDE": "Windows Update bereinigen",
+      "description": "Use the Windows Update Cleanup option under Storage, Temporary files.",
+      "descriptionDE": "Unter System, Speicher, Temporäre Dateien die Windows Update-Bereinigung prüfen und die gewünschte Auswahl bestätigen.",
       "category": "cleanup",
       "risk": "Fast",
-      "recommendation": "Recommended",
+      "recommendation": "Verify",
       "tags": [
         "cleanup",
         "update",
@@ -53,13 +53,13 @@
         "LTSC"
       ],
       "requiresReboot": false,
-      "applyCommand": "Stop-Service -Name 'wuauserv' -Force -EA SilentlyContinue; Remove-Item -Path \"$env:SystemRoot\\SoftwareDistribution\\Download\\*\" -Recurse -Force -EA SilentlyContinue -ErrorAction SilentlyContinue; Start-Service -Name 'wuauserv' -EA SilentlyContinue",
-      "undoCommand": "Write-Host 'Cache will be recreated automatically'",
-      "probeCommand": "$true",
+      "applyCommand": "Write-Host 'Unter System, Speicher, Temporäre Dateien die Windows Update-Bereinigung prüfen und die gewünschte Auswahl bestätigen.'",
+      "undoCommand": "Write-Host 'Manual Windows setting'",
+      "probeCommand": "$false",
       "confidence": "High",
-      "why": "Update cache can grow very large",
-      "whyDE": "Update-Cache kann sehr groß werden",
-      "beginnerSafe": true
+      "why": "Use the Windows Update Cleanup option under Storage, Temporary files.",
+      "whyDE": "Unter System, Speicher, Temporäre Dateien die Windows Update-Bereinigung prüfen und die gewünschte Auswahl bestätigen.",
+      "beginnerSafe": false
     },
     {
       "id": "TGF-CLN-003",
@@ -263,10 +263,10 @@
     },
     {
       "id": "TGF-CLN-010",
-      "name": "Clear Font Cache",
-      "nameDE": "Schriftarten-Cache löschen",
-      "description": "Rebuild Windows font cache",
-      "descriptionDE": "Windows Schriftarten-Cache neu erstellen",
+      "name": "Inspect affected fonts in Windows Settings and restart the affected application",
+      "nameDE": "Schriftarten prüfen",
+      "description": "Inspect affected fonts in Windows Settings and restart the affected application.",
+      "descriptionDE": "In den Schriftarteinstellungen betroffene Schriftarten kontrollieren. Bei Darstellungsfehlern die betroffene App nach dem Schließen erneut starten.",
       "category": "cleanup",
       "risk": "Fast",
       "recommendation": "Verify",
@@ -281,13 +281,13 @@
         "LTSC"
       ],
       "requiresReboot": true,
-      "applyCommand": "Stop-Service -Name 'FontCache' -Force -EA SilentlyContinue; Remove-Item -Path \"$env:SystemRoot\\ServiceProfiles\\LocalService\\AppData\\Local\\FontCache\\*\" -Recurse -Force -EA SilentlyContinue -ErrorAction SilentlyContinue; Start-Service -Name 'FontCache' -EA SilentlyContinue",
-      "undoCommand": "Write-Host 'Font cache will be regenerated'",
-      "probeCommand": "$true",
+      "applyCommand": "Write-Host 'In den Schriftarteinstellungen betroffene Schriftarten kontrollieren. Bei Darstellungsfehlern die betroffene App nach dem Schließen erneut starten.'",
+      "undoCommand": "Write-Host 'Manual Windows setting'",
+      "probeCommand": "$false",
       "confidence": "High",
-      "why": "Fixes font rendering issues",
-      "whyDE": "Behebt Schriftarten-Darstellungsprobleme",
-      "beginnerSafe": true
+      "why": "Inspect affected fonts in Windows Settings and restart the affected application.",
+      "whyDE": "In den Schriftarteinstellungen betroffene Schriftarten kontrollieren. Bei Darstellungsfehlern die betroffene App nach dem Schließen erneut starten.",
+      "beginnerSafe": false
     }
   ]
 }

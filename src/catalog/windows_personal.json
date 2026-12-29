@@ -1,0 +1,126 @@
+{
+  "category": "desktop",
+  "categoryName": "Desktop icon spacing",
+  "categoryNameDE": "Desktop-Symbolabstände",
+  "tweaks": [
+    {
+      "id": "TGF-NEW-ICONH",
+      "name": "Desktop-Symbolabstand horizontal auf −1500 setzen",
+      "nameDE": "Desktop-Symbolabstand horizontal auf −1500 setzen",
+      "description": "Setzt den gewählten Desktop-Symbolabstand auf den Registry-Wert -1500. Darstellung und Skalierung hängen vom System ab.",
+      "descriptionDE": "Setzt den gewählten Desktop-Symbolabstand auf den Registry-Wert -1500. Darstellung und Skalierung hängen vom System ab.",
+      "category": "desktop",
+      "risk": "Safe",
+      "recommendation": "Verify",
+      "scope": [
+        "W11"
+      ],
+      "minBuild": 22000,
+      "tags": [
+        "desktop",
+        "icons",
+        "spacing"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\Control Panel\\Desktop\\WindowMetrics' -Name 'IconSpacing' -Value '-1500' -Type String -Force",
+      "undoCommand": "Invoke-TGFRegistryChange -Id TGF-NEW-ICONH -Plan @(Get-TGFRegistryPlan $Tweak.ApplyCommand) -Undo",
+      "probeCommand": "(Get-ItemProperty -LiteralPath 'HKCU:\\Control Panel\\Desktop\\WindowMetrics' -Name 'IconSpacing' -ErrorAction SilentlyContinue).'IconSpacing' -eq '-1500'",
+      "why": "Desktop-Symbolabstand horizontal auf 100 Pixel",
+      "whyDE": "Ein wählbarer Ausgangswert für die Anordnung der Desktop-Symbole, abhängig von Anzeige und Skalierung.",
+      "confidence": "Medium",
+      "beginnerSafe": false,
+      "notesDE": "Der vorhandene Registry-Wert wird gesichert. Nach Ab- und Anmeldung oder Explorer-Neustart kann die Änderung sichtbar werden. Windows-Updates und Skalierung können die Darstellung beeinflussen. Bei engerem Raster können Symbole umgeordnet werden.",
+      "source": "https://consumer.huawei.com/uk/support/content/en-gb00706422/"
+    },
+    {
+      "id": "TGF-NEW-ICONV",
+      "name": "Desktop-Symbolabstand vertikal auf −1500 setzen",
+      "nameDE": "Desktop-Symbolabstand vertikal auf −1500 setzen",
+      "description": "Setzt den gewählten Desktop-Symbolabstand auf den Registry-Wert -1500. Darstellung und Skalierung hängen vom System ab.",
+      "descriptionDE": "Setzt den gewählten Desktop-Symbolabstand auf den Registry-Wert -1500. Darstellung und Skalierung hängen vom System ab.",
+      "category": "desktop",
+      "risk": "Safe",
+      "recommendation": "Verify",
+      "scope": [
+        "W11"
+      ],
+      "minBuild": 22000,
+      "tags": [
+        "desktop",
+        "icons",
+        "spacing"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\Control Panel\\Desktop\\WindowMetrics' -Name 'IconVerticalSpacing' -Value '-1500' -Type String -Force",
+      "undoCommand": "Invoke-TGFRegistryChange -Id TGF-NEW-ICONV -Plan @(Get-TGFRegistryPlan $Tweak.ApplyCommand) -Undo",
+      "probeCommand": "(Get-ItemProperty -LiteralPath 'HKCU:\\Control Panel\\Desktop\\WindowMetrics' -Name 'IconVerticalSpacing' -ErrorAction SilentlyContinue).'IconVerticalSpacing' -eq '-1500'",
+      "why": "Desktop-Symbolabstand vertikal auf 100 Pixel",
+      "whyDE": "Ein wählbarer Ausgangswert für die Anordnung der Desktop-Symbole, abhängig von Anzeige und Skalierung.",
+      "confidence": "Medium",
+      "beginnerSafe": false,
+      "notesDE": "Der vorhandene Registry-Wert wird gesichert. Nach Ab- und Anmeldung oder Explorer-Neustart kann die Änderung sichtbar werden. Windows-Updates und Skalierung können die Darstellung beeinflussen. Bei engerem Raster können Symbole umgeordnet werden.",
+      "source": "https://consumer.huawei.com/uk/support/content/en-gb00706422/"
+    },
+    {
+      "id": "TGF-NEW-SCROLL",
+      "name": "Bildlaufleisten immer anzeigen",
+      "nameDE": "Bildlaufleisten immer anzeigen",
+      "description": "Zeigt Bildlaufleisten auch ohne Mausbewegung in unterstützten Windows-Apps. Eigene Oberflächen können den Wert ignorieren.",
+      "descriptionDE": "Zeigt Bildlaufleisten auch ohne Mausbewegung in unterstützten Windows-Apps. Eigene Oberflächen können den Wert ignorieren.",
+      "category": "visual",
+      "risk": "Safe",
+      "recommendation": "Verify",
+      "scope": [
+        "W11"
+      ],
+      "minBuild": 22000,
+      "tags": [
+        "windows11",
+        "DynamicScrollbars"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\Control Panel\\Accessibility' -Name 'DynamicScrollbars' -Value 0 -Type DWord -Force",
+      "undoCommand": "Invoke-TGFRegistryChange -Id TGF-NEW-SCROLL -Plan @(Get-TGFRegistryPlan $Tweak.ApplyCommand) -Undo",
+      "probeCommand": "(Get-ItemProperty -LiteralPath 'HKCU:\\Control Panel\\Accessibility' -Name 'DynamicScrollbars' -ErrorAction SilentlyContinue).'DynamicScrollbars' -eq 0",
+      "why": "Bildlaufleisten immer anzeigen",
+      "whyDE": "Zeigt Bildlaufleisten auch ohne Mausbewegung in unterstützten Windows-Apps. Eigene Oberflächen können den Wert ignorieren.",
+      "confidence": "Medium",
+      "beginnerSafe": false,
+      "notesDE": "Windows kann den neuen Wert erst nach erneuter Anmeldung übernehmen.",
+      "source": "https://www.windowscentral.com/how-always-show-scrollbars-windows-11"
+    },
+    {
+      "id": "TGF-NEW-BATTERY",
+      "name": "Akkustand in Prozent in der Taskleiste anzeigen",
+      "nameDE": "Akkustand in Prozent in der Taskleiste anzeigen",
+      "description": "Nur bei vorhandenem Akku und unterstützter Windows-11-Taskleiste. Ab KB5067036 für 24H2 und 25H2, die Freischaltung kann vom Gerät abhängen.",
+      "descriptionDE": "Nur bei vorhandenem Akku und unterstützter Windows-11-Taskleiste. Ab KB5067036 für 24H2 und 25H2, die Freischaltung kann vom Gerät abhängen.",
+      "category": "taskbar",
+      "risk": "Safe",
+      "recommendation": "Verify",
+      "scope": [
+        "W11"
+      ],
+      "minBuild": 26100,
+      "tags": [
+        "windows11",
+        "IsBatteryPercentageEnabled"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'IsBatteryPercentageEnabled' -Value 1 -Type DWord -Force",
+      "undoCommand": "Invoke-TGFRegistryChange -Id TGF-NEW-BATTERY -Plan @(Get-TGFRegistryPlan $Tweak.ApplyCommand) -Undo",
+      "probeCommand": "(Get-ItemProperty -LiteralPath 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'IsBatteryPercentageEnabled' -ErrorAction SilentlyContinue).'IsBatteryPercentageEnabled' -eq 1",
+      "why": "Akkustand in Prozent in der Taskleiste anzeigen",
+      "whyDE": "Nur bei vorhandenem Akku und unterstützter Windows-11-Taskleiste. Ab KB5067036 für 24H2 und 25H2, die Freischaltung kann vom Gerät abhängen.",
+      "confidence": "Medium",
+      "beginnerSafe": false,
+      "notesDE": "Windows kann den neuen Wert erst nach erneuter Anmeldung übernehmen.",
+      "source": "https://www.windowspage.de/tipps/023158.html",
+      "revisionBuilds": [
+        26100,
+        26200
+      ],
+      "minRevision": 7019
+    }
+  ]
+}

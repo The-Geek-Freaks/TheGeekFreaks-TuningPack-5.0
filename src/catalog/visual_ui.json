@@ -6,7 +6,7 @@
   "descriptionDE": "Visuelle Effekte und UI-Performance Tweaks",
   "tweaks": [
     {
-      "id": "TGF-VIS-001",
+      "id": "TGF-VIS-001-VISUAL-UI",
       "name": "Disable All Visual Effects (Best Performance)",
       "nameDE": "Alle visuellen Effekte deaktivieren (Beste Leistung)",
       "description": "Set Windows to best performance visual mode",
@@ -28,7 +28,7 @@
       "beginnerSafe": true
     },
     {
-      "id": "TGF-VIS-002",
+      "id": "TGF-VIS-002-VISUAL-UI",
       "name": "Disable Transparency Effects",
       "nameDE": "Transparenzeffekte deaktivieren",
       "description": "Disable Windows transparency effects",
@@ -48,7 +48,7 @@
       "beginnerSafe": true
     },
     {
-      "id": "TGF-VIS-003",
+      "id": "TGF-VIS-003-VISUAL-UI",
       "name": "Disable Window Animations",
       "nameDE": "Fenster-Animationen deaktivieren",
       "description": "Disable minimize/maximize animations",
@@ -68,7 +68,7 @@
       "beginnerSafe": true
     },
     {
-      "id": "TGF-VIS-004",
+      "id": "TGF-VIS-004-VISUAL-UI",
       "name": "Disable Smooth Scrolling",
       "nameDE": "Sanftes Scrollen deaktivieren",
       "description": "Disable smooth scrolling in Windows",
@@ -88,7 +88,7 @@
       "beginnerSafe": true
     },
     {
-      "id": "TGF-VIS-005",
+      "id": "TGF-VIS-005-VISUAL-UI",
       "name": "Disable Cursor Shadow",
       "nameDE": "Mauszeiger-Schatten deaktivieren",
       "description": "Disable mouse cursor shadow effect",
@@ -108,7 +108,7 @@
       "beginnerSafe": true
     },
     {
-      "id": "TGF-VIS-006",
+      "id": "TGF-VIS-006-VISUAL-UI",
       "name": "Disable Taskbar Animations",
       "nameDE": "Taskleisten-Animationen deaktivieren",
       "description": "Disable taskbar button animations",
@@ -128,7 +128,7 @@
       "beginnerSafe": true
     },
     {
-      "id": "TGF-VIS-007",
+      "id": "TGF-VIS-007-VISUAL-UI",
       "name": "Disable Font Smoothing",
       "nameDE": "Schriftglättung deaktivieren",
       "description": "Disable ClearType font smoothing",
@@ -150,7 +150,7 @@
       "beginnerSafe": false
     },
     {
-      "id": "TGF-VIS-008",
+      "id": "TGF-VIS-008-VISUAL-UI",
       "name": "Disable Drop Shadows for Icons",
       "nameDE": "Schlagschatten für Icons deaktivieren",
       "description": "Disable icon label drop shadows",
@@ -170,7 +170,7 @@
       "beginnerSafe": true
     },
     {
-      "id": "TGF-VIS-009",
+      "id": "TGF-VIS-009-VISUAL-UI",
       "name": "Enable Classic Alt+Tab",
       "nameDE": "Klassisches Alt+Tab aktivieren",
       "description": "Use classic Alt+Tab switcher instead of modern",
@@ -190,7 +190,7 @@
       "beginnerSafe": true
     },
     {
-      "id": "TGF-VIS-010",
+      "id": "TGF-VIS-010-VISUAL-UI",
       "name": "Disable Edge Tabs in Alt+Tab",
       "nameDE": "Edge Tabs in Alt+Tab deaktivieren",
       "description": "Don't show Edge tabs in Alt+Tab switcher",
@@ -210,7 +210,7 @@
       "beginnerSafe": true
     },
     {
-      "id": "TGF-VIS-011",
+      "id": "TGF-VIS-011-VISUAL-UI",
       "name": "Disable Window Snap Assist",
       "nameDE": "Fenster Snap Assist deaktivieren",
       "description": "Disable window snap suggestion popup",
@@ -230,7 +230,7 @@
       "beginnerSafe": true
     },
     {
-      "id": "TGF-VIS-012",
+      "id": "TGF-VIS-012-VISUAL-UI",
       "name": "Disable Widgets",
       "nameDE": "Widgets deaktivieren",
       "description": "Disable Windows 11 widgets panel",

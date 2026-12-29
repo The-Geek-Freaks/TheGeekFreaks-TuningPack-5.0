@@ -35,10 +35,10 @@
     },
     {
       "id": "TGF-INTL-002",
-      "name": "Set Intel Turbo Boost Max 3.0",
-      "nameDE": "Intel Turbo Boost Max 3.0 setzen",
-      "description": "Enable ITBM3",
-      "descriptionDE": "ITBM3 aktivieren",
+      "name": "Processor boost policy",
+      "nameDE": "Prozessor-Boost-Richtlinie",
+      "description": "Changes Windows boost policy, not Intel Turbo Boost Max 3.0.",
+      "descriptionDE": "Ändert die Windows-Boost-Richtlinie, nicht Intel Turbo Boost Max 3.0.",
       "category": "intel_cpu_tweaks",
       "risk": "Safe",
       "recommendation": "Recommended",
@@ -57,8 +57,8 @@
       "undoCommand": "powercfg -setacvalueindex scheme_current sub_processor PERFBOOSTMODE 0; powercfg -setactive scheme_current",
       "probeCommand": "$true",
       "confidence": "High",
-      "why": "Maximum turbo frequency",
-      "whyDE": "Maximale Turbo-Frequenz",
+      "why": "Windows policy does not enable ITBM3.",
+      "whyDE": "Die Windows-Richtlinie aktiviert kein ITBM3.",
       "beginnerSafe": true
     },
     {
@@ -119,10 +119,10 @@
     },
     {
       "id": "TGF-INTL-005",
-      "name": "Disable Intel Thermal Throttling",
-      "nameDE": "Intel Thermal Throttling deaktivieren",
-      "description": "No thermal limits",
-      "descriptionDE": "Keine thermischen Limits",
+      "name": "Windows power throttling policy",
+      "nameDE": "Windows-Power-Throttling-Richtlinie",
+      "description": "Changes a Windows power policy, not CPU thermal protection.",
+      "descriptionDE": "Ändert eine Windows-Energierichtlinie, nicht den thermischen CPU-Schutz.",
       "category": "intel_cpu_tweaks",
       "risk": "Experimental",
       "recommendation": "NotRecommended",
@@ -141,8 +141,8 @@
       "undoCommand": "Remove-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Power\\PowerThrottling' -Name 'PowerThrottlingOff' -Force -EA SilentlyContinue",
       "probeCommand": "$true",
       "confidence": "Low",
-      "why": "Risk of overheating",
-      "whyDE": "Überhitzungsgefahr",
+      "why": "Does not disable hardware thermal protection.",
+      "whyDE": "Deaktiviert keinen thermischen Hardwareschutz.",
       "beginnerSafe": false
     },
     {

@@ -335,7 +335,7 @@
         "LTSC"
       ],
       "requiresReboot": false,
-      "applyCommand": "Stop-Process -Name 'chrome','firefox','msedge' -Force -EA SilentlyContinue; Remove-Item \"$env:LOCALAPPDATA\\Google\\Chrome\\User Data\\Default\\Cache\\*\" -Recurse -Force -EA SilentlyContinue -ErrorAction SilentlyContinue; Remove-Item \"$env:LOCALAPPDATA\\Mozilla\\Firefox\\Profiles\\*\\cache2\\*\" -Recurse -Force -EA SilentlyContinue -ErrorAction SilentlyContinue; Remove-Item \"$env:LOCALAPPDATA\\Microsoft\\Edge\\User Data\\Default\\Cache\\*\" -Recurse -Force -EA SilentlyContinue -ErrorAction SilentlyContinue",
+      "applyCommand": "Stop-Process -Name 'chrome','firefox','msedge' -Force -EA SilentlyContinue; Remove-Item \"$env:LOCALAPPDATA\\Google\\Chrome\\User Data\\Default\\Cache\\*\" -Recurse -Force -EA SilentlyContinue; Remove-Item \"$env:LOCALAPPDATA\\Mozilla\\Firefox\\Profiles\\*\\cache2\\*\" -Recurse -Force -EA SilentlyContinue; Remove-Item \"$env:LOCALAPPDATA\\Microsoft\\Edge\\User Data\\Default\\Cache\\*\" -Recurse -Force -EA SilentlyContinue",
       "undoCommand": "Write-Host 'Cannot restore deleted cache'",
       "probeCommand": "$true",
       "confidence": "High",
@@ -363,13 +363,13 @@
         "LTSC"
       ],
       "requiresReboot": false,
-      "applyCommand": "powercfg -duplicatescheme e9a42b02-d5df-448d-aa00-03f14749eb61 2>$null; $guid = (powercfg -list | Select-String 'Ultimate Performance' | ForEach-Object { $_ -match '([a-f0-9-]{36})' | Out-Null; $matches[1] }); if ($guid) { powercfg -setactive $guid }",
-      "undoCommand": "powercfg -setactive SCHEME_BALANCED",
-      "probeCommand": "(powercfg -getactivescheme) -match 'Ultimate'",
+      "applyCommand": "Set-TGFUltimatePlan",
+      "undoCommand": "Undo-TGFUltimatePlan",
+      "probeCommand": "Test-TGFUltimatePlan",
       "confidence": "High",
       "why": "Maximum CPU performance - no power saving",
       "whyDE": "Maximale CPU-Leistung - kein Stromsparen",
-      "beginnerSafe": true
+      "beginnerSafe": false
     },
     {
       "id": "TGF-LEG-014",
@@ -621,7 +621,7 @@
         "LTSC"
       ],
       "requiresReboot": false,
-      "applyCommand": "Remove-Item \"$env:TEMP\\*\" -Recurse -Force -EA SilentlyContinue -ErrorAction SilentlyContinue; Remove-Item \"$env:WINDIR\\Temp\\*\" -Recurse -Force -EA SilentlyContinue -ErrorAction SilentlyContinue; Remove-Item \"$env:LOCALAPPDATA\\Temp\\*\" -Recurse -Force -EA SilentlyContinue -ErrorAction SilentlyContinue",
+      "applyCommand": "Remove-Item \"$env:TEMP\\*\" -Recurse -Force -EA SilentlyContinue; Remove-Item \"$env:WINDIR\\Temp\\*\" -Recurse -Force -EA SilentlyContinue; Remove-Item \"$env:LOCALAPPDATA\\Temp\\*\" -Recurse -Force -EA SilentlyContinue",
       "undoCommand": "Write-Host 'Cannot restore deleted temp files'",
       "probeCommand": "$true",
       "confidence": "High",

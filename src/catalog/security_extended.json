@@ -6,7 +6,7 @@
   "descriptionDE": "Erweiterte Sicherheits-Hardening Tweaks aus Privacy/Security Matrix",
   "tweaks": [
     {
-      "id": "TGF-SEC-001",
+      "id": "TGF-SEC-001-SECURITY-EXTENDED",
       "name": "Disable NetBIOS Name Resolution",
       "nameDE": "NetBIOS Name Resolution deaktivieren",
       "description": "Disable NBT-NS for security",
@@ -34,7 +34,7 @@
       "beginnerSafe": false
     },
     {
-      "id": "TGF-SEC-002",
+      "id": "TGF-SEC-002-SECURITY-EXTENDED",
       "name": "Disable WPAD",
       "nameDE": "WPAD deaktivieren",
       "description": "Disable Web Proxy Auto-Discovery",
@@ -62,7 +62,7 @@
       "beginnerSafe": true
     },
     {
-      "id": "TGF-SEC-003",
+      "id": "TGF-SEC-003-SECURITY-EXTENDED",
       "name": "Disable Remote Assistance",
       "nameDE": "Remote-Unterstützung deaktivieren",
       "description": "Disable Windows Remote Assistance",
@@ -90,7 +90,7 @@
       "beginnerSafe": true
     },
     {
-      "id": "TGF-SEC-004",
+      "id": "TGF-SEC-004-SECURITY-EXTENDED",
       "name": "Disable AutoRun for All Drives",
       "nameDE": "AutoRun für alle Laufwerke deaktivieren",
       "description": "Disable autorun completely",
@@ -118,7 +118,7 @@
       "beginnerSafe": true
     },
     {
-      "id": "TGF-SEC-005",
+      "id": "TGF-SEC-005-SECURITY-EXTENDED",
       "name": "Enable SMB Signing",
       "nameDE": "SMB Signing aktivieren",
       "description": "Require SMB packet signing",
@@ -146,7 +146,7 @@
       "beginnerSafe": false
     },
     {
-      "id": "TGF-SEC-006",
+      "id": "TGF-SEC-006-SECURITY-EXTENDED",
       "name": "Disable SMB1 Client",
       "nameDE": "SMB1 Client deaktivieren",
       "description": "Disable SMBv1 client driver",
@@ -174,7 +174,7 @@
       "beginnerSafe": true
     },
     {
-      "id": "TGF-SEC-007",
+      "id": "TGF-SEC-007-SECURITY-EXTENDED",
       "name": "Disable SMB1 Server",
       "nameDE": "SMB1 Server deaktivieren",
       "description": "Disable SMBv1 server",
@@ -202,7 +202,7 @@
       "beginnerSafe": true
     },
     {
-      "id": "TGF-SEC-008",
+      "id": "TGF-SEC-008-SECURITY-EXTENDED",
       "name": "Enable SMB Encryption",
       "nameDE": "SMB Encryption aktivieren",
       "description": "Require SMB encryption",
@@ -230,7 +230,7 @@
       "beginnerSafe": false
     },
     {
-      "id": "TGF-SEC-009",
+      "id": "TGF-SEC-009-SECURITY-EXTENDED",
       "name": "Disable WinRM Service",
       "nameDE": "WinRM Service deaktivieren",
       "description": "Disable Windows Remote Management",
@@ -258,7 +258,7 @@
       "beginnerSafe": true
     },
     {
-      "id": "TGF-SEC-010",
+      "id": "TGF-SEC-010-SECURITY-EXTENDED",
       "name": "Disable PowerShell v2",
       "nameDE": "PowerShell v2 deaktivieren",
       "description": "Disable PowerShell 2.0 engine",
@@ -286,7 +286,7 @@
       "beginnerSafe": true
     },
     {
-      "id": "TGF-SEC-011",
+      "id": "TGF-SEC-011-SECURITY-EXTENDED",
       "name": "Enable PowerShell Script Block Logging",
       "nameDE": "PowerShell Script Block Logging aktivieren",
       "description": "Log all PowerShell commands",
@@ -314,7 +314,7 @@
       "beginnerSafe": true
     },
     {
-      "id": "TGF-SEC-012",
+      "id": "TGF-SEC-012-SECURITY-EXTENDED",
       "name": "Enable Constrained Language Mode",
       "nameDE": "Constrained Language Mode aktivieren",
       "description": "Restrict PowerShell functionality",
@@ -342,7 +342,7 @@
       "beginnerSafe": false
     },
     {
-      "id": "TGF-SEC-013",
+      "id": "TGF-SEC-013-SECURITY-EXTENDED",
       "name": "Disable Cached Logon Count",
       "nameDE": "Cached Logon Count deaktivieren",
       "description": "No cached domain credentials",
@@ -370,7 +370,7 @@
       "beginnerSafe": false
     },
     {
-      "id": "TGF-SEC-014",
+      "id": "TGF-SEC-014-SECURITY-EXTENDED",
       "name": "Enable LSA Protection",
       "nameDE": "LSA Protection aktivieren",
       "description": "Run LSASS as protected process",
@@ -398,7 +398,7 @@
       "beginnerSafe": false
     },
     {
-      "id": "TGF-SEC-015",
+      "id": "TGF-SEC-015-SECURITY-EXTENDED",
       "name": "Disable WDigest",
       "nameDE": "WDigest deaktivieren",
       "description": "Don't store plain passwords",

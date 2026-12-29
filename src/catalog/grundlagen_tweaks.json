@@ -25,13 +25,13 @@
         "LTSC"
       ],
       "requiresReboot": false,
-      "applyCommand": "powercfg -duplicatescheme e9a42b02-d5df-448d-aa00-03f14749eb61",
-      "undoCommand": "powercfg /setactive SCHEME_BALANCED",
-      "probeCommand": "$true",
+      "applyCommand": "Set-TGFUltimatePlan",
+      "undoCommand": "Undo-TGFUltimatePlan",
+      "probeCommand": "Test-TGFUltimatePlan",
       "confidence": "High",
       "why": "Maximum performance power plan",
       "whyDE": "Maximaler Performance Energiesparplan",
-      "beginnerSafe": true
+      "beginnerSafe": false
     },
     {
       "id": "TGF-GND-002",
@@ -279,7 +279,7 @@
         "LTSC"
       ],
       "requiresReboot": false,
-      "applyCommand": "Remove-Item -Path \"$env:TEMP\\*\" -Recurse -Force -EA SilentlyContinue -ErrorAction SilentlyContinue; Remove-Item -Path 'C:\\Windows\\Temp\\*' -Recurse -Force -EA SilentlyContinue -ErrorAction SilentlyContinue",
+      "applyCommand": "Remove-Item -Path \"$env:TEMP\\*\" -Recurse -Force -EA SilentlyContinue; Remove-Item -Path 'C:\\Windows\\Temp\\*' -Recurse -Force -EA SilentlyContinue",
       "undoCommand": "Write-Host 'Temp files cannot be restored'",
       "probeCommand": "$true",
       "confidence": "High",

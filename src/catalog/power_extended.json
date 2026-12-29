@@ -10,10 +10,10 @@
       "description": "Enable hidden Ultimate Performance", "descriptionDE": "Versteckten Ultimate Performance aktivieren",
       "category": "power_extended", "risk": "Safe", "recommendation": "Recommended",
       "tags": ["power", "ultimate", "performance"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
-      "applyCommand": "powercfg -duplicatescheme e9a42b02-d5df-448d-aa00-03f14749eb61",
-      "undoCommand": "powercfg /setactive SCHEME_BALANCED",
-      "probeCommand": "$true",
-      "confidence": "High", "why": "Maximum performance power plan", "whyDE": "Maximaler Performance Energiesparplan", "beginnerSafe": true
+      "applyCommand": "Set-TGFUltimatePlan",
+      "undoCommand": "Undo-TGFUltimatePlan",
+      "probeCommand": "Test-TGFUltimatePlan",
+      "confidence": "High", "why": "Maximum performance power plan", "whyDE": "Maximaler Performance Energiesparplan", "beginnerSafe": false
     },
     {
       "id": "TGF-PWE-002", "name": "Disable USB Selective Suspend", "nameDE": "USB Selective Suspend deaktivieren",
@@ -110,8 +110,8 @@
       "description": "Keep network always active", "descriptionDE": "Netzwerk immer aktiv halten",
       "category": "power_extended", "risk": "Safe", "recommendation": "Recommended",
       "tags": ["nic", "power", "network"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
-      "applyCommand": "Get-NetAdapter | Where-Object {$_.Status -eq 'Up'} | ForEach-Object { Set-NetAdapterPowerManagement -Name $_.Name -SelectiveSuspend Disabled -WakeOnMagicPacket Disabled -WakeOnPattern Disabled -EA SilentlyContinue }",
-      "undoCommand": "Get-NetAdapter | Where-Object {$_.Status -eq 'Up'} | ForEach-Object { Set-NetAdapterPowerManagement -Name $_.Name -SelectiveSuspend Enabled -EA SilentlyContinue }",
+      "applyCommand": "Get-TGFRequiredPhysicalAdapter | Where-Object {$_.Status -eq 'Up'} | ForEach-Object { Set-NetAdapterPowerManagement -Name $_.Name -SelectiveSuspend Disabled -WakeOnMagicPacket Disabled -WakeOnPattern Disabled }",
+      "undoCommand": "Get-TGFRequiredPhysicalAdapter | Where-Object {$_.Status -eq 'Up'} | ForEach-Object { Set-NetAdapterPowerManagement -Name $_.Name -SelectiveSuspend Enabled }",
       "probeCommand": "$true",
       "confidence": "High", "why": "No network disconnections", "whyDE": "Keine Netzwerk-Trennungen", "beginnerSafe": true
     },
@@ -136,14 +136,14 @@
       "confidence": "Medium", "why": "Intel GPU maximum performance", "whyDE": "Intel GPU maximale Performance", "beginnerSafe": true
     },
     {
-      "id": "TGF-PWE-014", "name": "Disable AMD GPU Power Saving", "nameDE": "AMD GPU Stromsparen deaktivieren",
-      "description": "AMD GPU always at max", "descriptionDE": "AMD GPU immer auf Maximum",
+      "id": "TGF-PWE-014", "name": "AMD thermal driver key (unverified)", "nameDE": "AMD-Thermik-Treiberschlüssel (nicht belegt)",
+      "description": "Changes an undocumented driver value. Thermal behavior is not verified.", "descriptionDE": "Ändert einen nicht belegten Treiberwert. Das thermische Verhalten ist nicht nachgewiesen.",
       "category": "power_extended", "risk": "Safe", "recommendation": "Verify",
       "tags": ["amd", "gpu", "power"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
       "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}\\0000' -Name 'PP_ThermalAutoThrottlingEnable' -Value 0 -Type DWord -Force -EA SilentlyContinue",
       "undoCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}\\0000' -Name 'PP_ThermalAutoThrottlingEnable' -Value 1 -Type DWord -Force -EA SilentlyContinue",
       "probeCommand": "$true",
-      "confidence": "Medium", "why": "AMD GPU maximum performance", "whyDE": "AMD GPU maximale Performance", "beginnerSafe": false
+      "confidence": "Medium", "why": "Changes an undocumented driver value. Thermal behavior is not verified.", "whyDE": "Ändert einen nicht belegten Treiberwert. Das thermische Verhalten ist nicht nachgewiesen.", "beginnerSafe": false
     },
     {
       "id": "TGF-PWE-015", "name": "Enable High Performance AMD Chill", "nameDE": "High Performance AMD Chill aktivieren",

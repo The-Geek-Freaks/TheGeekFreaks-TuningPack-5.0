@@ -1,0 +1,228 @@
+﻿#Requires -Version 5.1
+function Show-TGFAppQueue {
+ param($Owner,[switch]$SelfTest)
+ Add-Type -AssemblyName PresentationFramework
+ $engine=Join-Path (Split-Path -Parent $PSScriptRoot) 'core\AppQueue.ps1'
+ . $engine
+ $xaml=@"
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="TGF 5.0 · Apps und Warteschlange" Width="1000" Height="740" MinWidth="780" MinHeight="560" Background="#131218" Foreground="White" FontFamily="Segoe UI" FontSize="14" WindowStartupLocation="CenterOwner">
+<Window.Resources><Style TargetType="Button"><Setter Property="Background" Value="#49366B"/><Setter Property="Foreground" Value="White"/><Setter Property="Padding" Value="10,7"/><Setter Property="Margin" Value="0,0,8,7"/></Style><Style TargetType="TextBlock"><Setter Property="Foreground" Value="White"/></Style></Window.Resources>
+<Grid Margin="22"><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+<StackPanel><TextBlock Text="TGF 5.0    /    WINDOWS-SETUP" FontSize="11" Foreground="#FF893E" FontWeight="ExtraBold" Margin="0,0,0,3"/><TextBlock Text="Apps &amp; Warteschlange" FontSize="24" FontWeight="Bold"/><TextBlock Text="Lokale App-Auswahl. „Bestand lesen“ fragt WinGet ab und kann Paketquellen kontaktieren. Store-Apps benötigen den WinGet-Standardbereich." Foreground="#C5C4D8" Margin="0,4,0,12"/></StackPanel>
+<DockPanel Grid.Row="1"><Button x:Name="Updates" DockPanel.Dock="Right" Content="Updates prüfen" Margin="8,0,0,10"/><Button x:Name="Inventory" DockPanel.Dock="Right" Content="Bestand lesen" ToolTip="Liest erkannte Pakete über WinGet. Dabei können Paketquellen kontaktiert werden." Margin="8,0,0,10"/><ComboBox x:Name="InventoryFilter" DockPanel.Dock="Right" Width="155" SelectedIndex="0" Margin="8,0,0,10" AutomationProperties.Name="Inventarfilter"><ComboBoxItem Content="Alle"/><ComboBoxItem Content="Installiert"/><ComboBoxItem Content="Update verfügbar"/><ComboBoxItem Content="Nicht erkannt"/><ComboBoxItem Content="Unbekannt"/></ComboBox><Button x:Name="ClearSelection" DockPanel.Dock="Right" Content="Auswahl leeren" Margin="8,0,0,10"/><Button x:Name="Only" DockPanel.Dock="Right" Content="Nur Auswahl" Margin="8,0,0,10"/><TextBox x:Name="Search"  Padding="8" Margin="0,0,0,10" AutomationProperties.Name="Apps durchsuchen" ToolTip="Name, Gruppe oder Paket-ID eingeben"/></DockPanel>
+<ListBox Grid.Row="2" x:Name="Apps" Background="#201F29" Foreground="White" SelectionMode="Extended" DisplayMemberPath="Label" AutomationProperties.Name="Apps auswählen"/>
+<WrapPanel Grid.Row="3" Margin="0,12,0,0"><TextBlock Text="Aktion" Margin="0,8,8,0"/><ComboBox x:Name="Action" Width="130" SelectedIndex="0" Margin="0,0,12,6"><ComboBoxItem Content="Installieren"/><ComboBoxItem Content="Aktualisieren"/><ComboBoxItem Content="Deinstallieren"/></ComboBox><TextBlock Text="Bereich" Margin="0,8,8,0"/><ComboBox x:Name="Scope" Width="155" SelectedIndex="0" Margin="0,0,12,6"><ComboBoxItem Content="WinGet-Standard"/><ComboBoxItem Content="Benutzer"/><ComboBoxItem Content="Computer"/></ComboBox><Button x:Name="Run" Content="Auswahl ausführen"/><Button x:Name="Stop" Content="Nach Paket stoppen" IsEnabled="False"/></WrapPanel>
+<WrapPanel Grid.Row="4"><Button x:Name="Presets" Content="App-Profile"/><Button x:Name="SelectUpdates" Content="Sichtbare Updates auswählen"/><Button x:Name="Import" Content="Liste öffnen"/><Button x:Name="Export" Content="Auswahl speichern"/></WrapPanel>
+<StackPanel Grid.Row="5"><TextBlock x:Name="Status" Text="Bereit. Mehrfachauswahl mit Strg oder Umschalt." Foreground="#B9A4FF" TextWrapping="Wrap" Margin="0,3,0,4"/><TextBox x:Name="Results" Height="90" IsReadOnly="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" Background="#201F29" Foreground="White"/></StackPanel>
+</Grid></Window>
+"@
+ $reader=[Xml.XmlReader]::Create([IO.StringReader]::new($xaml));try{$w=[Windows.Markup.XamlReader]::Load($reader)}finally{$reader.Dispose()}
+ if($Owner){$w.Owner=$Owner};$w.MaxHeight=[Windows.SystemParameters]::WorkArea.Height
+ $ui=@{};foreach($n in 'Search','Apps','Only','ClearSelection','Inventory','Updates','SelectUpdates','Presets','InventoryFilter','Action','Scope','Run','Stop','Import','Export','Status','Results'){$ui[$n]=$w.FindName($n)}
+ $catalog=Get-TGFQueueCatalog
+ $state=@{Worker=$null;Handle=$null;Sync=$null;Selection=@{};Only=$false;Refreshing=$false;Inventory=$null;Mode=$null}
+ $refresh={
+  $q=$ui.Search.Text.Trim();$state.Refreshing=$true
+  try{$ui.Apps.Items.Clear()
+   foreach($item in @($catalog.Values|Sort-Object Name)){
+    if($state.Only -and -not $state.Selection.ContainsKey($item.Id)){continue}
+    $inv=if($state.Inventory){$state.Inventory[$item.Id]}else{$null}
+    $filter=[string]$ui.InventoryFilter.SelectedItem.Content
+    if($filter -ne 'Alle'){
+     if(-not $inv){continue}
+     if($filter -eq 'Installiert' -and -not $inv.Installed){continue}
+     if($filter -eq 'Unbekannt' -and $inv.Status -notin @('Unbekannt','Update unbekannt','Version unbekannt')){continue}
+     if($filter -notin @('Installiert','Unbekannt') -and $inv.Status -ne $filter){continue}
+    }
+    if($q -and ("$($item.Name) $($item.Id) $($item.Group)").IndexOf($q,[StringComparison]::OrdinalIgnoreCase) -lt 0){continue}
+    $row=[pscustomobject]@{Id=$item.Id;Status=if($inv){$inv.Status}else{'Unbekannt'};Label=("$($item.Name) · $($item.Id) · $($item.Group) · $($item.Source)" + $(if($inv){" · $($inv.Status) · $($inv.Version)"}else{" · Status unbekannt"}))}
+    [void]$ui.Apps.Items.Add($row)
+    if($state.Selection.ContainsKey($item.Id)){$ui.Apps.SelectedItems.Add($row)}
+   }
+  }finally{$state.Refreshing=$false}
+  $ui.Status.Text="$($state.Selection.Count) ausgewählt · $($ui.Apps.Items.Count) angezeigt"
+ }.GetNewClosure()
+ $ui.Apps.Add_SelectionChanged({param($sender,$eventArgs) if($state.Refreshing){return};foreach($v in $eventArgs.RemovedItems){$state.Selection.Remove($v.Id)};foreach($v in $eventArgs.AddedItems){$state.Selection[$v.Id]=$true};$ui.Status.Text="$($state.Selection.Count) ausgewählt"}.GetNewClosure())
+ $ui.Only.Add_Click({
+  $state.Only=-not $state.Only
+  $ui.Only.Content=if($state.Only){'Alle Apps'}else{'Nur Auswahl'}
+  $ui.Search.Clear()
+  & $refresh
+ }.GetNewClosure())
+ $ui.ClearSelection.Add_Click({$state.Selection=@{};$state.Only=$false;$ui.Only.Content='Nur Auswahl';& $refresh}.GetNewClosure())
+ $ui.Search.Add_TextChanged({& $refresh}.GetNewClosure())
+ $ui.InventoryFilter.Add_SelectionChanged({& $refresh}.GetNewClosure())
+ $ui.Presets.Add_Click({
+  if($state.Worker){return}
+  try{. $engine;$presets=@(Get-TGFAppPresets -Catalog $catalog)}catch{$ui.Status.Text="App-Profile nicht verfügbar: $($_.Exception.Message)";return}
+  $dialog=[Windows.Window]::new();$dialog.Title='App-Profil ansehen';if(!$SelfTest){$dialog.Owner=$w}
+  $dialog.Width=710;$dialog.Height=620;$dialog.MinWidth=570;$dialog.MinHeight=460
+  $dialog.MaxHeight=[Windows.SystemParameters]::WorkArea.Height;$dialog.WindowStartupLocation='CenterOwner'
+  $dialog.Background='#191A22';$dialog.Foreground='White'
+  $layout=[Windows.Controls.DockPanel]::new();$layout.Margin='18';$dialog.Content=$layout
+  $top=[Windows.Controls.StackPanel]::new();[Windows.Controls.DockPanel]::SetDock($top,'Top');$null=$layout.Children.Add($top)
+  $heading=[Windows.Controls.TextBlock]::new();$heading.Text='Profil auswählen und Inhalt prüfen';$heading.FontSize=20;$heading.FontWeight='SemiBold';$heading.Margin='0,0,0,8';$null=$top.Children.Add($heading)
+  $choice=[Windows.Controls.ComboBox]::new();$choice.DisplayMemberPath='Name';$choice.ItemsSource=$presets;$choice.Padding='8,5';$choice.Margin='0,0,0,8';[Windows.Automation.AutomationProperties]::SetName($choice,'App-Profil');$null=$top.Children.Add($choice)
+  $description=[Windows.Controls.TextBlock]::new();$description.TextWrapping='Wrap';$description.Margin='0,0,0,8';$null=$top.Children.Add($description)
+  $skip=[Windows.Controls.CheckBox]::new();$skip.Content='Eindeutig installiert erkannte Apps überspringen';$skip.Foreground=[Windows.Media.Brushes]::White;$skip.IsChecked=$true;$skip.Margin='0,2,0,8';$null=$top.Children.Add($skip)
+  $hint=[Windows.Controls.TextBlock]::new();$hint.Text='Es wird nur die Auswahl geändert. Ohne aktuelles Inventar ist der Status unbekannt, daher werden diese Apps nicht übersprungen.';$hint.TextWrapping='Wrap';$hint.Margin='0,0,0,10';$null=$top.Children.Add($hint)
+  $bar=[Windows.Controls.WrapPanel]::new();$bar.Margin='0,12,0,0';[Windows.Controls.DockPanel]::SetDock($bar,'Bottom');$null=$layout.Children.Add($bar)
+  $abort=[Windows.Controls.Button]::new();$abort.Content='Abbrechen';$abort.IsCancel=$true
+  $add=[Windows.Controls.Button]::new();$add.Content='Zur Auswahl ergänzen'
+  $replace=[Windows.Controls.Button]::new();$replace.Content='Auswahl ersetzen'
+  $null=$bar.Children.Add($abort);$null=$bar.Children.Add($add);$null=$bar.Children.Add($replace)
+  $list=[Windows.Controls.ListBox]::new();$list.Background='#252630';$list.Foreground='White';$list.Padding='5';$null=$layout.Children.Add($list)
+  $popup=@{Rows=@();Mode=$null;Engine=$engine;Catalog=$catalog;Inventory=$state.Inventory}
+  $show={
+   $popup.Rows=@();$list.Items.Clear()
+   if(-not $choice.SelectedItem){return}
+   $description.Text=$choice.SelectedItem.Description
+   try{
+    . $popup.Engine
+    $popup.Rows=@(Get-TGFAppPresetPreview -Preset $choice.SelectedItem -Catalog $popup.Catalog -Inventory $popup.Inventory -SkipInstalled:([bool]$skip.IsChecked))
+    foreach($row in $popup.Rows){
+     $decision=if($row.Included){'Auswählen'}else{'Überspringen'}
+     $null=$list.Items.Add("$($row.Name) · $($row.Id) · $($row.Source) · $($row.Status) · $decision")
+    }
+   }catch {$description.Text="Vorschau nicht verfügbar: $($_.Exception.Message)"}
+  }.GetNewClosure()
+  $choice.Add_SelectionChanged({& $show}.GetNewClosure())
+  $skip.Add_Checked({& $show}.GetNewClosure());$skip.Add_Unchecked({& $show}.GetNewClosure())
+  $add.Add_Click({if($popup.Rows.Count){$popup.Mode='Add';$dialog.DialogResult=$true}}.GetNewClosure())
+  $replace.Add_Click({if($popup.Rows.Count){$popup.Mode='Replace';$dialog.DialogResult=$true}}.GetNewClosure())
+  $choice.SelectedIndex=0
+  if($SelfTest){
+   try{
+    foreach($i in 0..($presets.Count-1)){
+     $choice.SelectedIndex=$i
+     if($list.Items.Count -ne $presets[$i].Packages.Count){throw "Leere App-Vorschau. $($description.Text)"}
+    }
+    $state.PresetsChecked=$true
+   }finally{$dialog.Close()}
+   return
+  }
+  if($dialog.ShowDialog() -ne $true){return}
+  try{$next=@(Merge-TGFAppPresetSelection -Selection @($state.Selection.Keys) -Rows $popup.Rows -Mode $popup.Mode -Catalog $catalog)}catch{$ui.Status.Text=$_.Exception.Message;return}
+  $selected=@($popup.Rows|Where-Object Included)
+  $state.Selection=@{};foreach($id in $next){$state.Selection[$id]=$true};$state.Only=$true;$ui.Only.Content='Alle Apps';$ui.Search.Clear();$ui.InventoryFilter.SelectedIndex=0
+  & $refresh
+  $skipped=@($popup.Rows|Where-Object {-not $_.Included}).Count
+  $ui.Status.Text="App-Profil vorgemerkt · $($selected.Count) übernommen · $skipped als installiert erkannt übersprungen. Nichts installiert."
+ }.GetNewClosure())
+ $timer=[Windows.Threading.DispatcherTimer]::new();$timer.Interval=[timespan]::FromMilliseconds(150)
+ $startInventory={
+  param([string]$kind)
+  if($state.Worker){return}
+  if($kind -eq 'Updates'){
+   $warning='Das optionale Microsoft.WinGet.Client-Modul fragt Paketquellen ab. Dessen aktuelle Dokumentation weist darauf hin, dass Quellenvereinbarungen dabei als akzeptiert registriert werden können. Eine Internetverbindung kann genutzt werden. Fortfahren?'
+   if([Windows.MessageBox]::Show($w,$warning,'Updates prüfen','YesNo','Warning','No') -ne 'Yes'){return}
+  }
+  $state.Mode=if($kind -eq 'Updates'){'InventoryUpdates'}else{'InventoryFast'}
+  $state.Inventory=$null
+  foreach($n in 'Inventory','Updates','SelectUpdates','Presets','InventoryFilter','Apps','Search','Only','ClearSelection','Import','Export','Action','Scope','Run'){$ui[$n].IsEnabled=$false}
+  $ui.Status.Text=if($kind -eq 'Updates'){'Updateinformationen werden gelesen …'}else{'WinGet-Export wird gelesen. Quellen können abgefragt werden …'}
+  try{
+   $state.Worker=[PowerShell]::Create()
+   $null=$state.Worker.AddScript('param($engine,$kind) $ErrorActionPreference="Stop"; . $engine; $catalog=Get-TGFQueueCatalog; if($kind -eq "Updates"){return @{Items=(Get-TGFAppInventory -Catalog $catalog);Note="Updateinformationen aus Microsoft.WinGet.Client."}} else {Get-TGFAppInventoryFast -Catalog $catalog}').AddArgument($engine).AddArgument($kind)
+   $state.Handle=$state.Worker.BeginInvoke();$timer.Start()
+  }catch{
+   $ui.Status.Text="Inventar nicht verfügbar: $($_.Exception.Message)"
+   if($state.Worker){$state.Worker.Dispose();$state.Worker=$null}
+   $state.Mode=$null
+   foreach($n in 'Inventory','Updates','SelectUpdates','Presets','InventoryFilter','Apps','Search','Only','ClearSelection','Import','Export','Action','Scope','Run'){$ui[$n].IsEnabled=$true}
+  }
+ }.GetNewClosure()
+ $ui.Inventory.Add_Click({& $startInventory 'Fast'}.GetNewClosure())
+ $ui.Updates.Add_Click({& $startInventory 'Updates'}.GetNewClosure())
+ $ui.SelectUpdates.Add_Click({
+  if($state.Worker -or -not $state.Inventory){$ui.Status.Text='Zuerst Updates prüfen.';return}
+  $matching=@($ui.Apps.Items|Where-Object {$_.Status -eq 'Update verfügbar'})
+  if(-not $matching.Count){$ui.Status.Text='Keine sichtbaren Updates gemeldet.';return}
+  $state.Selection=@{};foreach($item in $matching){$state.Selection[$item.Id]=$true}
+  $ui.Action.SelectedIndex=1
+  & $refresh
+  $ui.Status.Text="$($matching.Count) sichtbare Updates ausgewählt. Die vorherige Auswahl wurde ersetzt."
+ }.GetNewClosure())
+ $timer.Add_Tick({
+  if(-not $state.Worker){return}
+  if($state.Mode -in @('InventoryFast','InventoryUpdates')){
+   if(-not $state.Handle.IsCompleted){return}
+   $timer.Stop()
+   try {
+    $out=@($state.Worker.EndInvoke($state.Handle))
+    if($state.Worker.HadErrors){throw $state.Worker.Streams.Error[0]}
+    $inventory=$out|Where-Object {$_ -is [hashtable]}|Select-Object -Last 1
+    if(-not $inventory -or -not $inventory.Items -or $inventory.Items -isnot [hashtable]){throw 'Kein strukturiertes Inventar erhalten.'}
+    $state.Inventory=$inventory.Items;& $refresh
+    $ui.Status.Text="$($inventory.Note) Nicht erkannte Pakete sind nicht sicher abwesend."
+    if($inventory.Sources -and (-not $inventory.Sources.winget -or -not $inventory.Sources.msstore)){$ui.Status.Text+=' Mindestens eine Quelle war nicht verfügbar.'}
+   }catch {$state.Inventory=$null;$ui.Status.Text="Inventar nicht verfügbar: $($_.Exception.Message)"}
+   finally {$state.Worker.Dispose();$state.Worker=$null;$state.Handle=$null;$state.Mode=$null;foreach($n in 'Inventory','Updates','SelectUpdates','Presets','InventoryFilter','Apps','Search','Only','ClearSelection','Import','Export','Action','Scope','Run'){$ui[$n].IsEnabled=$true}}
+   return
+  }
+  while($state.Sync.Results.Count){$row=$state.Sync.Results.Dequeue();$ui.Results.AppendText("$($row.Name) · $($row.Id) · $($row.Status)"+[Environment]::NewLine)}
+  $ui.Status.Text="$($state.Sync.Current) / $($state.Sync.Total) · $($state.Sync.Name)"
+  if(-not $state.Handle.IsCompleted){return}
+  $timer.Stop()
+  try{$null=$state.Worker.EndInvoke($state.Handle);while($state.Sync.Results.Count){$row=$state.Sync.Results.Dequeue();$ui.Results.AppendText("$($row.Name) · $($row.Id) · $($row.Status)"+[Environment]::NewLine)};if($state.Worker.HadErrors){throw $state.Worker.Streams.Error[0]};$ui.Status.Text=$state.Sync.Message}
+  catch{$ui.Status.Text="Fehler: $($_.Exception.Message)"}
+  finally{$state.Worker.Dispose();$state.Worker=$null;$state.Handle=$null;$state.Inventory=$null;$state.Selection=@{};$state.Only=$false;$ui.Only.Content='Nur Auswahl';$ui.InventoryFilter.SelectedIndex=0;$ui.Run.IsEnabled=$true;$ui.Stop.IsEnabled=$false;foreach($n in 'Apps','Search','Only','ClearSelection','Inventory','Updates','SelectUpdates','Presets','InventoryFilter','Import','Export','Action','Scope'){$ui[$n].IsEnabled=$true};$state.Mode=$null;$message=$ui.Status.Text;& $refresh;$ui.Status.Text=$message+' · Inventar erneut prüfen.'}
+ }.GetNewClosure())
+ $ui.Run.Add_Click({
+  $ids=@($state.Selection.Keys|Sort-Object);if(-not $ids.Count){$ui.Status.Text='Bitte mindestens eine App auswählen.';return}
+  $action=@('install','upgrade','uninstall')[$ui.Action.SelectedIndex]
+  $scope=@('default','user','machine')[$ui.Scope.SelectedIndex]
+  try {foreach($id in $ids){$null=Get-TGFQueueArguments -Id $id -Action $action -Scope $scope -Catalog $catalog}}
+  catch {$ui.Status.Text=$_.Exception.Message;return}
+  if($action -eq 'uninstall'){
+   try{$null=Test-TGFAppQueueRemoval -Ids $ids -Inventory $state.Inventory -Catalog $catalog -Scope $scope}
+   catch{$ui.Status.Text=$_.Exception.Message;return}
+  }
+  $verb=switch($action){'install'{'installieren'} 'upgrade'{'aktualisieren'} default{'deinstallieren'}}
+  $nl=[Environment]::NewLine
+  $confirm=[Windows.Window]::new()
+  $confirm.Owner=$w;$confirm.Title='Paketauswahl prüfen';$confirm.Width=600;$confirm.Height=475
+  $confirm.MaxHeight=[Windows.SystemParameters]::WorkArea.Height;$confirm.WindowStartupLocation='CenterOwner'
+  $confirm.Background='#191A22';$confirm.Foreground='White'
+  $layout=[Windows.Controls.DockPanel]::new();$layout.Margin='18';$confirm.Content=$layout
+  $info=[Windows.Controls.TextBlock]::new();$info.TextWrapping='Wrap';$info.Margin='0,0,0,12'
+  $info.Text="$($ids.Count) Pakete $verb · $($ui.Scope.Text)"+$nl+'Alle unten aufgeführten Pakete sind ausgewählt, auch wenn sie in der Suche ausgeblendet sind. WinGet kann Lizenz- und Installationsdialoge öffnen.'
+  if($action -eq 'uninstall'){$info.Text += $nl+$nl+'Deinstallation kann App-Daten dauerhaft löschen. Die Auswahl muss kontrolliert werden. Der Installer entscheidet über Umfang und Rücknahme.'}
+  [Windows.Controls.DockPanel]::SetDock($info,'Top');$null=$layout.Children.Add($info)
+  $buttons=[Windows.Controls.WrapPanel]::new();$buttons.Margin='0,12,0,0'
+  $no=[Windows.Controls.Button]::new();$no.Content='Abbrechen';$no.IsCancel=$true
+  $yes=[Windows.Controls.Button]::new();$yes.Content='Bestätigen und starten'
+  $yes.Add_Click({$confirm.DialogResult=$true}.GetNewClosure())
+  $null=$buttons.Children.Add($no);$null=$buttons.Children.Add($yes)
+  [Windows.Controls.DockPanel]::SetDock($buttons,'Bottom');$null=$layout.Children.Add($buttons)
+  $list=[Windows.Controls.ListBox]::new();$list.Background='#252630';$list.Foreground='White'
+  foreach($id in $ids){$status=if($state.Inventory){$state.Inventory[$id]}else{$null};$version=if($status){$status.Version}else{'Unbekannt'};$null=$list.Items.Add("$($catalog[$id].Name) · $id · $($catalog[$id].Source) · Version $version")}
+  $null=$layout.Children.Add($list)
+  if($confirm.ShowDialog() -ne $true){return}
+  $state.Mode='Queue'
+  foreach($n in 'Apps','Search','Only','ClearSelection','Inventory','Updates','SelectUpdates','Presets','InventoryFilter','Import','Export','Action','Scope','Run'){$ui[$n].IsEnabled=$false}
+  $ui.Results.Clear();$state.Sync=[hashtable]::Synchronized(@{CancelRequested=$false;Results=[Collections.Queue]::Synchronized([Collections.Queue]::new());Current=0;Total=$ids.Count;Name=''})
+  try{$state.Worker=[PowerShell]::Create();$null=$state.Worker.AddScript('param($engine,$ids,$action,$scope,$sync,$inventory) $ErrorActionPreference="Stop"; . $engine; Start-TGFAppQueue -Ids $ids -Action $action -Scope $scope -Sync $sync -Inventory $inventory').AddArgument($engine).AddArgument($ids).AddArgument($action).AddArgument($scope).AddArgument($state.Sync).AddArgument($state.Inventory);$state.Handle=$state.Worker.BeginInvoke();$ui.Stop.IsEnabled=$true;$timer.Start()}
+  catch{$ui.Status.Text=$_.Exception.Message;if($state.Worker){$state.Worker.Dispose();$state.Worker=$null};$state.Mode=$null;foreach($n in 'Apps','Search','Only','ClearSelection','Inventory','Updates','SelectUpdates','Presets','InventoryFilter','Import','Export','Action','Scope','Run'){$ui[$n].IsEnabled=$true}}
+ }.GetNewClosure())
+ $ui.Stop.Add_Click({if($state.Sync){$state.Sync.CancelRequested=$true;$ui.Stop.IsEnabled=$false;$ui.Status.Text='Abbruch nach dem laufenden Paket vorgemerkt.'}}.GetNewClosure())
+ $ui.Export.Add_Click({$ids=@($state.Selection.Keys|Sort-Object);if(!$ids.Count){$ui.Status.Text='Keine Auswahl.';return};$d=[Microsoft.Win32.SaveFileDialog]::new();$d.Filter='TGF App-Liste (*.json)|*.json';$d.FileName='TGF-Apps.json';if($d.ShowDialog($w)){try{@{format='tgf-apps-v1';packages=$ids}|ConvertTo-Json -Depth 3|Set-Content -LiteralPath $d.FileName -Encoding UTF8 -ErrorAction Stop;$ui.Status.Text='Liste gespeichert.'}catch{$ui.Status.Text=$_.Exception.Message}}}.GetNewClosure())
+ $ui.Import.Add_Click({$d=[Microsoft.Win32.OpenFileDialog]::new();$d.Filter='TGF App-Liste (*.json)|*.json';if($d.ShowDialog($w)){try{$file=Get-Item -LiteralPath $d.FileName -ErrorAction Stop;if($file.Length -gt 1MB){throw 'Datei zu groß.'};$ids=@(ConvertFrom-TGFAppQueueJson -Json (Get-Content -LiteralPath $file.FullName -Raw -Encoding UTF8) -Catalog $catalog);$state.Selection=@{};$ui.Search.Clear();$state.Only=$true;$ui.Only.Content='Alle Apps';foreach($id in $ids){$state.Selection[$id]=$true};& $refresh}catch{$ui.Status.Text=$_.Exception.Message}}}.GetNewClosure())
+ $w.Add_Closing({param($sender,$e) if($state.Worker){if($state.Sync){$state.Sync.CancelRequested=$true};$e.Cancel=$true;$ui.Status.Text='Laufenden Vorgang zuerst abschließen.'}}.GetNewClosure())
+ if($SelfTest){try{
+ $ui.Presets.RaiseEvent([Windows.RoutedEventArgs]::new([Windows.Controls.Button]::ClickEvent))
+ if(!$state.PresetsChecked -or $state.Selection.Count){throw "App-Vorschau konnte nicht geprüft werden. $($ui.Status.Text)"}
+ & $refresh;if(-not $ui.Presets -or @(Get-TGFAppPresets -Catalog $catalog).Count -ne 7){throw 'App-Profile fehlen'};if($state.Worker -or $state.Inventory -or $ui.Inventory.Content -ne 'Bestand lesen'){throw 'Inventar darf beim Öffnen nicht abgerufen werden'};$ui.Search.Text='7zip';if($ui.Apps.Items.Count -lt 1){throw 'Suche fehlt'};$ui.Apps.SelectedIndex=0;$chosen=$ui.Apps.SelectedItem.Id;$ui.Search.Text='keintreffer';if(-not $state.Selection.ContainsKey($chosen)){throw 'Auswahl beim Filtern verloren'};$ui.Search.Clear();if(-not $state.Selection.ContainsKey($chosen) -or $ui.Apps.SelectedItems.Count -ne 1){throw 'Auswahl wurde nicht wiederhergestellt'};$ui.Only.RaiseEvent([Windows.RoutedEventArgs]::new([Windows.Controls.Button]::ClickEvent));if($ui.Apps.Items.Count -ne 1){throw 'Auswahlfilter fehlerhaft'}
+ $ui.ClearSelection.RaiseEvent([Windows.RoutedEventArgs]::new([Windows.Controls.Button]::ClickEvent));if($state.Selection.Count -or $ui.Apps.Items.Count -ne $catalog.Count){throw 'Leeren fehlerhaft'}
+ $state.Inventory=ConvertTo-TGFAppInventory -Packages @([pscustomobject]@{Id='7zip.7zip';Source='winget';InstalledVersion='24.01';IsUpdateAvailable=$true}) -Catalog $catalog
+ $ui.InventoryFilter.SelectedIndex=2
+ if($ui.Apps.Items.Count -ne 1 -or $ui.Apps.Items[0].Id -ne '7zip.7zip' -or $ui.Apps.Items[0].Label -notmatch '24.01'){throw 'Inventarfilter fehlerhaft'}
+ $ui.Apps.SelectedIndex=0;$ui.InventoryFilter.SelectedIndex=3
+ if(-not $state.Selection.ContainsKey('7zip.7zip')){throw 'Gefilterte Auswahl verloren'}
+ $ui.InventoryFilter.SelectedIndex=2
+ $ui.SelectUpdates.RaiseEvent([Windows.RoutedEventArgs]::new([Windows.Controls.Button]::ClickEvent))
+ if($state.Selection.Count -ne 1 -or -not $state.Selection.ContainsKey('7zip.7zip') -or $ui.Action.SelectedIndex -ne 1){throw 'Update-Auswahl fehlgeschlagen'}
+ return @{Success=$true}}finally{$w.Close()}}
+ & $refresh
+ $null=$w.ShowDialog()
+}

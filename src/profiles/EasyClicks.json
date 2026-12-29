@@ -1,0 +1,30 @@
+{
+  "id": "EasyClicks",
+  "name": "Easier selection",
+  "nameDE": "Weniger Fehlklicks",
+  "description": "Increase the drag threshold and offer selection checkboxes.",
+  "descriptionDE": "Ein größerer Ziehabstand und Auswahlkästchen erleichtern das Markieren.",
+  "goalDE": "Ich verschiebe manchmal aus Versehen Dateien.",
+  "category": "guided",
+  "riskLevel": "Safe",
+  "targetAudience": "beginner",
+  "guided": true,
+  "estimatedTime": "< 1 min",
+  "requiresReboot": false,
+  "author": "TheGeekFreaks",
+  "version": "5.0.0",
+  "tweaks": [
+    "TGF-52-DRAGX",
+    "TGF-52-DRAGY",
+    "TGF-DESK-SELECT"
+  ],
+  "excludedTweaks": [],
+  "preApplyChecks": [
+    "isAdmin"
+  ],
+  "postApplyActions": [],
+  "tags": [
+    "guided",
+    "beginner"
+  ]
+}

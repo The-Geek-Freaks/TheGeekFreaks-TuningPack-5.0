@@ -6,7 +6,7 @@
   "descriptionDE": "Energieverwaltung und Stromoptimierungs-Tweaks",
   "tweaks": [
     {
-      "id": "TGF-PWR-001",
+      "id": "TGF-PWR-001-POWER-ENERGY",
       "name": "Ultimate Performance Power Plan",
       "nameDE": "Ultimative Leistung Energieplan",
       "description": "Enable and activate Ultimate Performance power plan",
@@ -17,18 +17,18 @@
       "tags": ["power", "performance", "desktop"],
       "scope": ["W10", "W11", "LTSC"],
       "requiresReboot": false,
-      "applyCommand": "powercfg -duplicatescheme e9a42b02-d5df-448d-aa00-03f14749eb61 2>$null; powercfg /setactive e9a42b02-d5df-448d-aa00-03f14749eb61",
-      "undoCommand": "powercfg /setactive 381b4222-f694-41f0-9685-ff5bb260df2e",
-      "probeCommand": "(powercfg /getactivescheme) -match 'e9a42b02-d5df-448d-aa00-03f14749eb61|Ultimate'",
+      "applyCommand": "Set-TGFUltimatePlan",
+      "undoCommand": "Undo-TGFUltimatePlan",
+      "probeCommand": "Test-TGFUltimatePlan",
       "confidence": "High",
       "why": "Maximum performance, no CPU throttling, no power saving delays",
       "whyDE": "Maximale Leistung, keine CPU-Drosselung, keine Energiespar-Verzögerungen",
       "notes": "Desktop only - increases power consumption significantly",
       "notesDE": "Nur Desktop - erhöht Stromverbrauch erheblich",
-      "beginnerSafe": true
+      "beginnerSafe": false
     },
     {
-      "id": "TGF-PWR-002",
+      "id": "TGF-PWR-002-POWER-ENERGY",
       "name": "Disable USB Selective Suspend",
       "nameDE": "USB Selektives Anhalten deaktivieren",
       "description": "Prevent USB devices from being suspended to save power",
@@ -48,7 +48,7 @@
       "beginnerSafe": true
     },
     {
-      "id": "TGF-PWR-003",
+      "id": "TGF-PWR-003-POWER-ENERGY",
       "name": "Disable PCI Express Link State Power Management",
       "nameDE": "PCI Express Link State Energieverwaltung deaktivieren",
       "description": "Disable PCIe ASPM for maximum GPU/NVMe performance",
@@ -68,7 +68,7 @@
       "beginnerSafe": true
     },
     {
-      "id": "TGF-PWR-004",
+      "id": "TGF-PWR-004-POWER-ENERGY",
       "name": "Set CPU Min/Max to 100%",
       "nameDE": "CPU Min/Max auf 100% setzen",
       "description": "Force CPU to always run at maximum frequency",
@@ -90,7 +90,7 @@
       "beginnerSafe": false
     },
     {
-      "id": "TGF-PWR-005",
+      "id": "TGF-PWR-005-POWER-ENERGY",
       "name": "Disable Core Parking",
       "nameDE": "Core Parking deaktivieren",
       "description": "Prevent CPU cores from being parked to save power",
@@ -110,7 +110,7 @@
       "beginnerSafe": true
     },
     {
-      "id": "TGF-PWR-006",
+      "id": "TGF-PWR-006-POWER-ENERGY",
       "name": "Disable Hard Disk Sleep",
       "nameDE": "Festplatten-Schlaf deaktivieren",
       "description": "Prevent hard disks from spinning down",
@@ -130,7 +130,7 @@
       "beginnerSafe": true
     },
     {
-      "id": "TGF-PWR-007",
+      "id": "TGF-PWR-007-POWER-ENERGY",
       "name": "Disable Display Sleep (Gaming)",
       "nameDE": "Display-Schlaf deaktivieren (Gaming)",
       "description": "Prevent display from turning off during gaming",
@@ -150,7 +150,7 @@
       "beginnerSafe": true
     },
     {
-      "id": "TGF-PWR-008",
+      "id": "TGF-PWR-008-POWER-ENERGY",
       "name": "Disable Sleep Mode",
       "nameDE": "Schlafmodus deaktivieren",
       "description": "Prevent system from entering sleep mode",
@@ -172,7 +172,7 @@
       "beginnerSafe": true
     },
     {
-      "id": "TGF-PWR-009",
+      "id": "TGF-PWR-009-POWER-ENERGY",
       "name": "Disable Hibernation",
       "nameDE": "Ruhezustand deaktivieren",
       "description": "Disable hibernation to save disk space and avoid issues",
@@ -194,7 +194,7 @@
       "beginnerSafe": true
     },
     {
-      "id": "TGF-PWR-010",
+      "id": "TGF-PWR-010-POWER-ENERGY",
       "name": "Disable Power Throttling",
       "nameDE": "Power Throttling deaktivieren",
       "description": "Disable Windows power throttling for background apps",
@@ -214,7 +214,7 @@
       "beginnerSafe": true
     },
     {
-      "id": "TGF-PWR-011",
+      "id": "TGF-PWR-011-POWER-ENERGY",
       "name": "Enable High Performance NVMe Power State",
       "nameDE": "High Performance NVMe Power State aktivieren",
       "description": "Prevent NVMe drives from entering low power states",
@@ -234,7 +234,7 @@
       "beginnerSafe": true
     },
     {
-      "id": "TGF-PWR-012",
+      "id": "TGF-PWR-012-POWER-ENERGY",
       "name": "Disable CPU Idle States (C-States)",
       "nameDE": "CPU Idle States (C-States) deaktivieren",
       "description": "Prevent CPU from entering deep idle states",

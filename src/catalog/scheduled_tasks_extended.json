@@ -6,7 +6,7 @@
   "descriptionDE": "Nicht-essentielle geplante Aufgaben deaktivieren",
   "tweaks": [
     {
-      "id": "TGF-TSK-001", "name": "Disable Compatibility Appraiser", "nameDE": "Compatibility Appraiser deaktivieren",
+      "id": "TGF-TSK-001-SCHEDULED-TASKS-EXTENDED", "name": "Disable Compatibility Appraiser", "nameDE": "Compatibility Appraiser deaktivieren",
       "description": "Stop upgrade telemetry", "descriptionDE": "Upgrade-Telemetrie stoppen",
       "category": "scheduled_tasks_extended", "risk": "Safe", "recommendation": "Recommended",
       "tags": ["task", "appraiser", "telemetry"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
@@ -16,7 +16,7 @@
       "confidence": "High", "why": "No upgrade scanning", "whyDE": "Kein Upgrade-Scanning", "beginnerSafe": true
     },
     {
-      "id": "TGF-TSK-002", "name": "Disable Program Data Updater", "nameDE": "Program Data Updater deaktivieren",
+      "id": "TGF-TSK-002-SCHEDULED-TASKS-EXTENDED", "name": "Disable Program Data Updater", "nameDE": "Program Data Updater deaktivieren",
       "description": "Stop program telemetry", "descriptionDE": "Programm-Telemetrie stoppen",
       "category": "scheduled_tasks_extended", "risk": "Safe", "recommendation": "Recommended",
       "tags": ["task", "programdata", "telemetry"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
@@ -26,7 +26,7 @@
       "confidence": "High", "why": "No program usage telemetry", "whyDE": "Keine Programm-Nutzungs-Telemetrie", "beginnerSafe": true
     },
     {
-      "id": "TGF-TSK-003", "name": "Disable CEIP Consolidator", "nameDE": "CEIP Consolidator deaktivieren",
+      "id": "TGF-TSK-003-SCHEDULED-TASKS-EXTENDED", "name": "Disable CEIP Consolidator", "nameDE": "CEIP Consolidator deaktivieren",
       "description": "Stop CEIP uploads", "descriptionDE": "CEIP-Uploads stoppen",
       "category": "scheduled_tasks_extended", "risk": "Safe", "recommendation": "Recommended",
       "tags": ["task", "ceip", "telemetry"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
@@ -36,7 +36,7 @@
       "confidence": "High", "why": "No CEIP data", "whyDE": "Keine CEIP-Daten", "beginnerSafe": true
     },
     {
-      "id": "TGF-TSK-004", "name": "Disable USB CEIP", "nameDE": "USB CEIP deaktivieren",
+      "id": "TGF-TSK-004-SCHEDULED-TASKS-EXTENDED", "name": "Disable USB CEIP", "nameDE": "USB CEIP deaktivieren",
       "description": "Stop USB telemetry", "descriptionDE": "USB-Telemetrie stoppen",
       "category": "scheduled_tasks_extended", "risk": "Safe", "recommendation": "Recommended",
       "tags": ["task", "usb", "ceip"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
@@ -46,7 +46,7 @@
       "confidence": "High", "why": "No USB usage data", "whyDE": "Keine USB-Nutzungsdaten", "beginnerSafe": true
     },
     {
-      "id": "TGF-TSK-005", "name": "Disable Kernel CEIP Task", "nameDE": "Kernel CEIP Task deaktivieren",
+      "id": "TGF-TSK-005-SCHEDULED-TASKS-EXTENDED", "name": "Disable Kernel CEIP Task", "nameDE": "Kernel CEIP Task deaktivieren",
       "description": "Stop kernel telemetry", "descriptionDE": "Kernel-Telemetrie stoppen",
       "category": "scheduled_tasks_extended", "risk": "Safe", "recommendation": "Recommended",
       "tags": ["task", "kernel", "ceip"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
@@ -56,7 +56,7 @@
       "confidence": "High", "why": "No kernel telemetry", "whyDE": "Keine Kernel-Telemetrie", "beginnerSafe": true
     },
     {
-      "id": "TGF-TSK-006", "name": "Disable Disk Diagnostic Data Collector", "nameDE": "Disk Diagnostic Data Collector deaktivieren",
+      "id": "TGF-TSK-006-SCHEDULED-TASKS-EXTENDED", "name": "Disable Disk Diagnostic Data Collector", "nameDE": "Disk Diagnostic Data Collector deaktivieren",
       "description": "Stop disk diagnostics", "descriptionDE": "Disk-Diagnostik stoppen",
       "category": "scheduled_tasks_extended", "risk": "Safe", "recommendation": "Recommended",
       "tags": ["task", "disk", "diagnostic"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
@@ -66,7 +66,7 @@
       "confidence": "High", "why": "No disk telemetry", "whyDE": "Keine Disk-Telemetrie", "beginnerSafe": true
     },
     {
-      "id": "TGF-TSK-007", "name": "Disable Queue Reporting", "nameDE": "Queue Reporting deaktivieren",
+      "id": "TGF-TSK-007-SCHEDULED-TASKS-EXTENDED", "name": "Disable Queue Reporting", "nameDE": "Queue Reporting deaktivieren",
       "description": "Stop error queue uploads", "descriptionDE": "Fehler-Queue Uploads stoppen",
       "category": "scheduled_tasks_extended", "risk": "Safe", "recommendation": "Recommended",
       "tags": ["task", "queue", "reporting"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
@@ -76,7 +76,7 @@
       "confidence": "High", "why": "No error uploads", "whyDE": "Keine Fehler-Uploads", "beginnerSafe": true
     },
     {
-      "id": "TGF-TSK-008", "name": "Disable SmartScreen Specific Tasks", "nameDE": "SmartScreen Specific Tasks deaktivieren",
+      "id": "TGF-TSK-008-SCHEDULED-TASKS-EXTENDED", "name": "Disable SmartScreen Specific Tasks", "nameDE": "SmartScreen Specific Tasks deaktivieren",
       "description": "Stop SmartScreen telemetry", "descriptionDE": "SmartScreen-Telemetrie stoppen",
       "category": "scheduled_tasks_extended", "risk": "Fast", "recommendation": "Verify",
       "tags": ["task", "smartscreen", "telemetry"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
@@ -86,7 +86,7 @@
       "confidence": "Medium", "why": "May reduce security", "whyDE": "Kann Sicherheit reduzieren", "beginnerSafe": false
     },
     {
-      "id": "TGF-TSK-009", "name": "Disable Proxy Task", "nameDE": "Proxy Task deaktivieren",
+      "id": "TGF-TSK-009-SCHEDULED-TASKS-EXTENDED", "name": "Disable Proxy Task", "nameDE": "Proxy Task deaktivieren",
       "description": "Stop proxy telemetry", "descriptionDE": "Proxy-Telemetrie stoppen",
       "category": "scheduled_tasks_extended", "risk": "Safe", "recommendation": "Recommended",
       "tags": ["task", "proxy", "autoproxy"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
@@ -96,7 +96,7 @@
       "confidence": "High", "why": "No proxy telemetry", "whyDE": "Keine Proxy-Telemetrie", "beginnerSafe": true
     },
     {
-      "id": "TGF-TSK-010", "name": "Disable Startup App Task", "nameDE": "Startup App Task deaktivieren",
+      "id": "TGF-TSK-010-SCHEDULED-TASKS-EXTENDED", "name": "Disable Startup App Task", "nameDE": "Startup App Task deaktivieren",
       "description": "Stop startup telemetry", "descriptionDE": "Startup-Telemetrie stoppen",
       "category": "scheduled_tasks_extended", "risk": "Safe", "recommendation": "Recommended",
       "tags": ["task", "startup", "telemetry"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
@@ -106,7 +106,7 @@
       "confidence": "High", "why": "No startup telemetry", "whyDE": "Keine Startup-Telemetrie", "beginnerSafe": true
     },
     {
-      "id": "TGF-TSK-011", "name": "Disable File History Tasks", "nameDE": "File History Tasks deaktivieren",
+      "id": "TGF-TSK-011-SCHEDULED-TASKS-EXTENDED", "name": "Disable File History Tasks", "nameDE": "File History Tasks deaktivieren",
       "description": "Stop backup telemetry", "descriptionDE": "Backup-Telemetrie stoppen",
       "category": "scheduled_tasks_extended", "risk": "Safe", "recommendation": "Verify",
       "tags": ["task", "filehistory", "backup"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
@@ -116,7 +116,7 @@
       "confidence": "High", "why": "Only if not using File History", "whyDE": "Nur wenn File History nicht verwendet", "beginnerSafe": false
     },
     {
-      "id": "TGF-TSK-012", "name": "Disable Maps Update Task", "nameDE": "Maps Update Task deaktivieren",
+      "id": "TGF-TSK-012-SCHEDULED-TASKS-EXTENDED", "name": "Disable Maps Update Task", "nameDE": "Maps Update Task deaktivieren",
       "description": "Stop maps updates", "descriptionDE": "Karten-Updates stoppen",
       "category": "scheduled_tasks_extended", "risk": "Safe", "recommendation": "Recommended",
       "tags": ["task", "maps", "update"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
@@ -126,7 +126,7 @@
       "confidence": "High", "why": "No offline maps needed", "whyDE": "Keine Offline-Karten benötigt", "beginnerSafe": true
     },
     {
-      "id": "TGF-TSK-013", "name": "Disable Maps Toast Task", "nameDE": "Maps Toast Task deaktivieren",
+      "id": "TGF-TSK-013-SCHEDULED-TASKS-EXTENDED", "name": "Disable Maps Toast Task", "nameDE": "Maps Toast Task deaktivieren",
       "description": "Stop maps notifications", "descriptionDE": "Karten-Benachrichtigungen stoppen",
       "category": "scheduled_tasks_extended", "risk": "Safe", "recommendation": "Recommended",
       "tags": ["task", "maps", "toast"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
@@ -136,7 +136,7 @@
       "confidence": "High", "why": "No maps popups", "whyDE": "Keine Karten-Popups", "beginnerSafe": true
     },
     {
-      "id": "TGF-TSK-014", "name": "Disable Family Safety Tasks", "nameDE": "Family Safety Tasks deaktivieren",
+      "id": "TGF-TSK-014-SCHEDULED-TASKS-EXTENDED", "name": "Disable Family Safety Tasks", "nameDE": "Family Safety Tasks deaktivieren",
       "description": "Stop parental controls", "descriptionDE": "Kindersicherung stoppen",
       "category": "scheduled_tasks_extended", "risk": "Safe", "recommendation": "Recommended",
       "tags": ["task", "family", "safety"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
@@ -146,7 +146,7 @@
       "confidence": "High", "why": "Adult user", "whyDE": "Erwachsener Nutzer", "beginnerSafe": true
     },
     {
-      "id": "TGF-TSK-015", "name": "Disable Speech Model Download", "nameDE": "Speech Model Download deaktivieren",
+      "id": "TGF-TSK-015-SCHEDULED-TASKS-EXTENDED", "name": "Disable Speech Model Download", "nameDE": "Speech Model Download deaktivieren",
       "description": "Stop Cortana downloads", "descriptionDE": "Cortana-Downloads stoppen",
       "category": "scheduled_tasks_extended", "risk": "Safe", "recommendation": "Recommended",
       "tags": ["task", "speech", "cortana"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
@@ -156,7 +156,7 @@
       "confidence": "High", "why": "No Cortana", "whyDE": "Kein Cortana", "beginnerSafe": true
     },
     {
-      "id": "TGF-TSK-016", "name": "Disable Xbox GameSave Task", "nameDE": "Xbox GameSave Task deaktivieren",
+      "id": "TGF-TSK-016-SCHEDULED-TASKS-EXTENDED", "name": "Disable Xbox GameSave Task", "nameDE": "Xbox GameSave Task deaktivieren",
       "description": "Stop Xbox cloud saves", "descriptionDE": "Xbox Cloud-Saves stoppen",
       "category": "scheduled_tasks_extended", "risk": "Safe", "recommendation": "Verify",
       "tags": ["task", "xbox", "gamesave"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
@@ -166,7 +166,7 @@
       "confidence": "High", "why": "Only if no Xbox needed", "whyDE": "Nur wenn kein Xbox benötigt", "beginnerSafe": false
     },
     {
-      "id": "TGF-TSK-017", "name": "Disable WinSAT Task", "nameDE": "WinSAT Task deaktivieren",
+      "id": "TGF-TSK-017-SCHEDULED-TASKS-EXTENDED", "name": "Disable WinSAT Task", "nameDE": "WinSAT Task deaktivieren",
       "description": "Stop system assessment", "descriptionDE": "System-Bewertung stoppen",
       "category": "scheduled_tasks_extended", "risk": "Safe", "recommendation": "Recommended",
       "tags": ["task", "winsat", "benchmark"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
@@ -176,7 +176,7 @@
       "confidence": "High", "why": "No random benchmarks", "whyDE": "Keine zufälligen Benchmarks", "beginnerSafe": true
     },
     {
-      "id": "TGF-TSK-018", "name": "Disable Defrag Schedule", "nameDE": "Defrag Schedule deaktivieren",
+      "id": "TGF-TSK-018-SCHEDULED-TASKS-EXTENDED", "name": "Disable Defrag Schedule", "nameDE": "Defrag Schedule deaktivieren",
       "description": "Stop scheduled defrag", "descriptionDE": "Geplantes Defrag stoppen",
       "category": "scheduled_tasks_extended", "risk": "Fast", "recommendation": "Verify",
       "tags": ["task", "defrag", "schedule"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
@@ -186,7 +186,7 @@
       "confidence": "Medium", "why": "May help on SSDs", "whyDE": "Kann auf SSDs helfen", "beginnerSafe": false
     },
     {
-      "id": "TGF-TSK-019", "name": "Disable Automatic App Update", "nameDE": "Automatic App Update deaktivieren",
+      "id": "TGF-TSK-019-SCHEDULED-TASKS-EXTENDED", "name": "Disable Automatic App Update", "nameDE": "Automatic App Update deaktivieren",
       "description": "Stop Store auto-updates", "descriptionDE": "Store Auto-Updates stoppen",
       "category": "scheduled_tasks_extended", "risk": "Fast", "recommendation": "Verify",
       "tags": ["task", "store", "update"], "scope": ["W10", "W11"], "requiresReboot": false,
@@ -196,7 +196,7 @@
       "confidence": "Medium", "why": "Manual updates only", "whyDE": "Nur manuelle Updates", "beginnerSafe": false
     },
     {
-      "id": "TGF-TSK-020", "name": "Disable Network Info Gather", "nameDE": "Network Info Gather deaktivieren",
+      "id": "TGF-TSK-020-SCHEDULED-TASKS-EXTENDED", "name": "Disable Network Info Gather", "nameDE": "Network Info Gather deaktivieren",
       "description": "Stop network telemetry", "descriptionDE": "Netzwerk-Telemetrie stoppen",
       "category": "scheduled_tasks_extended", "risk": "Safe", "recommendation": "Recommended",
       "tags": ["task", "network", "telemetry"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,

@@ -1,0 +1,16 @@
+{
+  "format": "tgf-setup-v1",
+  "name": "Spielabend mit Sprachchat",
+  "packages": [],
+  "tweaks": [
+    "TGF-FPS-001",
+    "TGF-GAM-002",
+    "TGF-AUD-006-AUDIO-EXTENDED",
+    "TGF-52-BADGES",
+    "TGF-NOT-003",
+    "TGF-CDM-008"
+  ],
+  "features": [],
+  "removeApps": [],
+  "updates": null
+}

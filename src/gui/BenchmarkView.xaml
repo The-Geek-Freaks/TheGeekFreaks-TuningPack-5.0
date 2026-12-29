@@ -1,0 +1,100 @@
+﻿<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Title="TGF · Systembenchmark" Width="1120" Height="790" MinWidth="740" MinHeight="500" WindowStartupLocation="CenterOwner"
+    Background="#131218" Foreground="#F4F6FF" FontFamily="Segoe UI" FontSize="14" UseLayoutRounding="True">
+    <Window.Resources>
+
+        <Style TargetType="ProgressBar">
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ProgressBar">
+                        <Grid x:Name="PART_Track" Background="{TemplateBinding Background}">
+                            <Border x:Name="PART_Indicator" Background="{TemplateBinding Foreground}" HorizontalAlignment="Left"/>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="Hint" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="#CDCBD8"/><Setter Property="FontSize" Value="13"/><Setter Property="TextWrapping" Value="Wrap"/>
+        </Style>
+    </Window.Resources>
+    <Grid Margin="24,18">
+        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+        <DockPanel Margin="0,0,0,16">
+            <Button x:Name="Export" DockPanel.Dock="Right" VerticalAlignment="Center" Content="Ergebnis exportieren" IsEnabled="False"/>
+            <StackPanel>
+                <TextBlock Text="TGF 5.0    /    MESSEN" FontSize="11" Foreground="#FF893E" FontWeight="ExtraBold" Margin="0,0,0,3"/>
+                <TextBlock Text="Systembenchmark" FontSize="26" FontWeight="Bold"/>
+            </StackPanel>
+        </DockPanel>
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <StackPanel Margin="0,0,6,0">
+                <Border Background="#262530" CornerRadius="10" Padding="16">
+                    <StackPanel>
+                        <WrapPanel x:Name="Settings">
+                            <TextBlock Text="Messläufe" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                            <ComboBox x:Name="Runs" SelectedIndex="1" AutomationProperties.Name="Gewertete Messläufe" Margin="0,0,22,0">
+                                <ComboBoxItem Content="1"/><ComboBoxItem Content="3"/><ComboBoxItem Content="5"/>
+                            </ComboBox>
+                            <TextBlock Text="CPU-Threads" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                            <ComboBox x:Name="Workers" AutomationProperties.Name="Parallele CPU-Threads" Margin="0,0,22,0"/>
+                            <CheckBox x:Name="Warmup" Content="Aufwärmlauf ohne Wertung" Foreground="White" VerticalAlignment="Center" VerticalContentAlignment="Center"/>
+                        </WrapPanel>
+                        <TextBlock x:Name="Method" Style="{StaticResource Hint}" Margin="0,12,0,0" Text="Schließe andere rechenintensive Programme. Nutze für die zweite Messung dieselbe Konfiguration."/>
+                        <WrapPanel Margin="0,14,0,0">
+                            <Button x:Name="Before" Content="Vorher messen" Background="#783AE2" Margin="0,0,8,0"/>
+                            <Button x:Name="After" Content="Nachher messen" Background="#40568C" Margin="0,0,8,0"/>
+                            <Button x:Name="Compare" Content="Vergleichen" Margin="0,0,8,0"/>
+                            <Button x:Name="Cancel" Content="Abbrechen" IsEnabled="False"/>
+                        </WrapPanel>
+                    </StackPanel>
+                </Border>
+                <DockPanel Margin="0,18,0,12">
+                    <ComboBox x:Name="History" Width="286" VerticalAlignment="Center" DockPanel.Dock="Right" DisplayMemberPath="Label" AutomationProperties.Name="Messverlauf"/>
+                    <StackPanel>
+                        <TextBlock x:Name="Heading" Text="Noch keine Messung" FontSize="19" FontWeight="SemiBold"/>
+                        <TextBlock x:Name="Summary" Style="{StaticResource Hint}" Text="Jeder der fünf Bereiche trägt bis zu 1.000 Punkte bei."/>
+                    </StackPanel>
+                </DockPanel>
+                <Border Background="#201F29" CornerRadius="10" Padding="18,14">
+                    <StackPanel>
+                        <Grid Margin="0,0,0,6">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="125"/><ColumnDefinition Width="*"/><ColumnDefinition Width="85"/><ColumnDefinition Width="95"/><ColumnDefinition Width="190"/></Grid.ColumnDefinitions>
+                            <TextBlock Text="BEREICH" Style="{StaticResource Hint}"/>
+                            <TextBlock Grid.Column="1" Text="INDEX  ·  0 – 1.000" Style="{StaticResource Hint}"/>
+                            <TextBlock Grid.Column="2" Text="PUNKTE" Style="{StaticResource Hint}"/>
+                            <TextBlock Grid.Column="3" Text="SPANNWEITE" Style="{StaticResource Hint}"/>
+                            <TextBlock Grid.Column="4" x:Name="RawHeading" Text="MESSWERT" Style="{StaticResource Hint}" Margin="10,0,0,0"/>
+                        </Grid>
+                        <ItemsControl x:Name="Scores">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid Margin="0,10">
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="125"/><ColumnDefinition Width="*"/><ColumnDefinition Width="85"/><ColumnDefinition Width="95"/><ColumnDefinition Width="190"/></Grid.ColumnDefinitions>
+                                        <TextBlock Text="{Binding Title}" FontWeight="SemiBold" Foreground="#F5F5FB"/>
+                                        <Grid Grid.Column="1" Margin="0,0,20,0" VerticalAlignment="Center">
+                                            <Grid.RowDefinitions><RowDefinition/><RowDefinition/></Grid.RowDefinitions>
+                                            <ProgressBar Maximum="1000" Value="{Binding Score}" Height="9" Foreground="#AE87FA" Background="#3B3848" BorderThickness="0"/>
+                                            <ProgressBar Grid.Row="1" Margin="0,3,0,0" Maximum="1000" Value="{Binding Reference}" Height="8" Foreground="#53D7BC" Background="#3B3848" BorderThickness="0" Visibility="{Binding CompareVisible}"/>
+                                        </Grid>
+                                        <TextBlock Grid.Column="2" Text="{Binding Display}" Foreground="#F5F5FB" FontWeight="SemiBold"/>
+                                        <TextBlock Grid.Column="3" Text="{Binding Spread}" Foreground="#CFC8E3"/>
+                                        <TextBlock Grid.Column="4" Margin="10,0,0,0" Text="{Binding Raw}" Foreground="#CFC8E3" TextTrimming="CharacterEllipsis" ToolTip="{Binding Tip}"/>
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <TextBlock x:Name="Legend" Style="{StaticResource Hint}" Margin="0,8,0,0" Text="Spannweite = (Maximum − Minimum) / Median der Punkte. Ein Einzellauf liefert keine Streuung."/>
+                    </StackPanel>
+                </Border>
+                <TextBlock x:Name="Context" Style="{StaticResource Hint}" Margin="4,12,4,0"/>
+                <TextBlock x:Name="Notes" TextWrapping="Wrap" Foreground="#F5CD91" Margin="4,8,4,8"/>
+            </StackPanel>
+        </ScrollViewer>
+        <StackPanel Grid.Row="2" Margin="0,10,0,0">
+            <ProgressBar x:Name="Progress" Height="5" Maximum="100" Background="#353443" Foreground="#A882FF" BorderThickness="0"/>
+            <TextBlock x:Name="Status" Text="Lokal auf diesem PC · Keine Übertragung an die Rangliste" Margin="0,10,0,0" Foreground="#D8D6E9" TextWrapping="Wrap"/>
+        </StackPanel>
+    </Grid>
+</Window>

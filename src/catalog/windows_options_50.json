@@ -1,0 +1,145 @@
+{
+  "category": "windows",
+  "categoryName": "Windows options",
+  "categoryNameDE": "Windows-Optionen",
+  "tweaks": [
+    {
+      "id": "TGF-50-WINDOWS-CLEARLOGON",
+      "name": "Anmeldehintergrund ohne Unschärfe",
+      "nameDE": "Anmeldehintergrund ohne Unschärfe",
+      "description": "Deaktiviert die Unschärfe des Anmeldehintergrunds. Die Anmeldung und Sicherheitsfunktionen bleiben unverändert.",
+      "descriptionDE": "Deaktiviert die Unschärfe des Anmeldehintergrunds. Die Anmeldung und Sicherheitsfunktionen bleiben unverändert.",
+      "category": "windows",
+      "risk": "Safe",
+      "recommendation": "Verify",
+      "scope": [
+        "W11"
+      ],
+      "minBuild": 22000,
+      "editions": [
+        "Professional",
+        "ProfessionalN",
+        "ProfessionalEducation",
+        "ProfessionalEducationN",
+        "ProfessionalWorkstation",
+        "ProfessionalWorkstationN",
+        "Enterprise",
+        "EnterpriseN",
+        "EnterpriseS",
+        "EnterpriseSN",
+        "Education",
+        "EducationN",
+        "IoTEnterprise",
+        "IoTEnterpriseS"
+      ],
+      "tags": [
+        "windows",
+        "policy",
+        "user-choice"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\Software\\Policies\\Microsoft\\Windows\\System' -Name 'DisableAcrylicBackgroundOnLogon' -Value 1 -Type DWord -Force",
+      "undoCommand": "Invoke-TGFRegistryChange -Id TGF-50-WINDOWS-CLEARLOGON -Plan @(Get-TGFRegistryPlan $Tweak.ApplyCommand) -Undo",
+      "probeCommand": "(Get-ItemProperty -LiteralPath 'HKLM:\\Software\\Policies\\Microsoft\\Windows\\System' -Name 'DisableAcrylicBackgroundOnLogon' -ErrorAction SilentlyContinue).'DisableAcrylicBackgroundOnLogon' -eq 1",
+      "why": "Deaktiviert die Unschärfe des Anmeldehintergrunds. Die Anmeldung und Sicherheitsfunktionen bleiben unverändert.",
+      "whyDE": "Deaktiviert die Unschärfe des Anmeldehintergrunds. Die Anmeldung und Sicherheitsfunktionen bleiben unverändert.",
+      "confidence": "High",
+      "beginnerSafe": false,
+      "notesDE": "Windows-11-Pro/Enterprise/Education-Richtlinie. Gruppenrichtlinien können Vorrang haben. Wirkung hängt von Windows und Gerät ab.",
+      "policyTemplate": "Logon.admx",
+      "source": "https://learn.microsoft.com/windows/client-management/mdm/policy-csp-admx-logon#disableacrylicbackgroundonlogon"
+    },
+    {
+      "id": "TGF-50-WINDOWS-METADATA",
+      "name": "Automatischen Download gerätebezogener Apps verhindern",
+      "nameDE": "Automatischen Download gerätebezogener Apps verhindern",
+      "description": "Verhindert den automatischen Download gerätebezogener Anwendungen und Metadaten. Gerätefunktionen können durch fehlende Hersteller-Apps eingeschränkt sein.",
+      "descriptionDE": "Verhindert den automatischen Download gerätebezogener Anwendungen und Metadaten. Gerätefunktionen können durch fehlende Hersteller-Apps eingeschränkt sein.",
+      "category": "windows",
+      "risk": "Safe",
+      "recommendation": "Verify",
+      "scope": [
+        "W11"
+      ],
+      "minBuild": 22000,
+      "editions": [
+        "Professional",
+        "ProfessionalN",
+        "ProfessionalEducation",
+        "ProfessionalEducationN",
+        "ProfessionalWorkstation",
+        "ProfessionalWorkstationN",
+        "Enterprise",
+        "EnterpriseN",
+        "EnterpriseS",
+        "EnterpriseSN",
+        "Education",
+        "EducationN",
+        "IoTEnterprise",
+        "IoTEnterpriseS"
+      ],
+      "tags": [
+        "windows",
+        "policy",
+        "user-choice"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\Software\\Policies\\Microsoft\\Windows\\Device Metadata' -Name 'PreventDeviceMetadataFromNetwork' -Value 1 -Type DWord -Force",
+      "undoCommand": "Invoke-TGFRegistryChange -Id TGF-50-WINDOWS-METADATA -Plan @(Get-TGFRegistryPlan $Tweak.ApplyCommand) -Undo",
+      "probeCommand": "(Get-ItemProperty -LiteralPath 'HKLM:\\Software\\Policies\\Microsoft\\Windows\\Device Metadata' -Name 'PreventDeviceMetadataFromNetwork' -ErrorAction SilentlyContinue).'PreventDeviceMetadataFromNetwork' -eq 1",
+      "why": "Verhindert den automatischen Download gerätebezogener Anwendungen und Metadaten. Gerätefunktionen können durch fehlende Hersteller-Apps eingeschränkt sein.",
+      "whyDE": "Verhindert den automatischen Download gerätebezogener Anwendungen und Metadaten. Gerätefunktionen können durch fehlende Hersteller-Apps eingeschränkt sein.",
+      "confidence": "High",
+      "beginnerSafe": false,
+      "notesDE": "Windows-11-Pro/Enterprise/Education-Richtlinie. Gruppenrichtlinien können Vorrang haben. Wirkung hängt von Windows und Gerät ab.",
+      "policyTemplate": "DeviceSetup.admx",
+      "source": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-deviceinstallation#preventdevicemetadatafromnetwork"
+    },
+    {
+      "id": "TGF-50-WINDOWS-HIBERNATE",
+      "name": "Ruhezustand im Energiemenü anzeigen",
+      "nameDE": "Ruhezustand im Energiemenü anzeigen",
+      "description": "Zeigt Ruhezustand im Energiemenü, sofern Hardware und Windows ihn unterstützen. Aktiviert keinen Ruhezustand und ändert keinen Energieplan.",
+      "descriptionDE": "Zeigt Ruhezustand im Energiemenü, sofern Hardware und Windows ihn unterstützen. Aktiviert keinen Ruhezustand und ändert keinen Energieplan.",
+      "category": "windows",
+      "risk": "Safe",
+      "recommendation": "Verify",
+      "scope": [
+        "W11"
+      ],
+      "minBuild": 22000,
+      "editions": [
+        "Professional",
+        "ProfessionalN",
+        "ProfessionalEducation",
+        "ProfessionalEducationN",
+        "ProfessionalWorkstation",
+        "ProfessionalWorkstationN",
+        "Enterprise",
+        "EnterpriseN",
+        "EnterpriseS",
+        "EnterpriseSN",
+        "Education",
+        "EducationN",
+        "IoTEnterprise",
+        "IoTEnterpriseS"
+      ],
+      "tags": [
+        "windows",
+        "policy",
+        "user-choice"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKLM:\\Software\\Policies\\Microsoft\\Windows\\Explorer' -Name 'ShowHibernateOption' -Value 1 -Type DWord -Force",
+      "undoCommand": "Invoke-TGFRegistryChange -Id TGF-50-WINDOWS-HIBERNATE -Plan @(Get-TGFRegistryPlan $Tweak.ApplyCommand) -Undo",
+      "probeCommand": "(Get-ItemProperty -LiteralPath 'HKLM:\\Software\\Policies\\Microsoft\\Windows\\Explorer' -Name 'ShowHibernateOption' -ErrorAction SilentlyContinue).'ShowHibernateOption' -eq 1",
+      "why": "Zeigt Ruhezustand im Energiemenü, sofern Hardware und Windows ihn unterstützen. Aktiviert keinen Ruhezustand und ändert keinen Energieplan.",
+      "whyDE": "Zeigt Ruhezustand im Energiemenü, sofern Hardware und Windows ihn unterstützen. Aktiviert keinen Ruhezustand und ändert keinen Energieplan.",
+      "confidence": "High",
+      "beginnerSafe": false,
+      "notesDE": "Windows-11-Pro/Enterprise/Education-Richtlinie. Gruppenrichtlinien können Vorrang haben. Wirkung hängt von Windows und Gerät ab.",
+      "policyTemplate": "WindowsExplorer.admx",
+      "source": "https://learn.microsoft.com/windows/client-management/mdm/policy-csp-admx-windowsexplorer#showhibernateoption"
+    }
+  ]
+}

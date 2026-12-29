@@ -1,0 +1,279 @@
+﻿{
+    "format":  "tgf-parity-appx-v1",
+    "source":  "ChrisTitusTech/winutil 26.12.13",
+    "sha256":  "435831591fac1e2ddd465730acd9228c44037b3bda66d5c57e1f7d80ad8ac1c4",
+    "entries":  [
+                    {
+                        "key":  "WPFAppxMicrosoft_WindowsFeedbackHub",
+                        "id":  "Microsoft.WindowsFeedbackHub",
+                        "name":  "Feedback-Hub",
+                        "publisher":  "8wekyb3d8bbwe",
+                        "store":  "9NBLGGH4R32N",
+                        "critical":  false
+                    },
+                    {
+                        "key":  "WPFAppxMicrosoft_GetHelp",
+                        "id":  "Microsoft.GetHelp",
+                        "name":  "Hilfe",
+                        "publisher":  "8wekyb3d8bbwe",
+                        "store":  "9PKDZBMV1H3T",
+                        "critical":  false
+                    },
+                    {
+                        "key":  "WPFAppxMicrosoft_OutlookForWindows",
+                        "id":  "Microsoft.OutlookForWindows",
+                        "name":  "Outlook für Windows",
+                        "publisher":  "8wekyb3d8bbwe",
+                        "store":  "9NRX63209R7B",
+                        "critical":  false
+                    },
+                    {
+                        "key":  "WPFAppxMSTeams",
+                        "id":  "MSTeams",
+                        "name":  "Microsoft Teams",
+                        "publisher":  "8wekyb3d8bbwe",
+                        "store":  "XP8BT8DW290MPQ",
+                        "critical":  false
+                    },
+                    {
+                        "key":  "WPFAppxClipchamp_Clipchamp",
+                        "id":  "Clipchamp.Clipchamp",
+                        "name":  "Clipchamp",
+                        "publisher":  "yxz26nhyzhsrt",
+                        "store":  "9P1J8S7CCWWT",
+                        "critical":  false
+                    },
+                    {
+                        "key":  "WPFAppxMicrosoft_MicrosoftOfficeHub",
+                        "id":  "Microsoft.MicrosoftOfficeHub",
+                        "name":  "Microsoft 365",
+                        "publisher":  "8wekyb3d8bbwe",
+                        "store":  "9WZDNCRD29V9",
+                        "critical":  false
+                    },
+                    {
+                        "key":  "WPFAppxMicrosoft_ZuneMusic",
+                        "id":  "Microsoft.ZuneMusic",
+                        "name":  "Medienwiedergabe",
+                        "publisher":  "8wekyb3d8bbwe",
+                        "store":  "9WZDNCRFJ3PT",
+                        "critical":  false
+                    },
+                    {
+                        "key":  "WPFAppxMicrosoft_BingSearch",
+                        "id":  "Microsoft.BingSearch",
+                        "name":  "Bing-Suche",
+                        "publisher":  "8wekyb3d8bbwe",
+                        "store":  "9NZBF4GT040C",
+                        "critical":  true
+                    },
+                    {
+                        "key":  "WPFAppxMicrosoftCorporationII_QuickAssist",
+                        "id":  "MicrosoftCorporationII.QuickAssist",
+                        "name":  "Remotehilfe",
+                        "publisher":  "8wekyb3d8bbwe",
+                        "store":  "9P7BP5VNWKX5",
+                        "critical":  false
+                    },
+                    {
+                        "key":  "WPFAppxMicrosoft_WindowsDevHome",
+                        "id":  "Microsoft.Windows.DevHome",
+                        "name":  "Dev Home",
+                        "publisher":  "8wekyb3d8bbwe",
+                        "store":  "9N8MHTPHNGVV",
+                        "critical":  false
+                    },
+                    {
+                        "key":  "WPFAppxMicrosoft_WindowsCrossDevice",
+                        "id":  "MicrosoftWindows.CrossDevice",
+                        "name":  "Mobile Geräte",
+                        "publisher":  "8wekyb3d8bbwe",
+                        "store":  "9NTXGKQ8P7N0",
+                        "critical":  true
+                    },
+                    {
+                        "key":  "WPFAppxMicrosoft_Todos",
+                        "id":  "Microsoft.Todos",
+                        "name":  "To Do",
+                        "publisher":  "8wekyb3d8bbwe",
+                        "store":  "9NBLGGH5R558",
+                        "critical":  false
+                    },
+                    {
+                        "key":  "WPFAppxMicrosoft_PowerAutomateDesktop",
+                        "id":  "Microsoft.PowerAutomateDesktop",
+                        "name":  "Power Automate",
+                        "publisher":  "8wekyb3d8bbwe",
+                        "store":  "9NFTCH6J7FHV",
+                        "critical":  false
+                    },
+                    {
+                        "key":  "WPFAppxMicrosoft_YourPhone",
+                        "id":  "Microsoft.YourPhone",
+                        "name":  "Smartphone-Link",
+                        "publisher":  "8wekyb3d8bbwe",
+                        "store":  "9NMPJ99VJBWV",
+                        "critical":  false
+                    },
+                    {
+                        "key":  "WPFAppxMicrosoft_MicrosoftStickyNotes",
+                        "id":  "Microsoft.MicrosoftStickyNotes",
+                        "name":  "Kurznotizen",
+                        "publisher":  "8wekyb3d8bbwe",
+                        "store":  "9NBLGGH4QGHW",
+                        "critical":  false
+                    },
+                    {
+                        "key":  "WPFAppxMicrosoft_WindowsSoundRecorder",
+                        "id":  "Microsoft.WindowsSoundRecorder",
+                        "name":  "Audiorecorder",
+                        "publisher":  "8wekyb3d8bbwe",
+                        "store":  "9WZDNCRFHWKN",
+                        "critical":  false
+                    },
+                    {
+                        "key":  "WPFAppxMicrosoft_WindowsAlarms",
+                        "id":  "Microsoft.WindowsAlarms",
+                        "name":  "Uhr",
+                        "publisher":  "8wekyb3d8bbwe",
+                        "store":  "9WZDNCRFJ3PR",
+                        "critical":  false
+                    },
+                    {
+                        "key":  "WPFAppxMicrosoft_Paint",
+                        "id":  "Microsoft.Paint",
+                        "name":  "Paint",
+                        "publisher":  "8wekyb3d8bbwe",
+                        "store":  "9PCFS5B6T72H",
+                        "critical":  false
+                    },
+                    {
+                        "key":  "WPFAppxMicrosoft_WindowsNotepad",
+                        "id":  "Microsoft.WindowsNotepad",
+                        "name":  "Editor",
+                        "publisher":  "8wekyb3d8bbwe",
+                        "store":  "9MSMLRH6LZF3",
+                        "critical":  false
+                    },
+                    {
+                        "key":  "WPFAppxMicrosoft_ScreenSketch",
+                        "id":  "Microsoft.ScreenSketch",
+                        "name":  "Ausschneiden und Skizzieren",
+                        "publisher":  "8wekyb3d8bbwe",
+                        "store":  "9MZ95KL8MR0L",
+                        "critical":  false
+                    },
+                    {
+                        "key":  "WPFAppxMicrosoft_Copilot",
+                        "id":  "Microsoft.Copilot",
+                        "name":  "Copilot",
+                        "publisher":  "8wekyb3d8bbwe",
+                        "store":  "9NHT9RB2F4HD",
+                        "critical":  false
+                    },
+                    {
+                        "key":  "WPFAppxMicrosoft_WindowsCalculator",
+                        "id":  "Microsoft.WindowsCalculator",
+                        "name":  "Rechner",
+                        "publisher":  "8wekyb3d8bbwe",
+                        "store":  "9WZDNCRFHVN5",
+                        "critical":  false
+                    },
+                    {
+                        "key":  "WPFAppxMicrosoft_WindowsCamera",
+                        "id":  "Microsoft.WindowsCamera",
+                        "name":  "Kamera",
+                        "publisher":  "8wekyb3d8bbwe",
+                        "store":  "9WZDNCRFJBBG",
+                        "critical":  false
+                    },
+                    {
+                        "key":  "WPFAppxMicrosoft_WindowsPhotos",
+                        "id":  "Microsoft.Windows.Photos",
+                        "name":  "Fotos",
+                        "publisher":  "8wekyb3d8bbwe",
+                        "store":  "9WZDNCRFJBH4",
+                        "critical":  false
+                    },
+                    {
+                        "key":  "WPFAppxMicrosoft_BingNews",
+                        "id":  "Microsoft.BingNews",
+                        "name":  "Nachrichten",
+                        "publisher":  "8wekyb3d8bbwe",
+                        "store":  "9WZDNCRFHVFW",
+                        "critical":  false
+                    },
+                    {
+                        "key":  "WPFAppxMicrosoft_BingWeather",
+                        "id":  "Microsoft.BingWeather",
+                        "name":  "Wetter",
+                        "publisher":  "8wekyb3d8bbwe",
+                        "store":  "9WZDNCRFJ3Q2",
+                        "critical":  false
+                    },
+                    {
+                        "key":  "WPFAppxMicrosoft_GamingApp",
+                        "id":  "Microsoft.GamingApp",
+                        "name":  "Xbox-App",
+                        "publisher":  "8wekyb3d8bbwe",
+                        "store":  "9MV0B5HZVK9Z",
+                        "critical":  false
+                    },
+                    {
+                        "key":  "WPFAppxMicrosoft_XboxGamingOverlay",
+                        "id":  "Microsoft.XboxGamingOverlay",
+                        "name":  "Xbox Game Bar",
+                        "publisher":  "8wekyb3d8bbwe",
+                        "store":  "9NZKPSTSNW4P",
+                        "critical":  false
+                    },
+                    {
+                        "key":  "WPFAppxMicrosoft_XboxIdentityProvider",
+                        "id":  "Microsoft.XboxIdentityProvider",
+                        "name":  "Xbox-Anmeldung",
+                        "publisher":  "8wekyb3d8bbwe",
+                        "store":  "9WZDNCRD1HKW",
+                        "critical":  true
+                    },
+                    {
+                        "key":  "WPFAppxMicrosoft_XboxSpeechToTextOverlay",
+                        "id":  "Microsoft.XboxSpeechToTextOverlay",
+                        "name":  "Xbox-Sprachüberlagerung",
+                        "publisher":  "8wekyb3d8bbwe",
+                        "store":  "",
+                        "critical":  false
+                    },
+                    {
+                        "key":  "WPFAppxMicrosoft_Xbox_TCUI",
+                        "id":  "Microsoft.Xbox.TCUI",
+                        "name":  "Xbox-Oberfläche",
+                        "publisher":  "8wekyb3d8bbwe",
+                        "store":  "",
+                        "critical":  true
+                    },
+                    {
+                        "key":  "WPFAppxMicrosoft_StartExperiencesApp",
+                        "id":  "Microsoft.StartExperiencesApp",
+                        "name":  "Startfunktionen",
+                        "publisher":  "8wekyb3d8bbwe",
+                        "store":  "9PC1H9VN18CM",
+                        "critical":  true
+                    },
+                    {
+                        "key":  "WPFAppxMicrosoft_MicrosoftSolitaireCollection",
+                        "id":  "Microsoft.MicrosoftSolitaireCollection",
+                        "name":  "Solitaire Collection",
+                        "publisher":  "8wekyb3d8bbwe",
+                        "store":  "",
+                        "critical":  false
+                    },
+                    {
+                        "key":  "WPFAppxMicrosoft_ZuneVideo",
+                        "id":  "Microsoft.ZuneVideo",
+                        "name":  "Filme \u0026 TV",
+                        "publisher":  "8wekyb3d8bbwe",
+                        "store":  "9WZDNCRFJ3P2",
+                        "critical":  false
+                    }
+                ]
+}

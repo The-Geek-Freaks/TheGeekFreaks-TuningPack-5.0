@@ -107,7 +107,7 @@
         "LTSC"
       ],
       "requiresReboot": false,
-      "applyCommand": "Remove-Item -Path 'HKLM:\\SOFTWARE\\Classes\\SystemFileAssociations\\.bmp\\Shell\\3D Edit' -Recurse -Force -EA SilentlyContinue -ErrorAction SilentlyContinue; Remove-Item -Path 'HKLM:\\SOFTWARE\\Classes\\SystemFileAssociations\\.jpg\\Shell\\3D Edit' -Recurse -Force -EA SilentlyContinue -ErrorAction SilentlyContinue; Remove-Item -Path 'HKLM:\\SOFTWARE\\Classes\\SystemFileAssociations\\.png\\Shell\\3D Edit' -Recurse -Force -EA SilentlyContinue -ErrorAction SilentlyContinue",
+      "applyCommand": "Remove-Item -Path 'HKLM:\\SOFTWARE\\Classes\\SystemFileAssociations\\.bmp\\Shell\\3D Edit' -Recurse -Force -EA SilentlyContinue; Remove-Item -Path 'HKLM:\\SOFTWARE\\Classes\\SystemFileAssociations\\.jpg\\Shell\\3D Edit' -Recurse -Force -EA SilentlyContinue; Remove-Item -Path 'HKLM:\\SOFTWARE\\Classes\\SystemFileAssociations\\.png\\Shell\\3D Edit' -Recurse -Force -EA SilentlyContinue",
       "undoCommand": "Write-Host 'Reinstall Paint 3D from Microsoft Store to restore'",
       "probeCommand": "-not (Test-Path 'HKLM:\\SOFTWARE\\Classes\\SystemFileAssociations\\.jpg\\Shell\\3D Edit')",
       "confidence": "High",
@@ -163,7 +163,7 @@
         "LTSC"
       ],
       "requiresReboot": false,
-      "applyCommand": "Remove-Item -Path 'HKLM:\\SOFTWARE\\Classes\\*\\shellex\\ContextMenuHandlers\\Sharing' -Recurse -Force -EA SilentlyContinue -ErrorAction SilentlyContinue; Remove-Item -Path 'HKLM:\\SOFTWARE\\Classes\\Directory\\shellex\\ContextMenuHandlers\\Sharing' -Recurse -Force -EA SilentlyContinue -ErrorAction SilentlyContinue",
+      "applyCommand": "Remove-Item -Path 'HKLM:\\SOFTWARE\\Classes\\*\\shellex\\ContextMenuHandlers\\Sharing' -Recurse -Force -EA SilentlyContinue; Remove-Item -Path 'HKLM:\\SOFTWARE\\Classes\\Directory\\shellex\\ContextMenuHandlers\\Sharing' -Recurse -Force -EA SilentlyContinue",
       "undoCommand": "Write-Host 'Requires system restore or registry backup to restore'",
       "probeCommand": "-not (Test-Path 'HKLM:\\SOFTWARE\\Classes\\*\\shellex\\ContextMenuHandlers\\Sharing')",
       "confidence": "Medium",
@@ -232,7 +232,7 @@
       "name": "Enable End Task in Taskbar (Win11)",
       "nameDE": "Task beenden in Taskleiste aktivieren (Win11)",
       "description": "Add End Task option to taskbar right-click",
-      "descriptionDE": "Task beenden Option zum Taskleisten-Rechtsklick hinzufügen",
+      "descriptionDE": "Ergänzt „Task beenden“ im Kontextmenü der Taskleiste. Das Beenden kann ungespeicherte Daten verwerfen.",
       "category": "context",
       "risk": "Safe",
       "recommendation": "Recommended",
@@ -245,13 +245,15 @@
         "W11"
       ],
       "requiresReboot": false,
-      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced\\TaskbarDeveloperSettings' -Name 'TaskbarEndTask' -Value 1 -Type DWord -Force -EA SilentlyContinue; New-Item -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced\\TaskbarDeveloperSettings' -Force -EA SilentlyContinue | Out-Null; Set-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced\\TaskbarDeveloperSettings' -Name 'TaskbarEndTask' -Value 1 -Type DWord -Force",
-      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced\\TaskbarDeveloperSettings' -Name 'TaskbarEndTask' -Value 0 -Type DWord -Force -EA SilentlyContinue",
-      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced\\TaskbarDeveloperSettings' -Name 'TaskbarEndTask' -EA SilentlyContinue).TaskbarEndTask",
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced\\TaskbarDeveloperSettings' -Name 'TaskbarEndTask' -Value 1 -Type DWord -Force",
+      "undoCommand": "Invoke-TGFRegistryChange -Id $Tweak.Id -Plan @(Get-TGFRegistryPlan $Tweak.ApplyCommand) -Undo",
+      "probeCommand": "(Get-ItemProperty -LiteralPath 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced\\TaskbarDeveloperSettings' -Name 'TaskbarEndTask' -ErrorAction SilentlyContinue).TaskbarEndTask -eq 1",
       "confidence": "High",
       "why": "Quick way to kill frozen apps from taskbar",
       "whyDE": "Schnelle Möglichkeit eingefrorene Apps aus Taskleiste zu beenden",
-      "beginnerSafe": true
+      "beginnerSafe": true,
+      "minBuild": 22631,
+      "source": "https://learn.microsoft.com/en-us/windows/advanced-settings/"
     },
     {
       "id": "TGF-CTX-010",

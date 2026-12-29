@@ -1,0 +1,211 @@
+{
+  "category": "taskbar",
+  "categoryName": "Taskbar",
+  "categoryNameDE": "Taskleiste",
+  "tweaks": [
+    {
+      "id": "TGF-PLUS-LASTCLICK",
+      "name": "Letztes Fenster per Taskleistensymbol öffnen",
+      "nameDE": "Letztes Fenster per Taskleistensymbol öffnen",
+      "description": "Letztes Fenster per Taskleistensymbol öffnen",
+      "descriptionDE": "Letztes Fenster per Taskleistensymbol öffnen",
+      "category": "taskbar",
+      "risk": "Safe",
+      "recommendation": "Verify",
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "minBuild": 17763,
+      "tags": [
+        "taskbar",
+        "windows"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'LastActiveClick' -Value 1 -Type DWord -Force",
+      "undoCommand": "Invoke-TGFRegistryChange -Id TGF-PLUS-LASTCLICK -Plan @(Get-TGFRegistryPlan $Tweak.ApplyCommand) -Undo",
+      "probeCommand": "(Get-ItemProperty -LiteralPath 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'LastActiveClick' -ErrorAction SilentlyContinue).'LastActiveClick' -eq 1",
+      "confidence": "Medium",
+      "why": "Letztes Fenster per Taskleistensymbol öffnen",
+      "whyDE": "Letztes Fenster per Taskleistensymbol öffnen",
+      "beginnerSafe": false,
+      "notesDE": "Windows-Explorer gegebenenfalls neu starten."
+    },
+    {
+      "id": "TGF-PLUS-PREVIEW",
+      "name": "Taskleisten-Vorschau nach 500 ms anzeigen",
+      "nameDE": "Taskleisten-Vorschau nach 500 ms anzeigen",
+      "description": "Taskleisten-Vorschau nach 500 ms anzeigen",
+      "descriptionDE": "Taskleisten-Vorschau nach 500 ms anzeigen",
+      "category": "taskbar",
+      "risk": "Safe",
+      "recommendation": "Verify",
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "minBuild": 17763,
+      "tags": [
+        "taskbar",
+        "windows"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'ExtendedUIHoverTime' -Value 500 -Type DWord -Force",
+      "undoCommand": "Invoke-TGFRegistryChange -Id TGF-PLUS-PREVIEW -Plan @(Get-TGFRegistryPlan $Tweak.ApplyCommand) -Undo",
+      "probeCommand": "(Get-ItemProperty -LiteralPath 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'ExtendedUIHoverTime' -ErrorAction SilentlyContinue).'ExtendedUIHoverTime' -eq 500",
+      "confidence": "Medium",
+      "why": "Taskleisten-Vorschau nach 500 ms anzeigen",
+      "whyDE": "Taskleisten-Vorschau nach 500 ms anzeigen",
+      "beginnerSafe": false,
+      "notesDE": "Windows-Explorer gegebenenfalls neu starten."
+    },
+    {
+      "id": "TGF-PLUS-SNAP",
+      "name": "Disable automatic snap at the screen edge",
+      "nameDE": "Fenster nicht automatisch am Bildschirmrand andocken",
+      "description": "Disable automatic snap at the screen edge for this account.",
+      "descriptionDE": "Das freie Verschieben an den Rand löst kein automatisches Andocken aus.",
+      "category": "desktop",
+      "risk": "Safe",
+      "recommendation": "Verify",
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "minBuild": 17763,
+      "tags": [
+        "windows",
+        "desktop",
+        "WindowArrangementActive"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\Control Panel\\Desktop' -Name 'WindowArrangementActive' -Value '0' -Type String -Force",
+      "undoCommand": "Invoke-TGFRegistryChange -Id TGF-PLUS-SNAP -Plan @(Get-TGFRegistryPlan $Tweak.ApplyCommand) -Undo",
+      "probeCommand": "(Get-ItemProperty -LiteralPath 'HKCU:\\Control Panel\\Desktop' -Name 'WindowArrangementActive' -ErrorAction SilentlyContinue).'WindowArrangementActive' -eq '0'",
+      "confidence": "Medium",
+      "why": "Disable automatic snap at the screen edge",
+      "whyDE": "Das freie Verschieben an den Rand löst kein automatisches Andocken aus.",
+      "beginnerSafe": false,
+      "notesDE": "Windows übernimmt die Änderung möglicherweise erst ab der nächsten Anmeldung. Verhalten versionsabhängig."
+    },
+    {
+      "id": "TGF-PLUS-NEIGHBOR",
+      "name": "Keep neighboring snapped windows at their own size",
+      "nameDE": "Nachbarfenster nicht automatisch mitvergrößern",
+      "description": "Keep neighboring snapped windows at their own size for this account.",
+      "descriptionDE": "Verhindert gekoppelte Größenänderungen bei angedockten Fenstern.",
+      "category": "desktop",
+      "risk": "Safe",
+      "recommendation": "Verify",
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "minBuild": 17763,
+      "tags": [
+        "windows",
+        "desktop",
+        "SnapSizing"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\Control Panel\\Desktop' -Name 'SnapSizing' -Value '0' -Type String -Force",
+      "undoCommand": "Invoke-TGFRegistryChange -Id TGF-PLUS-NEIGHBOR -Plan @(Get-TGFRegistryPlan $Tweak.ApplyCommand) -Undo",
+      "probeCommand": "(Get-ItemProperty -LiteralPath 'HKCU:\\Control Panel\\Desktop' -Name 'SnapSizing' -ErrorAction SilentlyContinue).'SnapSizing' -eq '0'",
+      "confidence": "Medium",
+      "why": "Keep neighboring snapped windows at their own size",
+      "whyDE": "Verhindert gekoppelte Größenänderungen bei angedockten Fenstern.",
+      "beginnerSafe": false,
+      "notesDE": "Windows übernimmt die Änderung möglicherweise erst ab der nächsten Anmeldung. Verhalten versionsabhängig."
+    },
+    {
+      "id": "TGF-PLUS-SNAPBAR",
+      "name": "Hide Snap bar at the top of the desktop",
+      "nameDE": "Andockleiste am oberen Rand ausblenden",
+      "description": "Hide Snap bar at the top of the desktop for this account.",
+      "descriptionDE": "Die Layoutauswahl erscheint beim Ziehen an den oberen Rand nicht automatisch. Windows+Z bleibt eine Alternative.",
+      "category": "desktop",
+      "risk": "Safe",
+      "recommendation": "Verify",
+      "scope": [
+        "W11"
+      ],
+      "minBuild": 22621,
+      "tags": [
+        "windows",
+        "desktop",
+        "EnableSnapBar"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'EnableSnapBar' -Value 0 -Type DWord -Force",
+      "undoCommand": "Invoke-TGFRegistryChange -Id TGF-PLUS-SNAPBAR -Plan @(Get-TGFRegistryPlan $Tweak.ApplyCommand) -Undo",
+      "probeCommand": "(Get-ItemProperty -LiteralPath 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'EnableSnapBar' -ErrorAction SilentlyContinue).'EnableSnapBar' -eq 0",
+      "confidence": "Medium",
+      "why": "Hide Snap bar at the top of the desktop",
+      "whyDE": "Die Layoutauswahl erscheint beim Ziehen an den oberen Rand nicht automatisch. Windows+Z bleibt eine Alternative.",
+      "beginnerSafe": false,
+      "notesDE": "Windows übernimmt die Änderung möglicherweise erst ab der nächsten Anmeldung. Verhalten versionsabhängig."
+    },
+    {
+      "id": "TGF-PLUS-RESTORE",
+      "name": "Remember window locations on monitor reconnect",
+      "nameDE": "Fensterpositionen pro Monitor merken",
+      "description": "Remember window locations on monitor reconnect for this account.",
+      "descriptionDE": "Bei erneutem Anschließen bekannter Monitore kann Windows die vorherigen Fensterpositionen wiederherstellen.",
+      "category": "desktop",
+      "risk": "Safe",
+      "recommendation": "Verify",
+      "scope": [
+        "W11"
+      ],
+      "minBuild": 22000,
+      "tags": [
+        "windows",
+        "desktop",
+        "RestorePreviousStateRecalcBehavior"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\Control Panel\\Desktop' -Name 'RestorePreviousStateRecalcBehavior' -Value 0 -Type DWord -Force",
+      "undoCommand": "Invoke-TGFRegistryChange -Id TGF-PLUS-RESTORE -Plan @(Get-TGFRegistryPlan $Tweak.ApplyCommand) -Undo",
+      "probeCommand": "(Get-ItemProperty -LiteralPath 'HKCU:\\Control Panel\\Desktop' -Name 'RestorePreviousStateRecalcBehavior' -ErrorAction SilentlyContinue).'RestorePreviousStateRecalcBehavior' -eq 0",
+      "confidence": "Medium",
+      "why": "Remember window locations on monitor reconnect",
+      "whyDE": "Bei erneutem Anschließen bekannter Monitore kann Windows die vorherigen Fensterpositionen wiederherstellen.",
+      "beginnerSafe": false,
+      "notesDE": "Windows übernimmt die Änderung möglicherweise erst ab der nächsten Anmeldung. Verhalten versionsabhängig."
+    },
+    {
+      "id": "TGF-PLUS-RESTART",
+      "name": "Turn off restartable apps after sign-in",
+      "nameDE": "Apps bei der Anmeldung nicht erneut öffnen",
+      "description": "Turn off restartable apps after sign-in for this account.",
+      "descriptionDE": "Schaltet die Wiederaufnahme registrierter Apps ab. Reguläre Autostarteinträge bleiben erhalten.",
+      "category": "desktop",
+      "risk": "Safe",
+      "recommendation": "Verify",
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "minBuild": 19041,
+      "tags": [
+        "windows",
+        "desktop",
+        "RestartApps"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows NT\\CurrentVersion\\Winlogon' -Name 'RestartApps' -Value 0 -Type DWord -Force",
+      "undoCommand": "Invoke-TGFRegistryChange -Id TGF-PLUS-RESTART -Plan @(Get-TGFRegistryPlan $Tweak.ApplyCommand) -Undo",
+      "probeCommand": "(Get-ItemProperty -LiteralPath 'HKCU:\\Software\\Microsoft\\Windows NT\\CurrentVersion\\Winlogon' -Name 'RestartApps' -ErrorAction SilentlyContinue).'RestartApps' -eq 0",
+      "confidence": "Medium",
+      "why": "Turn off restartable apps after sign-in",
+      "whyDE": "Schaltet die Wiederaufnahme registrierter Apps ab. Reguläre Autostarteinträge bleiben erhalten.",
+      "beginnerSafe": false,
+      "notesDE": "Windows übernimmt die Änderung möglicherweise erst ab der nächsten Anmeldung. Verhalten versionsabhängig."
+    }
+  ]
+}

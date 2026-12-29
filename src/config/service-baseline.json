@@ -1,0 +1,74 @@
+{
+  "schema": "tgf-service-baseline-v1",
+  "reference": "WinUtil 26.12.13 · einzelne Zielwerte, keine TGF-Empfehlung",
+  "source": "https://github.com/ChrisTitusTech/winutil/blob/26.12.13/config/tweaks.json",
+  "method": "https://github.com/ChrisTitusTech/winutil/blob/26.12.13/functions/private/Set-WinUtilService.ps1",
+  "license": "MIT · docs/WinUtil-LICENSE.txt",
+  "services": [
+    {
+      "name": "lfsvc",
+      "startType": "Disabled",
+      "keys": [
+        "WPFTweaksLocation"
+      ],
+      "purpose": "Windows-Standortdienste"
+    },
+    {
+      "name": "CscService",
+      "startType": "Disabled",
+      "keys": [
+        "WPFTweaksServices"
+      ],
+      "purpose": "Offlinedateien"
+    },
+    {
+      "name": "DiagTrack",
+      "startType": "Disabled",
+      "keys": [
+        "WPFTweaksServices",
+        "WPFTweaksTelemetry"
+      ],
+      "purpose": "Diagnose und Telemetrie"
+    },
+    {
+      "name": "MapsBroker",
+      "startType": "Manual",
+      "keys": [
+        "WPFTweaksServices"
+      ],
+      "purpose": "Offlinekarten"
+    },
+    {
+      "name": "StorSvc",
+      "startType": "Manual",
+      "keys": [
+        "WPFTweaksServices"
+      ],
+      "purpose": "Speicherverwaltung"
+    },
+    {
+      "name": "SharedAccess",
+      "startType": "Disabled",
+      "keys": [
+        "WPFTweaksServices"
+      ],
+      "purpose": "Gemeinsame Internetverbindung"
+    },
+    {
+      "name": "WerSvc",
+      "startType": "Disabled",
+      "keys": [
+        "WPFTweaksTelemetry"
+      ],
+      "purpose": "Windows-Fehlerberichterstattung"
+    },
+    {
+      "name": "WSearch",
+      "startType": "Disabled",
+      "keys": [
+        "WPFTweaksDisableSearchIndexing"
+      ],
+      "purpose": "Windows-Suche und Index"
+    }
+  ]
+}

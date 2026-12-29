@@ -6,7 +6,7 @@
   "descriptionDE": "USB-Energieverwaltung und Geräteoptimierung",
   "tweaks": [
     {
-      "id": "TGF-USB-001",
+      "id": "TGF-USB-001-USB-DEVICES",
       "name": "Disable USB Selective Suspend",
       "nameDE": "USB Selektives Anhalten deaktivieren",
       "description": "Prevent USB devices from entering power saving mode",
@@ -26,7 +26,7 @@
       "beginnerSafe": true
     },
     {
-      "id": "TGF-USB-002",
+      "id": "TGF-USB-002-USB-DEVICES",
       "name": "Disable USB Hub Power Management",
       "nameDE": "USB-Hub Energieverwaltung deaktivieren",
       "description": "Disable power saving on all USB root hubs",
@@ -46,7 +46,7 @@
       "beginnerSafe": true
     },
     {
-      "id": "TGF-USB-003",
+      "id": "TGF-USB-003-USB-DEVICES",
       "name": "Disable USB Legacy Support in UEFI",
       "nameDE": "USB Legacy Support in UEFI deaktivieren",
       "description": "Instructions to disable USB legacy emulation",
@@ -68,11 +68,11 @@
       "beginnerSafe": false
     },
     {
-      "id": "TGF-USB-004",
-      "name": "Set USB Polling Rate to 1000Hz",
-      "nameDE": "USB-Abfragerate auf 1000Hz setzen",
-      "description": "Increase USB polling rate for lower input latency",
-      "descriptionDE": "USB-Abfragerate für niedrigere Eingabelatenz erhöhen",
+      "id": "TGF-USB-004-USB-DEVICES",
+      "name": "Input queue size 16",
+      "nameDE": "Eingabe-Warteschlange auf 16",
+      "description": "Changes mouse and keyboard queues, not USB polling rate.",
+      "descriptionDE": "Ändert Maus- und Tastatur-Warteschlangen, nicht die USB-Abfragerate.",
       "category": "usb",
       "risk": "Fast",
       "recommendation": "Recommended",
@@ -83,12 +83,12 @@
       "undoCommand": "Remove-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Services\\mouclass\\Parameters' -Name 'MouseDataQueueSize' -Force -EA SilentlyContinue; Remove-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Services\\kbdclass\\Parameters' -Name 'KeyboardDataQueueSize' -Force -EA SilentlyContinue",
       "probeCommand": "(Get-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Services\\mouclass\\Parameters' -Name 'MouseDataQueueSize' -EA SilentlyContinue).MouseDataQueueSize",
       "confidence": "Medium",
-      "why": "Higher polling rate = lower input latency for gaming mice",
-      "whyDE": "Höhere Abfragerate = niedrigere Eingabelatenz für Gaming-Mäuse",
+      "why": "Experimental queue setting. Polling rate must be configured on the device.",
+      "whyDE": "Experimentelle Warteschlangengröße. Die Abfragerate wird am Gerät eingestellt.",
       "beginnerSafe": false
     },
     {
-      "id": "TGF-USB-005",
+      "id": "TGF-USB-005-USB-DEVICES",
       "name": "Disable PnP Power Savings",
       "nameDE": "PnP Energiesparen deaktivieren",
       "description": "Disable plug and play power savings",
@@ -108,7 +108,7 @@
       "beginnerSafe": true
     },
     {
-      "id": "TGF-USB-006",
+      "id": "TGF-USB-006-USB-DEVICES",
       "name": "Enable MSI for USB Controllers",
       "nameDE": "MSI für USB-Controller aktivieren",
       "description": "Enable Message Signaled Interrupts for USB",
@@ -130,7 +130,7 @@
       "beginnerSafe": false
     },
     {
-      "id": "TGF-USB-007",
+      "id": "TGF-USB-007-USB-DEVICES",
       "name": "Disable Device Power Savings via Device Manager",
       "nameDE": "Geräte-Energiesparen über Geräte-Manager deaktivieren",
       "description": "Disable 'Allow computer to turn off device' for USB",
@@ -150,7 +150,7 @@
       "beginnerSafe": true
     },
     {
-      "id": "TGF-USB-008",
+      "id": "TGF-USB-008-USB-DEVICES",
       "name": "Disable Bluetooth Power Saving",
       "nameDE": "Bluetooth Energiesparen deaktivieren",
       "description": "Prevent Bluetooth adapter from entering power saving",

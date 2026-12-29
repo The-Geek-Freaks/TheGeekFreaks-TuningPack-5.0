@@ -229,7 +229,7 @@ function Install-TGFApp {
             $result.Message = "No package manager available"
         }
         
-        $result.Message = if ($result.Success) { "Installed successfully" } else { "Installation failed" }
+        $result.Message = if ($result.Success) { "Installed successfully" } elseif ($result.Manager) { "Installation failed with exit code $($process.ExitCode)" } else { "No package manager available" }
     }
     catch {
         $result.Message = "Error: $_"
@@ -395,10 +395,32 @@ function Get-TGFDNSProviders {
     return $script:DNSProviders
 }
 
+function Measure-TGFDNSProviders {
+    # Query the configured resolver, not its ICMP echo endpoint. Require three usable answers.
+    foreach ($key in ($script:DNSProviders.Keys | Sort-Object)) {
+        $provider = $script:DNSProviders[$key]
+        $times = @()
+        foreach ($domain in 'example.com','example.net','example.org') {
+            try {
+                $watch = [Diagnostics.Stopwatch]::StartNew()
+                $answer = Resolve-DnsName -Name $domain -Server $provider.IPv4Primary -Type A -DnsOnly -NoHostsFile -QuickTimeout -ErrorAction Stop
+                $watch.Stop()
+                if ($answer.IPAddress) { $times += $watch.Elapsed.TotalMilliseconds }
+            } catch { Write-Verbose $_ }
+        }
+        if ($times.Count -eq 3) {
+            [pscustomobject]@{
+                Key = $key; Name = $provider.Name; IP = $provider.IPv4Primary; Secondary = $provider.IPv4Secondary
+                AvgMs = [math]::Round(($times | Measure-Object -Average).Average, 1)
+            }
+        }
+    }
+}
+
 function Set-TGFDNSProvider {
     <#
     .SYNOPSIS
-        Sets DNS provider for all network adapters
+        Sets DNS on the selected physical adapter with an IPv4 default route
     .PARAMETER ProviderKey
         Key from DNS providers hashtable
     .PARAMETER EnableDoH
@@ -409,7 +431,8 @@ function Set-TGFDNSProvider {
         [Parameter(Mandatory)]
         [string]$ProviderKey,
         
-        [switch]$EnableDoH
+        [switch]$EnableDoH,
+        [int]$InterfaceIndex
     )
     
     if (-not $script:DNSProviders.ContainsKey($ProviderKey)) {
@@ -420,18 +443,19 @@ function Set-TGFDNSProvider {
     $results = @()
     
     # Get active network adapters
-    $adapters = Get-NetAdapter | Where-Object { $_.Status -eq "Up" }
+    $adapters = Get-TGFRequiredPhysicalAdapter
+    if ($InterfaceIndex -and $adapters.ifIndex -ne $InterfaceIndex) { throw 'Network route changed. Select the adapter again.' }
     
     foreach ($adapter in $adapters) {
         try {
-            # Set IPv4 DNS
-            Set-DnsClientServerAddress -InterfaceIndex $adapter.ifIndex -ServerAddresses @($provider.IPv4Primary, $provider.IPv4Secondary) -ErrorAction Stop
-            
-            # Set IPv6 DNS if available
-            if ($provider.IPv6Primary) {
-                Set-DnsClientServerAddress -InterfaceIndex $adapter.ifIndex -ServerAddresses @($provider.IPv6Primary, $provider.IPv6Secondary) -ErrorAction SilentlyContinue
+            $addresses = @($provider.IPv4Primary, $provider.IPv4Secondary)
+            if ($provider.IPv6Primary -and (Get-NetRoute -InterfaceIndex $adapter.ifIndex -DestinationPrefix '::/0' -ErrorAction SilentlyContinue)) {
+                $addresses += @($provider.IPv6Primary, $provider.IPv6Secondary)
             }
-            
+            Set-DnsClientServerAddress -InterfaceIndex $adapter.ifIndex -ServerAddresses $addresses -ErrorAction Stop
+            $actual = @((Get-DnsClientServerAddress -InterfaceIndex $adapter.ifIndex -AddressFamily IPv4 -ErrorAction Stop).ServerAddresses)
+            if (($actual -join ',') -ne (@($provider.IPv4Primary, $provider.IPv4Secondary) -join ',')) { throw 'DNS readback differs' }
+
             # Enable DoH on Windows 11
             if ($EnableDoH -and [Environment]::OSVersion.Version.Build -ge 22000) {
                 # Register DoH template
@@ -459,7 +483,7 @@ function Set-TGFDNSProvider {
     }
     
     # Flush DNS cache
-    Clear-DnsClientCache
+    if ($results.Success -contains $true) { Clear-DnsClientCache }
     
     return $results
 }
@@ -469,16 +493,8 @@ function Reset-TGFDNSToDefault {
     .SYNOPSIS
         Resets DNS to DHCP (automatic)
     #>
-    $adapters = Get-NetAdapter | Where-Object { $_.Status -eq "Up" }
-    
-    foreach ($adapter in $adapters) {
-        try {
-            Set-DnsClientServerAddress -InterfaceIndex $adapter.ifIndex -ResetServerAddresses
-        } catch {
-            Write-Warning "Failed to reset DNS on $($adapter.Name): $_"
-        }
-    }
-    
+    $adapter = Get-TGFRequiredPhysicalAdapter
+    Set-DnsClientServerAddress -InterfaceIndex $adapter.ifIndex -ResetServerAddresses -ErrorAction Stop
     Clear-DnsClientCache
 }
 
@@ -487,7 +503,7 @@ function Get-TGFCurrentDNS {
     .SYNOPSIS
         Gets current DNS configuration
     #>
-    $adapters = Get-NetAdapter | Where-Object { $_.Status -eq "Up" }
+    $adapters = Get-TGFPrimaryPhysicalAdapter
     $results = @()
     
     foreach ($adapter in $adapters) {

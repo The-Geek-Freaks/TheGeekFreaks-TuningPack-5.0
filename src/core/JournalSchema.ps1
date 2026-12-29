@@ -1,4 +1,4 @@
-#Requires -Version 5.1
+﻿#Requires -Version 5.1
 
 <#
 .SYNOPSIS
@@ -70,7 +70,7 @@ function Write-TGFUnifiedJournal {
         [PSCustomObject]$Entry
     )
     
-    $journalPath = Join-Path $env:LOCALAPPDATA "TGF5\journal.jsonl"
+    $journalPath = Join-Path $env:LOCALAPPDATA "TGF5\journal-v51.jsonl"
     $journalDir = Split-Path $journalPath -Parent
     
     if (-not (Test-Path $journalDir)) {
@@ -97,7 +97,7 @@ function Get-TGFJournalEntries {
         [int]$Last = 0
     )
     
-    $journalPath = Join-Path $env:LOCALAPPDATA "TGF5\journal.jsonl"
+    $journalPath = Join-Path $env:LOCALAPPDATA "TGF5\journal-v51.jsonl"
     if (-not (Test-Path $journalPath)) { return @() }
     
     $entries = Get-Content $journalPath | ForEach-Object {

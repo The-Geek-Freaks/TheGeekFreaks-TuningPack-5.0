@@ -1,0 +1,99 @@
+﻿using System;
+using System.Diagnostics;
+using System.IO;
+using System.IO.Compression;
+using System.Reflection;
+using System.Security.Cryptography;
+using System.Windows.Forms;
+
+[assembly: AssemblyTitle("TheGeekFreaks Tuning Pack 5.0")]
+[assembly: AssemblyProduct("TGF Tuning Pack")]
+[assembly: AssemblyVersion("5.0.0.0")]
+[assembly: AssemblyFileVersion("5.0.0.0")]
+
+internal static class Portable
+{
+    const string Folder = "TGF-Tuning-Pack-5.0";
+
+    static void CheckDirectory(string path)
+    {
+        if ((File.GetAttributes(path) & FileAttributes.ReparsePoint) != 0)
+            throw new IOException("Verknüpfter Zielordner. Bitte die EXE in einem neuen Ordner starten.");
+    }
+
+    static void ExtractOrVerify(string root)
+    {
+        string prefix = root + Path.DirectorySeparatorChar;
+        Directory.CreateDirectory(root);
+        CheckDirectory(root);
+        using (Stream stream = Assembly.GetExecutingAssembly().GetManifestResourceStream("TGF5.zip"))
+        using (var zip = new ZipArchive(stream, ZipArchiveMode.Read))
+        using (var sha = SHA256.Create())
+        {
+            foreach (var entry in zip.Entries)
+            {
+                if (!entry.FullName.StartsWith(Folder + "/", StringComparison.Ordinal))
+                    throw new InvalidDataException("Unerwartete Paketstruktur.");
+                string relative = entry.FullName.Substring(Folder.Length + 1);
+                string target = Path.GetFullPath(Path.Combine(root, relative));
+                if (!target.StartsWith(prefix, StringComparison.OrdinalIgnoreCase) || relative.Contains(":"))
+                    throw new InvalidDataException("Ungültiger Paketpfad.");
+                string directory = root;
+                foreach (string part in relative.Replace('\\','/').Split('/'))
+                {
+                    if (String.IsNullOrEmpty(part) || part == "." || part == "..")
+                        throw new InvalidDataException("Ungültiger Eintrag.");
+                    directory = Path.Combine(directory, part);
+                    if (String.Equals(directory, target, StringComparison.OrdinalIgnoreCase)) break;
+                    Directory.CreateDirectory(directory);
+                    CheckDirectory(directory);
+                }
+                if (!File.Exists(target))
+                {
+                    using (var input = entry.Open())
+                    using (var file = new FileStream(target, FileMode.CreateNew, FileAccess.Write, FileShare.None))
+                        input.CopyTo(file);
+                }
+                if ((File.GetAttributes(target) & FileAttributes.ReparsePoint) != 0)
+                    throw new IOException("Verknüpfte Datei im Zielordner.");
+                using (var input = entry.Open())
+                using (var file = File.OpenRead(target))
+                {
+                    if (file.Length != entry.Length || !Equals(Convert.ToBase64String(sha.ComputeHash(input)), Convert.ToBase64String(sha.ComputeHash(file))))
+                        throw new IOException("Die Datei " + relative + " weicht ab. Die vorhandene Datei bleibt erhalten. Bitte die EXE in einem neuen Ordner starten.");
+                }
+            }
+        }
+    }
+
+    [STAThread]
+    static int Main(string[] args)
+    {
+        bool test = args.Length == 1 && args[0].Equals("-SelfTest", StringComparison.OrdinalIgnoreCase);
+        bool guide = args.Length == 1 && (args[0].Equals("-Guide", StringComparison.OrdinalIgnoreCase)
+            || args[0].Equals("-BeginnerMode", StringComparison.OrdinalIgnoreCase));
+        try
+        {
+            if (args.Length != 0 && !test && !guide) throw new ArgumentException("Für Befehlszeilenoptionen TGF5.exe im Programmordner verwenden.");
+            string root = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, Folder);
+            ExtractOrVerify(root);
+            var info = new ProcessStartInfo {
+                FileName = Path.Combine(root, "TGF5.exe"),
+                Arguments = test ? "-SelfTest" : guide ? "-Guide" : "",
+                WorkingDirectory = root,
+                UseShellExecute = false,
+                CreateNoWindow = true
+            };
+            using (var child = Process.Start(info)) {
+                if (child == null) throw new IOException("Programmstart fehlgeschlagen.");
+                child.WaitForExit();
+                return child.ExitCode;
+            }
+        }
+        catch (Exception ex)
+        {
+            if (!test) MessageBox.Show(ex.Message, "TGF Tuning Pack", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            return 1;
+        }
+    }
+}

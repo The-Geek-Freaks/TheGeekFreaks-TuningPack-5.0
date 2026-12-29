@@ -1,0 +1,1711 @@
+﻿{
+  "format": "tgf-winutil-map-v1",
+  "version": "26.12.13",
+  "sources": [
+    {
+      "file": "tweaks.json",
+      "sha256": "38d40532c2b8cc3c820a94bb9e02a8f503da84086523ed1a232a25b7d1b3eaf8"
+    },
+    {
+      "file": "feature.json",
+      "sha256": "d917926da191f502b61c19f23d18e602594f572a3644578d2e463af648b4aa9e"
+    },
+    {
+      "file": "preset.json",
+      "sha256": "1a82437c16f0867137836e177990a7a993614132bcd9dd2607c03c3234ddeb73"
+    },
+    {
+      "file": "appx.json",
+      "sha256": "435831591fac1e2ddd465730acd9228c44037b3bda66d5c57e1f7d80ad8ac1c4"
+    }
+  ],
+  "entries": [
+    {
+      "key": "WPFTweaksActivity",
+      "kind": "tweak",
+      "name": "Activity History - Disable",
+      "status": "Teilweise",
+      "reason": "Kein vollständig übereinstimmender und zugelassener TGF-Registryplan.",
+      "id": null,
+      "signature": "hklm:\\software\\policies\\microsoft\\windows\\system|enableactivityfeed|dword|1;hklm:\\software\\policies\\microsoft\\windows\\system|publishuseractivities|dword|0;hklm:\\software\\policies\\microsoft\\windows\\system|uploaduseractivities|dword|0",
+      "partialCandidates": [
+        {
+          "id": "TGF-FPS-071",
+          "signature": "hklm:\\software\\policies\\microsoft\\windows\\system|uploaduseractivities|dword|0"
+        }
+      ],
+      "navigation": ""
+    },
+    {
+      "key": "WPFTweaksHiber",
+      "kind": "tweak",
+      "name": "Hibernation - Disable",
+      "status": "Teilweise",
+      "reason": "Kein vollständig übereinstimmender und zugelassener TGF-Registryplan.",
+      "id": null,
+      "signature": "hklm:\\software\\microsoft\\windows\\currentversion\\explorer\\flyoutmenusettings|showhibernateoption|dword|0;hklm:\\system\\currentcontrolset\\control\\session manager\\power|hibernateenabled|dword|0",
+      "partialCandidates": [],
+      "navigation": ""
+    },
+    {
+      "key": "WPFTweaksWidget",
+      "kind": "tweak",
+      "name": "Widgets - Remove",
+      "status": "Ungeprüft",
+      "reason": "Keine vollständig vergleichbare statische Registry-Aktion.",
+      "id": null,
+      "signature": "",
+      "partialCandidates": [],
+      "navigation": ""
+    },
+    {
+      "key": "WPFTweaksRevertStartMenu",
+      "kind": "tweak",
+      "name": "Start Menu Previous Layout - Enable",
+      "status": "Teilweise",
+      "reason": "Kein vollständig übereinstimmender und zugelassener TGF-Registryplan.",
+      "id": null,
+      "signature": "hklm:\\system\\controlset001\\control\\featuremanagement\\overrides\\8\\3036241548|enabledstate|dword|1",
+      "partialCandidates": [],
+      "navigation": ""
+    },
+    {
+      "key": "WPFTweaksDisableStoreSearch",
+      "kind": "tweak",
+      "name": "Microsoft Store Recommended Search Results - Disable",
+      "status": "Ungeprüft",
+      "reason": "Keine vollständig vergleichbare statische Registry-Aktion.",
+      "id": null,
+      "signature": "",
+      "partialCandidates": [],
+      "navigation": ""
+    },
+    {
+      "key": "WPFTweaksLocation",
+      "kind": "tweak",
+      "name": "Location Tracking - Disable",
+      "status": "Teilweise",
+      "reason": "Kein vollständig übereinstimmender und zugelassener TGF-Registryplan.",
+      "id": null,
+      "signature": "hklm:\\software\\microsoft\\windows nt\\currentversion\\sensor\\overrides\\{bfa794e4-f964-4fdb-90f6-51056bfe4b44}|sensorpermissionstate|dword|0;hklm:\\software\\microsoft\\windows\\currentversion\\capabilityaccessmanager\\consentstore\\location|value|string|Deny;hklm:\\system\\maps|autoupdateenabled|dword|0",
+      "partialCandidates": [
+        {
+          "id": "TGF-PRV-003",
+          "signature": "hklm:\\software\\microsoft\\windows\\currentversion\\capabilityaccessmanager\\consentstore\\location|value|string|Deny"
+        }
+      ],
+      "navigation": ""
+    },
+    {
+      "key": "WPFTweaksServices",
+      "kind": "tweak",
+      "name": "Services - Set to Manual",
+      "status": "Ungeprüft",
+      "reason": "Keine vollständig vergleichbare statische Registry-Aktion.",
+      "id": null,
+      "signature": "",
+      "partialCandidates": [],
+      "navigation": ""
+    },
+    {
+      "key": "WPFTweaksSvcHostSplitting",
+      "kind": "tweak",
+      "name": "svchost.exe Splitting - Disable",
+      "status": "Ungeprüft",
+      "reason": "Keine vollständig vergleichbare statische Registry-Aktion.",
+      "id": null,
+      "signature": "",
+      "partialCandidates": [],
+      "navigation": ""
+    },
+    {
+      "key": "WPFTweaksBraveDebloat",
+      "kind": "tweak",
+      "name": "Brave Browser - Debloat",
+      "status": "Teilweise",
+      "reason": "Kein vollständig übereinstimmender und zugelassener TGF-Registryplan.",
+      "id": null,
+      "signature": "hklm:\\software\\policies\\bravesoftware\\brave|braveaichatenabled|dword|0;hklm:\\software\\policies\\bravesoftware\\brave|bravenewsdisabled|dword|1;hklm:\\software\\policies\\bravesoftware\\brave|bravep3aenabled|dword|0;hklm:\\software\\policies\\bravesoftware\\brave|braverewardsdisabled|dword|1;hklm:\\software\\policies\\bravesoftware\\brave|bravestatspingenabled|dword|0;hklm:\\software\\policies\\bravesoftware\\brave|bravetalkdisabled|dword|1;hklm:\\software\\policies\\bravesoftware\\brave|bravevpndisabled|dword|1;hklm:\\software\\policies\\bravesoftware\\brave|bravewalletdisabled|dword|1;hklm:\\software\\policies\\bravesoftware\\brave|metricsreportingenabled|dword|0;hklm:\\software\\policies\\bravesoftware\\brave|safebrowsingextendedreportingenabled|dword|0;hklm:\\software\\policies\\bravesoftware\\brave|tordisabled|dword|1;hklm:\\software\\policies\\bravesoftware\\brave|urlkeyedanonymizeddatacollectionenabled|dword|0",
+      "partialCandidates": [
+        {
+          "id": "TGF-50-BROWSER-BRAVE-LEO",
+          "signature": "hklm:\\software\\policies\\bravesoftware\\brave|braveaichatenabled|dword|0"
+        },
+        {
+          "id": "TGF-50-BROWSER-BRAVE-NEWS",
+          "signature": "hklm:\\software\\policies\\bravesoftware\\brave|bravenewsdisabled|dword|1"
+        },
+        {
+          "id": "TGF-50-BROWSER-BRAVE-REWARDS",
+          "signature": "hklm:\\software\\policies\\bravesoftware\\brave|braverewardsdisabled|dword|1"
+        },
+        {
+          "id": "TGF-50-BROWSER-BRAVE-TALK",
+          "signature": "hklm:\\software\\policies\\bravesoftware\\brave|bravetalkdisabled|dword|1"
+        }
+      ],
+      "navigation": ""
+    },
+    {
+      "key": "WPFTweaksDisableWarningForUnsignedRdp",
+      "kind": "tweak",
+      "name": "RDP Unsigned File Warnings - Disable",
+      "status": "Teilweise",
+      "reason": "Kein vollständig übereinstimmender und zugelassener TGF-Registryplan.",
+      "id": null,
+      "signature": "hkcu:\\software\\microsoft\\terminal server client|rdplaunchconsentaccepted|dword|1;hklm:\\software\\policies\\microsoft\\windows nt\\terminal services\\client|redirectionwarningdialogversion|dword|1",
+      "partialCandidates": [],
+      "navigation": ""
+    },
+    {
+      "key": "WPFTweaksEdgeDebloat",
+      "kind": "tweak",
+      "name": "Microsoft Edge - Debloat",
+      "status": "Teilweise",
+      "reason": "Kein vollständig übereinstimmender und zugelassener TGF-Registryplan.",
+      "id": null,
+      "signature": "hklm:\\software\\policies\\microsoft\\edge\\extensioninstallblocklist|1|string|ofefcgjbeghpigppfmkologfjadafddi;hklm:\\software\\policies\\microsoft\\edge|alternateerrorpagesenabled|dword|0;hklm:\\software\\policies\\microsoft\\edge|configuredonottrack|dword|1;hklm:\\software\\policies\\microsoft\\edge|defaultbrowsersettingscampaignenabled|dword|0;hklm:\\software\\policies\\microsoft\\edge|diagnosticdata|dword|0;hklm:\\software\\policies\\microsoft\\edge|edgeassetdeliveryserviceenabled|dword|0;hklm:\\software\\policies\\microsoft\\edge|edgecollectionsenabled|dword|0;hklm:\\software\\policies\\microsoft\\edge|edgeshoppingassistantenabled|dword|0;hklm:\\software\\policies\\microsoft\\edge|hidefirstrunexperience|dword|1;hklm:\\software\\policies\\microsoft\\edge|microsoftedgeinsiderpromotionenabled|dword|0;hklm:\\software\\policies\\microsoft\\edge|personalizationreportingenabled|dword|0;hklm:\\software\\policies\\microsoft\\edge|showmicrosoftrewards|dword|0;hklm:\\software\\policies\\microsoft\\edge|showrecommendationsenabled|dword|0;hklm:\\software\\policies\\microsoft\\edge|userfeedbackallowed|dword|0;hklm:\\software\\policies\\microsoft\\edge|walletdonationenabled|dword|0;hklm:\\software\\policies\\microsoft\\edge|webwidgetallowed|dword|0;hklm:\\software\\policies\\microsoft\\edgeupdate|createdesktopshortcutdefault|dword|0",
+      "partialCandidates": [
+        {
+          "id": "TGF-50-BROWSER-EDGE-FEEDBACK",
+          "signature": "hklm:\\software\\policies\\microsoft\\edge|userfeedbackallowed|dword|0"
+        },
+        {
+          "id": "TGF-50-BROWSER-EDGE-INSIDER",
+          "signature": "hklm:\\software\\policies\\microsoft\\edge|microsoftedgeinsiderpromotionenabled|dword|0"
+        },
+        {
+          "id": "TGF-50-BROWSER-EDGE-PERSONALIZATION",
+          "signature": "hklm:\\software\\policies\\microsoft\\edge|personalizationreportingenabled|dword|0"
+        },
+        {
+          "id": "TGF-50-BROWSER-EDGE-RECOMMENDATIONS",
+          "signature": "hklm:\\software\\policies\\microsoft\\edge|showrecommendationsenabled|dword|0"
+        },
+        {
+          "id": "TGF-50-BROWSER-EDGE-REWARDS",
+          "signature": "hklm:\\software\\policies\\microsoft\\edge|showmicrosoftrewards|dword|0"
+        },
+        {
+          "id": "TGF-PM-043",
+          "signature": "hklm:\\software\\policies\\microsoft\\edge|diagnosticdata|dword|0"
+        },
+        {
+          "id": "TGF-WEB-003",
+          "signature": "hklm:\\software\\policies\\microsoft\\edge|edgecollectionsenabled|dword|0"
+        },
+        {
+          "id": "TGF-WEB-004",
+          "signature": "hklm:\\software\\policies\\microsoft\\edge|edgeshoppingassistantenabled|dword|0"
+        }
+      ],
+      "navigation": ""
+    },
+    {
+      "key": "WPFTweaksConsumerFeatures",
+      "kind": "tweak",
+      "name": "ConsumerFeatures - Disable",
+      "status": "Vollständig",
+      "reason": "Alle statischen Registry-Zielwerte stimmen überein. Rücknahme nutzt TGF-Sicherung.",
+      "id": "TGF-CDM-015",
+      "signature": "hklm:\\software\\policies\\microsoft\\windows\\cloudcontent|disablewindowsconsumerfeatures|dword|1",
+      "partialCandidates": [],
+      "navigation": ""
+    },
+    {
+      "key": "WPFTweaksTelemetry",
+      "kind": "tweak",
+      "name": "Telemetry - Disable",
+      "status": "Teilweise",
+      "reason": "Kein vollständig übereinstimmender und zugelassener TGF-Registryplan.",
+      "id": null,
+      "signature": null,
+      "partialCandidates": [],
+      "navigation": ""
+    },
+    {
+      "key": "WPFTweaksDeliveryOptimization",
+      "kind": "tweak",
+      "name": "Delivery Optimization - Disable",
+      "status": "Vollständig",
+      "reason": "Alle statischen Registry-Zielwerte stimmen überein. Rücknahme nutzt TGF-Sicherung.",
+      "id": "TGF-NET-008",
+      "signature": "hklm:\\software\\policies\\microsoft\\windows\\deliveryoptimization|dodownloadmode|dword|0",
+      "partialCandidates": [],
+      "navigation": ""
+    },
+    {
+      "key": "WPFTweaksRemoveEdge",
+      "kind": "tweak",
+      "name": "Microsoft Edge - Remove",
+      "status": "Ungeprüft",
+      "reason": "Keine vollständig vergleichbare statische Registry-Aktion.",
+      "id": null,
+      "signature": "",
+      "partialCandidates": [],
+      "navigation": ""
+    },
+    {
+      "key": "WPFTweaksDisableBitLocker",
+      "kind": "tweak",
+      "name": "BitLocker - Disable",
+      "status": "Ungeprüft",
+      "reason": "Keine vollständig vergleichbare statische Registry-Aktion.",
+      "id": null,
+      "signature": "",
+      "partialCandidates": [],
+      "navigation": ""
+    },
+    {
+      "key": "WPFTweaksUTC",
+      "kind": "tweak",
+      "name": "Date & Time - Set Time to UTC",
+      "status": "Teilweise",
+      "reason": "Kein vollständig übereinstimmender und zugelassener TGF-Registryplan.",
+      "id": null,
+      "signature": null,
+      "partialCandidates": [],
+      "navigation": ""
+    },
+    {
+      "key": "WPFTweaksRemoveOneDrive",
+      "kind": "tweak",
+      "name": "Microsoft OneDrive - Remove",
+      "status": "Ungeprüft",
+      "reason": "Keine vollständig vergleichbare statische Registry-Aktion.",
+      "id": null,
+      "signature": "",
+      "partialCandidates": [],
+      "navigation": ""
+    },
+    {
+      "key": "WPFTweaksRemoveHomeAndGallery",
+      "kind": "tweak",
+      "name": "File Explorer Home and Gallery - Disable",
+      "status": "Teilweise",
+      "reason": "Kein vollständig übereinstimmender und zugelassener TGF-Registryplan.",
+      "id": null,
+      "signature": "hkcu:\\software\\classes\\clsid\\{e88865ea-0e1c-4e20-9aa6-edcd0212c87c}|system.ispinnedtonamespacetree|dword|0;hkcu:\\software\\classes\\clsid\\{f874310e-b6b7-47dc-bc84-b9e6b38f5903}|system.ispinnedtonamespacetree|dword|0;hkcu:\\software\\microsoft\\windows\\currentversion\\explorer\\advanced|launchto|dword|1",
+      "partialCandidates": [],
+      "navigation": ""
+    },
+    {
+      "key": "WPFTweaksDisplay",
+      "kind": "tweak",
+      "name": "Visual Effects - Set to Best Performance",
+      "status": "Teilweise",
+      "reason": "Kein vollständig übereinstimmender und zugelassener TGF-Registryplan.",
+      "id": null,
+      "signature": "hkcu:\\control panel\\desktop\\windowmetrics|minanimate|string|0;hkcu:\\control panel\\desktop|dragfullwindows|string|0;hkcu:\\control panel\\desktop|menushowdelay|string|200;hkcu:\\control panel\\keyboard|keyboarddelay|string|0;hkcu:\\software\\microsoft\\windows\\currentversion\\explorer\\advanced|listviewalphaselect|dword|0;hkcu:\\software\\microsoft\\windows\\currentversion\\explorer\\advanced|listviewshadow|dword|0;hkcu:\\software\\microsoft\\windows\\currentversion\\explorer\\advanced|taskbaranimations|dword|0;hkcu:\\software\\microsoft\\windows\\currentversion\\explorer\\advanced|taskbarmn|dword|0;hkcu:\\software\\microsoft\\windows\\currentversion\\explorer\\visualeffects|visualfxsetting|dword|3;hkcu:\\software\\microsoft\\windows\\dwm|enableaeropeek|dword|0",
+      "partialCandidates": [
+        {
+          "id": "TGF-ACC-008",
+          "signature": "hkcu:\\control panel\\keyboard|keyboarddelay|string|0"
+        },
+        {
+          "id": "TGF-FPS-083",
+          "signature": "hkcu:\\software\\microsoft\\windows\\currentversion\\explorer\\advanced|taskbarmn|dword|0"
+        },
+        {
+          "id": "TGF-TBR-012",
+          "signature": "hkcu:\\control panel\\desktop\\windowmetrics|minanimate|string|0"
+        },
+        {
+          "id": "TGF-UIR-011",
+          "signature": "hkcu:\\control panel\\desktop|dragfullwindows|string|0"
+        },
+        {
+          "id": "TGF-VIS-005-VISUAL-EFFECTS",
+          "signature": "hkcu:\\software\\microsoft\\windows\\currentversion\\explorer\\advanced|listviewshadow|dword|0"
+        },
+        {
+          "id": "TGF-VIS-006-VISUAL-UI",
+          "signature": "hkcu:\\software\\microsoft\\windows\\currentversion\\explorer\\advanced|taskbaranimations|dword|0"
+        }
+      ],
+      "navigation": ""
+    },
+    {
+      "key": "WPFTweaksReservedStorage",
+      "kind": "tweak",
+      "name": "Disable Reserved Storage",
+      "status": "Ungeprüft",
+      "reason": "Keine vollständig vergleichbare statische Registry-Aktion.",
+      "id": null,
+      "signature": "",
+      "partialCandidates": [],
+      "navigation": ""
+    },
+    {
+      "key": "WPFTweaksRestorePoint",
+      "kind": "tweak",
+      "name": "Restore Point - Create",
+      "status": "Teilweise",
+      "reason": "Kein vollständig übereinstimmender und zugelassener TGF-Registryplan.",
+      "id": null,
+      "signature": "hklm:\\software\\microsoft\\windows nt\\currentversion\\systemrestore|systemrestorepointcreationfrequency|dword|0",
+      "partialCandidates": [],
+      "navigation": ""
+    },
+    {
+      "key": "WPFTweaksEndTaskOnTaskbar",
+      "kind": "tweak",
+      "name": "End Task With Right Click - Enable",
+      "status": "Vollständig",
+      "reason": "Alle statischen Registry-Zielwerte stimmen überein. Rücknahme nutzt TGF-Sicherung.",
+      "id": "TGF-CTX-009",
+      "signature": "hkcu:\\software\\microsoft\\windows\\currentversion\\explorer\\advanced\\taskbardevelopersettings|taskbarendtask|dword|1",
+      "partialCandidates": [],
+      "navigation": ""
+    },
+    {
+      "key": "WPFTweaksStorage",
+      "kind": "tweak",
+      "name": "Storage Sense - Disable",
+      "status": "Vollständig",
+      "reason": "Alle statischen Registry-Zielwerte stimmen überein. Rücknahme nutzt TGF-Sicherung.",
+      "id": "TGF-DEB-009",
+      "signature": "hkcu:\\software\\microsoft\\windows\\currentversion\\storagesense\\parameters\\storagepolicy|01|dword|0",
+      "partialCandidates": [],
+      "navigation": ""
+    },
+    {
+      "key": "WPFTweaksWindowsAI",
+      "kind": "tweak",
+      "name": "Windows AI - Disable And Remove",
+      "status": "Teilweise",
+      "reason": "Kein vollständig übereinstimmender und zugelassener TGF-Registryplan.",
+      "id": null,
+      "signature": "hklm:\\software\\microsoft\\windows\\currentversion\\policies\\explorer|settingspagevisibility|string|hide:aicomponents;hklm:\\software\\policies\\windowsnotepad|disableaifeatures|dword|1",
+      "partialCandidates": [],
+      "navigation": ""
+    },
+    {
+      "key": "WPFTweaksWPBT",
+      "kind": "tweak",
+      "name": "Windows Platform Binary Table (WPBT) - Disable",
+      "status": "Teilweise",
+      "reason": "Kein vollständig übereinstimmender und zugelassener TGF-Registryplan.",
+      "id": null,
+      "signature": "hklm:\\system\\currentcontrolset\\control\\session manager|disablewpbtexecution|dword|1",
+      "partialCandidates": [],
+      "navigation": ""
+    },
+    {
+      "key": "WPFTweaksPreventDeviceMetadataFromNetwork",
+      "kind": "tweak",
+      "name": "Prevent Device Companion Apps",
+      "status": "Vollständig",
+      "reason": "Gerätemetadaten-Richtlinie mit identischem Pfad, Wert und Typ. Edition und Zielsystem erneut prüfen.",
+      "id": "TGF-50-WINDOWS-METADATA",
+      "signature": "hklm:\\software\\policies\\microsoft\\windows\\device metadata|preventdevicemetadatafromnetwork|dword|1",
+      "partialCandidates": [],
+      "navigation": ""
+    },
+    {
+      "key": "WPFTweaksRazerBlock",
+      "kind": "tweak",
+      "name": "Razer Software Auto-Install - Disable",
+      "status": "Teilweise",
+      "reason": "Kein vollständig übereinstimmender und zugelassener TGF-Registryplan.",
+      "id": null,
+      "signature": "hklm:\\software\\microsoft\\windows\\currentversion\\device installer|disablecoinstallers|dword|1;hklm:\\software\\microsoft\\windows\\currentversion\\driversearching|searchorderconfig|dword|0",
+      "partialCandidates": [],
+      "navigation": ""
+    },
+    {
+      "key": "WPFTweaksLogiBlock",
+      "kind": "tweak",
+      "name": "Logitech Download Assistant Auto-Install - Disable",
+      "status": "Ungeprüft",
+      "reason": "Keine vollständig vergleichbare statische Registry-Aktion.",
+      "id": null,
+      "signature": "",
+      "partialCandidates": [],
+      "navigation": ""
+    },
+    {
+      "key": "WPFTweaksDisableNotifications",
+      "kind": "tweak",
+      "name": "System Tray Notifications & Calendar - Disable",
+      "status": "Teilweise",
+      "reason": "Kein vollständig übereinstimmender und zugelassener TGF-Registryplan.",
+      "id": null,
+      "signature": "hkcu:\\software\\microsoft\\windows\\currentversion\\pushnotifications|toastenabled|dword|0;hkcu:\\software\\policies\\microsoft\\windows\\explorer|disablenotificationcenter|dword|1",
+      "partialCandidates": [
+        {
+          "id": "TGF-NOT-001",
+          "signature": "hkcu:\\software\\microsoft\\windows\\currentversion\\pushnotifications|toastenabled|dword|0"
+        },
+        {
+          "id": "TGF-TBR-010",
+          "signature": "hkcu:\\software\\policies\\microsoft\\windows\\explorer|disablenotificationcenter|dword|1"
+        }
+      ],
+      "navigation": ""
+    },
+    {
+      "key": "WPFTweaksBlockAdobeNet",
+      "kind": "tweak",
+      "name": "Adobe URL Block List - Enable",
+      "status": "Ungeprüft",
+      "reason": "Keine vollständig vergleichbare statische Registry-Aktion.",
+      "id": null,
+      "signature": "",
+      "partialCandidates": [],
+      "navigation": ""
+    },
+    {
+      "key": "WPFTweaksRightClickMenu",
+      "kind": "tweak",
+      "name": "Right-Click Menu Previous Layout - Enable",
+      "status": "Ungeprüft",
+      "reason": "Keine vollständig vergleichbare statische Registry-Aktion.",
+      "id": null,
+      "signature": "",
+      "partialCandidates": [],
+      "navigation": ""
+    },
+    {
+      "key": "WPFTweaksDiskCleanup",
+      "kind": "tweak",
+      "name": "Disk Cleanup - Run",
+      "status": "Ungeprüft",
+      "reason": "Keine vollständig vergleichbare statische Registry-Aktion.",
+      "id": null,
+      "signature": "",
+      "partialCandidates": [],
+      "navigation": ""
+    },
+    {
+      "key": "WPFTweaksDeleteTempFiles",
+      "kind": "tweak",
+      "name": "Temporary Files - Remove",
+      "status": "Ungeprüft",
+      "reason": "Keine vollständig vergleichbare statische Registry-Aktion.",
+      "id": null,
+      "signature": "",
+      "partialCandidates": [],
+      "navigation": ""
+    },
+    {
+      "key": "WPFTweaksIPv46",
+      "kind": "tweak",
+      "name": "IPv6 - Set IPv4 as Preferred",
+      "status": "Teilweise",
+      "reason": "Zielwerte gefunden, aber nicht für den TGF-Plan zugelassen.",
+      "id": null,
+      "signature": "hklm:\\system\\currentcontrolset\\services\\tcpip6\\parameters|disabledcomponents|dword|32",
+      "partialCandidates": [],
+      "navigation": ""
+    },
+    {
+      "key": "WPFTweaksTeredo",
+      "kind": "tweak",
+      "name": "Teredo - Disable",
+      "status": "Teilweise",
+      "reason": "Kein vollständig übereinstimmender und zugelassener TGF-Registryplan.",
+      "id": null,
+      "signature": "hklm:\\system\\currentcontrolset\\services\\tcpip6\\parameters|disabledcomponents|dword|1",
+      "partialCandidates": [],
+      "navigation": ""
+    },
+    {
+      "key": "WPFTweaksDisableSearchIndexing",
+      "kind": "tweak",
+      "name": "Windows Search Indexing - Disable",
+      "status": "Ungeprüft",
+      "reason": "Keine vollständig vergleichbare statische Registry-Aktion.",
+      "id": null,
+      "signature": "",
+      "partialCandidates": [],
+      "navigation": ""
+    },
+    {
+      "key": "WPFTweaksDisableIPv6",
+      "kind": "tweak",
+      "name": "IPv6 - Disable",
+      "status": "Teilweise",
+      "reason": "Kein vollständig übereinstimmender und zugelassener TGF-Registryplan.",
+      "id": null,
+      "signature": "hklm:\\system\\currentcontrolset\\services\\tcpip6\\parameters|disabledcomponents|dword|255",
+      "partialCandidates": [],
+      "navigation": ""
+    },
+    {
+      "key": "WPFTweaksDisableBGapps",
+      "kind": "tweak",
+      "name": "Background Apps - Disable",
+      "status": "Vollständig",
+      "reason": "Alle statischen Registry-Zielwerte stimmen überein. Rücknahme nutzt TGF-Sicherung.",
+      "id": "TGF-FPSX-021",
+      "signature": "hkcu:\\software\\microsoft\\windows\\currentversion\\backgroundaccessapplications|globaluserdisabled|dword|1",
+      "partialCandidates": [],
+      "navigation": ""
+    },
+    {
+      "key": "WPFTweaksDisableExplorerAutoDiscovery",
+      "kind": "tweak",
+      "name": "File Explorer Automatic Folder Discovery - Disable",
+      "status": "Ungeprüft",
+      "reason": "Keine vollständig vergleichbare statische Registry-Aktion.",
+      "id": null,
+      "signature": "",
+      "partialCandidates": [],
+      "navigation": ""
+    },
+    {
+      "key": "WPFToggleDetailedBSoD",
+      "kind": "tweak",
+      "name": "BSoD Verbose Mode",
+      "status": "Teilweise",
+      "reason": "Kein vollständig übereinstimmender und zugelassener TGF-Registryplan.",
+      "id": null,
+      "signature": "hklm:\\system\\currentcontrolset\\control\\crashcontrol|disableemoticon|dword|1;hklm:\\system\\currentcontrolset\\control\\crashcontrol|displayparameters|dword|1",
+      "partialCandidates": [],
+      "navigation": ""
+    },
+    {
+      "key": "WPFToggleBatteryPercentage",
+      "kind": "tweak",
+      "name": "System Tray Battery Percentage",
+      "status": "Vollständig",
+      "reason": "Alle statischen Registry-Zielwerte stimmen überein. Rücknahme nutzt TGF-Sicherung.",
+      "id": "TGF-NEW-BATTERY",
+      "signature": "hkcu:\\software\\microsoft\\windows\\currentversion\\explorer\\advanced|isbatterypercentageenabled|dword|1",
+      "partialCandidates": [],
+      "navigation": ""
+    },
+    {
+      "key": "WPFToggleDarkMode",
+      "kind": "tweak",
+      "name": "Dark Theme for Windows",
+      "status": "Teilweise",
+      "reason": "Registrywerte stimmen überein, aber WinUtil enthält zusätzliche Aktionen: InvokeScript, UndoScript",
+      "id": null,
+      "signature": "hkcu:\\software\\microsoft\\windows\\currentversion\\themes\\personalize|appsuselighttheme|dword|0;hkcu:\\software\\microsoft\\windows\\currentversion\\themes\\personalize|systemuseslighttheme|dword|0",
+      "partialCandidates": [
+        {
+          "id": "TGF-VIS-016",
+          "signature": "hkcu:\\software\\microsoft\\windows\\currentversion\\themes\\personalize|appsuselighttheme|dword|0;hkcu:\\software\\microsoft\\windows\\currentversion\\themes\\personalize|systemuseslighttheme|dword|0"
+        }
+      ],
+      "navigation": ""
+    },
+    {
+      "key": "WPFToggleShowExt",
+      "kind": "tweak",
+      "name": "File Explorer File Extensions",
+      "status": "Teilweise",
+      "reason": "Registrywerte stimmen überein, aber WinUtil enthält zusätzliche Aktionen: InvokeScript, UndoScript",
+      "id": null,
+      "signature": "hkcu:\\software\\microsoft\\windows\\currentversion\\explorer\\advanced|hidefileext|dword|0",
+      "partialCandidates": [
+        {
+          "id": "TGF-DEB-011",
+          "signature": "hkcu:\\software\\microsoft\\windows\\currentversion\\explorer\\advanced|hidefileext|dword|0"
+        }
+      ],
+      "navigation": ""
+    },
+    {
+      "key": "WPFToggleHiddenFiles",
+      "kind": "tweak",
+      "name": "File Explorer Hidden Files",
+      "status": "Teilweise",
+      "reason": "Registrywerte stimmen überein, aber WinUtil enthält zusätzliche Aktionen: InvokeScript, UndoScript",
+      "id": null,
+      "signature": "hkcu:\\software\\microsoft\\windows\\currentversion\\explorer\\advanced|hidden|dword|1",
+      "partialCandidates": [
+        {
+          "id": "TGF-DEV-003",
+          "signature": "hkcu:\\software\\microsoft\\windows\\currentversion\\explorer\\advanced|hidden|dword|1"
+        }
+      ],
+      "navigation": ""
+    },
+    {
+      "key": "WPFToggleVerboseLogon",
+      "kind": "tweak",
+      "name": "Logon Verbose Mode",
+      "status": "Teilweise",
+      "reason": "Zielwerte gefunden, aber nicht für den TGF-Plan zugelassen.",
+      "id": null,
+      "signature": "hklm:\\software\\microsoft\\windows\\currentversion\\policies\\system|verbosestatus|dword|1",
+      "partialCandidates": [],
+      "navigation": ""
+    },
+    {
+      "key": "WPFToggleNewOutlook",
+      "kind": "tweak",
+      "name": "Microsoft Outlook New Version",
+      "status": "Teilweise",
+      "reason": "Kein vollständig übereinstimmender und zugelassener TGF-Registryplan.",
+      "id": null,
+      "signature": "hkcu:\\software\\microsoft\\office\\16.0\\outlook\\options\\general|hidenewoutlooktoggle|dword|0;hkcu:\\software\\microsoft\\office\\16.0\\outlook\\preferences|usenewoutlook|dword|1;hkcu:\\software\\policies\\microsoft\\office\\16.0\\outlook\\options\\general|donewoutlookautomigration|dword|0;hkcu:\\software\\policies\\microsoft\\office\\16.0\\outlook\\preferences|newoutlookmigrationusersetting|dword|0",
+      "partialCandidates": [],
+      "navigation": ""
+    },
+    {
+      "key": "WPFToggleScrollbars",
+      "kind": "tweak",
+      "name": "Scrollbars Always Visible",
+      "status": "Vollständig",
+      "reason": "Alle statischen Registry-Zielwerte stimmen überein. Rücknahme nutzt TGF-Sicherung.",
+      "id": "TGF-NEW-SCROLL",
+      "signature": "hkcu:\\control panel\\accessibility|dynamicscrollbars|dword|0",
+      "partialCandidates": [],
+      "navigation": ""
+    },
+    {
+      "key": "WPFMultiplaneOverlay",
+      "kind": "tweak",
+      "name": "Multiplane Overlay",
+      "status": "Teilweise",
+      "reason": "Kein vollständig übereinstimmender und zugelassener TGF-Registryplan.",
+      "id": null,
+      "signature": null,
+      "partialCandidates": [],
+      "navigation": ""
+    },
+    {
+      "key": "WPFToggleMouseAcceleration",
+      "kind": "tweak",
+      "name": "Mouse Acceleration",
+      "status": "Teilweise",
+      "reason": "Kein vollständig übereinstimmender und zugelassener TGF-Registryplan.",
+      "id": null,
+      "signature": "hkcu:\\control panel\\mouse|mousespeed|string|1;hkcu:\\control panel\\mouse|mousethreshold1|string|6;hkcu:\\control panel\\mouse|mousethreshold2|string|10",
+      "partialCandidates": [],
+      "navigation": ""
+    },
+    {
+      "key": "WPFToggleNumLock",
+      "kind": "tweak",
+      "name": "Num Lock on Startup",
+      "status": "Teilweise",
+      "reason": "Kein vollständig übereinstimmender und zugelassener TGF-Registryplan.",
+      "id": null,
+      "signature": "hkcu:\\control panel\\keyboard|initialkeyboardindicators|string|2;hku:\\.default\\control panel\\keyboard|initialkeyboardindicators|string|2",
+      "partialCandidates": [
+        {
+          "id": "TGF-EXP-018",
+          "signature": "hkcu:\\control panel\\keyboard|initialkeyboardindicators|string|2"
+        }
+      ],
+      "navigation": ""
+    },
+    {
+      "key": "WPFToggleWindowSnapping",
+      "kind": "tweak",
+      "name": "Window Snapping",
+      "status": "Teilweise",
+      "reason": "Kein vollständig übereinstimmender und zugelassener TGF-Registryplan.",
+      "id": null,
+      "signature": "hkcu:\\control panel\\desktop|windowarrangementactive|string|1",
+      "partialCandidates": [],
+      "navigation": ""
+    },
+    {
+      "key": "WPFToggleStandbyFix",
+      "kind": "tweak",
+      "name": "S0 Sleep Network Connectivity",
+      "status": "Teilweise",
+      "reason": "Kein vollständig übereinstimmender und zugelassener TGF-Registryplan.",
+      "id": null,
+      "signature": "hkcu:\\software\\policies\\microsoft\\power\\powersettings\\f15576e8-98b7-4186-b944-eafa664402d9|acsettingindex|dword|1",
+      "partialCandidates": [],
+      "navigation": ""
+    },
+    {
+      "key": "WPFToggleS3Sleep",
+      "kind": "tweak",
+      "name": "S3 Sleep",
+      "status": "Teilweise",
+      "reason": "Kein vollständig übereinstimmender und zugelassener TGF-Registryplan.",
+      "id": null,
+      "signature": "hklm:\\system\\currentcontrolset\\control\\power|platformaoacoverride|dword|0",
+      "partialCandidates": [],
+      "navigation": ""
+    },
+    {
+      "key": "WPFToggleHideSettingsHome",
+      "kind": "tweak",
+      "name": "Settings Home Page",
+      "status": "Teilweise",
+      "reason": "Kein vollständig übereinstimmender und zugelassener TGF-Registryplan.",
+      "id": null,
+      "signature": "hkcu:\\software\\microsoft\\windows\\currentversion\\policies\\explorer|settingspagevisibility|string|show:home",
+      "partialCandidates": [],
+      "navigation": ""
+    },
+    {
+      "key": "WPFToggleBingSearch",
+      "kind": "tweak",
+      "name": "Start Menu Bing Search",
+      "status": "Teilweise",
+      "reason": "Kein vollständig übereinstimmender und zugelassener TGF-Registryplan.",
+      "id": null,
+      "signature": "hkcu:\\software\\microsoft\\windows\\currentversion\\search|bingsearchenabled|dword|1",
+      "partialCandidates": [],
+      "navigation": ""
+    },
+    {
+      "key": "WPFToggleLoginBlur",
+      "kind": "tweak",
+      "name": "Logon Screen Acrylic Blur",
+      "status": "Teilweise",
+      "reason": "Kein vollständig übereinstimmender und zugelassener TGF-Registryplan.",
+      "id": null,
+      "signature": "hklm:\\software\\policies\\microsoft\\windows\\system|disableacrylicbackgroundonlogon|dword|0",
+      "partialCandidates": [],
+      "navigation": ""
+    },
+    {
+      "key": "WPFToggleDisableLockscreen",
+      "kind": "tweak",
+      "name": "Lock Screen - Disable",
+      "status": "Vollständig",
+      "reason": "Alle statischen Registry-Zielwerte stimmen überein. Rücknahme nutzt TGF-Sicherung.",
+      "id": "TGF-BOOT-006",
+      "signature": "hklm:\\software\\policies\\microsoft\\windows\\personalization|nolockscreen|dword|1",
+      "partialCandidates": [],
+      "navigation": ""
+    },
+    {
+      "key": "WPFToggleStartMenuRecommendations",
+      "kind": "tweak",
+      "name": "Start Menu Recommendations",
+      "status": "Teilweise",
+      "reason": "Kein vollständig übereinstimmender und zugelassener TGF-Registryplan.",
+      "id": null,
+      "signature": "hklm:\\software\\microsoft\\policymanager\\current\\device\\education|iseducationenvironment|dword|0;hklm:\\software\\microsoft\\policymanager\\current\\device\\start|hiderecommendedsection|dword|0;hklm:\\software\\policies\\microsoft\\windows\\explorer|hiderecommendedsection|dword|0",
+      "partialCandidates": [],
+      "navigation": ""
+    },
+    {
+      "key": "WPFToggleStickyKeys",
+      "kind": "tweak",
+      "name": "Sticky Keys",
+      "status": "Teilweise",
+      "reason": "Kein vollständig übereinstimmender und zugelassener TGF-Registryplan.",
+      "id": null,
+      "signature": "hkcu:\\control panel\\accessibility\\stickykeys|flags|dword|506",
+      "partialCandidates": [],
+      "navigation": ""
+    },
+    {
+      "key": "WPFToggleTaskbarAlignment",
+      "kind": "tweak",
+      "name": "Taskbar Centered Icons",
+      "status": "Teilweise",
+      "reason": "Kein vollständig übereinstimmender und zugelassener TGF-Registryplan.",
+      "id": null,
+      "signature": "hkcu:\\software\\microsoft\\windows\\currentversion\\explorer\\advanced|taskbaral|dword|1",
+      "partialCandidates": [],
+      "navigation": ""
+    },
+    {
+      "key": "WPFToggleTaskbarSearch",
+      "kind": "tweak",
+      "name": "Taskbar Search Icon",
+      "status": "Teilweise",
+      "reason": "Kein vollständig übereinstimmender und zugelassener TGF-Registryplan.",
+      "id": null,
+      "signature": "hkcu:\\software\\microsoft\\windows\\currentversion\\search|searchboxtaskbarmode|dword|1",
+      "partialCandidates": [],
+      "navigation": ""
+    },
+    {
+      "key": "WPFToggleTaskView",
+      "kind": "tweak",
+      "name": "Taskbar Task View Icon",
+      "status": "Teilweise",
+      "reason": "Kein vollständig übereinstimmender und zugelassener TGF-Registryplan.",
+      "id": null,
+      "signature": "hkcu:\\software\\microsoft\\windows\\currentversion\\explorer\\advanced|showtaskviewbutton|dword|1",
+      "partialCandidates": [],
+      "navigation": ""
+    },
+    {
+      "key": "WPFToggleGameMode",
+      "kind": "tweak",
+      "name": "Game Mode",
+      "status": "Vollständig",
+      "reason": "Alle statischen Registry-Zielwerte stimmen überein. Rücknahme nutzt TGF-Sicherung.",
+      "id": "TGF-PWR-GAMEMODE-001",
+      "signature": "hkcu:\\software\\microsoft\\gamebar|allowautogamemode|dword|1;hkcu:\\software\\microsoft\\gamebar|autogamemodeenabled|dword|1",
+      "partialCandidates": [],
+      "navigation": ""
+    },
+    {
+      "key": "WPFToggleLongPaths",
+      "kind": "tweak",
+      "name": "Enable Long Paths",
+      "status": "Vollständig",
+      "reason": "Alle statischen Registry-Zielwerte stimmen überein. Rücknahme nutzt TGF-Sicherung.",
+      "id": "TGF-DEV-011",
+      "signature": "hklm:\\system\\currentcontrolset\\control\\filesystem|longpathsenabled|dword|1",
+      "partialCandidates": [],
+      "navigation": ""
+    },
+    {
+      "key": "WPFOOSUbutton",
+      "kind": "tweak",
+      "name": "O&O ShutUp10++ - Run",
+      "status": "Ungeprüft",
+      "reason": "Keine vollständig vergleichbare statische Registry-Aktion.",
+      "id": null,
+      "signature": "",
+      "partialCandidates": [],
+      "navigation": ""
+    },
+    {
+      "key": "WPFchangedns",
+      "kind": "tweak",
+      "name": "DNS - Set to:",
+      "status": "Ungeprüft",
+      "reason": "Keine vollständig vergleichbare statische Registry-Aktion.",
+      "id": null,
+      "signature": "",
+      "partialCandidates": [],
+      "navigation": ""
+    },
+    {
+      "key": "WPFAddUltPerf",
+      "kind": "tweak",
+      "name": "Ultimate Performance Profile - Enable",
+      "status": "Ungeprüft",
+      "reason": "Keine vollständig vergleichbare statische Registry-Aktion.",
+      "id": null,
+      "signature": "",
+      "partialCandidates": [],
+      "navigation": ""
+    },
+    {
+      "key": "WPFRemoveUltPerf",
+      "kind": "tweak",
+      "name": "Ultimate Performance Profile - Disable",
+      "status": "Ungeprüft",
+      "reason": "Keine vollständig vergleichbare statische Registry-Aktion.",
+      "id": null,
+      "signature": "",
+      "partialCandidates": [],
+      "navigation": ""
+    },
+    {
+      "key": "WPFFeaturesdotnet",
+      "kind": "feature",
+      "name": ".NET Framework (Versions 2, 3, 4) - Enable",
+      "status": "Vollständig",
+      "reason": "Alle Windows-Funktionskennungen sind im TGF-Katalog bekannt.",
+      "ids": [
+        "NetFx4-AdvSrvs",
+        "NetFx3"
+      ],
+      "partialCandidates": [],
+      "navigation": ""
+    },
+    {
+      "key": "WPFFixesNTPPool",
+      "kind": "feature",
+      "name": "NTP Server - Enable",
+      "status": "Ungeprüft",
+      "reason": "Keine eindeutige Windows-Funktionsliste.",
+      "ids": [],
+      "partialCandidates": [],
+      "navigation": ""
+    },
+    {
+      "key": "WPFFeatureshyperv",
+      "kind": "feature",
+      "name": "Hyper-V - Enable",
+      "status": "Vollständig",
+      "reason": "Alle Windows-Funktionskennungen sind im TGF-Katalog bekannt.",
+      "ids": [
+        "Microsoft-Hyper-V-All"
+      ],
+      "partialCandidates": [],
+      "navigation": ""
+    },
+    {
+      "key": "WPFFeatureslegacymedia",
+      "kind": "feature",
+      "name": "Legacy Media Components (WMP, DirectPlay) - Enable",
+      "status": "Vollständig",
+      "reason": "Alle Windows-Funktionskennungen sind im TGF-Katalog bekannt.",
+      "ids": [
+        "WindowsMediaPlayer",
+        "MediaPlayback",
+        "DirectPlay",
+        "LegacyComponents"
+      ],
+      "partialCandidates": [],
+      "navigation": ""
+    },
+    {
+      "key": "WPFFeaturewsl",
+      "kind": "feature",
+      "name": "Windows Subsystem for Linux (WSL) - Enable",
+      "status": "Vollständig",
+      "reason": "Alle Windows-Funktionskennungen sind im TGF-Katalog bekannt.",
+      "ids": [
+        "VirtualMachinePlatform",
+        "Microsoft-Windows-Subsystem-Linux"
+      ],
+      "partialCandidates": [],
+      "navigation": ""
+    },
+    {
+      "key": "WPFFeaturenfs",
+      "kind": "feature",
+      "name": "Network File System (NFS) - Enable",
+      "status": "Teilweise",
+      "reason": "Mindestens eine Funktion oder zusätzliche Aktion ist nicht eindeutig unterstützt.",
+      "ids": [],
+      "partialCandidates": [],
+      "navigation": "Windows-Setup → Windows-Features bietet NFS-Client, Infrastruktur und Verwaltung. Windows-Berechtigungen und Benutzerzuordnung bleiben unverändert."
+    },
+    {
+      "key": "WPFFeatureRegBackup",
+      "kind": "feature",
+      "name": "Registry Backup (Daily Task 12:30am) - Enable",
+      "status": "Ungeprüft",
+      "reason": "Keine eindeutige Windows-Funktionsliste.",
+      "ids": [],
+      "partialCandidates": [],
+      "navigation": "Windows-Setup → Registry-Sicherung öffnet den RegBack-Status. Kein eigener täglicher Zeitplan."
+    },
+    {
+      "key": "WPFFeatureEnableLegacyRecovery",
+      "kind": "feature",
+      "name": "Legacy F8 Boot Recovery - Enable",
+      "status": "Ungeprüft",
+      "reason": "Keine eindeutige Windows-Funktionsliste.",
+      "ids": [],
+      "partialCandidates": [],
+      "navigation": "Windows-Einstellungen → System → Wiederherstellung. Startkonfiguration wird nicht übernommen."
+    },
+    {
+      "key": "WPFFeatureDisableLegacyRecovery",
+      "kind": "feature",
+      "name": "Legacy F8 Boot Recovery - Disable",
+      "status": "Ungeprüft",
+      "reason": "Keine eindeutige Windows-Funktionsliste.",
+      "ids": [],
+      "partialCandidates": [],
+      "navigation": "Windows-Einstellungen → System → Wiederherstellung. Startkonfiguration wird nicht übernommen."
+    },
+    {
+      "key": "WPFFeaturesSandbox",
+      "kind": "feature",
+      "name": "Windows Sandbox - Enable",
+      "status": "Vollständig",
+      "reason": "Alle Windows-Funktionskennungen sind im TGF-Katalog bekannt.",
+      "ids": [
+        "Containers-DisposableClientVM"
+      ],
+      "partialCandidates": [],
+      "navigation": ""
+    },
+    {
+      "key": "WPFFeatureInstall",
+      "kind": "feature",
+      "name": "Install Features",
+      "status": "Ungeprüft",
+      "reason": "Keine eindeutige Windows-Funktionsliste.",
+      "ids": [],
+      "partialCandidates": [],
+      "navigation": ""
+    },
+    {
+      "key": "WPFPanelAutologin",
+      "kind": "feature",
+      "name": "AutoLogon - Run",
+      "status": "Ungeprüft",
+      "reason": "Keine eindeutige Windows-Funktionsliste.",
+      "ids": [],
+      "partialCandidates": [],
+      "navigation": "Tipps & Tricks → Anmeldeoptionen. Automatische Anmeldung ist nicht Bestandteil des Plans."
+    },
+    {
+      "key": "WPFFixesUpdate",
+      "kind": "feature",
+      "name": "Windows Update - Reset",
+      "status": "Ungeprüft",
+      "reason": "Keine eindeutige Windows-Funktionsliste.",
+      "ids": [],
+      "partialCandidates": [],
+      "navigation": "Windows-Reparatur → Problembehandlung oder Windows-Einstellungen → Windows Update."
+    },
+    {
+      "key": "WPFFixesNetwork",
+      "kind": "feature",
+      "name": "Network - Reset",
+      "status": "Ungeprüft",
+      "reason": "Keine eindeutige Windows-Funktionsliste.",
+      "ids": [],
+      "partialCandidates": [],
+      "navigation": "Netzwerklabor für Diagnose. Ein Netzwerk-Reset wird nicht aus der Auswahl übernommen."
+    },
+    {
+      "key": "WPFPanelDISM",
+      "kind": "feature",
+      "name": "System Corruption Scan - Run",
+      "status": "Ungeprüft",
+      "reason": "Keine eindeutige Windows-Funktionsliste.",
+      "ids": [],
+      "partialCandidates": [],
+      "navigation": "Windows-Reparatur → Systemdateien und Windows-Abbild."
+    },
+    {
+      "key": "WPFFixesWinget",
+      "kind": "feature",
+      "name": "WinGet - Reinstall",
+      "status": "Ungeprüft",
+      "reason": "Keine eindeutige Windows-Funktionsliste.",
+      "ids": [],
+      "partialCandidates": [],
+      "navigation": "Windows-Reparatur → App Installer im Store, oder Apps & Warteschlange."
+    },
+    {
+      "key": "WPFPanelComputer",
+      "kind": "feature",
+      "name": "Computer Management",
+      "status": "Ungeprüft",
+      "reason": "Keine eindeutige Windows-Funktionsliste.",
+      "ids": [],
+      "partialCandidates": [],
+      "navigation": "In der Windows-Suche „Computerverwaltung“ öffnen."
+    },
+    {
+      "key": "WPFPanelControl",
+      "kind": "feature",
+      "name": "Control Panel",
+      "status": "Ungeprüft",
+      "reason": "Keine eindeutige Windows-Funktionsliste.",
+      "ids": [],
+      "partialCandidates": [],
+      "navigation": "In der Windows-Suche „Systemsteuerung“ öffnen."
+    },
+    {
+      "key": "WPFPanelMouse",
+      "kind": "feature",
+      "name": "Mouse Properties",
+      "status": "Ungeprüft",
+      "reason": "Keine eindeutige Windows-Funktionsliste.",
+      "ids": [],
+      "partialCandidates": [],
+      "navigation": "Eingabe einstellen oder Tipps & Tricks → Maus und Doppelklick."
+    },
+    {
+      "key": "WPFPanelNetwork",
+      "kind": "feature",
+      "name": "Network Connections",
+      "status": "Ungeprüft",
+      "reason": "Keine eindeutige Windows-Funktionsliste.",
+      "ids": [],
+      "partialCandidates": [],
+      "navigation": "Netzwerklabor oder Windows-Netzwerkverbindungen öffnen."
+    },
+    {
+      "key": "WPFPanelPower",
+      "kind": "feature",
+      "name": "Power Panel",
+      "status": "Ungeprüft",
+      "reason": "Keine eindeutige Windows-Funktionsliste.",
+      "ids": [],
+      "partialCandidates": [],
+      "navigation": "Energie & Akku → Windows-Energieoptionen."
+    },
+    {
+      "key": "WPFPanelPrinter",
+      "kind": "feature",
+      "name": "Printer Panel",
+      "status": "Ungeprüft",
+      "reason": "Keine eindeutige Windows-Funktionsliste.",
+      "ids": [],
+      "partialCandidates": [],
+      "navigation": "Windows-Einstellungen → Bluetooth und Geräte → Drucker und Scanner."
+    },
+    {
+      "key": "WPFPanelPrograms",
+      "kind": "feature",
+      "name": "Programs and Features",
+      "status": "Ungeprüft",
+      "reason": "Keine eindeutige Windows-Funktionsliste.",
+      "ids": [],
+      "partialCandidates": [],
+      "navigation": "Apps & Warteschlange oder Windows → Installierte Apps."
+    },
+    {
+      "key": "WPFPanelRegion",
+      "kind": "feature",
+      "name": "Region",
+      "status": "Ungeprüft",
+      "reason": "Keine eindeutige Windows-Funktionsliste.",
+      "ids": [],
+      "partialCandidates": [],
+      "navigation": "Windows-Einstellungen → Zeit und Sprache → Sprache und Region."
+    },
+    {
+      "key": "WPFPanelSecurity",
+      "kind": "feature",
+      "name": "Security and Maintenance",
+      "status": "Ungeprüft",
+      "reason": "Keine eindeutige Windows-Funktionsliste.",
+      "ids": [],
+      "partialCandidates": [],
+      "navigation": "Windows-Suche → Sicherheit und Wartung öffnen."
+    },
+    {
+      "key": "WPFPanelSound",
+      "kind": "feature",
+      "name": "Sound Settings",
+      "status": "Ungeprüft",
+      "reason": "Keine eindeutige Windows-Funktionsliste.",
+      "ids": [],
+      "partialCandidates": [],
+      "navigation": "Audioprofile oder Studio Doctor → Windows-Sound."
+    },
+    {
+      "key": "WPFPanelSystem",
+      "kind": "feature",
+      "name": "System Properties",
+      "status": "Ungeprüft",
+      "reason": "Keine eindeutige Windows-Funktionsliste.",
+      "ids": [],
+      "partialCandidates": [],
+      "navigation": "Systemcheck → Windows-Info, oder Windows-Suche → Systemeigenschaften."
+    },
+    {
+      "key": "WPFPanelTimedate",
+      "kind": "feature",
+      "name": "Time and Date",
+      "status": "Ungeprüft",
+      "reason": "Keine eindeutige Windows-Funktionsliste.",
+      "ids": [],
+      "partialCandidates": [],
+      "navigation": "Windows-Einstellungen → Zeit und Sprache → Datum und Uhrzeit."
+    },
+    {
+      "key": "WPFPanelFirewall",
+      "kind": "feature",
+      "name": "Windows Defender Firewall",
+      "status": "Ungeprüft",
+      "reason": "Keine eindeutige Windows-Funktionsliste.",
+      "ids": [],
+      "partialCandidates": [],
+      "navigation": "Windows-Sicherheit → Firewall- und Netzwerkschutz."
+    },
+    {
+      "key": "WPFPanelRestore",
+      "kind": "feature",
+      "name": "Windows Restore",
+      "status": "Ungeprüft",
+      "reason": "Keine eindeutige Windows-Funktionsliste.",
+      "ids": [],
+      "partialCandidates": [],
+      "navigation": "In der Windows-Suche „Wiederherstellungspunkt erstellen“ öffnen."
+    },
+    {
+      "key": "WPFWinUtilInstallPSProfile",
+      "kind": "feature",
+      "name": "CTT PowerShell Profile - Install",
+      "status": "Ungeprüft",
+      "reason": "Keine eindeutige Windows-Funktionsliste.",
+      "ids": [],
+      "partialCandidates": [],
+      "navigation": ""
+    },
+    {
+      "key": "WPFWinUtilUninstallPSProfile",
+      "kind": "feature",
+      "name": "CTT PowerShell Profile - Remove",
+      "status": "Ungeprüft",
+      "reason": "Keine eindeutige Windows-Funktionsliste.",
+      "ids": [],
+      "partialCandidates": [],
+      "navigation": ""
+    },
+    {
+      "key": "WPFWinUtilSSHServer",
+      "kind": "feature",
+      "name": "OpenSSH Server - Enable",
+      "status": "Ungeprüft",
+      "reason": "Keine eindeutige Windows-Funktionsliste.",
+      "ids": [],
+      "partialCandidates": [],
+      "navigation": "Windows-Setup → Windows-Features → OpenSSH prüfen. Installation in Windows-Optionen, Server und Firewall getrennt verwalten."
+    },
+    {
+      "key": "WPFAppxMicrosoft_WindowsFeedbackHub",
+      "kind": "appx",
+      "name": "Feedback Hub",
+      "status": "Ungeprüft",
+      "reason": "Entfernung optional einzeln vormerken. Installationsbestand und Folgen später prüfen.",
+      "id": null,
+      "signature": null,
+      "partialCandidates": [],
+      "navigation": "Optionale Apps → Bestand prüfen.",
+      "appxId": "Microsoft.WindowsFeedbackHub"
+    },
+    {
+      "key": "WPFAppxMicrosoft_GetHelp",
+      "kind": "appx",
+      "name": "Get Help",
+      "status": "Ungeprüft",
+      "reason": "Entfernung optional einzeln vormerken. Installationsbestand und Folgen später prüfen.",
+      "id": null,
+      "signature": null,
+      "partialCandidates": [],
+      "navigation": "Optionale Apps → Bestand prüfen.",
+      "appxId": "Microsoft.GetHelp"
+    },
+    {
+      "key": "WPFAppxMicrosoft_OutlookForWindows",
+      "kind": "appx",
+      "name": "Outlook for Windows",
+      "status": "Ungeprüft",
+      "reason": "Entfernung optional einzeln vormerken. Installationsbestand und Folgen später prüfen.",
+      "id": null,
+      "signature": null,
+      "partialCandidates": [],
+      "navigation": "Optionale Apps → Bestand prüfen.",
+      "appxId": "Microsoft.OutlookForWindows"
+    },
+    {
+      "key": "WPFAppxMSTeams",
+      "kind": "appx",
+      "name": "Microsoft Teams",
+      "status": "Ungeprüft",
+      "reason": "Entfernung optional einzeln für das aktuelle Konto vormerken. Herausgeber, Bestand, Abhängigkeiten und Folgen vorher prüfen.",
+      "id": null,
+      "signature": null,
+      "partialCandidates": [],
+      "navigation": "Optionale Apps → Bestand prüfen.",
+      "appxId": "MSTeams"
+    },
+    {
+      "key": "WPFAppxClipchamp_Clipchamp",
+      "kind": "appx",
+      "name": "Clipchamp",
+      "status": "Ungeprüft",
+      "reason": "Entfernung optional einzeln für das aktuelle Konto vormerken. Herausgeber, Bestand, Abhängigkeiten und Folgen vorher prüfen.",
+      "id": null,
+      "signature": null,
+      "partialCandidates": [],
+      "navigation": "Optionale Apps → Bestand prüfen.",
+      "appxId": "Clipchamp.Clipchamp"
+    },
+    {
+      "key": "WPFAppxMicrosoft_MicrosoftOfficeHub",
+      "kind": "appx",
+      "name": "Microsoft 365",
+      "status": "Ungeprüft",
+      "reason": "Entfernung optional einzeln vormerken. Installationsbestand und Folgen später prüfen.",
+      "id": null,
+      "signature": null,
+      "partialCandidates": [],
+      "navigation": "Optionale Apps → Bestand prüfen.",
+      "appxId": "Microsoft.MicrosoftOfficeHub"
+    },
+    {
+      "key": "WPFAppxMicrosoft_ZuneMusic",
+      "kind": "appx",
+      "name": "Media Player",
+      "status": "Ungeprüft",
+      "reason": "Entfernung optional einzeln vormerken. Installationsbestand und Folgen später prüfen.",
+      "id": null,
+      "signature": null,
+      "partialCandidates": [],
+      "navigation": "Optionale Apps → Bestand prüfen.",
+      "appxId": "Microsoft.ZuneMusic"
+    },
+    {
+      "key": "WPFAppxMicrosoft_BingSearch",
+      "kind": "appx",
+      "name": "Bing Search",
+      "status": "Ungeprüft",
+      "reason": "Windows-Suche kann betroffen sein. Keine automatische Entfernung, Funktion und Abhängigkeiten prüfen.",
+      "id": null,
+      "signature": null,
+      "partialCandidates": [],
+      "navigation": "Optionale Apps → Bestand prüfen.",
+      "appxId": null
+    },
+    {
+      "key": "WPFAppxMicrosoftCorporationII_QuickAssist",
+      "kind": "appx",
+      "name": "Quick Assist",
+      "status": "Ungeprüft",
+      "reason": "Entfernung optional einzeln für das aktuelle Konto vormerken. Herausgeber, Bestand, Abhängigkeiten und Folgen vorher prüfen.",
+      "id": null,
+      "signature": null,
+      "partialCandidates": [],
+      "navigation": "Optionale Apps → Bestand prüfen.",
+      "appxId": "MicrosoftCorporationII.QuickAssist"
+    },
+    {
+      "key": "WPFAppxMicrosoft_WindowsDevHome",
+      "kind": "appx",
+      "name": "Dev Home",
+      "status": "Ungeprüft",
+      "reason": "Entfernung optional einzeln vormerken. Installationsbestand und Folgen später prüfen.",
+      "id": null,
+      "signature": null,
+      "partialCandidates": [],
+      "navigation": "Optionale Apps → Bestand prüfen.",
+      "appxId": "Microsoft.Windows.DevHome"
+    },
+    {
+      "key": "WPFAppxMicrosoft_WindowsCrossDevice",
+      "kind": "appx",
+      "name": "Mobile Devices",
+      "status": "Ungeprüft",
+      "reason": "System- oder Kontoabhängigkeiten möglich. Keine automatische Entfernung.",
+      "id": null,
+      "signature": null,
+      "partialCandidates": [],
+      "navigation": "Optionale Apps → Bestand prüfen.",
+      "appxId": null
+    },
+    {
+      "key": "WPFAppxMicrosoft_Todos",
+      "kind": "appx",
+      "name": "To Do",
+      "status": "Ungeprüft",
+      "reason": "Entfernung optional einzeln vormerken. Installationsbestand und Folgen später prüfen.",
+      "id": null,
+      "signature": null,
+      "partialCandidates": [],
+      "navigation": "Optionale Apps → Bestand prüfen.",
+      "appxId": "Microsoft.Todos"
+    },
+    {
+      "key": "WPFAppxMicrosoft_PowerAutomateDesktop",
+      "kind": "appx",
+      "name": "Power Automate",
+      "status": "Ungeprüft",
+      "reason": "Entfernung optional einzeln vormerken. Installationsbestand und Folgen später prüfen.",
+      "id": null,
+      "signature": null,
+      "partialCandidates": [],
+      "navigation": "Optionale Apps → Bestand prüfen.",
+      "appxId": "Microsoft.PowerAutomateDesktop"
+    },
+    {
+      "key": "WPFAppxMicrosoft_YourPhone",
+      "kind": "appx",
+      "name": "Phone Link",
+      "status": "Ungeprüft",
+      "reason": "Entfernung optional einzeln vormerken. Installationsbestand und Folgen später prüfen.",
+      "id": null,
+      "signature": null,
+      "partialCandidates": [],
+      "navigation": "Optionale Apps → Bestand prüfen.",
+      "appxId": "Microsoft.YourPhone"
+    },
+    {
+      "key": "WPFAppxMicrosoft_MicrosoftStickyNotes",
+      "kind": "appx",
+      "name": "Sticky Notes",
+      "status": "Ungeprüft",
+      "reason": "Entfernung optional einzeln vormerken. Installationsbestand und Folgen später prüfen.",
+      "id": null,
+      "signature": null,
+      "partialCandidates": [],
+      "navigation": "Optionale Apps → Bestand prüfen.",
+      "appxId": "Microsoft.MicrosoftStickyNotes"
+    },
+    {
+      "key": "WPFAppxMicrosoft_WindowsSoundRecorder",
+      "kind": "appx",
+      "name": "Sound Recorder",
+      "status": "Ungeprüft",
+      "reason": "Entfernung optional einzeln vormerken. Installationsbestand und Folgen später prüfen.",
+      "id": null,
+      "signature": null,
+      "partialCandidates": [],
+      "navigation": "Optionale Apps → Bestand prüfen.",
+      "appxId": "Microsoft.WindowsSoundRecorder"
+    },
+    {
+      "key": "WPFAppxMicrosoft_WindowsAlarms",
+      "kind": "appx",
+      "name": "Clock",
+      "status": "Ungeprüft",
+      "reason": "Entfernung optional einzeln vormerken. Installationsbestand und Folgen später prüfen.",
+      "id": null,
+      "signature": null,
+      "partialCandidates": [],
+      "navigation": "Optionale Apps → Bestand prüfen.",
+      "appxId": "Microsoft.WindowsAlarms"
+    },
+    {
+      "key": "WPFAppxMicrosoft_Paint",
+      "kind": "appx",
+      "name": "Paint",
+      "status": "Ungeprüft",
+      "reason": "Entfernung optional einzeln vormerken. Installationsbestand und Folgen später prüfen.",
+      "id": null,
+      "signature": null,
+      "partialCandidates": [],
+      "navigation": "Optionale Apps → Bestand prüfen.",
+      "appxId": "Microsoft.Paint"
+    },
+    {
+      "key": "WPFAppxMicrosoft_WindowsNotepad",
+      "kind": "appx",
+      "name": "Notepad",
+      "status": "Ungeprüft",
+      "reason": "Entfernung optional einzeln vormerken. Installationsbestand und Folgen später prüfen.",
+      "id": null,
+      "signature": null,
+      "partialCandidates": [],
+      "navigation": "Optionale Apps → Bestand prüfen.",
+      "appxId": "Microsoft.WindowsNotepad"
+    },
+    {
+      "key": "WPFAppxMicrosoft_ScreenSketch",
+      "kind": "appx",
+      "name": "Snipping Tool",
+      "status": "Ungeprüft",
+      "reason": "Entfernung optional einzeln vormerken. Installationsbestand und Folgen später prüfen.",
+      "id": null,
+      "signature": null,
+      "partialCandidates": [],
+      "navigation": "Optionale Apps → Bestand prüfen.",
+      "appxId": "Microsoft.ScreenSketch"
+    },
+    {
+      "key": "WPFAppxMicrosoft_Copilot",
+      "kind": "appx",
+      "name": "Copilot",
+      "status": "Ungeprüft",
+      "reason": "Entfernung optional einzeln für das aktuelle Konto vormerken. Herausgeber, Bestand, Abhängigkeiten und Folgen vorher prüfen.",
+      "id": null,
+      "signature": null,
+      "partialCandidates": [],
+      "navigation": "Optionale Apps → Bestand prüfen.",
+      "appxId": "Microsoft.Copilot"
+    },
+    {
+      "key": "WPFAppxMicrosoft_WindowsCalculator",
+      "kind": "appx",
+      "name": "Calculator",
+      "status": "Ungeprüft",
+      "reason": "Entfernung optional einzeln vormerken. Installationsbestand und Folgen später prüfen.",
+      "id": null,
+      "signature": null,
+      "partialCandidates": [],
+      "navigation": "Optionale Apps → Bestand prüfen.",
+      "appxId": "Microsoft.WindowsCalculator"
+    },
+    {
+      "key": "WPFAppxMicrosoft_WindowsCamera",
+      "kind": "appx",
+      "name": "Camera",
+      "status": "Ungeprüft",
+      "reason": "Entfernung optional einzeln vormerken. Installationsbestand und Folgen später prüfen.",
+      "id": null,
+      "signature": null,
+      "partialCandidates": [],
+      "navigation": "Optionale Apps → Bestand prüfen.",
+      "appxId": "Microsoft.WindowsCamera"
+    },
+    {
+      "key": "WPFAppxMicrosoft_WindowsPhotos",
+      "kind": "appx",
+      "name": "Photos",
+      "status": "Ungeprüft",
+      "reason": "Entfernung optional einzeln vormerken. Installationsbestand und Folgen später prüfen.",
+      "id": null,
+      "signature": null,
+      "partialCandidates": [],
+      "navigation": "Optionale Apps → Bestand prüfen.",
+      "appxId": "Microsoft.Windows.Photos"
+    },
+    {
+      "key": "WPFAppxMicrosoft_BingNews",
+      "kind": "appx",
+      "name": "News",
+      "status": "Ungeprüft",
+      "reason": "Entfernung optional einzeln vormerken. Installationsbestand und Folgen später prüfen.",
+      "id": null,
+      "signature": null,
+      "partialCandidates": [],
+      "navigation": "Optionale Apps → Bestand prüfen.",
+      "appxId": "Microsoft.BingNews"
+    },
+    {
+      "key": "WPFAppxMicrosoft_BingWeather",
+      "kind": "appx",
+      "name": "Weather",
+      "status": "Ungeprüft",
+      "reason": "Entfernung optional einzeln vormerken. Installationsbestand und Folgen später prüfen.",
+      "id": null,
+      "signature": null,
+      "partialCandidates": [],
+      "navigation": "Optionale Apps → Bestand prüfen.",
+      "appxId": "Microsoft.BingWeather"
+    },
+    {
+      "key": "WPFAppxMicrosoft_GamingApp",
+      "kind": "appx",
+      "name": "Xbox App",
+      "status": "Ungeprüft",
+      "reason": "Entfernung optional einzeln vormerken. Installationsbestand und Folgen später prüfen.",
+      "id": null,
+      "signature": null,
+      "partialCandidates": [],
+      "navigation": "Optionale Apps → Bestand prüfen.",
+      "appxId": "Microsoft.GamingApp"
+    },
+    {
+      "key": "WPFAppxMicrosoft_XboxGamingOverlay",
+      "kind": "appx",
+      "name": "Xbox Game Bar",
+      "status": "Ungeprüft",
+      "reason": "Entfernung optional einzeln vormerken. Installationsbestand und Folgen später prüfen.",
+      "id": null,
+      "signature": null,
+      "partialCandidates": [],
+      "navigation": "Optionale Apps → Bestand prüfen.",
+      "appxId": "Microsoft.XboxGamingOverlay"
+    },
+    {
+      "key": "WPFAppxMicrosoft_XboxIdentityProvider",
+      "kind": "appx",
+      "name": "Xbox Identity Provider",
+      "status": "Ungeprüft",
+      "reason": "System- oder Kontoabhängigkeiten möglich. Keine automatische Entfernung.",
+      "id": null,
+      "signature": null,
+      "partialCandidates": [],
+      "navigation": "Optionale Apps → Bestand prüfen.",
+      "appxId": null
+    },
+    {
+      "key": "WPFAppxMicrosoft_XboxSpeechToTextOverlay",
+      "kind": "appx",
+      "name": "Xbox Speech To Text Overlay",
+      "status": "Ungeprüft",
+      "reason": "Entfernung optional einzeln für das aktuelle Konto vormerken. Herausgeber, Bestand, Abhängigkeiten und Folgen vorher prüfen.",
+      "id": null,
+      "signature": null,
+      "partialCandidates": [],
+      "navigation": "Optionale Apps → Bestand prüfen.",
+      "appxId": "Microsoft.XboxSpeechToTextOverlay"
+    },
+    {
+      "key": "WPFAppxMicrosoft_Xbox_TCUI",
+      "kind": "appx",
+      "name": "Xbox TCUI",
+      "status": "Ungeprüft",
+      "reason": "System- oder Kontoabhängigkeiten möglich. Keine automatische Entfernung.",
+      "id": null,
+      "signature": null,
+      "partialCandidates": [],
+      "navigation": "Optionale Apps → Bestand prüfen.",
+      "appxId": null
+    },
+    {
+      "key": "WPFAppxMicrosoft_StartExperiencesApp",
+      "kind": "appx",
+      "name": "Start Experiences App",
+      "status": "Ungeprüft",
+      "reason": "Windows-Startfunktionen können betroffen sein. Keine automatische Entfernung.",
+      "id": null,
+      "signature": null,
+      "partialCandidates": [],
+      "navigation": "Optionale Apps → Bestand prüfen.",
+      "appxId": null
+    },
+    {
+      "key": "WPFAppxMicrosoft_MicrosoftSolitaireCollection",
+      "kind": "appx",
+      "name": "Solitaire Collection",
+      "status": "Ungeprüft",
+      "reason": "Entfernung optional einzeln vormerken. Installationsbestand und Folgen später prüfen.",
+      "id": null,
+      "signature": null,
+      "partialCandidates": [],
+      "navigation": "Optionale Apps → Bestand prüfen.",
+      "appxId": "Microsoft.MicrosoftSolitaireCollection"
+    },
+    {
+      "key": "WPFAppxMicrosoft_ZuneVideo",
+      "kind": "appx",
+      "name": "Movies & TV",
+      "status": "Ungeprüft",
+      "reason": "Entfernung optional einzeln vormerken. Installationsbestand und Folgen später prüfen.",
+      "id": null,
+      "signature": null,
+      "partialCandidates": [],
+      "navigation": "Optionale Apps → Bestand prüfen.",
+      "appxId": "Microsoft.ZuneVideo"
+    }
+  ],
+  "presets": {
+    "Standard": [
+      "WPFTweaksActivity",
+      "WPFTweaksConsumerFeatures",
+      "WPFTweaksDisableExplorerAutoDiscovery",
+      "WPFTweaksWPBT",
+      "WPFTweaksLocation",
+      "WPFTweaksServices",
+      "WPFTweaksTelemetry",
+      "WPFTweaksDeliveryOptimization",
+      "WPFTweaksDiskCleanup",
+      "WPFTweaksDeleteTempFiles",
+      "WPFTweaksEndTaskOnTaskbar",
+      "WPFTweaksRestorePoint"
+    ],
+    "Minimal": [
+      "WPFTweaksConsumerFeatures",
+      "WPFTweaksWPBT",
+      "WPFTweaksServices",
+      "WPFTweaksTelemetry"
+    ],
+    "Advanced": [
+      "WPFTweaksRestorePoint",
+      "WPFTweaksActivity",
+      "WPFTweaksConsumerFeatures",
+      "WPFTweaksDisableExplorerAutoDiscovery",
+      "WPFTweaksWPBT",
+      "WPFTweaksLocation",
+      "WPFTweaksServices",
+      "WPFTweaksTelemetry",
+      "WPFTweaksDeliveryOptimization",
+      "WPFTweaksDeleteTempFiles",
+      "WPFTweaksEndTaskOnTaskbar",
+      "WPFTweaksDisableStoreSearch",
+      "WPFTweaksRevertStartMenu",
+      "WPFTweaksWidget",
+      "WPFTweaksRemoveOneDrive",
+      "WPFTweaksWindowsAI",
+      "WPFTweaksRightClickMenu"
+    ],
+    "AppxDefault": [
+      "WPFAppxMicrosoft_WindowsFeedbackHub",
+      "WPFAppxMicrosoft_GetHelp",
+      "WPFAppxMicrosoft_MicrosoftOfficeHub",
+      "WPFAppxMicrosoft_WindowsCalculator",
+      "WPFAppxClipchamp_Clipchamp",
+      "WPFAppxMicrosoft_WindowsAlarms",
+      "WPFAppxMicrosoftCorporationII_QuickAssist",
+      "WPFAppxMicrosoft_WindowsSoundRecorder",
+      "WPFAppxMicrosoft_MicrosoftStickyNotes",
+      "WPFAppxMicrosoft_Todos",
+      "WPFAppxMicrosoft_MicrosoftSolitaireCollection",
+      "WPFAppxMicrosoft_PowerAutomateDesktop",
+      "WPFAppxMicrosoft_WindowsDevHome",
+      "WPFAppxMicrosoft_BingWeather",
+      "WPFAppxMicrosoft_StartExperiencesApp",
+      "WPFAppxMicrosoft_BingNews",
+      "WPFAppxMicrosoft_Copilot",
+      "WPFAppxMicrosoft_BingSearch"
+    ]
+  }
+}

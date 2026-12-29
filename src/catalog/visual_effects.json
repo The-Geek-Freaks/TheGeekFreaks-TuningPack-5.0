@@ -6,7 +6,7 @@
   "descriptionDE": "Windows visuelle Effekte und Animationen Tweaks",
   "tweaks": [
     {
-      "id": "TGF-VIS-001", "name": "Disable All Animations", "nameDE": "Alle Animationen deaktivieren",
+      "id": "TGF-VIS-001-VISUAL-EFFECTS", "name": "Disable All Animations", "nameDE": "Alle Animationen deaktivieren",
       "description": "No Windows animations", "descriptionDE": "Keine Windows-Animationen",
       "category": "visual_effects", "risk": "Safe", "recommendation": "Recommended",
       "tags": ["animations", "visual", "performance"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
@@ -16,7 +16,7 @@
       "confidence": "High", "why": "Instant window minimize/maximize", "whyDE": "Sofortiges Minimieren/Maximieren", "beginnerSafe": true
     },
     {
-      "id": "TGF-VIS-002", "name": "Disable Fade Effects", "nameDE": "Fade-Effekte deaktivieren",
+      "id": "TGF-VIS-002-VISUAL-EFFECTS", "name": "Disable Fade Effects", "nameDE": "Fade-Effekte deaktivieren",
       "description": "No fade in/out animations", "descriptionDE": "Keine Ein-/Ausblend-Animationen",
       "category": "visual_effects", "risk": "Safe", "recommendation": "Recommended",
       "tags": ["fade", "visual", "menus"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
@@ -26,7 +26,7 @@
       "confidence": "High", "why": "Instant menu appearance", "whyDE": "Sofortiges Menü-Erscheinen", "beginnerSafe": true
     },
     {
-      "id": "TGF-VIS-003", "name": "Set Visual Effects to Best Performance", "nameDE": "Visuelle Effekte auf Beste Leistung setzen",
+      "id": "TGF-VIS-003-VISUAL-EFFECTS", "name": "Set Visual Effects to Best Performance", "nameDE": "Visuelle Effekte auf Beste Leistung setzen",
       "description": "Disable all visual effects", "descriptionDE": "Alle visuellen Effekte deaktivieren",
       "category": "visual_effects", "risk": "Safe", "recommendation": "Verify",
       "tags": ["visual", "effects", "performance"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
@@ -36,7 +36,7 @@
       "confidence": "High", "why": "Maximum snappiness", "whyDE": "Maximale Reaktionsfähigkeit", "beginnerSafe": true
     },
     {
-      "id": "TGF-VIS-004", "name": "Disable Cursor Shadow", "nameDE": "Cursor-Schatten deaktivieren",
+      "id": "TGF-VIS-004-VISUAL-EFFECTS", "name": "Disable Cursor Shadow", "nameDE": "Cursor-Schatten deaktivieren",
       "description": "No mouse cursor shadow", "descriptionDE": "Kein Mauszeiger-Schatten",
       "category": "visual_effects", "risk": "Safe", "recommendation": "Recommended",
       "tags": ["cursor", "shadow", "mouse"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
@@ -46,7 +46,7 @@
       "confidence": "High", "why": "Slightly less GPU work", "whyDE": "Etwas weniger GPU-Arbeit", "beginnerSafe": true
     },
     {
-      "id": "TGF-VIS-005", "name": "Disable Window Shadow", "nameDE": "Fenster-Schatten deaktivieren",
+      "id": "TGF-VIS-005-VISUAL-EFFECTS", "name": "Disable Window Shadow", "nameDE": "Fenster-Schatten deaktivieren",
       "description": "No window drop shadows", "descriptionDE": "Keine Fenster-Schlagschatten",
       "category": "visual_effects", "risk": "Safe", "recommendation": "Verify",
       "tags": ["window", "shadow", "visual"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
@@ -56,7 +56,7 @@
       "confidence": "High", "why": "Less DWM rendering", "whyDE": "Weniger DWM-Rendering", "beginnerSafe": true
     },
     {
-      "id": "TGF-VIS-006", "name": "Disable Menu Fade Animation", "nameDE": "Menü-Fade Animation deaktivieren",
+      "id": "TGF-VIS-006-VISUAL-EFFECTS", "name": "Disable Menu Fade Animation", "nameDE": "Menü-Fade Animation deaktivieren",
       "description": "Instant menu appearance", "descriptionDE": "Sofortiges Menü-Erscheinen",
       "category": "visual_effects", "risk": "Safe", "recommendation": "Recommended",
       "tags": ["menu", "fade", "animation"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
@@ -66,7 +66,7 @@
       "confidence": "High", "why": "Zero delay menus", "whyDE": "Null-Verzögerung Menüs", "beginnerSafe": true
     },
     {
-      "id": "TGF-VIS-007", "name": "Disable Combo Box Animation", "nameDE": "Combo Box Animation deaktivieren",
+      "id": "TGF-VIS-007-VISUAL-EFFECTS", "name": "Disable Combo Box Animation", "nameDE": "Combo Box Animation deaktivieren",
       "description": "Instant dropdown menus", "descriptionDE": "Sofortige Dropdown-Menüs",
       "category": "visual_effects", "risk": "Safe", "recommendation": "Recommended",
       "tags": ["combobox", "dropdown", "animation"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
@@ -76,7 +76,7 @@
       "confidence": "High", "why": "Faster dropdown menus", "whyDE": "Schnellere Dropdown-Menüs", "beginnerSafe": true
     },
     {
-      "id": "TGF-VIS-008", "name": "Disable Smooth Scrolling", "nameDE": "Smooth Scrolling deaktivieren",
+      "id": "TGF-VIS-008-VISUAL-EFFECTS", "name": "Disable Smooth Scrolling", "nameDE": "Smooth Scrolling deaktivieren",
       "description": "Instant scroll jumps", "descriptionDE": "Sofortige Scroll-Sprünge",
       "category": "visual_effects", "risk": "Safe", "recommendation": "Verify",
       "tags": ["scroll", "smooth", "animation"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
@@ -86,7 +86,7 @@
       "confidence": "High", "why": "Direct scroll response", "whyDE": "Direkte Scroll-Reaktion", "beginnerSafe": true
     },
     {
-      "id": "TGF-VIS-009", "name": "Disable Taskbar Animations", "nameDE": "Taskleisten-Animationen deaktivieren",
+      "id": "TGF-VIS-009-VISUAL-EFFECTS", "name": "Disable Taskbar Animations", "nameDE": "Taskleisten-Animationen deaktivieren",
       "description": "No taskbar button animations", "descriptionDE": "Keine Taskleisten-Button Animationen",
       "category": "visual_effects", "risk": "Safe", "recommendation": "Recommended",
       "tags": ["taskbar", "animation", "buttons"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
@@ -96,7 +96,7 @@
       "confidence": "High", "why": "Snappy taskbar", "whyDE": "Reaktionsfähige Taskleiste", "beginnerSafe": true
     },
     {
-      "id": "TGF-VIS-010", "name": "Disable Tooltip Fade", "nameDE": "Tooltip Fade deaktivieren",
+      "id": "TGF-VIS-010-VISUAL-EFFECTS", "name": "Disable Tooltip Fade", "nameDE": "Tooltip Fade deaktivieren",
       "description": "Instant tooltips", "descriptionDE": "Sofortige Tooltips",
       "category": "visual_effects", "risk": "Safe", "recommendation": "Recommended",
       "tags": ["tooltip", "fade", "animation"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
@@ -106,7 +106,7 @@
       "confidence": "High", "why": "Faster tooltip display", "whyDE": "Schnellere Tooltip-Anzeige", "beginnerSafe": true
     },
     {
-      "id": "TGF-VIS-011", "name": "Disable Selection Fade", "nameDE": "Auswahl-Fade deaktivieren",
+      "id": "TGF-VIS-011-VISUAL-EFFECTS", "name": "Disable Selection Fade", "nameDE": "Auswahl-Fade deaktivieren",
       "description": "No selection rectangle fade", "descriptionDE": "Kein Auswahl-Rechteck Fade",
       "category": "visual_effects", "risk": "Safe", "recommendation": "Recommended",
       "tags": ["selection", "fade", "rectangle"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
@@ -116,7 +116,7 @@
       "confidence": "High", "why": "Instant selection", "whyDE": "Sofortige Auswahl", "beginnerSafe": true
     },
     {
-      "id": "TGF-VIS-012", "name": "Disable Cursor Blink", "nameDE": "Cursor-Blinken deaktivieren",
+      "id": "TGF-VIS-012-VISUAL-EFFECTS", "name": "Disable Cursor Blink", "nameDE": "Cursor-Blinken deaktivieren",
       "description": "Static text cursor", "descriptionDE": "Statischer Text-Cursor",
       "category": "visual_effects", "risk": "Safe", "recommendation": "Verify",
       "tags": ["cursor", "blink", "text"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,

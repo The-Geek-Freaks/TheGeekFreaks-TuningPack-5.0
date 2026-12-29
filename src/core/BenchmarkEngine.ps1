@@ -1,4 +1,4 @@
-#Requires -Version 5.1
+﻿#Requires -Version 5.1
 
 <#
 .SYNOPSIS
@@ -17,7 +17,7 @@ $script:ModuleRoot = Split-Path -Parent $PSScriptRoot
 . (Join-Path $script:ModuleRoot "core\CDNManager.ps1")
 
 # Local Get-TGFSystemInfo (avoid circular dependency with TweakEngine)
-function Get-TGFSystemInfo {
+function Get-TGFBenchmarkSystemInfo {
     $os = Get-CimInstance Win32_OperatingSystem
     $cpu = Get-CimInstance Win32_Processor | Select-Object -First 1
     $allGpus = Get-CimInstance Win32_VideoController
@@ -33,7 +33,32 @@ function Get-TGFSystemInfo {
     }
     if (-not $gpu) { $gpu = $allGpus | Select-Object -First 1 }
     
+    $driverMap = @{}
+    foreach ($adapter in @($allGpus)) {
+        if ($adapter.Name -and $adapter.DriverVersion) { $driverMap[[string]$adapter.Name] = [string]$adapter.DriverVersion }
+    }
+    $powerPlan = $null
+    try { $powerOutput = @(& "$env:SystemRoot\System32\powercfg.exe" /getactivescheme 2>$null); if ($LASTEXITCODE -eq 0) { $powerPlan = ($powerOutput -join ' ').Trim() } } catch { }
+    $machineKey = $null
+    $volumeKey = $null
+    try {
+        $machineGuid = (Get-ItemProperty -LiteralPath 'HKLM:\SOFTWARE\Microsoft\Cryptography' -Name MachineGuid -ErrorAction Stop).MachineGuid
+        $volumeId = [IO.Path]::GetPathRoot($env:TEMP).TrimEnd('\')
+        $volume = Get-CimInstance Win32_LogicalDisk -Filter "DeviceID='$volumeId'" -ErrorAction Stop
+        if ($machineGuid -and $volume.VolumeSerialNumber) {
+            $sha = [Security.Cryptography.SHA256]::Create()
+            try {
+                $machineKey = [BitConverter]::ToString($sha.ComputeHash([Text.Encoding]::UTF8.GetBytes("TGF5-benchmark:$machineGuid"))).Replace('-', '')
+                $volumeKey = [string]$volume.VolumeSerialNumber
+            } finally { $sha.Dispose() }
+        }
+    } catch { }
     return @{
+        MachineKey = $machineKey
+        VolumeKey = $volumeKey
+        GpuDrivers = $driverMap
+        PowerPlan = $powerPlan
+        CpuLoadPercent = $cpu.LoadPercentage
         OSName = $os.Caption
         OSVersion = $os.Version
         OSBuild = $os.BuildNumber
@@ -116,105 +141,6 @@ function Push-TGFStopwatch {
     $Stopwatch.Reset()
     $script:StopwatchPool.Add($Stopwatch)
 }
-
-#region Multi-Layer Credential Deobfuscation
-# Layer 1: Dynamic key derivation from environment (makes static analysis harder)
-function Get-TGFDynamicKey {
-    $seed = [Environment]::ProcessorCount + [Environment]::SystemPageSize
-    $salt = "TGF5" + [Environment]::OSVersion.Platform.ToString().Substring(0,3)
-    $hash = [System.Security.Cryptography.SHA256]::Create()
-    $keyBytes = $hash.ComputeHash([System.Text.Encoding]::UTF8.GetBytes("$seed$salt"))
-    return $keyBytes[0..7]  # Use first 8 bytes
-}
-
-# Layer 2: Byte unshuffle (reverse permutation)
-function Invoke-TGFUnshuffle {
-    param([byte[]]$Data)
-    $len = $Data.Length
-    if ($len -lt 2) { return $Data }
-    
-    # Reverse the shuffle: swap pairs from end to start
-    $result = [byte[]]::new($len)
-    [Array]::Copy($Data, $result, $len)
-    
-    for ($i = [Math]::Floor($len / 2) - 1; $i -ge 0; $i--) {
-        $j = $len - 1 - $i
-        $temp = $result[$i]
-        $result[$i] = $result[$j]
-        $result[$j] = $temp
-    }
-    return $result
-}
-
-# Layer 3: Multi-pass XOR with rotating keys
-function Invoke-TGFMultiXor {
-    param([byte[]]$Data, [byte[]]$Keys)
-    $result = [byte[]]::new($Data.Length)
-    for ($i = 0; $i -lt $Data.Length; $i++) {
-        $keyByte = $Keys[$i % $Keys.Length]
-        $result[$i] = $Data[$i] -bxor $keyByte -bxor (($i * 7) % 256)
-    }
-    return $result
-}
-
-# Main deobfuscation function (3 layers)
-function Get-TGFSecureDeobfuscated {
-    param([string]$Encoded)
-    try {
-        # Decode custom Base64 variant (swapped chars)
-        $b64 = $Encoded -replace '@','=' -replace '\$','/' -replace '#','+'
-        $bytes = [Convert]::FromBase64String($b64)
-        
-        # Layer 3: Multi-XOR with dynamic keys
-        $dynKeys = Get-TGFDynamicKey
-        $xored = Invoke-TGFMultiXor -Data $bytes -Keys $dynKeys
-        
-        # Layer 2: Unshuffle bytes
-        $unshuffled = Invoke-TGFUnshuffle -Data $xored
-        
-        # Layer 1: Final XOR with static key
-        $staticKey = 0xA7
-        $final = $unshuffled | ForEach-Object { [char]($_ -bxor $staticKey) }
-        
-        return -join $final
-    } catch { return $null }
-}
-
-# Obfuscation helper (for generating new values - run once offline)
-function New-TGFSecureObfuscated {
-    param([string]$PlainText)
-    
-    # Layer 1: XOR with static key
-    $staticKey = 0xA7
-    $bytes = [System.Text.Encoding]::UTF8.GetBytes($PlainText) | ForEach-Object { [byte]($_ -bxor $staticKey) }
-    
-    # Layer 2: Shuffle bytes
-    $len = $bytes.Length
-    $shuffled = [byte[]]::new($len)
-    [Array]::Copy($bytes, $shuffled, $len)
-    for ($i = 0; $i -lt [Math]::Floor($len / 2); $i++) {
-        $j = $len - 1 - $i
-        $temp = $shuffled[$i]
-        $shuffled[$i] = $shuffled[$j]
-        $shuffled[$j] = $temp
-    }
-    
-    # Layer 3: Multi-XOR with dynamic keys
-    $dynKeys = Get-TGFDynamicKey
-    $xored = [byte[]]::new($len)
-    for ($i = 0; $i -lt $len; $i++) {
-        $keyByte = $dynKeys[$i % $dynKeys.Length]
-        $xored[$i] = $shuffled[$i] -bxor $keyByte -bxor (($i * 7) % 256)
-    }
-    
-    # Custom Base64 variant
-    $b64 = [Convert]::ToBase64String($xored)
-    return $b64 -replace '=','@' -replace '/','$' -replace '\+','#'
-}
-
-# REMOVED: FTP credentials - now using secure HMAC-SHA256 API
-# See src/core/APIClient.ps1 for the new secure implementation
-#endregion
 
 # Configuration
 $script:BenchmarkConfig = @{
@@ -310,7 +236,9 @@ function Test-CPUBenchmark {
     #>
     param(
         [int]$Duration = 5,
-        [scriptblock]$ProgressCallback
+        [ValidateRange(1,64)][int]$Workers = [Math]::Min(8, [Environment]::ProcessorCount),
+        [scriptblock]$ProgressCallback,
+        [hashtable]$CancelState
     )
     
     Write-Host "[CPU] Running CPU benchmark (in-process)..." -ForegroundColor Cyan
@@ -331,6 +259,7 @@ function Test-CPUBenchmark {
     
     $num = 2
     while ($stopwatch.ElapsedMilliseconds -lt $endTime) {
+        if ($CancelState -and $CancelState.CancelRequested) { throw [OperationCanceledException]::new("Benchmark cancelled") }
         # Prime calculation (integer heavy)
         $isPrime = $true
         $sqrt = [Math]::Sqrt($num)
@@ -370,7 +299,7 @@ function Test-CPUBenchmark {
     # ═══════════════════════════════════════════════════════════════════════════
     # MULTI-THREAD TEST (Runspaces - runs in main process, visible in Task Manager)
     # ═══════════════════════════════════════════════════════════════════════════
-    $cores = [Environment]::ProcessorCount
+    $cores = $Workers
     Write-Host "[CPU] Running multi-thread test on $cores cores (in-process)..." -ForegroundColor Cyan
     
     $pool = [RunspaceFactory]::CreateRunspacePool(1, $cores)
@@ -378,7 +307,7 @@ function Test-CPUBenchmark {
     
     $runspaces = @()
     $cpuTestScript = {
-        param($dur)
+        param($dur, $cancel)
         $count = 0
         $matrixOps = 0
         $sw = [System.Diagnostics.Stopwatch]::StartNew()
@@ -386,6 +315,7 @@ function Test-CPUBenchmark {
         $n = 2
         
         while ($sw.ElapsedMilliseconds -lt $end) {
+            if ($cancel -and $cancel.CancelRequested) { return 0 }
             $prime = $true
             $sqrt = [Math]::Sqrt($n)
             for ($i = 2; $i -le $sqrt; $i++) {
@@ -423,25 +353,34 @@ function Test-CPUBenchmark {
     for ($c = 0; $c -lt $cores; $c++) {
         $ps = [PowerShell]::Create()
         $ps.RunspacePool = $pool
-        [void]$ps.AddScript($cpuTestScript).AddArgument($Duration)
+        [void]$ps.AddScript($cpuTestScript).AddArgument($Duration).AddArgument($CancelState)
         $runspaces += @{
             PowerShell = $ps
             Handle = $ps.BeginInvoke()
         }
     }
     
-    # Wait for completion
+    # Wait for workers and always dispose them when cancelled or failed.
     $multiTotal = 0
-    foreach ($rs in $runspaces) {
-        $result = $rs.PowerShell.EndInvoke($rs.Handle)
-        if ($result -and $result.Count -gt 0) {
-            $multiTotal += [int]$result[0]
+    try {
+        foreach ($rs in $runspaces) {
+            while (-not $rs.Handle.AsyncWaitHandle.WaitOne(100)) {
+                if ($CancelState -and $CancelState.CancelRequested) { throw [OperationCanceledException]::new('Benchmark cancelled') }
+            }
+            $result = $rs.PowerShell.EndInvoke($rs.Handle)
+            if ($rs.PowerShell.HadErrors) { throw 'CPU benchmark worker failed' }
+            if ($result -and $result.Count -gt 0) { $multiTotal += [int]$result[0] }
         }
-        $rs.PowerShell.Dispose()
+        if ($CancelState -and $CancelState.CancelRequested) { throw [OperationCanceledException]::new('Benchmark cancelled') }
+    } finally {
+        foreach ($rs in $runspaces) {
+            if (-not $rs.Handle.IsCompleted) { $rs.PowerShell.Stop() }
+            $rs.PowerShell.Dispose()
+        }
+        $pool.Close()
+        $pool.Dispose()
     }
-    $pool.Close()
-    $pool.Dispose()
-    
+
     $results.MultiThread = [Math]::Round($multiTotal / $Duration)
     
     # Score: 30% single, 70% multi
@@ -456,190 +395,96 @@ function Test-CPUBenchmark {
 
 #region GPU Benchmark
 
+function Test-TGFHardwareGpuIdentity {
+    param([string]$Name)
+    if([string]::IsNullOrWhiteSpace($Name)){return $false}
+    return ($Name -notmatch '(?i)Microsoft\s+Basic\s+(Display|Render)|Microsoft\s+Remote\s+Display|Microsoft\s+Hyper-V\s+Video|\bWARP\b|\bSoftware\s+Adapter\b')
+}
+function Test-TGFBenchmarkScore {
+    param($Value)
+    if($null -eq $Value -or $Value -is [array] -or $Value -is [bool] -or $Value -is [string]){return $false}
+    try{$n=[double]$Value;return ($n -gt 0 -and -not [double]::IsNaN($n) -and -not [double]::IsInfinity($n))}catch{return $false}
+}
+function Get-TGFValidatedBenchmarkComponentScore {
+    param($Result,[ValidateSet('CPU','GPU','Disk','RAM','Latency')][string]$Name)
+    if(!$Result -or !$Result.Scores){return $null}
+    $value=$Result.Scores.$Name
+    if(!(Test-TGFBenchmarkScore $value) -or [double]$value -gt 1000){return $null}
+    if($Name -eq 'GPU' -and (!(Test-TGFHardwareGpuIdentity $Result.SystemInfo.GPU) -or
+       ($Result.Details -and $Result.Details.GPU -and $Result.Details.GPU.Available -eq $false))){return $null}
+    return [double]$value
+}
+function Test-TGFCompleteBenchmark {
+    param($Result)
+    if(!$Result -or $Result.SchemaVersion -ne 5 -or $Result.Incomplete -or !$Result.Scores -or
+       !(Test-TGFBenchmarkScore $Result.TotalScore) -or !(Test-TGFHardwareGpuIdentity $Result.SystemInfo.GPU)){return $false}
+    $sum=0.0
+    foreach($name in 'CPU','GPU','Disk','RAM','Latency'){
+        $value=Get-TGFValidatedBenchmarkComponentScore $Result $name
+        if($null -eq $value){return $false}
+        $sum+=[double]$value
+    }
+    # Reject historical incomplete records that falsely claimed completeness.
+    if([Math]::Abs($sum-[double]$Result.TotalScore) -gt 0.06){return $false}
+    if($Result.Details -and $Result.Details.GPU -and $Result.Details.GPU.Available -eq $false){return $false}
+    return $true
+}
+function ConvertFrom-TGFGpuBenchOutput {
+    param([Parameter(Mandatory)][string]$Json)
+    $data = $Json | ConvertFrom-Json -ErrorAction Stop
+    $throughput = 0.0
+    if (-not $data.verified -or -not (Test-TGFHardwareGpuIdentity $data.adapter) -or
+        -not [double]::TryParse(($data.million_iterations_per_second.ToString([Globalization.CultureInfo]::InvariantCulture)), [Globalization.NumberStyles]::Float, [Globalization.CultureInfo]::InvariantCulture, [ref]$throughput) -or
+        $throughput -le 0 -or [double]::IsNaN($throughput) -or [double]::IsInfinity($throughput) -or
+        $data.milliseconds -le 0 -or $data.elements -ne 65536 -or $data.dispatches -ne 16 -or $data.iterations -ne 32 -or $data.samples -ne 7 -or $data.warmup_batches -ne 1) {
+        throw 'Invalid GPU benchmark result.'
+    }
+    return $data
+}
+
 function Test-GPUBenchmark {
-    <#
-    .SYNOPSIS
-        GPU benchmark using DirectX rendering test + hardware analysis
-    .DESCRIPTION
-        Runs an actual GPU stress test using GDI+ rendering which utilizes GPU acceleration,
-        combined with hardware tier scoring for comprehensive GPU evaluation.
-    #>
-    param([scriptblock]$ProgressCallback)
-    
-    Write-Host "[GPU] Running GPU benchmark..." -ForegroundColor Cyan
-    
-    $results = @{
-        VRAMSize = 0
-        GPUName = ""
-        DriverVersion = ""
-        RenderScore = 0
-        IsDedicated = $false
-        Vendor = "Unknown"
-        Score = 0
-    }
-    
+    param([scriptblock]$ProgressCallback, [hashtable]$CancelState)
+    $result = @{ GPUName = ''; RenderScore = 0; Score = $null; Available = $false; Method = 'Direct3D 11 hardware compute'; Unit = 'million shader iterations per second'; Error = $null }
+    $exe = Join-Path $PSScriptRoot 'TGF5.GpuBench.exe'
+    $process = $null
+    $processStarted = $false
     try {
-        # Get GPU info
-        $gpus = Get-CimInstance Win32_VideoController | Where-Object { $_.Status -eq 'OK' }
-        $gpu = $gpus | Where-Object { $_.Name -match 'NVIDIA|GeForce|RTX|GTX|Radeon|RX' } | Select-Object -First 1
-        if (-not $gpu) { $gpu = $gpus | Select-Object -First 1 }
-        
-        $results.GPUName = $gpu.Name
-        $results.DriverVersion = $gpu.DriverVersion
-        $gpuName = $gpu.Name.ToUpper()
-        
-        # VRAM Detection
-        $vramGB = 0
-        try {
-            $regPaths = @(
-                "HKLM:\SYSTEM\CurrentControlSet\Control\Class\{4d36e968-e325-11ce-bfc1-08002be10318}\0000",
-                "HKLM:\SYSTEM\CurrentControlSet\Control\Class\{4d36e968-e325-11ce-bfc1-08002be10318}\0001"
-            )
-            foreach ($regPath in $regPaths) {
-                $dedicatedRam = (Get-ItemProperty $regPath -EA SilentlyContinue).'HardwareInformation.qwMemorySize'
-                if ($dedicatedRam -and $dedicatedRam -gt 0) {
-                    $vramGB = [Math]::Round($dedicatedRam / 1GB, 0)
-                    break
-                }
-            }
-        } catch { }
-        if ($vramGB -eq 0 -and $gpu.AdapterRAM -gt 0) {
-            $vramGB = [Math]::Round($gpu.AdapterRAM / 1GB, 0)
+        if (-not (Test-Path -LiteralPath $exe -PathType Leaf)) { throw 'Direct3D benchmark executable is unavailable.' }
+        $startInfo = New-Object System.Diagnostics.ProcessStartInfo
+        $startInfo.FileName = $exe
+        $startInfo.UseShellExecute = $false
+        $startInfo.CreateNoWindow = $true
+        $startInfo.RedirectStandardOutput = $true
+        $startInfo.RedirectStandardError = $true
+        $startInfo.StandardOutputEncoding = [System.Text.Encoding]::UTF8
+        $startInfo.StandardErrorEncoding = [System.Text.Encoding]::UTF8
+        $process = New-Object System.Diagnostics.Process
+        $process.StartInfo = $startInfo
+        if (-not $process.Start()) { throw 'Could not start Direct3D benchmark.' }
+        $processStarted = $true
+        $outputTask = $process.StandardOutput.ReadToEndAsync()
+        $errorTask = $process.StandardError.ReadToEndAsync()
+        $timer = [Diagnostics.Stopwatch]::StartNew()
+        while (-not $process.WaitForExit(100)) {
+            if ($CancelState -and $CancelState.CancelRequested) { throw [OperationCanceledException]::new('Benchmark cancelled') }
+            if ($timer.Elapsed.TotalSeconds -gt 15) { throw 'Direct3D benchmark timed out.' }
         }
-        $results.VRAMSize = [Math]::Max($vramGB, 2)
-        
-        # Detect vendor
-        if ($gpuName -match 'NVIDIA|GEFORCE|RTX|GTX|QUADRO') {
-            $results.Vendor = "NVIDIA"; $results.IsDedicated = $true
-        } elseif ($gpuName -match 'AMD|RADEON|RX|VEGA') {
-            $results.Vendor = "AMD"; $results.IsDedicated = $true
-        } elseif ($gpuName -match 'ARC') {
-            $results.Vendor = "Intel Arc"; $results.IsDedicated = $true
-        } else {
-            $results.Vendor = "Intel iGPU"; $results.IsDedicated = $false
-        }
-        
-        # ═══════════════════════════════════════════════════════════════════════════
-        # ACTUAL GPU RENDER TEST (GDI+ with GPU acceleration)
-        # ═══════════════════════════════════════════════════════════════════════════
-Write-Host "[GPU] Running INTENSIVE render stress test (multi-threaded GPU load)..." -ForegroundColor Cyan
-        
-        Add-Type -AssemblyName System.Drawing
-        
-        $testDuration = 8
-        $bitmapSize = 2048
-        $threadCount = 4
-        
-        $pool = [RunspaceFactory]::CreateRunspacePool(1, $threadCount)
-        $pool.Open()
-        
-        $renderScript = {
-            param($dur, $size)
-            Add-Type -AssemblyName System.Drawing
-            $ops = 0
-            $sw = [System.Diagnostics.Stopwatch]::StartNew()
-            $end = $sw.ElapsedMilliseconds + ($dur * 1000)
-            
-            while ($sw.ElapsedMilliseconds -lt $end) {
-                $bitmap = New-Object System.Drawing.Bitmap($size, $size)
-                $graphics = [System.Drawing.Graphics]::FromImage($bitmap)
-                $graphics.SmoothingMode = [System.Drawing.Drawing2D.SmoothingMode]::HighQuality
-                $graphics.CompositingQuality = [System.Drawing.Drawing2D.CompositingQuality]::HighQuality
-                $graphics.InterpolationMode = [System.Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic
-                
-                $rect = New-Object System.Drawing.Rectangle(0, 0, $size, $size)
-                $gradBrush = New-Object System.Drawing.Drawing2D.LinearGradientBrush($rect, [System.Drawing.Color]::Red, [System.Drawing.Color]::Blue, 45)
-                $graphics.FillRectangle($gradBrush, $rect)
-                
-                for ($s = 0; $s -lt 100; $s++) {
-                    $x = Get-Random -Maximum $size
-                    $y = Get-Random -Maximum $size
-                    $sz = Get-Random -Minimum 20 -Maximum 150
-                    $brush = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb((Get-Random -Max 255), (Get-Random -Max 255), (Get-Random -Max 255)))
-                    $graphics.FillEllipse($brush, $x, $y, $sz, $sz)
-                    $brush.Dispose()
-                }
-                
-                $pen = New-Object System.Drawing.Pen([System.Drawing.Color]::White, 3)
-                for ($l = 0; $l -lt 50; $l++) {
-                    $graphics.DrawLine($pen, (Get-Random -Max $size), (Get-Random -Max $size), (Get-Random -Max $size), (Get-Random -Max $size))
-                }
-                
-                for ($t = 0; $t -lt 20; $t++) {
-                    $font = New-Object System.Drawing.Font('Arial', 24, [System.Drawing.FontStyle]::Bold)
-                    $textBrush = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::Yellow)
-                    $graphics.DrawString('TGF BENCHMARK', $font, $textBrush, (Get-Random -Max ($size-200)), (Get-Random -Max ($size-50)))
-                    $font.Dispose()
-                    $textBrush.Dispose()
-                }
-                
-                $pen.Dispose()
-                $gradBrush.Dispose()
-                $graphics.Dispose()
-                $bitmap.Dispose()
-                $ops++
-            }
-            return $ops
-        }
-        
-        $runspaces = @()
-        for ($t = 0; $t -lt $threadCount; $t++) {
-            $ps = [PowerShell]::Create()
-            $ps.RunspacePool = $pool
-            [void]$ps.AddScript($renderScript).AddArgument($testDuration).AddArgument($bitmapSize)
-            $runspaces += @{
-                PowerShell = $ps
-                Handle = $ps.BeginInvoke()
-            }
-        }
-        
-        $totalOps = 0
-        foreach ($rs in $runspaces) {
-            $result = $rs.PowerShell.EndInvoke($rs.Handle)
-            if ($result -and $result.Count -gt 0) {
-                $totalOps += [int]$result[0]
-            }
-            $rs.PowerShell.Dispose()
-        }
-        $pool.Close()
-        $pool.Dispose()
-        
-        $results.RenderScore = [Math]::Round($totalOps / $testDuration)
-        Write-Host "[GPU] Render ops/sec (4 threads): $($results.RenderScore)" -ForegroundColor Cyan
-        
-        # ═══════════════════════════════════════════════════════════════════════════
-        # COMBINED SCORE: Render performance + GPU tier
-        # ═══════════════════════════════════════════════════════════════════════════
-        $gpuTierScore = switch -Regex ($gpuName) {
-            '4090|7900\s*XTX' { 800 }
-            '4080|3090\s*TI' { 750 }
-            '3090|7900\s*XT' { 700 }
-            '4070\s*TI|3080\s*TI' { 650 }
-            '3080|6900\s*XT' { 600 }
-            '4070|6800\s*XT' { 550 }
-            '3070\s*TI|6800' { 500 }
-            '3070|4060\s*TI|6700\s*XT' { 450 }
-            '3060\s*TI|6700' { 400 }
-            '4060|3060|6600\s*XT' { 350 }
-            '6600|3050' { 300 }
-            '1080\s*TI|2080' { 400 }
-            '1080|2070' { 350 }
-            '1070|2060' { 300 }
-            '1060|1660' { 250 }
-            default { 150 }
-        }
-        
-        # Score: 60% render test, 40% GPU tier
-        $results.Score = [Math]::Round(($results.RenderScore * 3) + ($gpuTierScore * 0.4))
-        
-    } catch {
-        Write-Warning "GPU benchmark error: $_"
-        $results.Score = 300
+        if ($CancelState -and $CancelState.CancelRequested) { throw [OperationCanceledException]::new('Benchmark cancelled') }
+        if ($process.ExitCode -ne 0) { throw "Direct3D benchmark failed: $($errorTask.Result)" }
+        $data = ConvertFrom-TGFGpuBenchOutput -Json $outputTask.Result
+        $result.GPUName = $data.adapter
+        $result.RenderScore = [math]::Round([double]$data.million_iterations_per_second, 2)
+        $result.GpuMilliseconds = [double]$data.milliseconds
+        $result.Samples = [int]$data.samples
+        $result.WarmupBatches = [int]$data.warmup_batches
+        $result.Score = [double]$data.million_iterations_per_second / 1000.0
+        $result.Available = $true
+        $result.Workload = '65536 elements, 16 dispatches and 32 nonlinear integer iterations per dispatch; one warm-up, median of seven GPU timestamp samples, verified by readback. Throughput is workload-specific, not game FPS.'
+    } catch [OperationCanceledException] { throw } catch { $result.Error = $_.Exception.Message }
+    finally {
+        if ($process) { if ($processStarted -and -not $process.HasExited) { $process.Kill(); $process.WaitForExit() }; $process.Dispose() }
     }
-    
-    Write-Host "[GPU] $($results.GPUName) | Render: $($results.RenderScore) ops/s | Score: $($results.Score)" -ForegroundColor Green
-    
-    return $results
+    return $result
 }
 
 #endregion
@@ -653,7 +498,8 @@ function Test-DiskBenchmark {
     #>
     param(
         [string]$TestPath = $env:TEMP,
-        [scriptblock]$ProgressCallback
+        [scriptblock]$ProgressCallback,
+        [hashtable]$CancelState
     )
     
     Write-Host "[DISK] Running disk benchmark (visible in Task Manager)..." -ForegroundColor Cyan
@@ -664,6 +510,7 @@ function Test-DiskBenchmark {
         RandomRead = 0
         RandomWrite = 0
         DiskType = "Unknown"
+        Measurement = "Buffered file I/O in selected test directory; operating system cache may affect results"
         Score = 0
     }
     
@@ -672,9 +519,7 @@ function Test-DiskBenchmark {
     $blockSize = 1MB
     
     try {
-        # Detect disk type from system disk
-        $diskInfo = Get-PhysicalDisk | Where-Object { $_.DeviceId -eq 0 } | Select-Object -First 1
-        $results.DiskType = if ($diskInfo.MediaType -eq "SSD") { "SSD" } elseif ($diskInfo.MediaType -eq "NVMe") { "NVMe" } else { "HDD" }
+        # The test path may be on any volume; do not infer it from physical disk 0.
         
         # Sequential Write
         $data = New-Object byte[] $blockSize
@@ -683,13 +528,14 @@ function Test-DiskBenchmark {
         $stopwatch = [System.Diagnostics.Stopwatch]::StartNew()
         $fs = [System.IO.File]::Create($testFile)
         for ($i = 0; $i -lt ($testSize / $blockSize); $i++) {
+            if ($CancelState -and $CancelState.CancelRequested) { throw [OperationCanceledException]::new("Benchmark cancelled") }
             $fs.Write($data, 0, $data.Length)
         }
         $fs.Flush()
         $fs.Close()
         $stopwatch.Stop()
         
-        $results.SequentialWrite = [Math]::Round(($testSize / 1MB) / ($stopwatch.ElapsedMilliseconds / 1000), 2)
+        $results.SequentialWrite = [Math]::Round(($testSize / 1MB) / ($stopwatch.Elapsed.TotalSeconds), 2)
         
         # Sequential Read
         $stopwatch.Restart()
@@ -699,7 +545,7 @@ function Test-DiskBenchmark {
         $fs.Close()
         $stopwatch.Stop()
         
-        $results.SequentialRead = [Math]::Round(($testSize / 1MB) / ($stopwatch.ElapsedMilliseconds / 1000), 2)
+        $results.SequentialRead = [Math]::Round(($testSize / 1MB) / ($stopwatch.Elapsed.TotalSeconds), 2)
         
         # Random Read/Write (4KB blocks)
         $randomBlockSize = 4KB
@@ -712,6 +558,7 @@ function Test-DiskBenchmark {
         
         $stopwatch.Restart()
         for ($i = 0; $i -lt $randomOps; $i++) {
+            if ($CancelState -and $CancelState.CancelRequested) { throw [OperationCanceledException]::new("Benchmark cancelled") }
             $pos = Get-Random -Maximum ($testSize - $randomBlockSize)
             $fs.Seek($pos, [System.IO.SeekOrigin]::Begin) | Out-Null
             $fs.Write($smallData, 0, $smallData.Length)
@@ -719,12 +566,13 @@ function Test-DiskBenchmark {
         $fs.Close()
         $stopwatch.Stop()
         
-        $results.RandomWrite = [Math]::Round($randomOps / ($stopwatch.ElapsedMilliseconds / 1000))
+        $results.RandomWrite = [Math]::Round($randomOps / ($stopwatch.Elapsed.TotalSeconds))
         
         # Random Read
         $fs = [System.IO.File]::OpenRead($testFile)
         $stopwatch.Restart()
         for ($i = 0; $i -lt $randomOps; $i++) {
+            if ($CancelState -and $CancelState.CancelRequested) { throw [OperationCanceledException]::new("Benchmark cancelled") }
             $pos = Get-Random -Maximum ($testSize - $randomBlockSize)
             $fs.Seek($pos, [System.IO.SeekOrigin]::Begin) | Out-Null
             $fs.Read($smallData, 0, $smallData.Length) | Out-Null
@@ -732,18 +580,20 @@ function Test-DiskBenchmark {
         $fs.Close()
         $stopwatch.Stop()
         
-        $results.RandomRead = [Math]::Round($randomOps / ($stopwatch.ElapsedMilliseconds / 1000))
+        $results.RandomRead = [Math]::Round($randomOps / ($stopwatch.Elapsed.TotalSeconds))
         
         # Calculate score
         $seqScore = ($results.SequentialRead + $results.SequentialWrite) * 2
         $randScore = ($results.RandomRead + $results.RandomWrite) / 10
         $results.Score = [Math]::Round($seqScore + $randScore)
         
-    } catch {
+    } catch [OperationCanceledException] { throw } catch {
         Write-Warning "Disk benchmark error: $_"
-        $results.Score = 500
+        $results.Score = $null
+        $results.Error = $_.Exception.Message
     } finally {
-        if (Test-Path $testFile) { Remove-Item $testFile -Force -ErrorAction SilentlyContinue }
+        if ($fs) { $fs.Dispose() }
+        if (Test-Path -LiteralPath $testFile) { Remove-Item -LiteralPath $testFile -ErrorAction Stop }
     }
     
     Write-Host "[DISK] SeqR: $($results.SequentialRead)MB/s | SeqW: $($results.SequentialWrite)MB/s | Score: $($results.Score)" -ForegroundColor Green
@@ -756,164 +606,71 @@ function Test-DiskBenchmark {
 #region RAM Benchmark
 
 function Test-RAMBenchmark {
-    <#
-    .SYNOPSIS
-        Real RAM benchmark with visible memory allocation stress test
-    .DESCRIPTION
-        Allocates large memory blocks and performs intensive read/write operations
-        that are visible in Task Manager as memory usage increase.
-    #>
-    param([scriptblock]$ProgressCallback)
-    
-    Write-Host "[RAM] Running RAM benchmark (visible in Task Manager)..." -ForegroundColor Cyan
-    
-    $results = @{
-        TotalRAM = 0
-        UsedRAM = 0
-        Bandwidth = 0
-        Latency = 0
-        CopySpeed = 0
-        Score = 0
-    }
-    
-    $allocatedBlocks = @()
-    
+    param([scriptblock]$ProgressCallback, [hashtable]$CancelState)
+    $results = @{ TotalRAM = 0; UsedRAM = 0; Bandwidth = $null; CopySpeed = $null; Latency = $null; Score = $null; Measurement = 'Managed Buffer.BlockCopy throughput, includes runtime and cache effects'; Error = $null }
     try {
-        # Get current memory state
-        $os = Get-CimInstance Win32_OperatingSystem
+        $os = Get-CimInstance Win32_OperatingSystem -ErrorAction Stop
         $results.TotalRAM = [Math]::Round($os.TotalVisibleMemorySize / 1MB, 2)
-        $freeMemMB = [Math]::Round($os.FreePhysicalMemory / 1KB, 0)
-        
-        # ═══════════════════════════════════════════════════════════════════════════
-        # MEMORY ALLOCATION STRESS TEST (visible in Task Manager)
-        # ═══════════════════════════════════════════════════════════════════════════
-        # Allocate up to 25% of free RAM or 2GB max to avoid system issues
-        $targetAllocMB = [Math]::Min([Math]::Floor($freeMemMB * 0.25), 2048)
-        $blockSizeMB = 64
-        $blockCount = [Math]::Floor($targetAllocMB / $blockSizeMB)
-        
-        Write-Host "[RAM] Allocating ${targetAllocMB}MB in ${blockCount} blocks..." -ForegroundColor Cyan
-        
-        $stopwatch = [System.Diagnostics.Stopwatch]::StartNew()
-        
-        for ($b = 0; $b -lt $blockCount; $b++) {
-            $block = New-Object byte[] ($blockSizeMB * 1MB)
-            # Actually write to memory to force physical allocation
-            for ($i = 0; $i -lt $block.Length; $i += 4096) {
-                $block[$i] = [byte]($i % 256)
-            }
-            $allocatedBlocks += $block
-        }
-        
-        $allocTime = $stopwatch.ElapsedMilliseconds
-        $results.UsedRAM = $targetAllocMB
-        
-        Write-Host "[RAM] Allocated ${targetAllocMB}MB in ${allocTime}ms" -ForegroundColor Cyan
-        
-        # ═══════════════════════════════════════════════════════════════════════════
-        # BANDWIDTH TEST (sequential read/write on allocated memory)
-        # ═══════════════════════════════════════════════════════════════════════════
-        if ($allocatedBlocks.Count -gt 0) {
-            $testBlock = $allocatedBlocks[0]
-            $testSize = $testBlock.Length
-            
-            # Write bandwidth
-            $stopwatch.Restart()
-            for ($pass = 0; $pass -lt 3; $pass++) {
-                for ($i = 0; $i -lt $testSize; $i += 8) {
-                    $testBlock[$i] = [byte]($i % 256)
-                }
-            }
-            $writeTime = $stopwatch.ElapsedMilliseconds
-            
-            # Read bandwidth  
-            $stopwatch.Restart()
-            $sum = 0
-            for ($pass = 0; $pass -lt 3; $pass++) {
-                for ($i = 0; $i -lt $testSize; $i += 8) {
-                    $sum += $testBlock[$i]
-                }
-            }
-            $readTime = $stopwatch.ElapsedMilliseconds
-            
-            # Calculate bandwidth (MB/s)
-            $totalDataMB = ($testSize * 3) / 1MB
-            $writeBW = if ($writeTime -gt 0) { [Math]::Round($totalDataMB / ($writeTime / 1000), 0) } else { 5000 }
-            $readBW = if ($readTime -gt 0) { [Math]::Round($totalDataMB / ($readTime / 1000), 0) } else { 5000 }
-            $results.Bandwidth = [Math]::Round(($writeBW + $readBW) / 2, 0)
-            
-            # ═══════════════════════════════════════════════════════════════════════════
-            # COPY SPEED TEST (memcpy equivalent)
-            # ═══════════════════════════════════════════════════════════════════════════
-            if ($allocatedBlocks.Count -gt 1) {
-                $srcBlock = $allocatedBlocks[0]
-                $dstBlock = $allocatedBlocks[1]
-                
-                $stopwatch.Restart()
-                [Buffer]::BlockCopy($srcBlock, 0, $dstBlock, 0, $srcBlock.Length)
-                $copyTime = $stopwatch.ElapsedMilliseconds
-                
-                $results.CopySpeed = if ($copyTime -gt 0) { 
-                    [Math]::Round(($srcBlock.Length / 1MB) / ($copyTime / 1000), 0) 
-                } else { 10000 }
-            }
-            
-            # ═══════════════════════════════════════════════════════════════════════════
-            # LATENCY TEST (random access pattern)
-            # ═══════════════════════════════════════════════════════════════════════════
-            $rand = [System.Random]::new()
-            $iterations = 50000
-            
-            $stopwatch.Restart()
-            for ($i = 0; $i -lt $iterations; $i++) {
-                $pos = $rand.Next(0, $testSize - 1)
-                $null = $testBlock[$pos]
-            }
-            $stopwatch.Stop()
-            
-            # Latency in nanoseconds per access
-            $results.Latency = [Math]::Round(($stopwatch.ElapsedMilliseconds * 1000000) / $iterations, 1)
-        }
-        
-        # ═══════════════════════════════════════════════════════════════════════════
-        # CALCULATE SCORE
-        # ═══════════════════════════════════════════════════════════════════════════
-        $bandwidthScore = [Math]::Min($results.Bandwidth, 10000) / 5  # Max 2000 points
-        $copyScore = [Math]::Min($results.CopySpeed, 15000) / 10      # Max 1500 points
-        $latencyScore = [Math]::Max(0, 500 - ($results.Latency / 5))  # Lower latency = higher score
-        $ramSizeScore = [Math]::Min($results.TotalRAM * 30, 1000)     # Max 1000 points for 32GB+
-        
-        $results.Score = [Math]::Round($bandwidthScore + $copyScore + $latencyScore + $ramSizeScore)
-        
-    } catch {
-        Write-Warning "RAM benchmark error: $_"
-        $results.Score = 500
-    } finally {
-        # Free allocated memory
-        $allocatedBlocks = $null
-        [System.GC]::Collect()
-        [System.GC]::WaitForPendingFinalizers()
-    }
-    
-    Write-Host "[RAM] Total: $($results.TotalRAM)GB | BW: $($results.Bandwidth)MB/s | Copy: $($results.CopySpeed)MB/s | Score: $($results.Score)" -ForegroundColor Green
-    
+        $freeMB = $os.FreePhysicalMemory / 1KB
+        if ($freeMB -lt 512) { throw 'At least 512 MB free RAM is required.' }
+        $size = 32MB
+        # Hold both arrays in place and use the same page offset on each run.
+        # Otherwise a different allocation may measure a different copy alignment.
+        $source = [byte[]]::new($size + 4096)
+        $target = [byte[]]::new($size + 4096)
+        [Random]::new(52).NextBytes($source)
+        $sourcePin = [Runtime.InteropServices.GCHandle]::Alloc($source,'Pinned')
+        try {
+            $targetPin = [Runtime.InteropServices.GCHandle]::Alloc($target,'Pinned')
+            try {
+                $read = [int](4096 - ($sourcePin.AddrOfPinnedObject().ToInt64() % 4096))
+                $write = [int](4096 - ($targetPin.AddrOfPinnedObject().ToInt64() % 4096))
+                [Buffer]::BlockCopy($source, $read, $target, $write, $size)
+                $samples = @(foreach ($batch in 1..7) {
+                    $source[$read] = [byte]$batch
+                    $timer = [Diagnostics.Stopwatch]::StartNew()
+                    for ($i = 0; $i -lt 8; $i++) {
+                        if ($CancelState -and $CancelState.CancelRequested) { throw [OperationCanceledException]::new('Benchmark cancelled') }
+                        [Buffer]::BlockCopy($source, $read, $target, $write, $size)
+                    }
+                    $timer.Stop()
+                    if ($target[$write] -ne $batch -or $target[$write+$size-1] -ne $source[$read+$size-1] -or $timer.Elapsed.TotalSeconds -le 0) { throw 'Memory copy verification failed.' }
+                    [Math]::Round((32 * 8) / $timer.Elapsed.TotalSeconds, 2)
+                })
+            } finally { $targetPin.Free() }
+        } finally { $sourcePin.Free() }
+        $results.UsedRAM = 64
+        $results.CopySamplesMiBs = $samples
+        $results.CopySpeed = @($samples | Sort-Object)[3]
+        $results.Bandwidth = $results.CopySpeed
+        $results.Score = [Math]::Round($results.CopySpeed)
+    } catch [OperationCanceledException] { throw } catch { $results.Error = $_.Exception.Message }
     return $results
 }
 
 #endregion
+
+function Get-TGFPercentile {
+    param([Parameter(Mandatory)][double[]]$Values, [ValidateRange(0,100)][double]$Percentile)
+    if (-not $Values.Count) { throw 'No values for percentile.' }
+    $sorted = @($Values | Sort-Object)
+    $index = [Math]::Max(0, [Math]::Ceiling(($Percentile / 100) * $sorted.Count) - 1)
+    return [double]$sorted[$index]
+}
 
 #region Latency Benchmark
 
 function Test-LatencyBenchmark {
     <#
     .SYNOPSIS
-        System latency benchmark (DPC, Timer Resolution)
+        Sleep interval and timer resolution benchmark (not DPC latency)
     #>
-    param([scriptblock]$ProgressCallback)
+    param([scriptblock]$ProgressCallback, [hashtable]$CancelState)
     
     Write-Host "[LATENCY] Running latency benchmark..." -ForegroundColor Cyan
     
     $results = @{
+        Measurement = "Sleep interval and timer resolution, not DPC latency"
         TimerResolution = 0
         SchedulerLatency = 0
         Score = 0
@@ -921,7 +678,7 @@ function Test-LatencyBenchmark {
     
     try {
         # Timer Resolution
-        Add-Type @"
+        if (-not ("NtDll" -as [type])) { Add-Type @"
 using System;
 using System.Runtime.InteropServices;
 public class NtDll {
@@ -929,19 +686,22 @@ public class NtDll {
     public static extern int NtQueryTimerResolution(out uint MinRes, out uint MaxRes, out uint CurRes);
 }
 "@
+        }
         
         $minRes = 0
         $maxRes = 0
         $curRes = 0
-        [NtDll]::NtQueryTimerResolution([ref]$minRes, [ref]$maxRes, [ref]$curRes) | Out-Null
+        $nativeStatus = [NtDll]::NtQueryTimerResolution([ref]$minRes, [ref]$maxRes, [ref]$curRes)
+        if ($nativeStatus -ne 0) { throw "NtQueryTimerResolution failed: $nativeStatus" }
         
         $results.TimerResolution = [Math]::Round($curRes / 10000, 2)  # Convert to ms
         
         # Scheduler latency test
-        $iterations = 1000
+        $iterations = 300
         $latencies = @()
         
         for ($i = 0; $i -lt $iterations; $i++) {
+            if ($CancelState -and $CancelState.CancelRequested) { throw [OperationCanceledException]::new("Benchmark cancelled") }
             $sw = [System.Diagnostics.Stopwatch]::StartNew()
             Start-Sleep -Milliseconds 1
             $sw.Stop()
@@ -950,16 +710,20 @@ public class NtDll {
         
         $avgLatency = ($latencies | Measure-Object -Average).Average
         $results.SchedulerLatency = [Math]::Round($avgLatency, 3)
+        $results.SleepP50Ms = [Math]::Round((Get-TGFPercentile -Values $latencies -Percentile 50), 3)
+        $results.SleepP95Ms = [Math]::Round((Get-TGFPercentile -Values $latencies -Percentile 95), 3)
+        $results.SleepP99Ms = [Math]::Round((Get-TGFPercentile -Values $latencies -Percentile 99), 3)
+        $results.SleepSampleCount = $latencies.Count
         
-        # Calculate score (lower latency = higher score)
-        $timerScore = [Math]::Max(0, 500 - ($results.TimerResolution * 300))
-        $schedScore = [Math]::Max(0, 500 - (($results.SchedulerLatency - 1) * 100))
-        
-        $results.Score = [Math]::Round($timerScore + $schedScore)
-        
-    } catch {
+        # Continuous penalty for p95 wake-up delay. Do not equate timer resolution with performance.
+        $overshoot = [Math]::Max(0.0, [double]$results.SleepP95Ms - 1.0)
+        $results.Score = [Math]::Round(1000.0 / (1.0 + $overshoot), 3)
+        $results.Measurement = '300 PowerShell Sleep(1 ms) intervals. Includes scheduling and interpreter overhead.'
+
+    } catch [OperationCanceledException] { throw } catch {
         Write-Warning "Latency benchmark error: $_"
-        $results.Score = 500
+        $results.Score = $null
+        $results.Error = $_.Exception.Message
     }
     
     Write-Host "[LATENCY] Timer: $($results.TimerResolution)ms | Sched: $($results.SchedulerLatency)ms | Score: $($results.Score)" -ForegroundColor Green
@@ -971,7 +735,7 @@ public class NtDll {
 
 #region Full Benchmark
 
-function Start-TGFBenchmark {
+function Invoke-TGFBenchmarkSingle {
     <#
     .SYNOPSIS
         Run complete system benchmark with real-time progress updates
@@ -986,7 +750,10 @@ function Start-TGFBenchmark {
         [ValidateSet("Before", "After", "Manual")]
         [string]$Type = "Manual",
         [switch]$SkipGPU,
-        [scriptblock]$ProgressCallback
+        [ValidateRange(1,64)][int]$CpuWorkers = [Math]::Min(8, [Environment]::ProcessorCount),
+        [scriptblock]$ProgressCallback,
+        [hashtable]$CancelState,
+        [hashtable]$SystemInfoData
     )
     
     Initialize-BenchmarkEnvironment
@@ -995,49 +762,59 @@ function Start-TGFBenchmark {
     Write-Host "   TGF5 System Benchmark - $Type" -ForegroundColor Magenta
     Write-Host "========================================`n" -ForegroundColor Magenta
     
-    $sysInfo = Get-TGFSystemInfo
+    $sysInfo = if ($SystemInfoData) { $SystemInfoData } else { Get-TGFBenchmarkSystemInfo }
     
     # Progress helper
     $updateProgress = {
         param($Phase, $Percent)
+        if ($CancelState -and $CancelState.CancelRequested) { throw [OperationCanceledException]::new("Benchmark cancelled") }
         if ($ProgressCallback) { & $ProgressCallback -Phase $Phase -Percent $Percent }
         Write-Host "[PROGRESS] $Phase - $Percent%" -ForegroundColor Yellow
     }
     
     # Run all benchmarks with progress callbacks
     & $updateProgress -Phase "CPU Single-Thread" -Percent 5
-    $cpuResult = Test-CPUBenchmark -ProgressCallback $updateProgress
+    try { $cpuResult = Test-CPUBenchmark -ProgressCallback $updateProgress -CancelState $CancelState -Workers $CpuWorkers } catch [OperationCanceledException] { throw } catch { $cpuResult = @{ Score=$null; Error=$_.Exception.Message } }
     
-    & $updateProgress -Phase "GPU Render Test" -Percent 25
-    $gpuResult = if (-not $SkipGPU) { Test-GPUBenchmark -ProgressCallback $updateProgress } else { @{ Score = 0 } }
+    & $updateProgress -Phase "GPU Compute Test" -Percent 25
+    try { $gpuResult = if (-not $SkipGPU) { Test-GPUBenchmark -ProgressCallback $updateProgress -CancelState $CancelState } else { @{ Score = $null; Available = $false; Error = "Skipped"; Method = "Direct3D 11 hardware compute" } } } catch [OperationCanceledException] { throw } catch { $gpuResult = @{ Score=$null; Available=$false; Error=$_.Exception.Message } }
     
     & $updateProgress -Phase "Disk I/O Test" -Percent 40
-    $diskResult = Test-DiskBenchmark -ProgressCallback $updateProgress
+    try { $diskResult = Test-DiskBenchmark -ProgressCallback $updateProgress -CancelState $CancelState } catch [OperationCanceledException] { throw } catch { $diskResult = @{ Score=$null; Error=$_.Exception.Message } }
     
     & $updateProgress -Phase "RAM Stress Test" -Percent 55
-    $ramResult = Test-RAMBenchmark -ProgressCallback $updateProgress
+    try { $ramResult = Test-RAMBenchmark -ProgressCallback $updateProgress -CancelState $CancelState } catch [OperationCanceledException] { throw } catch { $ramResult = @{ Score=$null; Error=$_.Exception.Message } }
     
     & $updateProgress -Phase "Latency Test" -Percent 75
-    $latencyResult = Test-LatencyBenchmark -ProgressCallback $updateProgress
+    try { $latencyResult = Test-LatencyBenchmark -ProgressCallback $updateProgress -CancelState $CancelState } catch [OperationCanceledException] { throw } catch { $latencyResult = @{ Score=$null; Error=$_.Exception.Message } }
     
     & $updateProgress -Phase "Finalizing" -Percent 95
     
-    # Calculate total score - ensure all values are numbers not arrays
-    $cpuScore = if ($cpuResult.Score -is [array]) { $cpuResult.Score[0] } else { [int]$cpuResult.Score }
-    $gpuScore = if ($gpuResult.Score -is [array]) { $gpuResult.Score[0] } else { [int]$gpuResult.Score }
-    $diskScore = if ($diskResult.Score -is [array]) { $diskResult.Score[0] } else { [int]$diskResult.Score }
-    $ramScore = if ($ramResult.Score -is [array]) { $ramResult.Score[0] } else { [int]$ramResult.Score }
-    $latencyScore = if ($latencyResult.Score -is [array]) { $latencyResult.Score[0] } else { [int]$latencyResult.Score }
-    $totalScore = $cpuScore + $gpuScore + $diskScore + $ramScore + $latencyScore
-    
+    # Bounded component indices give each component the same maximum weight.
+    $reference = @{ CPU=10000.0; GPU=500.0; Disk=2000.0; RAM=12000.0; Latency=500.0 }
+    $parts = @{ CPU=$cpuResult; GPU=$gpuResult; Disk=$diskResult; RAM=$ramResult; Latency=$latencyResult }
+    $gpuIdentity = if($gpuResult.GPUName){$gpuResult.GPUName}else{$sysInfo.GPU}
+    $scores = @{}; $missing = @()
+    foreach ($name in @('CPU','GPU','Disk','RAM','Latency')) {
+        $raw = $parts[$name].Score
+        if (!(Test-TGFBenchmarkScore $raw) -or ($name -eq 'GPU' -and (!$gpuResult.Available -or !(Test-TGFHardwareGpuIdentity $gpuIdentity)))) { $scores[$name] = $null; $missing += $name }
+        else { $scores[$name] = [Math]::Max(0.01,[Math]::Round(1000 * [double]$raw / ([double]$raw + $reference[$name]), 2)) }
+    }
+    $totalScore = if($missing.Count){$null}else{[Math]::Round((@($scores.Values) | Measure-Object -Sum).Sum, 2)}
+
     # Get applied tweaks if this is an "After" benchmark
     $appliedTweaks = @()
     if ($Type -eq "After") {
-        $journalPath = Join-Path $env:LOCALAPPDATA "TGF5\journal.jsonl"
+        $journalPath = Join-Path $env:LOCALAPPDATA "TGF5\journal-v51.jsonl"
         if (Test-Path $journalPath) {
-            $appliedTweaks = Get-Content $journalPath | 
-                ForEach-Object { ($_ | ConvertFrom-Json).TweakId } | 
-                Select-Object -Unique
+            $active = @{}
+            foreach ($line in Get-Content -LiteralPath $journalPath -Encoding UTF8) {
+                try { $item = $line | ConvertFrom-Json -ErrorAction Stop } catch { continue }
+                if (-not $item.Success -or -not $item.TweakId) { continue }
+                if ($item.Action -eq 'Apply') { $active[$item.TweakId] = $true }
+                if ($item.Action -eq 'Undo') { $active.Remove($item.TweakId) }
+            }
+            $appliedTweaks = @($active.Keys)
         }
     }
     
@@ -1048,17 +825,19 @@ function Start-TGFBenchmark {
         Type = $Type
         SystemInfo = @{
             OS = $sysInfo.OSName
+            MachineKey = $sysInfo.MachineKey
+            VolumeKey = $sysInfo.VolumeKey
             CPU = $sysInfo.CPU
-            GPU = $sysInfo.GPU
+            GPU = if ($gpuResult.GPUName) { $gpuResult.GPUName } else { $sysInfo.GPU }
             RAM = "$($sysInfo.RAM) GB"
             Build = $sysInfo.OSBuild
         }
         Scores = @{
-            CPU = $cpuResult.Score
-            GPU = $gpuResult.Score
-            Disk = $diskResult.Score
-            RAM = $ramResult.Score
-            Latency = $latencyResult.Score
+            CPU = $scores.CPU
+            GPU = $scores.GPU
+            Disk = $scores.Disk
+            RAM = $scores.RAM
+            Latency = $scores.Latency
         }
         Details = @{
             CPU = $cpuResult
@@ -1068,24 +847,120 @@ function Start-TGFBenchmark {
             Latency = $latencyResult
         }
         TotalScore = $totalScore
+        SchemaVersion = 5
+        Incomplete = ($missing.Count -gt 0)
+        MissingComponents = $missing
         AppliedTweaks = $appliedTweaks
         ProfileName = ""
     }
     
-    # Save result
-    $resultFile = Join-Path $script:BenchmarkConfig.ResultsPath "benchmark_$($Type.ToLower())_$(Get-Date -Format 'yyyyMMdd_HHmmss').json"
-    $result | ConvertTo-Json -Depth 10 | Set-Content $resultFile -Encoding UTF8
-    
     Write-Host "`n========================================" -ForegroundColor Magenta
-    Write-Host "   TOTAL SCORE: $totalScore" -ForegroundColor Yellow
+    $totalLabel = if ($result.Incomplete) { "INCOMPLETE - NO TOTAL" } else { "TOTAL SCORE" }
+    Write-Host "   ${totalLabel}: $totalScore" -ForegroundColor Yellow
     Write-Host "========================================" -ForegroundColor Magenta
-    Write-Host "CPU:     $($cpuResult.Score)" -ForegroundColor White
-    Write-Host "GPU:     $($gpuResult.Score)" -ForegroundColor White
-    Write-Host "Disk:    $($diskResult.Score)" -ForegroundColor White
-    Write-Host "RAM:     $($ramResult.Score)" -ForegroundColor White
-    Write-Host "Latency: $($latencyResult.Score)" -ForegroundColor White
+    Write-Host "CPU raw: $($cpuResult.Score)" -ForegroundColor White
+    Write-Host "GPU raw: $($gpuResult.Score)" -ForegroundColor White
+    Write-Host "Disk raw: $($diskResult.Score)" -ForegroundColor White
+    Write-Host "RAM raw: $($ramResult.Score)" -ForegroundColor White
+    Write-Host "Latency raw: $($latencyResult.Score)" -ForegroundColor White
     Write-Host "========================================`n" -ForegroundColor Magenta
     
+    return $result
+}
+
+
+function Start-TGFBenchmark {
+    [CmdletBinding()]
+    param(
+        [ValidateSet('Before','After','Manual')][string]$Type = 'Manual',
+        [switch]$SkipGPU,
+        [ValidateSet(1,3,5)][int]$Runs = 1,
+        [switch]$Warmup,
+        [ValidateRange(1,64)][int]$CpuWorkers = [Math]::Min(8, [Environment]::ProcessorCount),
+        [scriptblock]$ProgressCallback,
+        [hashtable]$CancelState
+    )
+    if ($CpuWorkers -gt [Environment]::ProcessorCount) { throw 'CpuWorkers exceeds the available logical processors.' }
+    if ($Warmup -and $Runs -eq 1) { throw 'Warmup requires 3 or 5 measured runs.' }
+    $systemInfoData = Get-TGFBenchmarkSystemInfo
+    if ($Warmup) {
+        if ($ProgressCallback) { & $ProgressCallback -Phase 'Warm-up (not scored)' -Percent 0 }
+        $null = Invoke-TGFBenchmarkSingle -Type $Type -SkipGPU:$SkipGPU -CpuWorkers $CpuWorkers -CancelState $CancelState -SystemInfoData $systemInfoData
+    }
+    $allRuns = @()
+    for ($run = 1; $run -le $Runs; $run++) {
+        if ($CancelState -and $CancelState.CancelRequested) { throw [OperationCanceledException]::new('Benchmark cancelled') }
+        $runIndex = $run
+        $outerProgress = $ProgressCallback
+        $runProgress = {
+            param($Phase, $Percent)
+            if ($outerProgress) { & $outerProgress -Phase "Run $runIndex/$Runs - $Phase" -Percent ([int]((($runIndex - 1) * 100 + $Percent) / $Runs)) }
+        }.GetNewClosure()
+        $allRuns += Invoke-TGFBenchmarkSingle -Type $Type -SkipGPU:$SkipGPU -CpuWorkers $CpuWorkers -ProgressCallback $runProgress -CancelState $CancelState -SystemInfoData $systemInfoData
+    }
+    $result = @{}
+    foreach ($key in $allRuns[0].Keys) { $result[$key] = $allRuns[0][$key] }
+    $result.RunTotals = @($allRuns | ForEach-Object { if (-not $_.Incomplete) { $_.TotalScore } })
+    $result.RunCount = $Runs
+    $result.Warmup = [bool]$Warmup
+    $driver = $null
+    if ($systemInfoData.GpuDrivers -and $result.SystemInfo.GPU) { $driver = $systemInfoData.GpuDrivers[[string]$result.SystemInfo.GPU] }
+    $result.SystemContext = @{
+        OSBuild = $result.SystemInfo.Build
+        PowerPlan = $systemInfoData.PowerPlan
+        GpuDriver = $driver
+        CpuLoadPercent = $systemInfoData.CpuLoadPercent
+        CpuLoadDescription = 'Processor load snapshot before benchmark, not an idle measurement'
+    }
+    $result.Statistics = @{}
+    $result.Scores = @{}
+    $result.Details = @{}
+    $missing = @()
+    foreach ($name in @('CPU','GPU','Disk','RAM','Latency')) {
+        $valid = @($allRuns | Where-Object { (Test-TGFBenchmarkScore $_.Scores[$name]) -and ($name -ne 'GPU' -or ((Test-TGFHardwareGpuIdentity $_.SystemInfo.GPU) -and (!$_.Details.GPU -or $_.Details.GPU.Available -ne $false))) })
+        if ($name -eq "GPU" -and @($valid | ForEach-Object { $_.SystemInfo.GPU } | Select-Object -Unique).Count -gt 1) { $valid = @() }
+        $chronological = @($valid | ForEach-Object { [double]$_.Scores[$name] })
+        $values = @($chronological | Sort-Object)
+        $rawValues = @($valid | Where-Object { $null -ne $_.Details[$name].Score } | ForEach-Object { [double]$_.Details[$name].Score })
+        if ($values.Count -ne $Runs) {
+            $missing += $name
+            $result.Scores[$name] = $null
+            $result.Details[$name] = if ($valid.Count) { $valid[0].Details[$name] } else { $allRuns[0].Details[$name] }
+            $result.Statistics[$name] = @{ ValidRuns=$values.Count; RequestedRuns=$Runs; Median=$null; Min=$null; Max=$null; SpreadPercent=$null; Samples=$chronological; RawSamples=$rawValues }
+            continue
+        }
+        $median = $values[[int][Math]::Floor($values.Count / 2)]
+        $result.Scores[$name] = $median
+        $closest = @($valid | Sort-Object { [Math]::Abs([double]$_.Scores[$name] - $median) })[0]
+        $result.Details[$name] = $closest.Details[$name]
+        $spread = if ($median -gt 0) { [Math]::Round(100 * ($values[-1] - $values[0]) / $median, 2) } else { $null }
+        $result.Statistics[$name] = @{ ValidRuns=$values.Count; RequestedRuns=$Runs; Median=$median; Min=$values[0]; Max=$values[-1]; SpreadPercent=$spread; Samples=$chronological; RawSamples=$rawValues }
+    }
+    $result.VariableComponents = @($result.Statistics.Keys | Where-Object { $result.Statistics[$_].SpreadPercent -gt 10 })
+    $result.MissingComponents = $missing
+    $result.Incomplete = $missing.Count -gt 0
+    $result.TotalScore = if($result.Incomplete){$null}else{[Math]::Round((@($result.Scores.Values) | Measure-Object -Sum).Sum, 2)}
+    $result.ComparisonConfig = @{
+        MachineKey = $result.SystemInfo.MachineKey
+        VolumeKey = $result.SystemInfo.VolumeKey
+        CPU = $result.SystemInfo.CPU
+        GPU = $result.SystemInfo.GPU
+        RAM = $result.SystemInfo.RAM
+        OSBuild = $result.SystemInfo.Build
+        Architecture = [Environment]::Is64BitOperatingSystem.ToString() + '/' + [Environment]::Is64BitProcess.ToString()
+        LogicalProcessors = [Environment]::ProcessorCount
+        CpuWorkers = $CpuWorkers
+        TestVolume = [IO.Path]::GetPathRoot($env:TEMP)
+        Runs = $Runs
+        Warmup = [bool]$Warmup
+        SkipGPU = [bool]$SkipGPU
+        Method = 'tgf-benchmark-v5-aligned7-sleep300'
+        Scoring = 'Each component 1000*raw/(raw+reference), max 1000; total sums five indices'
+    }
+    if ($CancelState -and $CancelState.CancelRequested) { throw [OperationCanceledException]::new('Benchmark cancelled') }
+    Initialize-BenchmarkEnvironment
+    $resultFile = Join-Path $script:BenchmarkConfig.ResultsPath "benchmark_$($Type.ToLower())_$(Get-Date -Format 'yyyyMMdd_HHmmss_fff')_$([guid]::NewGuid().ToString('N')).json"
+    $result | ConvertTo-Json -Depth 15 | Set-Content $resultFile -Encoding UTF8 -ErrorAction Stop
     return $result
 }
 
@@ -1104,17 +979,47 @@ function Compare-TGFBenchmarks {
     $beforeFiles = Get-ChildItem $resultsPath -Filter "benchmark_before_*.json" | Sort-Object LastWriteTime -Descending
     $afterFiles = Get-ChildItem $resultsPath -Filter "benchmark_after_*.json" | Sort-Object LastWriteTime -Descending
     
-    if ($beforeFiles.Count -eq 0) {
+    if (-not $beforeFiles) {
         return @{ Success = $false; Message = "No 'Before' benchmark found. Run a benchmark with -Type Before first." }
     }
-    if ($afterFiles.Count -eq 0) {
+    if (-not $afterFiles) {
         return @{ Success = $false; Message = "No 'After' benchmark found. Run a benchmark with -Type After first." }
     }
     
-    $before = Get-Content $beforeFiles[0].FullName -Raw | ConvertFrom-Json
-    $after = Get-Content $afterFiles[0].FullName -Raw | ConvertFrom-Json
-    
+    if ($afterFiles[0].LastWriteTimeUtc -lt $beforeFiles[0].LastWriteTimeUtc) {
+        return @{ Success = $false; Message = "Run a new After benchmark for the current baseline." }
+    }
+    $before = Get-Content $beforeFiles[0].FullName -Raw -Encoding UTF8 | ConvertFrom-Json -ErrorAction Stop
+    $after = Get-Content $afterFiles[0].FullName -Raw -Encoding UTF8 | ConvertFrom-Json -ErrorAction Stop
+
+    if ($before.SchemaVersion -ne 5 -or $after.SchemaVersion -ne 5) { return @{ Success = $false; Message = "Benchmark methods changed. Run fresh Before and After measurements." } }
+    if (-not $before.ComparisonConfig -or -not $after.ComparisonConfig) { return @{ Success = $false; Message = 'Comparison configuration missing.' } }
+    foreach ($key in @('MachineKey','VolumeKey','CPU','GPU','RAM','OSBuild','Architecture','LogicalProcessors','CpuWorkers','TestVolume','Runs','Warmup','SkipGPU','Method','Scoring')) {
+        $a = $before.ComparisonConfig.$key; $b = $after.ComparisonConfig.$key
+        if ($null -eq $a -or $null -eq $b -or [string]$a -cne [string]$b) { return @{ Success = $false; Message = "Benchmark configuration differs: $key" } }
+    }
+    if (!(Test-TGFCompleteBenchmark $before) -or !(Test-TGFCompleteBenchmark $after)) { return @{ Success = $false; Message = "Incomplete or invalid benchmark results cannot be compared." } }
+    $warnings = @()
+    if (-not $before.SystemContext -or -not $after.SystemContext) { $warnings += 'System context unavailable for one or both measurements.' }
+    else {
+        foreach ($field in @('PowerPlan','GpuDriver')) {
+            $left = $before.SystemContext.$field; $right = $after.SystemContext.$field
+            if ($left -and $right -and [string]$left -cne [string]$right) { $warnings += "$field changed between runs." }
+            elseif (-not $left -or -not $right) { $warnings += "$field unavailable for one or both measurements." }
+        }
+    }
+    $variable = @(@($before.VariableComponents) + @($after.VariableComponents) | Where-Object { $_ } | Sort-Object -Unique)
+    if ($variable.Count) { $warnings += "Hohe Spannweite (>10 % der Indexpunkte relativ zum Median) bei $($variable -join ', '). Ergebnisse auf Wiederholbarkeit prüfen." }
+    $rangeInterpretation = @{}
+    foreach ($name in @('CPU','GPU','Disk','RAM','Latency')) {
+        $x = $before.Statistics.$name; $y = $after.Statistics.$name
+        if (-not $x -or -not $y -or $x.ValidRuns -lt 3 -or $y.ValidRuns -lt 3) { $rangeInterpretation[$name] = 'Insufficient repeated samples' }
+        elseif ([double]$x.Max -ge [double]$y.Min -and [double]$y.Max -ge [double]$x.Min) { $rangeInterpretation[$name] = 'Sample ranges overlap' }
+        else { $rangeInterpretation[$name] = 'Sample ranges do not overlap; not a statistical guarantee' }
+    }
     $comparison = @{
+        Warnings = $warnings
+        RangeInterpretation = $rangeInterpretation
         Before = $before
         After = $after
         Improvements = @{
@@ -1267,6 +1172,10 @@ function Submit-TGFBenchmark {
         [hashtable]$ProfileData
     )
     
+    if (!(Test-TGFCompleteBenchmark $BenchmarkResult)) {
+        return @{ Success = $false; Error = "A complete current benchmark is required for leaderboard submission." }
+    }
+
     # Get or prompt for nickname
     $userSettings = Get-TGFUserSettings
     if (-not $Nickname -and $userSettings.nickname) {
@@ -1422,7 +1331,6 @@ function Import-TGFLeaderboardProfile {
 #endregion
 
 # Initialize
-Initialize-BenchmarkEnvironment
 
 # Export functions
 if ($MyInvocation.MyCommand.ScriptBlock.Module) {

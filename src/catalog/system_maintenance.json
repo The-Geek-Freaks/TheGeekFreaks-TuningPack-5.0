@@ -91,10 +91,10 @@
     },
     {
       "id": "TGF-MNT-004",
-      "name": "Clear Windows Update Cache",
-      "nameDE": "Windows Update Cache leeren",
-      "description": "Remove cached updates",
-      "descriptionDE": "Gecachte Updates entfernen",
+      "name": "Use the Windows Update Cleanup option under Storage, Temporary files",
+      "nameDE": "Windows Update bereinigen",
+      "description": "Use the Windows Update Cleanup option under Storage, Temporary files.",
+      "descriptionDE": "Unter System, Speicher, Temporäre Dateien die Windows Update-Bereinigung prüfen und die gewünschte Auswahl bestätigen.",
       "category": "system_maintenance",
       "risk": "Fast",
       "recommendation": "Verify",
@@ -109,13 +109,13 @@
         "LTSC"
       ],
       "requiresReboot": false,
-      "applyCommand": "Stop-Service wuauserv -Force -EA SilentlyContinue; Remove-Item -Path 'C:\\Windows\\SoftwareDistribution\\Download\\*' -Recurse -Force -EA SilentlyContinue -ErrorAction SilentlyContinue; Start-Service wuauserv",
-      "undoCommand": "Write-Host 'Updates will redownload when needed'",
-      "probeCommand": "$true",
+      "applyCommand": "Write-Host 'Unter System, Speicher, Temporäre Dateien die Windows Update-Bereinigung prüfen und die gewünschte Auswahl bestätigen.'",
+      "undoCommand": "Write-Host 'Manual Windows setting'",
+      "probeCommand": "$false",
       "confidence": "High",
-      "why": "Fix update issues",
-      "whyDE": "Update-Probleme beheben",
-      "beginnerSafe": true
+      "why": "Use the Windows Update Cleanup option under Storage, Temporary files.",
+      "whyDE": "Unter System, Speicher, Temporäre Dateien die Windows Update-Bereinigung prüfen und die gewünschte Auswahl bestätigen.",
+      "beginnerSafe": false
     },
     {
       "id": "TGF-MNT-005",
@@ -203,10 +203,10 @@
     },
     {
       "id": "TGF-MNT-008",
-      "name": "Rebuild Search Index",
+      "name": "Open Indexing Options and select Advanced, Rebuild",
       "nameDE": "Suchindex neu aufbauen",
-      "description": "Rebuild Windows Search database",
-      "descriptionDE": "Windows Suchdatenbank neu aufbauen",
+      "description": "Open Indexing Options and select Advanced, Rebuild.",
+      "descriptionDE": "Indizierungsoptionen öffnen und unter Erweitert den Index neu erstellen.",
       "category": "system_maintenance",
       "risk": "Fast",
       "recommendation": "Verify",
@@ -221,13 +221,13 @@
         "LTSC"
       ],
       "requiresReboot": false,
-      "applyCommand": "Stop-Service WSearch -Force; Remove-Item -Path 'C:\\ProgramData\\Microsoft\\Search\\Data\\Applications\\Windows\\*' -Recurse -Force -EA SilentlyContinue -ErrorAction SilentlyContinue; Start-Service WSearch",
-      "undoCommand": "Write-Host 'Index will rebuild automatically'",
-      "probeCommand": "$true",
+      "applyCommand": "Write-Host 'Indizierungsoptionen öffnen und unter Erweitert den Index neu erstellen.'",
+      "undoCommand": "Write-Host 'Manual Windows setting'",
+      "probeCommand": "$false",
       "confidence": "High",
-      "why": "Fix search issues",
-      "whyDE": "Such-Probleme beheben",
-      "beginnerSafe": true
+      "why": "Open Indexing Options and select Advanced, Rebuild.",
+      "whyDE": "Indizierungsoptionen öffnen und unter Erweitert den Index neu erstellen.",
+      "beginnerSafe": false
     },
     {
       "id": "TGF-MNT-009",
@@ -639,7 +639,7 @@
         "LTSC"
       ],
       "requiresReboot": false,
-      "applyCommand": "Remove-Item -Path \"$env:LOCALAPPDATA\\CrashDumps\\*\" -Force -EA SilentlyContinue -ErrorAction SilentlyContinue; Remove-Item -Path 'C:\\ProgramData\\Microsoft\\Windows\\WER\\*' -Recurse -Force -EA SilentlyContinue -ErrorAction SilentlyContinue",
+      "applyCommand": "Remove-Item -Path \"$env:LOCALAPPDATA\\CrashDumps\\*\" -Force -EA SilentlyContinue; Remove-Item -Path 'C:\\ProgramData\\Microsoft\\Windows\\WER\\*' -Recurse -Force -EA SilentlyContinue",
       "undoCommand": "Write-Host 'Crash dumps cannot be restored'",
       "probeCommand": "$true",
       "confidence": "High",
@@ -649,10 +649,10 @@
     },
     {
       "id": "TGF-MNT-024",
-      "name": "Clear Font Cache",
-      "nameDE": "Font Cache leeren",
-      "description": "Rebuild font cache",
-      "descriptionDE": "Font-Cache neu aufbauen",
+      "name": "Inspect affected fonts in Windows Settings and restart the affected application",
+      "nameDE": "Schriftarten prüfen",
+      "description": "Inspect affected fonts in Windows Settings and restart the affected application.",
+      "descriptionDE": "In den Schriftarteinstellungen betroffene Schriftarten kontrollieren. Bei Darstellungsfehlern die betroffene App nach dem Schließen erneut starten.",
       "category": "system_maintenance",
       "risk": "Fast",
       "recommendation": "Verify",
@@ -667,13 +667,13 @@
         "LTSC"
       ],
       "requiresReboot": true,
-      "applyCommand": "Stop-Service FontCache -Force -EA SilentlyContinue; Remove-Item -Path 'C:\\Windows\\ServiceProfiles\\LocalService\\AppData\\Local\\FontCache\\*' -Force -EA SilentlyContinue; Start-Service FontCache",
-      "undoCommand": "Write-Host 'Font cache will rebuild automatically'",
-      "probeCommand": "$true",
+      "applyCommand": "Write-Host 'In den Schriftarteinstellungen betroffene Schriftarten kontrollieren. Bei Darstellungsfehlern die betroffene App nach dem Schließen erneut starten.'",
+      "undoCommand": "Write-Host 'Manual Windows setting'",
+      "probeCommand": "$false",
       "confidence": "High",
-      "why": "Fix font display issues",
-      "whyDE": "Font-Anzeige Probleme beheben",
-      "beginnerSafe": true
+      "why": "Inspect affected fonts in Windows Settings and restart the affected application.",
+      "whyDE": "In den Schriftarteinstellungen betroffene Schriftarten kontrollieren. Bei Darstellungsfehlern die betroffene App nach dem Schließen erneut starten.",
+      "beginnerSafe": false
     },
     {
       "id": "TGF-MNT-025",

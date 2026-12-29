@@ -1,0 +1,16 @@
+{
+  "format": "tgf-setup-v1",
+  "name": "Aufnehmen ohne private Hinweise",
+  "packages": [],
+  "tweaks": [
+    "TGF-NOT-003",
+    "TGF-GAM-002",
+    "TGF-CDM-008",
+    "TGF-52-BADGES",
+    "TGF-EXP-001-EXPLORER-SHELL",
+    "TGF-DESK-RECENT"
+  ],
+  "features": [],
+  "removeApps": [],
+  "updates": null
+}

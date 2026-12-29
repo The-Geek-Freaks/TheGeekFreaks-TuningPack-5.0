@@ -1,0 +1,500 @@
+﻿#Requires -Version 5.1
+function Read-TGFSelectionProfile {
+    param([string]$Json,[hashtable]$Index)
+    $source = ConvertFrom-Json -InputObject $Json -ErrorAction Stop
+    if ($source -is [array] -or $source.name -isnot [string] -or [string]::IsNullOrWhiteSpace($source.name) -or
+        $source.name.Length -gt 120 -or $source.tweaks -isnot [array] -or -not $source.tweaks.Count) {
+        throw 'Das Profil benötigt einen Namen und eine Liste mit Tweak-IDs.'
+    }
+    $used = @{}
+    foreach ($id in $source.tweaks) {
+        if ($id -isnot [string] -or -not $Index.ContainsKey($id) -or $used.ContainsKey($id)) {
+            throw "Unbekannte oder doppelte Tweak-ID im Profil: $id"
+        }
+        $used[$id] = $true
+    }
+    # Never carry external commands, machine identifiers or runtime parameters into a plan.
+    return @{ name=$source.name; tweaks=@($source.tweaks); descriptionDE="Geöffnetes Profil · $($source.name) · Nur passende Änderungen sind auswählbar." }
+}
+
+function Show-TGFStartCenter {
+    [CmdletBinding()]
+    param($Owner, [switch]$SelfTest,[ValidatePattern("^[a-f0-9]{32}$")][string]$SharedProfile)
+    Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase
+    $src = Split-Path -Parent $PSScriptRoot
+    $launcher = Join-Path (Split-Path -Parent $src) 'TGF5.exe'
+    $reader = [Xml.XmlNodeReader]::new([xml](Get-Content -LiteralPath (Join-Path $PSScriptRoot 'StartCenter.xaml') -Encoding UTF8 -Raw))
+    try { $window = [Windows.Markup.XamlReader]::Load($reader) } finally { $reader.Close() }
+    if ($Owner) { $window.Owner = $Owner; $window.WindowStartupLocation = "CenterOwner" }
+    $window.MaxHeight = [Windows.SystemParameters]::WorkArea.Height
+    $window.MaxWidth = [Windows.SystemParameters]::WorkArea.Width
+    $view = @{}
+    foreach ($name in 'OpenTools','LastSession','Import','SaveChoice','FrameTimes','Benchmark','Diagnostics','OpenSettings','ReviewLegacy','Reload','Profiles','Search','Hint','Summary','SystemName','Hardware','ProfileInfo','Count','Entries','Code','Title','Description','Kind','Detail','Notice','ChooseProfile','Toggle','Clear','Foot','Review','Logo') {
+        $view[$name] = $window.FindName($name)
+        if (-not $view[$name]) { throw "Missing control $name" }
+    }
+    $view.Logo.Source = [Windows.Media.Imaging.BitmapImage]::new([uri](Join-Path $src 'Bilder\tgf-logo.png'))
+    $state = [hashtable]::Synchronized(@{
+        Pick = [ordered]@{}; Items = @(); Filtered = @(); Index = @{}; Tests = $false
+        Profiles = @{}; Worker = $null; Handle = $null; Exception = $null; Undo = $false
+    })
+    $labels = [ordered]@{
+        GamingLight='Gaming Light'; GameVoice='Gaming & Sprachchat'; GameClips='Gaming & Clips'
+        SanfterBoost='Sanfter Boost'; PrivacyLight='Privacy Light'
+        AudioProduction='Audio Production'; Streaming='Streaming'; Studio='Studio & Monitore'
+        FileStudio='Dateien & Medien'; Precision='Präzise Eingabe'; Workstation='Workstation'; LowLatencyPro='Low-Latency Pro'
+        DebloatPro='Debloat Pro'; PrivacyHardcore='Privacy Hardcore'; Ultimate='Ultimate'
+    }
+    $guideInfo=Get-Content -LiteralPath (Join-Path $src 'config\guided.json') -Raw -Encoding UTF8|ConvertFrom-Json
+    foreach($code in $guideInfo.profiles){
+        if($code -cnotmatch '^Easy[A-Za-z]{2,40}$' -or $labels.Contains($code)){throw 'Ungültiges Einsteigerprofil.'}
+        $def=Get-Content -LiteralPath (Join-Path $src "profiles\$code.json") -Raw -Encoding UTF8|ConvertFrom-Json
+        $labels[$code]='Einfach · '+$def.nameDE
+    }
+    $links = @{
+        input='ms-settings:mousetouchpad'; mouse='ms-settings:mousetouchpad'; gpu='ms-settings:display-advancedgraphics'
+        gpu_vendor='ms-settings:display-advancedgraphics'; audio='ms-settings:sound'; audio_extended='ms-settings:sound'
+        networking='ms-settings:network'; network='ms-settings:network'; nic='ms-settings:network'
+        gaming='ms-settings:gaming-gamemode'; fps='ms-settings:display-advancedgraphics'
+        taskbar='ms-settings:taskbar'; desktop='ms-settings:multitasking'; notifications='ms-settings:notifications'
+        visual='ms-settings:easeofaccess-visualeffects'; startup='ms-settings:startupapps'; power='ms-settings:powersleep'
+        storage='ms-settings:storagesense'; disk_storage='ms-settings:storagesense'; disk='ms-settings:storagesense'
+        win11='ms-settings:display'; privacy='ms-settings:privacy-general'
+    }
+    function Update-TGFSelectionInfo {
+        $count = $state.Pick.Count
+        $view.Review.IsEnabled = ($count -gt 0 -and -not $state.Child)
+        $view.Clear.IsEnabled = $count -gt 0
+        $view.SaveChoice.IsEnabled = ($count -gt 0 -and -not $state.Undo)
+        $view.Review.Content = if ($count -and $state.Undo) { "Rücknahme prüfen ($count)" } else { "Auswahl prüfen ($count)" }
+        $view.Foot.Text = if ($count) { "$count markiert · Die Auswahl bleibt beim Wechsel der Ansicht erhalten." } else { 'Änderungen erst nach Prüfung und Bestätigung mit Administratorrechten.' }
+        $row = $view.Entries.SelectedItem
+        $view.Toggle.IsEnabled = ($row -and ($row.CanApply -or $row.CanUndo))
+        $view.Toggle.Content = if ($row -and $state.Pick.Contains($row.Id)) { 'Aus Auswahl entfernen' }
+            elseif ($row.CanUndo) { 'Für Rücknahme markieren' } else { 'Zur Auswahl hinzufügen' }
+    }
+    function Update-TGFDetails {
+        $row = $view.Entries.SelectedItem
+        $view.Code.Text = $row.Id
+        $view.Title.Text = $row.Name
+        $view.Description.Text = $row.Description
+        $view.Detail.Text = $row.Detail
+        if ($row.QualityLabel -and $row.QualityReason -ne $row.Description) {
+            $view.Detail.Text += [Environment]::NewLine + [Environment]::NewLine + $row.QualityLabel + [Environment]::NewLine + $row.QualityReason
+            if ($row.CanonicalId -and $row.CanonicalId -ne $row.Id) { $view.Detail.Text += [Environment]::NewLine + "Haupteintrag: $($row.CanonicalId)" }
+        }
+        if ($row.Tweak.Quality.SourceUrl -match '^https://') {
+            $view.Detail.Text += [Environment]::NewLine + [Environment]::NewLine + 'Quelle · ' + $row.Tweak.Quality.SourceUrl
+        }
+        $link = $links[[string]$row.Category]
+        if ($row.Id -like 'TGF-NEW-DO-*') { $link = 'ms-settings:delivery-optimization' }
+        if ($row.Id -eq 'TGF-NEW-SCROLL') { $link = 'ms-settings:easeofaccess-visualeffects' }
+        if ($row.Id -eq 'TGF-NEW-BATTERY') { $link = 'ms-settings:powersleep' }
+        if ($row.Category -eq 'startmenu') { $link = 'ms-settings:personalization-start' }
+        if ($row.Id -eq 'TGF-FPS-002') { $link = 'ms-settings:gaming-gamedvr' }
+        if ($row.Id -eq 'TGF-FPS-001') { $link = 'ms-settings:gaming-gamemode' }
+        if ($row.Id -like 'TGF-52-*CLIP*') { $link = 'ms-settings:clipboard' }
+        if ($row.Id -like 'TGF-PLAY-*') {
+            $link = switch ($row.Id) {
+                'TGF-PLAY-FOCUS' { 'ms-settings:notifications' }
+                'TGF-PLAY-ACCESS' { 'ms-settings:easeofaccess-keyboard' }
+                'TGF-PLAY-HDR' { 'ms-settings:display' }
+                'TGF-PLAY-WINDOWED' { 'ms-settings:display-advancedgraphics' }
+                default { 'ms-settings:gaming-gamedvr' }
+            }
+        }
+        if ($row.Tweak.Quality.CategoryCode -eq 'taskbar-settings') { $link = 'ms-settings:taskbar' }
+        $view.ReviewLegacy.Visibility=if($row.Tweak.Quality.Blocked){'Visible'}else{'Collapsed'}
+        $view.OpenSettings.Tag = $link
+        $view.OpenSettings.Visibility = if ($link) { 'Visible' } else { 'Collapsed' }
+        $view.Kind.Text = switch ($row.Kind) {
+            'Registry' { 'REGISTRY   ·   IST → ZIEL' }
+            'Service' { 'DIENST   ·   IST → ZIEL' }
+            'Mouse' { 'MAUSKURVE' }
+            'Power' { 'ENERGIESCHEMA' }
+            'TaskTarget' { 'GEPLANTE AUFGABE' }
+            'PowerTarget' { 'ENERGIEWERT   ·   IST → ZIEL' }
+            'Guide' { 'ANLEITUNG' }
+            'Catalog' { 'KATALOGBEFEHL' }
+            default { '' }
+        }
+        $view.Notice.Text = switch ($row.State) {
+            'Blocked' { 'Gesperrt. Die ursprüngliche Aktion wird nicht ausgeführt.' }
+            'Missing' { 'Sicherungsdatei fehlt. Kein automatisches Zurücksetzen möglich.' }
+            'Conflict' { 'Konflikt mit einer aktiven Änderung, erkannter Software oder der Systemprüfung.' }
+            'Set' { 'Die geprüften Werte entsprechen bereits dem Ziel.' }
+            'Active' { 'Im Journal erfasst. Eine Rücknahme verwendet die gespeicherten Originalwerte.' }
+            'Pro' { 'Im Profi-Modus einzeln prüfen. Eine vollständige Rücknahme ist nicht garantiert.' }
+            'OS' { 'Für diesen Windows-Build oder diese Edition nicht vorgesehen.' }
+            'Unavailable' { 'Dienst oder Voraussetzung fehlt auf diesem System.' }
+            'Ready' { if ($row.Id -match '^TGF-(52|PLUS|PLAY|RES|NEW)-') { $row.Tweak.NotesDE } elseif ($row.Reboot) { 'Abmeldung oder Neustart erforderlich.' } else { 'Originalwerte werden beim Anwenden gesichert.' } }
+            default { '' }
+        }
+        Update-TGFSelectionInfo
+    }
+    function Update-TGFEntries {
+        $key = $view.Profiles.SelectedItem.Tag
+        if (-not $key) { return }
+        $query = $view.Search.Text.Trim()
+        $view.Hint.Visibility = if ($query) { 'Collapsed' } else { 'Visible' }
+        $definition = $state.Profiles[$key]
+        $source = switch ($key) {
+            'new' { $view.ProfileInfo.Text = 'Desktop, Eingabe und Richtlinien. Verfügbarkeit abhängig von Edition und Windows-Build.'; $state.Items | Where-Object { $_.Id -match '^TGF-(52|PLUS)-' } }
+            'extras' {
+                $view.ProfileInfo.Text='Neue Einzeloptionen. Die Updategrenzen wirken geräteweit. Erst Auswirkung und mögliche Nachteile lesen.'
+                $state.Items | Where-Object Id -like 'TGF-NEW-*'
+            }
+            'windows50' {
+                $view.ProfileInfo.Text='Windows, Edge und Brave. Diese Richtlinien wirken geräteweit. Vorhandene IT-Vorgaben und unterstützte Versionen zuerst prüfen.'
+                $state.Items | Where-Object Id -like 'TGF-50-*'
+            }
+            'research' {
+                $view.ProfileInfo.Text='Geprüfte Windows-Richtlinien und Anleitungen. Quelle, Versionsgrenzen und Nebenwirkungen vor jeder Änderung lesen.'
+                $state.Items | Where-Object Id -like 'TGF-RES-*'
+            }
+            'play' {
+                $view.ProfileInfo.Text='Spiele, Eingabe, Aufzeichnung und Grafik. Eine einzelne Option prüfen. Die Ansicht zeigt auch manuelle Hinweise und gesperrte Aktionen.'
+                $state.Items | Where-Object { ($_.CanonicalId -eq $_.Id -or $_.CanUndo) -and ($_.Id -like 'TGF-PLAY-*' -or $_.Category -match 'gaming|fps|^gpu|directx|gamebar|game_mode|overlays|^input$|^mouse$') } | Sort-Object @{Expression={if ($_.Id -like 'TGF-PLAY-*'){0}else{1}}},Name
+            }
+            'blocked' { $view.ProfileInfo.Text = 'Der Altbefehl bleibt gesperrt. Wähle eine Zeile und dann „Einzelaktion prüfen“ für die Alternative oder Diagnose.'; $state.Items | Where-Object { $_.Tweak.Quality.Blocked } }
+            'aliases' { $view.ProfileInfo.Text = 'Diese Kennungen haben dieselben Befehle und Einsatzbereiche wie ihre Haupteinträge.'; $state.Items | Where-Object { $_.CanonicalId -and $_.CanonicalId -ne $_.Id } }
+            'available' { $view.ProfileInfo.Text = 'Nur verfügbare Änderungen mit Sicherung. Prüfe das Ziel vor der Auswahl.'; $state.Items | Where-Object { $_.CanApply -and $_.CanonicalId -eq $_.Id } }
+            'all' { $view.ProfileInfo.Text = 'Gleiche Einträge sind zusammengefasst. Auch frühere Kennungen lassen sich suchen.'; $state.Items | Where-Object { $_.CanonicalId -eq $_.Id -or $_.CanUndo -or ($query -and $_.Id -eq $query) } }
+            'chosen' { $view.ProfileInfo.Text = 'Alle markierten Änderungen. Zum Entfernen erneut auswählen.'; $state.Pick.Values }
+            'history' {
+                $view.ProfileInfo.Text = 'Einträge mit gesichertem Ursprung. Die letzte Sitzung lässt sich gezielt auswählen.'
+                if ($state.Result.Legacy) { $view.ProfileInfo.Text += " $($state.Result.Legacy) ältere Einträge bleiben im bisherigen Journal." }
+                $state.Items | Where-Object { $_.CanUndo -or $_.State -eq 'Missing' }
+            }
+            default { $view.ProfileInfo.Text = $definition.descriptionDE; foreach ($id in $definition.tweaks) { $state.Index[$id] } }
+        }
+        $rows = if ($query) { $source | Where-Object { $_.SearchText.IndexOf($query,[StringComparison]::OrdinalIgnoreCase) -ge 0 } } else { $source }
+        $state.Filtered = @($rows | Where-Object { $_ })
+        $open = @($state.Filtered | Where-Object CanApply).Count
+        $view.ChooseProfile.IsEnabled = ($null -ne $definition -and $open -gt 0)
+        $view.LastSession.Visibility = if ($key -eq 'history') { 'Visible' } else { 'Collapsed' }
+        $view.LastSession.IsEnabled = $state.Result.Batch.Success -and $state.Result.Batch.Count -gt 0
+        if ($key -eq 'history' -and -not $state.Result.Batch.Success) { $view.ProfileInfo.Text=$state.Result.Batch.Error }
+        $view['Count'].Text = "$($state.Filtered.Count) Einträge · $open bereit"
+        $view.Entries.ItemsSource = $state.Filtered
+        if ($state.Filtered.Count) { $view.Entries.SelectedIndex = 0 }
+        Update-TGFDetails
+    }
+    function Set-TGFMark {
+        param($Row,[switch]$AddOnly)
+        if (-not $Row -or (-not $Row.CanApply -and -not $Row.CanUndo)) { return }
+        if ($state.Pick.Contains($Row.Id)) {
+            if (-not $AddOnly) { $state.Pick.Remove($Row.Id); $Row.Mark = '' }
+            return
+        }
+        if ($state.Pick.Count -and $state.Undo -ne $Row.CanUndo) { throw 'Anwenden und Rücknahme getrennt auswählen.' }
+        foreach ($picked in $state.Pick.Values) {
+            foreach ($target in $Row.Targets) {
+                if ($target -in $picked.Targets) { throw "Gleiches Ziel wie $($picked.Id). Bitte einen der beiden Einträge wählen." }
+            }
+        }
+        $state.Undo = $Row.CanUndo
+        $state.Pick[$Row.Id] = $Row
+        $Row.Mark = '✓'
+    }
+    function Switch-TGFMark {
+        try {
+            Set-TGFMark $view.Entries.SelectedItem
+            if ($view.Profiles.SelectedItem.Tag -eq 'chosen') { Update-TGFEntries }
+            else { $view.Entries.Items.Refresh(); Update-TGFSelectionInfo }
+        } catch { $view.Foot.Text = $_.Exception.Message }
+    }
+    function Clear-TGFMarks {
+        foreach ($item in $state.Pick.Values) { $item.Mark = '' }
+        $state.Pick.Clear()
+        $state.Undo = $false
+        Update-TGFEntries
+    }
+    function Start-TGFScan {
+        if ($state.Worker) { return }
+        foreach ($key in 'Reload','Import','SaveChoice','Review','Toggle','ChooseProfile','Clear','Search','Profiles','Entries') { $view[$key].IsEnabled = $false }
+        $view.Summary.Text = 'Prüfe Windows…'
+        $state.Worker = [PowerShell]::Create()
+        $null = $state.Worker.AddScript({
+            param($root,$shared)
+            $ErrorActionPreference = 'Stop'
+            . (Join-Path $root 'core\TweakEngine.ps1') -ReadOnly
+            . (Join-Path $root 'core\Planner.ps1')
+            $info = Get-TGFSystemInfo
+            $catalog = @(Get-TGFTweakCatalog)
+            $compat = Get-TGFSystemCompatibility
+            $activeIds = @(Get-TGFAppliedTweaks) + @(Get-TGFRecoveryIds)
+            $rows = @(Get-TGFPlanRows -Catalog $catalog -Compatibility $compat -ActiveIds $activeIds)
+            $shared.Result = @{ Rows = $rows; Info = $info; Checked = $compat.Success; Batch = Get-TGFLastSession -JournalPath $script:Config.JournalPath; Legacy = @(Get-TGFAppliedTweaks -Legacy).Count }
+        }).AddArgument($src).AddArgument($state)
+        $state.Handle = $state.Worker.BeginInvoke()
+        $timer.Start()
+    }
+    $timer = [Windows.Threading.DispatcherTimer]::new()
+    $timer.Interval = [TimeSpan]::FromMilliseconds(150)
+    $timer.Add_Tick({
+        if (-not $state.Handle.IsCompleted) { return }
+        $timer.Stop()
+        try {
+            $null = $state.Worker.EndInvoke($state.Handle)
+            $info = $state.Result.Info
+            $state.Items = @($state.Result.Rows)
+            if (-not $state.Items.Count) { throw 'Keine Katalogdaten erhalten.' }
+            $state.Pick.Clear()
+            $state.Undo = $false
+            $state.Index = @{}
+            foreach ($row in $state.Items) { $state.Index[$row.Id] = $row }
+            $view.SystemName.Text = "$($info.OSName) · Build $($info.OSBuild)"
+            $view.Hardware.Text = "$($info.CPU)  ·  $($info.GPU)  ·  $($info.RAM) GB RAM"
+            $view.Hardware.ToolTip = $view.Hardware.Text
+            $view.Summary.Text = "$($state.Items.Count) Einträge   ·   $(@($state.Items | Where-Object CanApply).Count) bereit"
+            $view.Profiles.IsEnabled = $true
+            $view.Import.IsEnabled = $true
+            $view.Search.IsEnabled = $true
+            $view.Entries.IsEnabled = $true
+            if ($view.Profiles.SelectedIndex -lt 0) { $view.Profiles.SelectedIndex = 4 }
+            else { Update-TGFEntries }
+            if ($SharedProfile -and !$state.SharedLoaded) {
+                $state.SharedLoaded=$true
+                $inbox=Join-Path $env:LOCALAPPDATA 'TGF5\profile-inbox'
+                $file=Get-Item -LiteralPath (Join-Path $inbox ($SharedProfile+'.json')) -ErrorAction Stop
+                if($file.Length -gt 1MB -or $file.PSIsContainer -or ($file.Attributes -band [IO.FileAttributes]::ReparsePoint) -or ($file.Directory.Attributes -band [IO.FileAttributes]::ReparsePoint)){throw 'Ungültige lokale Profilübergabe.'}
+                $received=Read-TGFSelectionProfile -Json ([IO.File]::ReadAllText($file.FullName)) -Index $state.Index
+                if(@($received.tweaks|Where-Object {$state.Index[$_].Tweak.Quality.Blocked}).Count){throw 'Profil enthält gesperrte Einstellungen.'}
+                $state.Profiles['imported']=$received
+                $state.ImportedItem=[Windows.Controls.ListBoxItem]::new()
+                $state.ImportedItem.Tag='imported'
+                $state.ImportedItem.Content='Online-Profil'
+                $null=$view.Profiles.Items.Add($state.ImportedItem)
+                $view.Profiles.SelectedItem=$state.ImportedItem
+                $view.Profiles.ScrollIntoView($state.ImportedItem)
+                Update-TGFEntries
+                $view.Foot.Text='Online-Profil geöffnet. Noch nichts übernommen. Wähle die passenden Einstellungen aus.'
+                Remove-Item -LiteralPath $file.FullName -ErrorAction Stop
+            }
+            if (-not $state.Result.Checked) { $view.Foot.Text = 'Kompatibilitätsprüfung fehlgeschlagen. Keine Änderungen verfügbar.' }
+            if ($SelfTest) {
+                $view.Reload.IsEnabled = $true
+                $view.Profiles.SelectedIndex = 0
+                $view.Search.Text = 'TGF-MOU-002'
+                if ($state.Filtered.Count -ne 1 -or $view.Entries.SelectedItem.Id -ne 'TGF-MOU-002') { throw 'Katalogsuche fehlgeschlagen.' }
+                $view.Search.Clear()
+                $candidate = $state.Items | Where-Object CanApply | Select-Object -First 1
+                if ($candidate) {
+                    $view.Entries.SelectedItem = $candidate
+                    $view.Toggle.RaiseEvent([Windows.RoutedEventArgs]::new([Windows.Controls.Button]::ClickEvent))
+                    if ($state.Pick.Count -ne 1) { throw 'Markierung fehlgeschlagen.' }
+                    $view.Clear.RaiseEvent([Windows.RoutedEventArgs]::new([Windows.Controls.Button]::ClickEvent))
+                    if ($state.Pick.Count) { throw 'Abwahl fehlgeschlagen.' }
+                }
+                $view.Profiles.SelectedIndex = 1
+                if ($state.Filtered.Count -lt 1 -or $state.Filtered.Count -ne @($state.Items | Where-Object Id -match '^TGF-(52|PLUS)-').Count) { throw 'New catalog group not available.' }
+                $view.Profiles.SelectedIndex = 2
+                if (@($state.Filtered | Where-Object Id -like 'TGF-PLAY-*').Count -ne 8) { throw 'Gaming-Einträge fehlen.' }
+                $view.Profiles.SelectedIndex = 3
+                if ($state.Filtered.Count -ne 15 -or $view.Detail.Text -notmatch 'https://learn.microsoft.com/') { throw 'Fundstücke oder Quellen fehlen.' }
+                $view.Profiles.SelectedIndex = 4
+                if($state.Filtered.Count -ne 9){throw 'Neue Einzeloptionen fehlen.'}
+                $view.Profiles.SelectedIndex = 5
+                if($view.Profiles.SelectedItem.Tag -ne 'windows50' -or $state.Filtered.Count -ne 12){throw 'Windows- und Browseroptionen fehlen.'}
+                $state.Tests = $true
+                $window.Close()
+            }
+        } catch {
+            $state.Exception = $_.Exception.Message
+            $view.Summary.Text = 'Prüfung fehlgeschlagen'
+            $view.Foot.Text = $state.Exception
+            if ($SelfTest) { $window.Close() }
+        } finally {
+            $state.Worker.Dispose()
+            $state.Worker = $null
+            $view.Reload.IsEnabled = $true
+        }
+    })
+    $view.Search.Add_TextChanged({ Update-TGFEntries })
+    $view.Profiles.Add_SelectionChanged({ $view.Search.Clear(); Update-TGFEntries })
+    $view.Entries.Add_SelectionChanged({ Update-TGFDetails })
+    $view.Entries.Add_MouseDoubleClick({ param($sender,$eventArgs)
+        if ([Windows.Controls.ItemsControl]::ContainerFromElement($sender,$eventArgs.OriginalSource) -is [Windows.Controls.DataGridRow]) { Switch-TGFMark }
+    })
+    $view.Entries.Add_PreviewKeyDown({ param($sender,$eventArgs)
+        if ($eventArgs.Key -eq 'Space') { $eventArgs.Handled = $true; Switch-TGFMark }
+    })
+    $view.Toggle.Add_Click({ Switch-TGFMark })
+    $view.Clear.Add_Click({ Clear-TGFMarks })
+    $view.Reload.Add_Click({
+        if ($state.Pick.Count -and [Windows.MessageBox]::Show('Die erneute Prüfung leert die Auswahl. Fortfahren?', 'Neu prüfen', 'YesNo', 'Question','No') -ne 'Yes') { return }
+        Start-TGFScan
+    })
+    $view.ChooseProfile.Add_Click({
+        try {
+            foreach ($entry in $state.Filtered) { if ($entry.CanApply) { Set-TGFMark $entry -AddOnly } }
+            $view.Entries.Items.Refresh()
+            Update-TGFSelectionInfo
+        } catch {
+            $view.Entries.Items.Refresh()
+            Update-TGFSelectionInfo
+            $view.Foot.Text = $_.Exception.Message
+        }
+    })
+    $view.LastSession.Add_Click({
+        try {
+            $batch=$state.Result.Batch
+            if (-not $batch.Success -or -not $batch.Count) { throw 'Keine wiederherstellbare letzte Sitzung.' }
+            $rows=@(foreach ($id in $batch.Ids) {
+                if (-not $state.Index.ContainsKey($id) -or -not $state.Index[$id].CanUndo) {
+                    throw "Keine automatische Rücknahme für $id. Einträge einzeln prüfen."
+                }
+                $state.Index[$id]
+            })
+            Clear-TGFMarks
+            foreach ($row in $rows) { Set-TGFMark $row -AddOnly }
+            $view.Profiles.SelectedItem = $view.Profiles.Items | Where-Object Tag -eq 'chosen' | Select-Object -First 1
+            Update-TGFEntries
+        } catch { Clear-TGFMarks; $view.Foot.Text = $_.Exception.Message }
+    })
+    $view.SaveChoice.Add_Click({
+        if ($state.Undo -or -not $state.Pick.Count) { return }
+        $dialog = [Microsoft.Win32.SaveFileDialog]::new()
+        $dialog.Filter='TGF-Profil (*.json)|*.json'
+        $dialog.FileName='Meine Auswahl.json'
+        if ($dialog.ShowDialog($window)) {
+            try {
+                $name = [IO.Path]::GetFileNameWithoutExtension($dialog.FileName)
+                if ($name.Length -gt 120) { throw 'Profilname zu lang.' }
+                [ordered]@{formatVersion=2; name=$name; tweaks=@($state.Pick.Keys)} |
+                    ConvertTo-Json -Depth 4 | Set-Content -LiteralPath $dialog.FileName -Encoding UTF8 -ErrorAction Stop
+                $view.Foot.Text = "Profil gespeichert · $name"
+            } catch { $view.Foot.Text = "Speichern fehlgeschlagen: $_" }
+        }
+    })
+    $view.Import.Add_Click({
+        $dialog = [Microsoft.Win32.OpenFileDialog]::new()
+        $dialog.Filter='TGF-Profil (*.json)|*.json'
+        if ($dialog.ShowDialog($window)) {
+            try {
+                $file = Get-Item -LiteralPath $dialog.FileName -ErrorAction Stop
+                if ($file.Length -gt 1MB) { throw 'Profildatei ist größer als 1 MiB.' }
+                $profile = Read-TGFSelectionProfile -Json (Get-Content -LiteralPath $file.FullName -Raw -Encoding UTF8 -ErrorAction Stop) -Index $state.Index
+                if ($state.Pick.Count -and [Windows.MessageBox]::Show("Auswahl leeren und Profil '$($profile.name)' ansehen?",'TGF-Profil','YesNo','Question','No') -ne 'Yes') { return }
+                Clear-TGFMarks
+                $state.Profiles['imported'] = $profile
+                if (-not $state.ImportedItem) {
+                    $state.ImportedItem = [Windows.Controls.ListBoxItem]::new()
+                    $state.ImportedItem.Tag='imported'
+                    $null = $view.Profiles.Items.Add($state.ImportedItem)
+                }
+                $state.ImportedItem.Content = 'Geöffnetes Profil'
+                $view.Profiles.SelectedItem=$state.ImportedItem
+                $view.Profiles.ScrollIntoView($state.ImportedItem)
+                $view.Search.Clear()
+                Update-TGFEntries
+            } catch { $view.Foot.Text="Öffnen fehlgeschlagen: $_" }
+        }
+    })
+    $view.ReviewLegacy.Add_Click({
+        $row=$view.Entries.SelectedItem
+        if(!$row.Tweak.Quality.Blocked -or $row.Id -cnotmatch '\ATGF-[A-Z0-9-]{1,100}\z'){return}
+        try{Start-Process -FilePath (Join-Path (Split-Path -Parent $src) 'TGF5.exe') -ArgumentList @('-ReviewTweak',$row.Id) -WindowStyle Hidden -ErrorAction Stop}
+        catch{$view.Foot.Text=$_.Exception.Message}
+    })
+    $view.OpenSettings.Add_Click({
+        if ($view.OpenSettings.Tag) {
+            try { Start-Process -FilePath $view.OpenSettings.Tag -ErrorAction Stop }
+            catch { $view.Foot.Text = 'Diese Einstellungsseite ist auf diesem PC nicht verfügbar.' }
+        }
+    })
+    $window.Add_PreviewKeyDown({
+        param($sender,$eventArgs)
+        if ($eventArgs.Key -eq 'F' -and [Windows.Input.Keyboard]::Modifiers -eq 'Control') {
+            $view.Profiles.SelectedIndex = 0
+            $null = $view.Search.Focus()
+            $view.Search.SelectAll()
+            $eventArgs.Handled = $true
+        } elseif ($eventArgs.Key -eq 'Escape' -and $view.Search.Text) {
+            $view.Search.Clear()
+            $eventArgs.Handled = $true
+        }
+    })
+    $view.Diagnostics.Add_Click({
+        try { . (Join-Path $src 'gui\DiagnosticsView.ps1'); Show-TGFDiagnosticsView -Owner $window }
+        catch { $view.Foot.Text = "Systemcheck: $_" }
+    })
+    $view.Benchmark.Add_Click({
+        try { . (Join-Path $src 'gui\BenchmarkView.ps1'); Show-TGFBenchmarkView -Owner $window }
+        catch { $view.Foot.Text = "Benchmark: $_" }
+    })
+    $view.FrameTimes.Add_Click({
+        try { . (Join-Path $src 'gui\FrameView.ps1'); Show-TGFFrameView -Owner $window }
+        catch { $view.Foot.Text = "Spielanalyse: $_" }
+    })
+    $view.OpenTools.Add_Click({
+        try { Start-Process -FilePath $launcher -ArgumentList '-Mode GUI' -WindowStyle Hidden -ErrorAction Stop }
+        catch { $view.Foot.Text = $_.Exception.Message }
+    })
+    $view.Review.Add_Click({
+        try {
+            $ids = @($state.Pick.Keys) -join ','
+            if ($ids.Length -gt 16000) { throw 'Bitte in kleineren Gruppen prüfen.' }
+            $flag = if ($state.Undo) { '-UndoSelection' } else { '-Selection' }
+            $process = Start-Process -FilePath $launcher -ArgumentList "$flag $ids" -WindowStyle Hidden -PassThru -ErrorAction Stop
+            $view.Review.IsEnabled = $false
+            $view.Reload.IsEnabled = $false
+            $view.Foot.Text = 'Warte auf die Bestätigung im zweiten Fenster…'
+            $state.Child = $process
+            $childTimer.Start()
+        } catch { $view.Foot.Text = $_.Exception.Message }
+    })
+    $childTimer = [Windows.Threading.DispatcherTimer]::new()
+    $childTimer.Interval = [TimeSpan]::FromMilliseconds(300)
+    $childTimer.Add_Tick({
+        if (-not $state.Child.HasExited) { return }
+        $childTimer.Stop()
+        $code = $state.Child.ExitCode
+        $state.Child.Dispose()
+        $state.Child = $null
+        $view.Reload.IsEnabled = $true
+        if ($code -eq 0 -or $code -eq 3) { Start-TGFScan }
+        else { Update-TGFSelectionInfo; $view.Foot.Text = 'Vorgang abgebrochen oder nicht verfügbar.' }
+    })
+    foreach ($key in $labels.Keys) {
+        $file = Join-Path $src "profiles\$key.json"
+        $state.Profiles[$key] = Get-Content -LiteralPath $file -Encoding UTF8 -Raw | ConvertFrom-Json
+    }
+    $labels['new'] = 'Desktop & Eingabe'
+    $labels['play'] = 'Gaming & Grafik'
+    $labels['extras'] = 'Neue Einzeloptionen'
+    $labels['windows50'] = 'Windows & Browser'
+    $labels['research'] = 'Windows-Fundstücke'
+    $labels['blocked'] = 'Gesperrte Aktionen'
+    $labels['aliases'] = 'Weitere Kennungen'
+    $labels['available'] = 'Auf diesem PC'
+    $labels['all'] = 'Gesamter Katalog'
+    $labels['chosen'] = 'Meine Auswahl'
+    $labels['history'] = 'Rücknahme'
+    $order = @('all','new','play','research','extras','windows50','available','chosen','history') + @($labels.Keys | Where-Object { $_ -notin 'all','new','play','research','extras','windows50','available','chosen','history','blocked','aliases' }) + @('blocked','aliases')
+    foreach ($key in $order) {
+        $item = [Windows.Controls.ListBoxItem]::new()
+        $item.Tag = $key
+        $item.Content = $labels[$key]
+        if ($key -eq 'GamingLight') { $item.Margin = '0,14,0,1' }
+        $null = $view.Profiles.Items.Add($item)
+    }
+    if ($SelfTest) {
+        $window.Opacity = 0
+        $window.ShowActivated = $false
+        $window.ShowInTaskbar = $false
+    }
+    $window.Add_Loaded({
+        try { Start-TGFScan }
+        catch { $state.Exception = $_.Exception.Message; $view.Foot.Text = $state.Exception; if ($SelfTest) { $window.Close() } }
+    })
+    $null = $window.ShowDialog()
+    $timer.Stop()
+    $childTimer.Stop()
+    if ($state.Worker) { $state.Worker.Stop(); $state.Worker.Dispose() }
+    if ($SelfTest) {
+        if (-not $state.Tests) { throw "Startcenter fehlgeschlagen. $($state.Exception)" }
+        "PASS: WPF dispatcher, $($state.Items.Count) catalog entries, $($state.Profiles.Count) profiles, search and selection"
+    }
+}

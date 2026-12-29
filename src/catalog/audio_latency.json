@@ -6,7 +6,7 @@
   "descriptionDE": "Audio-Latenz-Optimierungen für Gaming und Produktion",
   "tweaks": [
     {
-      "id": "TGF-AUD-001",
+      "id": "TGF-AUD-001-AUDIO-LATENCY",
       "name": "Set Audio Exclusive Mode Priority",
       "nameDE": "Audio Exclusive Mode Priority setzen",
       "description": "High priority for exclusive audio",
@@ -35,7 +35,7 @@
       "beginnerSafe": true
     },
     {
-      "id": "TGF-AUD-002",
+      "id": "TGF-AUD-002-AUDIO-LATENCY",
       "name": "Set Pro Audio Task Priority",
       "nameDE": "Pro Audio Task Priority setzen",
       "description": "DAW-level audio priority",
@@ -64,7 +64,7 @@
       "beginnerSafe": true
     },
     {
-      "id": "TGF-AUD-003",
+      "id": "TGF-AUD-003-AUDIO-LATENCY",
       "name": "Increase Audio DPC Latency Tolerance",
       "nameDE": "Audio DPC Latency Tolerance erhöhen",
       "description": "Reduce audio glitches",
@@ -93,7 +93,7 @@
       "beginnerSafe": true
     },
     {
-      "id": "TGF-AUD-004",
+      "id": "TGF-AUD-004-AUDIO-LATENCY",
       "name": "Disable Audio Enhancements Globally",
       "nameDE": "Audio Enhancements Global deaktivieren",
       "description": "No audio processing overhead",
@@ -121,7 +121,7 @@
       "beginnerSafe": true
     },
     {
-      "id": "TGF-AUD-005",
+      "id": "TGF-AUD-005-AUDIO-LATENCY",
       "name": "Set Audio Buffer to Minimum",
       "nameDE": "Audio Buffer auf Minimum setzen",
       "description": "Lowest possible buffer size",
@@ -149,7 +149,7 @@
       "beginnerSafe": false
     },
     {
-      "id": "TGF-AUD-006",
+      "id": "TGF-AUD-006-AUDIO-LATENCY",
       "name": "Disable Audio Ducking",
       "nameDE": "Audio Ducking deaktivieren",
       "description": "No volume reduction during calls",
@@ -177,11 +177,11 @@
       "beginnerSafe": true
     },
     {
-      "id": "TGF-AUD-007",
-      "name": "Stop Windows Audio Enhancement Services",
-      "nameDE": "Windows Audio Enhancement Services stoppen",
-      "description": "Disable APO effects processing",
-      "descriptionDE": "APO-Effektverarbeitung deaktivieren",
+      "id": "TGF-AUD-007-AUDIO-LATENCY",
+      "name": "Inspect audio effects for the active output device",
+      "nameDE": "Audioeffekte am Ausgabegerät prüfen",
+      "description": "Inspect audio effects for the active output device.",
+      "descriptionDE": "In den Soundeinstellungen das Ausgabegerät öffnen und die Audioverbesserungen für dieses Gerät prüfen.",
       "category": "audio_latency",
       "risk": "Fast",
       "recommendation": "Verify",
@@ -197,16 +197,16 @@
         "LTSC"
       ],
       "requiresReboot": true,
-      "applyCommand": "Stop-Service -Name 'AudioEndpointBuilder' -Force -EA SilentlyContinue; Restart-Service -Name 'Audiosrv' -Force -EA SilentlyContinue",
-      "undoCommand": "Restart-Service -Name 'AudioEndpointBuilder' -Force -EA SilentlyContinue; Restart-Service -Name 'Audiosrv' -Force -EA SilentlyContinue",
-      "probeCommand": "$true",
+      "applyCommand": "Write-Host 'In den Soundeinstellungen das Ausgabegerät öffnen und die Audioverbesserungen für dieses Gerät prüfen.'",
+      "undoCommand": "Write-Host 'Manual Windows setting'",
+      "probeCommand": "$false",
       "confidence": "Medium",
-      "why": "May break some audio",
-      "whyDE": "Kann Audio brechen",
+      "why": "Inspect audio effects for the active output device.",
+      "whyDE": "In den Soundeinstellungen das Ausgabegerät öffnen und die Audioverbesserungen für dieses Gerät prüfen.",
       "beginnerSafe": false
     },
     {
-      "id": "TGF-AUD-008",
+      "id": "TGF-AUD-008-AUDIO-LATENCY",
       "name": "Set Sample Rate to 48000Hz",
       "nameDE": "Sample Rate auf 48000Hz setzen",
       "description": "Standard game audio rate",
@@ -235,7 +235,7 @@
       "beginnerSafe": true
     },
     {
-      "id": "TGF-AUD-009",
+      "id": "TGF-AUD-009-AUDIO-LATENCY",
       "name": "Set Bit Depth to 24-bit",
       "nameDE": "Bit Depth auf 24-bit setzen",
       "description": "Higher audio quality",
@@ -264,7 +264,7 @@
       "beginnerSafe": true
     },
     {
-      "id": "TGF-AUD-010",
+      "id": "TGF-AUD-010-AUDIO-LATENCY",
       "name": "Disable Audio Service Recovery",
       "nameDE": "Audio Service Recovery deaktivieren",
       "description": "No automatic audio restart",

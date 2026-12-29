@@ -1,27 +1,41 @@
-# TGF Tuning Pack 5.0 - Main Launcher
-# Shows mode selection: Beginner, Pro, CLI
+﻿#Requires -Version 5.1
+# Keep parameters and the launcher's exit status intact, including non-interactive previews.
+param(
+    [ValidateSet("GUI", "CLI")]
+    [string]$Mode = "GUI",
 
-$ErrorActionPreference = "SilentlyContinue"
-$scriptRoot = Split-Path -Parent $MyInvocation.MyCommand.Definition
+    [ValidateSet("en", "de")]
+    [string]$Language = "de",
 
-# If running from EXE, find the src folder
-if (-not (Test-Path "$scriptRoot\src\launcher.ps1")) {
-    $scriptRoot = Split-Path -Parent $scriptRoot
-}
+    [string]$ApplyProfile,
+    [string]$Profile,
+    [Alias('DryRun')][switch]$Preview,
+    [switch]$CheckCatalog,
+    [switch]$Json,
+    [switch]$Inspect,
+    [switch]$SelfTest,
+    [string]$PlanPath,
+    [switch]$ApplyPlan,
+    [string]$ExpectedHash,
+    [switch]$DnsBenchmark,
+    [ValidateSet('A','AAAA')][string]$Record='A',
+    [switch]$Diagnostics,
+    [string]$NetworkTest,
+    [ValidateRange(5,40)][int]$Count = 10,
+    [ValidateSet('Before','After','Manual')][string]$Benchmark,
+    [ValidateSet(1,3,5)][int]$Runs = 1,
+    [ValidateRange(1,64)][int]$CpuWorkers = [Math]::Min(8,[Environment]::ProcessorCount),
+    [switch]$Warmup,
+    [switch]$Compare,
+    [ValidatePattern('^[a-zA-Z0-9_-]+(,[a-zA-Z0-9_-]+)*$')][string]$Selection,
+    [ValidatePattern('^[a-zA-Z0-9_-]+(,[a-zA-Z0-9_-]+)*$')][string]$UndoSelection,
 
-$launcherPath = Join-Path $scriptRoot "src\launcher.ps1"
+    [switch]$SkipDisclaimer,
 
-if (Test-Path $launcherPath) {
-    # Change to script directory and run launcher directly
-    Set-Location $scriptRoot
-    & $launcherPath
-} else {
-    Write-Host ""
-    Write-Host "  ERROR: TGF5 Launcher nicht gefunden!" -ForegroundColor Red
-    Write-Host "  Erwartet: $launcherPath" -ForegroundColor Yellow
-    Write-Host "  Script Root: $scriptRoot" -ForegroundColor Yellow
-    Write-Host ""
-    Write-Host "  Bitte stelle sicher, dass die EXE im TuningPack5-Ordner liegt." -ForegroundColor Gray
-    Write-Host ""
-    Read-Host "  Druecke Enter zum Beenden"
-}
+    [Alias('Guide')][switch]$BeginnerMode
+)
+
+$launcher = Join-Path $PSScriptRoot 'src\launcher.ps1'
+if (-not (Test-Path -LiteralPath $launcher -PathType Leaf)) { throw "Missing $launcher" }
+& $launcher @PSBoundParameters
+exit $LASTEXITCODE

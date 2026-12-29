@@ -1,0 +1,127 @@
+﻿<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ Title="TGF 5.0 · Einfach starten" Width="948" Height="706" MinWidth="700" MinHeight="525" WindowStartupLocation="CenterScreen" Background="#131218" Foreground="#F4F6FF" FontFamily="Segoe UI" FontSize="14" UseLayoutRounding="True" TextOptions.TextFormattingMode="Display">
+ <Window.Resources>
+  <Style TargetType="Button"><Setter Property="Foreground" Value="White"/><Setter Property="Background" Value="#262530"/><Setter Property="Padding" Value="16,11"/><Setter Property="Margin" Value="0,0,9,0"/><Setter Property="Cursor" Value="Hand"/><Setter Property="FontWeight" Value="SemiBold"/>
+   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button"><Border x:Name="Frame" Background="{TemplateBinding Background}" CornerRadius="10" BorderBrush="#3B3848" BorderThickness="1" Padding="{TemplateBinding Padding}"><ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center"/></Border>
+    <ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Frame" Property="BorderBrush" Value="#B79CF7"/></Trigger><Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Frame" Property="BorderBrush" Value="#52E2A3"/></Trigger><Trigger Property="IsEnabled" Value="False"><Setter TargetName="Frame" Property="Opacity" Value=".48"/></Trigger></ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter>
+  </Style>
+  <Style TargetType="ListBox">
+   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ListBox">
+    <ScrollViewer Focusable="False" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"><ItemsPresenter/></ScrollViewer>
+   </ControlTemplate></Setter.Value></Setter>
+  </Style>
+  <Style TargetType="ListBoxItem"><Setter Property="Margin" Value="2,3"/><Setter Property="Cursor" Value="Hand"/><Setter Property="HorizontalContentAlignment" Value="Stretch"/><Setter Property="Foreground" Value="White"/><Setter Property="Template"><Setter.Value>
+    <ControlTemplate TargetType="ListBoxItem"><Border x:Name="Frame" CornerRadius="10" Background="#201F29" BorderBrush="#3B3848" BorderThickness="1" Padding="16,11"><ContentPresenter/></Border>
+     <ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Frame" Property="BorderBrush" Value="#A994FF"/></Trigger><Trigger Property="IsSelected" Value="True"><Setter TargetName="Frame" Property="Background" Value="#352859"/><Setter TargetName="Frame" Property="BorderBrush" Value="#B39BFD"/></Trigger><Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Frame" Property="BorderBrush" Value="#58E3C0"/></Trigger></ControlTemplate.Triggers>
+    </ControlTemplate></Setter.Value></Setter></Style>
+  <Style TargetType="TextBlock"><Setter Property="TextWrapping" Value="Wrap"/><Setter Property="Foreground" Value="#DFE5F8"/></Style>
+  <Style x:Key="Small" TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}"><Setter Property="FontSize" Value="13"/><Setter Property="Foreground" Value="#C0CAE0"/><Setter Property="Margin" Value="0,5,0,0"/></Style>
+  <Style x:Key="Heading" TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}"><Setter Property="FontSize" Value="18"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="Foreground" Value="White"/></Style>
+ </Window.Resources>
+ <Grid Margin="30,22,30,21">
+  <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+  <StackPanel>
+   <DockPanel><TextBlock x:Name="Step" Foreground="#5CE4CB" FontSize="12" FontWeight="SemiBold" DockPanel.Dock="Right"/><TextBlock Text="TGF 5.0    /    EINFACH STARTEN" FontWeight="ExtraBold" FontSize="12" Foreground="#FF893E"/></DockPanel>
+   <ProgressBar x:Name="Progress" Margin="0,11,0,19" Height="4" Minimum="0" Maximum="5" BorderThickness="0" Foreground="#9474E9" Background="#2B3143"/>
+   <TextBlock x:Name="TitleText" FontSize="27" FontWeight="Bold" Foreground="White"/>
+   <TextBlock x:Name="Intro" Foreground="#CDCBD8" Margin="0,7,0,16"/>
+  </StackPanel>
+  <Grid x:Name="Pages" Grid.Row="1">
+   <ScrollViewer x:Name="Start" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+    <StackPanel Margin="0,3,0,5">
+     <Button x:Name="Stable" Background="#322653" Padding="22,18" Margin="0,0,0,12" HorizontalContentAlignment="Stretch">
+      <DockPanel><TextBlock DockPanel.Dock="Right" FontSize="22" Foreground="#D2C0FF" Text="→" VerticalAlignment="Center"/>
+       <StackPanel><TextBlock Text="Einstellungen nach Ziel auswählen" Style="{StaticResource Heading}"/><TextBlock Text="Alltag, Spiele oder Arbeit. Bei Abstürzen zuerst den Prüfweg unten nutzen." Style="{StaticResource Small}"/></StackPanel></DockPanel>
+     </Button>
+     <Button x:Name="Unsure" Background="#192E34" Padding="22,18" Margin="0,0,0,12" HorizontalContentAlignment="Stretch">
+      <DockPanel><TextBlock DockPanel.Dock="Right" FontSize="22" Foreground="#52E2A3" Text="→" VerticalAlignment="Center"/>
+       <StackPanel><TextBlock Text="Er stürzt ab, hängt oder ich bin unsicher" Style="{StaticResource Heading}"/><TextBlock Text="Ich möchte zuerst prüfen, was los ist. Dieser Weg ändert nichts." Style="{StaticResource Small}"/></StackPanel></DockPanel>
+     </Button>
+     <Button x:Name="NetworkStart" Background="#262D41" Padding="22,18" Margin="0,0,0,12" HorizontalContentAlignment="Stretch">
+      <DockPanel><TextBlock DockPanel.Dock="Right" FontSize="22" Foreground="#B4C3DD" Text="→" VerticalAlignment="Center"/>
+       <StackPanel><TextBlock Text="Internet oder DNS prüfen" Style="{StaticResource Heading}"/><TextBlock Text="Latenz und Namensauflösung schrittweise untersuchen. Es wird nichts automatisch gemessen." Style="{StaticResource Small}"/></StackPanel></DockPanel>
+     </Button>
+     <Button x:Name="History" Background="#201F29" Padding="22,18" Margin="0,0,0,12" HorizontalContentAlignment="Stretch">
+      <DockPanel><TextBlock DockPanel.Dock="Right" FontSize="22" Foreground="#B4C3DD" Text="↶" VerticalAlignment="Center"/>
+       <StackPanel><TextBlock Text="Eine Änderung rückgängig machen" Style="{StaticResource Heading}"/><TextBlock Text="Ich möchte zu einem früheren Zustand aus diesem Assistenten zurück." Style="{StaticResource Small}"/></StackPanel></DockPanel>
+     </Button>
+    </StackPanel>
+   </ScrollViewer>
+   <ScrollViewer x:Name="Problem" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+    <StackPanel>
+     <TextBlock Style="{StaticResource Heading}" Text="1   Sichere deine offenen Dokumente."/>
+     <TextBlock Style="{StaticResource Small}" Text="Notiere den Zeitpunkt des letzten Absturzes. Lass Spiele, Belastungstests und neue Tuning-Einstellungen vorerst aus."/>
+     <TextBlock Style="{StaticResource Heading}" Margin="0,21,0,0" Text="2   Schau nach, was Windows aufgezeichnet hat."/>
+     <TextBlock Style="{StaticResource Small}" Text="Öffne den Stabilitätscheck und wähle „Ereignisse lesen“. Suche nach Einträgen rund um die notierte Uhrzeit."/>
+     <Button x:Name="Stability" Background="#226054" Content="Stabilitätscheck öffnen  ↗" HorizontalAlignment="Left" Margin="0,12,0,18"/>
+     <TextBlock Style="{StaticResource Heading}" Text="3   Vergleiche Datum und Fehlerdetails."/>
+     <TextBlock Style="{StaticResource Small}" Text="Im Zuverlässigkeitsverlauf kannst du den betroffenen Tag auswählen. Ein Eintrag zur gleichen Zeit beweist noch keine Ursache."/>
+     <Button x:Name="Monitor" Content="Zuverlässigkeitsverlauf öffnen  ↗" HorizontalAlignment="Left" Margin="0,12,0,5"/>
+     <Button x:Name="ProblemNetwork" Content="Internet und DNS ohne Last prüfen  →" HorizontalAlignment="Left" Margin="0,10,0,5"/>
+    </StackPanel>
+   </ScrollViewer>
+   <ScrollViewer x:Name="NetworkHelp" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+    <StackPanel>
+     <TextBlock Style="{StaticResource Heading}" Text="1   Zuerst den Ausgangszustand erfassen"/>
+     <TextBlock Style="{StaticResource Small}" Text="Im Netzwerklabor kannst du ein Ziel eingeben und die Ruhe-Latenz prüfen. Ein Test zu deinem Router beantwortet eine andere Frage als ein Test ins Internet."/>
+     <Button x:Name="OpenNetwork" Background="#226054" Content="Netzwerklabor öffnen  ↗" HorizontalAlignment="Left" Margin="0,12,0,18"/>
+     <TextBlock Style="{StaticResource Heading}" Text="2   DNS-Antworten vergleichen"/>
+     <TextBlock Style="{StaticResource Small}" Text="Der DNS-Benchmark vergleicht deinen eingetragenen DNS mit weiteren Anbietern. Erst nach Klick auf „Vergleich starten“ werden Anfragen versendet."/>
+     <Button x:Name="OpenDns" Content="DNS-Benchmark öffnen  ↗" HorizontalAlignment="Left" Margin="0,12,0,18"/>
+     <Border Background="#31263F" CornerRadius="10" Padding="15"><StackPanel>
+      <TextBlock Text="Vor einer Änderung" FontWeight="SemiBold" Foreground="White"/>
+      <TextBlock Text="Messergebnisse speichern und Einstellungen zunächst beibehalten. Bei einem instabilen PC keine Spiele, Durchsatz- oder Belastungstests starten. DNS-Anfragen und Pings verlassen je nach Ziel deinen PC." Style="{StaticResource Small}"/>
+     </StackPanel></Border>
+    </StackPanel>
+   </ScrollViewer>
+   <DockPanel x:Name="Goals">
+    <ComboBox x:Name="GoalFilter" SelectedIndex="0" DockPanel.Dock="Top" HorizontalAlignment="Left" MinWidth="260" Padding="10,6" Margin="0,0,0,8" AutomationProperties.Name="Ziele filtern">
+     <ComboBoxItem Content="Alle Ziele"/><ComboBoxItem Content="Alltag und Privatsphäre"/><ComboBoxItem Content="Spiele, Aufnahmen und Anrufe"/><ComboBoxItem Content="Dateien und Maus"/><ComboBoxItem Content="Fenster und Bildschirme"/>
+    </ComboBox>
+    <TextBlock x:Name="GoalTip" DockPanel.Dock="Bottom" Margin="0,9,0,2" Foreground="#ABEDD9"/>
+    <ListBox x:Name="GoalList" Background="Transparent" BorderThickness="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.VerticalScrollBarVisibility="Auto" AutomationProperties.Name="Ziel auswählen">
+     <ListBox.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="2"/></ItemsPanelTemplate></ListBox.ItemsPanel>
+     <ListBox.ItemTemplate><DataTemplate><StackPanel>
+      <TextBlock Text="{Binding nameDE}" Foreground="White" FontSize="16" FontWeight="SemiBold"/>
+      <TextBlock Text="{Binding goalDE}" Style="{StaticResource Small}"/>
+     </StackPanel></DataTemplate></ListBox.ItemTemplate>
+    </ListBox>
+   </DockPanel>
+   <DockPanel x:Name="HistoryPage"><TextBlock DockPanel.Dock="Top" Text="Neueste zuerst. Wähle den Durchgang. TGF prüft dann die vorhandenen Sicherungen, bevor du einzelne Werte zurücknehmen kannst." Margin="0,0,0,10"/>
+    <ListBox x:Name="Batches" DisplayMemberPath="Label" Background="Transparent" BorderThickness="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled" AutomationProperties.Name="Frühere Änderungen"/>
+   </DockPanel>
+   <DockPanel x:Name="Choose">
+    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,9">
+     <Button x:Name="All" Content="Alle verfügbaren" Padding="12,7"/><Button x:Name="None" Content="Keine" Padding="12,7"/>
+    </StackPanel>
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"><StackPanel x:Name="Changes"/></ScrollViewer>
+   </DockPanel>
+   <ScrollViewer x:Name="Review" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+    <StackPanel>
+     <Border Padding="18" CornerRadius="11" Background="#201F29"><TextBlock x:Name="Summary" FontSize="16" LineHeight="28" Foreground="#C5FBEF"/></Border>
+     <Expander Header="Technische Details" Margin="0,15,0,12" Foreground="#E0DBFA">
+      <TextBlock x:Name="Detail" Style="{StaticResource Small}"/>
+     </Expander>
+     <TextBlock Text="TGF sichert die ausgewählten Benutzerwerte vor dem Ändern. Die Sicherung ist kein vollständiges Backup. Einige Optionen werden erst nach erneuter Anmeldung sichtbar." Margin="0,8,0,15"/>
+     <CheckBox x:Name="Confirm" FontSize="15" FontWeight="SemiBold" Foreground="White" VerticalContentAlignment="Center" Margin="0,5"/>
+    </StackPanel>
+   </ScrollViewer>
+   <ScrollViewer x:Name="Finish" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+    <StackPanel><Border CornerRadius="11" Background="#201F29" Padding="18"><TextBlock x:Name="Outcome" FontSize="16" LineHeight="27"/></Border>
+     <WrapPanel Margin="0,19,0,0"><Button x:Name="Revert" Content="Rücknahme öffnen"/><Button x:Name="Again" Content="Anderes Ziel wählen"/></WrapPanel>
+    </StackPanel>
+   </ScrollViewer>
+  </Grid>
+  <Grid Grid.Row="2" Margin="0,13,0,13">
+   <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+   <ProgressBar x:Name="Busy" Height="4" IsIndeterminate="True" Visibility="Collapsed" Foreground="#54DCC2" Background="#292C40" Margin="0,0,0,8"/>
+   <TextBlock Grid.Row="1" x:Name="Status" TextWrapping="Wrap" Foreground="#C9C0ED" FontSize="13"/>
+  </Grid>
+  <DockPanel Grid.Row="3" x:Name="Footer" LastChildFill="False">
+   <Button x:Name="Cancel" Content="Schließen" DockPanel.Dock="Left" Background="#1D2232"/>
+   <Button x:Name="Back" Content="← Zurück" DockPanel.Dock="Left"/>
+   <Button x:Name="Next" DockPanel.Dock="Right" Background="#6845C7" Margin="0" Content="Weiter →"/>
+   <Button x:Name="Save" DockPanel.Dock="Right" Content="Plan speichern"/>
+  </DockPanel>
+ </Grid>
+</Window>

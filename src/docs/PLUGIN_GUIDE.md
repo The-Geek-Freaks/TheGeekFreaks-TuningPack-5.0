@@ -1,5 +1,10 @@
 ﻿# [+] TGF TUNING PACK 5.0 - PLUGIN DEVELOPER GUIDE
-## 🇬🇧 ENGLISH | 🇩🇪 DEUTSCH
+### Plugin installation and execution
+
+Store installation requires an HTTPS download URL and valid Authenticode signatures on every PowerShell script in the package. Packages are installed disabled. Existing plugin directories are preserved, including when `-Force` is supplied. A missing or stale store URL produces an installation error.
+
+Enable a plugin first, inspect its contents and publisher, then load it with `Import-TGFPlugin -PluginId <id> -ConfirmExecution`. For a local unsigned development plugin, use `-AllowUnsignedLocal` as well. This switch is your explicit decision to run the local code. A modified or otherwise invalid signature cannot be overridden. Plugins run with the permissions of TGF5 and are not sandboxed. Restarting TGF5 requires consent again. Changes to the main script after loading require another load.
+# 🇬🇧 ENGLISH | 🇩🇪 DEUTSCH
 
 ---
 
@@ -224,7 +229,7 @@ Export-ModuleMember -Function Initialize-Plugin, Invoke-PluginAction, Get-Plugin
 . "C:\TGF5\src\plugins\PluginManager.ps1"
 
 # 2. Load your plugin
-$plugin = Import-TGFPlugin -Path "C:\Path\To\MyAwesomePlugin"
+$plugin = Import-TGFPlugin -PluginId "my-awesome-plugin" -ConfirmExecution -AllowUnsignedLocal
 
 # 3. Test initialization
 Initialize-Plugin

@@ -6,7 +6,7 @@
   "descriptionDE": "Windows 11 spezifische Optimierungen und Fixes",
   "tweaks": [
     {
-      "id": "TGF-W11-001",
+      "id": "TGF-W11-001-WIN11-SPECIFIC",
       "name": "Restore Windows 10 Context Menu",
       "nameDE": "Windows 10 Kontextmenü wiederherstellen",
       "description": "Show classic context menu without 'Show more options'",
@@ -26,7 +26,7 @@
       "beginnerSafe": true
     },
     {
-      "id": "TGF-W11-002",
+      "id": "TGF-W11-002-WIN11-SPECIFIC",
       "name": "Restore Windows 10 File Explorer",
       "nameDE": "Windows 10 Datei-Explorer wiederherstellen",
       "description": "Use Windows 10 style Explorer with ribbon",
@@ -48,7 +48,7 @@
       "beginnerSafe": false
     },
     {
-      "id": "TGF-W11-003",
+      "id": "TGF-W11-003-WIN11-SPECIFIC",
       "name": "Move Taskbar to Left",
       "nameDE": "Taskleiste nach Links verschieben",
       "description": "Align taskbar icons to left like Windows 10",
@@ -68,7 +68,7 @@
       "beginnerSafe": true
     },
     {
-      "id": "TGF-W11-004",
+      "id": "TGF-W11-004-WIN11-SPECIFIC",
       "name": "Disable Widgets",
       "nameDE": "Widgets deaktivieren",
       "description": "Remove Widgets from taskbar and disable service",
@@ -88,7 +88,7 @@
       "beginnerSafe": true
     },
     {
-      "id": "TGF-W11-005",
+      "id": "TGF-W11-005-WIN11-SPECIFIC",
       "name": "Disable Chat Icon",
       "nameDE": "Chat-Symbol deaktivieren",
       "description": "Remove Teams Chat from taskbar",
@@ -108,7 +108,7 @@
       "beginnerSafe": true
     },
     {
-      "id": "TGF-W11-006",
+      "id": "TGF-W11-006-WIN11-SPECIFIC",
       "name": "Disable Search Highlights",
       "nameDE": "Such-Highlights deaktivieren",
       "description": "Remove Bing content from Start search",
@@ -128,7 +128,7 @@
       "beginnerSafe": true
     },
     {
-      "id": "TGF-W11-007",
+      "id": "TGF-W11-007-WIN11-SPECIFIC",
       "name": "Disable Copilot",
       "nameDE": "Copilot deaktivieren",
       "description": "Remove Copilot button and disable feature",
@@ -148,7 +148,7 @@
       "beginnerSafe": true
     },
     {
-      "id": "TGF-W11-008",
+      "id": "TGF-W11-008-WIN11-SPECIFIC",
       "name": "Show Seconds in Taskbar Clock",
       "nameDE": "Sekunden in Taskleisten-Uhr anzeigen",
       "description": "Display seconds in system tray clock",
@@ -168,7 +168,7 @@
       "beginnerSafe": true
     },
     {
-      "id": "TGF-W11-009",
+      "id": "TGF-W11-009-WIN11-SPECIFIC",
       "name": "Disable Snap Layouts Flyout",
       "nameDE": "Snap Layouts Flyout deaktivieren",
       "description": "Disable hover popup on maximize button",
@@ -188,7 +188,7 @@
       "beginnerSafe": true
     },
     {
-      "id": "TGF-W11-010",
+      "id": "TGF-W11-010-WIN11-SPECIFIC",
       "name": "Disable VBS (Virtualization-Based Security)",
       "nameDE": "VBS (Virtualisierungsbasierte Sicherheit) deaktivieren",
       "description": "Disable VBS for better gaming performance",
@@ -208,7 +208,7 @@
       "beginnerSafe": false
     },
     {
-      "id": "TGF-W11-011",
+      "id": "TGF-W11-011-WIN11-SPECIFIC",
       "name": "Disable Recall AI Feature",
       "nameDE": "Recall KI-Feature deaktivieren",
       "description": "Disable Windows Recall screenshot feature",
@@ -228,7 +228,7 @@
       "beginnerSafe": true
     },
     {
-      "id": "TGF-W11-012",
+      "id": "TGF-W11-012-WIN11-SPECIFIC",
       "name": "Disable Suggested Actions",
       "nameDE": "Vorgeschlagene Aktionen deaktivieren",
       "description": "Disable clipboard suggested actions popup",
@@ -248,27 +248,35 @@
       "beginnerSafe": true
     },
     {
-      "id": "TGF-W11-013",
+      "id": "TGF-W11-013-WIN11-SPECIFIC",
       "name": "Enable End Task in Taskbar",
       "nameDE": "Task beenden in Taskleiste aktivieren",
       "description": "Add End Task option to taskbar right-click",
-      "descriptionDE": "Task beenden Option zu Taskleisten-Rechtsklick hinzufügen",
+      "descriptionDE": "Ergänzt „Task beenden“ im Kontextmenü der Taskleiste. Das Beenden kann ungespeicherte Daten verwerfen.",
       "category": "win11",
       "risk": "Safe",
       "recommendation": "Recommended",
-      "tags": ["win11", "taskbar", "endtask"],
-      "scope": ["W11"],
+      "tags": [
+        "win11",
+        "taskbar",
+        "endtask"
+      ],
+      "scope": [
+        "W11"
+      ],
       "requiresReboot": false,
-      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced\\TaskbarDeveloperSettings' -Name 'TaskbarEndTask' -Value 1 -Type DWord -Force -EA SilentlyContinue",
-      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced\\TaskbarDeveloperSettings' -Name 'TaskbarEndTask' -Value 0 -Type DWord -Force -EA SilentlyContinue",
-      "probeCommand": "$true",
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced\\TaskbarDeveloperSettings' -Name 'TaskbarEndTask' -Value 1 -Type DWord -Force",
+      "undoCommand": "Invoke-TGFRegistryChange -Id $Tweak.Id -Plan @(Get-TGFRegistryPlan $Tweak.ApplyCommand) -Undo",
+      "probeCommand": "(Get-ItemProperty -LiteralPath 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced\\TaskbarDeveloperSettings' -Name 'TaskbarEndTask' -ErrorAction SilentlyContinue).TaskbarEndTask -eq 1",
       "confidence": "High",
       "why": "Quick way to kill unresponsive apps",
       "whyDE": "Schneller Weg um nicht reagierende Apps zu beenden",
-      "beginnerSafe": true
+      "beginnerSafe": true,
+      "minBuild": 22631,
+      "source": "https://learn.microsoft.com/en-us/windows/advanced-settings/"
     },
     {
-      "id": "TGF-W11-014",
+      "id": "TGF-W11-014-WIN11-SPECIFIC",
       "name": "Disable Start Menu Recommendations",
       "nameDE": "Startmenü-Empfehlungen deaktivieren",
       "description": "Remove app recommendations from Start",
@@ -288,7 +296,7 @@
       "beginnerSafe": true
     },
     {
-      "id": "TGF-W11-015",
+      "id": "TGF-W11-015-WIN11-SPECIFIC",
       "name": "Show More Pins in Start Menu",
       "nameDE": "Mehr Pins im Startmenü anzeigen",
       "description": "Show more pinned apps, fewer recommendations",

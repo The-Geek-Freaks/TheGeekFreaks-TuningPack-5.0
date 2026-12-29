@@ -1,0 +1,31 @@
+{
+  "id": "FileStudio",
+  "name": "File management",
+  "nameDE": "Dateien & Medien",
+  "description": "Show file extensions and folder merge prompts, restore visibility of empty card readers and file type indicators.",
+  "descriptionDE": "Zeigt Dateiendungen, Dateitypsymbole, leere Kartenleser und Zusammenführungshinweise. Markiert komprimierte und verschlüsselte Dateien farbig.",
+  "category": "desktop",
+  "riskLevel": "Safe",
+  "targetAudience": "beginner",
+  "estimatedTime": "< 1 min",
+  "requiresReboot": false,
+  "author": "TheGeekFreaks",
+  "version": "5.0.0",
+  "tweaks": [
+    "TGF-52-TYPES",
+    "TGF-52-DRIVES",
+    "TGF-52-MERGE",
+    "TGF-52-COMPRESS",
+    "TGF-EXP-001-REGISTRY-EXPLORER",
+    "TGF-DESK-STATUS"
+  ],
+  "excludedTweaks": [],
+  "preApplyChecks": [
+    "isAdmin"
+  ],
+  "postApplyActions": [],
+  "tags": [
+    "desktop",
+    "filestudio"
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "format": "tgf-setup-v1",
+  "name": "Dateien und virtuelle Desktops",
+  "packages": [],
+  "tweaks": [
+    "TGF-DEB-011",
+    "TGF-52-MERGE",
+    "TGF-DESK-SELECT",
+    "TGF-EXP-020",
+    "TGF-52-VTASK",
+    "TGF-52-VALT",
+    "TGF-52-BADGES",
+    "TGF-EXP-001-EXPLORER-SHELL",
+    "TGF-DESK-RECENT",
+    "TGF-NOT-003"
+  ],
+  "features": [],
+  "removeApps": [],
+  "updates": null
+}

@@ -1,0 +1,648 @@
+{
+  "category": "desktop_52",
+  "categoryName": "desktop_52",
+  "categoryNameDE": "Desktop und Eingabe",
+  "tweaks": [
+    {
+      "id": "TGF-52-TYPES",
+      "name": "Show file-type icons on thumbnails",
+      "nameDE": "Dateityp auf Miniaturansichten anzeigen",
+      "description": "Show file-type icons on thumbnails. Applies to the current account.",
+      "descriptionDE": "Blendet bei Vorschaubildern das Symbol der zugeordneten App ein. Gilt für das aktuelle Konto.",
+      "category": "explorer",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "minBuild": 17763,
+      "tags": [
+        "5.0",
+        "explorer",
+        "files",
+        "creator"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'ShowTypeOverlay' -Value 1 -Type DWord -Force",
+      "undoCommand": "Invoke-TGFRegistryChange -Id TGF-52-TYPES -Plan @(Get-TGFRegistryPlan $Tweak.ApplyCommand) -Undo",
+      "probeCommand": "(Get-ItemProperty -LiteralPath 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'ShowTypeOverlay' -ErrorAction SilentlyContinue).'ShowTypeOverlay' -eq 1",
+      "whyDE": "Blendet bei Vorschaubildern das Symbol der zugeordneten App ein.",
+      "why": "Show file-type icons on thumbnails",
+      "confidence": "Medium",
+      "beginnerSafe": true,
+      "notesDE": "Windows übernimmt die Änderung ggf. erst nach einer erneuten Anmeldung. Richtlinien können lokale Werte überschreiben."
+    },
+    {
+      "id": "TGF-52-PREVIEW",
+      "name": "Turn off Explorer preview handlers",
+      "nameDE": "Dateivorschau im Vorschaubereich abschalten",
+      "description": "Turn off Explorer preview handlers. Applies to the current account.",
+      "descriptionDE": "Die Vorschau lädt beim Markieren keine Vorschauhandler. Für einzelne Dateitypen entfällt die Vorschau. Gilt für das aktuelle Konto.",
+      "category": "explorer",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "minBuild": 17763,
+      "tags": [
+        "5.0",
+        "explorer",
+        "files",
+        "network"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'ShowPreviewHandlers' -Value 0 -Type DWord -Force",
+      "undoCommand": "Invoke-TGFRegistryChange -Id TGF-52-PREVIEW -Plan @(Get-TGFRegistryPlan $Tweak.ApplyCommand) -Undo",
+      "probeCommand": "(Get-ItemProperty -LiteralPath 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'ShowPreviewHandlers' -ErrorAction SilentlyContinue).'ShowPreviewHandlers' -eq 0",
+      "whyDE": "Die Vorschau lädt beim Markieren keine Vorschauhandler. Für einzelne Dateitypen entfällt die Vorschau.",
+      "why": "Turn off Explorer preview handlers",
+      "confidence": "Medium",
+      "beginnerSafe": true,
+      "notesDE": "Windows übernimmt die Änderung ggf. erst nach einer erneuten Anmeldung. Richtlinien können lokale Werte überschreiben."
+    },
+    {
+      "id": "TGF-52-DRIVES",
+      "name": "Show drives without media",
+      "nameDE": "Leere Laufwerke sichtbar lassen",
+      "description": "Show drives without media. Applies to the current account.",
+      "descriptionDE": "Zeigt zum Beispiel leere Kartenleser im Explorer an. Gilt für das aktuelle Konto.",
+      "category": "explorer",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "minBuild": 17763,
+      "tags": [
+        "5.0",
+        "explorer",
+        "drives",
+        "creator"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'HideDrivesWithNoMedia' -Value 0 -Type DWord -Force",
+      "undoCommand": "Invoke-TGFRegistryChange -Id TGF-52-DRIVES -Plan @(Get-TGFRegistryPlan $Tweak.ApplyCommand) -Undo",
+      "probeCommand": "(Get-ItemProperty -LiteralPath 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'HideDrivesWithNoMedia' -ErrorAction SilentlyContinue).'HideDrivesWithNoMedia' -eq 0",
+      "whyDE": "Zeigt zum Beispiel leere Kartenleser im Explorer an.",
+      "why": "Show drives without media",
+      "confidence": "Medium",
+      "beginnerSafe": true,
+      "notesDE": "Windows übernimmt die Änderung ggf. erst nach einer erneuten Anmeldung. Richtlinien können lokale Werte überschreiben."
+    },
+    {
+      "id": "TGF-52-MERGE",
+      "name": "Show folder merge conflicts",
+      "nameDE": "Ordnerkonflikte beim Kopieren anzeigen",
+      "description": "Show folder merge conflicts. Applies to the current account.",
+      "descriptionDE": "Zeigt beim Zusammenführen gleichnamiger Ordner wieder einen Hinweis an. Gilt für das aktuelle Konto.",
+      "category": "explorer",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "minBuild": 17763,
+      "tags": [
+        "5.0",
+        "explorer",
+        "files",
+        "backup"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'HideMergeConflicts' -Value 0 -Type DWord -Force",
+      "undoCommand": "Invoke-TGFRegistryChange -Id TGF-52-MERGE -Plan @(Get-TGFRegistryPlan $Tweak.ApplyCommand) -Undo",
+      "probeCommand": "(Get-ItemProperty -LiteralPath 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'HideMergeConflicts' -ErrorAction SilentlyContinue).'HideMergeConflicts' -eq 0",
+      "whyDE": "Zeigt beim Zusammenführen gleichnamiger Ordner wieder einen Hinweis an.",
+      "why": "Show folder merge conflicts",
+      "confidence": "Medium",
+      "beginnerSafe": true,
+      "notesDE": "Windows übernimmt die Änderung ggf. erst nach einer erneuten Anmeldung. Richtlinien können lokale Werte überschreiben."
+    },
+    {
+      "id": "TGF-52-COMPRESS",
+      "name": "Color compressed and encrypted file names",
+      "nameDE": "Komprimierte und verschlüsselte Dateien farbig markieren",
+      "description": "Color compressed and encrypted file names. Applies to the current account.",
+      "descriptionDE": "Erleichtert das Erkennen der NTFS-Dateiattribute. Gilt für das aktuelle Konto.",
+      "category": "explorer",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "minBuild": 17763,
+      "tags": [
+        "5.0",
+        "explorer",
+        "files",
+        "backup"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'ShowCompColor' -Value 1 -Type DWord -Force",
+      "undoCommand": "Invoke-TGFRegistryChange -Id TGF-52-COMPRESS -Plan @(Get-TGFRegistryPlan $Tweak.ApplyCommand) -Undo",
+      "probeCommand": "(Get-ItemProperty -LiteralPath 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'ShowCompColor' -ErrorAction SilentlyContinue).'ShowCompColor' -eq 1",
+      "whyDE": "Erleichtert das Erkennen der NTFS-Dateiattribute.",
+      "why": "Color compressed and encrypted file names",
+      "confidence": "Medium",
+      "beginnerSafe": true,
+      "notesDE": "Windows übernimmt die Änderung ggf. erst nach einer erneuten Anmeldung. Richtlinien können lokale Werte überschreiben."
+    },
+    {
+      "id": "TGF-52-TIP",
+      "name": "Hide Explorer item information tips",
+      "nameDE": "Infotipps für Dateien und Ordner ausblenden",
+      "description": "Hide Explorer item information tips. Applies to the current account.",
+      "descriptionDE": "Verhindert aufklappende Infotipps beim Überfahren von Dateien und Ordnern. Gilt für das aktuelle Konto.",
+      "category": "explorer",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "minBuild": 17763,
+      "tags": [
+        "5.0",
+        "explorer",
+        "visual"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'ShowInfoTip' -Value 0 -Type DWord -Force",
+      "undoCommand": "Invoke-TGFRegistryChange -Id TGF-52-TIP -Plan @(Get-TGFRegistryPlan $Tweak.ApplyCommand) -Undo",
+      "probeCommand": "(Get-ItemProperty -LiteralPath 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'ShowInfoTip' -ErrorAction SilentlyContinue).'ShowInfoTip' -eq 0",
+      "whyDE": "Verhindert aufklappende Infotipps beim Überfahren von Dateien und Ordnern.",
+      "why": "Hide Explorer item information tips",
+      "confidence": "Medium",
+      "beginnerSafe": true,
+      "notesDE": "Windows übernimmt die Änderung ggf. erst nach einer erneuten Anmeldung. Richtlinien können lokale Werte überschreiben."
+    },
+    {
+      "id": "TGF-52-FOLDERSIZE",
+      "name": "Hide folder size in Explorer infotips",
+      "nameDE": "Ordnergrößen aus Infotipps entfernen",
+      "description": "Hide folder size in Explorer infotips. Applies to the current account.",
+      "descriptionDE": "Lässt Größenangaben im Ordner-Infotipp weg. Für große Netzwerkordner geeignet. Gilt für das aktuelle Konto.",
+      "category": "explorer",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "minBuild": 17763,
+      "tags": [
+        "5.0",
+        "explorer",
+        "nas",
+        "network"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'FolderContentsInfoTip' -Value 0 -Type DWord -Force",
+      "undoCommand": "Invoke-TGFRegistryChange -Id TGF-52-FOLDERSIZE -Plan @(Get-TGFRegistryPlan $Tweak.ApplyCommand) -Undo",
+      "probeCommand": "(Get-ItemProperty -LiteralPath 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'FolderContentsInfoTip' -ErrorAction SilentlyContinue).'FolderContentsInfoTip' -eq 0",
+      "whyDE": "Lässt Größenangaben im Ordner-Infotipp weg. Für große Netzwerkordner geeignet.",
+      "why": "Hide folder size in Explorer infotips",
+      "confidence": "Medium",
+      "beginnerSafe": true,
+      "notesDE": "Windows übernimmt die Änderung ggf. erst nach einer erneuten Anmeldung. Richtlinien können lokale Werte überschreiben."
+    },
+    {
+      "id": "TGF-52-REOPEN",
+      "name": "Restore previous folder windows at sign-in",
+      "nameDE": "Explorer-Fenster nach Anmeldung wieder öffnen",
+      "description": "Restore previous folder windows at sign-in. Applies to the current account.",
+      "descriptionDE": "Öffnet vorherige Ordnerfenster nach der Anmeldung wieder. Nicht für gemeinsam genutzte Bildschirme empfohlen. Gilt für das aktuelle Konto.",
+      "category": "explorer",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "minBuild": 17763,
+      "tags": [
+        "5.0",
+        "explorer",
+        "workflow"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'PersistBrowsers' -Value 1 -Type DWord -Force",
+      "undoCommand": "Invoke-TGFRegistryChange -Id TGF-52-REOPEN -Plan @(Get-TGFRegistryPlan $Tweak.ApplyCommand) -Undo",
+      "probeCommand": "(Get-ItemProperty -LiteralPath 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'PersistBrowsers' -ErrorAction SilentlyContinue).'PersistBrowsers' -eq 1",
+      "whyDE": "Öffnet vorherige Ordnerfenster nach der Anmeldung wieder. Nicht für gemeinsam genutzte Bildschirme empfohlen.",
+      "why": "Restore previous folder windows at sign-in",
+      "confidence": "Medium",
+      "beginnerSafe": true,
+      "notesDE": "Windows übernimmt die Änderung ggf. erst nach einer erneuten Anmeldung. Richtlinien können lokale Werte überschreiben."
+    },
+    {
+      "id": "TGF-52-CLOUD",
+      "name": "Hide cloud files in Explorer Home",
+      "nameDE": "Cloud-Dateien auf der Explorer-Startseite ausblenden",
+      "description": "Hide cloud files in Explorer Home. Applies to the current account.",
+      "descriptionDE": "Reduziert Empfehlungen aus der Cloud, ohne die Synchronisierung der Dateien auszuschalten. Gilt für das aktuelle Konto.",
+      "category": "explorer",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "scope": [
+        "W11"
+      ],
+      "minBuild": 22621,
+      "tags": [
+        "5.0",
+        "explorer",
+        "privacy",
+        "streaming"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer' -Name 'ShowCloudFilesInQuickAccess' -Value 0 -Type DWord -Force",
+      "undoCommand": "Invoke-TGFRegistryChange -Id TGF-52-CLOUD -Plan @(Get-TGFRegistryPlan $Tweak.ApplyCommand) -Undo",
+      "probeCommand": "(Get-ItemProperty -LiteralPath 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer' -Name 'ShowCloudFilesInQuickAccess' -ErrorAction SilentlyContinue).'ShowCloudFilesInQuickAccess' -eq 0",
+      "whyDE": "Reduziert Empfehlungen aus der Cloud, ohne die Synchronisierung der Dateien auszuschalten.",
+      "why": "Hide cloud files in Explorer Home",
+      "confidence": "Medium",
+      "beginnerSafe": true,
+      "notesDE": "Windows übernimmt die Änderung ggf. erst nach einer erneuten Anmeldung. Richtlinien können lokale Werte überschreiben."
+    },
+    {
+      "id": "TGF-52-BADGES",
+      "name": "Hide taskbar app badges",
+      "nameDE": "App-Abzeichen auf der Taskleiste ausblenden",
+      "description": "Hide taskbar app badges. Applies to the current account.",
+      "descriptionDE": "Blendet beispielsweise die Anzahl ungelesener Nachrichten aus. Gilt für das aktuelle Konto.",
+      "category": "taskbar",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "minBuild": 17763,
+      "tags": [
+        "5.0",
+        "taskbar",
+        "privacy",
+        "streaming"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'TaskbarBadges' -Value 0 -Type DWord -Force",
+      "undoCommand": "Invoke-TGFRegistryChange -Id TGF-52-BADGES -Plan @(Get-TGFRegistryPlan $Tweak.ApplyCommand) -Undo",
+      "probeCommand": "(Get-ItemProperty -LiteralPath 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'TaskbarBadges' -ErrorAction SilentlyContinue).'TaskbarBadges' -eq 0",
+      "whyDE": "Blendet beispielsweise die Anzahl ungelesener Nachrichten aus.",
+      "why": "Hide taskbar app badges",
+      "confidence": "Medium",
+      "beginnerSafe": true,
+      "notesDE": "Windows übernimmt die Änderung ggf. erst nach einer erneuten Anmeldung. Richtlinien können lokale Werte überschreiben."
+    },
+    {
+      "id": "TGF-52-CORNER",
+      "name": "Disable the Show Desktop corner",
+      "nameDE": "Desktop-Schaltfläche am rechten Rand abschalten",
+      "description": "Disable the Show Desktop corner. Applies to the current account.",
+      "descriptionDE": "Verhindert ein versehentliches Minimieren durch einen Klick ganz rechts auf der Taskleiste. Gilt für das aktuelle Konto.",
+      "category": "taskbar",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "scope": [
+        "W11"
+      ],
+      "minBuild": 22000,
+      "tags": [
+        "5.0",
+        "taskbar",
+        "creator"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'TaskbarSd' -Value 0 -Type DWord -Force",
+      "undoCommand": "Invoke-TGFRegistryChange -Id TGF-52-CORNER -Plan @(Get-TGFRegistryPlan $Tweak.ApplyCommand) -Undo",
+      "probeCommand": "(Get-ItemProperty -LiteralPath 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'TaskbarSd' -ErrorAction SilentlyContinue).'TaskbarSd' -eq 0",
+      "whyDE": "Verhindert ein versehentliches Minimieren durch einen Klick ganz rechts auf der Taskleiste.",
+      "why": "Disable the Show Desktop corner",
+      "confidence": "Medium",
+      "beginnerSafe": true,
+      "notesDE": "Windows übernimmt die Änderung ggf. erst nach einer erneuten Anmeldung. Richtlinien können lokale Werte überschreiben."
+    },
+    {
+      "id": "TGF-52-SCREENS",
+      "name": "Show the taskbar on all displays",
+      "nameDE": "Taskleiste auf allen Bildschirmen anzeigen",
+      "description": "Show the taskbar on all displays. Applies to the current account.",
+      "descriptionDE": "Zeigt bei erweitertem Desktop die Taskleiste auch auf Zusatzmonitoren an. Gilt für das aktuelle Konto.",
+      "category": "taskbar",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "minBuild": 17763,
+      "tags": [
+        "5.0",
+        "taskbar",
+        "monitors",
+        "studio"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'MMTaskbarEnabled' -Value 1 -Type DWord -Force",
+      "undoCommand": "Invoke-TGFRegistryChange -Id TGF-52-SCREENS -Plan @(Get-TGFRegistryPlan $Tweak.ApplyCommand) -Undo",
+      "probeCommand": "(Get-ItemProperty -LiteralPath 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'MMTaskbarEnabled' -ErrorAction SilentlyContinue).'MMTaskbarEnabled' -eq 1",
+      "whyDE": "Zeigt bei erweitertem Desktop die Taskleiste auch auf Zusatzmonitoren an.",
+      "why": "Show the taskbar on all displays",
+      "confidence": "Medium",
+      "beginnerSafe": true,
+      "notesDE": "Windows übernimmt die Änderung ggf. erst nach einer erneuten Anmeldung. Richtlinien können lokale Werte überschreiben."
+    },
+    {
+      "id": "TGF-52-SCREENAPPS",
+      "name": "Show taskbar buttons only on the owning display",
+      "nameDE": "Fensterschaltflächen nach Bildschirm trennen",
+      "description": "Show taskbar buttons only on the owning display. Applies to the current account.",
+      "descriptionDE": "Bei mehreren Taskleisten erscheinen Fenster auf dem Monitor, auf dem sie geöffnet sind. Gilt für das aktuelle Konto.",
+      "category": "taskbar",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "minBuild": 17763,
+      "tags": [
+        "5.0",
+        "taskbar",
+        "monitors",
+        "studio"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'MMTaskbarMode' -Value 2 -Type DWord -Force",
+      "undoCommand": "Invoke-TGFRegistryChange -Id TGF-52-SCREENAPPS -Plan @(Get-TGFRegistryPlan $Tweak.ApplyCommand) -Undo",
+      "probeCommand": "(Get-ItemProperty -LiteralPath 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'MMTaskbarMode' -ErrorAction SilentlyContinue).'MMTaskbarMode' -eq 2",
+      "whyDE": "Bei mehreren Taskleisten erscheinen Fenster auf dem Monitor, auf dem sie geöffnet sind.",
+      "why": "Show taskbar buttons only on the owning display",
+      "confidence": "Medium",
+      "beginnerSafe": true,
+      "notesDE": "Windows übernimmt die Änderung ggf. erst nach einer erneuten Anmeldung. Richtlinien können lokale Werte überschreiben."
+    },
+    {
+      "id": "TGF-52-SCREENTEXT",
+      "name": "Do not combine taskbar buttons on secondary screens",
+      "nameDE": "Fenster auf Zusatzmonitoren nicht gruppieren",
+      "description": "Do not combine taskbar buttons on secondary screens. Applies to the current account.",
+      "descriptionDE": "Zeigt bei mehreren Taskleisten einzelne Schaltflächen an. Braucht mehr Platz. Gilt für das aktuelle Konto.",
+      "category": "taskbar",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "scope": [
+        "W11"
+      ],
+      "minBuild": 22631,
+      "tags": [
+        "5.0",
+        "taskbar",
+        "monitors",
+        "studio"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'MMTaskbarGlomLevel' -Value 2 -Type DWord -Force",
+      "undoCommand": "Invoke-TGFRegistryChange -Id TGF-52-SCREENTEXT -Plan @(Get-TGFRegistryPlan $Tweak.ApplyCommand) -Undo",
+      "probeCommand": "(Get-ItemProperty -LiteralPath 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'MMTaskbarGlomLevel' -ErrorAction SilentlyContinue).'MMTaskbarGlomLevel' -eq 2",
+      "whyDE": "Zeigt bei mehreren Taskleisten einzelne Schaltflächen an. Braucht mehr Platz.",
+      "why": "Do not combine taskbar buttons on secondary screens",
+      "confidence": "Medium",
+      "beginnerSafe": true,
+      "notesDE": "Windows übernimmt die Änderung ggf. erst nach einer erneuten Anmeldung. Richtlinien können lokale Werte überschreiben."
+    },
+    {
+      "id": "TGF-52-VTASK",
+      "name": "Limit taskbar windows to this virtual desktop",
+      "nameDE": "Taskleiste auf aktuellen virtuellen Desktop begrenzen",
+      "description": "Limit taskbar windows to this virtual desktop. Applies to the current account.",
+      "descriptionDE": "Hält die Fenster verschiedener virtueller Arbeitsflächen in der Taskleiste getrennt. Gilt für das aktuelle Konto.",
+      "category": "taskbar",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "minBuild": 17763,
+      "tags": [
+        "5.0",
+        "taskbar",
+        "workspace",
+        "privacy"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'VirtualDesktopTaskbarFilter' -Value 1 -Type DWord -Force",
+      "undoCommand": "Invoke-TGFRegistryChange -Id TGF-52-VTASK -Plan @(Get-TGFRegistryPlan $Tweak.ApplyCommand) -Undo",
+      "probeCommand": "(Get-ItemProperty -LiteralPath 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'VirtualDesktopTaskbarFilter' -ErrorAction SilentlyContinue).'VirtualDesktopTaskbarFilter' -eq 1",
+      "whyDE": "Hält die Fenster verschiedener virtueller Arbeitsflächen in der Taskleiste getrennt.",
+      "why": "Limit taskbar windows to this virtual desktop",
+      "confidence": "Medium",
+      "beginnerSafe": true,
+      "notesDE": "Windows übernimmt die Änderung ggf. erst nach einer erneuten Anmeldung. Richtlinien können lokale Werte überschreiben."
+    },
+    {
+      "id": "TGF-52-VALT",
+      "name": "Limit Alt+Tab to this virtual desktop",
+      "nameDE": "Alt+Tab auf aktuellen virtuellen Desktop begrenzen",
+      "description": "Limit Alt+Tab to this virtual desktop. Applies to the current account.",
+      "descriptionDE": "Zeigt beim Fensterwechsel keine Fenster der anderen virtuellen Desktops an. Gilt für das aktuelle Konto.",
+      "category": "taskbar",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "minBuild": 17763,
+      "tags": [
+        "5.0",
+        "taskbar",
+        "workspace",
+        "streaming"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'VirtualDesktopAltTabFilter' -Value 1 -Type DWord -Force",
+      "undoCommand": "Invoke-TGFRegistryChange -Id TGF-52-VALT -Plan @(Get-TGFRegistryPlan $Tweak.ApplyCommand) -Undo",
+      "probeCommand": "(Get-ItemProperty -LiteralPath 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'VirtualDesktopAltTabFilter' -ErrorAction SilentlyContinue).'VirtualDesktopAltTabFilter' -eq 1",
+      "whyDE": "Zeigt beim Fensterwechsel keine Fenster der anderen virtuellen Desktops an.",
+      "why": "Limit Alt+Tab to this virtual desktop",
+      "confidence": "Medium",
+      "beginnerSafe": true,
+      "notesDE": "Windows übernimmt die Änderung ggf. erst nach einer erneuten Anmeldung. Richtlinien können lokale Werte überschreiben."
+    },
+    {
+      "id": "TGF-52-SCROLL",
+      "name": "Scroll three characters horizontally",
+      "nameDE": "Horizontal drei Zeichen pro Schritt scrollen",
+      "description": "Scroll three characters horizontally. Applies to the current account.",
+      "descriptionDE": "Legt die Schrittweite für horizontales Scrollen in unterstützten Programmen fest. Gilt für das aktuelle Konto.",
+      "category": "input",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "minBuild": 17763,
+      "tags": [
+        "5.0",
+        "input",
+        "mouse"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\Control Panel\\Desktop' -Name 'WheelScrollChars' -Value '3' -Type String -Force",
+      "undoCommand": "Invoke-TGFRegistryChange -Id TGF-52-SCROLL -Plan @(Get-TGFRegistryPlan $Tweak.ApplyCommand) -Undo",
+      "probeCommand": "(Get-ItemProperty -LiteralPath 'HKCU:\\Control Panel\\Desktop' -Name 'WheelScrollChars' -ErrorAction SilentlyContinue).'WheelScrollChars' -eq '3'",
+      "whyDE": "Legt die Schrittweite für horizontales Scrollen in unterstützten Programmen fest.",
+      "why": "Scroll three characters horizontally",
+      "confidence": "Medium",
+      "beginnerSafe": true,
+      "notesDE": "Windows übernimmt die Änderung ggf. erst nach einer erneuten Anmeldung. Richtlinien können lokale Werte überschreiben."
+    },
+    {
+      "id": "TGF-52-SNAP",
+      "name": "Keep the pointer in place in dialogs",
+      "nameDE": "Mauszeiger in Dialogen am Ort lassen",
+      "description": "Keep the pointer in place in dialogs. Applies to the current account.",
+      "descriptionDE": "Verhindert das automatische Springen zur Standardschaltfläche. Gilt für das aktuelle Konto.",
+      "category": "input",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "minBuild": 17763,
+      "tags": [
+        "5.0",
+        "input",
+        "mouse",
+        "precise"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\Control Panel\\Mouse' -Name 'SnapToDefaultButton' -Value '0' -Type String -Force",
+      "undoCommand": "Invoke-TGFRegistryChange -Id TGF-52-SNAP -Plan @(Get-TGFRegistryPlan $Tweak.ApplyCommand) -Undo",
+      "probeCommand": "(Get-ItemProperty -LiteralPath 'HKCU:\\Control Panel\\Mouse' -Name 'SnapToDefaultButton' -ErrorAction SilentlyContinue).'SnapToDefaultButton' -eq '0'",
+      "whyDE": "Verhindert das automatische Springen zur Standardschaltfläche.",
+      "why": "Keep the pointer in place in dialogs",
+      "confidence": "Medium",
+      "beginnerSafe": true,
+      "notesDE": "Windows übernimmt die Änderung ggf. erst nach einer erneuten Anmeldung. Richtlinien können lokale Werte überschreiben."
+    },
+    {
+      "id": "TGF-52-LEFT",
+      "name": "Set the right mouse button as primary",
+      "nameDE": "Rechte Maustaste als primäre Taste verwenden",
+      "description": "Set the right mouse button as primary. Applies to the current account.",
+      "descriptionDE": "Vertauscht Auswahl und Kontextmenü für die linkshändige Nutzung. Die Änderung kann sofort wirksam werden. Gilt für das aktuelle Konto.",
+      "category": "input",
+      "risk": "Fast",
+      "recommendation": "Recommended",
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "minBuild": 17763,
+      "tags": [
+        "5.0",
+        "input",
+        "mouse",
+        "accessibility"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\Control Panel\\Mouse' -Name 'SwapMouseButtons' -Value '1' -Type String -Force",
+      "undoCommand": "Invoke-TGFRegistryChange -Id TGF-52-LEFT -Plan @(Get-TGFRegistryPlan $Tweak.ApplyCommand) -Undo",
+      "probeCommand": "(Get-ItemProperty -LiteralPath 'HKCU:\\Control Panel\\Mouse' -Name 'SwapMouseButtons' -ErrorAction SilentlyContinue).'SwapMouseButtons' -eq '1'",
+      "whyDE": "Vertauscht Auswahl und Kontextmenü für die linkshändige Nutzung. Die Änderung kann sofort wirksam werden.",
+      "why": "Set the right mouse button as primary",
+      "confidence": "Medium",
+      "beginnerSafe": false,
+      "notesDE": "Windows übernimmt die Änderung ggf. erst nach einer erneuten Anmeldung. Richtlinien können lokale Werte überschreiben."
+    },
+    {
+      "id": "TGF-52-DRAGX",
+      "name": "Horizontal drag threshold of 8 pixels",
+      "nameDE": "Horizontale Ziehschwelle auf 8 Pixel setzen",
+      "description": "Horizontal drag threshold of 8 pixels. Applies to the current account.",
+      "descriptionDE": "Kleine unbeabsichtigte Mausbewegungen lösen seltener einen Ziehvorgang aus. Gilt für das aktuelle Konto.",
+      "category": "input",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "minBuild": 17763,
+      "tags": [
+        "5.0",
+        "input",
+        "mouse",
+        "accessibility"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\Control Panel\\Desktop' -Name 'DragWidth' -Value '8' -Type String -Force",
+      "undoCommand": "Invoke-TGFRegistryChange -Id TGF-52-DRAGX -Plan @(Get-TGFRegistryPlan $Tweak.ApplyCommand) -Undo",
+      "probeCommand": "(Get-ItemProperty -LiteralPath 'HKCU:\\Control Panel\\Desktop' -Name 'DragWidth' -ErrorAction SilentlyContinue).'DragWidth' -eq '8'",
+      "whyDE": "Kleine unbeabsichtigte Mausbewegungen lösen seltener einen Ziehvorgang aus.",
+      "why": "Horizontal drag threshold of 8 pixels",
+      "confidence": "Medium",
+      "beginnerSafe": true,
+      "notesDE": "Windows übernimmt die Änderung ggf. erst nach einer erneuten Anmeldung. Richtlinien können lokale Werte überschreiben."
+    },
+    {
+      "id": "TGF-52-DRAGY",
+      "name": "Vertical drag threshold of 8 pixels",
+      "nameDE": "Vertikale Ziehschwelle auf 8 Pixel setzen",
+      "description": "Vertical drag threshold of 8 pixels. Applies to the current account.",
+      "descriptionDE": "Kleine unbeabsichtigte Mausbewegungen lösen seltener einen Ziehvorgang aus. Gilt für das aktuelle Konto.",
+      "category": "input",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "scope": [
+        "W10",
+        "W11",
+        "LTSC"
+      ],
+      "minBuild": 17763,
+      "tags": [
+        "5.0",
+        "input",
+        "mouse",
+        "accessibility"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\Control Panel\\Desktop' -Name 'DragHeight' -Value '8' -Type String -Force",
+      "undoCommand": "Invoke-TGFRegistryChange -Id TGF-52-DRAGY -Plan @(Get-TGFRegistryPlan $Tweak.ApplyCommand) -Undo",
+      "probeCommand": "(Get-ItemProperty -LiteralPath 'HKCU:\\Control Panel\\Desktop' -Name 'DragHeight' -ErrorAction SilentlyContinue).'DragHeight' -eq '8'",
+      "whyDE": "Kleine unbeabsichtigte Mausbewegungen lösen seltener einen Ziehvorgang aus.",
+      "why": "Vertical drag threshold of 8 pixels",
+      "confidence": "Medium",
+      "beginnerSafe": true,
+      "notesDE": "Windows übernimmt die Änderung ggf. erst nach einer erneuten Anmeldung. Richtlinien können lokale Werte überschreiben."
+    }
+  ]
+}

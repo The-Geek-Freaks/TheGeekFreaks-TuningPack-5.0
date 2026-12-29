@@ -6,7 +6,7 @@
   "descriptionDE": "Unnötige Windows geplante Aufgaben deaktivieren",
   "tweaks": [
     {
-      "id": "TGF-TSK-001",
+      "id": "TGF-TSK-001-SCHEDULED-TASKS",
       "name": "Disable Telemetry Tasks",
       "nameDE": "Telemetrie-Aufgaben deaktivieren",
       "description": "Disable Microsoft Compatibility Appraiser and telemetry tasks",
@@ -26,7 +26,7 @@
       "beginnerSafe": true
     },
     {
-      "id": "TGF-TSK-002",
+      "id": "TGF-TSK-002-SCHEDULED-TASKS",
       "name": "Disable Customer Experience Tasks",
       "nameDE": "Customer Experience Aufgaben deaktivieren",
       "description": "Disable CEIP and customer experience improvement tasks",
@@ -46,7 +46,7 @@
       "beginnerSafe": true
     },
     {
-      "id": "TGF-TSK-003",
+      "id": "TGF-TSK-003-SCHEDULED-TASKS",
       "name": "Disable Disk Diagnostics Tasks",
       "nameDE": "Festplatten-Diagnose-Aufgaben deaktivieren",
       "description": "Disable disk diagnostic data collection",
@@ -66,7 +66,7 @@
       "beginnerSafe": true
     },
     {
-      "id": "TGF-TSK-004",
+      "id": "TGF-TSK-004-SCHEDULED-TASKS",
       "name": "Disable Feedback Tasks",
       "nameDE": "Feedback-Aufgaben deaktivieren",
       "description": "Disable Windows Feedback scheduled tasks",
@@ -86,7 +86,7 @@
       "beginnerSafe": true
     },
     {
-      "id": "TGF-TSK-005",
+      "id": "TGF-TSK-005-SCHEDULED-TASKS",
       "name": "Disable Maps Download Tasks",
       "nameDE": "Karten-Download-Aufgaben deaktivieren",
       "description": "Disable offline maps download and update tasks",
@@ -106,7 +106,7 @@
       "beginnerSafe": true
     },
     {
-      "id": "TGF-TSK-006",
+      "id": "TGF-TSK-006-SCHEDULED-TASKS",
       "name": "Disable Windows Error Reporting Tasks",
       "nameDE": "Windows Fehlerberichterstattung-Aufgaben deaktivieren",
       "description": "Disable error reporting queue processing",
@@ -126,7 +126,7 @@
       "beginnerSafe": true
     },
     {
-      "id": "TGF-TSK-007",
+      "id": "TGF-TSK-007-SCHEDULED-TASKS",
       "name": "Disable Office Telemetry Tasks",
       "nameDE": "Office Telemetrie-Aufgaben deaktivieren",
       "description": "Disable Microsoft Office telemetry tasks",
@@ -146,7 +146,7 @@
       "beginnerSafe": true
     },
     {
-      "id": "TGF-TSK-008",
+      "id": "TGF-TSK-008-SCHEDULED-TASKS",
       "name": "Disable Consolidator Task",
       "nameDE": "Consolidator-Aufgabe deaktivieren",
       "description": "Disable Windows Consolidator scheduled task",
@@ -166,7 +166,7 @@
       "beginnerSafe": true
     },
     {
-      "id": "TGF-TSK-009",
+      "id": "TGF-TSK-009-SCHEDULED-TASKS",
       "name": "Disable Defrag Task (SSD Only)",
       "nameDE": "Defrag-Aufgabe deaktivieren (nur SSD)",
       "description": "Disable scheduled defragmentation for SSD systems",
@@ -188,7 +188,7 @@
       "beginnerSafe": false
     },
     {
-      "id": "TGF-TSK-010",
+      "id": "TGF-TSK-010-SCHEDULED-TASKS",
       "name": "Disable Speech Model Update",
       "nameDE": "Sprachmodell-Update deaktivieren",
       "description": "Disable Cortana speech model download task",
@@ -208,7 +208,7 @@
       "beginnerSafe": true
     },
     {
-      "id": "TGF-TSK-011",
+      "id": "TGF-TSK-011-SCHEDULED-TASKS",
       "name": "Disable Family Safety Tasks",
       "nameDE": "Familiensicherheit-Aufgaben deaktivieren",
       "description": "Disable Family Safety monitoring tasks",
@@ -230,7 +230,7 @@
       "beginnerSafe": true
     },
     {
-      "id": "TGF-TSK-012",
+      "id": "TGF-TSK-012-SCHEDULED-TASKS",
       "name": "Disable Cloud Experience Tasks",
       "nameDE": "Cloud Experience Aufgaben deaktivieren",
       "description": "Disable cloud content and experience tasks",

@@ -99,15 +99,15 @@
       "tags": ["power", "performance"],
       "scope": ["W10", "W11", "LTSC"],
       "requiresReboot": false,
-      "applyCommand": "powercfg -duplicatescheme e9a42b02-d5df-448d-aa00-03f14749eb61 2>$null; powercfg /setactive e9a42b02-d5df-448d-aa00-03f14749eb61",
-      "undoCommand": "powercfg /setactive SCHEME_BALANCED",
-      "probeCommand": "(powercfg /getactivescheme) -match 'e9a42b02-d5df-448d-aa00-03f14749eb61'",
+      "applyCommand": "Set-TGFUltimatePlan",
+      "undoCommand": "Undo-TGFUltimatePlan",
+      "probeCommand": "Test-TGFUltimatePlan",
       "confidence": "High",
       "why": "Prevents CPU throttling and keeps hardware at peak performance",
       "whyDE": "Verhindert CPU-Drosselung und hält Hardware auf Höchstleistung",
       "notes": "Desktop only - not recommended for laptops on battery",
       "notesDE": "Nur Desktop - nicht empfohlen für Laptops im Akkubetrieb",
-      "beginnerSafe": true
+      "beginnerSafe": false
     },
     {
       "id": "TGF-FPS-006",
@@ -170,7 +170,7 @@
       "beginnerSafe": true
     },
     {
-      "id": "TGF-FPS-009",
+      "id": "TGF-FPS-009-FPS-GAMING",
       "name": "Disable Windows Animations",
       "nameDE": "Windows Animationen deaktivieren",
       "description": "Disable Windows UI animations for snappier response",
@@ -190,7 +190,7 @@
       "beginnerSafe": true
     },
     {
-      "id": "TGF-FPS-010",
+      "id": "TGF-FPS-010-FPS-GAMING",
       "name": "Disable Hibernation",
       "nameDE": "Ruhezustand deaktivieren",
       "description": "Disable hibernation to save disk space and improve stability",

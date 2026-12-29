@@ -280,13 +280,13 @@
         "LTSC"
       ],
       "requiresReboot": false,
-      "applyCommand": "Stop-Service -Name 'NvTelemetryContainer' -Force -EA SilentlyContinue; Set-Service -Name 'NvTelemetryContainer' -StartupType Disabled -EA SilentlyContinue; Remove-Item -Path 'C:\\Program Files\\NVIDIA Corporation\\NvTelemetry' -Recurse -Force -EA SilentlyContinue -ErrorAction SilentlyContinue",
+      "applyCommand": "Stop-Service -Name 'NvTelemetryContainer' -Force -EA SilentlyContinue; Set-Service -Name 'NvTelemetryContainer' -StartupType Disabled -EA SilentlyContinue",
       "undoCommand": "Set-Service -Name 'NvTelemetryContainer' -StartupType Automatic -EA SilentlyContinue; Start-Service -Name 'NvTelemetryContainer' -EA SilentlyContinue",
       "probeCommand": "(Get-Service -Name 'NvTelemetryContainer' -EA SilentlyContinue).StartType -eq 'Disabled'",
       "confidence": "High",
       "why": "Stops NVIDIA from collecting usage data",
       "whyDE": "Stoppt NVIDIA vom Sammeln von Nutzungsdaten",
-      "beginnerSafe": true
+      "beginnerSafe": false
     },
     {
       "id": "TGF-GAM-011",

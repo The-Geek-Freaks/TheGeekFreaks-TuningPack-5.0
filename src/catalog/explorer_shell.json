@@ -6,7 +6,7 @@
   "descriptionDE": "Windows Explorer und Shell Performance Tweaks",
   "tweaks": [
     {
-      "id": "TGF-EXP-001",
+      "id": "TGF-EXP-001-EXPLORER-SHELL",
       "name": "Disable Quick Access Recent Files",
       "nameDE": "Schnellzugriff Zuletzt verwendet deaktivieren",
       "description": "Stop Explorer from tracking recently used files",
@@ -26,7 +26,7 @@
       "beginnerSafe": true
     },
     {
-      "id": "TGF-EXP-002",
+      "id": "TGF-EXP-002-EXPLORER-SHELL",
       "name": "Open Explorer to This PC",
       "nameDE": "Explorer zu Dieser PC öffnen",
       "description": "Open Explorer to This PC instead of Quick Access",
@@ -46,7 +46,7 @@
       "beginnerSafe": true
     },
     {
-      "id": "TGF-EXP-003",
+      "id": "TGF-EXP-003-EXPLORER-SHELL",
       "name": "Disable Thumbnail Cache",
       "nameDE": "Thumbnail Cache deaktivieren",
       "description": "Don't save thumbnail cache to disk",
@@ -66,7 +66,7 @@
       "beginnerSafe": false
     },
     {
-      "id": "TGF-EXP-004",
+      "id": "TGF-EXP-004-EXPLORER-SHELL",
       "name": "Always Show Full Path in Title Bar",
       "nameDE": "Immer vollständigen Pfad in Titelleiste anzeigen",
       "description": "Show full folder path in Explorer title bar",
@@ -86,7 +86,7 @@
       "beginnerSafe": true
     },
     {
-      "id": "TGF-EXP-005",
+      "id": "TGF-EXP-005-EXPLORER-SHELL",
       "name": "Show Hidden Files and Folders",
       "nameDE": "Versteckte Dateien und Ordner anzeigen",
       "description": "Show hidden files, folders and drives",
@@ -106,7 +106,7 @@
       "beginnerSafe": true
     },
     {
-      "id": "TGF-EXP-006",
+      "id": "TGF-EXP-006-EXPLORER-SHELL",
       "name": "Show Protected Operating System Files",
       "nameDE": "Geschützte Betriebssystemdateien anzeigen",
       "description": "Show protected system files in Explorer",
@@ -128,7 +128,7 @@
       "beginnerSafe": false
     },
     {
-      "id": "TGF-EXP-007",
+      "id": "TGF-EXP-007-EXPLORER-SHELL",
       "name": "Disable Search History",
       "nameDE": "Suchverlauf deaktivieren",
       "description": "Don't store Explorer search history",
@@ -148,7 +148,7 @@
       "beginnerSafe": true
     },
     {
-      "id": "TGF-EXP-008",
+      "id": "TGF-EXP-008-EXPLORER-SHELL",
       "name": "Disable Network Navigation Pane",
       "nameDE": "Netzwerk Navigationsbereich deaktivieren",
       "description": "Hide Network from Explorer navigation pane",
@@ -168,7 +168,7 @@
       "beginnerSafe": true
     },
     {
-      "id": "TGF-EXP-009",
+      "id": "TGF-EXP-009-EXPLORER-SHELL",
       "name": "Enable Compact Mode (Win11)",
       "nameDE": "Kompaktmodus aktivieren (Win11)",
       "description": "Use compact spacing in Explorer (Win11)",
@@ -188,7 +188,7 @@
       "beginnerSafe": true
     },
     {
-      "id": "TGF-EXP-010",
+      "id": "TGF-EXP-010-EXPLORER-SHELL",
       "name": "Disable Folder Type Auto-Detection",
       "nameDE": "Ordnertyp Auto-Erkennung deaktivieren",
       "description": "Stop Explorer from auto-detecting folder types",
@@ -208,7 +208,7 @@
       "beginnerSafe": true
     },
     {
-      "id": "TGF-EXP-011",
+      "id": "TGF-EXP-011-EXPLORER-SHELL",
       "name": "Increase Icon Cache Size",
       "nameDE": "Icon Cache Größe erhöhen",
       "description": "Increase icon cache for faster icon loading",
@@ -228,7 +228,7 @@
       "beginnerSafe": true
     },
     {
-      "id": "TGF-EXP-012",
+      "id": "TGF-EXP-012-EXPLORER-SHELL",
       "name": "Disable Aero Shake",
       "nameDE": "Aero Shake deaktivieren",
       "description": "Disable minimize-by-shake feature",

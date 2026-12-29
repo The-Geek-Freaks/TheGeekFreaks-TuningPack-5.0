@@ -1,0 +1,16 @@
+{
+  "format": "tgf-setup-v1",
+  "name": "Besprechungen und Bildschirmfreigabe",
+  "packages": [],
+  "tweaks": [
+    "TGF-AUD-006-AUDIO-EXTENDED",
+    "TGF-NOT-003",
+    "TGF-NOT-002",
+    "TGF-EXP-001-EXPLORER-SHELL",
+    "TGF-DESK-RECENT",
+    "TGF-52-BADGES"
+  ],
+  "features": [],
+  "removeApps": [],
+  "updates": null
+}

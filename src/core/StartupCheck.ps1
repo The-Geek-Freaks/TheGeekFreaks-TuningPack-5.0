@@ -1,4 +1,4 @@
-#Requires -Version 5.1
+﻿#Requires -Version 5.1
 
 <#
 .SYNOPSIS
@@ -86,8 +86,11 @@ function Save-TGFSessionState {
     }
     
     # For each applied tweak, probe and store current state
+    $catalog = @(Get-TGFTweakCatalog)
     foreach ($tweakId in $AppliedTweaks.Keys) {
-        $probeResult = Invoke-TGFProbe -TweakId $tweakId -EA SilentlyContinue
+        $tweak = @($catalog | Where-Object { $_.Id -eq $tweakId }) | Select-Object -First 1
+        if (-not $tweak -or -not $tweak.ProbeCommand) { continue }
+        $probeResult = Invoke-TGFProbe -Tweak $tweak -EA SilentlyContinue
         if ($probeResult) {
             $state.LastKnownGoodState[$tweakId] = $probeResult
         }
@@ -135,18 +138,21 @@ function Test-TGFBrokenTweaks {
     $brokenTweaks = @()
     $checkedCount = 0
     
-    foreach ($tweakId in $sessionState.AppliedTweaks.Keys) {
+    $catalog = @(Get-TGFTweakCatalog)
+    foreach ($tweakId in $sessionState.AppliedTweaks.PSObject.Properties.Name) {
         $checkedCount++
         
         # Get expected state from session
-        $expectedState = $sessionState.LastKnownGoodState[$tweakId]
+        $expectedState = $sessionState.LastKnownGoodState.$tweakId
         
         # Probe current state
-        $currentState = Invoke-TGFProbe -TweakId $tweakId -EA SilentlyContinue
+        $tweak = @($catalog | Where-Object { $_.Id -eq $tweakId }) | Select-Object -First 1
+        if (-not $tweak -or -not $tweak.ProbeCommand) { continue }
+        $currentState = Invoke-TGFProbe -Tweak $tweak -EA SilentlyContinue
         
         # Compare states
         if ($expectedState -and $currentState) {
-            if ($expectedState.IsApplied -eq $true -and $currentState.IsApplied -eq $false) {
+            if ($expectedState.Success -and $currentState.Success -and (($expectedState.State.Value | ConvertTo-Json -Depth 10 -Compress) -ne ($currentState.State.Value | ConvertTo-Json -Depth 10 -Compress))) {
                 $brokenTweaks += @{
                     TweakId = $tweakId
                     ExpectedState = "Applied"
@@ -199,6 +205,7 @@ function Repair-TGFBrokenTweaks {
     
     $results = @()
     
+    $catalog = @(Get-TGFTweakCatalog)
     foreach ($broken in $BrokenTweaks) {
         $tweakId = $broken.TweakId
         
@@ -213,7 +220,9 @@ function Repair-TGFBrokenTweaks {
         }
         
         try {
-            $applyResult = Invoke-TGFApply -TweakId $tweakId -Force:$Force
+            $tweak = @($catalog | Where-Object { $_.Id -eq $tweakId }) | Select-Object -First 1
+            if (-not $tweak) { throw "Tweak not found: $tweakId" }
+            $applyResult = Invoke-TGFApply -Tweak $tweak -Force:$Force
             $results += @{
                 TweakId = $tweakId
                 Action = "Repaired"

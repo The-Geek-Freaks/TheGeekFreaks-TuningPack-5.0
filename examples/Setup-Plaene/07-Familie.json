@@ -1,0 +1,18 @@
+{
+  "format": "tgf-setup-v1",
+  "name": "Übersichtlicher Familien-PC",
+  "packages": [],
+  "tweaks": [
+    "TGF-DEB-011",
+    "TGF-CDM-008",
+    "TGF-PS-006",
+    "TGF-DESK-CLOUD",
+    "TGF-FPS-077",
+    "TGF-52-DRAGX",
+    "TGF-52-DRAGY",
+    "TGF-DESK-SELECT"
+  ],
+  "features": [],
+  "removeApps": [],
+  "updates": null
+}

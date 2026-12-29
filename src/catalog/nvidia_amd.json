@@ -6,11 +6,11 @@
   "descriptionDE": "Herstellerspezifische GPU-Optimierungen",
   "tweaks": [
     {
-      "id": "TGF-NV-001",
-      "name": "Force ReBAR (NVIDIA)",
-      "nameDE": "ReBAR erzwingen (NVIDIA)",
-      "description": "Force enable Resizable BAR for NVIDIA GPUs",
-      "descriptionDE": "Resizable BAR für NVIDIA GPUs erzwingen",
+      "id": "TGF-NV-001-NVIDIA-AMD",
+      "name": "NVIDIA ReBAR driver key (unverified)",
+      "nameDE": "NVIDIA ReBAR-Treiberschlüssel (nicht belegt)",
+      "description": "Writes a driver registry value. It does not establish ReBAR availability.",
+      "descriptionDE": "Schreibt einen Treiber-Registrywert. Die ReBAR-Verfügbarkeit wird nicht nachgewiesen.",
       "category": "gpu_vendor",
       "risk": "Fast",
       "recommendation": "Recommended",
@@ -29,14 +29,14 @@
       "undoCommand": "Remove-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}\\0000' -Name 'RMEnableResizableBAR' -Force -EA SilentlyContinue",
       "probeCommand": "(Get-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}\\0000' -Name 'RMEnableResizableBAR' -EA SilentlyContinue).RMEnableResizableBAR -eq 1",
       "confidence": "Medium",
-      "why": "ReBAR can improve performance 5-15% in supported games",
-      "whyDE": "ReBAR kann Performance 5-15% in unterstützten Spielen verbessern",
+      "why": "Writes a driver registry value. It does not establish ReBAR availability.",
+      "whyDE": "Schreibt einen Treiber-Registrywert. Die ReBAR-Verfügbarkeit wird nicht nachgewiesen.",
       "notes": "Requires BIOS support and RTX 30/40 series",
       "notesDE": "Erfordert BIOS-Unterstützung und RTX 30/40 Serie",
       "beginnerSafe": false
     },
     {
-      "id": "TGF-NV-002",
+      "id": "TGF-NV-002-NVIDIA-AMD",
       "name": "Disable NVIDIA Telemetry Service",
       "nameDE": "NVIDIA Telemetrie-Dienst deaktivieren",
       "description": "Stop NVIDIA from collecting usage data",
@@ -64,7 +64,7 @@
       "beginnerSafe": true
     },
     {
-      "id": "TGF-NV-003",
+      "id": "TGF-NV-003-NVIDIA-AMD",
       "name": "NVIDIA Max Power Mode",
       "nameDE": "NVIDIA Max Power Modus",
       "description": "Set NVIDIA power management to maximum performance",
@@ -92,7 +92,7 @@
       "beginnerSafe": true
     },
     {
-      "id": "TGF-NV-004",
+      "id": "TGF-NV-004-NVIDIA-AMD",
       "name": "NVIDIA Low Latency Mode",
       "nameDE": "NVIDIA Niedrige Latenz Modus",
       "description": "Enable NVIDIA Reflex/Low Latency mode globally",
@@ -120,7 +120,7 @@
       "beginnerSafe": true
     },
     {
-      "id": "TGF-NV-005",
+      "id": "TGF-NV-005-NVIDIA-AMD",
       "name": "AMD SAM (Smart Access Memory)",
       "nameDE": "AMD SAM (Smart Access Memory)",
       "description": "Enable AMD Smart Access Memory",
@@ -148,7 +148,7 @@
       "beginnerSafe": false
     },
     {
-      "id": "TGF-NV-006",
+      "id": "TGF-NV-006-NVIDIA-AMD",
       "name": "AMD Anti-Lag",
       "nameDE": "AMD Anti-Lag",
       "description": "Enable AMD Anti-Lag for lower input latency",
@@ -176,7 +176,7 @@
       "beginnerSafe": true
     },
     {
-      "id": "TGF-NV-007",
+      "id": "TGF-NV-007-NVIDIA-AMD",
       "name": "Disable NVIDIA Container Processes",
       "nameDE": "NVIDIA Container-Prozesse deaktivieren",
       "description": "Disable unnecessary NVIDIA background processes",
@@ -206,7 +206,7 @@
       "beginnerSafe": false
     },
     {
-      "id": "TGF-NV-008",
+      "id": "TGF-NV-008-NVIDIA-AMD",
       "name": "AMD Radeon Chill Disable",
       "nameDE": "AMD Radeon Chill deaktivieren",
       "description": "Disable Radeon Chill frame rate limiting",
@@ -234,7 +234,7 @@
       "beginnerSafe": true
     },
     {
-      "id": "TGF-NV-009",
+      "id": "TGF-NV-009-NVIDIA-AMD",
       "name": "NVIDIA Shader Cache Size",
       "nameDE": "NVIDIA Shader Cache Größe",
       "description": "Increase NVIDIA shader cache size for less stuttering",
@@ -262,7 +262,7 @@
       "beginnerSafe": true
     },
     {
-      "id": "TGF-NV-010",
+      "id": "TGF-NV-010-NVIDIA-AMD",
       "name": "Disable AMD ReLive",
       "nameDE": "AMD ReLive deaktivieren",
       "description": "Disable AMD recording/streaming feature",

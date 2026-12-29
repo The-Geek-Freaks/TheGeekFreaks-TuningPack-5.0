@@ -1,0 +1,17 @@
+{
+  "format": "tgf-setup-v1",
+  "name": "Projektordner und getrennte Arbeitsflächen",
+  "packages": [],
+  "tweaks": [
+    "TGF-52-REOPEN",
+    "TGF-EXE-002",
+    "TGF-EXP-020",
+    "TGF-DEB-011",
+    "TGF-52-VTASK",
+    "TGF-52-VALT",
+    "TGF-52-BADGES"
+  ],
+  "features": [],
+  "removeApps": [],
+  "updates": null
+}

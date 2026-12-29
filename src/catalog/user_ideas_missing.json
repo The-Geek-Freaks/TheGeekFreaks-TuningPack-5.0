@@ -40,30 +40,30 @@
       "description": "Creates and activates Ultimate Performance plan even if hidden", "descriptionDE": "Erstellt und aktiviert Ultimate Performance Plan auch wenn versteckt",
       "category": "user_ideas_missing", "risk": "Safe", "recommendation": "Recommended",
       "tags": ["power", "ultimate", "performance"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
-      "applyCommand": "powercfg -duplicatescheme e9a42b02-d5df-448d-aa00-03f14749eb61 2>$null; $plan = powercfg -list | Select-String 'Ultimate Performance' | ForEach-Object { ($_ -split '\\s+')[3] }; if ($plan) { powercfg -setactive $plan; Write-Host 'Ultimate Performance activated' } else { Write-Host 'Creating custom Ultimate plan...'; powercfg -duplicatescheme 8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c 99999999-9999-9999-9999-999999999999; powercfg -changename 99999999-9999-9999-9999-999999999999 'TGF Ultimate' 'Maximum Performance'; powercfg -setactive 99999999-9999-9999-9999-999999999999 }",
-      "undoCommand": "powercfg -setactive SCHEME_BALANCED",
-      "probeCommand": "(powercfg -getactivescheme) -match 'Ultimate|TGF'",
-      "confidence": "High", "why": "Maximum CPU/GPU performance", "whyDE": "Maximale CPU/GPU-Leistung", "beginnerSafe": true
+      "applyCommand": "Set-TGFUltimatePlan",
+      "undoCommand": "Undo-TGFUltimatePlan",
+      "probeCommand": "Test-TGFUltimatePlan",
+      "confidence": "High", "why": "Maximum CPU/GPU performance", "whyDE": "Maximale CPU/GPU-Leistung", "beginnerSafe": false
     },
     {
       "id": "TGF-USR-005", "name": "Force High Performance on All Network Adapters", "nameDE": "High Performance auf allen Netzwerkadaptern erzwingen",
       "description": "Sets all NICs to maximum performance mode", "descriptionDE": "Setzt alle NICs auf maximale Leistung",
       "category": "user_ideas_missing", "risk": "Safe", "recommendation": "Recommended",
       "tags": ["network", "nic", "performance", "power"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
-      "applyCommand": "Get-NetAdapter | Where-Object { $_.Status -eq 'Up' } | ForEach-Object { Set-NetAdapterAdvancedProperty -Name $_.Name -RegistryKeyword '*EEE' -RegistryValue 0 -EA SilentlyContinue; Set-NetAdapterAdvancedProperty -Name $_.Name -RegistryKeyword '*FlowControl' -RegistryValue 0 -EA SilentlyContinue; Set-NetAdapterAdvancedProperty -Name $_.Name -RegistryKeyword '*InterruptModeration' -RegistryValue 0 -EA SilentlyContinue }",
-      "undoCommand": "Get-NetAdapter | Where-Object { $_.Status -eq 'Up' } | ForEach-Object { Set-NetAdapterAdvancedProperty -Name $_.Name -RegistryKeyword '*EEE' -RegistryValue 1 -EA SilentlyContinue; Set-NetAdapterAdvancedProperty -Name $_.Name -RegistryKeyword '*InterruptModeration' -RegistryValue 1 -EA SilentlyContinue }",
+      "applyCommand": "Get-TGFRequiredPhysicalAdapter | Where-Object { $_.Status -eq 'Up' } | ForEach-Object { Set-NetAdapterAdvancedProperty -Name $_.Name -RegistryKeyword '*EEE' -RegistryValue 0; Set-NetAdapterAdvancedProperty -Name $_.Name -RegistryKeyword '*FlowControl' -RegistryValue 0; Set-NetAdapterAdvancedProperty -Name $_.Name -RegistryKeyword '*InterruptModeration' -RegistryValue 0 }",
+      "undoCommand": "Get-TGFRequiredPhysicalAdapter | Where-Object { $_.Status -eq 'Up' } | ForEach-Object { Set-NetAdapterAdvancedProperty -Name $_.Name -RegistryKeyword '*EEE' -RegistryValue 1; Set-NetAdapterAdvancedProperty -Name $_.Name -RegistryKeyword '*InterruptModeration' -RegistryValue 1 }",
       "probeCommand": "$true",
       "confidence": "High", "why": "Lower network latency", "whyDE": "Niedrigere Netzwerk-Latenz", "beginnerSafe": true
     },
     {
-      "id": "TGF-USR-006", "name": "Auto-Detect Mouse DPI and Set Scaling", "nameDE": "Maus DPI automatisch erkennen und Skalierung setzen",
-      "description": "Detects mouse and applies optimal pointer settings", "descriptionDE": "Erkennt Maus und wendet optimale Zeiger-Einstellungen an",
+      "id": "TGF-USR-006", "name": "Classic mouse settings (6/11, acceleration off)", "nameDE": "Klassische Mauseinstellungen (6/11, Beschleunigung aus)",
+      "description": "Set pointer speed to 6/11 and turn acceleration off. Sensor DPI is unchanged.", "descriptionDE": "Zeigergeschwindigkeit auf 6/11 setzen und Beschleunigung ausschalten. Die Sensor-DPI bleibt unverändert.",
       "category": "user_ideas_missing", "risk": "Safe", "recommendation": "Recommended",
       "tags": ["mouse", "dpi", "scaling", "pointer"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
       "applyCommand": "Set-ItemProperty -Path 'HKCU:\\Control Panel\\Mouse' -Name 'MouseSensitivity' -Value '10' -Force; Set-ItemProperty -Path 'HKCU:\\Control Panel\\Mouse' -Name 'MouseSpeed' -Value '0' -Force; Set-ItemProperty -Path 'HKCU:\\Control Panel\\Mouse' -Name 'MouseThreshold1' -Value '0' -Force; Set-ItemProperty -Path 'HKCU:\\Control Panel\\Mouse' -Name 'MouseThreshold2' -Value '0' -Force; $flat = [byte[]](0,0,0,0,0,0,0,0, 0xC0,0xCC,0x0C,0,0,0,0,0, 0x80,0x99,0x19,0,0,0,0,0, 0x40,0x66,0x26,0,0,0,0,0, 0,0x33,0x33,0,0,0,0,0); Set-ItemProperty -Path 'HKCU:\\Control Panel\\Mouse' -Name 'SmoothMouseXCurve' -Value $flat -Type Binary -Force; Set-ItemProperty -Path 'HKCU:\\Control Panel\\Mouse' -Name 'SmoothMouseYCurve' -Value $flat -Type Binary -Force",
       "undoCommand": "Write-Host 'Reset mouse settings in Control Panel'",
       "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\Control Panel\\Mouse' -Name 'MouseSpeed' -EA SilentlyContinue).MouseSpeed -eq '0'",
-      "confidence": "High", "why": "1:1 mouse tracking without acceleration", "whyDE": "1:1 Mausverfolgung ohne Beschleunigung", "beginnerSafe": true
+      "confidence": "High", "why": "Uses fixed Windows settings independent of sensor DPI.", "whyDE": "Verwendet feste Windows-Werte unabhängig von der Sensor-DPI.", "beginnerSafe": false
     },
     {
       "id": "TGF-USR-007", "name": "Bypass Admin Restrictions (Registry)", "nameDE": "Admin-Beschränkungen umgehen (Registry)",
@@ -90,8 +90,8 @@
       "description": "Scans network adapters and applies optimal settings per type", "descriptionDE": "Scannt Netzwerkadapter und wendet optimale Einstellungen pro Typ an",
       "category": "user_ideas_missing", "risk": "Safe", "recommendation": "Recommended",
       "tags": ["network", "scan", "wan", "lan", "optimize"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
-      "applyCommand": "Get-NetAdapter | Where-Object { $_.Status -eq 'Up' -and $_.Virtual -eq $false } | ForEach-Object { $nic = $_; Write-Host \"Optimizing: $($nic.Name)\"; Set-NetAdapterAdvancedProperty -Name $nic.Name -RegistryKeyword '*SpeedDuplex' -RegistryValue 0 -EA SilentlyContinue; Set-NetAdapterAdvancedProperty -Name $nic.Name -RegistryKeyword '*JumboPacket' -RegistryValue 1514 -EA SilentlyContinue; Disable-NetAdapterBinding -Name $nic.Name -ComponentID 'ms_tcpip6' -EA SilentlyContinue; Write-Host \"  Done: $($nic.Name)\" }",
-      "undoCommand": "Get-NetAdapter | Where-Object { $_.Status -eq 'Up' } | ForEach-Object { Enable-NetAdapterBinding -Name $_.Name -ComponentID 'ms_tcpip6' -EA SilentlyContinue }",
+      "applyCommand": "Get-TGFRequiredPhysicalAdapter | Where-Object { $_.Status -eq 'Up' -and $_.Virtual -eq $false } | ForEach-Object { $nic = $_; Write-Host \"Optimizing: $($nic.Name)\"; Set-NetAdapterAdvancedProperty -Name $nic.Name -RegistryKeyword '*SpeedDuplex' -RegistryValue 0; Set-NetAdapterAdvancedProperty -Name $nic.Name -RegistryKeyword '*JumboPacket' -RegistryValue 1514; Disable-NetAdapterBinding -Name $nic.Name -ComponentID 'ms_tcpip6'; Write-Host \"  Done: $($nic.Name)\" }",
+      "undoCommand": "Get-TGFRequiredPhysicalAdapter | Where-Object { $_.Status -eq 'Up' } | ForEach-Object { Enable-NetAdapterBinding -Name $_.Name -ComponentID 'ms_tcpip6' }",
       "probeCommand": "$true",
       "confidence": "High", "why": "Auto-optimizes all physical NICs", "whyDE": "Optimiert automatisch alle physischen NICs", "beginnerSafe": true
     },

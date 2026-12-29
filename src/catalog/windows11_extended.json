@@ -6,7 +6,7 @@
   "descriptionDE": "Windows 11 spezifische UI und Performance Tweaks",
   "tweaks": [
     {
-      "id": "TGF-W11-001", "name": "Restore Classic Context Menu", "nameDE": "Klassisches Kontextmenü wiederherstellen",
+      "id": "TGF-W11-001-WINDOWS11-EXTENDED", "name": "Restore Classic Context Menu", "nameDE": "Klassisches Kontextmenü wiederherstellen",
       "description": "Show full right-click menu", "descriptionDE": "Vollständiges Rechtsklick-Menü anzeigen",
       "category": "windows11_extended", "risk": "Safe", "recommendation": "Recommended",
       "tags": ["context", "menu", "classic"], "scope": ["W11"], "requiresReboot": false,
@@ -16,7 +16,7 @@
       "confidence": "High", "why": "No Show more options click", "whyDE": "Kein Weitere Optionen anzeigen Klick", "beginnerSafe": true
     },
     {
-      "id": "TGF-W11-002", "name": "Move Taskbar to Left", "nameDE": "Taskleiste nach links verschieben",
+      "id": "TGF-W11-002-WINDOWS11-EXTENDED", "name": "Move Taskbar to Left", "nameDE": "Taskleiste nach links verschieben",
       "description": "Left-aligned taskbar icons", "descriptionDE": "Links-ausgerichtete Taskleisten-Icons",
       "category": "windows11_extended", "risk": "Safe", "recommendation": "Verify",
       "tags": ["taskbar", "alignment", "left"], "scope": ["W11"], "requiresReboot": false,
@@ -26,7 +26,7 @@
       "confidence": "High", "why": "Classic Windows 10 layout", "whyDE": "Klassisches Windows 10 Layout", "beginnerSafe": true
     },
     {
-      "id": "TGF-W11-003", "name": "Disable Widgets", "nameDE": "Widgets deaktivieren",
+      "id": "TGF-W11-003-WINDOWS11-EXTENDED", "name": "Disable Widgets", "nameDE": "Widgets deaktivieren",
       "description": "Remove widgets from taskbar", "descriptionDE": "Widgets von Taskleiste entfernen",
       "category": "windows11_extended", "risk": "Safe", "recommendation": "Recommended",
       "tags": ["widgets", "taskbar", "disable"], "scope": ["W11"], "requiresReboot": false,
@@ -36,7 +36,7 @@
       "confidence": "High", "why": "No Edge widgets panel", "whyDE": "Kein Edge Widgets-Panel", "beginnerSafe": true
     },
     {
-      "id": "TGF-W11-004", "name": "Disable Chat Icon", "nameDE": "Chat Icon deaktivieren",
+      "id": "TGF-W11-004-WINDOWS11-EXTENDED", "name": "Disable Chat Icon", "nameDE": "Chat Icon deaktivieren",
       "description": "Remove Teams chat from taskbar", "descriptionDE": "Teams Chat von Taskleiste entfernen",
       "category": "windows11_extended", "risk": "Safe", "recommendation": "Recommended",
       "tags": ["chat", "teams", "taskbar"], "scope": ["W11"], "requiresReboot": false,
@@ -46,7 +46,7 @@
       "confidence": "High", "why": "No Teams chat icon", "whyDE": "Kein Teams Chat Icon", "beginnerSafe": true
     },
     {
-      "id": "TGF-W11-005", "name": "Disable Search Box in Taskbar", "nameDE": "Suchfeld in Taskleiste deaktivieren",
+      "id": "TGF-W11-005-WINDOWS11-EXTENDED", "name": "Disable Search Box in Taskbar", "nameDE": "Suchfeld in Taskleiste deaktivieren",
       "description": "Hide search from taskbar", "descriptionDE": "Suche von Taskleiste verstecken",
       "category": "windows11_extended", "risk": "Safe", "recommendation": "Recommended",
       "tags": ["search", "taskbar", "hide"], "scope": ["W11"], "requiresReboot": false,
@@ -56,7 +56,7 @@
       "confidence": "High", "why": "Win+S still works", "whyDE": "Win+S funktioniert noch", "beginnerSafe": true
     },
     {
-      "id": "TGF-W11-006", "name": "Disable Recommended in Start Menu", "nameDE": "Empfohlen im Startmenü deaktivieren",
+      "id": "TGF-W11-006-WINDOWS11-EXTENDED", "name": "Disable Recommended in Start Menu", "nameDE": "Empfohlen im Startmenü deaktivieren",
       "description": "Hide recommended section", "descriptionDE": "Empfohlen-Bereich verstecken",
       "category": "windows11_extended", "risk": "Safe", "recommendation": "Recommended",
       "tags": ["start", "recommended", "hide"], "scope": ["W11"], "requiresReboot": false,
@@ -66,7 +66,7 @@
       "confidence": "High", "why": "No promoted apps in Start", "whyDE": "Keine beworbenen Apps im Start", "beginnerSafe": true
     },
     {
-      "id": "TGF-W11-007", "name": "Show More Pins in Start Menu", "nameDE": "Mehr Pins im Startmenü anzeigen",
+      "id": "TGF-W11-007-WINDOWS11-EXTENDED", "name": "Show More Pins in Start Menu", "nameDE": "Mehr Pins im Startmenü anzeigen",
       "description": "More pins, fewer recommendations", "descriptionDE": "Mehr Pins, weniger Empfehlungen",
       "category": "windows11_extended", "risk": "Safe", "recommendation": "Recommended",
       "tags": ["start", "pins", "layout"], "scope": ["W11"], "requiresReboot": false,
@@ -76,7 +76,7 @@
       "confidence": "High", "why": "More useful apps visible", "whyDE": "Mehr nützliche Apps sichtbar", "beginnerSafe": true
     },
     {
-      "id": "TGF-W11-008", "name": "Disable Snap Layouts", "nameDE": "Snap Layouts deaktivieren",
+      "id": "TGF-W11-008-WINDOWS11-EXTENDED", "name": "Disable Snap Layouts", "nameDE": "Snap Layouts deaktivieren",
       "description": "No snap layout popup on maximize", "descriptionDE": "Kein Snap Layout Popup beim Maximieren",
       "category": "windows11_extended", "risk": "Safe", "recommendation": "Verify",
       "tags": ["snap", "layouts", "hover"], "scope": ["W11"], "requiresReboot": false,
@@ -86,7 +86,7 @@
       "confidence": "High", "why": "No popup when hovering maximize", "whyDE": "Kein Popup beim Hovern über Maximieren", "beginnerSafe": true
     },
     {
-      "id": "TGF-W11-009", "name": "Disable VBS/HVCI", "nameDE": "VBS/HVCI deaktivieren",
+      "id": "TGF-W11-009-WINDOWS11-EXTENDED", "name": "Disable VBS/HVCI", "nameDE": "VBS/HVCI deaktivieren",
       "description": "Disable Virtualization-Based Security", "descriptionDE": "Virtualisierungsbasierte Sicherheit deaktivieren",
       "category": "windows11_extended", "risk": "Experimental", "recommendation": "Verify",
       "tags": ["vbs", "hvci", "security"], "scope": ["W11"], "requiresReboot": true,
@@ -96,7 +96,7 @@
       "confidence": "High", "why": "5-10% performance gain - security tradeoff", "whyDE": "5-10% Performance-Gewinn - Sicherheits-Tradeoff", "beginnerSafe": false
     },
     {
-      "id": "TGF-W11-010", "name": "Disable Mica Effect", "nameDE": "Mica Effekt deaktivieren",
+      "id": "TGF-W11-010-WINDOWS11-EXTENDED", "name": "Disable Mica Effect", "nameDE": "Mica Effekt deaktivieren",
       "description": "Disable Win11 transparency", "descriptionDE": "Win11 Transparenz deaktivieren",
       "category": "windows11_extended", "risk": "Safe", "recommendation": "Verify",
       "tags": ["mica", "transparency", "visual"], "scope": ["W11"], "requiresReboot": false,
@@ -106,7 +106,7 @@
       "confidence": "High", "why": "Less GPU usage for effects", "whyDE": "Weniger GPU-Nutzung für Effekte", "beginnerSafe": true
     },
     {
-      "id": "TGF-W11-011", "name": "Disable Windows Copilot", "nameDE": "Windows Copilot deaktivieren",
+      "id": "TGF-W11-011-WINDOWS11-EXTENDED", "name": "Disable Windows Copilot", "nameDE": "Windows Copilot deaktivieren",
       "description": "Disable AI Copilot", "descriptionDE": "AI Copilot deaktivieren",
       "category": "windows11_extended", "risk": "Safe", "recommendation": "Recommended",
       "tags": ["copilot", "ai", "disable"], "scope": ["W11"], "requiresReboot": false,
@@ -116,17 +116,35 @@
       "confidence": "High", "why": "No Copilot sidebar", "whyDE": "Keine Copilot-Seitenleiste", "beginnerSafe": true
     },
     {
-      "id": "TGF-W11-012", "name": "Enable End Task in Taskbar", "nameDE": "Beenden in Taskleiste aktivieren",
-      "description": "Right-click end task option", "descriptionDE": "Rechtsklick Beenden Option",
-      "category": "windows11_extended", "risk": "Safe", "recommendation": "Recommended",
-      "tags": ["taskbar", "endtask", "rightclick"], "scope": ["W11"], "requiresReboot": false,
-      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced\\TaskbarDeveloperSettings' -Name 'TaskbarEndTask' -Value 1 -Type DWord -Force -EA SilentlyContinue; New-Item -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced\\TaskbarDeveloperSettings' -Force -EA SilentlyContinue | Out-Null",
-      "undoCommand": "Set-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced\\TaskbarDeveloperSettings' -Name 'TaskbarEndTask' -Value 0 -Type DWord -Force",
-      "probeCommand": "(Get-ItemProperty -Path 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced\\TaskbarDeveloperSettings' -Name 'TaskbarEndTask' -EA SilentlyContinue).TaskbarEndTask -eq 1",
-      "confidence": "High", "why": "Quick kill frozen apps", "whyDE": "Schnell eingefrorene Apps beenden", "beginnerSafe": true
+      "id": "TGF-W11-012-WINDOWS11-EXTENDED",
+      "name": "Enable End Task in Taskbar",
+      "nameDE": "Beenden in Taskleiste aktivieren",
+      "description": "Right-click end task option",
+      "descriptionDE": "Ergänzt „Task beenden“ im Kontextmenü der Taskleiste. Das Beenden kann ungespeicherte Daten verwerfen.",
+      "category": "windows11_extended",
+      "risk": "Safe",
+      "recommendation": "Recommended",
+      "tags": [
+        "taskbar",
+        "endtask",
+        "rightclick"
+      ],
+      "scope": [
+        "W11"
+      ],
+      "requiresReboot": false,
+      "applyCommand": "Set-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced\\TaskbarDeveloperSettings' -Name 'TaskbarEndTask' -Value 1 -Type DWord -Force",
+      "undoCommand": "Invoke-TGFRegistryChange -Id $Tweak.Id -Plan @(Get-TGFRegistryPlan $Tweak.ApplyCommand) -Undo",
+      "probeCommand": "(Get-ItemProperty -LiteralPath 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced\\TaskbarDeveloperSettings' -Name 'TaskbarEndTask' -ErrorAction SilentlyContinue).TaskbarEndTask -eq 1",
+      "confidence": "High",
+      "why": "Quick kill frozen apps",
+      "whyDE": "Schnell eingefrorene Apps beenden",
+      "beginnerSafe": true,
+      "minBuild": 22631,
+      "source": "https://learn.microsoft.com/en-us/windows/advanced-settings/"
     },
     {
-      "id": "TGF-W11-013", "name": "Disable Rounded Corners", "nameDE": "Abgerundete Ecken deaktivieren",
+      "id": "TGF-W11-013-WINDOWS11-EXTENDED", "name": "Disable Rounded Corners", "nameDE": "Abgerundete Ecken deaktivieren",
       "description": "Square window corners", "descriptionDE": "Eckige Fenster-Ecken",
       "category": "windows11_extended", "risk": "Fast", "recommendation": "Verify",
       "tags": ["corners", "rounded", "visual"], "scope": ["W11"], "requiresReboot": false,
@@ -136,7 +154,7 @@
       "confidence": "Medium", "why": "Classic Windows 10 look", "whyDE": "Klassisches Windows 10 Aussehen", "beginnerSafe": false
     },
     {
-      "id": "TGF-W11-014", "name": "Enable Never Combine Taskbar Buttons", "nameDE": "Taskleisten-Schaltflächen nie gruppieren aktivieren",
+      "id": "TGF-W11-014-WINDOWS11-EXTENDED", "name": "Enable Never Combine Taskbar Buttons", "nameDE": "Taskleisten-Schaltflächen nie gruppieren aktivieren",
       "description": "Show all window labels", "descriptionDE": "Alle Fenster-Labels anzeigen",
       "category": "windows11_extended", "risk": "Safe", "recommendation": "Verify",
       "tags": ["taskbar", "combine", "labels"], "scope": ["W11"], "requiresReboot": false,
@@ -146,7 +164,7 @@
       "confidence": "High", "why": "See all open windows", "whyDE": "Alle offenen Fenster sehen", "beginnerSafe": true
     },
     {
-      "id": "TGF-W11-015", "name": "Disable Suggested Actions", "nameDE": "Vorgeschlagene Aktionen deaktivieren",
+      "id": "TGF-W11-015-WINDOWS11-EXTENDED", "name": "Disable Suggested Actions", "nameDE": "Vorgeschlagene Aktionen deaktivieren",
       "description": "No suggested actions popup", "descriptionDE": "Keine vorgeschlagenen Aktionen Popup",
       "category": "windows11_extended", "risk": "Safe", "recommendation": "Recommended",
       "tags": ["suggested", "actions", "clipboard"], "scope": ["W11"], "requiresReboot": false,

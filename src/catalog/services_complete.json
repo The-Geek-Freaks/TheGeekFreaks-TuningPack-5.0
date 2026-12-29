@@ -6,7 +6,7 @@
   "descriptionDE": "Komplette Liste deaktivierbarer Windows-Dienste",
   "tweaks": [
     {
-      "id": "TGF-SVC-001",
+      "id": "TGF-SVC-001-SERVICES-COMPLETE",
       "name": "Disable Windows Search Service",
       "nameDE": "Windows Search Dienst deaktivieren",
       "description": "Disable Windows Search indexing",
@@ -34,7 +34,7 @@
       "beginnerSafe": false
     },
     {
-      "id": "TGF-SVC-002",
+      "id": "TGF-SVC-002-SERVICES-COMPLETE",
       "name": "Disable Print Spooler",
       "nameDE": "Druckwarteschlange deaktivieren",
       "description": "Disable if no printers attached",
@@ -62,7 +62,7 @@
       "beginnerSafe": false
     },
     {
-      "id": "TGF-SVC-003",
+      "id": "TGF-SVC-003-SERVICES-COMPLETE",
       "name": "Disable BITS",
       "nameDE": "BITS deaktivieren",
       "description": "Background Intelligent Transfer Service",
@@ -90,7 +90,7 @@
       "beginnerSafe": false
     },
     {
-      "id": "TGF-SVC-004",
+      "id": "TGF-SVC-004-SERVICES-COMPLETE",
       "name": "Disable Windows Update Service",
       "nameDE": "Windows Update Dienst deaktivieren",
       "description": "Completely stop Windows Update",
@@ -118,7 +118,7 @@
       "beginnerSafe": false
     },
     {
-      "id": "TGF-SVC-005",
+      "id": "TGF-SVC-005-SERVICES-COMPLETE",
       "name": "Disable Windows Defender Service",
       "nameDE": "Windows Defender Dienst deaktivieren",
       "description": "Disable built-in antivirus",
@@ -146,7 +146,7 @@
       "beginnerSafe": false
     },
     {
-      "id": "TGF-SVC-006",
+      "id": "TGF-SVC-006-SERVICES-COMPLETE",
       "name": "Disable SysMain (Superfetch)",
       "nameDE": "SysMain (Superfetch) deaktivieren",
       "description": "Disable memory prefetching",
@@ -174,7 +174,7 @@
       "beginnerSafe": true
     },
     {
-      "id": "TGF-SVC-007",
+      "id": "TGF-SVC-007-SERVICES-COMPLETE",
       "name": "Disable Windows Insider Service",
       "nameDE": "Windows Insider Dienst deaktivieren",
       "description": "Disable Windows Insider Program service",
@@ -202,7 +202,7 @@
       "beginnerSafe": true
     },
     {
-      "id": "TGF-SVC-008",
+      "id": "TGF-SVC-008-SERVICES-COMPLETE",
       "name": "Disable Xbox Services",
       "nameDE": "Xbox Dienste deaktivieren",
       "description": "Disable all Xbox-related services",
@@ -230,7 +230,7 @@
       "beginnerSafe": true
     },
     {
-      "id": "TGF-SVC-009",
+      "id": "TGF-SVC-009-SERVICES-COMPLETE",
       "name": "Disable Hyper-V Services",
       "nameDE": "Hyper-V Dienste deaktivieren",
       "description": "Disable all Hyper-V virtualization services",
@@ -258,7 +258,7 @@
       "beginnerSafe": false
     },
     {
-      "id": "TGF-SVC-010",
+      "id": "TGF-SVC-010-SERVICES-COMPLETE",
       "name": "Disable QWAVE",
       "nameDE": "QWAVE deaktivieren",
       "description": "Quality Windows Audio Video Experience",
@@ -286,7 +286,7 @@
       "beginnerSafe": true
     },
     {
-      "id": "TGF-SVC-011",
+      "id": "TGF-SVC-011-SERVICES-COMPLETE",
       "name": "Disable Windows Image Acquisition",
       "nameDE": "Windows Bilderfassung deaktivieren",
       "description": "Disable scanner/camera service",
@@ -314,7 +314,7 @@
       "beginnerSafe": true
     },
     {
-      "id": "TGF-SVC-012",
+      "id": "TGF-SVC-012-SERVICES-COMPLETE",
       "name": "Disable Windows Biometric Service",
       "nameDE": "Windows Biometrie-Dienst deaktivieren",
       "description": "Disable fingerprint/face recognition",

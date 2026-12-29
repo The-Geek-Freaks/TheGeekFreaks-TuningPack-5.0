@@ -1,0 +1,18 @@
+{
+  "format": "tgf-setup-v1",
+  "name": "Ruhiger Notebook-Desktop",
+  "packages": [],
+  "tweaks": [
+    "TGF-DEB-011",
+    "TGF-CDM-008",
+    "TGF-PS-006",
+    "TGF-DESK-CLOUD",
+    "TGF-FPS-008",
+    "TGF-TBR-012",
+    "TGF-VIS-009-VISUAL-EFFECTS",
+    "TGF-FPS-077"
+  ],
+  "features": [],
+  "removeApps": [],
+  "updates": null
+}

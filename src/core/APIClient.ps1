@@ -1,4 +1,4 @@
-#Requires -Version 5.1
+﻿#Requires -Version 5.1
 
 <#
 .SYNOPSIS
@@ -13,13 +13,12 @@
 $script:APIRoot = $PSScriptRoot
 $script:ModuleRoot = Split-Path -Parent $PSScriptRoot
 
-# Import SecretManager for obfuscated API secret
+# Import SecretManager for authenticated writes
 . (Join-Path $script:ModuleRoot "core\SecretManager.ps1")
 
 # API Configuration
 $script:APIConfig = @{
     BaseUrl = "https://tp5.tgfsense.work"
-    FallbackUrl = "http://192.168.178.154:8583"
     TimeoutSec = 15
     MaxRetries = 3
     Version = "5.0.0"
@@ -45,7 +44,7 @@ function Get-TGFAPISignature {
         [string]$Body = ""
     )
     
-    # Get API secret (obfuscated fallback)
+    # Read the configured credential
     $appSecret = Get-TGFAPISecret
     
     # Build message to sign (same format as PHP)
@@ -157,7 +156,6 @@ function Invoke-TGFAPIRequest {
     )
     
     $url = "$($script:APIConfig.BaseUrl)$Endpoint"
-    $hardwareId = Get-TGFUniqueHardwareId
     # Use DateTimeOffset for reliable Unix timestamp (PS5.1 compatible)
     $timestamp = [long]([DateTimeOffset]::UtcNow.ToUnixTimeSeconds())
     
@@ -173,16 +171,12 @@ function Invoke-TGFAPIRequest {
     
     # Add authentication headers for write operations
     if ($RequireAuth -or $Method -ne "GET") {
+        $hardwareId = Get-TGFUniqueHardwareId
         $signature = Get-TGFAPISignature -HardwareId $hardwareId -Timestamp $timestamp -Body $bodyJson
         $headers["X-TGF-Timestamp"] = [string]$timestamp
         $headers["X-TGF-Hardware-ID"] = [string]$hardwareId
         $headers["X-TGF-Signature"] = [string]$signature
         
-        # Debug output
-        Write-Verbose "[API Auth] Timestamp: $timestamp"
-        Write-Verbose "[API Auth] HardwareId: $hardwareId"
-        Write-Verbose "[API Auth] Body: $bodyJson"
-        Write-Verbose "[API Auth] Signature: $signature"
     }
     
     $params = @{
@@ -198,35 +192,19 @@ function Invoke-TGFAPIRequest {
         $params["Body"] = $bodyJson
     }
     
-    # Retry logic
-    $lastError = $null
-    for ($retry = 0; $retry -lt $script:APIConfig.MaxRetries; $retry++) {
+    # Do not submit a write twice after an ambiguous failure.
+    $attempts = if ($Method -eq 'GET') { $script:APIConfig.MaxRetries } else { 1 }
+    for ($retry = 1; $retry -le $attempts; $retry++) {
         try {
-            Write-Verbose "[API] $Method $url (attempt $($retry + 1))"
             $response = Invoke-WebRequest @params
             $content = $response.Content
-            
-            # Handle BOM
-            if ($content -and $content.Length -gt 0 -and $content[0] -eq [char]0xFEFF) {
-                $content = $content.Substring(1)
-            }
-            
-            return $content | ConvertFrom-Json
+            if ($content -is [byte[]]) { $content = [Text.Encoding]::UTF8.GetString($content) }
+            return $content.TrimStart([char]0xFEFF) | ConvertFrom-Json -ErrorAction Stop
         } catch {
-            $lastError = $_
-            Write-Warning "[API] Request failed (attempt $($retry + 1)): $($_.Exception.Message)"
-            
-            # Try fallback URL on last retry
-            if ($retry -eq $script:APIConfig.MaxRetries - 2) {
-                $params["Uri"] = "$($script:APIConfig.FallbackUrl)$Endpoint"
-                Write-Verbose "[API] Trying fallback URL..."
-            }
-            
-            Start-Sleep -Milliseconds (500 * ($retry + 1))
+            if ($retry -eq $attempts) { throw }
+            Start-Sleep -Milliseconds (500 * $retry)
         }
     }
-    
-    throw "API request failed after $($script:APIConfig.MaxRetries) attempts: $($lastError.Exception.Message)"
 }
 
 #endregion
@@ -276,23 +254,21 @@ function Submit-TGFLeaderboardAPI {
         [switch]$ShareTweaks
     )
     
+    if (-not (Get-Command Test-TGFCompleteBenchmark -ErrorAction SilentlyContinue)) {
+        try { . (Join-Path $PSScriptRoot 'BenchmarkEngine.ps1') }
+        catch { return @{ Success = $false; Error = 'Benchmark-Prüfung nicht verfügbar. Keine Übertragung.' } }
+    }
+    if (-not (Test-TGFCompleteBenchmark $BenchmarkResult)) {
+        return @{ Success = $false; Error = 'Only complete measurements in the current format can be submitted.' }
+    }
     $hardwareId = Get-TGFUniqueHardwareId
-    
-    # Get system info
-    $cpu = ""
-    $gpu = ""
-    try {
-        $cpuInfo = Get-CimInstance -ClassName Win32_Processor -Property Name -ErrorAction SilentlyContinue
-        $cpu = $cpuInfo.Name
-    } catch { }
-    try {
-        $gpuInfo = Get-CimInstance -ClassName Win32_VideoController -Property Name -ErrorAction SilentlyContinue | Select-Object -First 1
-        $gpu = $gpuInfo.Name
-    } catch { }
-    
+    $cpu = [string]$BenchmarkResult.SystemInfo.CPU
+    $gpu = [string]$BenchmarkResult.SystemInfo.GPU
     # Calculate values before hashtable (PS5.1 compatibility)
     $beforeScoreVal = if ($BenchmarkResult.BeforeScore) { [int]$BenchmarkResult.BeforeScore } else { 0 }
     $afterScoreVal = if ($BenchmarkResult.AfterScore) { [int]$BenchmarkResult.AfterScore } else { 0 }
+    if ($BenchmarkResult.Type -eq 'Before') { $beforeScoreVal = [int]$BenchmarkResult.TotalScore }
+    if ($BenchmarkResult.Type -eq 'After') { $afterScoreVal = [int]$BenchmarkResult.TotalScore }
     $tweaksCount = if ($ShareTweaks -and $BenchmarkResult.AppliedTweaks) { $BenchmarkResult.AppliedTweaks.Count } else { 0 }
     
     # Get tweak IDs if sharing (for profile import and statistics)
@@ -306,6 +282,7 @@ function Submit-TGFLeaderboardAPI {
     $body = @{
         nickname = $Nickname
         score = [int]$BenchmarkResult.TotalScore
+        schemaVersion = $BenchmarkResult.SchemaVersion
         beforeScore = $beforeScoreVal
         afterScore = $afterScoreVal
         cpu = $cpu
@@ -661,7 +638,7 @@ function Submit-TGFPluginZipAPI {
         $hwId = Get-TGFUniqueHardwareId
         $timestamp = [DateTimeOffset]::UtcNow.ToUnixTimeSeconds()
         
-        # Build signature for upload (use obfuscated secret)
+        # Build signature for upload
         $appSecret = Get-TGFAPISecret
         $message = "{0}:{1}:{2}" -f $timestamp, $hwId, $PluginId
         $hmac = [System.Security.Cryptography.HMACSHA256]::new([System.Text.Encoding]::UTF8.GetBytes($appSecret))
