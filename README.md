@@ -1,39 +1,32 @@
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/tgf5-hero.png">
+  <img src="docs/tgf5-hero.gif" alt="The Geek Freaks · TGF Tuning Pack 5.0" width="100%">
+</picture>
+
+<h1 align="center">Windows verstehen. Dein Setup verbessern.</h1>
+
 <p align="center">
-  <img src="docs/tgf5-hero.gif" alt="TheGeekFreaks Tuning Pack 5.0 – Windows verstehen und Einstellungen gezielt ändern" width="100%">
+  <strong>Windows 10 &amp; 11 · Deutsch · Portable · PowerShell &amp; Rust</strong>
 </p>
 
-<h1 align="center">TGF Tuning Pack 5.0</h1>
-
 <p align="center">
-  <strong>Dein Werkzeugkasten für Windows, Gaming und Studio.</strong><br>
-  Einstellungen entdecken, vorab prüfen und ihren Zustand nachvollziehen.
-</p>
-
-<p align="center">
-  <a href="https://github.com/The-Geek-Freaks/TheGeekFreaks-TuningPack-5.0/releases/latest">Downloads</a> ·
-  <a href="#erste-schritte">Erste Schritte</a> ·
-  <a href="#was-drin-ist">Funktionen</a> ·
-  <a href="docs/Handbuch.md">Handbuch</a> ·
-  <a href="#entwicklung">Entwicklung</a> ·
+  <a href="#erste-schritte"><strong>Loslegen</strong></a> &nbsp;·&nbsp;
+  <a href="#was-drin-ist">Werkzeuge</a> &nbsp;·&nbsp;
+  <a href="docs/Handbuch.md">Handbuch</a> &nbsp;·&nbsp;
+  <a href="docs/WinUtil-Vergleich.md">WinUtil-Vergleich</a> &nbsp;·&nbsp;
   <a href="https://thegeekfreaks.de/tuning-pack/">The Geek Freaks</a>
 </p>
 
----
+> [!IMPORTANT]
+> **5.0 ist in der Testphase.** Unter Releases liegt noch die frühere Alpha. Für den aktuellen Stand [den vollständigen main-Zweig als ZIP laden](https://github.com/The-Geek-Freaks/TheGeekFreaks-TuningPack-5.0/archive/refs/heads/main.zip), entpacken und **TGF5.exe** öffnen. [Statisches Titelbild](docs/tgf5-hero.png)
 
-TGF Tuning Pack 5.0 bringt Windows-Einstellungen, Diagnosewerkzeuge, App-Verwaltung und Benchmarks in einer Anwendung zusammen. Du kannst einen Einsteigerweg wählen, einzelne Optionen im Katalog untersuchen oder deinen eigenen Setup-Plan erstellen.
-
-**51 registrierte Module**, darunter 50 Hauptkarten und die separat über das Gaming-Center erreichbare Cyberpunk-Ansicht. Dazu kommen **27 Profile** und **1.694 Katalogkennungen**. Verfügbarkeit und Wirkung hängen von Windows-Version, Gerät und ausgewählter Funktion ab.
-
-> [!TIP]
-> Neu hier? **Einfach starten** führt dich durch die Auswahl. Änderungen bleiben einzeln prüfbar. Die Toplisten öffnen sich ohne automatischen Upload.
-
-<p align="center">
-  <a href="https://github.com/The-Geek-Freaks/TheGeekFreaks-TuningPack-5.0/releases/latest/download/TGF-Tuning-Pack-5.0.exe"><strong>Portable EXE herunterladen</strong></a>
-  &nbsp; · &nbsp;
-  <a href="https://github.com/The-Geek-Freaks/TheGeekFreaks-TuningPack-5.0/releases/latest/download/TGF-Tuning-Pack-5.0.zip"><strong>ZIP herunterladen</strong></a>
-  &nbsp; · &nbsp;
-  <a href="https://github.com/The-Geek-Freaks/TheGeekFreaks-TuningPack-5.0/releases/latest">Alle Release-Dateien</a>
-</p>
+| Ich will … | Hier geht’s los |
+| --- | --- |
+| mich durch die ersten Schritte führen lassen | **Einfach starten** → Ziel auswählen → Vorschau prüfen |
+| Ruckler einordnen | **Spielanalyse** → vorhandene Framezeiten laden |
+| meinen DNS-Server vergleichen | **DNS-Test** → Filterzweck wählen → Median und p95 vergleichen |
+| die Einstellungen eines Toplisten-Eintrags prüfen | **Toplisten & Profile** → Eintrag wählen → Profil prüfen |
+| Windows neu einrichten | **Windows-Setup** → Apps & Warteschlange oder Setup-Plan |
 
 ## Ein Blick ins Pack
 
@@ -43,7 +36,7 @@ Die Übersicht zeigt lokale Systemdaten und führt zu den Bereichen. Mit der Suc
 
 ## Erste Schritte
 
-1. Lade die portable **TGF-Tuning-Pack-5.0.exe** herunter und starte sie in einem beschreibbaren Ordner. Sie legt den Programmordner daneben an. Beim ZIP entpackst du das Archiv vollständig und öffnest darin **TGF5.exe**.
+1. Entpacke das ZIP vollständig in einen beschreibbaren Ordner und öffne **TGF5.exe**. Bei einer separat gebauten portablen **TGF-Tuning-Pack-5.0.exe** legt der Starter den Programmordner selbst an.
 2. Wähle **Einfach starten**, wenn du dich führen lassen möchtest. Unter **Tweaks & Profile** kannst du Einstellungen und Profile einzeln durchsuchen.
 3. Lies die Vorschau und die Auswirkungen der ausgewählten Schritte. Prüfe bei jeder Aktion, ob sie sofort startet oder eine weitere Bestätigung verlangt. Manche Funktionen benötigen Administratorrechte.
 4. Kontrolliere das Ergebnis und bewahre die lokalen Sicherungen auf. Soweit eine Sicherung unterstützt wird, findest du die Rücknahme im zugehörigen Werkzeug.
@@ -51,6 +44,10 @@ Die Übersicht zeigt lokale Systemdaten und führt zu den Bereichen. Mit der Suc
 Bei einem instabilen PC ist der **Stabilitätscheck** ein guter Ausgangspunkt. Lasttests und Eingriffe in die Prozesszuordnung sind auf einem solchen System keine sinnvolle erste Maßnahme.
 
 ## Was drin ist
+
+**27 Profile · 1.694 Katalogkennungen · 31 DNS-Profile · 25 Adapterprofile**
+
+Die Einzelansicht für Cyberpunk 2077 findest du im Gaming-Center. Hardware, Windows-Version und Treiber entscheiden, welche Aktionen bei dir verfügbar sind.
 
 | Bereich | Was du damit machen kannst |
 | --- | --- |
@@ -113,6 +110,10 @@ TGF speichert Einstellungen, Journale und Sicherungen unter <code>%LOCALAPPDATA%
 Lokale Vorschauen und der Offline-Konfigurator benötigen keinen TGF-Server. Netzwerktests, Paketverwaltung, Updates und Onlinefunktionen können Verbindungen herstellen, wenn du sie nutzt. Manche Aktionen können bestehende Einstellungen, Anwendungen oder Dateien verändern. Prüfe deshalb die konkrete Vorschau und bestätige nur Schritte, deren Wirkung du möchtest.
 
 Die Tests im Repository decken je nach Funktion Parser, Auswahl, Rücknahme, simulierte Zustände und Teile der Oberfläche ab. Ein bestandener Test ist keine Garantie für jede Windows-Version oder Hardware. Die [Messverfahren](docs/Messverfahren.md) erklären, was die Benchmarks erfassen und wo ihre Aussage endet.
+
+### Aus der Praxis
+
+Auf Windows 10 Pro, Windows 11 Pro und Windows 11 Enterprise LTSC haben wir alle 27 Profile einzeln getestet. TGF hat 487 protokollierte Änderungen zurückgenommen. Windows 10 übersprang zwei Einstellungen für Windows 11. Die Tests bestätigen die Rücknahme dieser Profilaktionen. Ob dein PC dadurch schneller wird, kannst du mit dem **Wirksamkeitstest** prüfen.
 
 ## Dokumentation
 
