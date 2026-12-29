@@ -1,6 +1,6 @@
 <picture>
-  <source media="(prefers-reduced-motion: reduce)" srcset="docs/tgf5-hero.png">
-  <img src="docs/tgf5-hero.gif" alt="The Geek Freaks · TGF Tuning Pack 5.0" width="100%">
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/tgf5-hardware.png">
+  <img src="docs/tgf5-hardware.gif" alt="The Geek Freaks · Tuning Pack 5.0 · Analysieren, tweaken und messen unter Windows" width="100%">
 </picture>
 
 <h1 align="center">Windows verstehen. Dein Setup verbessern.</h1>
@@ -18,7 +18,7 @@
 </p>
 
 > [!IMPORTANT]
-> **5.0 ist in der Testphase.** Unter Releases liegt noch die frühere Alpha. Für den aktuellen Stand [den vollständigen main-Zweig als ZIP laden](https://github.com/The-Geek-Freaks/TheGeekFreaks-TuningPack-5.0/archive/refs/heads/main.zip), entpacken und **TGF5.exe** öffnen. [Statisches Titelbild](docs/tgf5-hero.png)
+> **5.0 ist in der Testphase.** Unter Releases liegt noch die frühere Alpha. Für den aktuellen Stand [den vollständigen main-Zweig als ZIP laden](https://github.com/The-Geek-Freaks/TheGeekFreaks-TuningPack-5.0/archive/refs/heads/main.zip), entpacken und **TGF5.exe** öffnen. [Statisches Titelbild](docs/tgf5-hardware.png)
 
 | Ich will … | Hier geht’s los |
 | --- | --- |
