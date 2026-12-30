@@ -15,7 +15,7 @@ import (
 var macCommand = func(ctx context.Context, input []byte, name string, args ...string) ([]byte, error) {
 	c := exec.CommandContext(ctx, name, args...)
 	c.Stdin = bytes.NewReader(input)
-	out, err := c.CombinedOutput()
+	out, err := c.Output()
 	if err != nil {
 		return nil, fmt.Errorf("%s: %w: %s", name, err, strings.TrimSpace(string(out)))
 	}
@@ -174,14 +174,20 @@ func macRead(ctx context.Context, p macPref) (State, error) {
 			return State{}, err
 		}
 		found := false
-		for _, d := range strings.Split(strings.TrimSpace(string(list)), ",") {
+		domains := strings.TrimSpace(string(list))
+		if domains == "" || strings.ContainsAny(domains, "\r\n") {
+			return State{}, fmt.Errorf("invalid preferences domain list")
+		}
+		for _, d := range strings.Split(domains, ",") {
 			if strings.TrimSpace(d) == p.domain {
 				found = true
 				break
 			}
 		}
 		if !found {
-			return State{}, fmt.Errorf("preference domain not listed: %s", p.domain)
+			// A user's first change can create a domain. A successful domain
+			// listing also lets Undo verify removal of its last remaining key.
+			return State{}, nil
 		}
 	}
 	plist, err := macCommand(ctx, nil, "/usr/bin/defaults", "export", p.domain, "-")

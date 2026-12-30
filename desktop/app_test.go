@@ -32,7 +32,7 @@ func TestWebSession(t *testing.T) {
 		return w.Body.String()
 	}
 	origin := "http://" + a.host
-	for _, path := range []string{"/", "/app.js", "/style.css", "/pattern.jpg", "/brand.png"} {
+	for _, path := range []string{"/", "/app.js", "/frames.js", "/style.css", "/pattern.jpg", "/brand.png"} {
 		w := httptest.NewRecorder()
 		a.ServeHTTP(w, httptest.NewRequest(http.MethodGet, origin+path, nil))
 		if w.Code != 200 || w.Body.Len() == 0 || strings.Contains(w.Body.String(), a.token) {

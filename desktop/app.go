@@ -56,11 +56,14 @@ func settings() []tuning.Setting {
 	case "darwin":
 		return tuning.Mac()
 	case "linux":
-		s := tuning.Linux()
-		if strings.Contains(strings.ToUpper(os.Getenv("XDG_CURRENT_DESKTOP")), "KDE") || os.Getenv("KDE_FULL_SESSION") == "true" {
-			s = append(s, tuning.Plasma()...)
+		// Keep every ID in the journal resolvable across desktop changes.
+		kde := tuning.Plasma()
+		if !strings.Contains(strings.ToUpper(os.Getenv("XDG_CURRENT_DESKTOP")), "KDE") && os.Getenv("KDE_FULL_SESSION") != "true" {
+			for i := range kde {
+				kde[i].Read = func(context.Context) (tuning.State, error) { return tuning.State{}, tuning.ErrRead }
+			}
 		}
-		return s
+		return append(tuning.Linux(), kde...)
 	}
 	return nil
 }
@@ -76,7 +79,7 @@ func (a *app) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	}
 	if r.Method == "GET" {
 		path := r.URL.Path
-		types := map[string]string{"/": "text/html; charset=utf-8", "/app.js": "text/javascript; charset=utf-8", "/style.css": "text/css; charset=utf-8", "/pattern.jpg": "image/jpeg", "/brand.png": "image/png"}
+		types := map[string]string{"/": "text/html; charset=utf-8", "/app.js": "text/javascript; charset=utf-8", "/frames.js": "text/javascript; charset=utf-8", "/style.css": "text/css; charset=utf-8", "/pattern.jpg": "image/jpeg", "/brand.png": "image/png"}
 		typ, ok := types[path]
 		if !ok {
 			http.NotFound(w, r)

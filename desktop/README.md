@@ -11,7 +11,8 @@ Für den Desktop gibt es einen geführten Einstieg und die freie Auswahl einzeln
 - **Prüfen** · Wähle ein Profil oder einzelne Optionen aus. Die Vorschau vergleicht den gespeicherten Wert mit dem Zielwert. „Systemvorgabe“ bedeutet, dass kein eigener Wert gespeichert ist. Bestätige erst nach der Prüfung. Profile lassen sich als JSON teilen. Sie enthalten nur bekannte Kennungen derselben Plattform. Ein Import startet keine Änderung.
 - **Rücknahme** · Das Programm sichert Werte vor dem Schreiben im Konfigurationsordner des Benutzers. Es liest sie nach jedem Schritt erneut. Bei einer Abweichung wird angehalten. Nimm die letzte Sitzung zuerst zurück. Fremd geänderte Werte bleiben unangetastet. Eine Rücknahme stellt Einstellungen wieder her, keine bereits gelöschten Verläufe oder Dateien.
 - **Messen** · CPU, Speicher, Schreibtest und DNS starten einzeln. Für Vorher/Nachher denselben Test unter vergleichbaren Bedingungen wiederholen. Nur der DNS-Test kontaktiert externe Resolver. Vor dem Start werden Anbieter und Abfragedomains angezeigt. Es werden keine DNS-Einstellungen verändert.
-- **Beenden** · Über den Ausschaltknopf in der Kopfzeile wird der lokale Prozess beendet. Der Browser-Tab allein beendet ihn nicht sofort.
+- **Spielanalyse** · Unter Benchmarks lassen sich zwei vorhandene CSV-Dateien mit Framezeiten in Millisekunden vergleichen. Pro Datei eine Reihe mit maximal 32 MiB. Die Spalten FrameTime und MsBetweenPresents werden getrennt ausgewertet. Die langsamsten 1 % bzw. 0,1 % der Frames bestimmen die Low-FPS. Die Dateien bleiben im Browser.
+- **Beenden** · „Beenden“ in der Kopfzeile stoppt den lokalen Prozess. Das Schließen des Browser-Tabs allein beendet ihn nicht sofort.
 
 ## English
 
@@ -19,7 +20,7 @@ Extract the Linux archive and run `./tgf5`, or unpack the macOS ZIP and open the
 
 Choose **EN** in the header. Check the system report, pick a guided profile or individual settings, review the saved values and confirm. A system default means there is no explicit user override. Importing a profile selects known IDs for review without making changes. Undo starts with the latest session and stops on external changes. Restoring a preference cannot bring back deleted history. Some macOS preferences need a new login. On Linux, settings depend on the desktop and installed tools.
 
-Run CPU, memory, disk and DNS measurements separately. Repeat a test under comparable conditions for a before/after comparison. Only the optional DNS test sends public domain lookups to external resolvers. It does not change your DNS configuration. Use the power button in the header to stop the local process.
+Run CPU, memory, disk and DNS measurements separately. Repeat a test under comparable conditions for a before/after comparison. Only the optional DNS test sends public domain lookups to external resolvers. It does not change your DNS configuration. Under Benchmarks, compare two single-series CSV files with FrameTime or MsBetweenPresents in milliseconds. Files stay in your browser. Select **Quit** to stop the local process.
 
 ## Entwicklung / Development
 

@@ -1,0 +1,16 @@
+'use strict';
+const fs=require('node:fs');
+const vm=require('node:vm');
+const assert=require('node:assert/strict');
+const parse=vm.runInNewContext(fs.readFileSync('web/frames.js','utf8')+'\nframeSummary');
+const report=parse('\uFEFFGPU,CPU\nfirst,second\nfps,frametime\n100,10\n'+'100,10\n50,20\n0,0');
+assert.equal(report.average,75);
+assert.equal(report.low1,50);
+assert.equal(report.p99,20);
+assert.equal(report.skipped,1);
+assert.equal(parse('Application;Frame time (ms)\r\n"a,b";10,5\r\n"a,b";9,5').average,100);
+assert.equal(parse('MsBetweenPresents\n'+('10\n'.repeat(198))+'20\n30').low1,40);
+assert.throws(()=>parse('Application,FrameTime\na,3\nb,4'),/mixed/);
+assert.throws(()=>parse('App,FPS\nA,3\nA,4'),/csv/);
+assert.throws(()=>parse('frametime\n0\nNaN\n1'),/csv/);
+console.log('Frame series, averaging, low FPS and invalid input checks passed');

@@ -9,6 +9,7 @@ header{background:#1b1924}
 .top img{width:clamp(120px,13vw,184px);height:auto;object-fit:contain}
 .brand{border-left:1px solid var(--line);padding-left:22px}
 .controls{margin-left:auto;gap:8px}
+.controls button{padding-inline:.72rem}
 h1,h2,h3,p{margin:0;overflow-wrap:anywhere}
 h1{font-size:clamp(1.05rem,2.2vw,1.52rem);font-weight:900;text-transform:uppercase;line-height:1.15;letter-spacing:-.02em;color:#e4dcff}
 h2{font-size:clamp(1.35rem,3vw,2rem);line-height:1.17;letter-spacing:-.02em}
@@ -47,7 +48,7 @@ meter{width:100%;height:13px;accent-color:var(--green)}
 .tile{display:grid;gap:9px;text-align:left;align-content:start;line-height:1.55;font-weight:400}
 .tile strong{font-size:1.15rem;line-height:1.25}
 .tile .label{color:var(--accent)}
-.banner{background:linear-gradient(115deg,#342855 0%,#262237 80%);padding:clamp(20px,3vw,34px);border-color:#554675}
+.banner{background:linear-gradient(110deg,#352853 5%,#262237 57%,#35275395),url(/pattern.jpg) right 46%/cover;padding:clamp(20px,3vw,34px);border-color:#554675}
 .banner p{max-width:75ch;color:#dbd3ed}
 .row{margin:10px 0;padding:16px}
 label.row{display:flex;align-items:flex-start;gap:14px;cursor:pointer}
@@ -70,3 +71,5 @@ dialog .actions{justify-content:flex-end;margin-bottom:0}
 @media(max-width:650px){.top{gap:10px}.top img{width:106px}.brand{border:0;padding:0;order:3;flex-basis:100%}.wrap{width:92%}.bar nav{display:grid;grid-template-columns:1fr 1fr}.bar button{padding:.52rem .32rem;font-size:.87rem}.box,.row,.stat,.tile{padding:14px}.stats{gap:8px}.stat b{font-size:.98rem}.stat .label{font-size:.68rem;letter-spacing:.06em}.actions{gap:8px}.actions button{flex:1 1 124px}.actions input:not([type=checkbox]){width:100%}}
 @media(max-width:370px){.stats{grid-template-columns:1fr}.bar button{font-size:.8rem}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(max-width:650px){.actions{align-items:stretch}.banner{background-size:cover}.banner p{text-wrap:pretty}}
+@media(max-width:375px){.controls button{padding-inline:.49rem}.top img{width:93px}}

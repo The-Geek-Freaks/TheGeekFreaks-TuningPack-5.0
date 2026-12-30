@@ -44,8 +44,8 @@ func TestMacPreferencesMock(t *testing.T) {
 		t.Fatalf("global preference lost: %+v %v", state, err)
 	}
 	p.domain = "com.example.missing"
-	if _, err = macRead(context.Background(), p); err == nil {
-		t.Fatal("unlisted domain treated as absent preference")
+	if v, err := macRead(context.Background(), p); err != nil || v.Present {
+		t.Fatal("first-use domain not recognized", err)
 	}
 	p.domain = "com.apple.finder"
 	p.key = "bad"
@@ -59,6 +59,10 @@ func TestMacPreferencesMock(t *testing.T) {
 	}
 	if err = macWrite(context.Background(), p, State{Present: false}); err != nil || !strings.Contains(calls[len(calls)-1], "delete com.apple.finder ShowStatusBar") {
 		t.Fatal("missing state not restored", err)
+	}
+	macCommand = func(_ context.Context, _ []byte, _ string, _ ...string) ([]byte, error) { return nil, nil }
+	if _, err = macRead(context.Background(), p); err == nil {
+		t.Fatal("empty domain response misread as missing preference")
 	}
 	macCommand = func(_ context.Context, _ []byte, _ string, _ ...string) ([]byte, error) {
 		return nil, errors.New("permission denied")

@@ -98,7 +98,7 @@ function render(){
  $('#language').textContent=t('EN','DE');
  $('#language').setAttribute('aria-label',t('Switch to English','Auf Deutsch umstellen'));
  $('#exit').title=t('Beenden','Quit');
- $('#exit').setAttribute('aria-label',$('#exit').title);
+ $('#exit').textContent=$('#exit').title;
  $('#local').textContent=t('Lokale Sitzung · 30 Minuten Leerlauf bis zum Beenden','Local session · closes after 30 minutes idle');
  $('nav').replaceChildren(...Object.entries(pages).map(([id,label])=>{
   const b=btn(t(...label),()=>visit(id)); if(id===tab)b.setAttribute('aria-current','page');return b;
@@ -112,8 +112,9 @@ function refresh(){
  task(t('System und Einstellungen werden gelesen …','Reading system and settings …'),async()=>{
   machine=await call('system');
   catalog=await call('options');
-  runs=await call('runs');
   prune();render();
+  runs=await call('runs');
+  if(tab==='bench'||tab==='network')render();
   return t('System geprüft · Keine Änderungen vorgenommen','System checked · No changes made');
  });
 }
@@ -279,7 +280,41 @@ function bench(){
   const b=btn(t(...names[id]),()=>{kind=id;render();},kind===id?'primary':'');
   b.setAttribute('aria-pressed',String(kind===id));menu.append(b);
  }
- main.append(menu,box(p(t(...explain[kind])),actions(btn(t('Test starten','Run test'),()=>measure(kind),'primary'))));results(kind);
+ main.append(menu,box(p(t(...explain[kind])),actions(btn(t('Test starten','Run test'),()=>measure(kind),'primary'))));results(kind);frames();
+}
+const captures=[null,null];
+function frames(){
+ main.append(title(t('Spielanalyse · Framezeiten','Game analysis · Frame times')),hint(t('Vergleiche zwei vorhandene CSV-Dateien mit FrameTime oder MsBetweenPresents in Millisekunden. Pro Datei eine Reihe und höchstens 32 MiB. Die Dateien bleiben im Browser.','Compare two existing CSV files containing FrameTime or MsBetweenPresents in milliseconds. One series per file, up to 32 MiB. Files stay in the browser.')));
+ const pair=el('div','grid');
+ for(const [i,r] of captures.entries()){
+  const file=el('input'); file.type='file';file.accept='.csv,text/csv';
+  const label=i===0?t('A · Vorher','A · Before'):t('B · Nachher','B · After');
+  file.setAttribute('aria-label',label);
+  file.onchange=async()=>{
+   const f=file.files[0];if(!f)return;
+   try{
+    if(f.size>32*1024*1024)throw Error('csv');
+    const data=frameSummary(await f.text());
+    captures[i]={...data,name:f.name};render();say(t('Lokal ausgewertet.','Analyzed locally.'));
+   }catch(e){
+    captures[i]=null;render();
+    say(e.message==='mixed'?t('Mehrere Prozesse oder Swapchains. Exportiere eine einzelne Reihe.','Multiple processes or swap chains. Export one series.'):t('CSV oder Messwerte ungültig. Prüfe Spalten, Größe und Einheiten.','Invalid CSV or values. Check column names, size and units.'),'error');
+   }
+  };
+  const pane=box(el('h3','',label),actions(file));
+  if(r)pane.append(text(r.name),sub(r.column+' · '+r.frames+' Frames · '+r.skipped+t(' übersprungen',' skipped')),
+   p('Ø '+number(r.average)+' FPS · 1% Low '+number(r.low1)+' FPS · 0.1% Low '+number(r.low01)+' FPS'),
+   p('P95 '+number(r.p95)+' ms · P99 '+number(r.p99)+' ms · P99.9 '+number(r.p999)+' ms'),
+   actions(btn(t('Entfernen','Remove'),()=>{captures[i]=null;render();})));
+  pair.append(pane);
+ }
+ main.append(pair);
+ const [a,b]=captures;
+ if(a&&b){
+  if(a.column!==b.column){main.append(hint(t('Unterschiedliche Spalten. Kein direkter Vergleich.','Different columns. Direct comparison disabled.')));return;}
+  const diff=(x,y)=>(y>x?'+':'')+number((y/x-1)*100)+' %';
+  main.append(row(text(t('B gegenüber A','B versus A')),p('Ø FPS '+diff(a.average,b.average)+' · 1% Low '+diff(a.low1,b.low1)+' · P99 (ms) '+diff(a.p99,b.p99)),actions(btn(t('Vergleich speichern','Save comparison'),()=>save('Frames',captures)))));
+ }
 }
 function network(){
  main.append(title(t('Netzwerkadapter','Network adapters')));
