@@ -6,6 +6,20 @@
  * Requires PHP: 8.4
  */
 if (!defined('ABSPATH')) { exit; }
+
+// The theme gives every upcoming project a fixed “Kommt bald” badge.
+// Replace only the named placeholder and leave other projects untouched.
+add_action('template_redirect', static function (): void {
+    if (!is_front_page() || is_feed() || is_preview() || is_customize_preview()) { return; }
+    ob_start(static function (string $html): string {
+        $pattern = '~<a class="repo soon rv"[^>]*><span class="tag"><i[^>]*></i>Kommt bald</span><b>TGF Tuning Pack 5</b><p>[^<]*</p><small>[^<]*</small></a>~u';
+        $card = '<a class="repo rv" href="https://github.com/The-Geek-Freaks/TheGeekFreaks-TuningPack-5.0/releases/tag/v5.0">'
+              . '<span class="tag"><i class="lang" style="--c:var(--or)"></i>Jetzt verfügbar</span>'
+              . '<b>TGF Tuning Pack 5.0</b><p>Tweaks, Benchmarks und geteilte Profile für Windows, Linux und macOS.</p>'
+              . '<small>Zum Release auf GitHub ↗</small></a>';
+        return preg_replace($pattern, $card, $html, 1) ?? $html;
+    });
+});
 add_action('wp_enqueue_scripts', static function (): void {
     if (!is_page('tuning-pack')) { return; }
     $base = plugin_dir_url(__FILE__);

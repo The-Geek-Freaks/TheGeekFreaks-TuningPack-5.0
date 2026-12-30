@@ -5,10 +5,10 @@
   <img src="docs/tgf5-hardware.gif" alt="The Geek Freaks · Tuning Pack 5.0 · Analysieren, tweaken und messen unter Windows" width="100%">
 </picture>
 
-<h1 align="center">Windows verstehen. Dein Setup verbessern.</h1>
+<h1 align="center">TGF Tuning Pack 5.0</h1>
 
 <p align="center">
-  <strong>Windows 10 &amp; 11 · Deutsch / Englisch · Portable · PowerShell &amp; Rust</strong>
+  <strong>Windows 10 &amp; 11 · Linux · macOS · Deutsch / Englisch</strong>
 </p>
 
 <p align="center">
@@ -19,10 +19,12 @@
   <a href="https://thegeekfreaks.de/tuning-pack/">The Geek Freaks</a>
 </p>
 
+<p align="center"><a href="https://github.com/The-Geek-Freaks/TheGeekFreaks-TuningPack-5.0/releases/tag/v5.0"><strong>Downloads und SHA-256-Prüfsummen für alle Systeme</strong></a></p>
+
 > [!IMPORTANT]
 > **Windows** · [Version 5.0 mit EXE, ZIP und Prüfsummen](https://github.com/The-Geek-Freaks/TheGeekFreaks-TuningPack-5.0/releases/tag/v5.0). Die erste Ausgabe ist noch nicht digital signiert. [Statisches Titelbild](docs/tgf5-hardware.png)
 >
-> **Linux und macOS** · [Desktop-Ausgabe mit eigenem Katalog, Diagnose, Benchmarks und Rücknahme](desktop/README.md#deutsch). Die folgenden Abbildungen und Anleitungen zeigen die Windows-Ausgabe.
+> **Linux und macOS** · [Desktop-Ausgabe mit Toplisten, Profilen, Paketen und Rücknahme](desktop/README.md#deutsch). Die folgenden Abbildungen und Anleitungen zeigen die Windows-Ausgabe.
 
 | Ich will … | Hier geht’s los |
 | --- | --- |
