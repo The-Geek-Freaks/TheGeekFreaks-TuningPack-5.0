@@ -8,7 +8,7 @@ import sys
 
 assert os.environ.get("RUNNER_ENVIRONMENT")=="github-hosted" and os.environ.get("TGF_DISPOSABLE")=="1"
 base=os.environ.get("BASE","24.04")
-assert base in ("22.04","24.04")
+assert base in ("22.04","24.04","26.04")
 subprocess.run(["go","test","-c","-o","vm/guest.test","./packages"],check=True)
 raw=subprocess.check_output(["vm/guest.test","-test.run","^TestGuestPackage$","-test.v"],env={**os.environ,"TGF_OPERATION":"names"},text=True)
 names=json.loads(next(l[8:] for l in raw.splitlines() if l.startswith('CATALOG ')))
