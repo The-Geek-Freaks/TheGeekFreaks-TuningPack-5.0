@@ -130,7 +130,9 @@ def old_sl():
   url "https://github.com/mtoyoda/sl/archive/5.01.tar.gz"
   sha256 "b16fcaa40cb195105e97f86280e3f37a9011d0c01d7e534946386d126408f6da"
   def install
-    system "make", "CC=#{ENV.cc}"
+    # SL 5.01 predates C99's requirement for explicit function declarations.
+    # Build unchanged upstream sources in the dialect they use.
+    system "make", "CC=#{ENV.cc}", "CFLAGS=-O -std=gnu89"
     bin.install "sl"
     man1.install "sl.1"
   end
