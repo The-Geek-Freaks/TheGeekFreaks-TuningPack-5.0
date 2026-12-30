@@ -19,7 +19,7 @@ func TestMacPreferencesMock(t *testing.T) {
 		calls = append(calls, name+" "+strings.Join(args, " "))
 		switch {
 		case args[0] == "domains":
-			return []byte("com.apple.finder, com.apple.dock"), nil
+			return []byte("com.apple.finder, com.apple.dock, com.apple.screencapture, com.apple.TextEdit, com.apple.ActivityMonitor"), nil
 		case args[0] == "export":
 			return []byte(`<?xml version="1.0"?><plist version="1.0"><dict><key>nested</key><array><dict><key>ShowStatusBar</key><false/><key>bookmark</key><data>AAEC</data></dict></array><key>timestamp</key><date>2025-01-01T00:00:00Z</date><key>ShowStatusBar</key><true/><key>bad</key><integer>5</integer></dict></plist>`), nil
 		case args[0] == "write", args[0] == "delete":
@@ -84,13 +84,24 @@ func TestMacInventory(t *testing.T) {
 		}
 		seen[s.ID] = true
 	}
-	if len(seen) < 32 {
+	if len(seen) < 43 {
 		t.Fatal("incomplete inventory")
 	}
 }
 
 func TestMacNewPreferences(t *testing.T) {
 	expected := map[string][3]string{
+		"mac.screenshot.date":              {"com.apple.screencapture", "include-date", "-bool"},
+		"mac.finder.desktop-folders-first": {"com.apple.finder", "_FXSortFoldersFirstOnDesktop", "-bool"},
+		"mac.finder.column-autosize":       {"com.apple.finder", "_FXEnableColumnAutoSizing", "-bool"},
+		"mac.textedit.plain-text":          {"com.apple.TextEdit", "RichText", "-bool"},
+		"mac.textedit.straight-quotes":     {"com.apple.TextEdit", "SmartQuotes", "-bool"},
+		"mac.activity.refresh-two-seconds": {"com.apple.ActivityMonitor", "UpdatePeriod", "-int"},
+		"mac.spaces.group-apps":            {"com.apple.dock", "expose-group-apps", "-bool"},
+		"mac.spaces.keep-order":            {"com.apple.dock", "mru-spaces", "-bool"},
+		"mac.dock.scroll-open":             {"com.apple.dock", "scroll-to-open", "-bool"},
+		"mac.dock.small-icons":             {"com.apple.dock", "tilesize", "-int"},
+		"mac.workspace.keep-windows":       {"NSGlobalDomain", "NSQuitAlwaysKeepsWindows", "-bool"},
 		"mac.finder.hard-drives":           {"com.apple.finder", "ShowHardDrivesOnDesktop", "-bool"},
 		"mac.finder.external-drives":       {"com.apple.finder", "ShowExternalHardDrivesOnDesktop", "-bool"},
 		"mac.finder.removable-media":       {"com.apple.finder", "ShowRemovableMediaOnDesktop", "-bool"},
@@ -125,7 +136,7 @@ func TestMacNewPreferences(t *testing.T) {
 			}
 			switch args[0] {
 			case "domains":
-				return []byte("com.apple.finder, com.apple.dock"), nil
+				return []byte("com.apple.finder, com.apple.dock, com.apple.screencapture, com.apple.TextEdit, com.apple.ActivityMonitor"), nil
 			case "export":
 				if args[1] != want[0] {
 					return nil, errors.New("wrong domain")

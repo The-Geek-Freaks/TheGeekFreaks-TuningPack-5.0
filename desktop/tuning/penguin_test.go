@@ -282,6 +282,13 @@ func TestLinuxAdditionalChoices(t *testing.T) {
 	t.Setenv("GSETTINGS_SCHEMA_DIR", "")
 	t.Setenv("GSETTINGS_BACKEND", "dconf")
 	cases := []struct{ id, schema, key, path, target string }{
+		{"linux.files.location-entry", "org.gnome.nautilus.preferences", "always-use-location-entry", "/org/gnome/nautilus/preferences/always-use-location-entry", "true"},
+		{"linux.files.create-link", "org.gnome.nautilus.preferences", "show-create-link", "/org/gnome/nautilus/preferences/show-create-link", "true"},
+		{"linux.files.mouse-buttons", "org.gnome.nautilus.preferences", "mouse-use-extra-buttons", "/org/gnome/nautilus/preferences/mouse-use-extra-buttons", "true"},
+		{"linux.files.detailed-time", "org.gnome.nautilus.preferences", "date-time-format", "/org/gnome/nautilus/preferences/date-time-format", "'detailed'"},
+		{"linux.files.list-view", "org.gnome.nautilus.preferences", "default-folder-viewer", "/org/gnome/nautilus/preferences/default-folder-viewer", "'list-view'"},
+		{"linux.files.no-content-search", "org.gnome.nautilus.preferences", "fts-enabled", "/org/gnome/nautilus/preferences/fts-enabled", "false"},
+		{"linux.files.no-drag-open", "org.gnome.nautilus.preferences", "open-folder-on-dnd-hover", "/org/gnome/nautilus/preferences/open-folder-on-dnd-hover", "false"},
 		{"linux.focus.clock-seconds", "org.gnome.desktop.interface", "clock-show-seconds", "/org/gnome/desktop/interface/clock-show-seconds", "true"},
 		{"linux.focus.clock-date", "org.gnome.desktop.interface", "clock-show-date", "/org/gnome/desktop/interface/clock-show-date", "true"},
 		{"linux.focus.clock-24h", "org.gnome.desktop.interface", "clock-format", "/org/gnome/desktop/interface/clock-format", "'24h'"},

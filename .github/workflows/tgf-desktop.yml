@@ -45,9 +45,12 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           sudo apt-get -qq update
-          sudo apt-get -qq install --no-install-recommends dbus-daemon dconf-cli dconf-service gsettings-desktop-schemas libglib2.0-bin libgtk-3-common libkf6config-bin mutter-common gnome-settings-daemon-common
+          sudo apt-get -qq install --no-install-recommends dbus-daemon dconf-cli dconf-service gsettings-desktop-schemas libglib2.0-bin libgtk-3-common libkf6config-bin mutter-common gnome-settings-daemon-common nautilus-data
           command -v kreadconfig6
           command -v kwriteconfig6
+      - name: Switch and restore Linux power profiles via system D-Bus
+        if: runner.os == 'Linux'
+        run: bash test-power.sh
       - name: Verify native Linux apply and restore
         if: runner.os == 'Linux'
         run: |

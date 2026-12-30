@@ -2,7 +2,7 @@
 /**
  * Plugin Name: TGF5 Community
  * Description: Self-reported TGF5 scores and explicitly shared tweak IDs.
- * Version: 1.1.0
+ * Version: 1.1.1
  * Requires PHP: 8.1
  */
 if (!defined('ABSPATH')) { exit; }
@@ -88,18 +88,32 @@ const TGF5_DESKTOP_IDS = [
         'kde.dolphin.archives',
         'kde.dolphin.auto-expand',
         'kde.dolphin.close-confirm',
+        'kde.dolphin.close-tab-button',
         'kde.dolphin.editableurl',
+        'kde.dolphin.enlarge-previews',
         'kde.dolphin.external-tab',
         'kde.dolphin.filterbar',
         'kde.dolphin.fullpath',
+        'kde.dolphin.hide-trash-files',
+        'kde.dolphin.inline-rename',
+        'kde.dolphin.lock-panels',
         'kde.dolphin.new-tab-next',
+        'kde.dolphin.paste-bar',
         'kde.dolphin.selection-toggle',
         'kde.dolphin.split-view',
         'kde.dolphin.tabs',
+        'kde.dolphin.terminal-confirm',
         'kde.dolphin.titlepath',
         'kde.dolphin.tooltips',
         'kde.dolphin.zoom-slider',
+        'linux.files.create-link',
+        'linux.files.detailed-time',
         'linux.files.hidden',
+        'linux.files.list-view',
+        'linux.files.location-entry',
+        'linux.files.mouse-buttons',
+        'linux.files.no-content-search',
+        'linux.files.no-drag-open',
         'linux.files.sort-folders',
         'linux.focus.clock-24h',
         'linux.focus.clock-date',
@@ -129,6 +143,7 @@ const TGF5_DESKTOP_IDS = [
         'linux.workspace.primary-only',
     ],
     'mac' => [
+        'mac.activity.refresh-two-seconds',
         'mac.dock.animation',
         'mac.dock.autohide',
         'mac.dock.indicators',
@@ -137,7 +152,11 @@ const TGF5_DESKTOP_IDS = [
         'mac.dock.minimize-app',
         'mac.dock.recents',
         'mac.dock.scale-effect',
+        'mac.dock.scroll-open',
+        'mac.dock.small-icons',
+        'mac.finder.column-autosize',
         'mac.finder.desktop',
+        'mac.finder.desktop-folders-first',
         'mac.finder.extensions',
         'mac.finder.external-drives',
         'mac.finder.folders-first',
@@ -158,9 +177,15 @@ const TGF5_DESKTOP_IDS = [
         'mac.input.no-autocorrect',
         'mac.input.no-double-space-period',
         'mac.keyboard.fullaccess',
+        'mac.screenshot.date',
         'mac.screenshot.format',
         'mac.screenshot.shadow',
         'mac.screenshot.thumbnail',
+        'mac.spaces.group-apps',
+        'mac.spaces.keep-order',
+        'mac.textedit.plain-text',
+        'mac.textedit.straight-quotes',
+        'mac.workspace.keep-windows',
     ],
 ];
 function tgf5_desktop_fields(array $d, string $test): bool {

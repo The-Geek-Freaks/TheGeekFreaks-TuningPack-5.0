@@ -142,7 +142,7 @@ func TestPlasmaAdditionalWrites(t *testing.T) {
 	dir := t.TempDir()
 	plasmaConfigDir = func() (string, error) { return dir, nil }
 	findPlasma = func(name string) (string, error) { return name, nil }
-	want := map[string]string{"kde.dolphin.new-tab-next": "OpenNewTabAfterLastTab", "kde.dolphin.external-tab": "OpenExternallyCalledFolderInNewTab", "kde.dolphin.zoom-slider": "ShowZoomSlider", "kde.dolphin.selection-toggle": "ShowSelectionToggle", "kde.dolphin.auto-expand": "AutoExpandFolders", "kde.dolphin.close-confirm": "ConfirmClosingMultipleTabs", "kde.dolphin.split-view": "SplitView"}
+	want := map[string]string{"kde.dolphin.close-tab-button": "ShowCloseButtonOnTabs", "kde.dolphin.lock-panels": "LockPanels", "kde.dolphin.inline-rename": "RenameInline", "kde.dolphin.hide-trash-files": "HideXTrashFile", "kde.dolphin.paste-bar": "ShowPasteBarAfterCopying", "kde.dolphin.enlarge-previews": "EnlargeSmallPreviews", "kde.dolphin.terminal-confirm": "ConfirmClosingTerminalRunningProgram", "kde.dolphin.new-tab-next": "OpenNewTabAfterLastTab", "kde.dolphin.external-tab": "OpenExternallyCalledFolderInNewTab", "kde.dolphin.zoom-slider": "ShowZoomSlider", "kde.dolphin.selection-toggle": "ShowSelectionToggle", "kde.dolphin.auto-expand": "AutoExpandFolders", "kde.dolphin.close-confirm": "ConfirmClosingMultipleTabs", "kde.dolphin.split-view": "SplitView"}
 	for _, s := range Plasma() {
 		key, ok := want[s.ID]
 		if !ok {
