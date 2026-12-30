@@ -1,0 +1,20 @@
+{
+  "Speicher": "Storage",
+  "Energie": "Power",
+  "Autostart": "Startup",
+  "Grafik": "Graphics",
+  "Arbeitsspeicher": "Memory",
+  "Aktiver Energiesparplan": "Active power plan",
+  "Ausstehender Neustart": "Pending restart",
+  "Grafiktreiber": "Graphics driver",
+  "Zustand des Systemvolumes": "System volume status",
+  "IPv4-Standardroute": "IPv4 default route",
+  "DNS-Konfiguration": "DNS configuration",
+  "Bildwiederholrate": "Refresh rate",
+  "Von Windows gemeldetes Betriebssystem.": "Operating system reported by Windows.",
+  "Aktiver Energiesparplan laut Windows.": "Active power plan reported by Windows.",
+  "Von Windows gemeldete Treiberversion.": "Driver version reported by Windows.",
+  "{0} Geräte. Nicht aktive Einträge sind kein zeitlich belegter Trennungsverlauf.": "{0} devices. Inactive entries are not a time-verified disconnection history.",
+  "{0} Dateien · {1:N2} MiB in der angezeigten Auswahl": "{0} files · {1:N2} MiB in the current selection",
+  "{0} · {1:N2} ms vor dem ersten Adapter-DNS.": "{0} · {1:N2} ms faster than the first adapter DNS server."
+}

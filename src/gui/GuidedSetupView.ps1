@@ -176,7 +176,7 @@ function Show-TGFGuidedSetup {
                 $num=4;$u.TitleText.Text=(Get-TGFGuideLanguageText 'Passt deine Auswahl?')
                 $u.Intro.Text=if($s.Session){(Get-TGFGuideLanguageText 'Die folgenden Einstellungen werden aus der Sicherung wiederhergestellt.')}else{(Get-TGFGuideLanguageText 'TGF sichert die ausgewählten Benutzerwerte vor dem Ändern. Die Sicherung gilt für dieses Windows-Konto und ist kein vollständiges Backup.')}
                 $u.Summary.Text=($s.Rows|ForEach-Object {'✓   '+(Get-TGFGuideActionText $_.Id 'title' $_.Title)}) -join [Environment]::NewLine
-                $u.Detail.Text=($s.Rows|ForEach-Object {if($s.Session){$_.Id+(Get-TGFGuideLanguageText ' · Sicherung dieses Durchgangs')}else{$_.Id+' · '+$_.Detail}}) -join [Environment]::NewLine
+                $u.Detail.Text=($s.Rows|ForEach-Object {if($s.Session){$_.Id+(Get-TGFGuideLanguageText ' · Sicherung dieses Durchgangs')}else{$_.Id+' · '+(Get-TGFGuideLanguageText ([string]$_.Detail))}}) -join [Environment]::NewLine
                 $u.Confirm.IsChecked=$false
                 $u.Confirm.Content=if($s.Session){(Get-TGFGuideLanguageText 'Ja, ich möchte diese Schritte zurücknehmen.')}else{(Get-TGFGuideLanguageText 'Ja, ich möchte genau diese Einstellungen ändern.')}
                 $u.Next.Content=if($s.Session){(Get-TGFGuideLanguageText 'Jetzt zurücknehmen')}else{(Get-TGFGuideLanguageText 'Jetzt anwenden')}
@@ -306,8 +306,8 @@ function Show-TGFGuidedSetup {
     $u.History.Add_Click({& $s.Run 'History'}.GetNewClosure())
     $u.Again.Add_Click({& $s.Show 'Start'}.GetNewClosure())
     $u.Revert.Add_Click({& $s.Run 'History'}.GetNewClosure())
-    $u.Monitor.Add_Click({try{Start-Process -FilePath (Join-Path $env:SystemRoot 'System32\perfmon.exe') -ArgumentList '/rel' -ErrorAction Stop}catch{$u.Status.Text=$_.Exception.Message}}.GetNewClosure())
-    $u.Stability.Add_Click({try{Start-Process -FilePath $exe -ArgumentList '-Tool Stability' -WindowStyle Hidden -ErrorAction Stop}catch{$u.Status.Text=$_.Exception.Message}}.GetNewClosure())
+    $u.Monitor.Add_Click({try{Start-Process -FilePath (Join-Path $env:SystemRoot 'System32\perfmon.exe') -ArgumentList '/rel' -ErrorAction Stop}catch{$u.Status.Text=Get-TGFGuideLanguageText $_.Exception.Message}}.GetNewClosure())
+    $u.Stability.Add_Click({try{Start-Process -FilePath $exe -ArgumentList '-Tool Stability' -WindowStyle Hidden -ErrorAction Stop}catch{$u.Status.Text=Get-TGFGuideLanguageText $_.Exception.Message}}.GetNewClosure())
     $u.Back.Add_Click({
         switch($s.Page){
             'Goals' {& $s.Show 'Start'}
@@ -355,7 +355,7 @@ function Show-TGFGuidedSetup {
                 $plan=[ordered]@{format='tgf-setup-v1';name=$s.Preview.Name;packages=@();tweaks=@($s.Rows|ForEach-Object Id);features=@();removeApps=@();updates=$null}
                 [IO.File]::WriteAllText($d.FileName,($plan|ConvertTo-Json -Depth 4),[Text.UTF8Encoding]::new($false))
                 $u.Status.Text=(Get-TGFGuideLanguageText 'Plan gespeichert. Kein weiterer Schritt erforderlich.')
-            }catch{$u.Status.Text=$_.Exception.Message}
+            }catch{$u.Status.Text=Get-TGFGuideLanguageText $_.Exception.Message}
         }
     }.GetNewClosure())
     $u.Cancel.Add_Click({$w.Close()}.GetNewClosure())

@@ -150,7 +150,7 @@ if ($Diagnostics -or $DnsBenchmark -or $NetworkTest -or $Benchmark -or $Compare)
         elseif ($DnsBenchmark) {
             $result.Results | Format-Table Server,Role,Reference,Received,Requested,MedianMs,P95Ms,Empty,Timeouts,Errors -AutoSize -Wrap | Out-Host
             $result.Summary | Out-Host
-            "Windows-Kontrolle ohne Zeitwertung · $($result.WindowsResolved) von $($result.Domains.Count) Namen aufgelöst" | Out-Host
+            if($Language -eq 'en'){"Windows check without timing · $($result.WindowsResolved) of $($result.Domains.Count) names resolved" | Out-Host}else{"Windows-Kontrolle ohne Zeitwertung · $($result.WindowsResolved) von $($result.Domains.Count) Namen aufgelöst" | Out-Host}
         }
         elseif ($Benchmark -or $Compare) { ConvertTo-Json -InputObject $result -Depth 12 }
         else { $result | Format-List Target,Received,Lost,LossPercent,MedianMs,P95Ms,JitterMs,Error | Out-Host }
@@ -435,9 +435,9 @@ function Show-ProfileMenu {
     Write-Host "║  [6] Privacy Hardcore - Maximum privacy                    ║" -ForegroundColor Yellow
     Write-Host "║  [7] Workstation      - Productivity optimized             ║" -ForegroundColor Yellow
     Write-Host "║  [8] ULTIMATE         - Desktop and power settings         ║" -ForegroundColor Red
-    Write-Host "║  [10] Studio  [11] Streaming  [12] Dateien  [13] Präzision  ║" -ForegroundColor Cyan
+    if($Language -eq 'en'){Write-Host "║  [10] Studio  [11] Streaming  [12] Files    [13] Precision ║" -ForegroundColor Cyan}else{Write-Host "║  [10] Studio  [11] Streaming  [12] Dateien  [13] Präzision  ║" -ForegroundColor Cyan}
     Write-Host "║  [9] Audio Production - Notification sounds and ducking    ║" -ForegroundColor Green
-    Write-Host "║  [14] Gaming & Sprachchat    [15] Gaming & Clips (Win 11)  ║" -ForegroundColor Cyan
+    if($Language -eq 'en'){Write-Host "║  [14] Gaming & voice chat   [15] Gaming & clips (Win 11)  ║" -ForegroundColor Cyan}else{Write-Host "║  [14] Gaming & Sprachchat    [15] Gaming & Clips (Win 11)  ║" -ForegroundColor Cyan}
     Write-Host "║  [0] Back                                                  ║" -ForegroundColor White
     Write-Host "╚════════════════════════════════════════════════════════════╝" -ForegroundColor Cyan
     

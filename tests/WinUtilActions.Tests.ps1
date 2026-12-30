@@ -14,6 +14,19 @@ foreach($entry in $entries){
  if($dest[$entry.Key].Id -cne $entry.Key -or !$entry.Title -or !$entry.Description){throw "Missing mapping $($entry.Key)"}
  if($entry.Options.Count -and @($entry.Options|Where-Object {$_ -isnot [string] -or !$_}).Count){throw "Invalid option $($entry.Key)"}
 }
+$translations=Get-Content -LiteralPath (Join-Path $root 'i18n\undo-scope.en.json') -Raw -Encoding UTF8|ConvertFrom-Json
+foreach($entry in $entries){
+ $options=if($entry.Options.Count){@($entry.Options)}else{@('')}
+ foreach($option in $options){
+  $recovery=Get-TGFWinUtilRecoveryInfo $entry $option
+  if(!$recovery.Kind -or !$recovery.Text -or !$translations.($recovery.Text)){throw "Missing recovery classification or English text: $($entry.Key) / $option"}
+  if(!(Test-TGFWinUtilUndo $entry $option) -and $recovery.Text -match 'Kein automatischer TGF-Rückweg'){throw "Unclassified no-undo option: $($entry.Key) / $option"}
+ }
+}
+foreach($sample in @(@('WPFPanelComputer','','Open'),@('WPFFixesWinget','Diagnose','ReadOnly'),@('WPFTweaksDeleteTempFiles','Windows-Temp endgültig leeren','Irreversible'),@('WPFFixesNetwork','TCP/IP zurücksetzen','Manual'),@('WPFOOSUbutton','download','External'),@('WPFWinUtilSSHServer','Installieren','Manual'))){
+ $entry=$entries|Where-Object Key -ceq $sample[0]
+ if((Get-TGFWinUtilRecoveryInfo $entry $sample[1]).Kind -cne $sample[2]){throw "Wrong recovery category: $($sample[0])"}
+}
 foreach($case in @(
  @('WPFFeatureInstall',0,$true),@('WPFFeatureInstall',12,$true),
  @('WPFTweaksDeleteTempFiles',0,$true),@('WPFTweaksDeleteTempFiles',3,$false),
@@ -54,7 +67,7 @@ $key='WPFToggleShowExt'
 $appEntry=[pscustomobject]@{Group='Appx';Key='WPFAppxTest';CanUndo=$true}
 if(!(Test-TGFWinUtilUndo $appEntry 'Aktuelles Konto') -or (Test-TGFWinUtilUndo $appEntry 'Alle Konten') -or !(Test-TGFWinUtilUndo $appEntry 'Bereitstellung') -or (Test-TGFWinUtilUndo $appEntry 'Fremder Bereich')){throw 'Wrong Appx undo scope'}
 $preview=Invoke-TGFWinUtilAction $key -Option Ein
-if(!$preview.CanApply -or $preview.Changed -or $preview.Stamp -cnotmatch '^[A-F0-9]{64}$'){throw 'Invalid preview'}
+if(!$preview.CanApply -or $preview.Changed -or $preview.Stamp -cnotmatch '^[A-F0-9]{64}$' -or $preview.RecoveryKind -cne 'Undo' -or !$preview.RecoveryText){throw 'Invalid preview or missing recovery guidance'}
 foreach($bad in @(
  @{Key=$key;Action='Apply';Option='Ein';Stamp=$preview.Stamp},
  @{Key=$key;Action='Apply';Option='Aus';Stamp=$preview.Stamp;Confirmed=$true},
@@ -75,7 +88,7 @@ if((Invoke-TGFWinUtilAction $key -Action Apply -Option Ein -Stamp $preview.Stamp
 $k='WPFTweaksDeleteTempFiles'
 $p=Invoke-TGFWinUtilAction $k
 $a=Invoke-TGFWinUtilAction $k -Action Apply -Stamp $p.Stamp -Confirmed
-if(!$a.Success -or $script:called -ne 1 -or $script:token -cne 'exact-list'){throw 'File approval token lost'}
+if(!$a.Success -or $script:called -ne 1 -or $script:token -cne 'exact-list' -or $a.RecoveryKind -cne 'Undo'){throw 'File approval token or recovery guidance lost'}
 . (Join-Path $root 'gui\WinUtilActionsView.ps1')
 if(!(Show-TGFWinUtilActions -ActionKey 'WPFToggleShowExt' -SelfTest).Success){throw 'WPF'}
 'PASS 120 keys, exact migration targets, choice/operation mismatch, stale preview, consent, file token and WPF'

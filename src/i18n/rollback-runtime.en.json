@@ -1,0 +1,12 @@
+{
+  "Ein anderer Energieplan ist aktiv. Keine Änderung; Sicherung bleibt erhalten.": "A different power plan is active. Nothing changed; the backup is retained.",
+  "Vorheriger Energieplan ist nicht mit einem Prüfwert gesichert. Keine automatische Rücknahme.": "The previous power plan has no saved fingerprint. Automatic undo is unavailable.",
+  "Der vorherige Energieplan wurde verändert. Keine Änderung; Sicherung bleibt erhalten.": "The previous power plan has changed. Nothing changed; the backup is retained.",
+  "Der TGF-Energieplan wurde verändert oder sein Prüfwert fehlt. Keine Änderung; Sicherung bleibt erhalten.": "The TGF power plan changed or its fingerprint is missing. Nothing changed; the backup is retained.",
+  "Der aktive Energieplan hat sich geändert. Keine Änderung; Sicherung bleibt erhalten.": "The active power plan changed. Nothing changed; the backup is retained.",
+  "TGF-Plan {0} wurde erstellt, aber der Sicherungsbeleg konnte nicht vollständig gespeichert werden. Kein Plan wurde gelöscht; die Windows-Energieoptionen prüfen.": "TGF plan {0} was created, but the recovery record could not be fully saved. No plan was deleted; check Windows Power Options.",
+  "Der Energieplan gehört zu einer anderen offenen TGF-Sicherung. Zuerst diese prüfen.": "The power plan belongs to another open TGF backup. Review it first.",
+  "Ungültige offene Energieplansicherung.": "Invalid pending power plan record.",
+  "Die offene Rücknahme zuerst abschließen. Der aktuelle Plan bleibt unverändert.": "Finish the pending undo first. The current power plan will stay unchanged.",
+  "Ungültige Energieplan-Besitzerkennung.": "Invalid power plan owner ID."
+}

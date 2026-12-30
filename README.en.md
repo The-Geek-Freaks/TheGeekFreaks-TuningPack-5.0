@@ -80,7 +80,7 @@ A checksum mismatch stops the download. An installer may finish after WinGet ret
 
 ### Undoing changes
 
-The **WinUtil actions** view covers 120 actions with 316 choices. Review the same selection again to check whether a backup can be restored. The personal telemetry option affects only the active user. It leaves services and machine policies unchanged.
+The **WinUtil actions** view covers 120 actions with 316 choices. Every preview explains the recovery path or its limits. TGF offers undo for 202 choices when the required records and system state are available. Review the same selection again to check whether a backup can be restored. The personal telemetry option affects only the active user. It leaves services and machine policies unchanged.
 
 - **Windows features** records the original state of the selected components and dependencies. Windows may require a restart. Return to the same selection to review and continue. Additional components observed during installation require separate approval before removal. Unrelated or later changes can block undo.
 - **Windows apps** can be registered again for the current account when TGF has a matching removal record and Windows still lists the original package. **Provision again** is a separate, confirmed operation for apps previously removed from provisioning by TGF. It may affect existing accounts and prior opt-outs. It does not restore deleted app data or individual installations across accounts.

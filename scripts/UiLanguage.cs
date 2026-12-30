@@ -24,7 +24,55 @@ public static class TgfLanguage
     sealed class AppliedText { public string Original; public string Translation; }
     static readonly ConditionalWeakTable<DependencyObject,Dictionary<DependencyProperty,AppliedText>> Applied=new ConditionalWeakTable<DependencyObject,Dictionary<DependencyProperty,AppliedText>>();
     static readonly Lazy<Dictionary<string,string>> strings=new Lazy<Dictionary<string,string>>(Load);
-    static readonly Dictionary<string,List<KeyValuePair<Regex,string>>> templates=new Dictionary<string,List<KeyValuePair<Regex,string>>>(StringComparer.Ordinal);
+    // The WPF layer also receives fully rendered messages. Keep the rendered
+    // values verbatim (paths, device names, units and locale-specific numbers).
+    sealed class MessagePattern
+    {
+        public string Anchor, Translation;
+        public Regex Pattern;
+    }
+    static readonly Regex Placeholder = new Regex(@"\{([0-9])(?::[^{}\r\n]+)?\}", RegexOptions.CultureInvariant);
+    static readonly Regex Token = new Regex(@"(\{[0-9](?::[^{}\r\n]+)?\})", RegexOptions.CultureInvariant);
+    static readonly Dictionary<string,List<MessagePattern>> templates = new Dictionary<string,List<MessagePattern>>(StringComparer.Ordinal);
+    static void AddTemplate(string source,string translation)
+    {
+        if(source.Length>512 || source.IndexOf("{0",StringComparison.Ordinal)<0)return;
+        var parts=Token.Split(source);
+        if(parts.Length<3 || parts.Length>21)return;
+        var anchor=parts.Where((part,i)=>i%2==0).OrderByDescending(l=>l.Length).First();
+        bool leading=parts[0].Length<2;
+        // A variable in front of short generic labels is only a counter.
+        bool numeric=leading && (anchor.Trim().Length<12 || parts[1].Contains(":"));
+        if(leading && anchor.Trim().Length<4)return;
+        var re=new StringBuilder(@"\A");
+        for(int i=0;i<parts.Length;i++){
+            if(i%2==0){
+                if(i>0 && i<parts.Length-1 && parts[i].Length==0)return;
+                re.Append(Regex.Escape(parts[i]));continue;
+            }
+            if(Placeholder.Match(parts[i]).Groups[1].Value!=(i/2).ToString())return;
+            if(parts[i].Contains(":X"))re.Append(@"([0-9a-fA-F]{1,16})");
+            else if((numeric && i==1) || parts[i].Contains(":"))re.Append(@"([+\-−]?[0-9][0-9.,\u00a0\u202f ]{0,31})");
+            else re.Append(@"([^\r\n]{1,260}?)");
+        }
+        var pref=leading ? (numeric?"#":"*") : parts[0].Substring(0,2);
+        if(!templates.ContainsKey(pref))templates[pref]=new List<MessagePattern>();
+        templates[pref].Add(new MessagePattern{ Anchor=anchor,Translation=translation,
+            Pattern=new Regex(re.Append(@"\z").ToString(),RegexOptions.CultureInvariant,TimeSpan.FromMilliseconds(8)) });
+    }
+    static string TryRendered(string value,string prefix)
+    {
+        List<MessagePattern> list;
+        if(!templates.TryGetValue(prefix,out list))return null;
+        foreach(var x in list){
+            if(value.IndexOf(x.Anchor,StringComparison.Ordinal)<0)continue;
+            try{
+                var match=x.Pattern.Match(value);
+                if(match.Success)return Placeholder.Replace(x.Translation,k=>match.Groups[Int32.Parse(k.Groups[1].Value)+1].Value);
+            }catch(RegexMatchTimeoutException){}
+        }
+        return null;
+    }
     public static bool English {get{return selected=="en";}}
     public static string Code {get{return selected;}}
     static string Read()
@@ -70,26 +118,11 @@ public static class TgfLanguage
             if(f.Length>2097152 || (f.Attributes&FileAttributes.ReparsePoint)!=0)throw new InvalidDataException(f.Name);
             foreach(var pair in json.Deserialize<Dictionary<string,string>>(File.ReadAllText(path,Encoding.UTF8))){
                 if(String.IsNullOrWhiteSpace(pair.Key)||String.IsNullOrWhiteSpace(pair.Value))continue;
-                // Formatted .NET strings (e.g. {0:N2}) are translated before formatting.
-                // Only plain, consecutive placeholders can also match rendered values.
                 map[pair.Key]=pair.Value;
-                if(Regex.IsMatch(pair.Key,@"\{[0-9]+:"))continue;
-                if(Regex.Matches(pair.Key,@"\{[0-5]\}").Cast<Match>().Where((m,i)=>m.Value!="{"+i+"}").Any())continue;
-                if(pair.Key.Length>512 || !pair.Key.Contains("{0}"))continue;
-                var parts=Regex.Split(pair.Key,@"(\{[0-5]\})");
-                // Labels that start with an item count have no two-letter prefix.
-                // Match only the number, never arbitrary profile names or paths.
-                bool numeric=parts[0].Length==0 && parts.Length>=3 && parts[2].StartsWith(" ",StringComparison.Ordinal)
-                    && !parts[2].Contains("Paket(e)");
-                if(parts.Length>13 || (!numeric && parts[0].Length<2))continue;
-                var re=new StringBuilder(@"\A");
-                for(int i=0;i<parts.Length;i++)
-                    re.Append((i%2)==0?Regex.Escape(parts[i]):(numeric && i==1?@"([0-9]{1,9})":@"([^\r\n]{1,160}?)"));
-                string pref=numeric?"#":parts[0].Substring(0,2);
-                if(!templates.ContainsKey(pref))templates[pref]=new List<KeyValuePair<Regex,string>>();
-                templates[pref].Add(new KeyValuePair<Regex,string>(new Regex(re.Append(@"\z").ToString(),RegexOptions.CultureInvariant,TimeSpan.FromMilliseconds(8)),pair.Value));
+                AddTemplate(pair.Key,pair.Value);
             }
         }
+        foreach(var list in templates.Values)list.Sort((a,b)=>b.Anchor.Length.CompareTo(a.Anchor.Length));
         return map;
     }
     public static string Text(string value)
@@ -102,14 +135,11 @@ public static class TgfLanguage
         if(value.Contains("\n"))return String.Join("\n",value.Split('\n').Select(Text));
         string plain=value.Trim();
         if(plain!=value)return value.Replace(plain,Text(plain));
-        List<KeyValuePair<Regex,string>> list;
-        if(plain.Length>=2 && plain.Length<=512 && templates.TryGetValue(Char.IsDigit(plain[0])?"#":plain.Substring(0,2),out list)){
-            foreach(var x in list){
-                try{
-                    var match=x.Key.Match(plain);
-                    if(match.Success)return Regex.Replace(x.Value,@"\{([0-5])\}",k=>match.Groups[Int32.Parse(k.Groups[1].Value)+1].Value);
-                }catch(RegexMatchTimeoutException){}
-            }
+        if(plain.Length>=2 && plain.Length<=1024){
+            var translatedLine=TryRendered(plain,plain.Substring(0,2));
+            if(translatedLine==null && (Char.IsDigit(plain[0]) || plain[0]=='-' || plain[0]=='+'))translatedLine=TryRendered(plain,"#");
+            if(translatedLine==null && plain.Length>=13)translatedLine=TryRendered(plain,"*");
+            if(translatedLine!=null)return translatedLine;
         }
         return value;
     }

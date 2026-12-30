@@ -138,7 +138,8 @@ function Show-TGFGameTrials {
             })
         }
         foreach($key in 'A','B','A2'){$ui[$key].ItemsSource=$items}
-        $ui.Info.Text="$($items.Count) vollständige Berichtsordner gefunden. Bei Bedarf den übergeordneten Ordner auswählen."
+        $template='{0} vollständige Berichtsordner gefunden. Bei Bedarf den übergeordneten Ordner auswählen.'
+        $ui.Info.Text=($(if('TgfLanguage' -as [type]){[TgfLanguage]::Text($template)}else{$template}) -f $items.Count)
     }.GetNewClosure()
     $display={
         param($data)

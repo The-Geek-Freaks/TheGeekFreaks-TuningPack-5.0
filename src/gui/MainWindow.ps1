@@ -1032,6 +1032,7 @@ function Start-TGFGui {
     # Apply saved settings
     $script:IsDarkMode = ($script:Settings.theme -eq "dark")
     $script:CurrentLang = $Language
+    if ('TgfLanguage' -as [type]) { [TgfLanguage]::Override($Language) }
     $script:Settings.language = $Language
     
     if ($BeginnerMode) {
@@ -2200,6 +2201,7 @@ $runspace.SessionStateProxy.SetVariable("syncHash", $syncHash)
             $script:Settings.language=$newLang
             if ($newLang -ne $script:CurrentLang) {
                 $script:CurrentLang = $newLang
+                if ('TgfLanguage' -as [type]) { [TgfLanguage]::Override([string]$newLang) }
                 
                 if ($newLang -eq "de") {
                     # German UI

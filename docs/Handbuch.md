@@ -319,6 +319,10 @@ Wenn ein erneuter Abruf scheitert, markiert die Ansicht die vorherige Liste als 
 
 ### Rücknahme und Konflikte
 
+Unter **WinUtil-Aktionen** erklärt die Vorschau bei jeder der 316 Varianten, welche Rücknahme möglich ist. 202 Varianten haben einen TGF-Rücknahmebefehl. Darunter sind 71 Varianten, die ein passendes App-Paket und einen eigenen Beleg erfordern. Die anderen 114 öffnen beispielsweise einen Windows-Dialog, lesen Daten, starten einen einmaligen Vorgang oder erfordern eine manuelle Wiederherstellung. Ein Datenträger- oder Netzwerkreset kann dauerhafte Folgen haben. Vor der Bestätigung den Hinweis der gewählten Variante prüfen.
+
+Ein neuer, über den Tweak-Katalog erstellter Ultimate-Energieplan merkt sich den ursprünglichen Plan, beide Prüfwerte und die auslösende Kennung. Ist die Rücknahme noch offen, kann TGF sie auch anhand des Belegs erkennen. Ein anderer aktiver Plan oder eine Änderung des Ausgangsplans blockiert den automatischen Wechsel. Bei alten Belegen ohne den erforderlichen Prüfwert wähle den vorherigen Plan nach eigener Prüfung in den Windows-Energieoptionen. Der erzeugte TGF-Plan bleibt zur Wiederverwendung erhalten und kann nach einer separaten Prüfung über **Energiepläne zurücknehmen → Nur TGF-Ultimate** entfernt werden.
+
 Bei wiederholt gesetzten Maus- und Tastaturwerten bleiben der ursprüngliche Zustand und das letzte bestätigte Ziel getrennt gespeichert. Eine spätere Änderung außerhalb von TGF wird nicht überschrieben. Ein älterer Beleg ohne Zielwert reicht bei abweichendem Zustand für eine automatische Rücknahme nicht aus. Auch das gezielte Entfernen eines TGF-Energieplans verlangt einen passenden Prüfwert. Wenn Windows bereits den richtigen Zustand meldet, aber eine Sicherungsdatei übrig bleibt, zeigt TGF eine Bereinigungswarnung.
 
 ## Entwicklung

@@ -2,7 +2,7 @@
 /**
  * Plugin Name: TGF5 Community
  * Description: Self-reported TGF5 scores and explicitly shared tweak IDs.
- * Version: 1.0.0
+ * Version: 1.0.1
  * Requires PHP: 8.1
  */
 if (!defined('ABSPATH')) { exit; }

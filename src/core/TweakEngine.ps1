@@ -641,6 +641,8 @@ function Invoke-TGFApplyCore {
             $null = Invoke-TGFPowerTargetChange -Id $Tweak.Id -Plan $powerPlan
         } elseif ($taskPlan = Get-TGFTaskTargetPlan $Tweak.ApplyCommand) {
             $null = Invoke-TGFTaskTargetChange -Id $Tweak.Id -Plan $taskPlan
+        } elseif ($Tweak.ApplyCommand -eq 'Set-TGFUltimatePlan') {
+            Set-TGFUltimatePlan -OwnerId $Tweak.Id
         } elseif ($Tweak.ApplyCommand -match '^\s*Stop-Service\b') {
             throw 'Service plan is unsupported. No changes were made.'
         } else {
@@ -721,6 +723,8 @@ function Invoke-TGFUndoCore {
             $null = Invoke-TGFTaskTargetChange -Id $Tweak.Id -Plan $taskPlan -Undo -KeepSnapshot
         } elseif ($Tweak.ApplyCommand -eq 'Set-TGFMouseFix') {
             Undo-TGFMouseFix -KeepSnapshot
+        } elseif ($Tweak.ApplyCommand -eq 'Set-TGFUltimatePlan') {
+            Undo-TGFUltimatePlan -OwnerId $Tweak.Id
         } elseif ($Tweak.ApplyCommand -match '^\s*Stop-Service\b') {
             throw 'This operation has no service snapshot.'
         } else {
@@ -984,6 +988,8 @@ function Get-TGFAppliedTweaks {
 
 function Get-TGFRecoveryIds {
     $ids = @{}
+    $ultimateOwner=Get-TGFUltimateRecoveryId
+    if($ultimateOwner){$ids[$ultimateOwner]=$true}
     if (Test-Path -LiteralPath $script:Config.BackupPath -PathType Container) {
         foreach ($file in @(Get-ChildItem -LiteralPath $script:Config.BackupPath -Filter '*.clixml' -File -ErrorAction Stop)) {
             if ($file.BaseName -notmatch '^[A-Za-z0-9_-]+$' -or ($file.Attributes -band [IO.FileAttributes]::ReparsePoint)) { continue }

@@ -27,3 +27,11 @@ try{$null=Get-TGFAppliedTweaks;throw 'String boolean accepted'}catch{if($_.Excep
 $script:lines=@('{"TweakId":"A","Success":true,"Action":"Apply"}','{"TweakId":"A","Success":true,"Action":"Undo"}')
 if(@(Get-TGFAppliedTweaks).Count){throw 'Valid journal state wrong'}
 'PASS confirmed undo cleanup reporting, corrupt journal and boolean validation'
+
+# A pending owned power-plan state is part of recovery even if its journal apply failed.
+function Get-TGFUltimateRecoveryId {return 'TGF-POWER-OWNER'}
+function Test-Path {param($LiteralPath,$PathType) return $false}
+if(@(Get-TGFRecoveryIds) -cnotcontains 'TGF-POWER-OWNER'){throw 'Pending power-plan recovery was hidden'}
+function Get-TGFUltimateRecoveryId {return $null}
+if(@(Get-TGFRecoveryIds).Count){throw 'Unowned or closed plan appeared in recovery'}
+'PASS power-plan recovery owner is included independently of the journal'

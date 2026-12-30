@@ -12,7 +12,6 @@
 function ConvertTo-TGFClassicTabText {
     param([string]$Text)
     if (Get-Command ConvertTo-TGFClassicDialogText -CommandType Function -ErrorAction SilentlyContinue) {return ConvertTo-TGFClassicDialogText $Text}
-    if (Get-Command ConvertTo-TGFClassicDialogText -CommandType Function -ErrorAction SilentlyContinue) {return ConvertTo-TGFClassicDialogText $Text}
     if ('TgfLanguage' -as [type]) { return [TgfLanguage]::Text($Text) }
     return $Text
 }
@@ -1477,33 +1476,33 @@ function ConvertTo-TGFClassicTabText {
         $controls['BtnApplyAffinity'].Add_Click({
             try {
                 $dialog = New-Object System.Windows.Window
-                $dialog.Title='Interrupt-Zuordnung pro Gerät'; $dialog.Width=680; $dialog.Height=520; $dialog.MinWidth=520; $dialog.MinHeight=420; $dialog.WindowStartupLocation='CenterOwner'; $dialog.Owner=$Window
+                $dialog.Title=ConvertTo-TGFClassicTabText 'Interrupt-Zuordnung pro Gerät'; $dialog.Width=680; $dialog.Height=520; $dialog.MinWidth=520; $dialog.MinHeight=420; $dialog.WindowStartupLocation='CenterOwner'; $dialog.Owner=$Window
                 $panel=New-Object System.Windows.Controls.StackPanel; $panel.Margin='18'; $dialog.Content=$panel
-                $intro=New-Object System.Windows.Controls.TextBlock; $intro.Text='Ein PCI-Gerät und logische Prozessoren in Gruppe 0 wählen. Nur Systeme mit einer Gruppe werden unterstützt. Die tatsächliche Zuordnung hängt vom Treiber ab.'; $intro.TextWrapping='Wrap'; $panel.Children.Add($intro)|Out-Null
+                $intro=New-Object System.Windows.Controls.TextBlock; $intro.Text=ConvertTo-TGFClassicTabText 'Ein PCI-Gerät und logische Prozessoren in Gruppe 0 wählen. Nur Systeme mit einer Gruppe werden unterstützt. Die tatsächliche Zuordnung hängt vom Treiber ab.'; $intro.TextWrapping='Wrap'; $panel.Children.Add($intro)|Out-Null
                 $pick=New-Object System.Windows.Controls.ComboBox; $pick.Margin='0,12,0,8'; $pick.DisplayMemberPath='Label'; $panel.Children.Add($pick)|Out-Null
                 $devices=@(Get-PnpDevice -Status OK -ErrorAction Stop | Where-Object { $_.InstanceId -match '^PCI\\' } | ForEach-Object { [pscustomobject]@{Id=$_.InstanceId;Label=($_.FriendlyName+' · '+$_.InstanceId)} })
                 $pick.ItemsSource=$devices
-                $hint=New-Object System.Windows.Controls.TextBlock; $hint.Text='Logische Prozessoren als kommagetrennte Nummern eingeben (z. B. 0,2):'; $hint.TextWrapping='Wrap'; $panel.Children.Add($hint)|Out-Null
+                $hint=New-Object System.Windows.Controls.TextBlock; $hint.Text=ConvertTo-TGFClassicTabText 'Logische Prozessoren als kommagetrennte Nummern eingeben (z. B. 0,2):'; $hint.TextWrapping='Wrap'; $panel.Children.Add($hint)|Out-Null
                 $cpu=New-Object System.Windows.Controls.TextBox; $cpu.Margin='0,6,0,8'; $panel.Children.Add($cpu)|Out-Null
                 $available=New-Object System.Windows.Controls.TextBlock; $available.TextWrapping='Wrap'; $available.Text='Windows-CPU-Sets: '+(@((Get-TGFCPUTopology).CpuSets | ForEach-Object {"Gruppe $($_.Group): $($_.Logical)"}) -join ', '); $panel.Children.Add($available)|Out-Null
                 $result=New-Object System.Windows.Controls.TextBox; $result.IsReadOnly=$true; $result.TextWrapping='Wrap'; $result.VerticalScrollBarVisibility='Auto'; $result.Height=150; $result.Margin='0,10,0,8'; $panel.Children.Add($result)|Out-Null
                 $buttons=New-Object System.Windows.Controls.StackPanel; $buttons.Orientation='Horizontal'; $panel.Children.Add($buttons)|Out-Null
                 foreach($label in @('Vorschau','Anwenden','Rücknahme')) {
-                    $button=New-Object System.Windows.Controls.Button; $button.Content=$label; $button.MinWidth=110; $button.Margin='0,0,8,0'; $buttons.Children.Add($button)|Out-Null
+                    $button=New-Object System.Windows.Controls.Button; $button.Tag=$label; $button.Content=ConvertTo-TGFClassicTabText $label; $button.MinWidth=110; $button.Margin='0,0,8,0'; $buttons.Children.Add($button)|Out-Null
                     $button.Add_Click({
                         try {
                             if(!$pick.SelectedItem){throw 'Bitte ein Gerät auswählen.'}
                             if($cpu.Text -notmatch '^\s*\d+(\s*,\s*\d+)*\s*$'){throw 'Bitte logische Prozessoren als Nummern mit Komma angeben.'}
                             $threads=@($cpu.Text.Split(',') | ForEach-Object {[int]$_.Trim()})
                             $preview=Invoke-TGFIndividualInterruptAffinity -DeviceID $pick.SelectedItem.Id -Threads $threads
-                            $result.Text=$preview.Message
-                            if(!$preview.Success -or $this.Content -eq 'Vorschau'){return}
-                            $action=if($this.Content -eq 'Rücknahme'){'Undo'}else{'Apply'}
-                            $question=$preview.Message+(ConvertTo-TGFClassicTabText "`n`nDiese konkrete Aktion jetzt ausführen?")
+                            $result.Text=ConvertTo-TGFClassicTabText $preview.Message
+                            if(!$preview.Success -or $this.Tag -eq 'Vorschau'){return}
+                            $action=if($this.Tag -eq 'Rücknahme'){'Undo'}else{'Apply'}
+                            $question=(ConvertTo-TGFClassicTabText $preview.Message)+(ConvertTo-TGFClassicTabText "`n`nDiese konkrete Aktion jetzt ausführen?")
                             if([Windows.MessageBox]::Show($dialog,$question,(ConvertTo-TGFClassicTabText 'Bestätigung'),[Windows.MessageBoxButton]::YesNo,[Windows.MessageBoxImage]::Warning,[Windows.MessageBoxResult]::No) -ne [Windows.MessageBoxResult]::Yes){return}
                             $outcome=Invoke-TGFIndividualInterruptAffinity -DeviceID $pick.SelectedItem.Id -Threads $threads -Action $action -Stamp $preview.Stamp -Confirmed
-                            $result.Text=$outcome.Message
-                        } catch { $result.Text=$_.Exception.Message }
+                            $result.Text=ConvertTo-TGFClassicTabText $outcome.Message
+                        } catch { $result.Text=ConvertTo-TGFClassicTabText $_.Exception.Message }
                     }.GetNewClosure())
                 }
                 [void]$dialog.ShowDialog()
@@ -1568,30 +1567,30 @@ function ConvertTo-TGFClassicTabText {
         $controls['BtnEnableAllMSI'].Content = 'MSI-Vorgabe einzeln prüfen'
         $controls['BtnEnableAllMSI'].Add_Click({
             try {
-                $dialog=New-Object Windows.Window; $dialog.Title='MSI-Vorgabe pro Gerät'; $dialog.Width=680; $dialog.Height=480; $dialog.MinWidth=520; $dialog.MinHeight=400; $dialog.WindowStartupLocation='CenterOwner'; $dialog.Owner=$Window
+                $dialog=New-Object Windows.Window; $dialog.Title=ConvertTo-TGFClassicTabText 'MSI-Vorgabe pro Gerät'; $dialog.Width=680; $dialog.Height=480; $dialog.MinWidth=520; $dialog.MinHeight=400; $dialog.WindowStartupLocation='CenterOwner'; $dialog.Owner=$Window
                 $panel=New-Object Windows.Controls.StackPanel; $panel.Margin='18'; $dialog.Content=$panel
-                $intro=New-Object Windows.Controls.TextBlock; $intro.Text='PCI-Gerät und Vorgabe einzeln wählen. Die von Windows gemeldete Fähigkeit belegt nicht die aktuell aktive Interruptart.'; $intro.TextWrapping='Wrap'; $panel.Children.Add($intro)|Out-Null
+                $intro=New-Object Windows.Controls.TextBlock; $intro.Text=ConvertTo-TGFClassicTabText 'PCI-Gerät und Vorgabe einzeln wählen. Die von Windows gemeldete Fähigkeit belegt nicht die aktuell aktive Interruptart.'; $intro.TextWrapping='Wrap'; $panel.Children.Add($intro)|Out-Null
                 $pick=New-Object Windows.Controls.ComboBox; $pick.Margin='0,12,0,8'; $pick.DisplayMemberPath='Label'; $panel.Children.Add($pick)|Out-Null
                 $filter=[string]$controls['BtnEnableAllMSI'].Tag
                 $pick.ItemsSource=@(Get-PnpDevice -Status OK -ErrorAction Stop | Where-Object {$_.InstanceId -match '^PCI\\' -and (($filter -notin @('GPU','USB')) -or ($filter -eq 'GPU' -and $_.Class -eq 'Display') -or ($filter -eq 'USB' -and $_.Class -eq 'USB'))} | ForEach-Object {[pscustomobject]@{Id=$_.InstanceId;Label=($_.FriendlyName+' · '+$_.InstanceId)}})
-                $mode=New-Object Windows.Controls.ComboBox; $mode.ItemsSource=@('MSI anfordern','MSI nicht anfordern'); $mode.Margin='0,0,0,8'; $panel.Children.Add($mode)|Out-Null
+                $mode=New-Object Windows.Controls.ComboBox; $mode.ItemsSource=@((ConvertTo-TGFClassicTabText 'MSI anfordern'),(ConvertTo-TGFClassicTabText 'MSI nicht anfordern')); $mode.Margin='0,0,0,8'; $panel.Children.Add($mode)|Out-Null
                 $result=New-Object Windows.Controls.TextBox; $result.IsReadOnly=$true; $result.TextWrapping='Wrap'; $result.VerticalScrollBarVisibility='Auto'; $result.Height=180; $panel.Children.Add($result)|Out-Null
                 $buttons=New-Object Windows.Controls.StackPanel; $buttons.Orientation='Horizontal'; $buttons.Margin='0,10,0,0'; $panel.Children.Add($buttons)|Out-Null
                 foreach($label in @('Vorschau','Anwenden','Rücknahme')) {
-                    $button=New-Object Windows.Controls.Button; $button.Content=$label; $button.MinWidth=110; $button.Margin='0,0,8,0'; $buttons.Children.Add($button)|Out-Null
+                    $button=New-Object Windows.Controls.Button; $button.Tag=$label; $button.Content=ConvertTo-TGFClassicTabText $label; $button.MinWidth=110; $button.Margin='0,0,8,0'; $buttons.Children.Add($button)|Out-Null
                     $button.Add_Click({
                         try {
                             if(!$pick.SelectedItem -or $mode.SelectedIndex -lt 0){throw 'Bitte Gerät und Vorgabe auswählen.'}
                             $enabled=($mode.SelectedIndex -eq 0)
                             $preview=Invoke-TGFIndividualDeviceMSI -DeviceID $pick.SelectedItem.Id -Enable $enabled
-                            $result.Text=$preview.Message
-                            if(!$preview.Success -or $this.Content -eq 'Vorschau'){return}
-                            $action=if($this.Content -eq 'Rücknahme'){'Undo'}else{'Apply'}
+                            $result.Text=ConvertTo-TGFClassicTabText $preview.Message
+                            if(!$preview.Success -or $this.Tag -eq 'Vorschau'){return}
+                            $action=if($this.Tag -eq 'Rücknahme'){'Undo'}else{'Apply'}
                             if($action -eq 'Apply' -and !$preview.CanApply){$result.Text+="`nKein neuer Wert verfügbar. Prüfe Gerätefähigkeit, aktuellen Wert und vorhandene Sicherung.";return}
-                            if([Windows.MessageBox]::Show($dialog,($preview.Message+(ConvertTo-TGFClassicTabText "`n`nDiese konkrete Aktion jetzt ausführen?")),'Bestätigung',[Windows.MessageBoxButton]::YesNo,[Windows.MessageBoxImage]::Warning,[Windows.MessageBoxResult]::No) -ne [Windows.MessageBoxResult]::Yes){return}
+                            if([Windows.MessageBox]::Show($dialog,((ConvertTo-TGFClassicTabText $preview.Message)+(ConvertTo-TGFClassicTabText "`n`nDiese konkrete Aktion jetzt ausführen?")),(ConvertTo-TGFClassicTabText 'Bestätigung'),[Windows.MessageBoxButton]::YesNo,[Windows.MessageBoxImage]::Warning,[Windows.MessageBoxResult]::No) -ne [Windows.MessageBoxResult]::Yes){return}
                             $outcome=Invoke-TGFIndividualDeviceMSI -DeviceID $pick.SelectedItem.Id -Enable $enabled -Action $action -Stamp $preview.Stamp -Confirmed
-                            $result.Text=$outcome.Message
-                        } catch { $result.Text=$_.Exception.Message }
+                            $result.Text=ConvertTo-TGFClassicTabText $outcome.Message
+                        } catch { $result.Text=ConvertTo-TGFClassicTabText $_.Exception.Message }
                     }.GetNewClosure())
                 }
                 [void]$dialog.ShowDialog()

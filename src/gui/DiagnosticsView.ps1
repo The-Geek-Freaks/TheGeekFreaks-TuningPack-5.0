@@ -1,4 +1,16 @@
 ﻿#Requires -Version 5.1
+function ConvertTo-TGFDiagnosticDisplayRow {
+    param($Row)
+    $display=$Row.PSObject.Copy()
+    if(-not ('TgfLanguage' -as [type]) -or -not [TgfLanguage]::English){return $display}
+    $sections=@('System','Speicher','Energie','Autostart','Geräte','Grafik','Netzwerk')
+    $titles=@('Windows','Arbeitsspeicher','Windows and memory','Freier Speicher auf Systemlaufwerk','Aktiver Energiesparplan','Ausstehender Neustart','Autostart-Einträge','Geräte mit Fehlern','Deaktivierte Geräte','Grafiktreiber','Zustand des Systemvolumes','IPv4-Standardroute','IPv4-MTU','DNS-Konfiguration','Bildwiederholrate')
+    $details=@('Von Windows gemeldetes Betriebssystem.','Aktuell verfügbarer Arbeitsspeicher. Windows verwendet freien Speicher auch als Cache.','Freier Speicher auf dem Windows-Systemlaufwerk.','Aktiver Energiesparplan laut Windows.','Windows-Update, Komponentenwartung und vorgemerkte Dateioperationen werden geprüft. Die Anzeige allein belegt keine akute Störung.','Von Windows gemeldete Einträge. Weitere Autostart-Mechanismen sind möglich.','Keine betroffenen angeschlossenen Geräte gemeldet.','Code 22 kennzeichnet deaktivierte Geräte. Die Diagnose zählt sie getrennt und aktiviert keine Geräte.','Von Windows gemeldete Treiberversion.','Von Windows gemeldeter Volume-Zustand. Dies ist keine vollständige Laufwerksdiagnose.','Standardroute über einen physischen Netzwerkadapter.','Die Standardroute nutzt einen virtuellen Adapter oder Tunnel. Das kann zu einer VPN-Verbindung gehören.','MTU der gewählten Schnittstelle laut Windows.','Windows meldet keine MTU.','IPv4-Schnittstellenkonfiguration. Richtlinien, VPN oder verschlüsseltes DNS können die tatsächliche Auflösung beeinflussen.','Von Windows für den Grafikmodus gemeldeter Wert. Mehrere Monitore können abweichen.')
+    if($Row.Section -cin $sections){$display.Section=[TgfLanguage]::Text([string]$Row.Section)}
+    if($Row.Title -cin $titles){$display.Title=[TgfLanguage]::Text([string]$Row.Title)}
+    if($Row.Detail -cin $details){$display.Detail=[TgfLanguage]::Text([string]$Row.Detail)}
+    return $display
+}
 function Show-TGFDiagnosticsView {
     [CmdletBinding()]
     param($Owner, [switch]$SelfTest)
@@ -65,7 +77,7 @@ return @{Rows=$rows;Dpc=$dpc}
         try {
             $data=@($state.PowerShell.EndInvoke($state.Async)) | Select-Object -Last 1
             if ($state.PowerShell.Streams.Error.Count -gt 0) { throw $state.PowerShell.Streams.Error[0] }
-            if ($state.Kind -eq 'Scan') { $ui.Items.ItemsSource=@($data.Rows); $alert=$data.Rows | Where-Object Status -eq 'Check' | Select-Object -First 1; if ($alert) { $ui.Items.SelectedItem=$alert } else { $ui.Items.SelectedIndex=0 }; $ui.Dpc.Text=$data.Dpc; $ui.Status.Text="Prüfung abgeschlossen · $(@($data.Rows).Count) Einträge" }
+            if ($state.Kind -eq 'Scan') { $rows=@($data.Rows|ForEach-Object {ConvertTo-TGFDiagnosticDisplayRow $_});$ui.Items.ItemsSource=$rows; $alert=$rows | Where-Object Status -eq 'Check' | Select-Object -First 1; if ($alert) { $ui.Items.SelectedItem=$alert } else { $ui.Items.SelectedIndex=0 }; $ui.Dpc.Text=$data.Dpc; $template='Prüfung abgeschlossen · {0} Einträge';$ui.Status.Text=($(if('TgfLanguage' -as [type]){[TgfLanguage]::Text($template)}else{$template}) -f @($data.Rows).Count) }
             else {
                 function Format-Ms($v) { if ($null -eq $v) {'nicht verfügbar'} else {"$v ms"} }
                 $ui.NetworkResult.Text="Antworten: $($data.Received)/$($data.Count) · Median: $(Format-Ms $data.MedianMs) · P95: $(Format-Ms $data.P95Ms) · Jitter: $(Format-Ms $data.JitterMs) · Verlust: $($data.LossPercent) %`n$($data.Method)"

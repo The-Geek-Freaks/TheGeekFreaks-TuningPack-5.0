@@ -55,7 +55,8 @@ namespace TGF.InputLab {
             $report=@($state.Scanner.EndInvoke($state.ScanAsync)); if($state.Scanner.HadErrors) { throw $state.Scanner.Streams.Error[0] }; $rows=@($report[0].Rows); $ui.Devices.Items.Clear(); $nodes=@{}
             foreach($row in $rows) { $node=[Windows.Controls.TreeViewItem]::new(); $node.Header="$($row.Name) [$($row.Status)] · Geschwindigkeit: $($row.Speed)"; $node.Tag=$row; $nodes[$row.Id]=$node }
             foreach($row in $rows) { $node=$nodes[$row.Id]; if($row.Parent -and $nodes.ContainsKey([string]$row.Parent) -and $row.Parent -ne $row.Id) { $null=$nodes[[string]$row.Parent].Items.Add($node) } else { $null=$ui.Devices.Items.Add($node) } }
-            $ui.Status.Text="$($rows.Count) Geräte. Nicht aktive Einträge sind kein zeitlich belegter Trennungsverlauf."
+            $template='{0} Geräte. Nicht aktive Einträge sind kein zeitlich belegter Trennungsverlauf.'
+            $ui.Status.Text=($(if('TgfLanguage' -as [type]){[TgfLanguage]::Text($template)}else{$template}) -f $rows.Count)
             $shared=@(Get-TGFInputSharedControllers $rows); $sharedText=if($shared.Count) { "Gemeinsame Controller für Kamera/Audio/Capture (keine Bandbreitenmessung):`r`n" + (($shared | ForEach-Object {"$($_.Controller): $($_.Devices -join ', ')"}) -join "`r`n") + "`r`n`r`n" } else { 'Keine Zuordnung mehrerer Kamera-, Audio- oder Capture-Endpunkte zu einem Controller nachgewiesen.' + "`r`n`r`n" }
             if($report[0].Problem) { $history.Text=$sharedText+"Ereignisprotokoll nicht verfügbar: $($report[0].Problem)" } else { $history.Text=$sharedText+"Windows-Protokoll, letzte 14 Tage, höchstens 500 Ereignisse insgesamt. Entfernen eines Geräteknotens beweist kein physisches Abziehen.`r`n`r`n" + ((@($report[0].Events) | ForEach-Object {"$($_.Time) · $($_.Action) · $($_.Id)"}) -join "`r`n") }
         } catch { $ui.Status.Text="Geräteliste konnte nicht gelesen werden: $($_.Exception.Message)" }

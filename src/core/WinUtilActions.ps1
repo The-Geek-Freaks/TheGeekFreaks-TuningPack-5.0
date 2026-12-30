@@ -94,6 +94,39 @@ function Test-TGFWinUtilUndo {
   default {return $true}
  }
 }
+function Get-TGFWinUtilRecoveryInfo {
+ param($Entry,[string]$Option)
+ if(Test-TGFWinUtilUndo $Entry $Option){return [pscustomobject]@{Kind='Undo';Text='Rücknahme: Eigener TGF-Rückweg, sofern eine passende Sicherung vorhanden und der aktuelle Zustand geeignet ist.'}}
+ $binding=Get-TGFWinUtilAppBinding $Entry.Group $Entry.Key $Option
+ if($Entry.Group -eq 'Appx' -or ($binding -and $binding.Scope -ceq 'Alle Konten')){return [pscustomobject]@{Kind='Manual';Text='Rücknahme: Keine automatische Wiederherstellung für alle Konten. Apps gegebenenfalls je Konto über den Microsoft Store neu installieren; App-Daten und frühere Einstellungen sind nicht gesichert.'}}
+ if($Entry.Key -like 'WPFPanel*' -and $Entry.Key -ne 'WPFPanelDISM'){return [pscustomobject]@{Kind='Open';Text='Rücknahme: TGF öffnet eine Windows-Ansicht und ändert dabei keine Einstellung. Änderungen in Windows dort selbst prüfen und zurücknehmen.'}}
+ switch($Entry.Key){
+  'WPFTweaksRestorePoint' {return [pscustomobject]@{Kind='OneTime';Text='Rücknahme: Ein angelegter Wiederherstellungspunkt ist eine einmalige Windows-Aktion. Computerschutz und Speicherbelegung bei Bedarf in Windows prüfen; ein Punkt ist keine Datensicherung.'}}
+  'WPFTweaksDiskCleanup' {if($Option -ceq 'Windows-Dialog'){return [pscustomobject]@{Kind='Open';Text='Rücknahme: TGF öffnet die Windows-Bereinigung. Auswahl und mögliche Löschung erfolgen dort; gelöschte Dateien lassen sich nicht durch TGF zurückholen.'}};return [pscustomobject]@{Kind='Irreversible';Text='Rücknahme: Die Bereinigung lässt sich nicht durch TGF rückgängig machen. Gelöschte Daten gegebenenfalls aus eigener Sicherung wiederherstellen; ResetBase kann Update-Deinstallation dauerhaft verhindern.'}}
+  'WPFTweaksDeleteTempFiles' {return [pscustomobject]@{Kind='Irreversible';Text='Rücknahme: Endgültig gelöschte Dateien kann TGF nicht wiederherstellen. Bei Bedarf eine eigene Datensicherung verwenden.'}}
+  'WPFRemoveUltPerf' {return [pscustomobject]@{Kind='Manual';Text='Rücknahme: Der bestätigte TGF-Plan wird entfernt und kann nicht automatisch wiederhergestellt werden. Vorherigen Plan in Windows auswählen; gegebenenfalls einen eigenen Planimport verwenden.'}}
+  'WPFFeaturenfs' {if($Option -ceq 'NFS-Konfiguration anzeigen'){return [pscustomobject]@{Kind='ReadOnly';Text='Rücknahme: Nur Anzeige; TGF ändert keinen Windows-Zustand.'}};return [pscustomobject]@{Kind='Manual';Text='Rücknahme: Keine automatische Rücknahme dieses NFS-Schritts. Einstellungen oder Dienstzustand bei Bedarf gezielt in Windows prüfen.'}}
+  'WPFFeatureRegBackup' {return [pscustomobject]@{Kind='OneTime';Text='Rücknahme: Die Windows-Sicherungsaufgabe wird einmalig gestartet. Eine fertige Sicherung und deren Wiederherstellbarkeit müssen separat geprüft werden.'}}
+  'WPFWinUtilSSHServer' {if($Option -ceq 'Status'){return [pscustomobject]@{Kind='ReadOnly';Text='Rücknahme: Nur Anzeige; TGF ändert keinen Windows-Zustand.'}};return [pscustomobject]@{Kind='Manual';Text='Rücknahme: OpenSSH-Komponente, Dienst und mögliche Firewallregel bei Bedarf einzeln in Windows verwalten. Keine automatische Wiederherstellung zugesagt.'}}
+  'WPFFixesNTPPool' {if($Option -ceq 'Status'){return [pscustomobject]@{Kind='ReadOnly';Text='Rücknahme: Nur Anzeige; TGF ändert keinen Windows-Zustand.'}};return [pscustomobject]@{Kind='Manual';Text='Rücknahme: Dienststart oder Zeitsynchronisation hat keinen automatischen Undo. Dienstzustand und Zeitquelle bei Bedarf in Windows prüfen.'}}
+  'WPFFixesUpdate' {
+   if($Option -ceq 'Einstellungen'){return [pscustomobject]@{Kind='Open';Text='Rücknahme: TGF öffnet eine Windows-Ansicht und ändert dabei keine Einstellung. Änderungen in Windows dort selbst prüfen und zurücknehmen.'}}
+   if($Option -in 'Lokalen Updatekatalog prüfen','WinHTTP-Proxy anzeigen','Update-Verlauf prüfen','Update-Neustartstatus prüfen'){return [pscustomobject]@{Kind='ReadOnly';Text='Rücknahme: Nur Anzeige; TGF ändert keinen Windows-Zustand.'}}
+   return [pscustomobject]@{Kind='Manual';Text='Rücknahme: Für diesen Reparaturschritt gibt es kein automatisches Undo. Meldung und gegebenenfalls erhaltene Cache-Sicherungen prüfen; abgebrochene BITS-Aufträge sind nicht wiederherstellbar.'}
+  }
+  'WPFFixesNetwork' {if($Option -ceq 'Einstellungen'){return [pscustomobject]@{Kind='Open';Text='Rücknahme: TGF öffnet eine Windows-Ansicht und ändert dabei keine Einstellung. Änderungen in Windows dort selbst prüfen und zurücknehmen.'}};return [pscustomobject]@{Kind='Manual';Text='Rücknahme: Netzwerk- oder Cache-Reset hat keinen automatischen Undo. Verbindung und Adapterkonfiguration in Windows prüfen; eine eigene Systemsicherung kann erforderlich sein.'}}
+  'WPFFixesWinget' {if($Option -ceq 'Diagnose'){return [pscustomobject]@{Kind='ReadOnly';Text='Rücknahme: Nur Anzeige; TGF ändert keinen Windows-Zustand.'}};return [pscustomobject]@{Kind='Manual';Text='Rücknahme: Diese App-Installer-Reparatur oder Installation hat keinen automatischen Undo. Paketstatus in Windows prüfen; App-Daten werden nicht wiederhergestellt.'}}
+  'WPFPanelDISM' {if($Option -in 'CheckHealth','ScanHealth','VerifyOnly'){return [pscustomobject]@{Kind='ReadOnly';Text='Rücknahme: Prüfschritt ohne beabsichtigte Reparatur; Windows kann Protokolle oder Prüfstatus aktualisieren.'}};return [pscustomobject]@{Kind='Manual';Text='Rücknahme: Windows-Systemreparaturen haben keinen automatischen Undo. Ergebnis und eigene Systemsicherung prüfen.'}}
+  'WPFWinUtilUninstallPSProfile' {return [pscustomobject]@{Kind='OneTime';Text='Rücknahme: Diese Aktion stellt ein zuvor von TGF gesichertes PowerShell-Profil wieder her. Eine erneute Installation ist eine separate Entscheidung.'}}
+  'WPFTweaksWindowsAI' {if($Option -ceq 'coreai'){return [pscustomobject]@{Kind='ReadOnly';Text='Rücknahme: Nur Anzeige; TGF ändert keinen Windows-Zustand.'}};return [pscustomobject]@{Kind='Manual';Text='Rücknahme: Eine Entfernung für alle Konten hat keinen automatischen Undo. Apps gegebenenfalls je Konto im Microsoft Store neu installieren; App-Daten sind nicht gesichert.'}}
+  'WPFTweaksWidget' {return [pscustomobject]@{Kind='Manual';Text='Rücknahme: Eine Entfernung für alle Konten hat keinen automatischen Undo. Apps gegebenenfalls je Konto im Microsoft Store neu installieren; App-Daten sind nicht gesichert.'}}
+  'WPFTweaksRemoveEdge' {return [pscustomobject]@{Kind='Manual';Text='Rücknahme: Installation und Deinstallation haben keinen automatischen Undo. Microsoft Edge bei Bedarf über Windows oder eine vertrauenswürdige Quelle verwalten; Daten und genaue Version sind nicht garantiert.'}}
+  'WPFTweaksRemoveOneDrive' {return [pscustomobject]@{Kind='Manual';Text='Rücknahme: Installation und Deinstallation haben keinen automatischen Undo. OneDrive bei Bedarf über Windows oder eine vertrauenswürdige Quelle verwalten; nur online verfügbare Dateien beachten.'}}
+  'WPFOOSUbutton' {return [pscustomobject]@{Kind='External';Text='Rücknahme: Das externe Herstellerprogramm verwaltet eigene Änderungen. Einstellungen und Rückweg dort gesondert prüfen.'}}
+  'WPFTweaksDisableBitLocker' {return [pscustomobject]@{Kind='Open';Text='Rücknahme: TGF öffnet eine Windows-Ansicht und ändert dabei keine Einstellung. Änderungen in Windows dort selbst prüfen und zurücknehmen.'}}
+  default {return [pscustomobject]@{Kind='Manual';Text='Rücknahme: Kein automatischer TGF-Rückweg für diese Auswahl. Ergebnis und ursprünglichen Zustand vor einer weiteren Änderung prüfen.'}}
+ }
+}
 function Invoke-TGFWinUtilAction {
  [CmdletBinding()]param([Parameter(Mandatory)][string]$Key,
   [ValidateSet('Preview','Apply','Undo','Refresh','RestartExplorer')][string]$Action='Preview',
@@ -120,24 +153,33 @@ function Invoke-TGFWinUtilAction {
    $preview=Invoke-TGFAdapterRepair -Classic:$classic -Action Preview -Option $Option
   }else{$preview=Invoke-TGFParityHandler $entry.Group $Key Preview $Option}
   $current=Get-TGFParityStamp $entry $Option $preview
+  $recovery=Get-TGFWinUtilRecoveryInfo $entry $Option
   $applyAllowed=$preview.Success -and $preview.CanApply -ne $false -and ($Key -ne 'WPFTweaksDeleteTempFiles' -or !!$preview.PreviewToken)
   if($Action -eq 'Preview'){
-    return [pscustomobject]@{Success=$preview.Success;Message=$preview.Message;Changed=$false;Stamp=$current;Key=$Key;Option=$Option;CanApply=$applyAllowed;HasBackup=$preview.HasBackup;ImplicitToken=$preview.ImplicitToken;ImplicitNames=$preview.ImplicitNames;RebuildAdapters=[bool]$RebuildAdapters;Reconnected=[bool]$preview.Reconnected;RestartPending=[bool]$preview.RestartPending}
+    return [pscustomobject]@{Success=$preview.Success;Message=$preview.Message;Changed=$false;Stamp=$current;Key=$Key;Option=$Option;CanApply=$applyAllowed;HasBackup=$preview.HasBackup;RecoveryKind=$recovery.Kind;RecoveryText=$recovery.Text;ImplicitToken=$preview.ImplicitToken;ImplicitNames=$preview.ImplicitNames;RebuildAdapters=[bool]$RebuildAdapters;Reconnected=[bool]$preview.Reconnected;RestartPending=[bool]$preview.RestartPending}
   }
   if($current -cne $Stamp){throw 'Die Vorschau passt nicht mehr zur Auswahl oder zum System. Bitte erneut prüfen.'}
   if($Action -eq 'Apply' -and !$applyAllowed){throw $preview.Message}
   if($Action -eq 'Undo' -and $preview.HasBackup -eq $false){throw 'Keine passende Sicherung für diese Auswahl.'}
   if($RebuildAdapters -or $classic){
    if(!$preview.ImplicitToken -or $ImplicitApproval -cne $preview.ImplicitToken){throw 'Netzwerkreparatur separat bestätigen.'}
-   return Invoke-TGFAdapterRepair -Classic:$classic -Action Apply -Option $Option -PreviewToken $preview.PreviewToken -ImplicitApproval $ImplicitApproval -Confirmed
+   $result=Invoke-TGFAdapterRepair -Classic:$classic -Action Apply -Option $Option -PreviewToken $preview.PreviewToken -ImplicitApproval $ImplicitApproval -Confirmed
+   $result | Add-Member -NotePropertyName RecoveryKind -NotePropertyValue $recovery.Kind -Force
+   $result | Add-Member -NotePropertyName RecoveryText -NotePropertyValue $recovery.Text -Force
+   return $result
   }
   if($Action -eq 'Undo' -and $preview.ImplicitToken -and $ImplicitApproval -cne $preview.ImplicitToken){
    if(Get-TGFWinUtilAppBinding $entry.Group $Key $Option){throw 'Wiederbereitstellung und Auswirkungen auf bestehende Benutzer gesondert bestätigen.'}
    throw ('Mitaktivierte Komponenten zuerst separat bestätigen. '+$preview.ImplicitNames)
   }
   $attempt=$true
-  Invoke-TGFParityHandler $entry.Group $Key $Action $Option $preview.PreviewToken $ImplicitApproval
+  $result=Invoke-TGFParityHandler $entry.Group $Key $Action $Option $preview.PreviewToken $ImplicitApproval
+  $result | Add-Member -NotePropertyName RecoveryKind -NotePropertyValue $recovery.Kind -Force
+  $result | Add-Member -NotePropertyName RecoveryText -NotePropertyValue $recovery.Text -Force
+  return $result
  }catch{
-  [pscustomobject]@{Success=$false;Message=$_.Exception.Message;Changed=$attempt;Stamp='';CanApply=$false;Key=$Key;Option=$Option}
+  $failure=$_.Exception.Message
+  if(!$recovery -and $entry){try{$recovery=Get-TGFWinUtilRecoveryInfo $entry $Option}catch{}}
+  [pscustomobject]@{Success=$false;Message=$failure;Changed=$attempt;Stamp='';CanApply=$false;Key=$Key;Option=$Option;RecoveryKind=$recovery.Kind;RecoveryText=$recovery.Text}
  }
 }

@@ -1,0 +1,13 @@
+{
+  "MSI anfordern": "Request MSI",
+  "Gerät: {0}": "Device: {0}",
+  "Gruppe 0, logische Prozessoren: {0}, Maske {1}.": "Group 0, logical processors: {0}, mask {1}.",
+  "Vorzustand: {0}": "Previous state: {0}",
+  "Sicherung vorhanden: {0}.": "Backup exists: {0}.",
+  "Die Vorgabe wird vom Treiber ausgewertet; aktive Zuordnung und Leistungsgewinn sind nicht garantiert. Neustart kann erforderlich sein.": "The driver evaluates this setting; the active assignment and performance gains are not guaranteed. A restart may be required.",
+  "MSI-Fähigkeit laut Windows: {0}; MSI-X: {1}. Aktive Interruptart: unbekannt.": "MSI capability reported by Windows: {0}; MSI-X: {1}. Active interrupt type: unknown.",
+  "Aktuelle MSISupported-Vorgabe: {0}; gewählte Vorgabe: {1}. Sicherung vorhanden: {2}.": "Current MSISupported setting: {0}; selected setting: {1}. Backup exists: {2}.",
+  "Treiber und Windows entscheiden über die effektive Interruptart; Neustart kann erforderlich sein.": "The driver and Windows determine the effective interrupt type; a restart may be required.",
+  "Gruppe {0}: {1}": "Group {0}: {1}",
+  "Windows-CPU-Sets: {0}": "Windows CPU sets: {0}"
+}

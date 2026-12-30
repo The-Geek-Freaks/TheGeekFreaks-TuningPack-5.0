@@ -48,7 +48,7 @@ function Show-TGFGameReadiness {
     }.GetNewClosure()
     $timer.Add_Tick({
         if (-not $state.Async -or -not $state.Async.IsCompleted) {return}; $timer.Stop()
-        try { $data=@($state.PowerShell.EndInvoke($state.Async)); if ($state.PowerShell.Streams.Error.Count) {throw $state.PowerShell.Streams.Error[0]}; $ui.Items.ItemsSource=$data; if ($data.Count) { $ui.Items.SelectedIndex=0 }; $ui.Status.Text="Prüfung abgeschlossen · $($data.Count) Einträge" }
+        try { $data=@($state.PowerShell.EndInvoke($state.Async)); if ($state.PowerShell.Streams.Error.Count) {throw $state.PowerShell.Streams.Error[0]}; $ui.Items.ItemsSource=$data; if ($data.Count) { $ui.Items.SelectedIndex=0 }; $template='Prüfung abgeschlossen · {0} Einträge'; $ui.Status.Text=($(if('TgfLanguage' -as [type]){[TgfLanguage]::Text($template)}else{$template}) -f $data.Count) }
         catch { $ui.Status.Text='Gaming-Check konnte nicht vollständig gelesen werden.' }
         finally { $state.PowerShell.Dispose(); $state.PowerShell=$null; $state.Async=$null; $ui.Refresh.IsEnabled=$true }
     }.GetNewClosure())

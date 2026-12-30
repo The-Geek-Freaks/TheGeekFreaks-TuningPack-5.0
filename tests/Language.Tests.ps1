@@ -28,6 +28,21 @@ try{
  [TgfLanguage]::Override('de')
  if([TgfLanguage]::Text('Einfach starten') -cne 'Einfach starten'){throw 'German fallback'}
  [TgfLanguage]::Override('en')
+ foreach($file in $files){
+  $map=Get-Content $file.FullName -Raw -Encoding UTF8|ConvertFrom-Json
+  foreach($label in $map.PSObject.Properties){
+   if([TgfLanguage]::Text($label.Name) -cne $label.Value){throw "Unreachable dictionary key in $($file.Name) / $($label.Name)"}
+  }
+ }
+ $samples=@(
+  @('17 ausgewählt · 29 angezeigt','17 selected · 29 displayed'),
+  @('TestGPU · 1280x720 · Median aus 3 Messungen mit je 20 Bildern. Synthetische Szene, kein Spiele-FPS.','TestGPU · 1280x720 · Median of 3 runs with 20 frames each. Synthetic scene, not game FPS.'),
+  @('15 Dateien · 1.234,56 MiB in der angezeigten Auswahl','15 files · 1.234,56 MiB in the current selection'),
+  @('DoH · A · 6 von 8 mit Adresse · 1 ohne Adresse · 1 Timeouts · 0 private Antworten · Windows-Kontrolle 4/6 Namen','DoH · A · 6 of 8 with addresses · 1 without addresses · 1 timeouts · 0 private answers · Windows check 4/6 names'),
+  @('C:\Temp\Vorschau.json','C:\Temp\Vorschau.json'),
+  @('sample {0}: 2 → 3 ms','sample {0}: 2 → 3 ms')
+ )
+ foreach($sample in $samples){$got=[TgfLanguage]::Text($sample[0]);if($got -cne $sample[1]){throw "Rendered text mismatch $got"}}
  foreach($item in $modules){
   if(!$item.keywordsEN){throw "Missing search words for $($item.id)"}
   foreach($label in @($item.title,$item.description,$item.group)){

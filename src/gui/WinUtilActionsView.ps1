@@ -267,6 +267,9 @@ function Show-TGFWinUtilActions {
     $detail+=[Environment]::NewLine+'Fehlende .NET-Komponenten über Windows Update beziehen. Es können Datenkosten entstehen.'
    }
    if($extended -or $classic){$detail=$s.Ticket.Message}
+   if($action -eq 'Apply' -and $s.Ticket.RecoveryKind -cin 'Manual','Irreversible','OneTime','External'){
+    $detail+=[Environment]::NewLine+[Environment]::NewLine+(ConvertTo-TGFActionText $s.Ticket.RecoveryText)
+   }
    $question=(ConvertTo-TGFActionText $item.Title)+$choice+[Environment]::NewLine+[Environment]::NewLine+(ConvertTo-TGFActionText $detail)+[Environment]::NewLine+[Environment]::NewLine+(ConvertTo-TGFActionText $what)+'?'
    $s.Prompt=$true
    try{
@@ -335,7 +338,9 @@ function Show-TGFWinUtilActions {
    $out=@($s.Worker.EndInvoke($s.Handle))
    if($s.Worker.HadErrors){throw $s.Worker.Streams.Error[0]}
    if($out.Count -ne 1 -or $out[0].Success -isnot [bool]){throw 'Ergebnis unklar. Zustand vor einer Wiederholung prüfen.'}
-   $r=$out[0];$u.Result.Text=ConvertTo-TGFActionText $r.Message;$u.Result.ScrollToHome()
+   $r=$out[0];$u.Result.Text=ConvertTo-TGFActionText $r.Message
+   if($r.RecoveryText){$u.Result.Text+=[Environment]::NewLine+[Environment]::NewLine+(ConvertTo-TGFActionText $r.RecoveryText)}
+   $u.Result.ScrollToHome()
    if($s.Pending -eq 'Preview'){$s.Ticket=$r}
    if($s.Pending -eq 'Apply' -and $s.Entry.Key -ceq 'WPFFixesNetwork' -and $s.Option -in 'TCP/IP zurücksetzen','Winsock und TCP/IP zurücksetzen'){
     $u.NetworkRecovery.Visibility=if($r.Success){'Collapsed'}else{'Visible'}
