@@ -9,6 +9,7 @@
 | Format | Datei / File |
 | --- | --- |
 | Social preview · 1280 × 640 | [JPG](tgf5-social.jpg) |
+| Shorts & Reels · 1080 × 1920 · 12 s | [Deutsch · MP4](https://github.com/The-Geek-Freaks/TheGeekFreaks-TuningPack-5.0/raw/refs/heads/main/docs/tgf5-short-de.mp4) · [English · MP4](https://github.com/The-Geek-Freaks/TheGeekFreaks-TuningPack-5.0/raw/refs/heads/main/docs/tgf5-short-en.mp4) |
 | Animation · 1280 × 640 · 4.8 s | [MP4](https://github.com/The-Geek-Freaks/TheGeekFreaks-TuningPack-5.0/raw/refs/heads/main/docs/tgf5-social.mp4) |
 | GitHub banner · 1600 × 616 | [GIF](tgf5-hardware.gif) · [PNG](tgf5-hardware.png) |
 | Windows | [Deutsch](dashboard-5.png) · [English](dashboard-5-en.png) |
@@ -34,4 +35,4 @@ These links open an editable draft. You choose whether to publish. If you share 
 
 [Handbuch](Handbuch.md) · [Messverfahren](Messverfahren.md) · [Linux & macOS](../desktop/README.md) · [Pakettests / Package tests](../desktop/vm/versions-5.0.csv)
 
-To reproduce the artwork, install Playwright Chromium and FFmpeg, then run `python scripts/BuildHero.py --clip tgf5-social.mp4` from the repository root. The renderer uses the TGF wordmark, the dial illustration and a checksum-verified font from the project website. The clip has no audio.
+To reproduce the artwork, install the Python Playwright package, its Chromium browser and FFmpeg. From the repository root, run `python scripts/BuildHero.py --out media --clip media/tgf5-social.mp4 --shorts` with a new output directory. The renderer uses the TGF wordmark, the dial illustration and a checksum-verified font from the project website. The clips have no audio.

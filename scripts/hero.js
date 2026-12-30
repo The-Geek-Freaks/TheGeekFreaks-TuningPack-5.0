@@ -71,6 +71,74 @@ async ({font, logo, scene, frames, share}) => {
     const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,color);g.addColorStop(1,'#ff6a0000');
     c.fillStyle=g;c.fillRect(x-r,y-r,2*r,2*r);
   };
+  // Portrait cut. Four 3-second chapters, with room for platform controls.
+  window.portrait = (language) => {
+    const de = language === 'de';
+    const chapters = de ? [
+      ['WAS BRINGT', 'DEIN TWEAK?', 'Miss den Unterschied auf deinem Rechner.'],
+      ['WELCHER DNS', 'IST SCHNELLER?', 'Vergleiche Antwortzeiten und Ausfälle.'],
+      ['WO RUCKELT', 'DEIN SPIEL?', 'Vergleiche zwei Framezeitdateien.'],
+      ['TUNING', 'PACK 5.0', 'Jetzt herunterladen']
+    ] : [
+      ['DID THAT', 'TWEAK HELP?', 'Measure the difference on your machine.'],
+      ['WHICH DNS', 'IS FASTER?', 'Compare response times and failures.'],
+      ['WHERE DOES', 'IT STUTTER?', 'Compare two frame time captures.'],
+      ['TUNING', 'PACK 5.0', 'Download now']
+    ];
+    const sheet=document.createElement('canvas');
+    sheet.width=1080;sheet.height=1920;
+    const g=sheet.getContext('2d',{alpha:false});
+    const cx=529,cy=573,k=1.09;
+    const backdrop=g.createLinearGradient(0,0,0,1920);
+    backdrop.addColorStop(0,'#100921');backdrop.addColorStop(.71,'#1b1034');backdrop.addColorStop(1,'#0e071a');
+    g.fillStyle=backdrop;g.fillRect(0,0,1080,1920);
+    const top=cy-366*k,base=top+art.height*k;
+    g.drawImage(art,cx-1581*k,top,art.width*k,art.height*k);
+    const fade=g.createLinearGradient(0,top,0,base);
+    fade.addColorStop(0,'#110921');fade.addColorStop(.095,'#11092100');
+    fade.addColorStop(.75,'#1b103400');fade.addColorStop(1,'#180f30');
+    g.fillStyle=fade;g.fillRect(0,Math.floor(top),1080,Math.ceil(base-top)+2);
+    g.drawImage(mark,73,109,346,346*mark.height/mark.width);
+    g.textAlign='right';g.font='870 37px TGF';g.letterSpacing='2px';g.fillStyle='#ff9d59';
+    g.fillText('TUNING PACK 5.0',989,158);
+    g.textAlign='center';g.letterSpacing='0px';
+    g.font='800 44px TGF';g.fillStyle='#ffffff';
+    g.fillText('Windows   ·   Linux   ·   macOS',519,1457);
+    g.font='740 41px TGF';g.fillStyle='#c9b9ff';
+    g.fillText('thegeekfreaks.de/tuning-pack',519,1552);
+    const background=g.getImageData(0,0,1080,1920);
+    window.cutFrame = n => {
+      const index=Math.floor(n/90), local=(n%90)/90;
+      const [a,b,tag]=chapters[index];
+      g.putImageData(background,0,0);
+      g.save();
+      const angle=n/360*tau*2-.58;
+      g.globalCompositeOperation='lighter';
+      g.shadowColor='#ff6b09';g.shadowBlur=28;
+      for(let j=0;j<20;j++){
+        g.beginPath();g.arc(cx,cy,263*k,angle-(j+1)*.025,angle-j*.025);
+        g.lineWidth=7;g.strokeStyle='rgba(255,211,95,'+(.95*(1-j/20)**2)+')';g.stroke();
+      }
+      g.restore();
+      for(let i=0;i<4;i++){
+        const xx=84+i*225;
+        g.fillStyle='#604982';g.fillRect(xx,972,203,7);
+        g.fillStyle=i===index?'#ff8b38':'#a485ff';
+        g.fillRect(xx,972,203*(i<index?1:i===index?local:0),7);
+      }
+      const opacity=Math.min(1,index?local*10:1,index<3?(1-local)*12:1);
+      g.save();g.globalAlpha=opacity;g.translate(0,(1-opacity)*26);
+      g.translate(514,0);
+      const size=index===3?146:119;
+      g.transform(1,0,-.055,1,63,0);g.letterSpacing='-4px';
+      g.font='900 '+size+'px TGF';g.fillStyle='#fff9ff';g.fillText(a,0,1122,884);
+      g.fillStyle='#ff903d';g.fillText(b,0,1255,884);
+      g.restore();
+      g.save();g.globalAlpha=opacity;g.font='630 42px TGF';g.fillStyle='#e6def9';
+      g.fillText(tag,519,1343,875);g.restore();
+      return sheet.toDataURL('image/jpeg',.952).split(',')[1];
+    };
+  };
   window.render = frame => {
     const t=frame/frames, phase=t*tau;
     c.putImageData(img,0,0);
