@@ -20,6 +20,10 @@ os.environ.update(HOMEBREW_NO_AUTO_UPDATE="1", HOMEBREW_NO_ANALYTICS="1",
                   HOMEBREW_NO_ENV_HINTS="1", NONINTERACTIVE="1")
 arm = platform.machine() == "arm64"
 
+# Homebrew no longer publishes a current Intel bottle for every formula.
+# This immutable upstream snapshot still ships x86_64 bottles for these tools.
+core_revision="9884484c8740f62f3fe420ee2f84809928915a25"
+
 def run(*args, env=None, timeout=360):
     proc = subprocess.run(args, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
                           text=True, timeout=timeout, env=env)
@@ -29,6 +33,20 @@ def run(*args, env=None, timeout=360):
 
 def brew(*args):
     return run("brew", *args)
+
+def use_snapshot():
+    repo=Path(brew("--repository","homebrew/core"))
+    if repo.exists():
+        if not (repo/".git").is_dir() or run("git","-C",str(repo),"rev-parse","HEAD")!=core_revision:
+            raise RuntimeError("would change the runner's existing homebrew/core checkout")
+    else:
+        repo.mkdir(parents=True)
+        run("git","init","-q",str(repo))
+        run("git","-C",str(repo),"remote","add","origin","https://github.com/Homebrew/homebrew-core.git")
+        run("git","-C",str(repo),"fetch","--depth=1","origin",core_revision)
+        run("git","-C",str(repo),"switch","--detach","FETCH_HEAD")
+        assert run("git","-C",str(repo),"rev-parse","HEAD")==core_revision
+    os.environ["HOMEBREW_NO_INSTALL_FROM_API"]="1"
 
 def native(op, key=""):
     data = run(str(root/"guest.test"), "-test.v", "-test.run", "^TestGuestPackage$",
@@ -97,10 +115,15 @@ def old_sl():
     # Upstream SL 5.01, identical SHA-256 to Homebrew/homebrew-core@17492816cc.
     # Compile with the modern Homebrew DSL because there was no 5.01 bottle.
     repo=Path(brew("--repository","homebrew/core"))
-    if repo.exists():raise RuntimeError("refusing to alter an existing source tap")
     recipe=repo/"Formula"/"s"/"sl.rb"
-    recipe.parent.mkdir(parents=True)
-    run("git","init","-q",str(repo))
+    prior=None
+    if repo.exists():
+        if run("git","-C",str(repo),"rev-parse","HEAD")!=core_revision:
+            raise RuntimeError("refusing to alter an existing source tap")
+        prior=recipe.read_bytes()
+    else:
+        recipe.parent.mkdir(parents=True)
+        run("git","init","-q",str(repo))
     recipe.write_text('''class Sl < Formula
   desc "Steam locomotive"
   homepage "https://github.com/mtoyoda/sl"
@@ -117,7 +140,8 @@ end
         run("brew","install","--build-from-source","homebrew/core/sl",
             env={**os.environ,"HOMEBREW_NO_INSTALL_FROM_API":"1"})
     finally:
-        repo.rename(root/"sl-5.01-source-tap")
+        if prior is not None:recipe.write_bytes(prior)
+        else:repo.rename(root/"sl-5.01-source-tap")
     return "5.01"
 
 def test_one(key,name,result):
@@ -163,6 +187,8 @@ ids=only.split(',') if only else list(names)
 assert len(ids)==len(set(ids)) and set(ids)<=set(names)
 ids=ids[int(os.environ['SHARD'])::int(os.environ['SHARDS'])]
 failures=[]
+snapshot=os.environ.get("CORE_SNAPSHOT")=="true"
+if snapshot:use_snapshot()
 for key in ids:
     record={"id":key,"name":names[key],"arch":platform.machine(),"ok":False}
     print('BEGIN',key,flush=True)
@@ -175,6 +201,8 @@ for key in ids:
             run("git","clone","-q","--no-hardlinks",brew("--repository"),str(prefix))
             os.environ["PATH"]=str(prefix/"bin")+os.pathsep+original_path
             assert Path(brew("--prefix")).resolve()==prefix.resolve()
+            if snapshot:use_snapshot()
+        if snapshot:record['core']=core_revision
         test_one(key,names[key],record)
         record["ok"]=True
     except Exception as e:

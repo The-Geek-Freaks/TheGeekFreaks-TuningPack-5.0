@@ -12,6 +12,10 @@ on:
         type: choice
         options: ['15', '26']
         default: '15'
+      snapshot:
+        description: Pin the June 2026 Homebrew catalog for archived Intel bottles
+        type: boolean
+        default: false
       batches:
         description: Parallel job groups per Mac architecture
         type: choice
@@ -80,6 +84,7 @@ jobs:
       ONLY: ${{ inputs.only }}
       SHARD: ${{ matrix.shard }}
       SHARDS: ${{ inputs.batches }}
+      CORE_SNAPSHOT: ${{ inputs.snapshot }}
     steps:
       - uses: actions/checkout@v7
         with:
