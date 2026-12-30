@@ -18,7 +18,9 @@
 </p>
 
 > [!IMPORTANT]
-> **Version 5.0 is in testing.** The repository is currently private; access to its main branch requires permission. Releases still contain an earlier alpha. With access, [download the complete main branch as a ZIP](https://github.com/The-Geek-Freaks/TheGeekFreaks-TuningPack-5.0/archive/refs/heads/main.zip), extract it and open **TGF5.exe**. [Static cover image](docs/tgf5-hardware.png)
+> **Windows** · [Version 5.0 with EXE, ZIP and checksums](https://github.com/The-Geek-Freaks/TheGeekFreaks-TuningPack-5.0/releases/tag/v5.0). The first build is not digitally signed. [Static cover image](docs/tgf5-hardware.png)
+>
+> **Linux and macOS** · [Desktop edition with platform settings, diagnostics, benchmarks and undo](desktop/README.md#english). The screenshots and instructions below describe the Windows edition.
 
 | I want to … | Start here |
 | --- | --- |

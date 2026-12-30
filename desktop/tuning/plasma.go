@@ -1,0 +1,203 @@
+package tuning
+
+import (
+	"bufio"
+	"context"
+	"errors"
+	"fmt"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"strings"
+)
+
+type plasmaSpec struct {
+	id, group, key string
+	name, detail   Text
+}
+type plasmaRunner func(context.Context, string, ...string) ([]byte, error)
+
+var runPlasma plasmaRunner = func(ctx context.Context, program string, args ...string) ([]byte, error) {
+	return exec.CommandContext(ctx, program, args...).Output()
+}
+var findPlasma = exec.LookPath
+var plasmaConfigDir = os.UserConfigDir
+
+const plasmaMissing = "__TGF5_MISSING_19BFD2D6__"
+
+// Plasma returns per-user Dolphin options. Configuration takes effect when
+// Dolphin reloads its settings; an application restart may be necessary.
+func Plasma() []Setting {
+	specs := []plasmaSpec{
+		{"kde.dolphin.fullpath", "files", "ShowFullPath", Text{"Vollständigen Pfad anzeigen", "Show full path"}, Text{"Dolphin zeigt den vollständigen Pfad in der Adressleiste. Dolphin gegebenenfalls neu öffnen.", "Dolphin shows the full path in its location bar. Reopen Dolphin if needed."}},
+		{"kde.dolphin.titlepath", "files", "ShowFullPathInTitlebar", Text{"Pfad im Fenstertitel", "Path in window title"}, Text{"Dolphin zeigt den Pfad im Fenstertitel; Bildschirmfreigaben können ihn offenlegen. Gegebenenfalls Dolphin neu öffnen.", "Dolphin shows the path in the title bar; screen sharing may reveal it. Reopen Dolphin if needed."}},
+		{"kde.dolphin.editableurl", "files", "EditableUrl", Text{"Bearbeitbare Adressleiste", "Editable location bar"}, Text{"Der Pfad lässt sich direkt bearbeiten. Dolphin gegebenenfalls neu öffnen.", "The path can be edited directly. Reopen Dolphin if needed."}},
+		{"kde.dolphin.tabs", "workspace", "AlwaysShowTabBar", Text{"Tableiste immer anzeigen", "Always show tab bar"}, Text{"Die Tableiste bleibt auch bei einem Tab sichtbar. Dolphin gegebenenfalls neu öffnen.", "The tab bar remains visible with one tab. Reopen Dolphin if needed."}},
+		{"kde.dolphin.tooltips", "files", "ShowToolTips", Text{"Dateiinformationen beim Zeigen", "Show file information on hover"}, Text{"Dolphin zeigt zusätzliche Informationen beim Überfahren; das kann ablenken. Dolphin gegebenenfalls neu öffnen.", "Dolphin shows extra information on hover, which may be distracting. Reopen Dolphin if needed."}},
+		{"kde.dolphin.filterbar", "files", "FilterBar", Text{"Filterleiste anzeigen", "Show filter bar"}, Text{"Dolphin zeigt die Filterleiste; sie benötigt Platz. Dolphin gegebenenfalls neu öffnen.", "Dolphin shows the filter bar, which takes space. Reopen Dolphin if needed."}},
+		{"kde.dolphin.archives", "files", "BrowseThroughArchives", Text{"Archive durchstöbern", "Browse archives"}, Text{"Dolphin kann Archive wie Ordner öffnen. Dies ersetzt keine Prüfung des Inhalts. Dolphin gegebenenfalls neu öffnen.", "Dolphin can browse archives like folders. This does not verify their contents. Reopen Dolphin if needed."}},
+	}
+	out := make([]Setting, 0, len(specs))
+	for _, item := range specs {
+		spec := item
+		out = append(out, Setting{ID: spec.id, Group: spec.group, Name: spec.name, Detail: spec.detail, Target: State{Value: "true", Present: true},
+			Read:  func(ctx context.Context) (State, error) { return plasmaRead(ctx, spec.key) },
+			Write: func(ctx context.Context, s State) error { return plasmaWrite(ctx, spec.key, s) },
+		})
+	}
+	return out
+}
+func plasmaPath() (string, error) {
+	dir, err := plasmaConfigDir()
+	if err != nil {
+		return "", err
+	}
+	if !filepath.IsAbs(dir) {
+		return "", errors.New("configuration directory must be absolute")
+	}
+	return filepath.Join(dir, "dolphinrc"), nil
+}
+func plasmaTools() error {
+	for _, name := range []string{"kreadconfig6", "kwriteconfig6"} {
+		if _, err := findPlasma(name); err != nil {
+			return fmt.Errorf("%s unavailable: %w", name, err)
+		}
+	}
+	return nil
+}
+func plasmaRead(ctx context.Context, key string) (State, error) {
+	if err := plasmaTools(); err != nil {
+		return State{}, err
+	}
+	file, err := plasmaPath()
+	if err != nil {
+		return State{}, err
+	}
+	output, err := runPlasma(ctx, "kreadconfig6", "--file", file, "--group", "General", "--key", key, "--default", plasmaMissing)
+	if err != nil {
+		return State{}, fmt.Errorf("reading KDE setting: %w", err)
+	}
+	local, exists, err := plasmaLocal(file, key)
+	if err != nil {
+		return State{}, err
+	}
+	value := strings.TrimSpace(string(output))
+	if !exists {
+		if value != plasmaMissing {
+			return State{}, errors.New("inherited KDE value cannot be distinguished safely")
+		}
+		return State{Present: false}, nil
+	}
+	if value == plasmaMissing || !samePlasmaBool(value, local) {
+		return State{}, errors.New("KDE file and readback disagree")
+	}
+
+	switch strings.ToLower(value) {
+	case "true", "false", "1", "0":
+		return State{Present: true, Value: value}, nil
+	}
+	return State{}, fmt.Errorf("unsupported KDE boolean value for %s", key)
+}
+
+// Distinguish a missing user override from inherited values. Reject decorated or
+// duplicate keys instead of guessing at KConfig immutability or localization.
+func plasmaLocal(path, key string) (string, bool, error) {
+	info, err := os.Lstat(path)
+	if os.IsNotExist(err) {
+		return "", false, nil
+	}
+	if err != nil {
+		return "", false, err
+	}
+	if !info.Mode().IsRegular() || info.Size() > 4<<20 {
+		return "", false, errors.New("invalid KDE config file")
+	}
+	f, err := os.Open(path)
+	if err != nil {
+		return "", false, err
+	}
+	defer f.Close()
+	scanner := bufio.NewScanner(f)
+	scanner.Buffer(make([]byte, 4096), 1<<20)
+	group := ""
+	found := false
+	value := ""
+	for scanner.Scan() {
+		line := strings.TrimSpace(scanner.Text())
+		if line == "" || strings.HasPrefix(line, "#") || strings.HasPrefix(line, ";") {
+			continue
+		}
+		if strings.HasPrefix(line, "[") {
+			group = line
+			continue
+		}
+		if group != "[General]" {
+			continue
+		}
+		parts := strings.SplitN(line, "=", 2)
+		if len(parts) != 2 {
+			continue
+		}
+		k := strings.TrimSpace(parts[0])
+		if k == key || strings.HasPrefix(k, key+"[") {
+			if k != key || found {
+				return "", false, errors.New("decorated or duplicate KDE key")
+			}
+			found = true
+			value = strings.TrimSpace(parts[1])
+			switch strings.ToLower(value) {
+			case "true", "false", "1", "0":
+			default:
+				return "", false, errors.New("unsupported KDE boolean value")
+			}
+		}
+	}
+	if err = scanner.Err(); err != nil {
+		return "", false, err
+	}
+	return value, found, nil
+}
+func plasmaWrite(ctx context.Context, key string, s State) error {
+	if err := plasmaTools(); err != nil {
+		return err
+	}
+	file, err := plasmaPath()
+	if err != nil {
+		return err
+	}
+	if _, _, err = plasmaLocal(file, key); err != nil {
+		return fmt.Errorf("KDE user configuration cannot be safely edited: %w", err)
+	}
+	args := []string{"--file", file, "--group", "General", "--key", key}
+	if s.Present {
+		switch strings.ToLower(s.Value) {
+		case "true", "false", "1", "0":
+		default:
+			return errors.New("invalid KDE boolean value")
+		}
+		args = append(args, s.Value)
+	} else {
+		if s.Value != "" {
+			return errors.New("absent KDE value must be empty")
+		}
+		args = append(args, "--delete")
+	}
+	if _, err = runPlasma(ctx, "kwriteconfig6", args...); err != nil {
+		return fmt.Errorf("writing KDE setting: %w", err)
+	}
+	actual, err := plasmaRead(ctx, key)
+	if err != nil {
+		return fmt.Errorf("KDE readback failed after write: %w", err)
+	}
+	if actual.Present != s.Present {
+		return errors.New("KDE readback differs after write")
+	}
+	if s.Present && !samePlasmaBool(actual.Value, s.Value) {
+		return errors.New("KDE readback differs after write")
+	}
+	return nil
+}
+func samePlasmaBool(a, b string) bool {
+	yes := func(s string) bool { return s == "1" || strings.EqualFold(s, "true") }
+	return yes(a) == yes(b)
+}

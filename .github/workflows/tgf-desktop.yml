@@ -1,0 +1,73 @@
+name: TGF 5.0 Linux and macOS
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  desktop:
+    if: github.ref == 'refs/heads/main'
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-26.04, ubuntu-26.04-arm, macos-15, macos-15-intel]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 12
+    defaults:
+      run:
+        shell: bash
+        working-directory: desktop
+    env:
+      CGO_ENABLED: '0'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v6
+        with:
+          go-version: 'stable'
+          cache: false
+      - name: Static checks and isolated tests
+        run: |
+          go version
+          node --check web/app.js
+          go vet ./...
+          go test -count=1 ./...
+      - name: GNOME and KDE tools on disposable Ubuntu
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get -qq update
+          sudo apt-get -qq install --no-install-recommends dbus-daemon dconf-cli dconf-service gsettings-desktop-schemas libglib2.0-bin libgtk-3-common libkf6config-bin
+          command -v kreadconfig6
+          command -v kwriteconfig6
+      - name: Verify native Linux apply and restore
+        if: runner.os == 'Linux'
+        run: |
+          export GOCACHE="$(go env GOCACHE)"
+          export TGF_TEST_ROOT="$(mktemp -d)" TGF_TEST_DESKTOP=1
+          export XDG_CONFIG_HOME="$TGF_TEST_ROOT/config" XDG_RUNTIME_DIR="$TGF_TEST_ROOT/runtime" XDG_CACHE_HOME="$TGF_TEST_ROOT/cache"
+          mkdir -m 700 "$XDG_CONFIG_HOME" "$XDG_CACHE_HOME" "$XDG_RUNTIME_DIR"
+          export GSETTINGS_BACKEND=dconf XDG_CURRENT_DESKTOP=GNOME
+          unset GSETTINGS_SCHEMA_DIR
+          dbus-run-session -- go test -v -count=1 ./tuning -run '^TestLinuxSession$'
+          dbus-run-session -- go test -v -count=1 . -run '^TestNativeRoundTrip$'
+          export XDG_CURRENT_DESKTOP=KDE
+          go test -v -count=1 ./tuning -run '^TestPlasmaSession$'
+          dbus-run-session -- go test -v -count=1 . -run '^TestNativeRoundTrip$'
+      - name: Verify native macOS apply and restore
+        if: runner.os == 'macOS'
+        run: |
+          export TGF_TEST_DESKTOP=1
+          go test -v -count=1 ./tuning -run '^TestMacSession$'
+          go test -v -count=1 . -run '^TestNativeRoundTrip$'
+      - name: Package native app and exercise the packaged service
+        run: |
+          bash pack.sh "$RUNNER_TEMP/tgf-desktop"
+          python3 -B verify.py "$RUNNER_TEMP"/tgf-desktop/*
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tgf5-${{ matrix.runner }}-${{ github.sha }}
+          path: ${{ runner.temp }}/tgf-desktop/
+          retention-days: 7
+          if-no-files-found: error

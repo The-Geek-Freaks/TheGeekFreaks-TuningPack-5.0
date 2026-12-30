@@ -20,7 +20,9 @@
 </p>
 
 > [!IMPORTANT]
-> **5.0 ist in der Testphase.** Das Repository ist derzeit privat; der Zugriff auf den main-Zweig erfordert eine Berechtigung. Unter Releases liegt noch die frühere Alpha. Für den aktuellen Stand [den vollständigen main-Zweig als ZIP laden](https://github.com/The-Geek-Freaks/TheGeekFreaks-TuningPack-5.0/archive/refs/heads/main.zip), entpacken und **TGF5.exe** öffnen. [Statisches Titelbild](docs/tgf5-hardware.png)
+> **Windows** · [Version 5.0 mit EXE, ZIP und Prüfsummen](https://github.com/The-Geek-Freaks/TheGeekFreaks-TuningPack-5.0/releases/tag/v5.0). Die erste Ausgabe ist noch nicht digital signiert. [Statisches Titelbild](docs/tgf5-hardware.png)
+>
+> **Linux und macOS** · [Desktop-Ausgabe mit eigenem Katalog, Diagnose, Benchmarks und Rücknahme](desktop/README.md#deutsch). Die folgenden Abbildungen und Anleitungen zeigen die Windows-Ausgabe.
 
 | Ich will … | Hier geht’s los |
 | --- | --- |

@@ -1,0 +1,298 @@
+'use strict';
+const $ = s => document.querySelector(s);
+const main = $('#content'), statusBar = $('#status'), modal = $('dialog');
+let lang = navigator.language.startsWith('de') ? 'de' : 'en';
+let tab='home', busy=false, closed=false, machine, catalog, runs=[], filter='', kind='cpu';
+let selected=new Set();
+const fragment=location.hash.slice(1);
+if(fragment) history.replaceState(null,'','/');
+const token=fragment||sessionStorage.getItem('tgf5-key');
+if(token) sessionStorage.setItem('tgf5-key',token);
+const t=(de,en)=>lang==='de'?de:en;
+const local=x=>x[lang];
+const date=x=>new Date(x).toLocaleString(lang);
+const number=x=>x.toLocaleString(lang,{maximumFractionDigits:2});
+const size=x=>x?number(x/1024)+' GiB':'—';
+const state=x=>x.present?x.value:t('Systemvorgabe','System default');
+const pages={
+ home:['Übersicht','Overview'], guide:['Einfach starten','Get started'],
+ tweaks:['Tweaks & Profile','Tweaks & profiles'], bench:['Benchmarks','Benchmarks'],
+ network:['Netzwerk & DNS','Network & DNS'], undo:['Rücknahme','Undo']
+};
+const groups={motion:['Bewegung','Motion'],focus:['Fokus','Focus'],input:['Eingabe','Input'],
+ files:['Dateien','Files'],privacy:['Privatsphäre','Privacy'],power:['Energie','Power'],workspace:['Arbeitsfläche','Workspace']};
+const errors={
+ selection:['Diese Auswahl ist ungültig.','This selection is invalid.'],
+ read:['Die Einstellung ist nicht mehr lesbar. Prüfe deine Sitzung.','The setting is no longer readable. Check your session.'],
+ conflict:['Ein Wert hat sich geändert oder die Vorschau ist abgelaufen. Prüfe die Auswahl erneut.','A value has changed or the preview has expired. Review your selection again.'],
+ store:['Lokale Daten sind beschädigt oder nicht zugänglich. Prüfe den TGF5-Konfigurationsordner.','Local data is damaged or inaccessible. Check your TGF5 configuration folder.'],
+ write:['Speichern fehlgeschlagen. Prüfe die letzte Sitzung unter Rücknahme.','Could not save. Check the last session under Undo.'],
+ busy:['Eine Aktion läuft bereits.','An action is already running.'],
+ session:['Die Verbindung ist abgelaufen. Starte das Programm erneut.','Session expired. Relaunch the app.'],
+ profile:['Dieses Profil enthält unbekannte, doppelte oder nicht verfügbare Einträge oder passt nicht zum System.','The profile has unknown, duplicate or unavailable settings or targets another system.'],
+ failed:['Die Aktion ist fehlgeschlagen. Prüfe den Systemzustand.','The action failed. Check your system.']
+};
+function el(tag,cls='',...parts){
+ const x=document.createElement(tag); if(cls)x.className=cls;
+ for(const p of parts)if(p!==null&&p!==undefined)x.append(p);
+ return x;
+}
+function btn(label,fn,cls=''){
+ const b=el('button',cls,label); b.type='button'; b.onclick=fn; return b;
+}
+const p=s=>el('p','',s), hint=s=>el('p','hint',s), box=(...x)=>el('section','box',...x);
+const row=(...x)=>el('div','row',...x), actions=(...x)=>el('div','actions',...x);
+const title=s=>el('h2','heading',s);
+const text=s=>el('strong','',s);
+const sub=s=>el('small','',s);
+function say(message,cls=''){statusBar.textContent=message; statusBar.className=cls;}
+async function call(op,data={}){
+ let response;
+ try{response=await fetch('/api/'+op,{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify(data)});}
+ catch{throw Error('session');}
+ if(response.status===403)throw Error('session');
+ const output=await response.json();
+ if(!response.ok)throw Error(output.error||'failed');
+ return output;
+}
+async function task(label,fn){
+ if(busy||closed)return;
+ busy=true; say(label,'loading');
+ for(const item of [main,$('header'),$('nav')])item.inert=true;
+ document.body.setAttribute('aria-busy','true');
+ try{
+  const result=await fn(); if(!closed)say(result||t('Bereit','Ready'));
+ }catch(e){say(t(...(errors[e.message]||errors.failed)),'error');}
+ finally{
+  busy=false;document.body.removeAttribute('aria-busy');
+  if(!closed)for(const item of [main,$('header'),$('nav')])item.inert=false;
+ }
+}
+function confirmWith(heading,body,ok,fn){
+ $('#modalHeading').textContent=heading; $('#modalBody').replaceChildren(...body);
+ $('#cancel').textContent=t('Abbrechen','Cancel');
+ $('#cancel').onclick=()=>modal.close();
+ $('#confirm').textContent=ok;
+ $('#confirm').onclick=()=>{modal.close();fn();};
+ modal.showModal();
+}
+function save(name,obj){
+ const a=el('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(obj,null,2)],{type:'application/json'}));
+ a.download='TGF5-'+name+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+}
+function visit(page){
+ tab=page; filter='';render(); window.scrollTo(0,0);main.focus({preventScroll:true});
+}
+function tile(tag,label,desc,fn){
+ const b=btn('',fn,'tile'); b.append(el('span','label',tag),text(label),el('span','',desc));return b;
+}
+function stat(label,value,note,ratio){
+ const x=el('div','stat',el('span','label',label),el('b','',value),sub(note));
+ if(Number.isFinite(ratio)){const m=el('meter');m.value=Math.min(1,Math.max(0,ratio));m.setAttribute('aria-label',label);x.append(m);}
+ return x;
+}
+function render(){
+ document.documentElement.lang=lang;
+ $('nav').setAttribute('aria-label',t('Bereiche','Pages'));
+ $('.skip').textContent=t('Zum Inhalt','Skip to content');
+ $('#language').textContent=t('EN','DE');
+ $('#language').setAttribute('aria-label',t('Switch to English','Auf Deutsch umstellen'));
+ $('#exit').title=t('Beenden','Quit');
+ $('#exit').setAttribute('aria-label',$('#exit').title);
+ $('#local').textContent=t('Lokale Sitzung · 30 Minuten Leerlauf bis zum Beenden','Local session · closes after 30 minutes idle');
+ $('nav').replaceChildren(...Object.entries(pages).map(([id,label])=>{
+  const b=btn(t(...label),()=>visit(id)); if(id===tab)b.setAttribute('aria-current','page');return b;
+ }));
+ main.replaceChildren();
+ if(!machine||!catalog){main.append(btn(t('Erneut versuchen','Retry'),refresh));return;}
+ $('#platform').textContent=(catalog.os==='darwin'?'macOS':'Linux')+' · '+machine.architecture;
+ ({home,guide,tweaks,bench,network,undo})[tab]();
+}
+function refresh(){
+ task(t('System und Einstellungen werden gelesen …','Reading system and settings …'),async()=>{
+  machine=await call('system');
+  catalog=await call('options');
+  runs=await call('runs');
+  prune();render();
+  return t('System geprüft · Keine Änderungen vorgenommen','System checked · No changes made');
+ });
+}
+const available=()=>catalog.options.filter(x=>x.available);
+const option=id=>catalog.options.find(x=>x.id===id);
+const prune=()=>{selected=new Set([...selected].filter(id=>option(id)?.available));};
+function home(){
+ const m=machine;
+ main.append(el('section','stats',
+  stat('System',catalog.os==='darwin'?'macOS':'Linux',[m.desktop,m.architecture].filter(Boolean).join(' · ')),
+  stat('CPU',m.cpu||m.architecture,m.threads+' Threads'),
+  stat('RAM',size(m.memoryMiB),m.availableMiB?size(m.availableMiB)+t(' verfügbar',' available'):t('Arbeitsspeicher','Physical memory'),m.availableMiB?1-m.availableMiB/m.memoryMiB:null),
+  stat(t('Systemlaufwerk','System drive'),m.diskMiB?number(m.freeMiB/1024)+' GiB '+t('frei','free'):'—',size(m.diskMiB)+t(' gesamt',' total'),m.diskMiB?1-m.freeMiB/m.diskMiB:null)
+ ));
+ main.append(el('section','box banner',el('div','kicker',t('Einfach starten','Get started')),
+  el('h2','',t('Was möchtest du verbessern?','What would you like to improve?')),
+  p(t('Wähle ein Ziel und prüfe jede Änderung, bevor du sie übernimmst.','Pick a goal and review each change before applying it.')),
+  actions(btn(t('Ziel auswählen','Choose a goal'),()=>visit('guide'),'primary'),btn(t('Alle Einstellungen','Browse settings')+' · '+available().length,()=>visit('tweaks')),btn(t('Neu prüfen','Rescan'),refresh))
+ ));
+ main.append(title(t('Werkzeuge','Tools')),el('section','grid',
+  tile('CPU · RAM · '+t('Laufwerk','Drive'),t('Leistung messen','Measure performance'),t('Vergleiche aktuelle und frühere Messungen.','Compare current and previous measurements.'),()=>visit('bench')),
+  tile(t('Netzwerk','Network'),t('DNS vergleichen','Compare DNS'),t('Prüfe Adapter, Antwortzeiten und Ausfälle.','Check adapters, response times and failures.'),()=>visit('network')),
+  tile(t('Verlauf','History'),t('Änderungen zurücknehmen','Undo changes'),catalog.history.length+t(' gespeicherte Sitzungen',' saved sessions'),()=>visit('undo'))
+ ));
+ const x=box(el('h3','',t('Systemcheck','System check')),p('GPU · '+(m.gpu||'—')+' · '+t('Laufzeit','Uptime')+' · '+(m.uptimeSec?number(m.uptimeSec/3600)+' h':'—')));
+ for(const a of m.advice)x.append(el('p',a.level==='warn'?'warn':'',local(a)));
+ x.append(actions(btn(t('Lokalen Bericht speichern','Save local report'),()=>save('System',m))));main.append(x);
+}
+function guide(){
+ main.append(title(t('1 · Ziel auswählen','1 · Choose a goal')),hint(t('Die Auswahl ersetzt deine aktuelle Vorauswahl. Im nächsten Schritt kannst du sie anpassen.','Your selection will be replaced. Adjust it in the next step.')));
+ const profiles=[
+  ['workspace',t('Arbeitsfläche ordnen','Organize the desktop'),t('Mehr Übersicht bei Fenstern und Arbeitsflächen.','Simplify windows and workspaces.')],
+  ['files',t('Dateien verwalten','Manage files'),t('Pfade, Dateiansichten und Navigation.','Paths, file views and navigation.')],
+  ['input',t('Eingabe anpassen','Adjust input'),t('Tastatur oder Zeigegerät anpassen.','Tune your keyboard or pointing device.')],
+  ['focus',t('Konzentriert arbeiten','Stay focused'),t('Arbeitsumgebung für weniger Ablenkung prüfen.','Review changes to reduce distractions.')],
+  ['privacy',t('Bildschirm teilen','Share your screen'),t('Weniger private Inhalte auf dem Bildschirm.','Limit personal information on screen.')],
+  ['motion',t('Weniger Bewegung','Reduce motion'),t('Animationen und Effekte prüfen.','Review animations and effects.')],
+  ['power',t('Energie ausbalancieren','Balance power use'),t('Ausgewogenes Energieprofil prüfen.','Review the balanced power profile.')]
+ ];
+ const g=el('div','grid heading');
+ for(const [group,name,desc] of profiles){
+  const found=available().filter(o=>o.group===group);
+  if(found.length)g.append(tile(found.length+t(' Optionen',' options'),name,desc,()=>{
+   selected=new Set(found.map(o=>o.id));visit('tweaks');
+  }));
+ }
+ g.append(tile(t('Nur messen','Measure only'),t('Ausgangswert ermitteln','Measure a baseline'),t('Zuerst Leistung messen und später vergleichen.','Check performance before changing anything.'),()=>visit('bench')));
+ main.append(g);if(!available().length)main.append(unavailable());
+}
+function unavailable(){
+ return hint(t('Keine passenden Einstellungen gefunden. Prüfe die aktive Desktop-Sitzung und die im Handbuch aufgeführten Werkzeuge. Diagnose und Messungen sind weiterhin verfügbar.','No compatible settings detected. Check the active desktop session and tools listed in the manual. Diagnostics and benchmarks are still available.'));
+}
+function delta(a,b){return el('span','value',state(a)+' → '+state(b));}
+function review(){
+ task(t('Prüfe gespeicherte Werte …','Checking saved values …'),async()=>{
+  const data=await call('preview',{ids:[...selected]});
+  if(!data.changes.length)return t('Alle ausgewählten Werte sind bereits gesetzt.','All selected values are already set.');
+  confirmWith(t('3 · Änderungen prüfen','3 · Review changes'),[
+   hint(t('Nur abweichende Werte werden gesichert und geändert. Bei einem Fehler bleiben bereits ausgeführte Schritte unter Rücknahme verfügbar.','Only differences will be saved and applied. If a step fails, earlier changes remain available under Undo.')),
+   ...data.changes.map(c=>row(text(local(option(c.id).name)),sub(local(option(c.id).detail)),delta(c.from,c.to)))
+  ],t('Jetzt anwenden','Apply now'),()=>mutate('apply',{ticket:data.ticket}));
+ });
+}
+function mutate(op,data){
+ task(t('Änderungen werden geprüft …','Verifying changes …'),async()=>{
+  try{await call(op,data); selected.clear();tab='undo';}
+  finally{catalog=await call('options');prune();render();}
+  return op==='undo'?t('Rücknahme geprüft.','Undo verified.'):t('Änderungen gespeichert und geprüft.','Changes saved and verified.');
+ });
+}
+function tweaks(){
+ main.append(title(t('2 · Tweaks & Profile','2 · Tweaks & profiles')),hint(t('Links steht der gespeicherte Wert, rechts das Ziel. Systemvorgabe bedeutet, dass kein eigener Wert gespeichert ist.','Saved value on the left, target on the right. System default means there is no user override.')));
+ const find=el('input');find.type='search';find.placeholder=t('Einstellung suchen','Search settings');find.setAttribute('aria-label',find.placeholder);find.value=filter;
+ const preview=btn('',review,'primary');
+ const download=btn(t('Profil speichern','Save profile'),()=>save('Profile',{format:'tgf-desktop/5.0',os:catalog.os,ids:[...selected]}));
+ const load=el('input');load.type='file';load.hidden=true;load.accept='.json';
+ load.onchange=async()=>{
+  const file=load.files[0];if(!file)return;
+  try{
+   if(file.size>16384)throw Error();
+   const obj=JSON.parse(await file.text());
+   if(obj?.format!=='tgf-desktop/5.0'||obj.os!==catalog.os||!Array.isArray(obj.ids)||!obj.ids.length||new Set(obj.ids).size!==obj.ids.length||obj.ids.some(id=>!option(id)?.available)||Object.keys(obj).length!==3)throw Error();
+   selected=new Set(obj.ids);filter='';render();say(t('Profil geladen. Es wurde nichts angewendet.','Profile loaded. Nothing was applied.'));
+  }catch{say(t(...errors.profile),'error');}finally{load.value='';}
+ };
+ const list=el('div');
+ const clear=btn(t('Zurücksetzen','Clear selection'),()=>{selected.clear();draw();});
+ function count(){
+  preview.textContent=t('Vorschau','Preview')+' · '+selected.size;
+  clear.disabled=preview.disabled=download.disabled=!selected.size;
+ }
+ function draw(){
+  count();list.replaceChildren();
+  const options=available().filter(o=>[local(o.name),local(o.detail),o.id,t(...groups[o.group])].join(' ').toLowerCase().includes(filter.toLowerCase()));
+  options.sort((a,b)=>Number(selected.has(b.id))-Number(selected.has(a.id)));
+  for(const o of options){
+   const check=el('input');check.type='checkbox';check.checked=selected.has(o.id);
+   check.onchange=()=>{if(check.checked)selected.add(o.id);else selected.delete(o.id);count();};
+   list.append(el('label','row',check,el('span','',el('span','label',t(...groups[o.group])),el('br'),text(local(o.name)),sub(local(o.detail)),delta(o.current,o.target))));
+  }
+  if(!options.length)list.append(available().length?hint(t('Kein Treffer.','No matches.')):unavailable());
+ }
+ find.oninput=()=>{filter=find.value;draw();};
+ main.append(actions(find,preview,clear,download,btn(t('Profil laden','Load profile'),()=>load.click()),load),list);
+ const locked=catalog.options.filter(x=>!x.available);
+ if(locked.length)main.append(el('details','box',el('summary','',t('Nicht verfügbar','Unavailable')+' · '+locked.length),hint(t('Desktop, Werkzeug, Berechtigungen oder Datentyp nicht unterstützt.','Desktop, utility, permission or value type unsupported.')),...locked.map(o=>p(local(o.name)))));
+ draw();
+}
+function undo(){
+ main.append(title(t('Rücknahme','Undo')),hint(t('Die letzte Sitzung wird zuerst zurückgenommen. Hat sich ein Wert inzwischen geändert, stoppt die Rücknahme.','The most recent session is undone first. If another value has been set in the meantime, recovery stops.')));
+ if(!catalog.history.length)main.append(box(p(t('Es sind keine Änderungen offen.','There are no pending changes.')),actions(btn(t('Einstellungen ansehen','Browse settings'),()=>visit('tweaks')))));
+ for(const [index,batch] of [...catalog.history].reverse().entries()){
+  const items=()=>batch.changes.map(c=>row(text(local(option(c.id).name)),sub(t('Gesichertes Ziel → ursprünglicher Wert','Saved target → original value')),delta(c.to,c.from)));
+  const x=box(el('h3','',date(batch.time)),...items());
+  if(!index)x.append(actions(btn(t('Sitzung zurücknehmen','Undo session'),()=>confirmWith(t('Ursprüngliche Werte wiederherstellen?','Restore original values?'),items(),t('Wiederherstellen','Restore'),()=>mutate('undo',{time:batch.time})),'primary')));
+  main.append(x);
+ }
+}
+const names={cpu:['CPU · Kompression','CPU · Compression'],memory:['RAM · Kopiertest','RAM · Copy'],disk:['Laufwerk · Schreiben','Drive · Write'],dns:['DNS-Test','DNS test']};
+function results(test){
+ const series=runs.filter(r=>r.kind===test).reverse();
+ if(!series.length){main.append(hint(t('Noch keine Messung gespeichert.','No saved measurement yet.')));return;}
+ const latest=series[0];
+ const dns=test==='dns';
+ const fmt=r=>r.samples?number(r.value)+' '+r.unit:'—';
+ const x=box(el('h3','',t(...names[test])+' · '+date(latest.time)),
+  hint(dns?t('Kleiner ist schneller. Ausfälle zählen zuerst. P95 ist bei drei Abfragen der höchste erfolgreiche Wert.','Lower is faster. Failures rank first. With three queries, P95 is the slowest successful sample.'):t('Höher ist schneller. Median der Durchläufe.','Higher is faster. Median across runs.')));
+ const sorted=[...latest.rows].sort((a,b)=>a.failed-b.failed||a.value-b.value);
+ if(dns){
+  const best=sorted.find(r=>r.failed===0&&r.samples===3);
+  x.append(p(best?t('Schnellster vollständiger Durchlauf · ','Fastest complete run · ')+best.name:t('Kein Anbieter hat alle Abfragen beantwortet.','No provider completed every query.')));
+ }
+ for(const item of sorted){
+  const old=series[1]?.rows.find(r=>r.name===item.name);
+  const a=row(el('div','line',text(dns?item.name:t(...names[test])),el('b','positive',fmt(item))),
+   sub(t('Erfolgreich','Successful')+' '+item.samples+' / '+(item.samples+item.failed)+(dns?' · P95 '+(item.samples?number(item.p95)+' ms':'—'):'')));
+  if(old&&old.samples>0&&item.samples>0&&old.value>0&&!old.failed&&!item.failed){
+   const diff=100*(item.value-old.value)/old.value;
+   a.append(p(t('Vorher','Previous')+' · '+fmt(old)+' · '+date(series[1].time)),
+    el('b',diff===0?'':(diff<0)===item.lowerBetter?'positive':'warn',(diff>0?'+':'')+number(diff)+' % '+(dns?t('Antwortzeit','response time'):t('Durchsatz','throughput'))));
+  }
+  x.append(a);
+ }
+ x.append(actions(btn(t('Messverlauf speichern','Export history'),()=>save(test,series))));
+ main.append(x);
+ if(series.length>1){
+  const archive=el('details','box',el('summary','',t('Frühere Messungen','Previous runs')+' · '+(series.length-1)));
+  for(const entry of series.slice(1))archive.append(row(text(date(entry.time)),...entry.rows.map(r=>sub((dns?r.name+' · ':'')+fmt(r)+' · '+r.samples+'/'+(r.samples+r.failed)))));
+  main.append(archive);
+ }
+}
+function measure(test){
+ task(t('Messung läuft …','Measuring …'),async()=>{
+  runs=await call('measure',{kind:test});render();
+  return t('Messung beendet. Ergebnisse lokal gespeichert.','Finished. Results saved locally.');
+ });
+}
+function bench(){
+ main.append(title('Benchmarks'),hint(t('Wiederhole denselben Test vor und nach einer Änderung. Halte andere Lasten möglichst gleich. Die letzten 100 Messungen bleiben auf diesem Gerät.','Repeat a test before and after a change with similar background activity. The last 100 runs stay on this device.')));
+ const explain={cpu:['3 × 4 MiB mit gzip komprimieren.','Compress 3 × 4 MiB using gzip.'],memory:['4 × 32 MiB im RAM kopieren.','Copy 4 × 32 MiB in RAM.'],disk:['3 × 8 MiB in eine temporäre Datei schreiben und synchronisieren. Der Cache beeinflusst die Messung.','Write and sync 3 × 8 MiB to a temporary file. Caching affects the result.']};
+ const menu=actions();
+ for(const id of Object.keys(explain)){
+  const b=btn(t(...names[id]),()=>{kind=id;render();},kind===id?'primary':'');
+  b.setAttribute('aria-pressed',String(kind===id));menu.append(b);
+ }
+ main.append(menu,box(p(t(...explain[kind])),actions(btn(t('Test starten','Run test'),()=>measure(kind),'primary'))));results(kind);
+}
+function network(){
+ main.append(title(t('Netzwerkadapter','Network adapters')));
+ const g=el('div','grid');
+ for(const a of machine.adapters)g.append(row(text(a.name),sub((a.up?t('Aktiv','Up'):t('Inaktiv','Down'))+' · MTU '+a.mtu+(a.speedMbps>0?' · '+number(a.speedMbps)+' Mbit/s':''))));
+ main.append(machine.adapters.length?g:hint(t('Keine Adapter erkannt.','No adapters detected.')));
+ const note=t('Drei Abfragen pro Anbieter an example.com, cloudflare.com und wikipedia.org. Neben dem Systemresolver werden Cloudflare, Google, Quad9 ohne Filter, Cloudflare Family und CleanBrowsing Family direkt über Port 53 kontaktiert. Diese Abfragen sind unverschlüsselt.','Three lookups per provider for example.com, cloudflare.com and wikipedia.org. In addition to your system resolver, the test contacts Cloudflare, Google, unfiltered Quad9, Cloudflare Family and CleanBrowsing Family directly over port 53. These queries are unencrypted.');
+ main.append(box(el('h3','',t('DNS vergleichen','Compare DNS')),p(note),p(t('Caches und Filter beeinflussen das Ergebnis. Deine DNS-Konfiguration bleibt unverändert.','Caching and filtering affect results. Your DNS configuration stays unchanged.')),
+  actions(btn(t('DNS-Test starten','Start DNS test'),()=>confirmWith(t('Externe Abfragen senden?','Send external queries?'),[p(note)],t('Test starten','Run test'),()=>measure('dns')),'primary'))));
+ results('dns');
+}
+$('#language').onclick=()=>{lang=lang==='de'?'en':'de';render();say(t('Bereit','Ready'));};
+$('#exit').onclick=()=>confirmWith(t('TGF beenden?','Quit TGF?'),[p(t('Der lokale Prozess wird beendet. Gesicherte Werte bleiben erhalten.','The local process will stop. Saved values will be retained.'))],t('Beenden','Quit'),()=>task(t('Beende …','Closing …'),async()=>{
+ await call('exit');closed=true;sessionStorage.removeItem('tgf5-key');main.replaceChildren();$('nav').replaceChildren();say(t('Beendet. Du kannst diesen Tab schließen.','Stopped. You can close this tab.'));
+}));
+render();refresh();
