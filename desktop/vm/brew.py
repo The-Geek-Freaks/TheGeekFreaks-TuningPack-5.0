@@ -196,12 +196,12 @@ for key in ids:
     print('BEGIN',key,flush=True)
     original_path=os.environ["PATH"]
     try:
-        if key=="zstd":
-            # The runner's Apple development tools depend on its zstd. Never
-            # uninstall that copy. The zstd bottles support a separate prefix.
+        if key in ("zstd","cmake"):
+            # The preinstalled developer tools may require these formulas.
+            # Never remove the runner's copy. Both support relocatable bottles.
             # Mach-O path relocation cannot grow /usr/local or /opt/homebrew.
             # Only a new, empty, VM-owned directory may be used for this test.
-            prefix=Path("/opt/tgf5")
+            prefix=Path("/opt/tgf5" if key=="zstd" else "/opt/tgc5")
             run("sudo","-n","/bin/mkdir","-m","700",str(prefix))
             run("sudo","-n","/usr/sbin/chown",str(os.getuid()),str(prefix))
             assert prefix.resolve()==prefix and not any(prefix.iterdir())
