@@ -6,6 +6,10 @@
 
 Für den Desktop gibt es einen geführten Einstieg und die freie Auswahl einzelner Einstellungen. Die Übersicht zeigt Systemdaten und Hinweise. Das Programm öffnet die Oberfläche im Standardbrowser auf diesem Rechner. Starte das Programm im eigenen Konto ohne sudo. Für Paketänderungen kann eine lokale Systemfreigabe erforderlich sein.
 
+Der Katalog enthält 56 Linux- und 43 macOS-Einstellungen. Sichtbar sind die auf deinem Gerät verfügbaren Optionen. Unter Linux kannst du zum Beispiel Listenansicht, Zeitanzeige und Ziehen in GNOME Dateien oder die geteilte Ansicht und Tab-Leiste in Dolphin anpassen. Unter macOS stehen unter anderem Dock-Größe, Spaces-Reihenfolge und das Standardformat von TextEdit zur Wahl.
+
+Beim Entfernen einer Homebrew-Formel erfasst die Bestätigung alle installierten Versionen dieses Pakets. Abhängige Programme können das Entfernen verhindern. Hinweise zu den [Paket- und Energieprofiltests](vm/README.md) erklären, was die VM-Prüfungen belegen.
+
 - **Linux** · Entpacke das Archiv für x86-64 oder ARM64 und starte `./tgf5` im entpackten Ordner. GNOME benötigt GSettings, dconf und eine D-Bus-Sitzung, Plasma 6 die KDE-Konfigurationswerkzeuge. Das Energieprofil benötigt powerprofilesctl. Fehlende Werkzeuge sperren die jeweilige Option.
 - **macOS** · Entpacke die ZIP für Apple Silicon oder Intel und öffne die App. Diese Ausgabe hat keine Apple-Notarisierung. macOS kann den Start blockieren. Finder und Dock lesen einige Änderungen erst nach dem erneuten Anmelden.
 - **Prüfen** · Wähle ein Profil oder einzelne Optionen aus. Die Vorschau vergleicht den gespeicherten Wert mit dem Zielwert. „Systemvorgabe“ bedeutet, dass kein eigener Wert gespeichert ist. Bestätige erst nach der Prüfung. Profile lassen sich als JSON teilen. Sie enthalten nur bekannte Kennungen derselben Plattform. Ein Import startet keine Änderung.
@@ -18,6 +22,8 @@ Für den Desktop gibt es einen geführten Einstieg und die freie Auswahl einzeln
 - **Beenden** · „Beenden“ in der Kopfzeile stoppt den lokalen Prozess. Das Schließen des Browser-Tabs allein beendet ihn nicht sofort.
 
 ## English
+
+The catalog contains 56 Linux and 43 macOS settings. Available choices depend on your desktop and installed software. New options include list views and navigation in GNOME Files, panels and tabs in Dolphin, and Dock size, Spaces ordering and TextEdit defaults on macOS. Removing a Homebrew formula covers all its installed versions. Dependency checks still apply.
 
 Extract the Linux archive and run `./tgf5`, or unpack the macOS ZIP and open the app. Choose the build matching your CPU. The macOS app has not been notarized by Apple and may be blocked. Run as a normal user without sudo. Package operations may require local authorization. The dashboard opens in your browser and connects to this computer only.
 
@@ -33,4 +39,4 @@ Run CPU, memory, disk and DNS measurements separately. Repeat a test under compa
 
 Go 1.24+ · standard library only. From `desktop/` run `go test ./...`, `go vet ./...`, then `go build -o tgf5 .`. The desktop app is separate from the Windows launcher. Windows registry edits, WinUtil actions and DirectX benchmarks are outside the desktop catalog. Results from these tests should not be mixed with Windows scores.
 
-The local process serves embedded files, serializes operations and stores a journal before changing settings. `inspect` collects local diagnostics, `measure` runs explicit measurements, and `tuning` contains OS-specific preferences and verified recovery. The browser never supplies commands or desired values.
+The local process serves embedded files, serializes operations and stores a journal before changing settings. `inspect` collects local diagnostics, `measure` runs explicit measurements, and `tuning` contains OS-specific preferences and verified recovery. `packages` manages the fixed package catalog. `community` handles leaderboard access and removal receipts. The browser never supplies commands or desired values.
