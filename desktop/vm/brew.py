@@ -24,6 +24,9 @@ arm = platform.machine() == "arm64"
 # This immutable upstream snapshot still ships x86_64 bottles for these tools.
 core_revision="9884484c8740f62f3fe420ee2f84809928915a25"
 brew_revision="28d1032df297777442cf84e97af72c87d3d98ac3"
+# This Core snapshot still included an Intel ShellCheck bottle, after GHC
+# removed its obsolete Catalina branch.
+shellcheck_core="be89a1e1bbd46d315b66744653c0d8ca75d447a5"
 
 def run(*args, env=None, timeout=360):
     proc = subprocess.run(args, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
@@ -35,18 +38,18 @@ def run(*args, env=None, timeout=360):
 def brew(*args):
     return run("brew", *args)
 
-def use_snapshot():
+def use_snapshot(revision=core_revision):
     repo=Path(brew("--repository","homebrew/core"))
     if repo.exists():
-        if not (repo/".git").is_dir() or run("git","-C",str(repo),"rev-parse","HEAD")!=core_revision:
+        if not (repo/".git").is_dir() or run("git","-C",str(repo),"rev-parse","HEAD")!=revision:
             raise RuntimeError("would change the runner's existing homebrew/core checkout")
     else:
         repo.mkdir(parents=True)
         run("git","init","-q",str(repo))
         run("git","-C",str(repo),"remote","add","origin","https://github.com/Homebrew/homebrew-core.git")
-        run("git","-C",str(repo),"fetch","--depth=1","origin",core_revision)
+        run("git","-C",str(repo),"fetch","--depth=1","origin",revision)
         run("git","-C",str(repo),"switch","--detach","FETCH_HEAD")
-        assert run("git","-C",str(repo),"rev-parse","HEAD")==core_revision
+        assert run("git","-C",str(repo),"rev-parse","HEAD")==revision
     os.environ["HOMEBREW_NO_INSTALL_FROM_API"]="1"
 
 def native(op, key=""):
@@ -155,7 +158,7 @@ def install_archived_formula(key,result):
         "shellcheck":("4e386e665e38901dfd2c630cf929d8f6230668e8","18e697a72a0ab66b13c67ad8f873f4ee14451d01","0.10.0"),
     }[key]
     repo=Path(brew("--repository","homebrew/core"))
-    assert run("git","-C",str(repo),"rev-parse","HEAD")==core_revision
+    assert run("git","-C",str(repo),"rev-parse","HEAD")==result["core"]
     filename=f"Formula/{key[0]}/{key}.rb"
     recipe=repo/filename
     current=recipe.read_bytes()
@@ -233,7 +236,7 @@ for key in ids:
             run("sudo","-n","/bin/mkdir","-m","700",str(prefix))
             run("sudo","-n","/usr/sbin/chown",str(os.getuid()),str(prefix))
             assert prefix.resolve()==prefix and not any(prefix.iterdir())
-            if key in ("shellcheck","pandoc"):
+            if key=="pandoc":
                 # The June GHC definition uses a DSL removed in newer Brew.
                 # Use matching official Brew and Core revisions in this VM.
                 run("git","init","-q",str(prefix))
@@ -246,8 +249,9 @@ for key in ids:
                 run("git","clone","-q","--no-hardlinks",brew("--repository"),str(prefix))
             os.environ["PATH"]=str(prefix/"bin")+os.pathsep+original_path
             assert Path(brew("--prefix")).resolve()==prefix.resolve()
-            if snapshot:use_snapshot()
-        if snapshot:record['core']=core_revision
+            if snapshot:use_snapshot(shellcheck_core if key=="shellcheck" else core_revision)
+            brew("list","--formula","--versions")
+        if snapshot:record['core']=shellcheck_core if key=="shellcheck" else core_revision
         test_one(key,names[key],record)
         record["ok"]=True
     except Exception as e:
