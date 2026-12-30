@@ -196,12 +196,13 @@ for key in ids:
     print('BEGIN',key,flush=True)
     original_path=os.environ["PATH"]
     try:
-        if key in ("zstd","cmake"):
+        isolated={"zstd":"/opt/tgf5","cmake":"/opt/tgc5","curl":"/opt/tgu5"}
+        if key in isolated:
             # The preinstalled developer tools may require these formulas.
-            # Never remove the runner's copy. Both support relocatable bottles.
+            # Never remove the runner's copy. Use relocatable bottles.
             # Mach-O path relocation cannot grow /usr/local or /opt/homebrew.
             # Only a new, empty, VM-owned directory may be used for this test.
-            prefix=Path("/opt/tgf5" if key=="zstd" else "/opt/tgc5")
+            prefix=Path(isolated[key])
             run("sudo","-n","/bin/mkdir","-m","700",str(prefix))
             run("sudo","-n","/usr/sbin/chown",str(os.getuid()),str(prefix))
             assert prefix.resolve()==prefix and not any(prefix.iterdir())
