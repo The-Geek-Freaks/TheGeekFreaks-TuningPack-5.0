@@ -199,7 +199,12 @@ for key in ids:
         if key=="zstd":
             # The runner's Apple development tools depend on its zstd. Never
             # uninstall that copy. The zstd bottles support a separate prefix.
-            prefix=root/"isolated-brew"
+            # Mach-O path relocation cannot grow /usr/local or /opt/homebrew.
+            # Only a new, empty, VM-owned directory may be used for this test.
+            prefix=Path("/opt/tgf5")
+            run("sudo","-n","/bin/mkdir","-m","700",str(prefix))
+            run("sudo","-n","/usr/sbin/chown",str(os.getuid()),str(prefix))
+            assert prefix.resolve()==prefix and not any(prefix.iterdir())
             run("git","clone","-q","--no-hardlinks",brew("--repository"),str(prefix))
             os.environ["PATH"]=str(prefix/"bin")+os.pathsep+original_path
             assert Path(brew("--prefix")).resolve()==prefix.resolve()
