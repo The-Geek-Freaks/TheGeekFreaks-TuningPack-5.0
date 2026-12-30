@@ -9,7 +9,10 @@ step() {
 }
 if [[ -n "$(version)" ]]; then step remove; fi
 [[ -z "$(version)" ]]
-step install
+if ! step install; then
+  apt-get -s --no-remove --no-install-recommends install "$pkg" 2>&1 | tail -15
+  exit 1
+fi
 v1="$(version)"
 [[ -n "$v1" ]]
 echo "INSTALLED $v1"
@@ -23,6 +26,8 @@ if dpkg --compare-versions "$candidate" gt "$v1" && step update; then
     echo "UPDATED $v2"
     outcome=0
   fi
+else
+  apt-get -s --no-remove --no-install-recommends --only-upgrade install "$pkg" 2>&1 | tail -15 || :
 fi
 step remove
 [[ -z "$(version)" ]]

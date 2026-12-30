@@ -29,7 +29,7 @@ def check(name):
                 key,value=line.split(" ",1)
                 data[key.lower()]=value
         data["ok"]=job.returncode==0 and all(k in data for k in ("installed","updated","removed"))
-        if not data["ok"]:data["reason"]=job.stdout[-1400:]
+        if not data["ok"]:data["reason"]=job.stdout[-2400:]
     except subprocess.TimeoutExpired:
         data["reason"]="timed out"
     (dest/(name+".json")).write_text(json.dumps(data))

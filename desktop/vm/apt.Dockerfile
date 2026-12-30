@@ -6,8 +6,8 @@ RUN set -eu; \
     case "$(dpkg --print-architecture)" in amd64) mirror=http://archive.ubuntu.com/ubuntu;; arm64) mirror=http://ports.ubuntu.com/ubuntu-ports;; *) exit 2;; esac; \
     . /etc/os-release; \
     mkdir -p /old /new /old/lists/partial /new/lists/partial; \
-    echo "deb $mirror $VERSION_CODENAME main universe" >/old/sources.list; \
-    echo "deb $mirror resolute main universe" >/new/sources.list; \
+    printf 'deb %s %s main universe\ndeb %s %s-updates main universe\n' "$mirror" "$VERSION_CODENAME" "$mirror" "$VERSION_CODENAME" >/old/sources.list; \
+    printf 'deb %s resolute main universe\ndeb %s resolute-updates main universe\n' "$mirror" "$mirror" >/new/sources.list; \
     for source in old new; do \
       printf 'Dir::Etc::sourcelist "/%s/sources.list";\nDir::Etc::sourceparts "-";\nDir::State::lists "/%s/lists";\nAcquire::Retries "3";\n' "$source" "$source" >"/$source/apt.conf"; \
       APT_CONFIG="/$source/apt.conf" apt-get -q update; \
