@@ -224,7 +224,9 @@ for key in ids:
     print('BEGIN',key,flush=True)
     original_path=os.environ["PATH"]
     try:
-        isolated={"zstd":"/opt/tgf5","cmake":"/opt/tgc5","curl":"/opt/tgu5"}
+        isolated={"zstd":"/opt/tgf5"}
+        if not arm:
+            isolated.update(cmake="/opt/tgc5",curl="/opt/tgu5")
         if snapshot:
             isolated.update(shellcheck="/opt/tgs5",pandoc="/opt/tgp5")
         if key in isolated:

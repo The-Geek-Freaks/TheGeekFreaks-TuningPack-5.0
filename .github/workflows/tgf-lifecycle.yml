@@ -13,9 +13,9 @@ on:
         options: ['15', '26']
         default: '15'
       snapshot:
-        description: Pin the June 2026 Homebrew catalog for archived Intel bottles
+        description: Use official archived Core revisions on Intel for compatible bottles
         type: boolean
-        default: false
+        default: true
       batches:
         description: Parallel job groups per Mac architecture
         type: choice
@@ -84,7 +84,7 @@ jobs:
       ONLY: ${{ inputs.only }}
       SHARD: ${{ matrix.shard }}
       SHARDS: ${{ inputs.batches }}
-      CORE_SNAPSHOT: ${{ inputs.snapshot }}
+      CORE_SNAPSHOT: ${{ inputs.snapshot && matrix.suffix == '-intel' }}
     steps:
       - uses: actions/checkout@v7
         with:
