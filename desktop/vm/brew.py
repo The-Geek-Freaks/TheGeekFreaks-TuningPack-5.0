@@ -147,6 +147,28 @@ end
         else:repo.rename(root/"sl-5.01-source-tap")
     return "5.01"
 
+def install_archived_formula(key,result):
+    # Older Homebrew releases do not all accept local bottles. Read the
+    # actual upstream formula that was published with the previous release.
+    commit,blob,version_name={
+        "pandoc":("9c4579345731b47afcd1225ae5e270a6c4fa74f0","aec682466b0a10253dd94d4aaf43277f772ab5b1","3.9.0.1"),
+        "shellcheck":("4e386e665e38901dfd2c630cf929d8f6230668e8","18e697a72a0ab66b13c67ad8f873f4ee14451d01","0.10.0"),
+    }[key]
+    repo=Path(brew("--repository","homebrew/core"))
+    assert run("git","-C",str(repo),"rev-parse","HEAD")==core_revision
+    filename=f"Formula/{key[0]}/{key}.rb"
+    recipe=repo/filename
+    current=recipe.read_bytes()
+    data=fetch("https://raw.githubusercontent.com/Homebrew/homebrew-core/"+commit+"/"+filename)
+    assert hashlib.sha1(f"blob {len(data)}\0".encode()+data).hexdigest()==blob
+    result["previous_core"]=commit
+    try:
+        recipe.write_bytes(data)
+        brew("install","--formula","homebrew/core/"+key)
+    finally:
+        recipe.write_bytes(current)
+    return version_name
+
 def test_one(key,name,result):
     # A runner image can already contain popular utilities. Set up a clean
     # target before the test, not a pre-populated version directory.
@@ -162,6 +184,8 @@ def test_one(key,name,result):
     with tempfile.TemporaryDirectory() as tmp:
         if name=="sl":
             prior=old_sl()
+        elif snapshot and key in ("shellcheck","pandoc"):
+            prior=install_archived_formula(key,result)
         else:
             local,prior,result['digest']=bottle(name,latest,Path(tmp))
             result['bottle']=local.name
