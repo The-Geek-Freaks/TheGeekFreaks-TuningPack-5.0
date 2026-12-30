@@ -23,6 +23,7 @@ arm = platform.machine() == "arm64"
 # Homebrew no longer publishes a current Intel bottle for every formula.
 # This immutable upstream snapshot still ships x86_64 bottles for these tools.
 core_revision="9884484c8740f62f3fe420ee2f84809928915a25"
+brew_revision="28d1032df297777442cf84e97af72c87d3d98ac3"
 
 def run(*args, env=None, timeout=360):
     proc = subprocess.run(args, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
@@ -197,6 +198,8 @@ for key in ids:
     original_path=os.environ["PATH"]
     try:
         isolated={"zstd":"/opt/tgf5","cmake":"/opt/tgc5","curl":"/opt/tgu5"}
+        if snapshot:
+            isolated.update(shellcheck="/opt/tgs5",pandoc="/opt/tgp5")
         if key in isolated:
             # The preinstalled developer tools may require these formulas.
             # Never remove the runner's copy. Use relocatable bottles.
@@ -206,7 +209,17 @@ for key in ids:
             run("sudo","-n","/bin/mkdir","-m","700",str(prefix))
             run("sudo","-n","/usr/sbin/chown",str(os.getuid()),str(prefix))
             assert prefix.resolve()==prefix and not any(prefix.iterdir())
-            run("git","clone","-q","--no-hardlinks",brew("--repository"),str(prefix))
+            if key in ("shellcheck","pandoc"):
+                # The June GHC definition uses a DSL removed in newer Brew.
+                # Use matching official Brew and Core revisions in this VM.
+                run("git","init","-q",str(prefix))
+                run("git","-C",str(prefix),"remote","add","origin","https://github.com/Homebrew/brew.git")
+                run("git","-C",str(prefix),"fetch","--depth=1","origin",brew_revision)
+                run("git","-C",str(prefix),"switch","--detach","FETCH_HEAD")
+                assert run("git","-C",str(prefix),"rev-parse","HEAD")==brew_revision
+                record['brew']=brew_revision
+            else:
+                run("git","clone","-q","--no-hardlinks",brew("--repository"),str(prefix))
             os.environ["PATH"]=str(prefix/"bin")+os.pathsep+original_path
             assert Path(brew("--prefix")).resolve()==prefix.resolve()
             if snapshot:use_snapshot()
