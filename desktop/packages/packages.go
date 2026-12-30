@@ -43,7 +43,7 @@ var definitions = []definition{
 	{"make", "Make", "Developer", "make", "make"}, {"cmake", "CMake", "Developer", "cmake", "cmake"}, {"zstd", "Zstandard", "Utilities", "zstd", "zstd"},
 	{"pandoc", "Pandoc", "Utilities", "pandoc", "pandoc"}, {"flac", "FLAC", "Media", "flac", "flac"},
 	{"opus-tools", "Opus Tools", "Media", "opus-tools", "opus-tools"}, {"poppler", "Poppler", "Utilities", "poppler-utils", "poppler"},
-	{"mtr", "MTR", "Network", "mtr-tiny", "mtr"}, {"iperf3", "iperf3", "Network", "iperf3", "iperf3"}, {"mediainfo", "MediaInfo", "Media", "mediainfo", "mediainfo"},
+	{"mtr", "MTR", "Network", "mtr-tiny", "mtr"}, {"iperf3", "iperf3", "Network", "iperf3", "iperf3"}, {"mediainfo", "MediaInfo", "Media", "mediainfo", "media-info"},
 }
 var packageOS = runtime.GOOS
 var packageLookPath = exec.LookPath

@@ -13,6 +13,29 @@ import (
 
 type fakeInfo struct{ mode fs.FileMode }
 
+func TestMediaInfoInstalledName(t *testing.T) {
+	for platform, canonical := range map[string]string{"darwin": "media-info", "linux": "mediainfo"} {
+		t.Run(platform, func(t *testing.T) {
+			status, _ := fixture(t, platform)
+			(*status)[canonical] = "26.12"
+			items, err := Catalog(context.Background())
+			if err != nil {
+				t.Fatal(err)
+			}
+			for _, it := range items {
+				if it.ID != "mediainfo" {
+					continue
+				}
+				if it.Package != canonical || !it.Installed || it.Version != "26.12" {
+					t.Fatalf("missing installed MediaInfo: %+v", it)
+				}
+				return
+			}
+			t.Fatal("MediaInfo not listed")
+		})
+	}
+}
+
 func (f fakeInfo) Name() string       { return "mock" }
 func (f fakeInfo) Size() int64        { return 1 }
 func (f fakeInfo) Mode() fs.FileMode  { return f.mode }
