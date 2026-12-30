@@ -373,8 +373,8 @@ function Show-TGFStartCenter {
                 if ($name.Length -gt 120) { throw 'Profilname zu lang.' }
                 [ordered]@{formatVersion=2; name=$name; tweaks=@($state.Pick.Keys)} |
                     ConvertTo-Json -Depth 4 | Set-Content -LiteralPath $dialog.FileName -Encoding UTF8 -ErrorAction Stop
-                $view.Foot.Text = "Profil gespeichert · $name"
-            } catch { $view.Foot.Text = "Speichern fehlgeschlagen: $_" }
+                $template='Profil gespeichert · {0}';$view.Foot.Text = ($(if($inEnglish){[TgfLanguage]::Text($template)}else{$template}) -f $name)
+            } catch { $template='Speichern fehlgeschlagen: {0}';$view.Foot.Text = ($(if($inEnglish){[TgfLanguage]::Text($template)}else{$template}) -f $_) }
         }
     })
     $view.Import.Add_Click({
@@ -398,7 +398,7 @@ function Show-TGFStartCenter {
                 $view.Profiles.ScrollIntoView($state.ImportedItem)
                 $view.Search.Clear()
                 Update-TGFEntries
-            } catch { $view.Foot.Text="Öffnen fehlgeschlagen: $_" }
+            } catch { $template='Öffnen fehlgeschlagen: {0}';$view.Foot.Text=($(if($inEnglish){[TgfLanguage]::Text($template)}else{$template}) -f $_) }
         }
     })
     $view.ReviewLegacy.Add_Click({
@@ -427,7 +427,7 @@ function Show-TGFStartCenter {
     })
     $view.Diagnostics.Add_Click({
         try { . (Join-Path $src 'gui\DiagnosticsView.ps1'); Show-TGFDiagnosticsView -Owner $window }
-        catch { $view.Foot.Text = "Systemcheck: $_" }
+        catch { $template='Systemcheck: {0}';$view.Foot.Text = ($(if($inEnglish){[TgfLanguage]::Text($template)}else{$template}) -f $_) }
     })
     $view.Benchmark.Add_Click({
         try { . (Join-Path $src 'gui\BenchmarkView.ps1'); Show-TGFBenchmarkView -Owner $window }
@@ -435,7 +435,7 @@ function Show-TGFStartCenter {
     })
     $view.FrameTimes.Add_Click({
         try { . (Join-Path $src 'gui\FrameView.ps1'); Show-TGFFrameView -Owner $window }
-        catch { $view.Foot.Text = "Spielanalyse: $_" }
+        catch { $template='Spielanalyse: {0}';$view.Foot.Text = ($(if($inEnglish){[TgfLanguage]::Text($template)}else{$template}) -f $_) }
     })
     $view.OpenTools.Add_Click({
         try { Start-Process -FilePath $launcher -ArgumentList '-Mode GUI' -WindowStyle Hidden -ErrorAction Stop }

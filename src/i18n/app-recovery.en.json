@@ -1,0 +1,10 @@
+{
+  "Entfernung nicht bestätigt und ursprüngliches Paket nicht vorhanden. Keine automatische Wiederherstellung; Zustand manuell prüfen.": "Removal was not confirmed and the original package is absent. No automatic restore; check the state manually.",
+  "Der eigene Beleg wurde verändert. Keine Änderung.": "The receipt was changed. Nothing was changed.",
+  "Ursprüngliche Bereitstellung ist nicht mehr eindeutig bestätigt. Keine Änderung.": "The original provisioning can no longer be confirmed unambiguously. Nothing was changed.",
+  "Ursprüngliche Bereitstellung unverändert vorhanden; nur eigener Beleg abgeschlossen. App-Daten und Opt-outs wurden nicht verändert.": "The original provisioning remains unchanged; only the receipt was closed. App data and opt-outs were not changed.",
+  "Ursprüngliches Paket ist nicht mehr eindeutig bestätigt. Keine Änderung.": "The original package can no longer be confirmed unambiguously. Nothing was changed.",
+  "Ursprüngliches Paket unverändert registriert; nur eigener Beleg abgeschlossen. App-Daten und Bereitstellung wurden nicht verändert.": "The original package remains registered unchanged; only the receipt was closed. App data and provisioning were not changed.",
+  "Entfernung nicht bestätigt. Ursprüngliches Paket ist unverändert registriert; nur den eigenen offenen Beleg abschließen. Nur fortfahren, wenn der frühere Windows-Vorgang beendet ist.": "Removal was not confirmed. The original package is still registered unchanged; close only the open receipt. Continue only after the previous Windows operation has finished.",
+  "Entfernung nicht bestätigt. Ursprüngliche Bereitstellung ist unverändert vorhanden; nur den eigenen offenen Beleg abschließen. Nur fortfahren, wenn der frühere Windows-Vorgang beendet ist.": "Removal was not confirmed. The original provisioning is still present unchanged; close only the open receipt. Continue only after the previous Windows operation has finished."
+}

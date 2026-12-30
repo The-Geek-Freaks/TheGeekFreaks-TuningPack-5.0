@@ -2,6 +2,19 @@
 function ConvertTo-TGFActionText {
  param([string]$Text)
  if(-not ('TgfLanguage' -as [type]) -or -not [TgfLanguage]::English){return $Text}
+ if($Text -match '(?s)^CoreAI nicht bestätigt: (.+)$'){
+  $cause=$Matches[1]
+  if($cause -cmatch '^CoreAI-Fremdstatus ([A-Za-z]+) ist aktiv oder unbekannt\. Keine Änderung\.$'){return "CoreAI status flag $($Matches[1]) is active or unknown. Nothing changed."}
+  return 'CoreAI not confirmed. '+[TgfLanguage]::Text($cause)
+ }
+ if($Text -match '^(Sicherung vorhanden\. |Edge-Richtlinie gesichert und zurückgelesen\. )(Edge ab Version 132: .+)$'){
+  $lead=if($Matches[1].StartsWith('Sicherung')){'Backup available. '}else{'Edge policy saved and verified. '}
+  return $lead+[TgfLanguage]::Text($Matches[2])
+ }
+ if($Text -cmatch '^Windows-Build ([0-9]+) · CoreAI (MicrosoftWindows\.Client\.CoreAI_[A-Za-z0-9._~-]+) · Disabled=(True|False)\. Windows kann diesen Statusvorgang für das geschützte Paket ablehnen\. Der Status kann paketweit wirken und abhängige Windows-KI-Funktionen beeinträchtigen; welche Funktionen betroffen sind, ist nicht geprüft\. Das Paket wird nicht entfernt\. (Eigener Beleg vorhanden\.|Bereits deaktiviert; kein eigener Beleg\.|Vor dem Deaktivieren wird der aktuelle Status gesichert\.)$'){
+  $build=$Matches[1];$package=$Matches[2];$disabled=$Matches[3];$ending=[TgfLanguage]::Text($Matches[4])
+  return "Windows build $build · CoreAI $package · Disabled=$disabled. Windows may reject this status change for the protected package. The status may affect the entire package and dependent Windows AI features; the affected features have not been tested. The package is not removed. $ending"
+ }
  # Translate TGF's network summary only. Keep the native log and its paths verbatim.
  if($Text -match '^(?:Winsock-Reset angenommen\. )?TCP/IP-Reset Exitcode -?\d+\.|^Winsock-Reset(?: fehlgeschlagen| angenommen,|: Exitcode)'){
   $summary=$Text
@@ -34,6 +47,9 @@ function ConvertTo-TGFActionText {
  }
  if($Text -match '(?s)^Kein Windows-Aufruf\. Beleg konnte nicht sicher zurückgesetzt werden: (.+?) Ursprünglicher Fehler: (.+)$'){
   return 'Windows was not called. Could not restore the removal record safely. '+[TgfLanguage]::Text($Matches[1])+' Original error: '+[TgfLanguage]::Text($Matches[2])
+ }
+ if($Text -match '^(Klassischer TCP/IP-Reset mit netsh\.|Alle protokollierten netsh-Schritte|TCP/IP-Reset unvollständig oder nicht eindeutig\.)'){
+  return (@($Text -split '\r?\n'|ForEach-Object {if($_ -match '^Adapter · (.*)$'){'Adapters · '+$Matches[1]}elseif($_ -match '^(?:netsh · Exit |[A-Za-z]:\\)'){$_}else{[TgfLanguage]::Text($_)}}) -join [Environment]::NewLine)
  }
  $translated=[TgfLanguage]::Text($Text)
  if($translated -cne $Text){return $translated}
@@ -69,6 +85,30 @@ function ConvertTo-TGFActionText {
  }
  return $translated
 }
+function Get-TGFWinUtilAppUndoDialog {
+ param([string]$Scope,[string]$PreviewMessage)
+ $account='Entfernung nicht bestätigt. Ursprüngliches Paket ist unverändert registriert; nur den eigenen offenen Beleg abschließen. Nur fortfahren, wenn der frühere Windows-Vorgang beendet ist.'
+ $provision='Entfernung nicht bestätigt. Ursprüngliche Bereitstellung ist unverändert vorhanden; nur den eigenen offenen Beleg abschließen. Nur fortfahren, wenn der frühere Windows-Vorgang beendet ist.'
+ $reason=if($Scope -ceq 'Aktuelles Konto'){$account}elseif($Scope -ceq 'Bereitstellung'){$provision}else{''}
+ if($reason -and $PreviewMessage.Contains('Rücknahme: '+$reason+' App-Daten sind nicht gesichert.')){
+  return @{What='Offenen Beleg abschließen';Detail=$reason}
+ }
+ $already=if($Scope -ceq 'Aktuelles Konto'){'Ursprüngliches Paket ist bereits registriert; nur den eigenen Beleg abschließen.'}elseif($Scope -ceq 'Bereitstellung'){'Ursprüngliche Bereitstellung bereits bestätigt; nur eigenen Beleg abschließen. Opt-outs und App-Daten sind nicht gesichert.'}else{''}
+ if($already -and $PreviewMessage.Contains('Rücknahme: '+$already+' App-Daten sind nicht gesichert.')){
+  return @{What='Offenen Beleg abschließen';Detail=$already}
+ }
+ if($Scope -ceq 'Bereitstellung'){return @{What='Erneut bereitstellen';Detail='Die App wird für neue Konten wieder bereitgestellt. Auch bestehende Konten können betroffen sein. Frühere Deinstallationen und App-Daten sind nicht gesichert.'}}
+ return @{What='Gesicherten Zustand wiederherstellen';Detail='Die ursprüngliche lokal verfügbare Paketversion für das aktive Konto registrieren. Gelöschte App-Daten werden nicht wiederhergestellt.'}
+}
+function Get-TGFWinUtilAiWarning {
+ param([string]$Key,[string]$Option)
+ if($Key -cne 'WPFTweaksWindowsAI'){return ''}
+ switch -CaseSensitive ($Option){
+  'edge-local-ai' {'Edge kann ein bereits heruntergeladenes lokales Modell löschen. Die Rücknahme stellt nur die Richtlinie wieder her, nicht die Modelldatei.'}
+  'coreai-off' {'Der CoreAI-Status kann paketweit wirken und abhängige Windows-KI-Funktionen beeinträchtigen. Welche Funktionen betroffen sind, ist nicht geprüft. Windows kann die Änderung ablehnen; das Paket wird nicht entfernt.'}
+  default {''}
+ }
+}
 function Show-TGFWinUtilActions {
  param($Owner,[switch]$SelfTest,[string]$ActionKey='')
  $ErrorActionPreference='Stop'
@@ -103,6 +143,8 @@ function Show-TGFWinUtilActions {
   'paint-cocreator'='Paint · Cocreator deaktivieren'
   'paint-fill'='Paint · Generatives Füllen deaktivieren'
   'paint-image'='Paint · Bildersteller deaktivieren'
+  'edge-local-ai'='Lokales Edge-Basismodell per Richtlinie deaktivieren'
+  'coreai-off'='CoreAI-Paket deaktivieren'
   'ai-page'='KI-Seite in den Einstellungen ausblenden';'coreai'='CoreAI-Status und unterstützte Alternativen prüfen';'office-allusers'='Microsoft 365 Copilot für alle Benutzer entfernen';current='Aktuelles Konto';allusers='Alle Benutzerkonten';'copilot-allusers'='Copilot für alle Benutzer entfernen';download='Von O&O herunterladen und nach Signaturprüfung öffnen';copilot='Copilot im aktuellen Konto entfernen';notepad='KI-Funktionen im Windows-Editor deaktivieren';recall='Windows Recall deaktivieren';fabric='Start des KI-Dienstes abschalten'}
  $groupIds=@('Alle Bereiche','WinUtil-Vergleich (20)')+@($entries.Category|Sort-Object -Unique)+@('Vorlage · Standard','Vorlage · Minimal','Vorlage · Advanced','Vorlage · AppxDefault')
  $u.Group.DisplayMemberPath='Label'
@@ -132,6 +174,8 @@ function Show-TGFWinUtilActions {
   $u.Explorer.Visibility=if($s.Entry.Explorer){'Visible'}else{'Collapsed'}
   $u.Busy.Visibility=if($busy){'Visible'}else{'Collapsed'}
   $u.Warning.Text=ConvertTo-TGFActionText $(if(!$selected){''}elseif($u.Rebuild.Visibility -eq 'Visible' -and $u.Rebuild.IsChecked){'Alle Adapter werden getrennt. Sicherungen vor dem Start prüfen.'}elseif($s.Binding.Scope -ceq 'Bereitstellung'){'Erneute Bereitstellung ist nur mit dem Originalpaket und einem eigenen Beleg möglich.'}elseif($s.Entry.Key -eq 'WPFRemoveUltPerf' -and $canUndo){'Export vor dem Zurücksetzen. Bestehende Pläne werden beim Wiederherstellen nicht überschrieben.'}elseif($canUndo -and $ready -and $s.Ticket.HasBackup -eq $false){'Für diese Funktion liegt noch keine Sicherung vor.'}elseif($canUndo){'Rücknahme mit passender TGF-Sicherung möglich.'}elseif($s.Entry.Risk -eq 'Niedrig'){'Die weitere Auswahl erfolgt in Windows.'}else{'Keine automatische Rücknahme für diese Auswahl.'})
+  $aiWarning=Get-TGFWinUtilAiWarning $s.Entry.Key $s.Option
+  if($aiWarning){$u.Warning.Text=(ConvertTo-TGFActionText $aiWarning)+[Environment]::NewLine+$u.Warning.Text}
  }.GetNewClosure()
  $s.Reset={
   $s.Ticket=$null
@@ -182,6 +226,7 @@ function Show-TGFWinUtilActions {
   if($s.Worker -or $s.Prompt -or !$s.Entry){return}
   $item=$s.Entry
   $extended=$u.Rebuild.Visibility -eq 'Visible' -and [bool]$u.Rebuild.IsChecked
+  $classic=$u.Rebuild.Visibility -eq 'Visible' -and !$extended
   $stamp='';$implicit=''
   if($action -ne 'Preview'){
    if(!$u[$action].IsEnabled -or !$s.Ticket){return}
@@ -204,22 +249,22 @@ function Show-TGFWinUtilActions {
     $detail='Nur eigene Einstellungen für Werbung, Spracheingabe, Personalisierung, Startverlauf und Feedback. Dienste und Richtlinien bleiben unverändert.'
    }
    if($action -eq 'Undo' -and $s.Binding){
-    if($s.Binding.Scope -ceq 'Bereitstellung'){
-     $what='Erneut bereitstellen'
-     $detail='Die App wird für neue Konten wieder bereitgestellt. Auch bestehende Konten können betroffen sein. Frühere Deinstallationen und App-Daten sind nicht gesichert.'
-    }else{$detail='Die ursprüngliche lokal verfügbare Paketversion für das aktive Konto registrieren. Gelöschte App-Daten werden nicht wiederhergestellt.'}
+    $appDialog=Get-TGFWinUtilAppUndoDialog -Scope $s.Binding.Scope -PreviewMessage $s.Ticket.Message
+    $what=$appDialog.What;$detail=$appDialog.Detail
+    if($what -cne 'Offenen Beleg abschließen'){$detail+=[Environment]::NewLine+[Environment]::NewLine+(ConvertTo-TGFActionText $s.Ticket.Message)}
    }
    if($action -eq 'Apply' -and $item.Key -ceq 'WPFFeatureInstall' -and $s.Option -ceq 'NetFx3'){
     $detail+=[Environment]::NewLine+'Fehlende .NET-Komponenten über Windows Update beziehen. Es können Datenkosten entstehen.'
    }
-   if($extended){$detail=$s.Ticket.Message}
+   if($extended -or $classic){$detail=$s.Ticket.Message}
    $question=(ConvertTo-TGFActionText $item.Title)+$choice+[Environment]::NewLine+[Environment]::NewLine+(ConvertTo-TGFActionText $detail)+[Environment]::NewLine+[Environment]::NewLine+(ConvertTo-TGFActionText $what)+'?'
    $s.Prompt=$true
    try{
     & $s.Buttons
     $answer=[Windows.MessageBox]::Show($w,$question,(ConvertTo-TGFActionText 'TGF 5.0 · Auswahl bestätigen'),'YesNo','Warning','No')
-    if($answer -eq 'Yes' -and ($action -eq 'Undo' -or $extended) -and $s.Ticket.ImplicitToken){
+    if($answer -eq 'Yes' -and ($action -eq 'Undo' -or $extended -or $classic) -and $s.Ticket.ImplicitToken){
      $prompt=if($extended){ConvertTo-TGFActionText 'Verbindung jetzt trennen und alle Adapter neu einrichten? Ein Neustart ist erforderlich. Das Inventar ist keine vollständige Sicherung.'}
+     elseif($classic){ConvertTo-TGFActionText 'Löschrecht für Administratoren auf NSI 26 kurzzeitig ergänzen und TCP/IP jetzt zurücksetzen? Die Verbindung kann abbrechen. Ein Neustart ist erforderlich.'}
      elseif($s.Binding){ConvertTo-TGFActionText 'Wiederbereitstellung trotz möglicher Auswirkungen auf bisherige Abwahlen bestätigen?'}
      else{(ConvertTo-TGFActionText 'Auch die folgenden von Windows mitaktivierten Komponenten deaktivieren?')+[Environment]::NewLine+$s.Ticket.ImplicitNames}
      $answer=[Windows.MessageBox]::Show($w,$prompt,(ConvertTo-TGFActionText 'TGF 5.0 · Auswahl bestätigen'),'YesNo','Warning','No')
@@ -235,12 +280,36 @@ function Show-TGFWinUtilActions {
   try{
    $s.Worker=[PowerShell]::Create()
    $null=$s.Worker.AddScript({
-    param($base,$id,$mode,$choice,$token,$approval,$rebuild)
+    param($base,$id,$mode,$choice,$token,$approval,$rebuild,$appx)
     $ErrorActionPreference='Stop'
-    . (Join-Path $base 'TweakEngine.ps1') -ReadOnly:($mode -eq 'Preview') 6>$null 3>$null
-    . (Join-Path $base 'WinUtilActions.ps1')
-    Invoke-TGFWinUtilAction -Key $id -Action $mode -Option $choice -Stamp $token -ImplicitApproval $approval -RebuildAdapters:$rebuild -Confirmed:($mode -ne 'Preview')
-   }).AddArgument($core).AddArgument($item.Key).AddArgument($action).AddArgument($s.Option).AddArgument($stamp).AddArgument($implicit).AddArgument($extended)
+    $invokeAction={
+     param($base,$id,$mode,$choice,$token,$approval,$rebuild)
+     $ErrorActionPreference='Stop'
+     . (Join-Path $base 'TweakEngine.ps1') -ReadOnly:($mode -eq 'Preview') 6>$null 3>$null
+     . (Join-Path $base 'WinUtilActions.ps1')
+     Invoke-TGFWinUtilAction -Key $id -Action $mode -Option $choice -Stamp $token -ImplicitApproval $approval -RebuildAdapters:$rebuild -Confirmed:($mode -ne 'Preview')
+    }
+    if(!$appx){return & $invokeAction $base $id $mode $choice $token $approval $rebuild}
+    # The Appx module can fail to initialize inside the embedded CLR host.
+    # Run the selected action once in the Windows PowerShell process.
+    # Keep every argument separate, including the preview and approval tokens.
+    $instance=[Management.Automation.Runspaces.PowerShellProcessInstance]::new()
+    $session=$null;$pipe=$null
+    try{
+     $session=[Management.Automation.Runspaces.RunspaceFactory]::CreateOutOfProcessRunspace($null,$instance)
+     $session.Open()
+     $pipe=[PowerShell]::Create()
+     $pipe.Runspace=$session
+     $null=$pipe.AddScript($invokeAction.ToString()).AddArgument($base).AddArgument($id).AddArgument($mode).AddArgument($choice).AddArgument($token).AddArgument($approval).AddArgument($rebuild)
+     $result=$pipe.Invoke()
+     if($pipe.HadErrors){throw $pipe.Streams.Error[0]}
+     $result
+    }finally{
+     if($pipe){$pipe.Dispose()}
+     if($session){$session.Dispose()}
+     $instance.Dispose()
+    }
+   }).AddArgument($core).AddArgument($item.Key).AddArgument($action).AddArgument($s.Option).AddArgument($stamp).AddArgument($implicit).AddArgument($extended).AddArgument(($item.Group -ceq 'Appx' -or $item.Key -ceq 'WPFTweaksWindowsAI'))
    & $s.Buttons
    $u.Status.Text=ConvertTo-TGFActionText $(if($action -eq 'Preview'){'Die Auswahl wird geprüft …'}else{'Windows bearbeitet die bestätigte Aktion …'})
    $s.Handle=$s.Worker.BeginInvoke();$timer.Start()

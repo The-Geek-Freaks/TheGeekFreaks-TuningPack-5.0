@@ -80,10 +80,13 @@ A checksum mismatch stops the download. An installer may finish after WinGet ret
 
 ### Undoing changes
 
-The **WinUtil actions** view covers 120 actions with 314 choices. Review the same selection again to check whether a backup can be restored. The personal telemetry option affects only the active user. It leaves services and machine policies unchanged.
+The **WinUtil actions** view covers 120 actions with 316 choices. Review the same selection again to check whether a backup can be restored. The personal telemetry option affects only the active user. It leaves services and machine policies unchanged.
 
 - **Windows features** records the original state of the selected components and dependencies. Windows may require a restart. Return to the same selection to review and continue. Additional components observed during installation require separate approval before removal. Unrelated or later changes can block undo.
 - **Windows apps** can be registered again for the current account when TGF has a matching removal record and Windows still lists the original package. **Provision again** is a separate, confirmed operation for apps previously removed from provisioning by TGF. It may affect existing accounts and prior opt-outs. It does not restore deleted app data or individual installations across accounts.
+- **Windows AI** has separate controls for CoreAI and the local Edge model. Windows may reject a CoreAI status change. Edge may delete an existing model file. Undo restores the original policy only.
+- **Windows setup → Microsoft Defender** shows the protection status, registered antivirus providers and a short sample of process load.
+- **Classic TCP/IP reset** asks for two confirmations. On verified Windows builds it temporarily grants local administrators permission to delete the NSI 26 network key. After restarting, repeat the preview to verify the original permissions, adapters and route. There is no automatic undo for this reset.
 - **Network repair** offers an optional **Advanced · Reinstall network adapters** path for both TCP/IP actions on eligible DHCP systems. It disconnects the PC and may affect VPN software or custom networking. Save your settings first, work locally and run the same preview again after a manual restart.
 - **RegBack** checks all five files for recent timestamps and nonzero sizes. Keep an independent backup. TGF does not perform a full recovery test.
 - **.NET Framework 3.5** can use Windows Update or a matching local Windows installation source. Removing the feature may leave downloaded files in the component store.
@@ -129,7 +132,7 @@ The hub has **System**, **CPU**, **DNS** and **Profile** views. Scored places 1�
 
 On Windows 10 the DNS.SB HTTPS test uses the bundled Rust engine with TLS 1.3 and Windows certificate validation. It requires a direct connection. If a proxy is mandatory, the result may be unavailable. [Native build instructions in German](docs/Handbuch.md#den-nativen-kern-selbst-bauen) · [Rust licenses](docs/Native-LICENSES.txt)
 
-The WPF interface uses PowerShell modules and a bundled native core. Rust does not need to be installed to use the application. Locally built programs are not digitally signed. If blocked, check their origin and the local execution policy.
+The WPF interface uses PowerShell modules and a bundled native core. Rust does not need to be installed to use the application. The default build is unsigned. A local test signature does not establish a publicly verified publisher. Check the source, checksum and signature in file properties before running the program.
 
 ## Data, tests and limits
 

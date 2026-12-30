@@ -22,7 +22,7 @@ if ($Tool -in 'Pointer','Experiment') {
 # Dot-source dependencies in the isolated module runspace so WPF event
 # closures resolve their functions even after the initial setup scope exits.
 $coreFile = Join-Path $root ('core\' + ($toolSpec.script -replace 'View$','') + '.ps1')
-if ($Tool -in 'ReviewLab','WinUtil','Gaming','Guided','Maintenance','Services','RegistryBackup','Panels','Advisor','Features','Appx','Updates','Sandbox','SystemDiff','Facts','Media','PowerExtras','Events','PrecisionInput','Terminal','Apps','Migration','Drift','Repair','Readiness','GameTrials','Stability','Network','Power','Hardware','Display','Studio','Mixer','Community','Input','Pointer','Tips','Startup','Extended' -and (Test-Path -LiteralPath $coreFile)) {
+if ($Tool -in 'ReviewLab','WinUtil','Gaming','Guided','Maintenance','Services','DefenderStatus','RegistryBackup','Panels','Advisor','Features','Appx','Updates','Sandbox','SystemDiff','Facts','Media','PowerExtras','Events','PrecisionInput','Terminal','Apps','Migration','Drift','Repair','Readiness','GameTrials','Stability','Network','Power','Hardware','Display','Studio','Mixer','Community','Input','Pointer','Tips','Startup','Extended' -and (Test-Path -LiteralPath $coreFile)) {
     . $coreFile
 }
 $moduleFile = Join-Path $PSScriptRoot ($toolSpec.script + '.ps1')

@@ -63,5 +63,16 @@
   "Windows-Async-Schnittstelle nicht eindeutig.": "The Windows asynchronous operation could not be identified.",
   "Windows-Meldung prüfen. Falls nötig, „Erweitert“ wählen und die Vorschau erneut prüfen.": "Check the Windows message. If needed, select Advanced and run the preview again.",
   "Bereitstellung oder Paketstatus hat sich geändert.": "The provisioning or package state changed.",
-  "Keine passenden Pakete gefunden": "No matching packages found"
+  "Keine passenden Pakete gefunden": "No matching packages found",
+  "Klassischer TCP/IP-Reset mit netsh. Windows entfernt den Netzwerkschlüssel NSI 26 und legt ihn beim Neustart neu an. Nur für diesen Schlüssel erhalten Administratoren kurzzeitig das Löschrecht. Keine automatische Rücknahme.": "Classic TCP/IP reset with netsh. Windows deletes the NSI 26 network key and recreates it on restart. Administrators temporarily get permission to delete this key only. No automatic undo.",
+  "Löschrecht für Administratoren auf NSI 26 kurzzeitig ergänzen und TCP/IP jetzt zurücksetzen? Die Verbindung kann abbrechen. Ein Neustart ist erforderlich.": "Temporarily allow administrators to delete NSI 26 and reset TCP/IP now? You may lose your connection. A restart is required.",
+  "Alle protokollierten netsh-Schritte melden OK. Erst nach dem Neustart dieselbe Vorschau erneut prüfen.": "All recorded netsh steps reported OK. Restart the computer and run the same preview again to verify the result.",
+  "TCP/IP-Reset unvollständig oder nicht eindeutig. Protokoll und Netzwerk nach dem Neustart prüfen.": "TCP/IP reset incomplete or inconclusive. Check the log and network after restarting.",
+  "Windows hat NSI 26 mit den ursprünglichen Berechtigungen neu angelegt.": "Windows recreated NSI 26 with its original permissions.",
+  "Klassischer Reset gesperrt. Erforderlich sind Build 19045 oder 26100 und unveränderte Standardrechte des Schlüssels NSI 26.": "Classic reset unavailable. Requires build 19045 or 26100 and the default permissions on NSI 26.",
+  "NSI-Berechtigungen weichen vom geprüften Windows-Standard ab.": "NSI permissions differ from the verified Windows defaults.",
+  "NSI-Berechtigungen nach dem Versuch prüfen.": "Check the NSI permissions after this attempt.",
+  "NSI-Status nicht eindeutig.": "Cannot verify NSI status.",
+  "Windows-Netzwerkspeicher nicht verfügbar.": "The Windows network store is unavailable.",
+  "Netzwerkreparatur separat bestätigen.": "Confirm the network repair separately."
 }

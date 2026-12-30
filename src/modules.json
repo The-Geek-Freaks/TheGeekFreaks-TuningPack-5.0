@@ -1,4 +1,4 @@
-[
+﻿[
   {
     "id": "Guided",
     "group": "Optimierung",
@@ -214,6 +214,18 @@
     "admin": false,
     "keywords": "Dienste Services Starttyp WinUtil Empfehlungen Hintergrunddienst",
     "keywordsEN": "windows services compare dependencies startup"
+  },
+  {
+    "id": "DefenderStatus",
+    "group": "Windows-Setup",
+    "title": "Defender-Status",
+    "description": "Schutzstatus, Signaturen und lokale Prozesslast lesend prüfen.",
+    "script": "DefenderStatusView",
+    "entry": "Show-TGFDefenderStatus",
+    "icon": "E72E",
+    "admin": false,
+    "keywords": "Defender Antivirus Virenschutz Echtzeitschutz Signaturen Windows Sicherheit Anbieter Prozesslast",
+    "keywordsEN": "defender antivirus protection security provider signatures process cpu"
   },
   {
     "id": "RegistryBackup",

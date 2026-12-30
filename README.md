@@ -76,11 +76,15 @@ Für viele unterstützte Änderungen speichert TGF den ursprünglichen Zustand. 
 
 Wähle unter **Apps & Warteschlange** genau eine App und **Installieren**. Für AIMP, ES-DE, TeamSpeak 6 Beta, Internet Download Manager, Virtual Desktop Streamer, Process Explorer und HxD gibt es zusätzlich **Alternative Quelle prüfen**. Du siehst Quelle, Version und Prüfsumme vor dem Download. TGF fragt vor dem Öffnen des Setups erneut. Bei einer geänderten Datei bricht die Prüfung ab. Process Explorer bleibt portabel.
 
-**Rücknahme in Windows** hängt von der jeweiligen Aktion ab. Unter **WinUtil-Aktionen** gibt es 120 Aktionen mit 314 Auswahlmöglichkeiten. **Diagnose und Telemetrie → Nur mein Konto** lässt Dienste und Systemrichtlinien unangetastet. Bei Windows-Komponenten zeigt die Vorschau mögliche Abhängigkeiten. TGF fragt vor dem Entfernen zusätzlich aktivierter Komponenten gesondert nach. [Grenzen und Wiederherstellung](docs/Handbuch.md#installation-und-wiederherstellung)
+**Rücknahme in Windows** hängt von der jeweiligen Aktion ab. Unter **WinUtil-Aktionen** gibt es 120 Aktionen mit 316 Auswahlmöglichkeiten. **Diagnose und Telemetrie → Nur mein Konto** lässt Dienste und Systemrichtlinien unangetastet. Bei Windows-Komponenten zeigt die Vorschau mögliche Abhängigkeiten. TGF fragt vor dem Entfernen zusätzlich aktivierter Komponenten gesondert nach. [Grenzen und Wiederherstellung](docs/Handbuch.md#installation-und-wiederherstellung)
 
 Bei **Windows-Apps → Bereitstellung** kannst du ein zuvor mit TGF entferntes Originalpaket erneut für neue Konten bereitstellen. Die Vorschau prüft die gespeicherte Identität. Vorherige Abwahlen und gelöschte App-Daten sind nicht gesichert.
 
 ### Netzwerk nach Bedarf
+
+**Windows-KI** bietet getrennte Schalter für CoreAI und das lokale Edge-Modell. TGF prüft zuerst die Paketidentität und den Windows-Status. Bei CoreAI kann Windows die Änderung ablehnen. Bei Edge kann die Richtlinie die Modelldatei löschen. Die Rücknahme stellt die Richtlinie wieder her. Unter **Windows-Setup → Microsoft Defender** kannst du den Schutzstatus, die registrierten Anbieter und die Prozesslast prüfen.
+
+**Klassischer TCP/IP-Reset** erfordert zwei Bestätigungen. Auf geprüften Windows-Builds erhält die lokale Administratorengruppe kurzzeitig das Löschrecht für den Netzwerkschlüssel NSI 26. Nach dem Neustart prüft TGF, ob die ursprünglichen Rechte, die Adapter und die Netzwerkroute wieder vorhanden sind. Ein Reset ist nicht automatisch rücknehmbar.
 
 Bei den beiden TCP/IP-Aktionen kannst du für geeignete DHCP-Systeme **Erweitert · Netzwerkadapter neu einrichten** wählen. Dieser Schritt trennt die Verbindung und kann VPNs und Netzwerkeinstellungen beeinträchtigen. Sichere die Konfiguration, arbeite direkt am PC und prüfe nach einem manuellen Neustart dieselbe Vorschau wieder.
 
@@ -125,7 +129,7 @@ Die Toplisten und Profilansichten bündeln Bereiche für **System**, **CPU**, **
 
 Unter Windows 10 nutzt der HTTPS-Test für DNS.SB den mitgelieferten Rust-Kern mit TLS 1.3 und Windows-Zertifikatsprüfung. Der Test benötigt eine direkte Verbindung. Auf PCs mit vorgeschriebenem Proxy kann dieser Messwert fehlen. [Build-Hinweise und Rücknahme](docs/Handbuch.md#den-nativen-kern-selbst-bauen) · [Rust-Lizenzen](docs/Native-LICENSES.txt)
 
-Die WPF-Oberfläche nutzt PowerShell-Module und einen mitgelieferten nativen Kern. Eine separate Rust-Installation wird zum Benutzen nicht benötigt. Die lokal gebauten Programme sind nicht digital signiert. Bei einer Sperre prüfe Herkunft und lokale Ausführungsrichtlinie.
+Die WPF-Oberfläche nutzt PowerShell-Module und einen mitgelieferten nativen Kern. Eine separate Rust-Installation wird zum Benutzen nicht benötigt. Der Standardbuild ist unsigniert. Eine lokale Testsignatur bestätigt keinen öffentlich geprüften Herausgeber. Prüfe vor dem Start die Quelle, die Prüfsumme und den Signaturstatus in den Dateieigenschaften.
 
 ## Daten, Tests und Grenzen
 

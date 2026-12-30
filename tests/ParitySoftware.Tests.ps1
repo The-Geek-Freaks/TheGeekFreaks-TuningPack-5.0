@@ -225,6 +225,37 @@ $absent=Invoke-TGFParitySoftware -Key WPFTweaksWindowsAI -Action Preview -Option
 if(!$absent.Success -or $absent.CanApply -or $absent.Message -notmatch 'kein CoreAI-Paket'){throw 'Missing CoreAI state misreported'}
 'PASS CoreAI system protection is explained and preserved'
 
+& {
+ $script:edgePolicyExists=$false;$script:edgeUserPolicy=$false;$script:edgeSnapshot=$false;$script:edgePolicyWrites=0;$script:edgeVersion='132.0.0.0';$script:edgeManaged=$false
+ function Get-TGFParityPolicyEnvironment {param($MinimumBuild) if($script:edgeManaged){throw 'Managed'};$true}
+ function Get-TGFParitySoftwareEntries {param($Product) [pscustomobject]@{DisplayVersion=$script:edgeVersion}}
+ function Test-Path {param($LiteralPath) $script:edgeSnapshot}
+ function Read-TGFRegistryValue {param($Target) @{Exists=if($Target.Path -like 'HKCU:*'){$script:edgeUserPolicy}else{$script:edgePolicyExists};Kind='DWord';Value=1}}
+ function Invoke-TGFRegistryChange {param($Id,$Plan,[switch]$Undo)
+  if($Id -cne 'TGF-WINUTIL-EDGE-LOCAL-AI' -or $Plan.Count -ne 1 -or $Plan[0].Name -cne 'GenAILocalFoundationalModelSettings' -or $Plan[0].Value -ne 1){throw 'Wrong Edge policy'}
+  $script:edgePolicyWrites++;$script:edgePolicyExists=!$Undo;$script:edgeSnapshot=!$Undo
+ }
+ $p=Invoke-TGFParitySoftware -Key WPFTweaksWindowsAI -Option edge-local-ai -Action Preview
+ if(!$p.Success -or !$p.CanApply -or $p.Message -notmatch 'gelöscht' -or $p.Message -notmatch 'CoreAI' -or $script:edgePolicyWrites){throw 'Edge preview missing scope or deletion warning'}
+ $p=Invoke-TGFParitySoftware -Key WPFTweaksWindowsAI -Option edge-local-ai -Action Apply
+ if($p.Success -or $script:edgePolicyWrites){throw 'Edge confirmation bypassed'}
+ $script:edgeUserPolicy=$true;$p=Invoke-TGFParitySoftware -Key WPFTweaksWindowsAI -Option edge-local-ai -Action Apply -Confirmed
+ if($p.Success -or $script:edgePolicyWrites){throw 'User policy overwritten'}
+ $script:edgeUserPolicy=$false;$script:edgePolicyExists=$true;$p=Invoke-TGFParitySoftware -Key WPFTweaksWindowsAI -Option edge-local-ai -Action Apply -Confirmed
+ if($p.Success -or $script:edgePolicyWrites){throw 'Machine policy overwritten'}
+ $script:edgePolicyExists=$false;$script:edgeManaged=$true;$p=Invoke-TGFParitySoftware -Key WPFTweaksWindowsAI -Option edge-local-ai -Action Apply -Confirmed
+ if($p.Success -or $script:edgePolicyWrites){throw 'Managed device accepted'}
+ $script:edgeManaged=$false;$script:edgeVersion='131.0.0.0';$p=Invoke-TGFParitySoftware -Key WPFTweaksWindowsAI -Option edge-local-ai -Action Preview
+ if($p.Success -or $script:edgePolicyWrites){throw 'Unsupported Edge version accepted'}
+ $script:edgeVersion='132.0.0.0';$p=Invoke-TGFParitySoftware -Key WPFTweaksWindowsAI -Option edge-local-ai -Action Apply -Confirmed
+ if(!$p.Success -or !$p.Changed -or !$script:edgeSnapshot -or $script:edgePolicyWrites -ne 1){throw 'Edge policy apply failed'}
+ $p=Invoke-TGFParitySoftware -Key WPFTweaksWindowsAI -Option edge-local-ai -Action Preview
+ if(!$p.Success -or !$p.HasBackup -or $p.CanApply){throw 'Edge backup not offered'}
+ $p=Invoke-TGFParitySoftware -Key WPFTweaksWindowsAI -Option edge-local-ai -Action Undo -Confirmed
+ if(!$p.Success -or !$p.Changed -or $script:edgeSnapshot -or $script:edgePolicyWrites -ne 2 -or $p.Message -notmatch 'nicht wiederhergestellt'){throw 'Edge policy undo failed'}
+}
+'PASS Edge local model policy mock preview, consent, version, management, conflicts and undo'
+
 $msi.NoRemove=0
 function Get-TGFParityEdgeBrowserVersion {param($Path) '1.0.0.0'}
 try{$null=Get-TGFParityEdgeUninstaller $msi;throw 'Mismatched Edge binary version accepted'}catch{if($_.Exception.Message -eq 'Mismatched Edge binary version accepted'){throw}}

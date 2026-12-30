@@ -100,3 +100,45 @@ $script:nativeExit=5
 $bad=Invoke-TGFAdapterRepair @argsForTest
 if($bad.Success -or $script:accepted){throw 'A failed repair left a success marker'}
 'PASS stubbed inventory, Winsock, adapter reinstall, partial failure and restart-required result'
+
+function Test-TGFIpResetReady { $script:defaultNsi }
+function Invoke-TGFClassicResetNative {param($Path) $script:steps+=@('netsh');[pscustomobject]@{Code=1;Pending=$true}}
+$script:defaultNsi=$true
+foreach($option in $basic,$both){
+ Reset-Fixture
+ $p=Invoke-TGFAdapterRepair -Action Preview -Option $option -Classic
+ if(!$p.CanApply -or $p.ImplicitToken -notlike 'classic-reset|*'){throw 'Classic confirmation missing'}
+ $call=@{Option=$option;Action='Apply';PreviewToken=$p.PreviewToken;Confirmed=$true;ImplicitApproval=$p.ImplicitToken}
+ Assert-Blocked $call
+ $call.Classic=$true
+ $script:defaultNsi=$false
+ Assert-Blocked $call
+ $script:defaultNsi=$true
+ $r=Invoke-TGFAdapterRepair @call
+ $seq=if($option -eq $both){'winsock,netsh'}else{'netsh'}
+ if(!$r.Success -or !$r.RestartPending -or ($script:steps -join ',') -cne $seq -or !$script:saved.Classic){throw 'Wrong classic repair steps'}
+ $script:last=[pscustomobject]@{Saved=$script:saved;Accepted=$true;Name='receipt'}
+ $again=Invoke-TGFAdapterRepair -Action Preview -Option $option -Classic
+ if(!$again.RestartPending -or $again.CanApply -or $again.Reconnected){throw 'Reboot skipped'}
+ $script:boot='changed'
+ if(!(Invoke-TGFAdapterRepair -Action Preview -Option $option -Classic).Reconnected){throw 'Missing post-restart verification'}
+ $script:defaultNsi=$false
+ if((Invoke-TGFAdapterRepair -Action Preview -Option $option -Classic).Reconnected){throw 'Changed permissions reported as recovered'}
+ $script:defaultNsi=$true
+ if((Invoke-TGFAdapterRepair -Action Preview -Option $option).Reconnected){throw 'Advanced repair claimed a classic reset'}
+}
+$sample=(("Resetting , OK!"+[Environment]::NewLine)*34)+'Restart the computer to complete this action.'
+$german=((" wird zurückgesetzt... OK"+[Environment]::NewLine)*32)+'Starten Sie den Computer neu, um die Aktion abzuschließen.'
+foreach($encoding in [Text.Encoding]::UTF8,[Text.Encoding]::GetEncoding(850)){
+ $actual=ConvertFrom-TGFNetshBytes -Bytes $encoding.GetBytes($german) -OemCodePage 850
+ if($actual -cne $german -or !(Test-TGFIpResetTranscript $actual 1 -KeyRemoved)){throw 'Windows console encoding mismatch'}
+}
+if(!(Test-TGFIpResetTranscript $german 1 -KeyRemoved)){throw 'German restart request unrecognized'}
+if(Test-TGFIpResetTranscript ("Eintrag wird zurückgesetzt... OK"+[Environment]::NewLine+$german) 1 -KeyRemoved){throw 'Unexpected step count accepted'}
+if(!(Test-TGFIpResetTranscript $sample 1 -KeyRemoved)){throw 'Complete restart request unrecognized'}
+if((Test-TGFIpResetTranscript $sample 1) -or (Test-TGFIpResetTranscript $sample 5 -KeyRemoved)){throw 'Unverified key or exit accepted'}
+foreach($text in 'Reset completed.',('Access denied.'+$sample),($sample -replace 'Restart.*',''),('Unknown line'+[Environment]::NewLine+$sample)){
+ if(Test-TGFIpResetTranscript $text 1 -KeyRemoved){throw 'Invalid reset evidence accepted'}
+}
+if((Test-TGFIpResetDefault 'O:BAG:SYD:P(A;OICI;KA;;;WD)') -or (Test-TGFIpResetDefault '')){throw 'Wrong permissions accepted'}
+'PASS classic reset consent, negative controls, transcript, reboot and permissions'

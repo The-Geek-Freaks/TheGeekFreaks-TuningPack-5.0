@@ -57,6 +57,14 @@ function Move-TGFParityUpdateComponent {
  if((Test-Path -LiteralPath $source) -or -not (Test-Path -LiteralPath $target -PathType Container)){throw ('Verschiebung unklar. Quelle '+$source+' und Sicherungsziel '+$target+' prüfen.')}
  return $target
 }
+function ConvertFrom-TGFNetshBytes {
+ param([byte[]]$Bytes,[int]$OemCodePage=[Globalization.CultureInfo]::CurrentCulture.TextInfo.OEMCodePage)
+ # Redirected netsh output is UTF-8 on newer Windows 11 images and OEM on
+ # older Windows 10 images. Decode the original bytes before matching the steps.
+ if(!$Bytes.Length){return ''}
+ try{return [Text.UTF8Encoding]::new($false,$true).GetString($Bytes).TrimStart([char]0xfeff)}
+ catch [Text.DecoderFallbackException]{return [Text.Encoding]::GetEncoding($OemCodePage).GetString($Bytes)}
+}
 function Invoke-TGFParityIpResetNative {
  param([Parameter(Mandatory)][string]$ResetLog)
  # netsh writes its own per-step log in addition to the captured console transcript.
@@ -67,10 +75,17 @@ function Invoke-TGFParityIpResetNative {
  $info=[Diagnostics.ProcessStartInfo]::new()
  $info.FileName=$exe;$info.Arguments='int ip reset "'+$ResetLog+'"';$info.UseShellExecute=$false;$info.CreateNoWindow=$true
  $info.RedirectStandardOutput=$true;$info.RedirectStandardError=$true
- $info.StandardOutputEncoding=[Text.Encoding]::GetEncoding([Globalization.CultureInfo]::CurrentCulture.TextInfo.OEMCodePage)
- $info.StandardErrorEncoding=$info.StandardOutputEncoding
- $process=New-Object Diagnostics.Process;$process.StartInfo=$info
- try{if(-not $process.Start()){throw 'netsh konnte nicht gestartet werden.'};$stdout=$process.StandardOutput.ReadToEndAsync();$stderr=$process.StandardError.ReadToEndAsync();$process.WaitForExit();return [pscustomobject]@{ExitCode=$process.ExitCode;Output=($stdout.Result+[Environment]::NewLine+$stderr.Result)}}finally{$process.Dispose()}
+ $process=[Diagnostics.Process]::new();$process.StartInfo=$info
+ $stdout=[IO.MemoryStream]::new();$stderr=[IO.MemoryStream]::new()
+ try{
+  if(!$process.Start()){throw 'netsh konnte nicht gestartet werden.'}
+  $readOut=$process.StandardOutput.BaseStream.CopyToAsync($stdout)
+  $readErr=$process.StandardError.BaseStream.CopyToAsync($stderr)
+  $process.WaitForExit()
+  [Threading.Tasks.Task]::WaitAll([Threading.Tasks.Task[]]@($readOut,$readErr))
+  $output=(ConvertFrom-TGFNetshBytes $stdout.ToArray())+[Environment]::NewLine+(ConvertFrom-TGFNetshBytes $stderr.ToArray())
+  return [pscustomobject]@{ExitCode=$process.ExitCode;Output=$output}
+ }finally{$process.Dispose();$stdout.Dispose();$stderr.Dispose()}
 }
 function Invoke-TGFParityIpReset {
  $dir=Join-Path $env:LOCALAPPDATA 'TGF5\network-repair'

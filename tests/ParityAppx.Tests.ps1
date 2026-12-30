@@ -197,7 +197,7 @@ function Get-TGFParityAppxUndoCheck {param($Entry,$Record) return @{Available=$t
 function Add-AppxPackage {throw 'Already restored package was registered twice'}
 $preview=Invoke-TGFParityAppx -Key $key -Action Preview
 $result=Invoke-TGFParityAppx -Key $key -Action Undo -Confirmed -PreviewToken $preview.PreviewToken
-if(!$result.Success -or !$result.Changed -or $script:undoRecord -or $result.Message -notmatch 'bereits registriert'){throw 'Receipt-only completion failed'}
+if(!$result.Success -or !$result.Changed -or $script:undoRecord -or $result.Message -notmatch 'unverändert registriert'){throw 'Receipt-only completion failed'}
 'PASS receipt-only resume avoids duplicate OS registration'
 
 # Provisioning operations below are mocks only: no AppX or Windows APIs are called.
@@ -278,3 +278,51 @@ $script:provUndo=$null;$script:provisioned=@([pscustomobject]@{DisplayName=$scri
 $before=$script:writes;$mismatch=Invoke-TGFParityAppx -Key $key -Option 'Bereitstellung' -Action Preview
 if($mismatch.Success -or $mismatch.Changed -or $script:writes -ne $before){throw 'Mismatched provisioned version accepted'}
 'PASS distinct provisioned and registered identities require exact version'
+
+# Pending removal can be abandoned only with exact original readback; no OS registration.
+$script:target.PublisherId='8wekyb3d8bbwe';$script:target.SignatureKind='Store';$script:registered=@($script:target);$script:provisioned=@();$script:payloadValid=$true
+function Get-TGFParityAppxUndoCheck {param($Entry,$Record) & $realUndoCheck -Entry $Entry -Record $Record}
+function Get-TGFParityProvisionUndoCheck {param($Entry,$Record) & $realProvisionCheck -Entry $Entry -Record $Record}
+function Add-AppxPackage {throw 'Unexpected registration'}
+$script:undoRecord=[pscustomobject]@{Version=2;Key=$key;Sid='S-1-5-21-123';Family='Microsoft.BingNews_8wekyb3d8bbwe';Package=$script:target.PackageFullName;Identities=$script:target.PackageFullName;State='pending'}
+$before=$script:writes;$p=Invoke-TGFParityAppx -Key $key -Option 'Aktuelles Konto' -Action Preview
+if(!$p.HasBackup -or $p.Message -notmatch 'Entfernung nicht bestätigt'){throw 'Pending current-user recovery unavailable'}
+$x=Invoke-TGFParityAppx -Key $key -Option 'Aktuelles Konto' -Action Undo -Confirmed -PreviewToken $p.PreviewToken
+if(!$x.Success -or $script:undoRecord -or $script:writes -ne $before -or $x.Message -notmatch 'nur eigener Beleg'){throw 'Pending current-user receipt was not safely closed'}
+$script:undoRecord=[pscustomobject]@{Version=2;Key=$key;Sid='S-1-5-21-123';Package=$script:target.PackageFullName;Identities=$script:target.PackageFullName;State='pending'}
+$script:registered=@([pscustomobject]@{Name='Other';IsResourcePackage=$false})
+$p=Invoke-TGFParityAppx -Key $key -Option 'Aktuelles Konto' -Action Preview
+if($p.HasBackup){throw 'Ambiguous absent current-user package offered for recovery'}
+$script:registered=@($script:target);$script:provisioned=@([pscustomobject]@{DisplayName=$script:target.Name;PackageName='Microsoft.BingNews_1.2.3.4_neutral_~_8wekyb3d8bbwe';Version=$script:target.Version})
+$script:provUndo=[pscustomobject]@{Format='tgf-appx-provision-v2';Key=$key;Sid='S-1-5-21-123';Family='Microsoft.BingNews_8wekyb3d8bbwe';Package=$script:provisioned[0].PackageName;Registered=$script:target.PackageFullName;Identities=$script:target.PackageFullName;State='pending'}
+$before=$script:nativeCalls;$p=Invoke-TGFParityAppx -Key $key -Option 'Bereitstellung' -Action Preview
+if(!$p.HasBackup -or $p.Message -notmatch 'Entfernung nicht bestätigt'){throw 'Pending provision recovery unavailable'}
+$x=Invoke-TGFParityAppx -Key $key -Option 'Bereitstellung' -Action Undo -Confirmed -PreviewToken $p.PreviewToken -ImplicitApproval $p.ImplicitToken
+if(!$x.Success -or $script:provUndo -or $script:nativeCalls -ne $before -or $x.Message -notmatch 'nur eigener Beleg'){throw 'Pending provision receipt was not safely closed'}
+$script:provUndo=[pscustomobject]@{Format='tgf-appx-provision-v2';Key=$key;Sid='S-1-5-21-123';Family='Microsoft.BingNews_8wekyb3d8bbwe';Package=$script:provisioned[0].PackageName;Registered=$script:target.PackageFullName;Identities=$script:target.PackageFullName;State='pending'}
+$script:provisioned=@();$p=Invoke-TGFParityAppx -Key $key -Option 'Bereitstellung' -Action Preview
+if($p.HasBackup){throw 'Ambiguous absent provisioning offered for recovery'}
+'PASS pending receipt close only for exact unchanged current-user and provisioned state'
+
+# Pending receipts must reject extra versions, tampered signatures and changed provisioning.
+$entry=@(Get-TGFParityAppxDefinitions|Where-Object id -ceq 'Microsoft.BingNews')[0]
+$script:target.SignatureKind='Store';$foreign=$script:target.PSObject.Copy();$foreign.PackageFullName='Microsoft.BingNews_2.0.0.0_x64__8wekyb3d8bbwe';$foreign.Version=[version]'2.0.0.0'
+$old=[pscustomobject]@{Version=1;State='pending';Package=$script:target.PackageFullName}
+$script:registered=@($script:target,$foreign)
+if((& $realUndoCheck -Entry $entry -Record $old).Available){throw 'Legacy receipt ignored extra version'}
+$script:registered=@($script:target);$script:target.SignatureKind='None'
+try{$null=& $realUndoCheck -Entry $entry -Record $old;throw 'Unsigned pending target accepted'}catch{if($_.Exception.Message -eq 'Unsigned pending target accepted'){throw}}
+$script:target.SignatureKind='Store'
+$record=[pscustomobject]@{State='pending';Package='Microsoft.BingNews_1.2.3.4_neutral_~_8wekyb3d8bbwe';Registered=$script:target.PackageFullName;Identities=$script:target.PackageFullName}
+$script:provisioned=@([pscustomobject]@{DisplayName=$entry.id;PackageName='Microsoft.BingNews_2.0.0.0_neutral_~_8wekyb3d8bbwe';Version=[version]'2.0.0.0'})
+if((& $realProvisionCheck -Entry $entry -Record $record).Available){throw 'Changed provision identity accepted'}
+'PASS pending recovery rejects extra version, unsigned package and changed provisioning'
+
+# A receipt changed after the first read must not be deleted.
+$script:registered=@($script:target);$script:undoRecord=[pscustomobject]@{Version=2;Key=$key;Sid='S-1-5-21-123';Package=$script:target.PackageFullName;Identities=$script:target.PackageFullName;State='pending'}
+$script:receiptReads=0
+function Read-TGFParityAppxUndo {param($Entry) $script:receiptReads++;if($script:receiptReads -eq 2){$script:undoRecord=[pscustomobject]@{Version=2;Key=$key;Sid='S-1-5-21-123';Package='Microsoft.BingNews_2.0.0.0_x64__8wekyb3d8bbwe';Identities='Microsoft.BingNews_2.0.0.0_x64__8wekyb3d8bbwe';State='pending'}};return $script:undoRecord}
+$oldToken='S-1-5-21-123|'+$script:target.PackageFullName+'||'+$script:target.PackageFullName+'|pending|True|True|False|Aktuelles Konto'
+$result=Invoke-TGFParityAppx -Key $key -Option 'Aktuelles Konto' -Action Undo -Confirmed -PreviewToken $oldToken
+if($result.Success -or $result.Changed -or !$script:undoRecord -or $result.Message -notmatch 'Beleg wurde verändert'){throw "Changed receipt not preserved: $($result.Message)"}
+'PASS changed pending receipt is not deleted'

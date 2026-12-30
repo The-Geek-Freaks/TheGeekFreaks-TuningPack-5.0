@@ -138,15 +138,16 @@ function Write-TGFParityAppxUndo {
 function Remove-TGFParityAppxUndo {param($Entry) Remove-Item -LiteralPath (Get-TGFParityAppxUndoPath $Entry) -ErrorAction Stop}
 function Get-TGFParityAppxUndoCheck {
  param($Entry,$Record)
- if(!$Record -or $Record.State -cne 'removed'){return @{Available=$false;Reason='Kein bestätigter eigener Entfernungsbeleg vorhanden.'}}
+ if(!$Record -or $Record.State -cnotin @('pending','removed')){return @{Available=$false;Reason='Kein bestätigter eigener Entfernungsbeleg vorhanden.'}}
  $current=@(Get-TGFParityRegistered -Scope 'Aktuelles Konto'|Where-Object {$_.Name -ceq $Entry.id -and -not $_.IsResourcePackage})
  if($current.Count){
-  if(@($current|Where-Object {$_.PackageFullName -ceq $Record.Package}).Count -eq 1 -and ($Record.Version -ne 2 -or $Record.Identities -ceq (Get-TGFParityAppxIdentities $Entry $current))){
+  if(@($current|Where-Object {$_.PackageFullName -ceq $Record.Package}).Count -eq 1 -and (($Record.Version -eq 2 -and $Record.Identities -ceq (Get-TGFParityAppxIdentities $Entry $current)) -or ($Record.Version -eq 1 -and $current.Count -eq 1))){
    $checked=@(Test-TGFParityRegistered -Entry $Entry -All @(Get-TGFParityRegistered -Scope 'Aktuelles Konto'))
-   if($checked.Count -eq 1 -and $checked[0].PackageFullName -ceq $Record.Package){return @{Available=$true;AlreadyRegistered=$true;Reason='Ursprüngliches Paket ist bereits registriert; nur den eigenen Beleg abschließen.'}}
+   if($checked.Count -eq 1 -and $checked[0].PackageFullName -ceq $Record.Package){return @{Available=$true;AlreadyRegistered=$true;Reason=$(if($Record.State -ceq 'pending'){'Entfernung nicht bestätigt. Ursprüngliches Paket ist unverändert registriert; nur den eigenen offenen Beleg abschließen. Nur fortfahren, wenn der frühere Windows-Vorgang beendet ist.'}else{'Ursprüngliches Paket ist bereits registriert; nur den eigenen Beleg abschließen.'})}}
   }
   return @{Available=$false;Reason='Das aktuelle Konto enthält bereits eine andere Paketversion; automatische Rücknahme gesperrt.'}
  }
+ if($Record.State -ceq 'pending'){return @{Available=$false;Reason='Entfernung nicht bestätigt und ursprüngliches Paket nicht vorhanden. Keine automatische Wiederherstellung; Zustand manuell prüfen.'}}
  $all=@(Get-TGFParityRegistered -Scope 'Alle Konten')
  $same=@($all|Where-Object {$_.Name -ceq $Entry.id -and -not $_.IsResourcePackage})
  if(!$same.Count){return @{Available=$false;Reason='Die ursprüngliche Paketversion ist im Inventar aller Konten nicht nachweisbar.'}}
@@ -207,16 +208,16 @@ function Test-TGFParityProvisionPayload {
 }
 function Get-TGFParityProvisionUndoCheck {
  param($Entry,$Record)
- if(!$Record -or $Record.State -cnotin @('removed','restoring')){return @{Available=$false;Reason='Kein bestätigter eigener Bereitstellungsbeleg vorhanden.'}}
+ if(!$Record -or $Record.State -cnotin @('pending','removed','restoring')){return @{Available=$false;Reason='Kein bestätigter eigener Bereitstellungsbeleg vorhanden.'}}
  $provisioned=@(Get-TGFParityProvisioned|Where-Object {$_.DisplayName -ceq $Entry.id})
  if($provisioned.Count){
-  if($Record.State -ceq 'restoring' -and $provisioned.Count -eq 1 -and $provisioned[0].PackageName -ceq $Record.Package){
+  if($Record.State -cin @('pending','restoring') -and $provisioned.Count -eq 1 -and $provisioned[0].PackageName -ceq $Record.Package){
    $registered=@(Get-TGFParityRegistered -Scope 'Alle Konten');$valid=@(Test-TGFParityRegistered -Entry $Entry -All $registered)
-   if($valid.Count -eq 1 -and $valid[0].PackageFullName -ceq $(if($Record.Registered){$Record.Registered}else{$Record.Package}) -and (Get-TGFParityAppxIdentities $Entry $registered) -ceq $Record.Identities -and (Test-TGFParityProvisionPayload $valid[0])){return @{Available=$true;AlreadyRestored=$true;Reason='Ursprüngliche Bereitstellung bereits bestätigt; nur eigenen Beleg abschließen. Opt-outs und App-Daten sind nicht gesichert.'}}
+   if($valid.Count -eq 1 -and $valid[0].PackageFullName -ceq $(if($Record.Registered){$Record.Registered}else{$Record.Package}) -and (Get-TGFParityAppxIdentities $Entry $registered) -ceq $Record.Identities -and (Test-TGFParityProvisionPayload $valid[0])){return @{Available=$true;AlreadyRestored=$true;Reason=$(if($Record.State -ceq 'pending'){'Entfernung nicht bestätigt. Ursprüngliche Bereitstellung ist unverändert vorhanden; nur den eigenen offenen Beleg abschließen. Nur fortfahren, wenn der frühere Windows-Vorgang beendet ist.'}else{'Ursprüngliche Bereitstellung bereits bestätigt; nur eigenen Beleg abschließen. Opt-outs und App-Daten sind nicht gesichert.'})}}
   }
   return @{Available=$false;Reason='Paket bereits bereitgestellt; keine erneute oder bereinigende Bereitstellung.'}
  }
- if($Record.State -ceq 'restoring'){return @{Available=$false;Reason='Früherer Windows-Vorgang noch unklar. Nicht erneut starten; Zustand manuell prüfen.'}}
+ if($Record.State -cin @('pending','restoring')){return @{Available=$false;Reason='Früherer Windows-Vorgang noch unklar. Nicht erneut starten; Zustand manuell prüfen.'}}
  $all=@(Get-TGFParityRegistered -Scope 'Alle Konten')
  $target=@(Test-TGFParityRegistered -Entry $Entry -All $all)
  if($target.Count -ne 1 -or $target[0].PackageFullName -cne $(if($Record.Registered){$Record.Registered}else{$Record.Package}) -or (Get-TGFParityAppxIdentities $Entry $all) -cne $Record.Identities){return @{Available=$false;Reason='Ursprüngliche Paketidentität oder Version nicht eindeutig nachweisbar.'}}
@@ -265,8 +266,12 @@ function Invoke-TGFParityAppx {
     if($Option -ceq 'Bereitstellung'){
      if(!$ImplicitApproval -or $ImplicitApproval -cne ('Bereitstellung|'+$undoToken)){throw 'Wiederbereitstellung und Auswirkungen auf bestehende Benutzer gesondert bestätigen.'}
      if($undoCheck.AlreadyRestored){
+      $fresh=Read-TGFParityProvisionReceipt $entry
+      if(!$fresh -or $fresh.Format -cne $undo.Format -or $fresh.State -cne $undo.State -or $fresh.Package -cne $undo.Package -or $fresh.Registered -cne $undo.Registered -or $fresh.Identities -cne $undo.Identities){throw 'Der eigene Beleg wurde verändert. Keine Änderung.'}
+      $check=Get-TGFParityProvisionUndoCheck -Entry $entry -Record $fresh
+      if(!$check.Available -or !$check.AlreadyRestored){throw 'Ursprüngliche Bereitstellung ist nicht mehr eindeutig bestätigt. Keine Änderung.'}
       Remove-TGFParityProvisionReceipt $entry
-      return [pscustomobject]@{Success=$true;Changed=$true;Message='Ursprüngliche Bereitstellung bereits bestätigt; eigener Beleg abgeschlossen. Opt-outs und App-Daten sind nicht gesichert.'}
+      return [pscustomobject]@{Success=$true;Changed=$true;Message='Ursprüngliche Bereitstellung unverändert vorhanden; nur eigener Beleg abgeschlossen. App-Daten und Opt-outs wurden nicht verändert.'}
      }
      # Recheck immediately before the call. A concurrent external actor remains possible.
      $check=Get-TGFParityProvisionUndoCheck -Entry $entry -Record $undo
@@ -291,8 +296,12 @@ function Invoke-TGFParityAppx {
      return [pscustomobject]@{Success=$true;Changed=$true;Message='Paket wieder bereitgestellt und Identität gelesen. App-Daten und frühere Opt-outs wurden nicht gesichert; Benutzerkonten können betroffen sein.'}
     }
     if($undoCheck.AlreadyRegistered){
+     $fresh=Read-TGFParityAppxUndo $entry
+     if(!$fresh -or $fresh.Version -ne $undo.Version -or $fresh.State -cne $undo.State -or $fresh.Package -cne $undo.Package -or $fresh.Identities -cne $undo.Identities){throw 'Der eigene Beleg wurde verändert. Keine Änderung.'}
+     $check=Get-TGFParityAppxUndoCheck -Entry $entry -Record $fresh
+     if(!$check.Available -or !$check.AlreadyRegistered){throw 'Ursprüngliches Paket ist nicht mehr eindeutig bestätigt. Keine Änderung.'}
      Remove-TGFParityAppxUndo $entry
-     return [pscustomobject]@{Success=$true;Changed=$true;Message='Ursprüngliches Paket bereits registriert; eigener Rücknahmebeleg abgeschlossen. App-Daten und Bereitstellung wurden nicht wiederhergestellt.'}
+     return [pscustomobject]@{Success=$true;Changed=$true;Message='Ursprüngliches Paket unverändert registriert; nur eigener Beleg abgeschlossen. App-Daten und Bereitstellung wurden nicht verändert.'}
     }
     $changed=$true
     $null=Add-AppxPackage -RegisterByFamilyName -MainPackage $undo.Package -ErrorAction Stop

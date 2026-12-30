@@ -47,7 +47,11 @@ try{
    if(!(Test-TGFWinUtilUndo $entry 'Aktuelles Konto') -or (Test-TGFWinUtilUndo $entry 'Alle Konten') -or !(Test-TGFWinUtilUndo $entry 'Bereitstellung') -or (Test-TGFWinUtilUndo $entry 'Fremder Bereich')){throw "Incorrect recovery scope for $($entry.Key)"}
   }
  }
- if($variants -ne 314 -or $entries.Count -ne 120){throw "Unexpected action count $variants"}
+ if($variants -ne 316 -or $entries.Count -ne 120){throw "Unexpected action count $variants"}
+ $ai=@($entries|Where-Object Key -ceq 'WPFTweaksWindowsAI')
+ foreach($option in 'edge-local-ai','coreai-off'){
+  if($ai.Count -ne 1 -or $option -cnotin $ai[0].Options -or !(Test-TGFWinUtilUndo $ai[0] $option)){throw "Missing AI option or undo: $option"}
+ }
  $catalog=@(Get-TGFTweakCatalog)
  if($catalog.Count -ne 1694 -or @($catalog|Where-Object {!$_.Name -or !$_.Description}).Count){throw 'Missing English catalog fields'}
  $quality=@($catalog|ForEach-Object {$_.Quality.Label;$_.Quality.Reason}|Where-Object {$_}|Sort-Object -Unique)
@@ -82,6 +86,26 @@ try{
  foreach($text in 'Im Microsoft Store ansehen','Neuinstallation prüfen. Frühere App-Daten lassen sich damit nicht zurückholen.','Eine andere Paketversion ist vorhanden; automatische Rücknahme gesperrt.','Windows hat die Deinstallation von Edge 159.0.4402.70 gesperrt (NoRemove). Prüfe Einstellungen → Apps → Installierte Apps.'){
   if((ConvertTo-TGFActionText $text) -ceq $text){throw "Missing translation: $text"}
  }
+ if((ConvertTo-TGFActionText 'CoreAI nicht bestätigt: Windows 11 ist für diese CoreAI-Option erforderlich.') -cne 'CoreAI not confirmed. This CoreAI option requires Windows 11.'){throw 'CoreAI gate untranslated'}
+ $package='MicrosoftWindows.Client.CoreAI_1.2.3.4_x64__cw5n1h2txyewy'
+ $corePreview="Windows-Build 26100 · CoreAI $package · Disabled=False. Windows kann diesen Statusvorgang für das geschützte Paket ablehnen. Der Status kann paketweit wirken und abhängige Windows-KI-Funktionen beeinträchtigen; welche Funktionen betroffen sind, ist nicht geprüft. Das Paket wird nicht entfernt. Vor dem Deaktivieren wird der aktuelle Status gesichert."
+ $translatedCore=ConvertTo-TGFActionText $corePreview
+ if($translatedCore -notlike '*Windows may reject*' -or $translatedCore -notlike '*entire package*' -or $translatedCore -notlike '*not removed*' -or !$translatedCore.Contains($package)){throw 'CoreAI preview warning or package identity changed'}
+ foreach($option in 'edge-local-ai','coreai-off'){
+  $warning=Get-TGFWinUtilAiWarning -Key 'WPFTweaksWindowsAI' -Option $option
+  if(!$warning -or (ConvertTo-TGFActionText $warning) -ceq $warning){throw "Missing AI warning translation: $option"}
+ }
+ $pending='Entfernung nicht bestätigt. Ursprüngliches Paket ist unverändert registriert; nur den eigenen offenen Beleg abschließen. Nur fortfahren, wenn der frühere Windows-Vorgang beendet ist.'
+ $preview='Vorschau Test · Aktuelles Konto · 0 Paket(e). Keine passenden Pakete gefunden.. Betrifft das aktuelle Konto. App-Daten können verloren gehen. Inventar ist keine Sicherung der App-Daten. WinUtil-Zusatzaktionen werden nicht übernommen. Rücknahme: '+$pending+' App-Daten sind nicht gesichert.'
+ $dialog=Get-TGFWinUtilAppUndoDialog -Scope 'Aktuelles Konto' -PreviewMessage $preview
+ if($dialog.What -cne 'Offenen Beleg abschließen' -or $dialog.Detail -cne $pending -or (ConvertTo-TGFActionText $dialog.Detail) -ceq $dialog.Detail){throw 'Pending account record confirmation is misleading or untranslated'}
+ $pendingProvision='Entfernung nicht bestätigt. Ursprüngliche Bereitstellung ist unverändert vorhanden; nur den eigenen offenen Beleg abschließen. Nur fortfahren, wenn der frühere Windows-Vorgang beendet ist.'
+ $dialog=Get-TGFWinUtilAppUndoDialog -Scope 'Bereitstellung' -PreviewMessage ('Rücknahme: '+$pendingProvision+' App-Daten sind nicht gesichert.')
+ if($dialog.What -cne 'Offenen Beleg abschließen' -or $dialog.Detail -cne $pendingProvision){throw 'Pending provisioning confirmation is misleading'}
+ $dialog=Get-TGFWinUtilAppUndoDialog -Scope 'Aktuelles Konto' -PreviewMessage 'Rücknahme: Exakte ursprüngliche Paketidentität ist im Inventar aller Konten nachgewiesen. App-Daten sind nicht gesichert.'
+ if($dialog.What -cne 'Gesicherten Zustand wiederherstellen'){throw 'Normal app restoration mislabeled'}
+ $dialog=Get-TGFWinUtilAppUndoDialog -Scope 'Aktuelles Konto' -PreviewMessage 'Rücknahme: Ursprüngliches Paket ist bereits registriert; nur den eigenen Beleg abschließen. App-Daten sind nicht gesichert.'
+ if($dialog.What -cne 'Offenen Beleg abschließen'){throw 'Already restored package mislabeled'}
  $log='C:\TGF\dns.log. TCP/IP-Reset Exitcode 1. Windows-Protokoll: Original'
  $tcp='Winsock-Reset angenommen. TCP/IP-Reset Exitcode 1. Windows meldet bei mindestens einem Schritt „Zugriff verweigert“; der Reset ist unvollständig. Windows-Berechtigungen und Protokoll prüfen. Neustart kann erforderlich sein; ein funktionierendes Netzwerk ist nicht nachgewiesen. Vollständige Windows-Ausgabe auf Fehler prüfen: '+$log
  $translated=ConvertTo-TGFActionText $tcp
@@ -98,5 +122,5 @@ try{
  $value='sample {0} $env:USERNAME'
  $line=(ConvertTo-TGFClassicTabText 'DNS erfolgreich auf {0} gesetzt!') -f $value
  if($line -cne "DNS was set to $value."){throw "Dynamic text changed the supplied value: $line"}
- 'PASS 1694 catalog entries, 120 descriptions, 314 options, four DE/EN WPF views and classic text interpolation'
+ 'PASS 1694 catalog entries, 120 descriptions, 316 options, four DE/EN WPF views, AI warnings, app undo dialogs and classic text interpolation'
 }finally{[TgfLanguage]::Override($old)}

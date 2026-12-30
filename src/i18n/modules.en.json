@@ -1,4 +1,4 @@
-{
+﻿{
   "Optimierung": "Optimization",
   "Windows-Setup": "Windows setup",
   "Gaming & Geräte": "Gaming & devices",
@@ -108,5 +108,7 @@
   "Wirksamkeitstest": "Effectiveness test",
   "Eine Änderung isoliert messen und den Ausgangszustand erneut prüfen.": "Measure a single change in isolation and recheck the original state.",
   "Lokale Messberichte": "Local benchmark reports",
-  "Exportierte JSON-Messberichte auf diesem PC öffnen und Gerätegruppen vergleichen.": "Open exported JSON benchmark reports on this PC and compare device groups."
+  "Exportierte JSON-Messberichte auf diesem PC öffnen und Gerätegruppen vergleichen.": "Open exported JSON benchmark reports on this PC and compare device groups.",
+  "Defender-Status": "Defender status",
+  "Schutzstatus, Signaturen und lokale Prozesslast lesend prüfen.": "Review protection status, signatures and local process load without changing settings."
 }

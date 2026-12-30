@@ -442,5 +442,14 @@
   "OneDrive ist im Windows-Softwareinventar nicht mehr registriert. Laufende Prozesse: {0}. Programmdateien und Nutzerdaten werden nicht gezielt gelöscht. Das Deinstallationsprogramm meldete Exitcode {1} ({2}). Der Prozess meldete keinen Erfolg; der Inventarstatus ist keine vollständige Bestätigung der Entfernung. Vor einer Wiederholung Zustand prüfen.": "OneDrive is no longer listed in Windows. Running processes: {0}. TGF does not explicitly delete program files or user data. The uninstaller returned {1} ({2}). This does not confirm removal. Check the current state before trying again.",
   "Experimentell. TGF ändert nur das einzelne Feld {0} und erhält die anderen Einstellungen. Die Registry-Zuordnung ist nicht von Microsoft zugesichert. Prüfe die Wirkung in den Grafikeinstellungen und im Spiel.": "Experimental. TGF changes only {0} and keeps your other settings. Microsoft does not guarantee this registry mapping. Check the effect in Graphics settings and in the game.",
   "Zuerst die gesicherte Priorität {0} zurücknehmen.": "Undo saved priority {0} first.",
-  "Andere Reserve gesichert. Für die Rücknahme zuerst {0} % wählen.": "A different reserve was saved. Select {0}% first to undo it."
+  "Andere Reserve gesichert. Für die Rücknahme zuerst {0} % wählen.": "A different reserve was saved. Select {0}% first to undo it.",
+  "Lokales Edge-Basismodell per Richtlinie deaktivieren": "Disable the local Edge foundation model by policy",
+  "CoreAI-Paket deaktivieren": "Disable the CoreAI package",
+  "Edge kann ein bereits heruntergeladenes lokales Modell löschen. Die Rücknahme stellt nur die Richtlinie wieder her, nicht die Modelldatei.": "Edge may delete an already downloaded local model. Undo restores only the policy, not the model file.",
+  "Der CoreAI-Status kann paketweit wirken und abhängige Windows-KI-Funktionen beeinträchtigen. Welche Funktionen betroffen sind, ist nicht geprüft. Windows kann die Änderung ablehnen; das Paket wird nicht entfernt.": "CoreAI status may apply package-wide and affect dependent Windows AI features. The affected features have not been tested. Windows may reject the change; the package is not removed.",
+  "Offenen Beleg abschließen": "Close the pending record",
+  "Copilot, Paint, Editor-KI, Recall, KI-Dienst, CoreAI-Status, KI-Einstellungsseite und lokales Edge-Modell getrennt verwalten. Die Paketoptionen können App-Daten entfernen. Die Microsoft-365-App betrifft bei dieser Auswahl alle Benutzer.": "Manage Copilot, Paint, Notepad AI, Recall, the AI service, CoreAI status, the AI settings page, and the local Edge model separately. Package options can remove app data. The Microsoft 365 app option affects all users.",
+  "Eigener Beleg vorhanden.": "A TGF record exists.",
+  "Bereits deaktiviert; kein eigener Beleg.": "Already disabled; no TGF record exists.",
+  "Vor dem Deaktivieren wird der aktuelle Status gesichert.": "The current status will be backed up before disabling."
 }

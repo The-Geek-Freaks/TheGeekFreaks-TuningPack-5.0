@@ -2,7 +2,8 @@
 # This module never executes free-form catalog commands. Only known reversible operations enter quick apply.
 function Get-TGFPlanRows {
     [CmdletBinding()]
-    param([array]$Catalog, [hashtable]$Compatibility, [string[]]$ActiveIds, [hashtable]$TargetOwners, [string]$Language = 'de')
+    param([array]$Catalog, [hashtable]$Compatibility, [string[]]$ActiveIds, [hashtable]$TargetOwners, [string]$Language = '')
+    if(-not $Language){$Language=if(('TgfLanguage' -as [type]) -and [TgfLanguage]::English){'en'}else{'de'}}
     $de = $Language -eq 'de'
     $translate = !$de -and ('TgfLanguage' -as [type]) -and [TgfLanguage]::English
     $active = @{}
@@ -200,7 +201,8 @@ function Invoke-TGFReviewedSelection {
     $catalog = @($all | Where-Object { $Ids -contains $_.Id })
     $active = @(Get-TGFAppliedTweaks) + @(Get-TGFRecoveryIds)
     $owners = Get-TGFActiveTargets $all $active
-    $rows = @(Get-TGFPlanRows -TargetOwners $owners -Catalog $catalog -Compatibility (Get-TGFSystemCompatibility) -ActiveIds $active)
+    $english = (('TgfLanguage' -as [type]) -and [TgfLanguage]::English)
+    $rows = @(Get-TGFPlanRows -TargetOwners $owners -Catalog $catalog -Compatibility (Get-TGFSystemCompatibility) -ActiveIds $active -Language $(if($english){'en'}else{'de'}))
     $plan = @(Resolve-TGFSelection -Ids $Ids -Rows $rows -Undo:$Undo)
     $action = if ($Undo) { 'Zurücknehmen' } else { 'Anwenden' }
     if (-not (Confirm-TGFPlan -Action $action -Plan $plan -Undo:$Undo)) { return 4 }
@@ -215,9 +217,10 @@ function Invoke-TGFReviewedSelection {
             $completed += $row.Id
         } catch { $failures += "$($row.Id) · $_" }
     }
-    $result = "$($completed.Count) erfolgreich, $($failures.Count) fehlgeschlagen."
+    $result = if($english){"$($completed.Count) succeeded, $($failures.Count) failed."}else{"$($completed.Count) erfolgreich, $($failures.Count) fehlgeschlagen."}
     if ($failures.Count) { $result += [Environment]::NewLine + ($failures -join [Environment]::NewLine) }
-    [Windows.MessageBox]::Show($result, "TGF 5.0 · $action", 'OK', $(if ($failures.Count) { 'Warning' } else { 'Information' })) | Out-Null
+    $actionLabel=if($english){if($Undo){'Undo'}else{'Apply'}}else{$action}
+    [Windows.MessageBox]::Show($result, "TGF 5.0 · $actionLabel", 'OK', $(if ($failures.Count) { 'Warning' } else { 'Information' })) | Out-Null
     if ($failures.Count) { return 3 }
     return 0
 }
@@ -226,7 +229,9 @@ function Confirm-TGFPlan {
     param([string]$Action, [array]$Plan, [switch]$Undo)
     Add-Type -AssemblyName PresentationFramework
     $review = New-Object Windows.Window
-    $review.Title = "TGF 5.0 · $action"
+    $english = (('TgfLanguage' -as [type]) -and [TgfLanguage]::English)
+    $actionLabel = if($english){if($Undo){'Undo'}else{'Apply'}}else{$Action}
+    $review.Title = "TGF 5.0 · $actionLabel"
     $review.Width = 740
     $review.Height = 520
     $review.WindowStartupLocation = 'CenterScreen'
@@ -235,7 +240,7 @@ function Confirm-TGFPlan {
     $box.Margin = '22'
     $review.Content = $box
     $button = New-Object Windows.Controls.Button
-    $button.Content = "$action ($($plan.Count))"
+    $button.Content = "$actionLabel ($($plan.Count))"
     $button.Height = 42
     $button.Margin = '0,14,0,0'
     $button.Background = '#7c3aed'
@@ -252,12 +257,14 @@ function Confirm-TGFPlan {
     $text.Foreground = '#f6f5ff'
     $text.Padding = '14'
     $lines = foreach ($row in $plan) {
-        "$($row.Name) · $($row.Id) · $($row.Risk)"
-        if ($Undo) { 'Gesicherten Zustand wiederherstellen' } else { $row.Detail }
-        if ($row.Reboot) { 'Neustart oder erneute Anmeldung erforderlich' }
+        "$($row.Name) · $($row.Id) · $($row.RiskLabel)"
+        if ($Undo) { if($english){'Restore the backed-up state'}else{'Gesicherten Zustand wiederherstellen'} } else { $row.Detail }
+        if ($row.Reboot) { if($english){'Restart or sign-in required'}else{'Neustart oder erneute Anmeldung erforderlich'} }
         ''
     }
-    $text.Text = (@("Windows-Konto $env:USERNAME · Zum Abbrechen Fenster schließen.",'') + $lines) -join [Environment]::NewLine
+    $accountLabel=if($english){'Windows account'}else{'Windows-Konto'}
+    $closeLabel=if($english){'Close the window to cancel.'}else{'Zum Abbrechen Fenster schließen.'}
+    $text.Text = (@("$accountLabel $env:USERNAME · $closeLabel",'') + $lines) -join [Environment]::NewLine
     $null = $box.Children.Add($text)
     return [bool]$review.ShowDialog()
 }

@@ -1,10 +1,20 @@
-﻿# Windows PowerShell 5.1 integration test. Supply an owned disposable file path.
-param([Parameter(Mandatory)][string]$SnapshotFile)
+﻿# Windows PowerShell 5.1. Use a guard-owned file, or let an isolated test
+# machine generate a new name. Never accept arbitrary caller-provided targets.
+[CmdletBinding(DefaultParameterSetName='Owned')]
+param(
+    [Parameter(Mandatory,ParameterSetName='Owned')][string]$SnapshotFile,
+    [Parameter(Mandatory,ParameterSetName='Temporary')][switch]$TemporarySnapshot
+)
 $ErrorActionPreference = 'Stop'
-if (-not [IO.Path]::IsPathRooted($SnapshotFile)) { throw 'SnapshotFile must be an absolute owned disposable path' }
-$SnapshotFile = [IO.Path]::GetFullPath($SnapshotFile)
-$guardRoot = [IO.Path]::GetFullPath((Microsoft.PowerShell.Management\Join-Path $env:USERPROFILE '.codex\agent-scratch\'))
-if (-not $SnapshotFile.StartsWith($guardRoot, [StringComparison]::OrdinalIgnoreCase) -or $SnapshotFile -notmatch '\\artifacts\\[a-f0-9]{32}\.clixml$') { throw 'SnapshotFile must be a guard-owned CLIXML artifact' }
+if ($TemporarySnapshot) {
+    $SnapshotFile = [IO.Path]::Combine([IO.Path]::GetTempPath(), 'tgf5-registry-' + [guid]::NewGuid().ToString('N') + '.clixml')
+    if (Test-Path -LiteralPath $SnapshotFile) { throw 'Unexpected snapshot collision' }
+} else {
+    if (-not [IO.Path]::IsPathRooted($SnapshotFile)) { throw 'SnapshotFile must be an absolute owned disposable path' }
+    $SnapshotFile = [IO.Path]::GetFullPath($SnapshotFile)
+    $guardRoot = [IO.Path]::GetFullPath((Microsoft.PowerShell.Management\Join-Path $env:USERPROFILE '.codex\agent-scratch\'))
+    if (-not $SnapshotFile.StartsWith($guardRoot, [StringComparison]::OrdinalIgnoreCase) -or $SnapshotFile -notmatch '\\artifacts\\[a-f0-9]{32}\.clixml$') { throw 'SnapshotFile must be a guard-owned CLIXML artifact' }
+}
 $root = Split-Path -Parent $PSScriptRoot
 . (Join-Path $root 'src/core/RegistryChanges.ps1')
 . (Join-Path $root 'src/core/MouseFix.ps1')
@@ -16,7 +26,7 @@ $parent = [Microsoft.Win32.Registry]::CurrentUser.OpenSubKey('Software', $true)
 $testRoot = $null
 $createdRoot = $false
 try {
-    if ([IO.File]::Exists($SnapshotFile)) { if ((Get-Item -LiteralPath $SnapshotFile).Length -ne 0) { throw 'Snapshot file must be absent or empty' }; [IO.File]::Delete($SnapshotFile) }
+    if (!$TemporarySnapshot -and [IO.File]::Exists($SnapshotFile)) { if ((Get-Item -LiteralPath $SnapshotFile).Length -ne 0) { throw 'Snapshot file must be absent or empty' }; [IO.File]::Delete($SnapshotFile) }
     $existingRoot = $parent.OpenSubKey($testName)
     if ($existingRoot) { $existingRoot.Dispose(); throw 'Registry test key already exists' }
     $testRoot = $parent.CreateSubKey($testName)
@@ -63,6 +73,7 @@ try {
         Invoke-TGFRegistryChange -Id 'mousetest' -Plan $plan -Undo
         if (-not (Test-TGFRegistryPlan $before)) { throw "Mouse restore mismatch $scale" }
     }
+    if ([IO.File]::Exists($SnapshotFile)) { throw "Snapshot still present after undo" }
     "PASS: $count registry plans and 9 mouse scales"
 } finally {
     if ($script:testHKCU) { $script:testHKCU.Dispose() }

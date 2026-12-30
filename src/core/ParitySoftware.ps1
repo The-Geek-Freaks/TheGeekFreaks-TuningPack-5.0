@@ -4,7 +4,7 @@
 # https://learn.microsoft.com/en-us/powershell/module/appx/remove-appxpackage
 $script:TGFParitySoftware=[ordered]@{
  WPFTweaksWidget=@{Title='Widgets verwalten';Description='Widgets per Richtlinie deaktivieren oder Windows Web Experience Pack und regulär entfernbare Widgets-Runtime für das gewählte Konto entfernen. App-Daten können betroffen sein.';Options=@('current','allusers','policy');Risk='Hoch'}
- WPFTweaksWindowsAI=@{Title='Windows-KI verwalten';Description='Copilot, Paint, Editor-KI, Recall, KI-Dienst und KI-Einstellungsseite getrennt verwalten. Die Paketoptionen können App-Daten entfernen. Die Microsoft-365-App betrifft bei dieser Auswahl alle Benutzer.';Options=@('copilot','copilot-allusers','notepad','recall','fabric','ai-page','office-allusers','coreai','paint-cocreator','paint-fill','paint-image','copilot-provisioned','office-provisioned');Risk='Hoch'}
+ WPFTweaksWindowsAI=@{Title='Windows-KI verwalten';Description='Copilot, Paint, Editor-KI, Recall, KI-Dienst, CoreAI-Status, KI-Einstellungsseite und lokales Edge-Modell getrennt verwalten. Die Paketoptionen können App-Daten entfernen. Die Microsoft-365-App betrifft bei dieser Auswahl alle Benutzer.';Options=@('copilot','copilot-allusers','notepad','recall','fabric','ai-page','office-allusers','coreai','paint-cocreator','paint-fill','paint-image','copilot-provisioned','office-provisioned','edge-local-ai','coreai-off');Risk='Hoch'}
  WPFTweaksRemoveEdge=@{Title='Microsoft Edge verwalten';Description='Edge nach Bestätigung deinstallieren oder über WinGet erneut installieren. Verfügbarkeit und Lizenzdialoge hängen von der Paketquelle ab.';Options=@('WinGet','Registrierte Deinstallation','reinstall');Risk='Hoch'}
  WPFTweaksRemoveOneDrive=@{Title='OneDrive verwalten';Description='OneDrive deinstallieren, erneut installieren oder Synchronisierung per Richtlinie beziehungsweise Dienstvorlage verwalten. Nur online verfügbare Dateien können unzugänglich sein.';Options=@('uninstall','policy','reinstall','onesync');Risk='Hoch'}
  WPFOOSUbutton=@{Title='O&O ShutUp10++ öffnen';Description='Eine vorhandene, signierte Herstellerdatei wählen oder direkt vom Hersteller herunterladen. Das externe Programm verwaltet seine eigenen Optionen.';Options=@('download');Risk='Hoch'}
@@ -314,7 +314,7 @@ function Invoke-TGFParitySoftware {
  $changed=$false
  try{
   if(-not $script:TGFParitySoftware.Contains($Key)){throw 'Unbekannte Aktion.'}
-  if($Action -eq 'Undo' -and -not (($Key -eq 'WPFTweaksWindowsAI' -and $Option -in 'notepad','recall','fabric','ai-page','paint-cocreator','paint-fill','paint-image') -or ($Option -eq 'policy' -and $Key -in 'WPFTweaksWidget','WPFTweaksRemoveOneDrive') -or ($Key -eq 'WPFTweaksRemoveOneDrive' -and $Option -eq 'onesync'))){throw 'Automatische Rücknahme nicht verfügbar. Wiederherstellung über Windows-Appverwaltung oder Store prüfen.'}
+  if($Action -eq 'Undo' -and -not (($Key -eq 'WPFTweaksWindowsAI' -and $Option -in 'notepad','recall','fabric','ai-page','paint-cocreator','paint-fill','paint-image','edge-local-ai','coreai-off') -or ($Option -eq 'policy' -and $Key -in 'WPFTweaksWidget','WPFTweaksRemoveOneDrive') -or ($Key -eq 'WPFTweaksRemoveOneDrive' -and $Option -eq 'onesync'))){throw 'Automatische Rücknahme nicht verfügbar. Wiederherstellung über Windows-Appverwaltung oder Store prüfen.'}
   if($Action -ne 'Preview' -and -not $Confirmed){throw 'Bestätigung erforderlich.'}
   if($Option -ceq 'reinstall' -and $Key -in 'WPFTweaksRemoveOneDrive','WPFTweaksRemoveEdge'){
    $product=if($Key -eq 'WPFTweaksRemoveEdge'){'Edge'}else{'OneDrive'}
@@ -380,6 +380,32 @@ function Invoke-TGFParitySoftware {
    $null=New-Item -ItemType Directory -Path $script:Config.BackupPath -Force -ErrorAction Stop
    Invoke-TGFRegistryChange -Id $id -Plan $plan -Undo:($Action -eq 'Undo')
    return [pscustomobject]@{Success=$true;Message=$(if($Action -eq 'Undo'){'Ursprüngliche Richtlinie wiederhergestellt und geprüft.'}else{'Richtlinie gesichert und zurückgelesen. '+$description});Changed=$true}
+  }
+  if($Key -eq 'WPFTweaksWindowsAI' -and $Option -ceq 'edge-local-ai'){
+   $null=Get-TGFParityPolicyEnvironment -MinimumBuild 22000
+   $entries=@(Get-TGFParitySoftwareEntries Edge)
+   $version=$null
+   if($entries.Count -ne 1 -or -not [version]::TryParse([string]$entries[0].DisplayVersion,[ref]$version) -or $version.Major -lt 132){throw 'Microsoft Edge ab Version 132 muss eindeutig im Softwareinventar erkannt werden.'}
+   $name='GenAILocalFoundationalModelSettings';$id='TGF-WINUTIL-EDGE-LOCAL-AI'
+   $plan=@(@{Path='HKLM:\SOFTWARE\Policies\Microsoft\Edge';Name=$name;Value=1;Kind='DWord';Exists=$true})
+   $user=@{Path='HKCU:\SOFTWARE\Policies\Microsoft\Edge';Name=$name}
+   $snapshot=Join-Path $script:Config.BackupPath "$id.clixml"
+   $saved=Test-Path -LiteralPath $snapshot
+   $current=Read-TGFRegistryValue $plan[0]
+   $userPolicy=Read-TGFRegistryValue $user
+   if($userPolicy.Exists){throw 'Eine benutzerspezifische Edge-Richtlinie ist bereits gesetzt. Nichts ändern.'}
+   $description='Edge ab Version 132: Die Richtlinie verhindert Download und lokale Inferenz des Edge-Basismodells. Ein bereits heruntergeladenes Modell wird von Edge gelöscht. Die Rücknahme stellt nur die Richtlinie wieder her; Edge kann das Modell später erneut herunterladen. CoreAI und andere Apps bleiben unverändert. Wirkung in Edge prüfen.'
+   if($Action -eq 'Preview'){
+    if($saved){return [pscustomobject]@{Success=$true;CanApply=$false;HasBackup=$true;Changed=$false;Message=('Sicherung vorhanden. '+$description)}}
+    if($current.Exists){throw 'Eine geräteweite Edge-Richtlinie ist bereits gesetzt. Nichts ändern.'}
+    return [pscustomobject]@{Success=$true;CanApply=$true;HasBackup=$false;Changed=$false;Message=$description}
+   }
+   Assert-TGFWriteAccess
+   if($Action -eq 'Apply' -and ($saved -or $current.Exists)){throw 'Eine Sicherung oder vorhandene Edge-Richtlinie verhindert die Änderung.'}
+   if($Action -eq 'Undo' -and !$saved){throw 'Keine passende Edge-Richtliniensicherung vorhanden.'}
+   $null=New-Item -ItemType Directory -Path $script:Config.BackupPath -Force -ErrorAction Stop
+   Invoke-TGFRegistryChange -Id $id -Plan $plan -Undo:($Action -eq 'Undo')
+   return [pscustomobject]@{Success=$true;Changed=$true;Message=$(if($Action -eq 'Undo'){'Ursprüngliche Edge-Richtlinie wiederhergestellt und geprüft. Ein gelöschtes Modell wurde nicht wiederhergestellt.'}else{'Edge-Richtlinie gesichert und zurückgelesen. '+$description})}
   }
   if($Key -eq 'WPFTweaksWindowsAI' -and $Option -in 'paint-cocreator','paint-fill','paint-image'){
    $name=switch($Option){'paint-cocreator'{'DisableCocreator'} 'paint-fill'{'DisableGenerativeFill'} 'paint-image'{'DisableImageCreator'}}
@@ -459,12 +485,16 @@ function Invoke-TGFParitySoftware {
    Invoke-TGFRegistryChange -Id 'TGF-WINUTIL-NOTEPAD-AI' -Plan $plan -Undo:($Action -eq 'Undo')
    return [pscustomobject]@{Success=$true;Message='Editor-KI-Richtlinie gesichert und zurückgelesen.';Changed=$true}
   }
+  if($Key -eq 'WPFTweaksWindowsAI' -and $Option -ceq 'coreai-off'){
+   . (Join-Path $PSScriptRoot 'CoreAiControl.ps1')
+   return Invoke-TGFCoreAiControl -Action $Action -Confirmed:$Confirmed
+  }
   if($Key -eq 'WPFTweaksWindowsAI' -and $Option -ceq 'coreai'){
-   if($Action -ne 'Preview'){throw 'CoreAI ist eine Windows-Systemkomponente. TGF entfernt oder verändert dieses Paket nicht.'}
+   if($Action -ne 'Preview'){throw 'CoreAI-Diagnose verändert das Paket nicht. Die separate Statusoption muss gewählt werden.'}
    $packages=@(Get-AppxPackage -Name 'MicrosoftWindows.Client.CoreAI' -ErrorAction Stop|Where-Object {$_.Name -ceq 'MicrosoftWindows.Client.CoreAI' -and -not $_.IsResourcePackage})
    if(@($packages|Where-Object {$_.PublisherId -cne 'cw5n1h2txyewy'}).Count){throw 'CoreAI-Paketidentität ist nicht eindeutig Microsoft zugeordnet.'}
    $status=if(!$packages.Count){'Im aktuellen Konto wurde kein CoreAI-Paket gefunden.'}elseif(@($packages|Where-Object {$_.NonRemovable -or [string]$_.SignatureKind -ceq 'System'}).Count){'Windows meldet CoreAI als systemgeschützt oder nicht entfernbar.'}else{'CoreAI ist vorhanden; eine verlässliche vollständige Entfernbarkeit ist nicht belegt.'}
-   $message=$status+[Environment]::NewLine+'TGF lässt CoreAI unverändert. In der Auswahlliste kannst du auf unterstützten Systemen Cocreator, generatives Füllen und Image Creator für Paint einzeln einschränken und wieder freigeben. Diese Richtlinien betreffen nur Paint.'
+   $message=$status+[Environment]::NewLine+'Diese Diagnose lässt CoreAI unverändert. Die separate Option coreai-off prüft den Windows-Paketstatus; Windows kann sie ablehnen. Cocreator, generatives Füllen und Image Creator lassen sich auf unterstützten Systemen für Paint einzeln einschränken; diese Richtlinien betreffen nur Paint.'
    return [pscustomobject]@{Success=$true;CanApply=$false;HasBackup=$false;Changed=$false;Message=$message}
   }
   if($Key -in 'WPFTweaksWidget','WPFTweaksWindowsAI'){

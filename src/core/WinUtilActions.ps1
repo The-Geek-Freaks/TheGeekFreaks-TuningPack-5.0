@@ -85,7 +85,7 @@ function Test-TGFWinUtilUndo {
   'WPFFeaturenfs' {return ($Option -cin 'Client','Client und Verwaltung')}
   'WPFTweaksWidget' {return ($Option -ceq 'policy')}
   'WPFTweaksRemoveOneDrive' {return ($Option -cin 'policy','onesync')}
-  'WPFTweaksWindowsAI' {return ($Option -cin 'notepad','recall','fabric','ai-page','paint-cocreator','paint-fill','paint-image')}
+  'WPFTweaksWindowsAI' {return ($Option -cin 'notepad','recall','fabric','ai-page','paint-cocreator','paint-fill','paint-image','edge-local-ai','coreai-off')}
   'WPFFixesNTPPool' {return ($Option -ceq 'NTP-Pool konfigurieren')}
   'WPFFixesUpdate' {return ($Option -ceq 'WSUS-Clientkennungen zurücksetzen')}
   'WPFFeatureRegBackup' {return ($Option -ceq 'Aktivieren')}
@@ -104,6 +104,7 @@ function Invoke-TGFWinUtilAction {
   $entry=Get-TGFParityCatalog|Where-Object Key -ceq $Key
   if(!$entry){throw 'Unbekannter WinUtil-Schlüssel.'}
   if(!$Option -and $entry.Options.Count){$Option=$entry.Options[0]}
+  $classic=!$RebuildAdapters -and $Key -ceq 'WPFFixesNetwork' -and $Option -cin 'TCP/IP zurücksetzen','Winsock und TCP/IP zurücksetzen'
   $localFile=$Key -ceq 'WPFOOSUbutton' -and $Option -match '\A[a-z]:\\[^:]+\.exe\z'
   if(!$localFile -and $Option -and $Option -cnotin $entry.Options){throw 'Unbekannte Option.'}
   if($Action -eq 'Undo' -and !(Test-TGFWinUtilUndo $entry $Option)){throw 'Diese Variante hat keine automatische Rücknahme.'}
@@ -112,11 +113,11 @@ function Invoke-TGFWinUtilAction {
    if(!$Confirmed -or $Stamp -cnotmatch '\A[A-F0-9]{64}\z'){throw 'Vorschau und Bestätigung fehlen.'}
    Assert-TGFWriteAccess
   }
-  if($RebuildAdapters){
+  if($RebuildAdapters -or $classic){
    if($Key -cne 'WPFFixesNetwork' -or $Action -cnotin 'Preview','Apply' -or $Option -cnotin 'TCP/IP zurücksetzen','Winsock und TCP/IP zurücksetzen'){throw 'Keine TCP/IP-Option ausgewählt.'}
    . (Join-Path $PSScriptRoot 'ParityFeatures.ps1')
    . (Join-Path $PSScriptRoot 'AdapterRepair.ps1')
-   $preview=Invoke-TGFAdapterRepair -Action Preview -Option $Option
+   $preview=Invoke-TGFAdapterRepair -Classic:$classic -Action Preview -Option $Option
   }else{$preview=Invoke-TGFParityHandler $entry.Group $Key Preview $Option}
   $current=Get-TGFParityStamp $entry $Option $preview
   $applyAllowed=$preview.Success -and $preview.CanApply -ne $false -and ($Key -ne 'WPFTweaksDeleteTempFiles' -or !!$preview.PreviewToken)
@@ -126,9 +127,9 @@ function Invoke-TGFWinUtilAction {
   if($current -cne $Stamp){throw 'Die Vorschau passt nicht mehr zur Auswahl oder zum System. Bitte erneut prüfen.'}
   if($Action -eq 'Apply' -and !$applyAllowed){throw $preview.Message}
   if($Action -eq 'Undo' -and $preview.HasBackup -eq $false){throw 'Keine passende Sicherung für diese Auswahl.'}
-  if($RebuildAdapters){
-   if(!$preview.ImplicitToken -or $ImplicitApproval -cne $preview.ImplicitToken){throw 'Adapterreparatur separat bestätigen.'}
-   return Invoke-TGFAdapterRepair -Action Apply -Option $Option -PreviewToken $preview.PreviewToken -ImplicitApproval $ImplicitApproval -Confirmed
+  if($RebuildAdapters -or $classic){
+   if(!$preview.ImplicitToken -or $ImplicitApproval -cne $preview.ImplicitToken){throw 'Netzwerkreparatur separat bestätigen.'}
+   return Invoke-TGFAdapterRepair -Classic:$classic -Action Apply -Option $Option -PreviewToken $preview.PreviewToken -ImplicitApproval $ImplicitApproval -Confirmed
   }
   if($Action -eq 'Undo' -and $preview.ImplicitToken -and $ImplicitApproval -cne $preview.ImplicitToken){
    if(Get-TGFWinUtilAppBinding $entry.Group $Key $Option){throw 'Wiederbereitstellung und Auswirkungen auf bestehende Benutzer gesondert bestätigen.'}
