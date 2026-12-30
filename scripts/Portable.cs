@@ -7,7 +7,7 @@ using System.Security.Cryptography;
 using System.Windows.Forms;
 
 [assembly: AssemblyTitle("TheGeekFreaks Tuning Pack 5.0")]
-[assembly: AssemblyProduct("TGF Tuning Pack")]
+[assembly: AssemblyProduct("TGF Tuning Pack 5.0")]
 [assembly: AssemblyVersion("5.0.0.0")]
 [assembly: AssemblyFileVersion("5.0.0.0")]
 

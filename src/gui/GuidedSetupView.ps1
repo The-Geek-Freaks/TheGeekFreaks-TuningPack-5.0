@@ -5,6 +5,20 @@ function Get-TGFGuideToolLaunch {
     return @{FilePath=$Launcher;ArgumentList=@('-Tool',$Tool);WindowStyle='Hidden';ErrorAction='Stop'}
 }
 
+function Get-TGFGuideCommitDisplay {
+    param($Code,[bool]$UndoSession)
+    $finished=($null -ne $Code -and $Code -in 0,8)
+    $message=switch($Code){
+        0 {if($UndoSession){Get-TGFGuideLanguageText 'Die gesicherten Werte wurden wiederhergestellt und geprüft.'}else{Get-TGFGuideLanguageText 'TGF hat die Werte nach dem Schreiben geprüft. Du kannst sie jetzt oder beim nächsten Start zurücknehmen.'}}
+        8 {Get-TGFGuideLanguageText 'Die ausgewählten Schritte wurden abgeschlossen und geprüft. Mindestens eine Sicherung konnte nicht entfernt werden. Prüfe im Tweak-Katalog die offenen Sicherungen, bevor du es erneut versuchst.'}
+        5 {Get-TGFGuideLanguageText 'Die Änderung ist fehlgeschlagen. Für die Auswahl ist keine offene Sicherung übrig.'}
+        6 {Get-TGFGuideLanguageText 'Der Vorgang ist nicht vollständig abgeschlossen oder Sicherungen sind noch offen. Öffne den Tweak-Katalog und prüfe den Zustand.'}
+        7 {Get-TGFGuideLanguageText 'Das Windows-Konto hat gewechselt oder die Rechte fehlen. Bitte im ursprünglichen Konto neu prüfen.'}
+        default {Get-TGFGuideLanguageText 'Die Prüfung oder Anwendung konnte nicht abgeschlossen werden. Bitte prüfe die Auswahl erneut.'}
+    }
+    return @{Finished=$finished;Message=$message}
+}
+
 function Show-TGFGuidedSetup {
     param($Owner,[switch]$SelfTest)
     Add-Type -AssemblyName PresentationFramework,PresentationCore,WindowsBase
@@ -245,14 +259,8 @@ function Show-TGFGuidedSetup {
             if(!$s.Process.HasExited){return}
             $timer.Stop();$code=$s.Process.ExitCode;$s.Process.Dispose();$s.Process=$null
             & $s.SetBusy $false
-            $s.Finished=($null -ne $code -and $code -eq 0)
-            $s.Result=switch($code){
-                0 {if($s.Session){(Get-TGFGuideLanguageText 'Die gesicherten Werte wurden wiederhergestellt und geprüft.')}else{(Get-TGFGuideLanguageText 'TGF hat die Werte nach dem Schreiben geprüft. Du kannst sie jetzt oder beim nächsten Start zurücknehmen.')}}
-                5 {(Get-TGFGuideLanguageText 'Die Änderung ist fehlgeschlagen. Für die Auswahl ist keine offene Sicherung übrig.')}
-                6 {(Get-TGFGuideLanguageText 'Ein Teil der Auswahl konnte nicht sicher zurückgesetzt werden. Öffne den Tweak-Katalog und prüfe die Rücknahme.')}
-                7 {(Get-TGFGuideLanguageText 'Das Windows-Konto hat gewechselt oder die Rechte fehlen. Bitte im ursprünglichen Konto neu prüfen.')}
-                default {(Get-TGFGuideLanguageText 'Die Prüfung oder Anwendung konnte nicht abgeschlossen werden. Bitte prüfe die Auswahl erneut.')}
-            }
+            $display=Get-TGFGuideCommitDisplay -Code $code -UndoSession ([bool]$s.Session)
+            $s.Finished=$display.Finished;$s.Result=$display.Message
             & $s.Show 'Finish'
             return
         }

@@ -210,17 +210,21 @@ function Invoke-TGFReviewedSelection {
     $TGFChangeSession = [guid]::NewGuid().ToString('N')
     $completed = @()
     $failures = @()
+    $cleanupWarnings = @()
     foreach ($row in $plan) {
         try {
             $entry = if ($Undo) { Invoke-TGFUndo $row.Tweak } else { Invoke-TGFApply $row.Tweak }
             if (-not $entry.Success) { throw $entry.Error }
+            $line=Get-TGFRollbackCleanupLine -Id $row.Id -Result $entry
+            if($line){$cleanupWarnings += $line}
             $completed += $row.Id
         } catch { $failures += "$($row.Id) · $_" }
     }
     $result = if($english){"$($completed.Count) succeeded, $($failures.Count) failed."}else{"$($completed.Count) erfolgreich, $($failures.Count) fehlgeschlagen."}
     if ($failures.Count) { $result += [Environment]::NewLine + ($failures -join [Environment]::NewLine) }
+    if ($cleanupWarnings.Count) { $result += [Environment]::NewLine + ($cleanupWarnings -join [Environment]::NewLine) }
     $actionLabel=if($english){if($Undo){'Undo'}else{'Apply'}}else{$action}
-    [Windows.MessageBox]::Show($result, "TGF 5.0 · $actionLabel", 'OK', $(if ($failures.Count) { 'Warning' } else { 'Information' })) | Out-Null
+    [Windows.MessageBox]::Show($result, "TGF 5.0 · $actionLabel", 'OK', $(if ($failures.Count -or $cleanupWarnings.Count) { 'Warning' } else { 'Information' })) | Out-Null
     if ($failures.Count) { return 3 }
     return 0
 }

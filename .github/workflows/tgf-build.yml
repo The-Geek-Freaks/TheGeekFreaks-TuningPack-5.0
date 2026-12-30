@@ -1,0 +1,103 @@
+name: TGF 5.0 unsigned build
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: windows-2025
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: powershell
+    steps:
+      - name: Check out the selected main revision
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Prepare tools and clean generated binaries
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $gcc = (Get-Command g++.exe -ErrorAction Stop).Source
+          $bin = Split-Path -Parent $gcc
+          if (!(Test-Path -LiteralPath (Join-Path $bin 'windres.exe') -PathType Leaf)) { throw 'Matching windres.exe unavailable.' }
+          & $gcc --version
+          rustup toolchain install 1.100.0-x86_64-pc-windows-gnu --profile minimal
+          if ($LASTEXITCODE -ne 0) { throw 'Rust toolchain installation failed.' }
+          rustup run 1.100.0-x86_64-pc-windows-gnu cargo fetch --locked --manifest-path native/Cargo.toml
+          if ($LASTEXITCODE -ne 0) { throw 'Cargo fetch failed.' }
+          foreach ($file in @('TGF5.exe','src/core/TGF5.Native.dll','src/core/NativeStamp.cs','src/core/TGF5.GpuBench.exe','src/core/TGF5.RenderBench.exe')) {
+            if (Test-Path -LiteralPath $file) { Remove-Item -LiteralPath $file -Force }
+            if (Test-Path -LiteralPath $file) { throw "Could not clear generated file: $file" }
+          }
+          if (Test-Path -LiteralPath native/target) { throw 'Unexpected pre-existing Rust target directory.' }
+      - name: Build native engine and run Rust tests
+        run: |
+          $ErrorActionPreference = 'Stop'
+          & ./scripts/BuildNative.ps1 -Toolchain '1.100.0-x86_64-pc-windows-gnu' -Tests
+      - name: Build launcher and benchmark helpers
+        run: |
+          $ErrorActionPreference = 'Stop'
+          & ./scripts/BuildGpu.ps1
+          & ./scripts/BuildRender.ps1
+          & ./scripts/Build.ps1 -LauncherOnly
+      - name: Run isolated regression tests
+        run: |
+          $ErrorActionPreference = 'Stop'
+          foreach ($test in @('tests/AdapterRepair.Tests.ps1','tests/ParityAppx.Tests.ps1')) {
+            & powershell.exe -NoProfile -NonInteractive -File $test
+            if ($LASTEXITCODE -ne 0) { throw "Test failed: $test" }
+          }
+      - name: Build portable and verify exact packaged outputs
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $out = Join-Path $env:RUNNER_TEMP 'tgf5-unsigned-output'
+          if (Test-Path -LiteralPath $out) { throw 'Unexpected output directory.' }
+          [void][IO.Directory]::CreateDirectory($out)
+          & ./scripts/Package.ps1 -Destination $out
+          Add-Type -AssemblyName System.IO.Compression.FileSystem
+          $zip = Join-Path $out 'TGF-Tuning-Pack-5.0.zip'
+          $portable = Join-Path $out 'TGF-Tuning-Pack-5.0.exe'
+          $checks = [ordered]@{
+            'TGF5.exe'='TGF5.exe'
+            'src/core/TGF5.GpuBench.exe'='src/core/TGF5.GpuBench.exe'
+            'src/core/TGF5.RenderBench.exe'='src/core/TGF5.RenderBench.exe'
+            'src/core/TGF5.Native.dll'='src/core/TGF5.Native.dll'
+          }
+          $archive = [IO.Compression.ZipFile]::OpenRead($zip)
+          try {
+            foreach ($path in $checks.Keys) {
+              $entry = $archive.GetEntry('TGF-Tuning-Pack-5.0/' + $path)
+              if (!$entry) { throw "Missing ZIP entry: $path" }
+              $stream = $entry.Open(); $sha = [Security.Cryptography.SHA256]::Create()
+              try { $actual = [BitConverter]::ToString($sha.ComputeHash($stream)).Replace('-','') }
+              finally { $sha.Dispose(); $stream.Dispose() }
+              if ($actual -cne (Get-FileHash -LiteralPath $checks[$path] -Algorithm SHA256).Hash) { throw "ZIP mismatch: $path" }
+            }
+          } finally { $archive.Dispose() }
+          $assembly = [Reflection.Assembly]::Load([IO.File]::ReadAllBytes($portable))
+          $embedded = $assembly.GetManifestResourceStream('TGF5.zip')
+          if (!$embedded) { throw 'Portable ZIP resource missing.' }
+          $sha = [Security.Cryptography.SHA256]::Create()
+          try { $hash = [BitConverter]::ToString($sha.ComputeHash($embedded)).Replace('-','') }
+          finally { $sha.Dispose(); $embedded.Dispose() }
+          if ($hash -cne (Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash) { throw 'Portable embedded ZIP mismatch.' }
+          foreach ($file in @('TGF5.exe','src/core/TGF5.GpuBench.exe','src/core/TGF5.RenderBench.exe',$portable)) {
+            $v = [Diagnostics.FileVersionInfo]::GetVersionInfo((Resolve-Path -LiteralPath $file).Path)
+            if ($v.ProductName -cne 'TGF Tuning Pack 5.0' -or $v.ProductVersion -cne '5.0.0.0' -or $v.FileVersion -cne '5.0.0.0') { throw "Unexpected metadata: $file" }
+            if ((Get-AuthenticodeSignature -LiteralPath $file).Status -ne 'NotSigned') { throw "Expected unsigned executable: $file" }
+          }
+          if ((Get-AuthenticodeSignature -LiteralPath 'src/core/TGF5.Native.dll').Status -ne 'NotSigned') { throw 'Expected unsigned native DLL.' }
+          Get-FileHash -Algorithm SHA256 -LiteralPath @('TGF5.exe','src/core/TGF5.GpuBench.exe','src/core/TGF5.RenderBench.exe','src/core/TGF5.Native.dll',$zip,$portable) |
+            Select-Object Algorithm,Hash,Path | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $out 'sha256.json') -Encoding UTF8
+      - name: Upload unsigned build
+        uses: actions/upload-artifact@v4
+        with:
+          name: tgf5-unsigned-${{ github.sha }}
+          path: ${{ runner.temp }}/tgf5-unsigned-output/
+          if-no-files-found: error
+          retention-days: 7

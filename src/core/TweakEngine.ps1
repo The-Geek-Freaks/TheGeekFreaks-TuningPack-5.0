@@ -733,6 +733,8 @@ function Invoke-TGFUndoCore {
         $entry.Success = $true
         
         Write-TGFJournal -Entry $entry
+        $cleanupWarning = $null
+        try {
         if ($plan.Count -or $Tweak.ApplyCommand -eq 'Set-TGFMouseFix') {
             Remove-Item -LiteralPath (Join-Path $script:Config.BackupPath "$($Tweak.Id).clixml") -ErrorAction Stop
         } elseif ($servicePlan) {
@@ -742,11 +744,17 @@ function Invoke-TGFUndoCore {
         } elseif ($taskPlan) {
             Remove-TGFTaskTargetSnapshot (Join-Path $script:TGFTaskTargetFolder "$($Tweak.Id).json")
         }
-        
+        } catch {
+            # The undo and its journal record are already confirmed. Keep the
+            # recovery snapshot and report cleanup separately; do not redo undo.
+            $cleanupWarning = (Get-TGFRollbackText 'Rücknahme bestätigt, aber Sicherung konnte nicht entfernt werden. Sicherung vor erneutem Versuch prüfen.')
+        }
         return @{
             Success = $true
             TweakId = $Tweak.Id
             RequiresReboot = $Tweak.RequiresReboot
+            CleanupPending = [bool]$cleanupWarning
+            Warning = $cleanupWarning
         }
     }
     catch {
@@ -960,9 +968,13 @@ function Get-TGFAppliedTweaks {
     $active = [ordered]@{}
     $source = if ($Legacy) { Join-Path $env:LOCALAPPDATA 'TGF5\journal.jsonl' } else { $script:Config.JournalPath }
     if (Test-Path -LiteralPath $source) {
+        $lineNumber = 0
         foreach ($line in (Get-Content -LiteralPath $source -Encoding UTF8 -ErrorAction Stop)) {
-            try { $item = $line | ConvertFrom-Json -ErrorAction Stop } catch { continue }
-            if (-not $item.Success -or -not $item.TweakId) { continue }
+            $lineNumber++
+            if ([string]::IsNullOrWhiteSpace($line)) { continue }
+            try { $item = $line | ConvertFrom-Json -ErrorAction Stop } catch { throw ((Get-TGFRollbackText 'Journalzeile {0} ist ungültig; aktive Tweaks können nicht bestimmt werden.') -f $lineNumber) }
+            if ($null -eq $item -or $item.Success -isnot [bool] -or $item.TweakId -isnot [string] -or [string]::IsNullOrWhiteSpace($item.TweakId) -or $item.Action -cnotin @('Apply','Undo','Probe')) { throw ((Get-TGFRollbackText 'Journalzeile {0} enthält unvollständige Aktionsdaten; aktive Tweaks können nicht bestimmt werden.') -f $lineNumber) }
+            if (-not $item.Success) { continue }
             if ($item.Action -eq 'Undo') { $active.Remove($item.TweakId) }
             if ($item.Action -eq 'Apply') { $active[$item.TweakId] = $item }
         }

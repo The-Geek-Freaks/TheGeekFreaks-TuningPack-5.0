@@ -21,7 +21,28 @@ function Read-TGFHubFile {
  if($Path -notmatch '\A[A-Za-z]:\\[^:]+\.json\z'){throw (Get-TGFHubWorkflowText 'Wähle eine lokale JSON-Datei aus.')}
  $file=Get-Item -LiteralPath $Path -Force -ErrorAction Stop
  if($file.PSIsContainer -or $file.Length -gt $Max -or ($file.Attributes -band [IO.FileAttributes]::ReparsePoint)){throw (Get-TGFHubWorkflowText 'Ungültige, verknüpfte oder zu große Datei.')}
- return [IO.File]::ReadAllText($file.FullName,[Text.UTF8Encoding]::new($false,$true))|ConvertFrom-Json -ErrorAction Stop
+ try{
+  $raw=[IO.File]::ReadAllText($file.FullName,[Text.UTF8Encoding]::new($false,$true))
+  if(!$raw.TrimStart().StartsWith('{')){throw 'JSON'}
+  return ($raw|ConvertFrom-Json -ErrorAction Stop)
+ }catch{throw (Get-TGFHubWorkflowText 'Lokale Profildatei ist kein gültiges UTF-8-JSON.')}
+}
+function Read-TGFHubProfileFile {
+ param([string]$Path)
+ $doc=Read-TGFHubFile $Path
+ if($doc -is [array] -or $doc.tweaks -isnot [array] -or @($doc.tweaks|Where-Object {$_ -isnot [string]}).Count){
+  throw (Get-TGFHubWorkflowText 'Diese Datei enthält keine gültige Liste von Tweak-IDs.')
+ }
+ # Validate IDs against this installation. Ignore file-supplied commands, scores and paths.
+ $name='TGF'
+ foreach($candidate in $doc.name,$doc.id){
+  if($candidate -is [string] -and $candidate -cmatch '\A[\p{L}\p{N}][\p{L}\p{M}\p{N} _-]{0,59}\z' -and $candidate -ceq $candidate.Trim()){$name=$candidate;break}
+ }
+ $payload=New-TGFOnlinePayload -Kind profile -Alias 'Local' -Score 0 -ProfileName $name -ShareProfile -TweakIds $doc.tweaks -WindowsBuild (Get-TGFHubBuild)
+ $identity=(Get-TGFHubStamp @('local-profile',$payload.profileName,$payload.tweakIds)).Substring(0,32).ToLowerInvariant()
+ $payload|Add-Member -NotePropertyName id -NotePropertyValue $identity
+ $payload|Add-Member -NotePropertyName LocalFile -NotePropertyValue $true
+ return $payload
 }
 function Get-TGFHubBuild {
  return [string](Get-ItemProperty -LiteralPath 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion' -Name CurrentBuildNumber -ErrorAction Stop).CurrentBuildNumber
@@ -61,6 +82,7 @@ function Save-TGFHubProfile {
  param($Profile,[string]$Path)
  if($Path -notmatch '\A[A-Za-z]:\\[^:]+\.json\z'){throw (Get-TGFHubWorkflowText 'Wähle einen lokalen Dateinamen mit der Endung .json.')}
  $file=[IO.Path]::GetFullPath($Path)
+ if(Test-Path -LiteralPath $file){throw (Get-TGFHubWorkflowText 'Datei existiert bereits. Bitte einen anderen Namen wählen.')}
  $bytes=[Text.Encoding]::UTF8.GetBytes(($Profile|ConvertTo-Json -Depth 4))
  $stream=[IO.File]::Open($file,[IO.FileMode]::CreateNew,[IO.FileAccess]::Write,[IO.FileShare]::None)
  try{$stream.Write($bytes,0,$bytes.Length);$stream.Flush($true)}finally{$stream.Dispose()}
@@ -77,20 +99,33 @@ function Open-TGFHubProfile {
  Start-Process -FilePath $exe -ArgumentList @('-SharedProfile',$id) -WindowStyle Hidden -ErrorAction Stop
 }
 function Invoke-TGFHubWorkflow {
- [CmdletBinding()]param([ValidateSet('List','Compare','Save','Open','Preview','Submit','Own','Remove')][string]$Action,
+ [CmdletBinding()]param([ValidateSet('List','Local','Compare','Save','Open','Preview','Submit','Own','Remove')][string]$Action,
   [ValidateSet('system','cpu','dns','profile')][string]$Kind,[ValidateSet('week','month','all')][string]$Period='all',
   $Row,[string]$Path,[string]$Alias,[string]$ProfileName,[switch]$ShareProfile,[string]$Stamp,[switch]$Confirmed)
  $ErrorActionPreference='Stop'
- $outcome=[pscustomobject]@{Success=$false;Message='';Rows=@();Stamp='';CanOpen=$false;Id=''}
+ $outcome=[pscustomobject]@{Success=$false;Message='';Rows=@();Stamp='';CanOpen=$false;Id='';Skipped=0;LocalRow=$null}
  try{
   if($Action -in 'Submit','Open','Remove' -and !$Confirmed){throw (Get-TGFHubWorkflowText 'Bitte zuerst die Aktion bestätigen.')}
+  if($Action -eq 'Local'){
+   if($Kind -cne 'profile'){throw (Get-TGFHubWorkflowText 'Eintrag passt nicht zur Liste.')}
+   $Row=Read-TGFHubProfileFile $Path
+   $outcome.LocalRow=$Row
+   $Action='Compare'
+  }
   switch($Action){
    'List' {
-    $outcome.Rows=@(Get-TGFOnlineBoard -Kind $Kind -Period $Period -Limit 100)
+    $skipped=0
+    $outcome.Rows=@(Get-TGFOnlineBoard -Kind $Kind -Period $Period -Limit 100 -Skipped ([ref]$skipped))
+    $outcome.Skipped=$skipped
     $outcome.Message=if(!$outcome.Rows.Count){(Get-TGFHubWorkflowText 'Noch keine Einträge in diesem Zeitraum.')}else{(Get-TGFHubWorkflowText 'Freiwillig geteilte, nicht unabhängig geprüfte Angaben. Nur ausdrücklich freigegebene Profile lassen sich öffnen.')}
    }
-   'Own' {$outcome.Rows=@(Get-TGFOnlineOwnEntries);$outcome.Message=(Get-TGFHubWorkflowText 'Auf diesem Windows-Konto gespeicherte Freigaben.')}
+   'Own' {
+    $outcome.Rows=@(Get-TGFOnlineOwnEntries)
+    $outcome.Skipped=@($outcome.Rows|Where-Object Unreadable).Count
+    $outcome.Message=Get-TGFHubWorkflowText 'Auf diesem Windows-Konto gespeicherte Freigaben.'
+   }
    'Remove' {
+    if($Row.Unreadable){throw (Get-TGFHubWorkflowText 'Das Löschrecht für diesen Eintrag ist auf diesem PC nicht lesbar. Die Datei bleibt erhalten.')}
     if(!$Row.Id -or $Row.Kind -cne $Kind){throw (Get-TGFHubWorkflowText 'Keine eigene Freigabe ausgewählt.')}
     $r=Remove-TGFOnlineEntry -Id $Row.Id -Confirmed
     $outcome.Message=Get-TGFHubWorkflowText $r.Message
@@ -98,6 +133,7 @@ function Invoke-TGFHubWorkflow {
    {$_ -in 'Compare','Open','Save'} {
     if(!$Row -or $Row.kind -cne $Kind -or !(Test-TGFOnlineId $Row.id)){throw (Get-TGFHubWorkflowText 'Eintrag passt nicht zur Liste.')}
     $lines=@()
+    if($Row.LocalFile){$lines+=Get-TGFHubWorkflowText 'Nur lokal geprüft. Es wurden keine Daten gesendet.'}
     if($Kind -ne 'profile'){
      try{
       $my=Get-TGFHubMeasurement $Kind
@@ -135,7 +171,7 @@ function Invoke-TGFHubWorkflow {
     $outcome.Message=$lines -join [Environment]::NewLine
    }
    {$_ -in 'Preview','Submit'} {
-    if($Alias -cnotmatch '\A[a-zA-Z0-9_-]{2,24}\z'){throw (Get-TGFHubWorkflowText 'Gib ein Pseudonym mit 2 bis 24 Zeichen ein.')}
+    if($Alias -cnotmatch '\A[a-zA-Z0-9_-]{2,24}\z' -or $Alias -notmatch '[a-zA-Z0-9]'){throw (Get-TGFHubWorkflowText 'Gib ein Pseudonym mit 2 bis 24 Zeichen ein.')}
     if($Kind -eq 'profile'){
      if(!$ShareProfile){throw (Get-TGFHubWorkflowText 'Profilfreigabe fehlt.')}
      $d=Read-TGFHubFile $Path

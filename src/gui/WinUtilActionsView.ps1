@@ -2,6 +2,16 @@
 function ConvertTo-TGFActionText {
  param([string]$Text)
  if(-not ('TgfLanguage' -as [type]) -or -not [TgfLanguage]::English){return $Text}
+ if($Text -match '^Aktiver Energieplan: ([a-fA-F0-9-]+)\. (Für den älteren TGF-Plan fehlt der ursprüngliche Prüfwert\. Kein Plan wird gelöscht\. Den zuvor aktiven Plan über Windows-Energieoptionen auswählen und den TGF-Plan dort nach eigener Prüfung verwalten\.)$'){
+  return 'Active power plan: '+$Matches[1]+'. '+[TgfLanguage]::Text($Matches[2])
+ }
+ if($Text -match '^(TGF-Sicherung vorhanden\. Vor der Rücknahme prüft TGF den aktuellen Wert\.|Eine vorhandene Editor-Richtlinie bleibt erhalten\.|Ziel: DisableAIFeatures=1\.) (Editor-KI-Richtlinie für alle Konten\. Windows 11 ab 22H2 und Editorversion 11\.2503\.16\.0 oder neuer erforderlich\.)$'){
+  return ([TgfLanguage]::Text($Matches[1])+' '+[TgfLanguage]::Text($Matches[2]))
+ }
+ if($Text -cmatch '^(recall|fabric) · aktueller Zustand (\w+)\. (Zustand extern geändert; Sicherung bleibt erhalten\.|Eigene Sicherung vorhanden\.|Bereits deaktiviert; kein Ausgangszustand gesichert\.|Ausgangszustand wird vor der Änderung gesichert\.) Beim Dienst wird nur der Starttyp geändert; Recall kann einen Neustart erfordern\.$'){
+  $option=$Matches[1];$status=$Matches[2];$note=[TgfLanguage]::Text($Matches[3])
+  return "$option · current state $status. $note Only the service startup type is changed; Recall may require a restart."
+ }
  if($Text -match '(?s)^CoreAI nicht bestätigt: (.+)$'){
   $cause=$Matches[1]
   if($cause -cmatch '^CoreAI-Fremdstatus ([A-Za-z]+) ist aktiv oder unbekannt\. Keine Änderung\.$'){return "CoreAI status flag $($Matches[1]) is active or unknown. Nothing changed."}

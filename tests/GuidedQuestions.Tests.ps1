@@ -27,6 +27,9 @@ foreach($name in 'QuestionStart','Questions','QuestionText','QuestionAnswers','Q
  Assert-True ($xaml.OuterXml -match ('x:Name="'+$name+'"')) "Missing WPF control $name"
 }
 $dict=Get-Content (Join-Path $root 'i18n\guided.en.json') -Raw -Encoding UTF8|ConvertFrom-Json
+$shared=Get-Content (Join-Path $root 'i18n\rollback-fixes.en.json') -Raw -Encoding UTF8|ConvertFrom-Json
+foreach($property in $shared.PSObject.Properties){if(!$dict.PSObject.Properties[$property.Name]){$dict|Add-Member -NotePropertyName $property.Name -NotePropertyValue $property.Value}}
+
 $tokens=$null;$parseErrors=$null
 [void][Management.Automation.Language.Parser]::ParseFile((Join-Path $root 'gui\GuidedSetupView.ps1'),[ref]$tokens,[ref]$parseErrors)
 Assert-True ($parseErrors.Count -eq 0) 'Guided view did not parse'
@@ -63,6 +66,8 @@ Assert-True ((Get-TGFGuideActionText 'TGF-DEB-011' 'title' $rule.title) -eq 'Sho
 Assert-True ((Get-TGFGuideActionText 'TGF-DEB-011' 'title' 'foreign value') -eq 'foreign value') 'Untrusted text was translated'
 $guiPath=Join-Path $root 'gui\GuidedSetupView.ps1'
 . $guiPath
+$warningDisplay=Get-TGFGuideCommitDisplay -Code 8 -UndoSession $true
+Assert-True ($warningDisplay.Finished -and $warningDisplay.Message -match 'backup could not be removed') 'English cleanup warning missing'
 $proof=Show-TGFGuidedSetup -SelfTest
 Assert-True $proof.Success 'English WPF guided flow failed'
 Assert-True ([TgfLanguage]::WindowCalls -eq 1) 'English WPF translation hook not called'

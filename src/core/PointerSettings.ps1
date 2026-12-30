@@ -30,5 +30,7 @@ function Set-TGFPointerSetting {
     Assert-TGFWriteAccess
     $target=Get-TGFPointerTarget -Id $Id -Value $Value
     Invoke-TGFRegistryChange -Id $Id -Plan @($target) -Undo:$Undo
-    return @{Success=$true;Id=$Id;Undo=[bool]$Undo;Message='Abmelden oder Programm neu starten, damit die Einstellung übernommen wird.'}
+    $message='Abmelden oder Programm neu starten, damit die Einstellung übernommen wird.'
+    if(('TgfLanguage' -as [type]) -and [TgfLanguage]::English){$message=[TgfLanguage]::Text($message)}
+    return @{Success=$true;Id=$Id;Undo=[bool]$Undo;Message=$message}
 }

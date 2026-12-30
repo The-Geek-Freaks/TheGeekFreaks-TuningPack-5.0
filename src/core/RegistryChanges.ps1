@@ -1,5 +1,18 @@
 ﻿#Requires -Version 5.1
 # Only static, fully understood value writes use this path. Never evaluate text to infer a target.
+function Get-TGFRollbackText {
+ param([string]$Text)
+ if(('TgfLanguage' -as [type]) -and [TgfLanguage]::English){return [TgfLanguage]::Text($Text)}
+ return $Text
+}
+
+function Get-TGFRollbackCleanupLine {
+ param([string]$Id,$Result)
+ if(!$Result -or !$Result.CleanupPending){return}
+ $message=if($Result.Warning){[string]$Result.Warning}else{Get-TGFRollbackText 'Rücknahme bestätigt, aber Sicherung konnte nicht entfernt werden. Sicherung vor erneutem Versuch prüfen.'}
+ return ($Id+' · '+$message)
+}
+
 function Invoke-TGFSerialized {
     param([scriptblock]$Operation)
     $sid = [Security.Principal.WindowsIdentity]::GetCurrent().User.Value
@@ -151,6 +164,49 @@ function ConvertTo-TGFRegistrySnapshot {
     return $Saved
 }
 
+# User-selected values vary between applies, so their most recent verified
+# TGF target is recorded separately from the immutable original snapshot.
+function Get-TGFUserRegistryTargetPath {
+ param([string]$Id)
+ $dir=Join-Path $script:Config.BackupPath 'user-targets'
+ if(Test-Path -LiteralPath $dir){$d=Get-Item -LiteralPath $dir -Force -ErrorAction Stop;if(!$d.PSIsContainer -or ($d.Attributes -band [IO.FileAttributes]::ReparsePoint)){throw (Get-TGFRollbackText 'Ungültiger Zielwertordner.')}}
+ return (Join-Path $dir ($Id+'.clixml'))
+}
+function Read-TGFUserRegistryTarget {
+ param([string]$Id,[array]$Plan)
+ $path=Get-TGFUserRegistryTargetPath $Id
+ if(!(Test-Path -LiteralPath $path)){return $null}
+ $f=Get-Item -LiteralPath $path -Force -ErrorAction Stop
+ if($f.PSIsContainer -or $f.Length -gt 65536 -or ($f.Attributes -band [IO.FileAttributes]::ReparsePoint)){throw (Get-TGFRollbackText 'Ungültige Zielwertsicherung.')}
+ $rows=@(Import-Clixml -LiteralPath $path -ErrorAction Stop)
+ if($rows.Count -ne $Plan.Count){throw (Get-TGFRollbackText 'Zielwertsicherung unvollständig.')}
+ for($i=0;$i -lt $rows.Count;$i++){
+  if($rows[$i].Path -ine $Plan[$i].Path -or $rows[$i].Name -ine $Plan[$i].Name -or $rows[$i].Exists -isnot [bool] -or ($rows[$i].Exists -and ($rows[$i].Kind -cnotin @('String','DWord') -or $null -eq $rows[$i].Value))){throw (Get-TGFRollbackText 'Zielwertsicherung passt nicht zur Einstellung.')}
+ }
+ return ,$rows
+}
+function Write-TGFUserRegistryTarget {
+ param([string]$Id,[array]$Plan,[array]$Previous)
+ $path=Get-TGFUserRegistryTargetPath $Id;$dir=Split-Path -Parent $path
+ [void][IO.Directory]::CreateDirectory($dir);$null=Get-TGFUserRegistryTargetPath $Id
+ $observed=Read-TGFUserRegistryTarget -Id $Id -Plan $Plan
+ if(($null -eq $Previous) -ne ($null -eq $observed)){throw (Get-TGFRollbackText 'Zielwertsicherung wurde zwischenzeitlich geändert.')}
+ if($null -ne $Previous){for($i=0;$i -lt $Plan.Count;$i++){if(!(Test-TGFRegistryEqual $observed[$i] $Previous[$i])){throw (Get-TGFRollbackText 'Zielwertsicherung wurde zwischenzeitlich geändert.')}}}
+ $tmp=Join-Path $dir ($Id+'.'+[guid]::NewGuid().ToString('N')+'.tmp');$created=$false
+ try{
+  $Plan | Export-Clixml -LiteralPath $tmp -Depth 5 -NoClobber -ErrorAction Stop
+  $created=$true
+  $latest=Read-TGFUserRegistryTarget -Id $Id -Plan $Plan
+  if(($null -eq $Previous) -ne ($null -eq $latest)){throw (Get-TGFRollbackText 'Zielwertsicherung wurde zwischenzeitlich geändert.')}
+  if($null -ne $Previous){for($i=0;$i -lt $Plan.Count;$i++){if(!(Test-TGFRegistryEqual $latest[$i] $Previous[$i])){throw (Get-TGFRollbackText 'Zielwertsicherung wurde zwischenzeitlich geändert.')}}}
+  if($null -eq $Previous){[IO.File]::Move($tmp,$path)}else{[IO.File]::Replace($tmp,$path,[System.Management.Automation.Language.NullString]::Value)}
+ }finally{if($created -and [IO.File]::Exists($tmp)){[IO.File]::Delete($tmp)}}
+}
+function Remove-TGFUserRegistryTarget {
+ param([string]$Id)
+ $path=Get-TGFUserRegistryTargetPath $Id
+ if(Test-Path -LiteralPath $path){Remove-Item -LiteralPath $path -ErrorAction Stop}
+}
 function Invoke-TGFRegistryChangeCore {
     param([ValidatePattern('^[A-Za-z0-9_-]+$')][string]$Id, [array]$Plan, [switch]$Undo, [switch]$KeepSnapshot)
     if (-not $Plan.Count) { throw 'Empty registry change' }
@@ -171,6 +227,8 @@ function Invoke-TGFRegistryChangeCore {
     }
     $before = @(foreach ($target in $Plan) { Read-TGFRegistryValue $target })
     $exists = Test-Path -LiteralPath $file
+    $userTarget = if($Id -like 'TGF-USER-*'){Read-TGFUserRegistryTarget -Id $Id -Plan $Plan}else{$null}
+    if(!$exists -and $userTarget){throw (Get-TGFRollbackText 'Zielwertsicherung ohne Ursprungssicherung. Keine Änderung.')}
     if ($exists) {
         $saved = @(Import-Clixml -LiteralPath $file -ErrorAction Stop)
         $saved=@(ConvertTo-TGFRegistrySnapshot -Id $Id -Plan $Plan -Saved $saved)
@@ -178,6 +236,10 @@ function Invoke-TGFRegistryChangeCore {
         for ($i = 0; $i -lt $Plan.Count; $i++) {
             if ($saved[$i].Path -ne $Plan[$i].Path -or $saved[$i].Name -ne $Plan[$i].Name) {
                 throw "Snapshot target mismatch for $Id"
+            }
+            if ($Id -like 'TGF-USER-*' -and -not (Test-TGFRegistryEqual $before[$i] $saved[$i])) {
+                if ($Undo -and !$userTarget) { throw (Get-TGFRollbackText 'Rücknahme gesperrt: Der zuletzt von TGF gesetzte Wert ist nicht belegt. Aktueller Wert und Sicherung bleiben erhalten. Du kannst einen Wert bewusst anwenden, um einen neuen TGF-Zielnachweis anzulegen; die ursprüngliche Sicherung bleibt erhalten.') }
+                if ($userTarget -and -not (Test-TGFRegistryEqual $before[$i] $userTarget[$i])) { throw (Get-TGFRollbackText 'Konflikt: Der aktuelle Wert wurde nach der TGF-Änderung verändert. Nichts überschrieben; Sicherung bleibt erhalten.') }
             }
             if ($Undo -and $Id -notlike 'TGF-USER-*' -and
                 -not (Test-TGFRegistryEqual $before[$i] $Plan[$i]) -and
@@ -199,6 +261,7 @@ function Invoke-TGFRegistryChangeCore {
     try {
         for ($i=0;$i -lt $changes.Count;$i++) { Write-TGFRegistryValue $changes[$i] $before[$i] }
         if (-not (Test-TGFRegistryPlan $changes)) { throw "Registry readback failed for $Id" }
+        if (!$Undo -and $Id -like 'TGF-USER-*') { Write-TGFUserRegistryTarget -Id $Id -Plan $Plan -Previous $userTarget }
     } catch {
         $failure = $_
         # Restore only this attempt's values. Never overwrite an intervening edit.
@@ -212,7 +275,12 @@ function Invoke-TGFRegistryChangeCore {
         }
         throw $failure
     }
-    if ($Undo -and -not $KeepSnapshot) { Remove-Item -LiteralPath $file -ErrorAction Stop }
+    if ($Undo -and -not $KeepSnapshot) {
+        try {
+            if($Id -like 'TGF-USER-*'){Remove-TGFUserRegistryTarget -Id $Id}
+            Remove-Item -LiteralPath $file -ErrorAction Stop
+        } catch { throw (Get-TGFRollbackText 'Wert wiederhergestellt, aber Sicherung konnte nicht vollständig entfernt werden. Vor erneutem Versuch den Zustand prüfen.') }
+    }
 }
 
 function Invoke-TGFRegistryChange {

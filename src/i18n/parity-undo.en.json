@@ -1,0 +1,17 @@
+﻿{
+  "Ursprüngliche Editor-Richtlinie wiederhergestellt und geprüft.": "Original Notepad policy restored and verified.",
+  "Eine vorhandene Editor-Richtlinie bleibt erhalten.": "An existing Notepad policy is preserved.",
+  "Zustand extern geändert; Sicherung bleibt erhalten.": "State changed externally; the backup is retained.",
+  "Eigene Sicherung vorhanden.": "A TGF backup is present.",
+  "Bereits deaktiviert; kein Ausgangszustand gesichert.": "Already disabled; no original state was saved.",
+  "Ausgangszustand wird vor der Änderung gesichert.": "The original state will be backed up before the change.",
+  "TGF-Sicherung vorhanden. Vor der Rücknahme prüft TGF den aktuellen Wert.": "A TGF backup is present. TGF checks the current value before undoing.",
+  "Ziel: DisableAIFeatures=1.": "Target: DisableAIFeatures=1.",
+  "Editor-KI-Richtlinie für alle Konten. Windows 11 ab 22H2 und Editorversion 11.2503.16.0 oder neuer erforderlich.": "Notepad AI policy applies to all accounts. Windows 11 22H2 or later and Notepad 11.2503.16.0 or later are required.",
+  "Sicherung oder vorhandene Editor-Richtlinie verhindert die Änderung.": "A backup or existing Notepad policy prevents the change.",
+  "Keine passende Editor-Richtliniensicherung vorhanden.": "No matching Notepad policy backup is available.",
+  "Der TGF-Energieplan wurde seit seiner Erstellung geändert. Kein Plan wird gelöscht. Einstellungen in Windows-Energieoptionen prüfen und bei Bedarf selbst sichern.": "The TGF power plan has changed since it was created. No plan will be deleted. Review its settings in Windows Power Options and back them up if needed.",
+  "Der TGF-Energieplan wurde zwischenzeitlich geändert. Kein Plan wird gelöscht.": "The TGF power plan changed in the meantime. No plan will be deleted.",
+  "Für diesen älteren TGF-Plan fehlt der ursprüngliche Prüfwert. Kein Plan wird gelöscht. Den zuvor aktiven Plan über Windows-Energieoptionen auswählen und den TGF-Plan dort nach eigener Prüfung verwalten.": "This older TGF plan has no original fingerprint. No plan will be deleted. Select the previously active plan in Windows Power Options and review the TGF plan there before managing it.",
+  "Für den älteren TGF-Plan fehlt der ursprüngliche Prüfwert. Kein Plan wird gelöscht. Den zuvor aktiven Plan über Windows-Energieoptionen auswählen und den TGF-Plan dort nach eigener Prüfung verwalten.": "The older TGF plan has no original fingerprint. No plan will be deleted. Select the previously active plan in Windows Power Options and review the TGF plan there before managing it."
+}

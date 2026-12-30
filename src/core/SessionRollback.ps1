@@ -1,5 +1,10 @@
 ﻿#Requires -Version 5.1
 # Derive only the latest explicit batch from successful journal actions.
+function Get-TGFSessionRollbackText {
+    param([string]$Text)
+    if(('TgfLanguage' -as [type]) -and [TgfLanguage]::English){return [TgfLanguage]::Text($Text)}
+    return $Text
+}
 function ConvertFrom-TGFSessionJournal {
     param([string[]]$Lines)
     $result = @{ Success=$false; SessionId=$null; Ids=@(); Timestamp=$null; Count=0; Error=$null }
@@ -9,14 +14,14 @@ function ConvertFrom-TGFSessionJournal {
         $lineNumber++
         if ([string]::IsNullOrWhiteSpace($line)) { continue }
         try { $item = $line | ConvertFrom-Json -ErrorAction Stop }
-        catch { $result.Error="Journal line $lineNumber is invalid; session cannot be determined."; return $result }
+        catch { $result.Error=((Get-TGFSessionRollbackText 'Journalzeile {0} ist ungültig; Sitzung kann nicht bestimmt werden.') -f $lineNumber); return $result }
         if ($null -eq $item -or $item.Success -isnot [bool] -or $item.Action -isnot [string] -or
             $item.TweakId -isnot [string] -or [string]::IsNullOrWhiteSpace($item.TweakId)) {
-            $result.Error="Journal line $lineNumber has incomplete action data; session cannot be determined."
+            $result.Error=((Get-TGFSessionRollbackText 'Journalzeile {0} enthält unvollständige Aktionsdaten; Sitzung kann nicht bestimmt werden.') -f $lineNumber)
             return $result
         }
         if (($null -ne $item.SessionId -and $item.SessionId -isnot [string]) -or $item.Action -notin @('Apply','Undo','Probe')) {
-            $result.Error="Journal line $lineNumber has an unsupported action or session identifier."; return $result
+            $result.Error=((Get-TGFSessionRollbackText 'Journalzeile {0} enthält eine nicht unterstützte Aktion oder Sitzungskennung.') -f $lineNumber); return $result
         }
         $entries.Add($item)
     }

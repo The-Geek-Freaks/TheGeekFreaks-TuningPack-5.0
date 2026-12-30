@@ -23,6 +23,8 @@ function Assert-TGFWriteAccess {}
 function Test-Path {param($LiteralPath) $false}
 function New-Item {param($ItemType,$Path,[switch]$Force,$ErrorAction)}
 function Invoke-TGFRegistryChange {param($Id,$Plan,[switch]$Undo) $script:calls++}
+function Invoke-TGFSerialized {param([scriptblock]$Operation) & $Operation}
+function Invoke-TGFRegistryChangeCore {param($Id,$Plan,[switch]$Undo) $script:calls++}
 function Get-TGFParityRecallState {$script:recall}
 function Get-TGFParityFabricState {$script:fabric}
 function Save-TGFParityAIBackup {param($Option,$Original) $script:aiBackup=@{Option=$Option;Original=$Original}}
@@ -57,6 +59,31 @@ if(-not (Invoke-TGFParitySoftware -Key WPFOOSUbutton -Action Apply -Option downl
 $before=$script:calls
 if(-not (Invoke-TGFParitySoftware -Key WPFTweaksWindowsAI -Action Preview -Option notepad).Success -or $script:calls -ne $before){throw 'Editor-Vorschau fehlerhaft'}
 if(-not (Invoke-TGFParitySoftware -Key WPFTweaksWindowsAI -Action Apply -Option notepad -Confirmed).Success -or $script:calls -ne ($before+1)){throw 'Editor-Regel fehlerhaft'}
+& {
+ $script:npState=@{Exists=$true;Kind='DWord';Value=0};$script:npBackup=$false;$script:npWrites=0
+ function Read-TGFRegistryValue {param($Target) $script:npState.Clone()}
+ function Test-Path {param($LiteralPath) $script:npBackup}
+ function Invoke-TGFRegistryChangeCore {param($Id,$Plan,[switch]$Undo)
+  if($Undo){if(!$script:npBackup -or $script:npState.Value -ne 1){throw 'External conflict'};$script:npState=@{Exists=$false};$script:npBackup=$false}
+  else{if($script:npBackup -or $script:npState.Exists){throw 'Existing value'};$script:npState=@{Exists=$true;Kind='DWord';Value=1};$script:npBackup=$true}
+  $script:npWrites++
+ }
+ $p=Invoke-TGFParitySoftware -Key WPFTweaksWindowsAI -Action Preview -Option notepad
+ if(!$p.Success -or $p.CanApply -or $p.HasBackup){throw 'Existing Notepad policy not blocked'}
+ $p=Invoke-TGFParitySoftware -Key WPFTweaksWindowsAI -Action Apply -Option notepad -Confirmed
+ if($p.Success -or $script:npWrites -or $script:npState.Value -ne 0){throw 'Existing Notepad policy overwritten'}
+ $script:npState=@{Exists=$false}
+ $p=Invoke-TGFParitySoftware -Key WPFTweaksWindowsAI -Action Apply -Option notepad -Confirmed
+ if(!$p.Success -or !$script:npBackup -or $script:npWrites -ne 1){throw 'Notepad apply failed'}
+ $p=Invoke-TGFParitySoftware -Key WPFTweaksWindowsAI -Action Preview -Option notepad
+ if(!$p.HasBackup -or $p.CanApply){throw 'Notepad backup not visible'}
+ $script:npState.Value=9
+ $p=Invoke-TGFParitySoftware -Key WPFTweaksWindowsAI -Action Undo -Option notepad -Confirmed
+ if($p.Success -or !$script:npBackup -or $script:npState.Value -ne 9){throw 'Notepad foreign change overwritten'}
+ $script:npState.Value=1
+ $p=Invoke-TGFParitySoftware -Key WPFTweaksWindowsAI -Action Undo -Option notepad -Confirmed
+ if(!$p.Success -or $script:npBackup -or $script:npState.Exists){throw 'Notepad undo failed'}
+}
 foreach($key in 'WPFTweaksWidget','WPFTweaksRemoveOneDrive'){
  $before=$script:calls
  if(-not (Invoke-TGFParitySoftware -Key $key -Option policy -Action Preview).Success -or $script:calls -ne $before){throw 'Richtlinienvorschau mutierte'}
@@ -78,6 +105,19 @@ $script:fabric='Manual'
 if((Invoke-TGFParitySoftware -Key WPFTweaksWindowsAI -Action Undo -Option fabric -Confirmed).Success -or -not $script:aiBackup){throw 'Fremder Starttyp überschrieben'}
 $script:fabric='Disabled'
 if(-not (Invoke-TGFParitySoftware -Key WPFTweaksWindowsAI -Action Undo -Option fabric -Confirmed).Success -or $script:fabric -ne 'Auto'){throw 'Dienst-Rücknahme fehlgeschlagen'}
+& {
+ function Test-Path {param($LiteralPath,$PathType) [bool]$script:aiBackup}
+ $script:fabric='Auto';$script:aiBackup=$null
+ $p=Invoke-TGFParitySoftware -Key WPFTweaksWindowsAI -Action Preview -Option fabric
+ if(!$p.Success -or !$p.CanApply -or $p.HasBackup){throw 'Initial KI service preview wrong'}
+ $script:aiBackup=@{Option='fabric';Original='Auto'};$script:fabric='Disabled'
+ $p=Invoke-TGFParitySoftware -Key WPFTweaksWindowsAI -Action Preview -Option fabric
+ if(!$p.Success -or $p.CanApply -or !$p.HasBackup){throw 'KI service backup not shown'}
+ $script:fabric='Manual'
+ $p=Invoke-TGFParitySoftware -Key WPFTweaksWindowsAI -Action Preview -Option fabric
+ if(!$p.Success -or $p.HasBackup -or $p.CanApply -or $p.Message -notmatch 'extern geändert'){throw 'KI service conflict not shown'}
+ $script:aiBackup=$null
+}
 $before=$script:calls
 if((Invoke-TGFParitySoftware -Key WPFOOSUbutton -Action Apply -Option 'unsigned.exe' -Confirmed).Success -or $script:calls -ne $before){throw 'Fremde Datei gestartet'}
 if((Invoke-TGFParitySoftware -Key WPFTweaksWidget -Action Undo -Confirmed).Success){throw 'Rücknahme behauptet'}

@@ -31,6 +31,7 @@ function Invoke-TGFOnlineTransport {
  param($Method,$Path,$Body)
  if($Method -eq 'POST' -and $Path -eq '/share'){return [pscustomobject]@{ok=$true;id=(Get-TGFOnlineSha256Hex ('tgf5-id:'+$Body.deleteHash)).Substring(0,32)}}
  if($Method -eq 'POST' -and $Path -eq '/remove'){return [pscustomobject]@{ok=$true}}
+ if($Path -like '/boards/profile*' -and [bool][AppDomain]::CurrentDomain.GetData('TGF.Test.SimulateOffline')){throw (Get-TGFOnlineFailure ([Net.WebException]::new('timeout',[Net.WebExceptionStatus]::Timeout)))}
  if($Method -ne 'GET' -or $Path -notmatch '^/boards/(system|cpu|dns|profile)\?period=(week|month|all)&limit=100$'){throw 'Unerwartete Netzwerkanfrage im Test'}
  $kind=$Matches[1];$shared=($kind -in 'cpu','profile')
  $row=[pscustomobject][ordered]@{
@@ -132,7 +133,27 @@ $injection=@'
    }
    if($check.Step -eq 12 -and !$s.Worker){
     if(!$u.Open.IsEnabled -or $u.Result.Text -notmatch 'TGF-FPS-001'){throw 'Profilprüfung fehlgeschlagen'}
-    $global:hubTest='PASS actual HubWorkflow, mock transport, all 4 lists, profiles, publication and removal'
+    [AppDomain]::CurrentDomain.SetData('TGF.Test.SimulateOffline',$true)
+    $u.Load.RaiseEvent([Windows.RoutedEventArgs]::new($click));$check.Step=13;return
+   }
+   if($check.Step -eq 13 -and !$s.Worker){
+    [AppDomain]::CurrentDomain.SetData('TGF.Test.SimulateOffline',$false)
+    if(!$s.Stale -or $u.Rows.Items.Count -ne 1 -or $u.Count.Text -notmatch 'Offline' -or $u.Result.Text -notmatch 'nicht erreichbar'){throw "Stale list mislabeled: $($u.Result.Text)"}
+    $u.Rows.SelectedIndex=0
+    if($u.Compare.IsEnabled -or $u.Open.IsEnabled -or $u.ProfileReview.IsEnabled -or $u.Save.IsEnabled){throw 'Stale list permitted profile import'}
+    $u.Load.RaiseEvent([Windows.RoutedEventArgs]::new($click));$check.Step=14;return
+   }
+   if($check.Step -eq 14 -and !$s.Worker){
+    if($s.Stale -or $u.Rows.Items.Count -ne 1 -or $u.Count.Text -match 'Offline'){throw 'Refreshing did not clear the stale flag'}
+    $s.Path='C:\Mock\profile.json';& $s.SetButtons
+    if(!$u.Local.IsEnabled){throw 'Local review unavailable'}
+    $u.Local.RaiseEvent([Windows.RoutedEventArgs]::new($click));$check.Step=15;return
+   }
+   if($check.Step -eq 15 -and !$s.Worker){
+    if(!$s.Row.LocalFile -or !$u.Open.IsEnabled -or !$u.Save.IsEnabled -or $u.Submit.IsEnabled -or $u.Result.Text -notmatch 'Nur lokal geprüft'){throw "Offline review failed: $($u.Result.Text)"}
+    $u.Period.SelectedIndex=0
+    if($s.Row -or $s.Ticket -or $s.LoadedAt -or $s.Rows.Count){throw 'State leaked across periods'}
+    $global:hubTest='PASS actual HubWorkflow, mock transport, all 4 lists, profiles, publication, removal, stale list and local review'
     $test.Stop();$w.Close()
    }
   }catch{$global:hubTest='FAIL '+$_.Exception.Message;$test.Stop();if(!$s.Worker){$w.Close()}}

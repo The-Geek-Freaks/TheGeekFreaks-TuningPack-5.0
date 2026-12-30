@@ -138,6 +138,8 @@ function Remove-TGFParityUltimatePlan {
  $state=Get-TGFUltimateState
  $rx='^(?i)[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$'
  if(-not $state -or $state.CreatedGuid -notmatch $rx -or $state.PreviousGuid -notmatch $rx -or $state.CreatedGuid -ieq $state.PreviousGuid){throw 'TGF-Plansicherung ist unvollständig.'}
+ if($state.CreatedHash -cnotmatch '^[A-F0-9]{64}$'){throw 'Für diesen älteren TGF-Plan fehlt der ursprüngliche Prüfwert. Kein Plan wird gelöscht. Den zuvor aktiven Plan über Windows-Energieoptionen auswählen und den TGF-Plan dort nach eigener Prüfung verwalten.'}
+ if((Get-TGFUltimatePlanHash -Guid $state.CreatedGuid) -cne $state.CreatedHash){throw 'Der TGF-Energieplan wurde seit seiner Erstellung geändert. Kein Plan wird gelöscht. Einstellungen in Windows-Energieoptionen prüfen und bei Bedarf selbst sichern.'}
  $active=Get-TGFActivePowerGuid
  if($active -notin @($state.CreatedGuid,$state.PreviousGuid)){throw 'Ein anderer Energieplan ist aktiv. Keine Änderung.'}
  $before=(Invoke-TGFPowerCfg @('/list') |Out-String)
@@ -145,6 +147,7 @@ function Remove-TGFParityUltimatePlan {
  if($guids -notcontains $state.CreatedGuid.ToLowerInvariant() -or $guids -notcontains $state.PreviousGuid.ToLowerInvariant()){throw 'Gesicherte Energiepläne sind nicht eindeutig vorhanden.'}
  if($active -eq $state.CreatedGuid){Undo-TGFUltimatePlan}
  if((Get-TGFActivePowerGuid) -ne $state.PreviousGuid){throw 'Rückwechsel nicht bestätigt. Kein Plan gelöscht.'}
+ if((Get-TGFUltimatePlanHash -Guid $state.CreatedGuid) -cne $state.CreatedHash){throw 'Der TGF-Energieplan wurde zwischenzeitlich geändert. Kein Plan wird gelöscht.'}
  $null=Invoke-TGFPowerCfg @('/delete',[string]$state.CreatedGuid)
  $after=(Invoke-TGFPowerCfg @('/list') |Out-String)
  $remaining=@([regex]::Matches($after,'(?i)(?<![a-f0-9-])[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}(?![a-f0-9-])')|ForEach-Object {$_.Value.ToLowerInvariant()})
@@ -558,7 +561,12 @@ function Invoke-TGFParitySystem {
      $preview=New-TGFParityPowerResetPreview
      return [pscustomobject]@{Success=$true;Message=$preview.Message;Changed=$false;PreviewToken=$preview.Token}
     }
-    $message="Aktiver Energieplan: $(Get-TGFActivePowerGuid). $($d.Description)"
+    $currentPlan=Get-TGFActivePowerGuid;$planState=Get-TGFUltimateState
+    if(!$planState -or $planState.CreatedHash -cnotmatch '^[A-F0-9]{64}$'){
+     return [pscustomobject]@{Success=$true;CanApply=$false;HasBackup=$false;Changed=$false;Message="Aktiver Energieplan: $currentPlan. Für den älteren TGF-Plan fehlt der ursprüngliche Prüfwert. Kein Plan wird gelöscht. Den zuvor aktiven Plan über Windows-Energieoptionen auswählen und den TGF-Plan dort nach eigener Prüfung verwalten."}
+    }
+    if((Get-TGFUltimatePlanHash -Guid $planState.CreatedGuid) -cne $planState.CreatedHash){return [pscustomobject]@{Success=$true;CanApply=$false;HasBackup=$false;Changed=$false;Message='Der TGF-Energieplan wurde seit seiner Erstellung geändert. Kein Plan wird gelöscht. Einstellungen in Windows-Energieoptionen prüfen und bei Bedarf selbst sichern.'}}
+    $message="Aktiver Energieplan: $currentPlan. TGF-Plan stimmt mit dem gespeicherten Prüfwert überein. $($d.Description)"
    }
    'WPFAddUltPerf' {$message="Aktiver Energieplan: $(Get-TGFActivePowerGuid). $($d.Description)"}
    'WPFTweaksDeleteTempFiles' {

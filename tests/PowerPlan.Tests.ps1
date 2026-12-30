@@ -15,12 +15,13 @@ function Invoke-TGFPowerCfg {
     switch ($Arguments[0]) {
         '/getactivescheme' { return "Energieschema-GUID: $script:active (Plan)" }
         '/duplicatescheme' { $script:duplicates++; return "Energieschema-GUID: $script:created (Plan)" }
+        '/qh' { return @("Power Scheme GUID: $($Arguments[1]) (Plan)",'Current AC Power Setting Index: 0x00000001') }
         '/setactive' { $script:active = $Arguments[1]; return }
         default { throw 'Unexpected command' }
     }
 }
 Set-TGFUltimatePlan
-if (-not (Test-TGFUltimatePlan) -or $script:state.PreviousGuid -ne $script:previous) { throw 'Activation or previous state failed' }
+if (-not (Test-TGFUltimatePlan) -or $script:state.PreviousGuid -ne $script:previous -or $script:state.CreatedHash -cnotmatch '^[A-F0-9]{64}$') { throw 'Activation, previous state or created plan fingerprint failed' }
 Set-TGFUltimatePlan
 if ($script:duplicates -ne 1) { throw 'Repeated application duplicated the scheme' }
 Undo-TGFUltimatePlan

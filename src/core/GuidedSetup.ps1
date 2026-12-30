@@ -160,16 +160,17 @@ function Invoke-TGFGuideChange {
         $digest=Get-TGFGuideDigest $Profile $Sid $UndoSession $selection
         if($Hash -cne $digest){throw 'Die Einstellungen haben sich geändert. Bitte eine neue Vorschau erstellen.'}
         $TGFChangeSession="Guide.$Profile.$([guid]::NewGuid().ToString('N'))"
-        $done=0;$attempted=0
+        $done=0;$attempted=0;$cleanupPending=@()
         try{
             foreach($row in $selection){
                 if((Get-TGFGuideFingerprint $row.Tweak -Undo:([bool]$UndoSession)) -cne $row.Fingerprint){throw 'Zwischenzeitliche Änderung erkannt.'}
                 $attempted++
                 $change=if($UndoSession){Invoke-TGFUndo $row.Tweak}else{Invoke-TGFApply $row.Tweak}
                 if(!$change.Success){throw "$($row.Title) konnte nicht geändert werden. $($change.Error)"}
+                if($change.CleanupPending){$cleanupPending+=@([string]$row.Id)}
                 $done++
             }
-            [pscustomobject]@{Success=$true;Code=0;Count=$done;Session=$TGFChangeSession}
+            [pscustomobject]@{Success=$true;Code=$(if($cleanupPending.Count){8}else{0});Count=$done;Session=$TGFChangeSession;CleanupPending=@($cleanupPending)}
         }catch{
             $problem=$_.Exception.Message
             if(!$UndoSession){

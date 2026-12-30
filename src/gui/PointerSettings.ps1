@@ -30,7 +30,7 @@ function Show-TGFPointerSettings {
             $action=if($undo){'Ursprünglichen Wert wiederherstellen'}else{"Wert $([int]$ui.Value.Value) speichern"}
             if($english){$action=if($undo){'Restore the original value'}else{"Save the value $([int]$ui.Value.Value)"}}
             if([Windows.MessageBox]::Show("$($item.Label)`n$action?",$(if($english){'Review setting'}else{'Einstellung prüfen'}),'YesNo','Question','No') -ne 'Yes'){return}
-            try{$result=Set-TGFPointerSetting -Id $item.Id -Value ([int]$ui.Value.Value) -Undo:$undo;$ui.Status.Text=$result.Message;$current=Get-TGFPointerCurrent $item.Id;$ui.Current.Text=if($current.Exists){"Aktuell gespeichert: $($current.Value)"}else{'Aktuell gespeichert: Windows-Standard'}}catch{$ui.Status.Text="Fehler: $_"}
+            try{$result=Set-TGFPointerSetting -Id $item.Id -Value ([int]$ui.Value.Value) -Undo:$undo;$ui.Status.Text=$result.Message;$current=Get-TGFPointerCurrent $item.Id;$ui.Current.Text=if($current.Exists){"Aktuell gespeichert: $($current.Value)"}else{'Aktuell gespeichert: Windows-Standard'}}catch{$ui.Status.Text=$(if($english){'Error: '}else{'Fehler: '})+$_.Exception.Message}
         }.GetNewClosure())
     }
     if($SelfTest){try{if($items.Count -ne 8){throw 'Einstellungen fehlen'};$ui.Value.Minimum=0;$ui.Value.Maximum=31;$ui.Value.Value=12;if($ui.Number.Text -ne 'Neuer Wert: 12'){throw 'Schieberegler funktioniert nicht'};return @{Success=$true;Count=$items.Count}}finally{$window.Close()}}

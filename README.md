@@ -49,7 +49,7 @@ Bei einem instabilen PC ist der **Stabilitätscheck** ein guter Ausgangspunkt. L
 
 ## Was drin ist
 
-**52 registrierte Module · 51 Hauptkarten · 27 Profile · 1.694 Katalogkennungen · 31 DNS-Profile · 25 Adapterprofile**
+**53 registrierte Module · 52 Hauptkarten · 27 Profile · 1.694 Katalogkennungen · 31 DNS-Profile · 25 Adapterprofile**
 
 Das zusätzlich registrierte Modul GameTrials mit der Einzelansicht für Cyberpunk 2077 findest du im Gaming-Center. Hardware, Windows-Version und Treiber entscheiden, welche Aktionen bei dir verfügbar sind.
 
@@ -117,7 +117,11 @@ Für die Auswertung einzelner DPC- und ISR-Ereignisse kannst du unter **DPC & In
 
 ![Toplisten und Profile in TGF Tuning Pack 5.0](docs/toplisten-5.png)
 
-Die Toplisten und Profilansichten bündeln Bereiche für **System**, **CPU**, **DNS** und **Profile**. Bewertete Plätze 1 bis 3 in System, CPU und DNS tragen Gold, Silber und Bronze; Profil-Listen und eigene Einträge erhalten keine Platzierungsmedaille. Du entscheidest, wann du eine Liste lädst. Um ein Profil zu übernehmen, wähle einen Eintrag mit freigegebenen Tweaks und klicke **Profil prüfen**. Öffne anschließend die Auswahl im Katalog oder speichere sie als JSON. Die Anwendung prüft die Kennungen lokal. Die Veröffentlichung eigener Daten verlangt eine Vorschau und Bestätigung. Die Anzeige hängt vom verfügbaren Dienst und den jeweiligen Freigaben ab. Der lokale Vergleich von Messberichten kann freiwillig geteilte Dateien unabhängig davon auswerten.
+Wähle **System**, **CPU**, **DNS** oder **Profile** und lade den gewünschten Zeitraum. Bei den Messwerten markieren Gold, Silber und Bronze die ersten drei Plätze. Die Profilgalerie zeigt neue Profile zuerst.
+
+- **Profil eines anderen Nutzers übernehmen** – Eintrag mit freigegebenen Tweaks auswählen, **Profil prüfen** anklicken und die Auswahl im Katalog öffnen oder als JSON speichern. Unbekannte oder gesperrte IDs blockieren die Übernahme. Die Vorschau wendet nichts an.
+- **Ohne Internet** – unter **Profile** eine lokale JSON-Datei auswählen und **Lokal prüfen** anklicken. Zum Weitergeben kannst du eine neue Datei mit Profilname, Formatversion und geprüften Tweak-IDs speichern. Dabei wird nichts veröffentlicht.
+- **Verbindung unterbrochen** – die zuletzt geladene Liste desselben Zeitraums bleibt im offenen Fenster mit Uhrzeit als veraltet markiert. Für einen Import musst du sie aktualisieren. TGF wiederholt Veröffentlichungen und Löschungen nie automatisch. Prüfe bei unklarem Ausgang **Meine Einträge**.
 
 ## Voraussetzungen
 
@@ -150,6 +154,10 @@ Auf Windows 10 Pro, Windows 11 Pro und Windows 11 Enterprise LTSC haben wir alle
 - [Quellencheck](docs/Quellencheck.md) – Einordnung recherchierter Einstellungen
 - [WinUtil-Vergleich](docs/WinUtil-Vergleich.md) – Funktionsvergleich und Unterschiede
 - [Änderungen](CHANGELOG.md) · [Lizenz](LICENSE)
+
+## Code signing policy
+
+[Build, Signatur und Prüfschritte](docs/SignPath.md). Eine lokale Testsignatur bestätigt keine öffentlich verifizierte Herausgeberidentität. Eine SignPath-Freigabe steht aus.
 
 ## Entwicklung
 

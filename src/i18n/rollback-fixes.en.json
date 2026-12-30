@@ -1,0 +1,21 @@
+{
+  "Ungültiger Zielwertordner.": "Invalid target-value folder.",
+  "Ungültige Zielwertsicherung.": "Invalid target-value backup.",
+  "Zielwertsicherung unvollständig.": "Target-value backup is incomplete.",
+  "Zielwertsicherung passt nicht zur Einstellung.": "Target-value backup does not match the setting.",
+  "Zielwertsicherung wurde zwischenzeitlich geändert.": "The target-value backup has changed.",
+  "Zielwertsicherung ohne Ursprungssicherung. Keine Änderung.": "Target-value backup exists without an original backup. Nothing changed.",
+  "Konflikt: Der aktuelle Wert wurde nach der TGF-Änderung verändert. Nichts überschrieben; Sicherung bleibt erhalten.": "Conflict: the current value changed after TGF applied it. Nothing was overwritten; the backup remains available.",
+  "Rücknahme bestätigt, aber Sicherung konnte nicht entfernt werden. Sicherung vor erneutem Versuch prüfen.": "Undo was confirmed, but the backup could not be removed. Check the backup before retrying.",
+  "Journal line {0} is invalid; active tweaks cannot be determined.": "Journal line {0} is invalid; active tweaks cannot be determined.",
+  "Journal line {0} has incomplete action data; active tweaks cannot be determined.": "Journal line {0} has incomplete action data; active tweaks cannot be determined.",
+  "Wert wiederhergestellt, aber Sicherung konnte nicht vollständig entfernt werden. Vor erneutem Versuch den Zustand prüfen.": "The value was restored, but the backup could not be fully removed. Check the state before retrying.",
+  "Journalzeile {0} ist ungültig; aktive Tweaks können nicht bestimmt werden.": "Journal line {0} is invalid; active tweaks cannot be determined.",
+  "Journalzeile {0} enthält unvollständige Aktionsdaten; aktive Tweaks können nicht bestimmt werden.": "Journal line {0} has incomplete action data; active tweaks cannot be determined.",
+  "Journalzeile {0} ist ungültig; Sitzung kann nicht bestimmt werden.": "Journal line {0} is invalid; the session cannot be determined.",
+  "Journalzeile {0} enthält unvollständige Aktionsdaten; Sitzung kann nicht bestimmt werden.": "Journal line {0} has incomplete action data; the session cannot be determined.",
+  "Journalzeile {0} enthält eine nicht unterstützte Aktion oder Sitzungskennung.": "Journal line {0} contains an unsupported action or session identifier.",
+  "Rücknahme gesperrt: Der zuletzt von TGF gesetzte Wert ist nicht belegt. Aktueller Wert und Sicherung bleiben erhalten. Du kannst einen Wert bewusst anwenden, um einen neuen TGF-Zielnachweis anzulegen; die ursprüngliche Sicherung bleibt erhalten.": "Undo blocked: the last value set by TGF is not documented. The current value and backup remain unchanged. You can deliberately apply a value to create a new TGF target record; the original backup is retained.",
+  "Der Vorgang ist nicht vollständig abgeschlossen oder Sicherungen sind noch offen. Öffne den Tweak-Katalog und prüfe den Zustand.": "The operation did not complete fully or backups remain. Open the tweak catalog and check the state.",
+  "Die ausgewählten Schritte wurden abgeschlossen und geprüft. Mindestens eine Sicherung konnte nicht entfernt werden. Prüfe im Tweak-Katalog die offenen Sicherungen, bevor du es erneut versuchst.": "The selected steps completed and were verified. At least one backup could not be removed. Check the remaining backups in the tweak catalog before trying again."
+}

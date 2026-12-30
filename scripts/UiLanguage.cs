@@ -21,6 +21,8 @@ public static class TgfLanguage
     static string Setting { get {return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"TGF5","language.txt");} }
     static string selected=Read();
     static readonly ConditionalWeakTable<Dispatcher,DispatcherTimer> Timers=new ConditionalWeakTable<Dispatcher,DispatcherTimer>();
+    sealed class AppliedText { public string Original; public string Translation; }
+    static readonly ConditionalWeakTable<DependencyObject,Dictionary<DependencyProperty,AppliedText>> Applied=new ConditionalWeakTable<DependencyObject,Dictionary<DependencyProperty,AppliedText>>();
     static readonly Lazy<Dictionary<string,string>> strings=new Lazy<Dictionary<string,string>>(Load);
     static readonly Dictionary<string,List<KeyValuePair<Regex,string>>> templates=new Dictionary<string,List<KeyValuePair<Regex,string>>>(StringComparer.Ordinal);
     public static bool English {get{return selected=="en";}}
@@ -115,13 +117,29 @@ public static class TgfLanguage
     {
         if(BindingOperations.IsDataBound(target,prop))return;
         var old=target.GetValue(prop) as string;
+        Dictionary<DependencyProperty,AppliedText> known;
+        AppliedText previous;
+        bool tracked=Applied.TryGetValue(target,out known) && known.TryGetValue(prop,out previous);
+        if(!English){
+            if(tracked){
+                previous=known[prop];known.Remove(prop);
+                if(String.Equals(old,previous.Translation,StringComparison.Ordinal))target.SetCurrentValue(prop,previous.Original);
+            }
+            return;
+        }
+        if(tracked && String.Equals(old,known[prop].Translation,StringComparison.Ordinal))return;
+        if(tracked)known.Remove(prop);
         if(String.IsNullOrWhiteSpace(old))return;
         var text=Text(old);
-        if(text!=old)target.SetCurrentValue(prop,text);
+        if(text!=old){
+            known=Applied.GetOrCreateValue(target);
+            known[prop]=new AppliedText {Original=old,Translation=text};
+            target.SetCurrentValue(prop,text);
+        }
     }
     static void ShowText(TextBlock block)
     {
-        if(block==null || !English || block.IsMouseCaptured)return;
+        if(block==null || block.IsMouseCaptured)return;
         if(!String.IsNullOrEmpty(block.Text) && block.Text.Length>6000)return;
         // Preserve run formatting and hyperlinks. Translate individual unbound runs;
         // never flatten a TextBlock because that would destroy its inline tree.
@@ -173,7 +191,7 @@ public static class TgfLanguage
         Timers.GetValue(Dispatcher.CurrentDispatcher, d=>{
             var timer=new DispatcherTimer(DispatcherPriority.Background,d);
             timer.Interval=TimeSpan.FromMilliseconds(350);
-            timer.Tick+=delegate {if(English)Refresh();};
+            timer.Tick+=delegate {Refresh();};
             timer.Start();
             d.ShutdownStarted+=delegate {timer.Stop();};
             return timer;
@@ -181,7 +199,6 @@ public static class TgfLanguage
     }
     public static void Refresh()
     {
-        if(!English)return;
         foreach(PresentationSource source in PresentationSource.CurrentSources){
             if(!source.CheckAccess() || source.IsDisposed)continue;
             var root=source.RootVisual as FrameworkElement;
@@ -195,8 +212,10 @@ public static class TgfLanguage
         var box=node as TextBox;
         if(box!=null){
             // Only static, read-only explanatory copy. Never replace the user's input or exported data.
+            Dictionary<DependencyProperty,AppliedText> boxApplied;
+            bool restoring=Applied.TryGetValue(box,out boxApplied) && boxApplied.ContainsKey(TextBox.TextProperty);
             if(box.IsReadOnly && (box.Name=="Detail" || box.Name=="Details" || box.Name=="HelpText")
-                && !box.IsFocused && box.Text.Length<2048 && strings.Value.ContainsKey(box.Text))
+                && !box.IsFocused && box.Text.Length<2048 && (restoring || (English && strings.Value.ContainsKey(box.Text))))
                 Label(box,TextBox.TextProperty);
             return;
         }
@@ -210,7 +229,7 @@ public static class TgfLanguage
     }
     public static void TranslateWindow(Window window)
     {
-        if(!English || window==null)return;
+        if(window==null)return;
         Label(window,Window.TitleProperty);
         Walk(window);
     }

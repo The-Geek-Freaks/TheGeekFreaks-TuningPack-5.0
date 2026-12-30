@@ -50,7 +50,7 @@ function Show-TGFExperimentView {
         try {
             $s=Get-TGFTrialState $key
             $state.Current=$s
-            $ui.Current.Text="Aktuell $($s.Value)    →"
+            $ui.Current.Text=if(('TgfLanguage' -as [type]) -and [TgfLanguage]::English){"Current $($s.Value)    →"}else{"Aktuell $($s.Value)    →"}
             $ui.Target.ItemsSource=@($script:TrialSettings[$key].Choices | Where-Object { $_ -ne $s.Value })
             $ui.Target.SelectedIndex=0
             $ui.Note.Text=if ($key -eq 'Boost') { '0 = aus · 1 = aktiviert · 2 = aggressiv. Die genaue Wirkung ist prozessorabhängig.' } else { 'Prozent des Leistungsbereichs. Mehr Leistung kann die Leistungsaufnahme und Wärme erhöhen.' }
@@ -79,7 +79,7 @@ function Show-TGFExperimentView {
                 $ui[$k].Text='{0:N0}' -f $r[$k].Median
                 $ui[$k].ToolTip=($r[$k].Samples -join ' · ')
             }
-            $ui.Status.Text="Änderung $($r.Delta) % · Kontrollabweichung $($r.Drift) % · Ursprung wiederhergestellt. $($r.Interpretation)"
+            $ui.Status.Text=if(('TgfLanguage' -as [type]) -and [TgfLanguage]::English){"Change $($r.Delta) % · Control deviation $($r.Drift) % · Original state restored. $([TgfLanguage]::Text([string]$r.Interpretation))"}else{"Änderung $($r.Delta) % · Kontrollabweichung $($r.Drift) % · Ursprung wiederhergestellt. $($r.Interpretation)"}
         } catch { $ui.Status.Text="Messung beendet. $_" }
         finally {
             $state.Worker.Dispose(); $state.Worker=$null

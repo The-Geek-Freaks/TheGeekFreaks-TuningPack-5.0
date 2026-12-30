@@ -51,7 +51,7 @@ function Save-TGFGameProfileStore {
     param([Parameter(Mandatory)][AllowEmptyCollection()][array]$Profiles,[string]$Path=(Join-Path $env:LOCALAPPDATA 'TGF5\game-profiles.json'))
     $parent=Split-Path -Parent $Path; if(-not (Test-Path -LiteralPath $parent)){New-Item -ItemType Directory -Path $parent -Force | Out-Null}
     $temp="$Path.$([guid]::NewGuid().ToString('N')).tmp"
-    try { ConvertTo-Json -InputObject @($Profiles) -Depth 6 | Set-Content -LiteralPath $temp -Encoding UTF8; if(Test-Path -LiteralPath $Path){[IO.File]::Replace($temp,$Path,$null)}else{[IO.File]::Move($temp,$Path)} } finally { if(Test-Path -LiteralPath $temp){Remove-Item -LiteralPath $temp -Force} }
+    try { ConvertTo-Json -InputObject @($Profiles) -Depth 6 | Set-Content -LiteralPath $temp -Encoding UTF8; if(Test-Path -LiteralPath $Path){[IO.File]::Replace($temp,$Path,[System.Management.Automation.Language.NullString]::Value)}else{[IO.File]::Move($temp,$Path)} } finally { if(Test-Path -LiteralPath $temp){Remove-Item -LiteralPath $temp -Force} }
 }
 function Start-TGFGameBoost {
     param([Parameter(Mandatory)][string]$ExePath,[Parameter(Mandatory)][int]$ProcessId,[string]$CancelEvent,[switch]$PriorityBoost,[switch]$PhysicalCores,[switch]$ReportStatus)

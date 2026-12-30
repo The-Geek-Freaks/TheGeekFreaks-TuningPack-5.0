@@ -47,7 +47,7 @@
   "Rücklesen fehlgeschlagen oder Neustart ausstehend. Sicherung bleibt erhalten.": "Readback failed or a restart is pending. The backup remains available.",
   "Sicherung oder andere Seitenrichtlinie vorhanden.": "A backup or another page policy exists.",
   "Seitenrichtlinie geändert und zurückgelesen.": "Page policy changed and read back.",
-  "Editor-KI-Richtlinie gesichert und zurückgelesen.": "Editor AI policy backed up and read back.",
+  "Editor-KI-Richtlinie gesichert und zurückgelesen.": "Notepad AI policy backed up and read back.",
   "Paket weiterhin vorhanden. Ergebnis in Windows prüfen.": "The package is still present. Check the result in Windows.",
   "WinGet benötigt eine erreichbare Paketquelle.": "WinGet requires an accessible package source.",
   "OneDrive im Windows-Softwareinventar nicht gefunden.": "OneDrive was not found in the Windows software inventory.",

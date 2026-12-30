@@ -20,6 +20,17 @@ function Get-TGFUltimateState {
     return Get-Content -LiteralPath $path -Raw -ErrorAction Stop | ConvertFrom-Json -ErrorAction Stop
 }
 function Get-TGFActivePowerGuid { Get-TGFPowerGuidFromOutput (Invoke-TGFPowerCfg @('/getactivescheme')) }
+function Get-TGFUltimatePlanHash {
+    param([Parameter(Mandatory)][string]$Guid)
+    if($Guid -notmatch '^(?i)[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$'){throw 'Ungültige Energieplan-GUID.'}
+    $lines=@(Invoke-TGFPowerCfg @('/qh',$Guid))
+    $text=($lines|ForEach-Object {[string]$_}) -join [Environment]::NewLine
+    if(!$lines.Count -or $text -notmatch [regex]::Escape($Guid)){throw 'Energieplanabfrage passt nicht zur GUID.'}
+    $text=[regex]::Replace($text,[regex]::Escape($Guid),'{TGF-SCHEME}',[Text.RegularExpressions.RegexOptions]::IgnoreCase)
+    $normal=@($text -split '[\r\n]+'|ForEach-Object {$_.Trim()}|Where-Object {$_}) -join [Environment]::NewLine
+    $sha=[Security.Cryptography.SHA256]::Create()
+    try{return [BitConverter]::ToString($sha.ComputeHash([Text.Encoding]::UTF8.GetBytes($normal))).Replace('-','')}finally{$sha.Dispose()}
+}
 function Test-TGFUltimatePlan {
     $state = Get-TGFUltimateState
     if (-not $state -or -not $state.CreatedGuid) { return $false }
@@ -43,7 +54,11 @@ function Set-TGFUltimatePlan {
     if ($guid -eq $previous) { throw 'powercfg returned the previously active GUID; activation stopped.' }
     $directory = Split-Path -Parent $path
     if (-not (Test-Path -LiteralPath $directory)) { New-Item -ItemType Directory -Path $directory -Force -ErrorAction Stop | Out-Null }
-    @{ PreviousGuid = $previous; CreatedGuid = $guid } | ConvertTo-Json | Set-Content -LiteralPath $path -Encoding UTF8 -ErrorAction Stop
+    $record=@{PreviousGuid=$previous;CreatedGuid=$guid}
+    $record | ConvertTo-Json | Set-Content -LiteralPath $path -Encoding UTF8 -ErrorAction Stop
+    try{$record.CreatedHash=Get-TGFUltimatePlanHash -Guid $guid}
+    catch{throw "TGF-Plan $guid wurde erstellt; Prüfwert fehlt. Plan bleibt erhalten und ist über Windows-Energieoptionen prüfbar. $($_.Exception.Message)"}
+    $record | ConvertTo-Json | Set-Content -LiteralPath $path -Encoding UTF8 -ErrorAction Stop
     Invoke-TGFPowerCfg @('/setactive', $guid) | Out-Null
     if (-not (Test-TGFUltimatePlan)) { throw 'Ultimate power plan activation could not be verified.' }
 }

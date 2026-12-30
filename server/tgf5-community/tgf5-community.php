@@ -106,7 +106,14 @@ function tgf5_remove(WP_REST_Request $request) {
     $d=tgf5_json($request,['id','deleteToken']); if(is_wp_error($d)){return $d;}
     if(!is_string($d['id']) || !preg_match('/\A[a-f0-9]{32}\z/D',$d['id']) || !is_string($d['deleteToken']) || !preg_match('/\A[a-f0-9]{64}\z/D',$d['deleteToken'])){return tgf5_error('invalid_token','Invalid ID or token.',400);}
     $table=tgf5_table();$hash=$wpdb->get_var($wpdb->prepare("SELECT delete_hash FROM {$table} WHERE id = %s",$d['id']));
-    if(!is_string($hash) || !hash_equals($hash,hash('sha256',$d['deleteToken']))){return tgf5_error('not_found','Report or token not found.',404);}
+    if ($wpdb->last_error) { return tgf5_error('storage', 'Report lookup failed.', 500); }
+    $proof = hash('sha256', $d['deleteToken']);
+    // A client may have lost the response after deletion. Only the matching
+    // local receipt can confirm the absence of its own entry on a later request.
+    if ($hash === null && hash_equals($d['id'], substr(hash('sha256', 'tgf5-id:' . $proof), 0, 32))) {
+        return ['ok' => true];
+    }
+    if (!is_string($hash) || !hash_equals($hash, $proof)) { return tgf5_error('not_found', 'Report or token not found.', 404); }
     $deleted=$wpdb->query($wpdb->prepare("DELETE FROM {$table} WHERE id = %s AND delete_hash = %s",$d['id'],$hash));
     if($deleted !== 1){return tgf5_error('storage','Report could not be removed.',500);}
     return ['ok'=>true];

@@ -1,0 +1,11 @@
+# SignPath: manueller Vorbereitungs-Build
+
+Der Workflow `.github/workflows/tgf-build.yml` baut ausschließlich nach manueller Auslösung auf `main` auf einem von GitHub gehosteten Windows-2025-Runner. Er fordert nur `contents: read` an. Er löscht vor dem Build die mit ausgecheckten erzeugten Binärdateien, installiert Rust 1.100.0 für Windows GNU, lädt die durch `Cargo.lock` festgelegten Abhängigkeiten und baut Rust-DLL, Launcher und beide Benchmark-Helfer neu. Danach baut er ZIP und portable EXE, prüft Datei-Metadaten, fehlende Signaturen und SHA-256-Gleichheit der ZIP-Inhalte und der im portablen Starter eingebetteten ZIP-Datei. Rust-Tests und ausgewählte isolierte PowerShell-Mocktests laufen ebenfalls. Der Job startet keine Benchmarks oder Spiele.
+
+Nach dem Einchecken auf dem Standardbranch und der Freigabe zur Nutzung kann unter **Actions → TGF 5.0 unsigned build → Run workflow → main** ein Lauf gestartet werden. Ein erfolgreicher Lauf stellt ein unsigniertes Workflow-Artefakt für sieben Tage bereit. Das Artefakt enthält das ZIP mit den neu gebauten inneren EXEs und der DLL sowie die portable EXE und Hashwerte. Es ist kein Release und keine Signaturanfrage.
+
+Der Workflow ist eine Vorbereitung, keine SignPath-Integration: Es gibt keine SignPath-Zugangsdaten, keinen Zertifikatszugriff, keine Signaturanfrage und keine automatische Veröffentlichung. Die Signierung der inneren Dateien, der anschließende erneute Build der portablen EXE und deren Signierung benötigen eine gesondert abgestimmte, herkunftsprüfbare SignPath-Pipeline. Die Eignung des eingebetteten .NET-ZIP und die mehrstufige Herkunft müssen mit SignPath geklärt werden.
+
+Der GitHub-Runner und seine GCC-Version können sich ändern; identische Bytefolgen zwischen Läufen sind daher nicht zugesichert. `Cargo.lock` und die Rust-Version sind festgelegt, aber der erste erfolgreiche GitHub-Lauf und eine SignPath-Prüfung stehen noch aus. Die Tests ersetzen weder vollständige Windows-VM-Prüfungen noch die manuelle Releasefreigabe.
+
+Quellen: [GitHub Workflow-Syntax](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax), [SignPath GitHub-Integration](https://docs.signpath.io/trusted-build-systems/github), [SignPath-Bedingungen](https://signpath.org/terms).

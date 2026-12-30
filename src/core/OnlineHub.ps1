@@ -1,6 +1,22 @@
 ﻿#Requires -Version 5.1
 # ID-only online exchange. Transport and token storage are separate for offline tests.
 function Get-TGFOnlineBaseUri { 'https://thegeekfreaks.de/wp-json/tgf5/v1' }
+function Get-TGFOnlineFailure {
+ param([Exception]$Exception)
+ $failure=$Exception
+ while($failure -and $failure -isnot [Net.WebException]){$failure=$failure.InnerException}
+ if(!$failure){return 'Ungültige Antwort vom Community-Dienst.'}
+ if($failure.Status -in 'SecureChannelFailure','TrustFailure'){return 'Windows konnte die sichere Verbindung zur Community nicht bestätigen. Prüfe Datum, Uhrzeit und Zertifikat.'}
+ if($failure.Response){
+  try{
+   $code=[int]$failure.Response.StatusCode
+   if($code -eq 429){return 'Zu viele Anfragen. Bitte versuche es später erneut.'}
+   if($code -in 400,413,415,422){return 'Die Community hat die Anfrage abgelehnt. Bitte prüfe die Eingaben.'}
+   return 'Der Community-Dienst ist derzeit nicht verfügbar. Bitte versuche es später erneut.'
+  }finally{$failure.Response.Dispose()}
+ }
+ return 'Die Toplisten sind gerade nicht erreichbar. Prüfe deine Verbindung oder versuche es später erneut. Lokale Profile kannst du weiterhin prüfen.'
+}
 function Invoke-TGFOnlineTransport {
  param([ValidateSet('GET','POST')][string]$Method,[string]$Path,$Body)
  $base=Get-TGFOnlineBaseUri
@@ -8,20 +24,39 @@ function Invoke-TGFOnlineTransport {
  if($uri.Scheme -cne 'https' -or $uri.UserInfo -or $uri.Fragment){throw 'Ungültiges Online-Ziel.'}
  $request=[Net.HttpWebRequest]::Create($uri);$request.Method=$Method;$request.AllowAutoRedirect=$false
  $request.Timeout=15000;$request.ReadWriteTimeout=15000;$request.Accept='application/json'
+ $request.UserAgent='TGF-Tuning-Pack/5.0'
+ $request.CachePolicy=[Net.Cache.RequestCachePolicy]::new([Net.Cache.RequestCacheLevel]::NoCacheNoStore)
+ $response=$null
  if($Method -eq 'POST'){
   $bytes=[Text.Encoding]::UTF8.GetBytes((ConvertTo-Json -InputObject $Body -Depth 8 -Compress))
-  if($bytes.Length -gt 65536){throw 'Anfrage zu groß.'}
+  if($bytes.Length -gt 16384){throw 'Anfrage zu groß.'}
   $request.ContentType='application/json; charset=utf-8';$request.ContentLength=$bytes.Length
-  $s=$request.GetRequestStream();try{$s.Write($bytes,0,$bytes.Length)}finally{$s.Dispose()}
  }
- $response=$request.GetResponse()
  try{
-  if(([int]$response.StatusCode -ne 200 -and !($Path -ceq '/share' -and [int]$response.StatusCode -eq 201)) -or $response.ContentLength -gt 2097152){throw 'Ungültige oder zu große Serverantwort.'}
-  $stream=$response.GetResponseStream();$memory=New-Object IO.MemoryStream
-  try{$buffer=New-Object byte[] 8192;while(($n=$stream.Read($buffer,0,$buffer.Length)) -gt 0){if($memory.Length+$n -gt 2097152){throw 'Serverantwort zu groß.'};$memory.Write($buffer,0,$n)}
-   $json=[Text.Encoding]::UTF8.GetString($memory.ToArray());return ($json|ConvertFrom-Json -ErrorAction Stop)
+  # Never replay a publication or removal after an ambiguous response.
+  if($Method -eq 'POST'){
+   $s=$request.GetRequestStream();try{$s.Write($bytes,0,$bytes.Length)}finally{$s.Dispose()}
+  }
+  $response=$request.GetResponse()
+  if(([int]$response.StatusCode -ne 200 -and !($Path -ceq '/share' -and [int]$response.StatusCode -eq 201)) -or $response.ContentLength -gt 2097152 -or $response.ContentType -notmatch '^application/json(?:\s*;|$)'){throw 'Ungültige oder zu große Serverantwort.'}
+  $stream=$response.GetResponseStream();$memory=[IO.MemoryStream]::new()
+  try{
+   $buffer=New-Object byte[] 8192
+   while(($n=$stream.Read($buffer,0,$buffer.Length)) -gt 0){
+    if($memory.Length+$n -gt 2097152){throw 'Serverantwort zu groß.'}
+    $memory.Write($buffer,0,$n)
+   }
+   $json=[Text.UTF8Encoding]::new($false,$true).GetString($memory.ToArray())
+   if(!$json.TrimStart().StartsWith('{')){throw 'Ungültige Antwort vom Community-Dienst.'}
+   return ($json|ConvertFrom-Json -ErrorAction Stop)
   }finally{$stream.Dispose();$memory.Dispose()}
- }finally{$response.Dispose()}
+ }catch{
+  if($_.Exception.Message -in 'Ungültige oder zu große Serverantwort.','Serverantwort zu groß.'){throw}
+  throw (Get-TGFOnlineFailure $_.Exception)
+ }finally{
+  if($response){$response.Dispose()}
+  if($Method -eq 'POST'){[Array]::Clear($bytes,0,$bytes.Length)}
+ }
 }
 function Assert-TGFOnlineText {
  param($Value,[int]$Max,[int]$Min=0,[string]$Field='Text')
@@ -45,7 +80,7 @@ function Get-TGFOnlineCatalogIndex {
 }
 function New-TGFOnlinePayload {
  param([ValidateSet('system','cpu','dns','profile')][string]$Kind,[string]$Alias,$Score,[string]$ProfileName='', [string[]]$TweakIds=@(),[switch]$ShareProfile,[string]$CpuClass='',[string]$GpuClass='',[string]$WindowsBuild,[int]$Runs=1,[string]$Provider='', [hashtable]$CatalogIndex,[switch]$AllowUnavailableIds)
- Assert-TGFOnlineText $Alias 24 2 'Alias';Assert-TGFOnlineText $CpuClass 40 0 'CPU';Assert-TGFOnlineText $GpuClass 40 0 'GPU';Assert-TGFOnlineText $Provider 40 0 'Anbieter'
+ Assert-TGFOnlineText $Alias 24 2 'Alias';if($Alias -notmatch '[\p{L}\p{N}]'){throw 'Der Alias muss mindestens einen Buchstaben oder eine Ziffer enthalten.'};Assert-TGFOnlineText $CpuClass 40 0 'CPU';Assert-TGFOnlineText $GpuClass 40 0 'GPU';Assert-TGFOnlineText $Provider 40 0 'Anbieter'
  if($WindowsBuild -cnotmatch '^\d{4,6}$'){throw 'Ungültiger Windows-Build.'}
  Assert-TGFOnlineNumber $Runs 1 1000 -Integer
  $max= switch($Kind){system{5000} cpu{1000} dns{60000} profile{0} default{throw 'Ungültige Rangliste.'}}
@@ -53,7 +88,7 @@ function New-TGFOnlinePayload {
  if($Kind -eq 'profile' -and -not $ShareProfile){throw 'Profile müssen ausdrücklich freigegeben werden.'}
  $ids=@()
  if($ShareProfile){
-  Assert-TGFOnlineText $ProfileName 60 1 'Profilname'
+  if($ProfileName -cnotmatch '\A[\p{L}\p{M}\p{N} _-]{1,60}\z' -or $ProfileName.Trim() -cne $ProfileName){throw 'Profilname nur mit Buchstaben, Ziffern, Leerzeichen, Bindestrich oder Unterstrich.'}
   if($TweakIds.Count -lt 1 -or $TweakIds.Count -gt 300){throw 'Profil muss 1 bis 300 IDs enthalten.'}
   $allowed=if($null -ne $CatalogIndex){$CatalogIndex}else{Get-TGFOnlineCatalogIndex}
   $seen=@{};foreach($id in $TweakIds){if($id -cnotmatch '^TGF-[A-Za-z0-9-]{1,120}$' -or $seen.ContainsKey($id) -or (-not $AllowUnavailableIds -and (-not $allowed.ContainsKey($id) -or $allowed[$id] -cne $id))){throw 'Unbekannte, gesperrte oder doppelte Tweak-ID.'};$seen[$id]=$true;$ids+=$id}
@@ -72,11 +107,13 @@ function Assert-TGFOnlinePayload {
 }
 function Test-TGFOnlineId {param([string]$Id) return $Id -cmatch '^[0-9a-f]{32}$'}
 function Get-TGFOnlineBoard {
- param([ValidateSet('system','cpu','dns','profile')][string]$Kind,[ValidateSet('week','month','all')][string]$Period='week',[ValidateRange(1,100)][int]$Limit=25)
+ param([ValidateSet('system','cpu','dns','profile')][string]$Kind,[ValidateSet('week','month','all')][string]$Period='week',[ValidateRange(1,100)][int]$Limit=25,[ref]$Skipped)
+ if($Skipped){$Skipped.Value=0}
  $data=Invoke-TGFOnlineTransport GET "/boards/$Kind`?period=$Period&limit=$Limit" $null
  Assert-TGFOnlineFields $data @('ok','rows');if($data.ok -isnot [bool] -or -not $data.ok -or $data.rows -isnot [array] -or $data.rows.Count -gt $Limit){throw 'Ungültige Ranglistenantwort.'}
  $catalog=Get-TGFOnlineCatalogIndex
  $rows=@();foreach($row in $data.rows){
+  try{
   Assert-TGFOnlineFields $row @('id','kind','alias','date','rank','score','profileName','profileShared','tweakIds','cpuClass','gpuClass','windowsBuild','runs','provider')
   if(-not (Test-TGFOnlineId $row.id) -or $row.kind -cne $Kind -or $row.date -isnot [string] -or $row.date -cnotmatch '^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d{1,7})?Z$'){throw 'Ungültige Ranglistenzeile.'}
   $date=[DateTimeOffset]::MinValue;if(-not [DateTimeOffset]::TryParse($row.date,[ref]$date)){throw 'Ungültiges Datum.'}
@@ -86,7 +123,15 @@ function Get-TGFOnlineBoard {
   $unavailable=$false;foreach($id in $row.tweakIds){if(-not $catalog.ContainsKey($id) -or $catalog[$id] -cne $id){$unavailable=$true;break}}
   $row | Add-Member -NotePropertyName ProfileUnavailable -NotePropertyValue $unavailable
   $rows+=$row
- };return $rows
+  }catch{
+   # The UI can retain the original server ranks when an older client cannot
+   # parse an individual row. Strict callers still reject the complete result.
+   if(!$Skipped){throw}
+   $Skipped.Value++
+  }
+ }
+ if($data.rows.Count -and !$rows.Count){throw 'Die Antwort enthält keine verwendbaren Ranglisteneinträge.'}
+ return $rows
 }
 function Get-TGFOnlineTokenPath {param([string]$Id) if(-not (Test-TGFOnlineId $Id)){throw 'Ungültige ID.'};Join-Path (Join-Path $env:LOCALAPPDATA 'TGF5\online') "$Id.dat"}
 function Save-TGFOnlineToken {
@@ -120,13 +165,20 @@ function Send-TGFOnlineEntry {
  $token=New-TGFOnlineSecret;$hash=Get-TGFOnlineSha256Hex $token;$id=(Get-TGFOnlineSha256Hex ('tgf5-id:'+$hash)).Substring(0,32)
  Save-TGFOnlineToken $id $token $Payload
  $body=[ordered]@{};foreach($key in @('kind','alias','score','profileName','profileShared','tweakIds','cpuClass','gpuClass','windowsBuild','runs','provider')){$body[$key]=$Payload.$key};$body.deleteHash=$hash
- try{$response=Invoke-TGFOnlineTransport POST '/share' $body}catch{throw "Übertragung unklar; Eintrag $id und sein lokales Löschrecht bleiben erhalten. Nicht blind erneut senden."}
- try{Assert-TGFOnlineFields $response @('ok','id');if($response.ok -isnot [bool] -or -not $response.ok -or $response.id -cne $id){throw 'Ungültige Antwort'}}catch{throw "Serverantwort unklar; Eintrag $id und sein lokales Löschrecht bleiben erhalten."}
+ try{
+  $response=Invoke-TGFOnlineTransport POST '/share' $body
+  Assert-TGFOnlineFields $response @('ok','id')
+  if($response.ok -isnot [bool] -or !$response.ok -or $response.id -cne $id){throw 'Ungültige Antwort vom Community-Dienst.'}
+ }catch{throw 'Übertragung nicht bestätigt. Das Löschrecht bleibt unter „Meine Einträge“ erhalten. Prüfe die Liste, bevor du erneut sendest.'}
  [pscustomobject]@{Success=$true;Id=$id;Message='Eintrag veröffentlicht. Das Löschrecht wurde vorher lokal geschützt gespeichert.'}
 }
 function Get-TGFOnlineOwnEntries {
  $dir=Join-Path $env:LOCALAPPDATA 'TGF5\online';if(-not (Test-Path -LiteralPath $dir)){return @()}
- foreach($file in @(Get-ChildItem -LiteralPath $dir -Filter '*.dat' -File -ErrorAction Stop)){if($file.BaseName -cmatch '^[0-9a-f]{32}$'){$e=Read-TGFOnlineToken $file.BaseName;[pscustomobject]@{id=$e.id;kind=$e.kind;alias=$e.alias}}}
+ foreach($file in @(Get-ChildItem -LiteralPath $dir -Filter '*.dat' -File -ErrorAction Stop)){
+  if($file.BaseName -cnotmatch '\A[0-9a-f]{32}\z'){continue}
+  try{$e=Read-TGFOnlineToken $file.BaseName;[pscustomobject]@{id=$e.id;kind=$e.kind;alias=$e.alias;Unreadable=$false}}
+  catch{[pscustomobject]@{id=$file.BaseName;kind='';alias='';Unreadable=$true}}
+ }
 }
 function Remove-TGFOnlineEntry {
  param([string]$Id,[switch]$Confirmed)

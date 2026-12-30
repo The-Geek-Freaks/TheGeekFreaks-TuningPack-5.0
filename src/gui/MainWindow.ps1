@@ -1956,6 +1956,7 @@ $runspace.SessionStateProxy.SetVariable("syncHash", $syncHash)
             try {
                 $undoCount = 0
                 $failCount = 0
+                $cleanupWarnings = @()
                 $catalog = Get-TGFTweakCatalog
                 $ids = @(Get-TGFAppliedTweaks)
                 [array]::Reverse($ids)
@@ -1965,6 +1966,8 @@ $runspace.SessionStateProxy.SetVariable("syncHash", $syncHash)
                         if (-not $tweak) { throw "Tweak nicht gefunden: $id" }
                         $undoResult = Invoke-TGFUndo -Tweak $tweak
                         if (-not $undoResult.Success) { throw $undoResult.Error }
+                        $line = Get-TGFRollbackCleanupLine -Id $id -Result $undoResult
+                        if($line){$cleanupWarnings += $line}
                         $undoCount++
                     } catch {
                         $failCount++
@@ -1973,8 +1976,10 @@ $runspace.SessionStateProxy.SetVariable("syncHash", $syncHash)
                 }
                 Update-TweakCounters
                 $controls['StatusText'].Text = (ConvertTo-TGFClassicDialogText '{0} Tweaks zurückgesetzt, {1} fehlgeschlagen') -f $undoCount,$failCount
-                $icon = if ($failCount) { "Warning" } else { "Information" }
-                [System.Windows.MessageBox]::Show(((ConvertTo-TGFClassicDialogText "{0} Tweaks zurückgesetzt, {1} fehlgeschlagen. Details stehen im Log.") -f $undoCount,$failCount), (ConvertTo-TGFClassicDialogText "Rollback abgeschlossen"), "OK", $icon)
+                $icon = if ($failCount -or $cleanupWarnings.Count) { "Warning" } else { "Information" }
+                $summary = (ConvertTo-TGFClassicDialogText "{0} Tweaks zurückgesetzt, {1} fehlgeschlagen. Details stehen im Log.") -f $undoCount,$failCount
+                if($cleanupWarnings.Count){$summary += [Environment]::NewLine+[Environment]::NewLine+($cleanupWarnings -join [Environment]::NewLine)}
+                [System.Windows.MessageBox]::Show($summary, (ConvertTo-TGFClassicDialogText "Rollback abgeschlossen"), "OK", $icon)
             } catch {
                 $controls['StatusText'].Text = "Rollback Fehler: $_"
                 [System.Windows.MessageBox]::Show(((ConvertTo-TGFClassicDialogText "Fehler beim Rollback: {0}") -f $_), (ConvertTo-TGFClassicDialogText "Fehler"), "OK", "Error")

@@ -431,7 +431,13 @@ function Invoke-TGFParitySoftware {
   if($Key -eq 'WPFTweaksWindowsAI' -and $Option -in 'recall','fabric'){
    $original=if($Option -eq 'recall'){Get-TGFParityRecallState}else{Get-TGFParityFabricState}
    $target='Disabled'
-   if($Action -eq 'Preview'){return [pscustomobject]@{Success=$true;Message="$Option · aktueller Zustand $original. Beim Dienst wird nur der Starttyp geändert; Recall kann einen Neustart erfordern.";Changed=$false}}
+   if($Action -eq 'Preview'){
+    $hasSaved=Test-Path -LiteralPath (Get-TGFParityAIBackupPath $Option) -PathType Leaf
+    $saved=if($hasSaved){Read-TGFParityAIBackup $Option}else{$null}
+    $conflict=($saved -and $original -notin @($target,$saved.Original))
+    $note=if($conflict){'Zustand extern geändert; Sicherung bleibt erhalten.'}elseif($saved){'Eigene Sicherung vorhanden.'}elseif($original -eq $target){'Bereits deaktiviert; kein Ausgangszustand gesichert.'}else{'Ausgangszustand wird vor der Änderung gesichert.'}
+    return [pscustomobject]@{Success=$true;Message="$Option · aktueller Zustand $original. $note Beim Dienst wird nur der Starttyp geändert; Recall kann einen Neustart erfordern.";CanApply=(!$saved -and $original -ne $target);HasBackup=([bool]$saved -and -not $conflict);Changed=$false}
+   }
    Assert-TGFWriteAccess
    if($Action -eq 'Undo'){
     $saved=Read-TGFParityAIBackup $Option
@@ -474,16 +480,30 @@ function Invoke-TGFParitySoftware {
   }
   if($Key -eq 'WPFTweaksWindowsAI' -and $Option -eq 'notepad'){
    $plan=@(@{Path='HKLM:\SOFTWARE\Policies\WindowsNotepad';Name='DisableAIFeatures';Value=1;Kind='DWord';Exists=$true})
+   $id='TGF-WINUTIL-NOTEPAD-AI'
+   $path=Join-Path $script:Config.BackupPath ($id+'.clixml')
+   $saved=Test-Path -LiteralPath $path
+   $current=Read-TGFRegistryValue $plan[0]
    if($Action -eq 'Preview'){
-    $current=Read-TGFRegistryValue $plan[0]
-    return [pscustomobject]@{Success=$true;Message="Editor-KI-Richtlinie aktuell vorhanden: $($current.Exists). Ziel: 1. Windows 11 ab 22H2 und unterstützte Editorversion erforderlich.";Changed=$false}
+    $scope='Editor-KI-Richtlinie für alle Konten. Windows 11 ab 22H2 und Editorversion 11.2503.16.0 oder neuer erforderlich.'
+    if($saved){return [pscustomobject]@{Success=$true;CanApply=$false;HasBackup=$true;Message=('TGF-Sicherung vorhanden. Vor der Rücknahme prüft TGF den aktuellen Wert. '+$scope);Changed=$false}}
+    if($current.Exists){return [pscustomobject]@{Success=$true;CanApply=$false;HasBackup=$false;Message=('Eine vorhandene Editor-Richtlinie bleibt erhalten. '+$scope);Changed=$false}}
+    $null=Get-TGFParityPolicyEnvironment -MinimumBuild 22621
+    return [pscustomobject]@{Success=$true;CanApply=$true;HasBackup=$false;Message=('Ziel: DisableAIFeatures=1. '+$scope);Changed=$false}
    }
    Assert-TGFWriteAccess
-   $path=Join-Path $script:Config.BackupPath 'TGF-WINUTIL-NOTEPAD-AI.clixml'
-   if($Action -eq 'Apply' -and (Test-Path -LiteralPath $path)){throw 'Sicherung vorhanden. Zuerst zurücknehmen.'}
-   $null=New-Item -ItemType Directory -Path $script:Config.BackupPath -Force -ErrorAction Stop
-   Invoke-TGFRegistryChange -Id 'TGF-WINUTIL-NOTEPAD-AI' -Plan $plan -Undo:($Action -eq 'Undo')
-   return [pscustomobject]@{Success=$true;Message='Editor-KI-Richtlinie gesichert und zurückgelesen.';Changed=$true}
+   if($Action -eq 'Apply'){
+    $null=Get-TGFParityPolicyEnvironment -MinimumBuild 22621
+    if($saved -or $current.Exists){throw 'Sicherung oder vorhandene Editor-Richtlinie verhindert die Änderung.'}
+   }elseif(!$saved){throw 'Keine passende Editor-Richtliniensicherung vorhanden.'}
+   Invoke-TGFSerialized {
+    $current=Read-TGFRegistryValue $plan[0];$saved=Test-Path -LiteralPath $path
+    if($Action -eq 'Apply' -and ($saved -or $current.Exists)){throw 'Sicherung oder vorhandene Editor-Richtlinie verhindert die Änderung.'}
+    if($Action -eq 'Undo' -and !$saved){throw 'Keine passende Editor-Richtliniensicherung vorhanden.'}
+    $null=New-Item -ItemType Directory -Path $script:Config.BackupPath -Force -ErrorAction Stop
+    $null=Invoke-TGFRegistryChangeCore -Id $id -Plan $plan -Undo:($Action -eq 'Undo')
+   }
+   return [pscustomobject]@{Success=$true;Message=$(if($Action -eq 'Undo'){'Ursprüngliche Editor-Richtlinie wiederhergestellt und geprüft.'}else{'Editor-KI-Richtlinie gesichert und zurückgelesen.'});Changed=$true}
   }
   if($Key -eq 'WPFTweaksWindowsAI' -and $Option -ceq 'coreai-off'){
    . (Join-Path $PSScriptRoot 'CoreAiControl.ps1')

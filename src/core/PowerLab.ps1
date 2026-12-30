@@ -109,7 +109,7 @@ function Write-TGFPowerLabSession {
     try {
         [IO.File]::WriteAllText($temp,$json,(New-Object Text.UTF8Encoding($true)))
         if($Create){[IO.File]::Move($temp,$script:TGFPowerLabSessionPath)}
-        else{[IO.File]::Replace($temp,$script:TGFPowerLabSessionPath,$null)}
+        else{[IO.File]::Replace($temp,$script:TGFPowerLabSessionPath,[System.Management.Automation.Language.NullString]::Value)}
     } finally {if(Test-Path -LiteralPath $temp){Remove-Item -LiteralPath $temp -Force -ErrorAction SilentlyContinue}}
 }
 function Start-TGFPowerLabPlanSession {

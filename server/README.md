@@ -8,4 +8,6 @@ Für die Freigabe von Profilen muss `tgf5-community/ids.json` ein JSON-Array mit
 
 Das Plugin speichert keine Hardware- oder IP-Adresse im Datensatz. Für stündliche Limits werden aus der von PHP bereitgestellten Client-IP und dem WordPress-Salt abgeleitete Kurzzeit-Schlüssel verwendet. Server-, Proxy- oder WordPress-Logs und eigene Plugins können unabhängig davon Daten erfassen. Hinter einem Proxy kann die sichtbare IP die des Proxys sein. Transient-Limits sind keine atomare Sperre und schützen bei gleichzeitig eintreffenden Anfragen nur eingeschränkt. Ein Edge-Limit und Moderation bleiben bei öffentlichem Betrieb wichtig.
 
+Wenn die Verbindung beim Senden oder Löschen abbricht, sendet der Client den Schreibvorgang nicht automatisch erneut. Ein lokaler Löschbeleg kann deshalb auch für einen nie angelegten Eintrag existieren. Ein erneut ausdrücklich bestätigter Löschauftrag bestätigt auch einen bereits fehlenden Eintrag, wenn die Kennung zum vorgelegten Löschrecht gehört und die Datenbankabfrage erfolgreich war. Bei einem Datenbankfehler bleibt der Beleg erhalten.
+
 Deaktivierung löscht die gespeicherten Einträge nicht. Datenaufbewahrung, Datenschutzinformationen, Sicherung und einen gegebenenfalls nötigen Löschprozess muss der Betreiber vor öffentlicher Nutzung festlegen. Diese Plugin-Datei enthält keine Zugangsdaten und führt kein Deployment durch.

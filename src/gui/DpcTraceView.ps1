@@ -1,4 +1,21 @@
 ﻿#Requires -Version 5.1
+function Format-TGFDpcSummary {
+ param($Report,[ValidateSet('import','counters')][string]$Mode,[switch]$English)
+ if($Mode -eq 'import'){
+  $basis=switch($Report.DurationBasis){'DurationUs'{if($English){'Duration in µs'}else{'Dauer in µs'}} 'ActualMs'{'Actual Duration in ms'} default{'Inclusive Duration in ms'}}
+  if($English){return "Imported: $($Report.EventCount) individual events · $basis · p95 by nearest rank. Grouped by type and module."}
+  return "Importiert: $($Report.EventCount) Einzelereignisse · $basis · p95 nach Nearest Rank. Gruppiert nach Typ und Modul."
+ }
+ $total=@($Report.Totals|Select-Object -Last 1)[0]
+ if($English){
+  $summary="Last total sample · $($total.DpcsPerSecond) DPC/s · $($total.InterruptsPerSecond) interrupts/s · $($Report.Seconds) seconds. The table shows the maximum for each logical processor."
+  if($Report.CounterClass -eq 'Win32_PerfFormattedData_PerfOS_Processor'){$summary+=' Windows fallback counters used. Multiple processor groups may be incomplete.'}
+ }else{
+  $summary="Letzte Gesamtprobe · $($total.DpcsPerSecond) DPC/s · $($total.InterruptsPerSecond) Interrupts/s · $($Report.Seconds) Sekunden. Die Tabelle zeigt das jeweilige Maximum je logischem Prozessor."
+  if($Report.CounterClass -eq 'Win32_PerfFormattedData_PerfOS_Processor'){$summary+=' Windows-Ersatzzähler verwendet. Mehrere Prozessorgruppen können unvollständig sein.'}
+ }
+ return $summary
+}
 function Show-TGFDpcTrace {
  param($Owner,[switch]$SelfTest)
  Add-Type -AssemblyName PresentationFramework,PresentationCore,WindowsBase
@@ -54,15 +71,12 @@ function Show-TGFDpcTrace {
    if($state.Mode -eq 'import'){
     if($report.Schema -ne 'tgf-dpc-events-v1' -or !$report.Groups.Count){throw 'Keine Einzelereignisse.'}
     $ui.Rows.Visibility='Collapsed';$ui.EventRows.Visibility='Visible';$ui.EventRows.ItemsSource=$report.Groups
-    $basis=switch($report.DurationBasis){'DurationUs'{'Dauer in µs'} 'ActualMs'{'Actual Duration in ms'} default{'Inclusive Duration in ms'}}
-    $ui.Summary.Text="Importiert: $($report.EventCount) Einzelereignisse · $basis · p95 nach Nearest Rank. Gruppiert nach Typ und Modul."
+    $ui.Summary.Text=Format-TGFDpcSummary -Report $report -Mode import -English:(('TgfLanguage' -as [type]) -and [TgfLanguage]::English)
     $ui.Status.Text='Lokale CSV ausgewertet. Zeitbereich und Herkunft stammen aus der Datei. Keine Kausalität oder Echtheit behauptet.'
    }else{
     if($report.Schema -ne 'tgf-dpc-counters-v1' -or !$report.Processors.Count){throw 'Unvollständiges Zählerergebnis.'}
     $ui.EventRows.Visibility='Collapsed';$ui.Rows.Visibility='Visible';$ui.Rows.ItemsSource=@($report.Processors|Sort-Object Processor)
-    $total=@($report.Totals|Select-Object -Last 1)[0]
-    $ui.Summary.Text="Letzte Gesamtprobe · $($total.DpcsPerSecond) DPC/s · $($total.InterruptsPerSecond) Interrupts/s · $($report.Seconds) Sekunden. Die Tabelle zeigt das jeweilige Maximum je logischem Prozessor."
-    if($report.CounterClass -eq 'Win32_PerfFormattedData_PerfOS_Processor'){$ui.Summary.Text+=' Windows-Ersatzzähler verwendet. Mehrere Prozessorgruppen können unvollständig sein.'}
+    $ui.Summary.Text=Format-TGFDpcSummary -Report $report -Mode counters -English:(('TgfLanguage' -as [type]) -and [TgfLanguage]::English)
     $ui.Status.Text='Abgeschlossen. Werte sind keine Einzellatenzen und identifizieren keine Treiber.'
    }
    $state.Report=$report;$ui.Export.IsEnabled=$true

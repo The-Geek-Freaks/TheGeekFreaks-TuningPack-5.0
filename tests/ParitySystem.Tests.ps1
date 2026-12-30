@@ -124,7 +124,9 @@ $script:previousPlan='22222222-2222-2222-2222-222222222222'
 $script:planList=@($script:createdPlan,$script:previousPlan,'33333333-3333-3333-3333-333333333333')
 $script:planDeleted=$null;$script:planRecordRemoved=$false
 function Get-TGFUltimateStatePath {'C:\Fake\ultimate-plan.json'}
-function Get-TGFUltimateState {[pscustomobject]@{CreatedGuid=$script:createdPlan;PreviousGuid=$script:previousPlan}}
+$script:createdHash='A'*64;$script:observedHash='A'*64
+function Get-TGFUltimateState {[pscustomobject]@{CreatedGuid=$script:createdPlan;PreviousGuid=$script:previousPlan;CreatedHash=$script:createdHash}}
+function Get-TGFUltimatePlanHash {param($Guid) $script:observedHash}
 function Get-TGFActivePowerGuid {$script:currentPlan}
 function Undo-TGFUltimatePlan {$script:currentPlan=$script:previousPlan}
 function Invoke-TGFPowerCfg {param([string[]]$Arguments)
@@ -137,6 +139,13 @@ function Invoke-TGFPowerCfg {param([string[]]$Arguments)
 }
 function Get-Item {param($LiteralPath,$ErrorAction) [pscustomobject]@{Length=100;Attributes=[IO.FileAttributes]::Normal}}
 function Remove-Item {param($LiteralPath,$ErrorAction) if($LiteralPath -ne 'C:\Fake\ultimate-plan.json'){throw 'Unexpected file deletion'};$script:planRecordRemoved=$true}
+$script:createdHash=$null;$bad=$false
+try{Remove-TGFParityUltimatePlan}catch{$bad=$_.Exception.Message -match 'älteren TGF-Plan'}
+if(!$bad -or $script:planDeleted -or $script:planRecordRemoved -or $script:currentPlan -ne $script:createdPlan){throw 'Legacy plan deleted or active plan changed without proof'}
+$script:createdHash='A'*64;$script:observedHash='B'*64;$bad=$false
+try{Remove-TGFParityUltimatePlan}catch{$bad=$_.Exception.Message -match 'seit seiner Erstellung geändert'}
+if(!$bad -or $script:planDeleted -or $script:planRecordRemoved -or $script:currentPlan -ne $script:createdPlan){throw 'Externally modified plan not protected'}
+$script:observedHash='A'*64
 $r=Remove-TGFParityUltimatePlan
 if(-not $r.Success -or $script:planDeleted -ne $script:createdPlan -or -not $script:planRecordRemoved -or $script:planList.Count -ne 2){throw 'Owned plan removal failed'}
 $script:currentPlan='33333333-3333-3333-3333-333333333333';$script:planDeleted=$null;$bad=$false

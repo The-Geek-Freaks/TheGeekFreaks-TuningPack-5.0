@@ -47,7 +47,7 @@ On an unstable PC, **Stability check** (Stabilitätscheck) is a useful starting 
 
 ## What's included
 
-**52 registered modules · 51 main cards · 27 profiles · 1,694 catalog IDs · 31 DNS profiles · 25 adapter profiles**
+**53 registered modules · 52 main cards · 27 profiles · 1,694 catalog IDs · 31 DNS profiles · 25 adapter profiles**
 
 The additional registered GameTrials module, with its individual Cyberpunk 2077 view, is available in the Gaming Center. Hardware, Windows version and drivers determine which actions are available on your PC.
 
@@ -120,7 +120,11 @@ Game analysis reads existing frame-time files and reports the average, 1% low, 0
 
 ![Leaderboards and profiles in TGF Tuning Pack 5.0](docs/toplisten-5.png)
 
-The hub has **System**, **CPU**, **DNS** and **Profile** views. Scored places 1–3 in System, CPU and DNS display Gold, Silver and Bronze; profile lists and your own entries do not receive placement medals. You decide when to load a list. To inspect shared settings, select an entry with shared tweaks and choose **Check profile** (Review profile). Then open the selection in the catalog or save it as JSON. IDs are checked locally. Publishing your own data requires a preview and confirmation. What appears depends on service availability and sharing permissions. The local measurement-report comparison can also evaluate voluntarily shared files independently of the service.
+Choose **System**, **CPU**, **DNS** or **Profiles** and load a time period. Gold, Silver and Bronze mark the top three measured scores. The profile gallery lists the newest submissions first.
+
+- **Use another person's settings** – select a result with shared tweaks and choose **Check profile**. Review the local compatibility checks, then open the selection in the catalog or save it as JSON. Unknown or blocked IDs prevent import. The preview does not apply changes.
+- **Share a file offline** – choose a local JSON file under **Profiles** and select **Review locally**. Save a new file containing just the format version, profile name and validated tweak IDs. No information is published.
+- **Connection interrupted** – the last results for the same period stay visible in the open window with a timestamp and an offline warning. Refresh them before importing a profile. Publication and removal requests are never replayed automatically. Check **My entries** if the outcome is uncertain.
 
 ## Requirements
 
@@ -155,6 +159,10 @@ The detailed documentation is currently in German.
 - [Source review](docs/Quellencheck.md) – context for researched settings
 - [WinUtil comparison](docs/WinUtil-Vergleich.md) – feature comparison and differences
 - [Changelog](CHANGELOG.md) · [License](LICENSE)
+
+## Code signing policy
+
+[Build and signing procedure](docs/SignPath.md). A local test signature does not establish a publicly verified publisher identity. The project has no SignPath certificate or approval yet.
 
 ## Development
 
