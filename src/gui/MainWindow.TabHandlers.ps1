@@ -153,7 +153,7 @@ function ConvertTo-TGFClassicTabText {
             $success = @($results | Where-Object { $_.Success }).Count
             $failed = @($results | Where-Object { -not $_.Success }).Count
             
-            $controls['StatusText'].Text = "$success Apps installiert, $failed fehlgeschlagen"
+            $controls['StatusText'].Text = (ConvertTo-TGFClassicTabText '{0} Apps installiert, {1} fehlgeschlagen') -f $success,$failed
             [System.Windows.MessageBox]::Show(((ConvertTo-TGFClassicTabText "Installation abgeschlossen:`n✅ {0} erfolgreich`n❌ {1} fehlgeschlagen") -f $success,$failed), "App Installation", "OK", "Information")
         })
     }
@@ -375,7 +375,7 @@ function ConvertTo-TGFClassicTabText {
                 
                 $this.Content = "🚀 Alle Essential Runtimes installieren"
                 $this.IsEnabled = $true
-                $controls['StatusText'].Text = "$success Runtimes installiert, $failed fehlgeschlagen"
+                $controls['StatusText'].Text = (ConvertTo-TGFClassicTabText '{0} Runtimes installiert, {1} fehlgeschlagen') -f $success,$failed
                 [System.Windows.MessageBox]::Show(((ConvertTo-TGFClassicTabText "Runtime Installation abgeschlossen:`n✅ {0} erfolgreich`n❌ {1} fehlgeschlagen") -f $success,$failed), "Runtime Installation", "OK", "Information")
             }
         })
@@ -496,7 +496,7 @@ function ConvertTo-TGFClassicTabText {
                 } catch { $errors += "$fullPath : $_" }
             }
             & $script:PopulateTaskList $script:CurrentTaskFilter
-            $controls['StatusText'].Text = "$ok Aufgaben deaktiviert, $($errors.Count) fehlgeschlagen"
+            $controls['StatusText'].Text = (ConvertTo-TGFClassicTabText '{0} Aufgaben deaktiviert, {1} fehlgeschlagen') -f $ok,$errors.Count
             if ($errors.Count) { [System.Windows.MessageBox]::Show(($errors -join "`n"), (ConvertTo-TGFClassicTabText "Fehler beim Deaktivieren"), 'OK', 'Warning') | Out-Null }
         })
     }
@@ -1468,7 +1468,7 @@ function ConvertTo-TGFClassicTabText {
             $items = @(Get-TGFTweakCatalog | Where-Object { $_.Category -match 'hardcore' })
             $lines = foreach ($item in $items) { "[$($item.Risk)] $($item.Id)  $($item.NameDE)" }
             $controls['HardcoreReportText'].Text = (@('Experimentelle Änderungen einzeln im Katalog prüfen. Keine Änderungen durchgeführt.','') + $lines) -join [Environment]::NewLine
-            $controls['StatusText'].Text = "$($items.Count) Einträge geprüft"
+            $controls['StatusText'].Text = (ConvertTo-TGFClassicTabText '{0} Einträge geprüft') -f $items.Count
         })
     }
 
@@ -1559,7 +1559,7 @@ function ConvertTo-TGFClassicTabText {
                     if ($dev.Error) { $lines += "  Lesefehler: $($dev.Error)" }
                 }
                 $controls['HardcoreReportText'].Text = $lines -join [Environment]::NewLine
-                $controls['StatusText'].Text = "$($devices.Count) PCI-Geräte geprüft; aktive Interruptart unbekannt"
+                $controls['StatusText'].Text = (ConvertTo-TGFClassicTabText '{0} PCI-Geräte geprüft; aktive Interruptart unbekannt') -f $devices.Count
             } catch { $controls['StatusText'].Text = "PCI-Abfrage fehlgeschlagen: $_" }
         })
     }
@@ -1727,7 +1727,7 @@ function ConvertTo-TGFClassicTabText {
                         if ([Windows.MessageBox]::Show($message,(ConvertTo-TGFClassicTabText 'Profil prüfen'),'YesNo','Question','No') -ne 'Yes') { return }
                         $outcome = Invoke-TGFProfileFromData -ProfileData $data
                         if ($outcome.Success) { $null = Set-TGFActiveProfile -ProfileData $data }
-                        $controls['StatusText'].Text = "$($outcome.SuccessCount) angewendet, $($outcome.FailCount) Fehler, $($outcome.SkippedCount) übersprungen"
+                        $controls['StatusText'].Text = (ConvertTo-TGFClassicTabText '{0} angewendet, {1} Fehler, {2} übersprungen') -f $outcome.SuccessCount,$outcome.FailCount,$outcome.SkippedCount
                         Update-TweakCounters
                     }
                     'Export' {
@@ -1793,4 +1793,3 @@ function ConvertTo-TGFClassicTabText {
             }
         } catch { }
     })
-    

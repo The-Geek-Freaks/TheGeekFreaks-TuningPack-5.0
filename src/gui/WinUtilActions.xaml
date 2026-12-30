@@ -45,6 +45,7 @@
        <ComboBox x:Name="Option" DisplayMemberPath="Label" AutomationProperties.Name="Option wählen"/>
        <Button x:Name="ChooseFile" HorizontalAlignment="Left" Content="Vorhandene O&amp;O-Datei auswählen"/>
        <Button x:Name="Reinstall" HorizontalAlignment="Left" Visibility="Collapsed" Content="Im Microsoft Store ansehen" ToolTip="Neuinstallation prüfen. Frühere App-Daten lassen sich damit nicht zurückholen."/>
+       <CheckBox x:Name="Rebuild" Visibility="Collapsed" Foreground="#FACB8C" Margin="0,6,0,9" Content="Erweitert · Netzwerkadapter neu einrichten" ToolTip="Trennt die Verbindung und erfordert einen Neustart. Nur direkt am PC ausführen."/>
        <Button x:Name="NetworkRecovery" HorizontalAlignment="Left" Visibility="Collapsed" Content="Netzwerk in Windows reparieren …" ToolTip="Öffnet die Windows-Einstellungen. Der Reset muss dort separat bestätigt werden."/>
        <TextBlock x:Name="Warning" Foreground="#FACB8C" Margin="0,5,0,11"/>
        <TextBox x:Name="Result" Background="#151517" BorderThickness="0" Padding="13" Foreground="#DBE6FF" IsReadOnly="True" TextWrapping="Wrap" MinHeight="116" MaxHeight="210" VerticalScrollBarVisibility="Auto" AutomationProperties.Name="Prüfergebnis"/>

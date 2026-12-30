@@ -78,7 +78,11 @@ Wähle unter **Apps & Warteschlange** genau eine App und **Installieren**. Für 
 
 **Rücknahme in Windows** hängt von der jeweiligen Aktion ab. Unter **WinUtil-Aktionen** gibt es 120 Aktionen mit 314 Auswahlmöglichkeiten. **Diagnose und Telemetrie → Nur mein Konto** lässt Dienste und Systemrichtlinien unangetastet. Bei Windows-Komponenten zeigt die Vorschau mögliche Abhängigkeiten. TGF fragt vor dem Entfernen zusätzlich aktivierter Komponenten gesondert nach. [Grenzen und Wiederherstellung](docs/Handbuch.md#installation-und-wiederherstellung)
 
+Bei **Windows-Apps → Bereitstellung** kannst du ein zuvor mit TGF entferntes Originalpaket erneut für neue Konten bereitstellen. Die Vorschau prüft die gespeicherte Identität. Vorherige Abwahlen und gelöschte App-Daten sind nicht gesichert.
+
 ### Netzwerk nach Bedarf
+
+Bei den beiden TCP/IP-Aktionen kannst du für geeignete DHCP-Systeme **Erweitert · Netzwerkadapter neu einrichten** wählen. Dieser Schritt trennt die Verbindung und kann VPNs und Netzwerkeinstellungen beeinträchtigen. Sichere die Konfiguration, arbeite direkt am PC und prüfe nach einem manuellen Neustart dieselbe Vorschau wieder.
 
 Der DNS-Vergleich umfasst **31 Anbieterprofile**. Den verschlüsselten Abruf über HTTPS kannst du separat mit sechs Anbietern testen. Das Netzwerklabor bietet **25 Adapterprofile**. Nur eindeutig vom Treiber gemeldete Optionen werden zur Einzeländerung angeboten. Das getrennte TCP- und UDP-Labor enthält **14 globale Optionen**. Experimentelle Werte können die Verbindung oder Leistung beeinträchtigen. Prüfe Ziel, Vorschau und Sicherung vor jeder Änderung.
 

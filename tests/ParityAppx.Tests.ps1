@@ -3,16 +3,23 @@
 $ErrorActionPreference='Stop'
 . (Join-Path $PSScriptRoot '..\src\core\ParityAppx.ps1')
 $realUndoCheck=${function:Get-TGFParityAppxUndoCheck}
+$realProvisionCheck=${function:Get-TGFParityProvisionUndoCheck}
 $defs=@(Get-TGFParityAppx)
 if($defs.Count -ne 34 -or @($defs|Where-Object {$_.Options.Count -ne 3 -or -not $_.CanUndo -or $_.Risk -ne 'Hoch'}).Count){throw 'Expected 34 guarded actions'}
 $script:writes=0;$script:saves=0;$script:scope=''
 $script:target=[pscustomobject]@{Name='Microsoft.BingNews';PublisherId='8wekyb3d8bbwe';IsFramework=$false;IsResourcePackage=$false;IsBundle=$false;NonRemovable=$false;SignatureKind='Store';PackageFullName='Microsoft.BingNews_1.2.3.4_x64__8wekyb3d8bbwe';Version=[version]'1.2.3.4';Dependencies=@()}
 $script:registered=@($script:target)
 $script:provisioned=@([pscustomobject]@{DisplayName='Microsoft.BingNews';PackageName='Microsoft.BingNews_1.2.3.4_neutral_~_8wekyb3d8bbwe';Version=[version]'1.2.3.4'})
-function Get-TGFParityRegistered {param($Scope) $script:scope=$Scope;return $script:registered}
+function Get-TGFParityRegistered {param($Scope) return $script:registered}
 function Get-TGFParityProvisioned {return $script:provisioned}
 function Assert-TGFWriteAccess {}
 $script:undoRecord=$null
+$script:provUndo=$null;$script:payloadValid=$true
+function Read-TGFParityProvisionReceipt {param($Entry) if($script:provUndo.Key -ceq $Entry.key){return $script:provUndo};return $null}
+function Write-TGFParityProvisionReceipt {param($Entry,$Record,[switch]$Update) $script:provUndo=[pscustomobject]@{};foreach($k in $Record.Keys){$script:provUndo|Add-Member NoteProperty $k $Record[$k]}}
+function Remove-TGFParityProvisionReceipt {param($Entry) $script:provUndo=$null}
+function Test-TGFParityProvisionPayload {param($Package) return [bool]$script:payloadValid}
+function Invoke-TGFParityProvisionNative {param($Family) $script:nativeCalls++;if($script:nativeFail){throw 'simulated timeout'}; $script:provisioned=@([pscustomobject]@{DisplayName=$script:target.Name;PackageName=$script:provUndo.Package;Version=$script:target.Version})}
 function Get-TGFParityAppxOwner {'S-1-5-21-123'}
 function Read-TGFParityAppxUndo {param($Entry) if($script:undoRecord.Key -ceq $Entry.key){return $script:undoRecord};return $null}
 function Write-TGFParityAppxUndo {param($Entry,$Record,[switch]$Commit) $script:undoRecord=[pscustomobject]@{};foreach($k in $Record.Keys){$script:undoRecord|Add-Member NoteProperty $k $Record[$k]}}
@@ -37,7 +44,7 @@ if($r.Success -or $script:writes -or $script:saves){throw 'Confirmation gate'}
 $r=Invoke-TGFParityAppx -Key 'WPFAppxUnknown' -Action Apply -Confirmed
 if($r.Success -or $script:writes){throw 'Unknown key'}
 foreach($opt in 'Aktuelles Konto','Alle Konten','Bereitstellung'){
- $script:undoRecord=$null;$script:registered=@($script:target);$script:provisioned=@([pscustomobject]@{DisplayName='Microsoft.BingNews';PackageName='Microsoft.BingNews_1.2.3.4_neutral_~_8wekyb3d8bbwe';Version=[version]'1.2.3.4'});$script:removedAll=$false
+ $script:undoRecord=$null;$script:provUndo=$null;$script:registered=@($script:target);$script:provisioned=@([pscustomobject]@{DisplayName='Microsoft.BingNews';PackageName='Microsoft.BingNews_1.2.3.4_neutral_~_8wekyb3d8bbwe';Version=[version]'1.2.3.4'});$script:removedAll=$false
  $r=Invoke-TGFParityAppx -Key $key -Action Apply -Option $opt -Confirmed
  if(!$r.Success -or !$r.Changed -or $r.Message -notmatch 'Inventar gesichert'){throw "Guarded operation $opt failed $($r.Message)"}
  if($opt -eq 'Alle Konten' -and !$script:removedAll){throw 'All-users flag missing'}
@@ -74,7 +81,7 @@ if($r.Success -or $script:writes -ne $writes){throw 'False undo'}
 # Every allowlisted key resolves to its exact mock package identity without writes.
 foreach($entry in @(Get-TGFParityAppxDefinitions)){
  $fake=[pscustomobject]@{Name=$entry.id;PublisherId=$entry.publisher;IsFramework=$false;IsResourcePackage=$false;IsBundle=$false;NonRemovable=$false;SignatureKind='Store';PackageFullName=($entry.id+'_1.2.3.4_x64__'+$entry.publisher);Version=[version]'1.2.3.4';Dependencies=@()}
- $script:undoRecord=$null;$script:registered=@($fake)
+ $script:undoRecord=$null;$script:provUndo=$null;$script:registered=@($fake)
  $before=$script:writes
  $preview=Invoke-TGFParityAppx -Key $entry.key -Action Preview -Option 'Aktuelles Konto'
  if(!$preview.Success -or $preview.Changed -or $script:writes -ne $before -or $preview.Message -notmatch [regex]::Escape($fake.PackageFullName)){throw "Per-key preview failed $($entry.key)"}
@@ -94,7 +101,7 @@ $cross.PublisherId='8wekyb3d8bbwe';$r=Invoke-TGFParityAppx -Key 'WPFAppxMicrosof
 $cross.SignatureKind='None';$r=Invoke-TGFParityAppx -Key 'WPFAppxMicrosoft_WindowsCrossDevice' -Action Preview;if($r.Success){throw 'Unsigned CrossDevice accepted'};$cross.SignatureKind='Store'
 $office=[pscustomobject]@{Name='Microsoft.MicrosoftOfficeHub';PublisherId='8wekyb3d8bbwe';IsFramework=$false;IsResourcePackage=$false;IsBundle=$false;NonRemovable=$false;SignatureKind='Store';PackageFullName='Microsoft.MicrosoftOfficeHub_18.1903.1152.0_x64__8wekyb3d8bbwe';Version=[version]'18.1903.1152.0';Dependencies=@()}
 $script:registered=@($office,$office);$script:provisioned=@([pscustomobject]@{DisplayName='Microsoft.MicrosoftOfficeHub';PackageName='Microsoft.MicrosoftOfficeHub_18.1903.1152.0_neutral_~_8wekyb3d8bbwe';Version='18.1903.1152.0'})
-foreach($scope in 'Aktuelles Konto','Alle Konten','Bereitstellung'){$r=Invoke-TGFParityAppx -Key 'WPFAppxMicrosoft_MicrosoftOfficeHub' -Action Preview -Option $scope;if(-not $r.Success -or -not $r.CanApply -or $r.Message -notmatch '1 Paket'){throw "OfficeHub VM identity rejected: $scope $($r.Message)"}}
+foreach($scope in 'Aktuelles Konto','Alle Konten','Bereitstellung'){$r=Invoke-TGFParityAppx -Key 'WPFAppxMicrosoft_MicrosoftOfficeHub' -Action Preview -Option $scope;if(-not $r.Success -or ($scope -ne 'Bereitstellung' -and -not $r.CanApply) -or ($scope -eq 'Bereitstellung' -and -not $r.CanApply) -or $r.Message -notmatch '1 Paket'){throw "OfficeHub VM identity rejected: $scope $($r.Message)"}}
 $bundle=[pscustomobject]@{Name=$office.Name;PublisherId=$office.PublisherId;IsFramework=$false;IsResourcePackage=$false;IsBundle=$true;NonRemovable=$false;SignatureKind='Store';PackageFullName='Microsoft.MicrosoftOfficeHub_18.1903.1152.0_neutral_~_8wekyb3d8bbwe';Version=[version]'18.1903.1152.0';Dependencies=@()}
 $entry=@(Get-TGFParityAppxDefinitions|Where-Object key -eq 'WPFAppxMicrosoft_MicrosoftOfficeHub')[0]
 $chosen=@(Test-TGFParityRegistered -Entry $entry -All @($office,$bundle,$bundle))
@@ -124,7 +131,7 @@ $bundle.PSObject.Properties.Remove('IsDevelopmentMode')
 try{$null=Test-TGFParityRegistered -Entry $entry -All @($main,$bundle);throw 'Missing development state accepted'}catch{if($_.Exception.Message -eq 'Missing development state accepted'){throw}}
 'PASS Developer bundle preference and missing metadata rejection'
 
-$undo=Invoke-TGFParityAppx -Key 'WPFAppxMicrosoft_OutlookForWindows' -Action Undo -Option 'Alle Konten' -Confirmed
+$script:provUndo=$null;$undo=Invoke-TGFParityAppx -Key 'WPFAppxMicrosoft_OutlookForWindows' -Action Undo -Option 'Alle Konten' -Confirmed
 if($undo.Success -or $undo.Changed -or $undo.Message -notmatch 'https://apps.microsoft.com/detail/9NRX63209R7B' -or $undo.Message -notmatch 'App-Daten'){throw 'Store recovery guidance incorrect'}
 'PASS explicit store recovery guidance without claimed undo'
 
@@ -192,3 +199,82 @@ $preview=Invoke-TGFParityAppx -Key $key -Action Preview
 $result=Invoke-TGFParityAppx -Key $key -Action Undo -Confirmed -PreviewToken $preview.PreviewToken
 if(!$result.Success -or !$result.Changed -or $script:undoRecord -or $result.Message -notmatch 'bereits registriert'){throw 'Receipt-only completion failed'}
 'PASS receipt-only resume avoids duplicate OS registration'
+
+# Provisioning operations below are mocks only: no AppX or Windows APIs are called.
+$script:undoRecord=$null;$script:provUndo=$null;$script:payloadValid=$true;$script:nativeCalls=0;$script:nativeFail=$false
+$script:registered=@($script:target);$script:provisioned=@([pscustomobject]@{DisplayName='Microsoft.BingNews';PackageName='Microsoft.BingNews_1.2.3.4_neutral_~_8wekyb3d8bbwe';Version=$script:target.Version})
+function Get-TGFParityRegistered {param($Scope) return @($script:registered)}
+function Get-TGFParityProvisionUndoCheck {param($Entry,$Record) & $realProvisionCheck -Entry $Entry -Record $Record}
+$removed=Invoke-TGFParityAppx -Key $key -Option 'Bereitstellung' -Action Apply -Confirmed
+if(!$removed.Success -or $script:provUndo.State -cne 'removed' -or $script:provUndo.Package -cne 'Microsoft.BingNews_1.2.3.4_neutral_~_8wekyb3d8bbwe' -or $script:provUndo.Registered -cne $script:target.PackageFullName -or $script:provisioned.Count){throw "Provision removal receipt failed: $($removed.Message)"}
+$preview=Invoke-TGFParityAppx -Key $key -Option 'Bereitstellung' -Action Preview
+if(!$preview.HasBackup -or !$preview.PreviewToken -or $preview.Message -notmatch 'Opt-outs'){throw "Missing reprovision disclosure: $($preview.Message)"}
+$bad=Invoke-TGFParityAppx -Key $key -Option 'Bereitstellung' -Action Undo -Confirmed -PreviewToken 'wrong'
+if($bad.Success -or $script:nativeCalls){throw 'Stale token accepted'}
+$script:provisioned=@([pscustomobject]@{DisplayName=$script:target.Name;PackageName=$script:provUndo.Package;Version=$script:target.Version})
+$bad=Invoke-TGFParityAppx -Key $key -Option 'Bereitstellung' -Action Undo -Confirmed -PreviewToken $preview.PreviewToken -ImplicitApproval $preview.ImplicitToken
+if($bad.Success -or $script:nativeCalls){throw 'Already provisioned package accepted'}
+$script:provisioned=@();$restored=Invoke-TGFParityAppx -Key $key -Option 'Bereitstellung' -Action Undo -Confirmed -PreviewToken $preview.PreviewToken -ImplicitApproval $preview.ImplicitToken
+if(!$restored.Success -or !$restored.Changed -or $script:nativeCalls -ne 1 -or $script:provUndo){throw "Reprovision failed: $($restored.Message)"}
+'PASS separate reprovision receipt, consent token, already provisioned rejection and readback'
+
+# Fault and conflict cases for guarded provisioning.
+$script:provUndo=[pscustomobject]@{Format='tgf-appx-provision-v1';Key=$key;Sid='S-1-5-21-123';Family='Microsoft.BingNews_8wekyb3d8bbwe';Package=$script:target.PackageFullName;Identities=$script:target.PackageFullName;State='removed'}
+$script:provisioned=@();$script:payloadValid=$true;$script:nativeCalls=0;$script:nativeFail=$true
+$p=Invoke-TGFParityAppx -Key $key -Option 'Bereitstellung' -Action Preview
+$noConsent=Invoke-TGFParityAppx -Key $key -Option 'Bereitstellung' -Action Undo -Confirmed -PreviewToken $p.PreviewToken
+if($noConsent.Success -or $script:nativeCalls){throw 'Missing separate consent accepted'}
+$fail=Invoke-TGFParityAppx -Key $key -Option 'Bereitstellung' -Action Undo -Confirmed -PreviewToken $p.PreviewToken -ImplicitApproval $p.ImplicitToken
+if($fail.Success -or !$fail.Changed -or $script:provUndo.State -cne 'restoring' -or $script:nativeCalls -ne 1){throw 'Ambiguous timeout not retained'}
+$again=Invoke-TGFParityAppx -Key $key -Option 'Bereitstellung' -Action Undo -Confirmed -PreviewToken $p.PreviewToken -ImplicitApproval $p.ImplicitToken
+if($again.Success -or $script:nativeCalls -ne 1){throw 'Uncertain provisioning repeated'}
+$script:provisioned=@([pscustomobject]@{DisplayName=$script:target.Name;PackageName=$script:target.PackageFullName;Version=$script:target.Version})
+$done=Invoke-TGFParityAppx -Key $key -Option 'Bereitstellung' -Action Preview
+if(!$done.HasBackup -or $done.Message -notmatch 'bereits bestätigt'){throw 'Confirmed interrupted state not offered for receipt completion'}
+$finished=Invoke-TGFParityAppx -Key $key -Option 'Bereitstellung' -Action Undo -Confirmed -PreviewToken $done.PreviewToken -ImplicitApproval $done.ImplicitToken
+if(!$finished.Success -or $script:provUndo -or $script:nativeCalls -ne 1){throw 'Receipt completion repeated provisioning'}
+$script:provUndo=[pscustomobject]@{Format='tgf-appx-provision-v1';Key=$key;Sid='S-1-5-21-123';Family='Microsoft.BingNews_8wekyb3d8bbwe';Package=$script:target.PackageFullName;Identities=$script:target.PackageFullName;State='removed'}
+$script:provisioned=@();$script:payloadValid=$false
+$p=Invoke-TGFParityAppx -Key $key -Option 'Bereitstellung' -Action Preview
+if($p.HasBackup){throw 'Non-system payload accepted'}
+'PASS separate consent, ambiguous failure, no duplicate call, receipt completion and location guard'
+
+$script:payloadValid=$true;$script:provisioned=@();$script:registered=@($script:target)
+$record=[pscustomobject]@{State='removed';Package=$script:target.PackageFullName;Identities=$script:target.PackageFullName}
+$foreign=$script:target.PSObject.Copy();$foreign.PackageFullName='Microsoft.BingNews_2.0.0.0_x64__8wekyb3d8bbwe';$foreign.Version=[version]'2.0.0.0'
+$script:registered=@($script:target,$foreign)
+if((& $realProvisionCheck -Entry $entry -Record $record).Available){throw 'Additional version accepted for reprovision'}
+$script:registered=@($script:target);$script:target.PublisherId='foreign'
+try{$null=& $realProvisionCheck -Entry $entry -Record $record;throw 'Foreign publisher accepted for reprovision'}catch{if($_.Exception.Message -eq 'Foreign publisher accepted for reprovision'){throw}}
+$script:target.PublisherId='8wekyb3d8bbwe';$record.State='pending'
+if((& $realProvisionCheck -Entry $entry -Record $record).Available){throw 'Pending reprovision receipt accepted'}
+'PASS reprovision rejects extra version, foreign publisher and pending receipt'
+
+# A foreign provisioning can appear after the restoring receipt is written.
+$script:target.SignatureKind='Store';$script:registered=@($script:target);$script:payloadValid=$true;$script:provisioned=@();$script:nativeCalls=0;$script:nativeFail=$false
+$script:provUndo=[pscustomobject]@{Format='tgf-appx-provision-v2';Key=$key;Sid='S-1-5-21-123';Family='Microsoft.BingNews_8wekyb3d8bbwe';Package='Microsoft.BingNews_1.2.3.4_neutral_~_8wekyb3d8bbwe';Registered=$script:target.PackageFullName;Identities=$script:target.PackageFullName;State='removed'}
+function Write-TGFParityProvisionReceipt {param($Entry,$Record,[switch]$Update)
+ if($Update -and $Record.State -ceq 'removed' -and ($script:provUndo.State -cne 'restoring' -or $script:provUndo.Registered -cne $Record.Registered)){throw 'receipt conflict'}
+ $script:provUndo=[pscustomobject]@{};foreach($k in $Record.Keys){$script:provUndo|Add-Member NoteProperty $k $Record[$k]}
+ if($Record.State -ceq 'restoring'){$script:provisioned=@([pscustomobject]@{DisplayName=$script:target.Name;PackageName=$Record.Package;Version=$script:target.Version})}
+}
+$preview=Invoke-TGFParityAppx -Key $key -Option 'Bereitstellung' -Action Preview
+$result=Invoke-TGFParityAppx -Key $key -Option 'Bereitstellung' -Action Undo -Confirmed -PreviewToken $preview.PreviewToken -ImplicitApproval $preview.ImplicitToken
+if($result.Success -or $result.Changed -or $script:nativeCalls -or $script:provUndo.State -cne 'removed' -or $result.Message -notmatch 'Beleg zurückgesetzt'){throw "Pre-call race failed: $($result.Message)"}
+# If a foreign actor changes the receipt itself, the rollback must not overwrite it.
+$script:provisioned=@();$script:tamper=$true
+function Write-TGFParityProvisionReceipt {param($Entry,$Record,[switch]$Update)
+ if($Update -and $Record.State -ceq 'removed'){if($script:provUndo.Registered -cne $Record.Registered){throw 'receipt conflict'}}
+ $script:provUndo=[pscustomobject]@{};foreach($k in $Record.Keys){$script:provUndo|Add-Member NoteProperty $k $Record[$k]}
+ if($Record.State -ceq 'restoring'){$script:provUndo.Registered='foreign';$script:provisioned=@([pscustomobject]@{DisplayName=$script:target.Name;PackageName=$Record.Package;Version=$script:target.Version})}
+}
+$preview=Invoke-TGFParityAppx -Key $key -Option 'Bereitstellung' -Action Preview
+$result=Invoke-TGFParityAppx -Key $key -Option 'Bereitstellung' -Action Undo -Confirmed -PreviewToken $preview.PreviewToken -ImplicitApproval $preview.ImplicitToken
+if($result.Success -or $result.Changed -or $script:nativeCalls -or $script:provUndo.Registered -cne 'foreign' -or $result.Message -notmatch 'nicht sicher zurückgesetzt'){throw "Receipt conflict overwritten: $($result.Message)"}
+'PASS pre-call race resets only unchanged receipt; changed receipt stays protected'
+
+# Provisioned and registered identity names differ, but version must match exactly.
+$script:provUndo=$null;$script:provisioned=@([pscustomobject]@{DisplayName=$script:target.Name;PackageName='Microsoft.BingNews_2.0.0.0_neutral_~_8wekyb3d8bbwe';Version=[version]'2.0.0.0'});$script:registered=@($script:target)
+$before=$script:writes;$mismatch=Invoke-TGFParityAppx -Key $key -Option 'Bereitstellung' -Action Preview
+if($mismatch.Success -or $mismatch.Changed -or $script:writes -ne $before){throw 'Mismatched provisioned version accepted'}
+'PASS distinct provisioned and registered identities require exact version'

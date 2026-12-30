@@ -1972,7 +1972,7 @@ $runspace.SessionStateProxy.SetVariable("syncHash", $syncHash)
                     }
                 }
                 Update-TweakCounters
-                $controls['StatusText'].Text = "$undoCount Tweaks zurückgesetzt, $failCount fehlgeschlagen"
+                $controls['StatusText'].Text = (ConvertTo-TGFClassicDialogText '{0} Tweaks zurückgesetzt, {1} fehlgeschlagen') -f $undoCount,$failCount
                 $icon = if ($failCount) { "Warning" } else { "Information" }
                 [System.Windows.MessageBox]::Show(((ConvertTo-TGFClassicDialogText "{0} Tweaks zurückgesetzt, {1} fehlgeschlagen. Details stehen im Log.") -f $undoCount,$failCount), (ConvertTo-TGFClassicDialogText "Rollback abgeschlossen"), "OK", $icon)
             } catch {
@@ -2082,7 +2082,7 @@ $runspace.SessionStateProxy.SetVariable("syncHash", $syncHash)
                 }
             }
             
-            $controls['StatusText'].Text = "$successCount Tweaks angewendet, $failCount fehlgeschlagen"
+            $controls['StatusText'].Text = (ConvertTo-TGFClassicDialogText '{0} Tweaks angewendet, {1} fehlgeschlagen') -f $successCount,$failCount
             Update-TweakCounters
             $controls['AppliedCounter'].Text = "✓ $(@(Get-TGFAppliedTweaks).Count) Angewendet"
             if ($controls['CategoryList'].SelectedItem) {
@@ -2902,7 +2902,7 @@ $runspace.SessionStateProxy.SetVariable("syncHash", $syncHash)
                 $null = $stack.Children.Add($commands)
                 $null = $list.Items.Add($stack)
             }
-            $controls['StatusText'].Text = "$($installed.Count) Plugin(s) gefunden"
+            $controls['StatusText'].Text = (ConvertTo-TGFClassicDialogText '{0} Plugin(s) gefunden') -f $installed.Count
         } catch { $controls['StatusText'].Text = "Plugin-Fehler: $_" }
     }
     $controls['BtnRefreshPlugins'].Add_Click({ Update-TGFInstalledPlugins })
@@ -3920,7 +3920,7 @@ Das Manifest sagt TGF5 alles über dein Plugin:
                     
                     $health = Test-TGFTweakIntegrity
                     if (-not $health.Success) { throw $health.Error }
-                    $controls['TweakHealthStatus'].Text = "$($health.TotalChecked) geprüft, $($health.BrokenTweaks.Count) abweichend, $($health.UnknownCount) ungeprüft"
+                $controls['TweakHealthStatus'].Text = (ConvertTo-TGFClassicDialogText '{0} geprüft, {1} abweichend, {2} ungeprüft') -f $health.TotalChecked,$health.BrokenTweaks.Count,$health.UnknownCount
                     $controls['StatusText'].Text = $controls['TweakHealthStatus'].Text
                 } catch {
                     $controls['TweakHealthStatus'].Text = "❌ Fehler"
@@ -3941,7 +3941,7 @@ Das Manifest sagt TGF5 alles über dein Plugin:
                         $ids = @(Get-TGFAppliedTweaks)
                         if (-not $ids.Count) { $controls['StatusText'].Text = 'Keine aktiven Tweaks'; return }
                         $outcome = Invoke-TGFProfileFromData -ProfileData @{ tweaks = $ids }
-                        $controls['StatusText'].Text = "$($outcome.SuccessCount) angewendet, $($outcome.FailCount) Fehler, $($outcome.SkippedCount) übersprungen"
+                        $controls['StatusText'].Text = (ConvertTo-TGFClassicDialogText '{0} angewendet, {1} Fehler, {2} übersprungen') -f $outcome.SuccessCount,$outcome.FailCount,$outcome.SkippedCount
                         Update-TweakCounters
                     }
                 } catch {

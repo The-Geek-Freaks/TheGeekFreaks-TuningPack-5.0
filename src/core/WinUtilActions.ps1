@@ -48,14 +48,28 @@ function Get-TGFParityStamp {
   [BitConverter]::ToString($sha.ComputeHash($bytes)).Replace('-','')
  }finally{$sha.Dispose()}
 }
+# These Windows AI choices share their package identity and original removal receipt
+# with the Windows Apps view. The outer preview stamp still binds the user's selection.
+function Get-TGFWinUtilAppBinding {
+ param([string]$Group,[string]$Key,[string]$Option)
+ if($Group -ceq 'Appx'){return @{Key=$Key;Scope=$Option}}
+ if($Group -cne 'Software' -or $Key -cne 'WPFTweaksWindowsAI'){return}
+ switch -CaseSensitive ($Option){
+  'copilot' {return @{Key='WPFAppxMicrosoft_Copilot';Scope='Aktuelles Konto'}}
+  'copilot-provisioned' {return @{Key='WPFAppxMicrosoft_Copilot';Scope='Bereitstellung'}}
+  'office-provisioned' {return @{Key='WPFAppxMicrosoft_MicrosoftOfficeHub';Scope='Bereitstellung'}}
+ }
+}
 function Invoke-TGFParityHandler {
  param([ValidateSet('Desktop','Appx','Services','Features','Software','System','Policy')][string]$Group,
        [string]$Key,[string]$Action,[string]$Option,[string]$Token,[string]$ImplicitApproval)
+ $binding=Get-TGFWinUtilAppBinding $Group $Key $Option
+ if($binding){$Group='Appx';$Key=$binding.Key;$Option=$binding.Scope}
  # Each handler has its own function scope so internal helpers cannot shadow each other.
  . (Join-Path $PSScriptRoot "Parity$Group.ps1")
  $invokeArgs=@{Key=$Key;Action=$Action;Option=$Option;Confirmed=($Action -ne 'Preview')}
  if($Group -in 'System','Policy','Features','Appx'){$invokeArgs.PreviewToken=$Token}
- if($Group -eq 'Features' -and $Action -eq 'Undo'){$invokeArgs.ImplicitApproval=$ImplicitApproval}
+ if($Group -in 'Features','Appx' -and $Action -eq 'Undo'){$invokeArgs.ImplicitApproval=$ImplicitApproval}
  $response=@(& ("Invoke-TGFParity"+$Group) @invokeArgs)
  if($response.Count -ne 1 -or $response[0].Success -isnot [bool] -or $response[0].Changed -isnot [bool] -or !$response[0].Message){
   throw "Kein eindeutiges Ergebnis von $Key. Zustand vor einer Wiederholung prüfen."
@@ -65,7 +79,8 @@ function Invoke-TGFParityHandler {
 function Test-TGFWinUtilUndo {
  param($Entry,[string]$Option)
  if(!$Entry.CanUndo){return $false}
- if($Entry.Group -ceq 'Appx'){return ($Option -ceq 'Aktuelles Konto')}
+ $binding=Get-TGFWinUtilAppBinding $Entry.Group $Entry.Key $Option
+ if($binding){return ($binding.Scope -cin 'Aktuelles Konto','Bereitstellung')}
  switch($Entry.Key){
   'WPFFeaturenfs' {return ($Option -cin 'Client','Client und Verwaltung')}
   'WPFTweaksWidget' {return ($Option -ceq 'policy')}
@@ -82,7 +97,7 @@ function Test-TGFWinUtilUndo {
 function Invoke-TGFWinUtilAction {
  [CmdletBinding()]param([Parameter(Mandatory)][string]$Key,
   [ValidateSet('Preview','Apply','Undo','Refresh','RestartExplorer')][string]$Action='Preview',
-  [string]$Option='',[string]$Stamp='',[switch]$Confirmed,[string]$ImplicitApproval='')
+  [string]$Option='',[string]$Stamp='',[switch]$Confirmed,[string]$ImplicitApproval='',[switch]$RebuildAdapters)
  $ErrorActionPreference='Stop'
  $attempt=$false
  try{
@@ -97,16 +112,26 @@ function Invoke-TGFWinUtilAction {
    if(!$Confirmed -or $Stamp -cnotmatch '\A[A-F0-9]{64}\z'){throw 'Vorschau und Bestätigung fehlen.'}
    Assert-TGFWriteAccess
   }
-  $preview=Invoke-TGFParityHandler $entry.Group $Key Preview $Option
+  if($RebuildAdapters){
+   if($Key -cne 'WPFFixesNetwork' -or $Action -cnotin 'Preview','Apply' -or $Option -cnotin 'TCP/IP zurücksetzen','Winsock und TCP/IP zurücksetzen'){throw 'Keine TCP/IP-Option ausgewählt.'}
+   . (Join-Path $PSScriptRoot 'ParityFeatures.ps1')
+   . (Join-Path $PSScriptRoot 'AdapterRepair.ps1')
+   $preview=Invoke-TGFAdapterRepair -Action Preview -Option $Option
+  }else{$preview=Invoke-TGFParityHandler $entry.Group $Key Preview $Option}
   $current=Get-TGFParityStamp $entry $Option $preview
   $applyAllowed=$preview.Success -and $preview.CanApply -ne $false -and ($Key -ne 'WPFTweaksDeleteTempFiles' -or !!$preview.PreviewToken)
   if($Action -eq 'Preview'){
-    return [pscustomobject]@{Success=$preview.Success;Message=$preview.Message;Changed=$false;Stamp=$current;Key=$Key;Option=$Option;CanApply=$applyAllowed;HasBackup=$preview.HasBackup;ImplicitToken=$preview.ImplicitToken;ImplicitNames=$preview.ImplicitNames}
+    return [pscustomobject]@{Success=$preview.Success;Message=$preview.Message;Changed=$false;Stamp=$current;Key=$Key;Option=$Option;CanApply=$applyAllowed;HasBackup=$preview.HasBackup;ImplicitToken=$preview.ImplicitToken;ImplicitNames=$preview.ImplicitNames;RebuildAdapters=[bool]$RebuildAdapters;Reconnected=[bool]$preview.Reconnected;RestartPending=[bool]$preview.RestartPending}
   }
   if($current -cne $Stamp){throw 'Die Vorschau passt nicht mehr zur Auswahl oder zum System. Bitte erneut prüfen.'}
   if($Action -eq 'Apply' -and !$applyAllowed){throw $preview.Message}
   if($Action -eq 'Undo' -and $preview.HasBackup -eq $false){throw 'Keine passende Sicherung für diese Auswahl.'}
+  if($RebuildAdapters){
+   if(!$preview.ImplicitToken -or $ImplicitApproval -cne $preview.ImplicitToken){throw 'Adapterreparatur separat bestätigen.'}
+   return Invoke-TGFAdapterRepair -Action Apply -Option $Option -PreviewToken $preview.PreviewToken -ImplicitApproval $ImplicitApproval -Confirmed
+  }
   if($Action -eq 'Undo' -and $preview.ImplicitToken -and $ImplicitApproval -cne $preview.ImplicitToken){
+   if(Get-TGFWinUtilAppBinding $entry.Group $Key $Option){throw 'Wiederbereitstellung und Auswirkungen auf bestehende Benutzer gesondert bestätigen.'}
    throw ('Mitaktivierte Komponenten zuerst separat bestätigen. '+$preview.ImplicitNames)
   }
   $attempt=$true

@@ -1,0 +1,14 @@
+{
+  "Ohne Sicherung": "No backup",
+  "{0} ältere Einträge bleiben im bisherigen Journal.": "{0} older entries remain in the previous journal.",
+  "{0} Apps installiert, {1} fehlgeschlagen": "{0} apps installed, {1} failed",
+  "{0} Runtimes installiert, {1} fehlgeschlagen": "{0} runtimes installed, {1} failed",
+  "{0} Aufgaben deaktiviert, {1} fehlgeschlagen": "{0} tasks disabled, {1} failed",
+  "{0} Einträge geprüft": "{0} entries checked",
+  "{0} PCI-Geräte geprüft; aktive Interruptart unbekannt": "{0} PCI devices checked; active interrupt type unknown",
+  "{0} angewendet, {1} Fehler, {2} übersprungen": "{0} applied, {1} errors, {2} skipped",
+  "{0} Tweaks zurückgesetzt, {1} fehlgeschlagen": "{0} tweaks restored, {1} failed",
+  "{0} Tweaks angewendet, {1} fehlgeschlagen": "{0} tweaks applied, {1} failed",
+  "{0} Plugin(s) gefunden": "{0} plugin(s) found",
+  "{0} geprüft, {1} abweichend, {2} ungeprüft": "{0} checked, {1} different, {2} unchecked"
+}

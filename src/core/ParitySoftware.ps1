@@ -459,11 +459,19 @@ function Invoke-TGFParitySoftware {
    Invoke-TGFRegistryChange -Id 'TGF-WINUTIL-NOTEPAD-AI' -Plan $plan -Undo:($Action -eq 'Undo')
    return [pscustomobject]@{Success=$true;Message='Editor-KI-Richtlinie gesichert und zurückgelesen.';Changed=$true}
   }
+  if($Key -eq 'WPFTweaksWindowsAI' -and $Option -ceq 'coreai'){
+   if($Action -ne 'Preview'){throw 'CoreAI ist eine Windows-Systemkomponente. TGF entfernt oder verändert dieses Paket nicht.'}
+   $packages=@(Get-AppxPackage -Name 'MicrosoftWindows.Client.CoreAI' -ErrorAction Stop|Where-Object {$_.Name -ceq 'MicrosoftWindows.Client.CoreAI' -and -not $_.IsResourcePackage})
+   if(@($packages|Where-Object {$_.PublisherId -cne 'cw5n1h2txyewy'}).Count){throw 'CoreAI-Paketidentität ist nicht eindeutig Microsoft zugeordnet.'}
+   $status=if(!$packages.Count){'Im aktuellen Konto wurde kein CoreAI-Paket gefunden.'}elseif(@($packages|Where-Object {$_.NonRemovable -or [string]$_.SignatureKind -ceq 'System'}).Count){'Windows meldet CoreAI als systemgeschützt oder nicht entfernbar.'}else{'CoreAI ist vorhanden; eine verlässliche vollständige Entfernbarkeit ist nicht belegt.'}
+   $message=$status+[Environment]::NewLine+'TGF lässt CoreAI unverändert. In der Auswahlliste kannst du auf unterstützten Systemen Cocreator, generatives Füllen und Image Creator für Paint einzeln einschränken und wieder freigeben. Diese Richtlinien betreffen nur Paint.'
+   return [pscustomobject]@{Success=$true;CanApply=$false;HasBackup=$false;Changed=$false;Message=$message}
+  }
   if($Key -in 'WPFTweaksWidget','WPFTweaksWindowsAI'){
-   if(($Key -eq 'WPFTweaksWidget' -and $Option -notin '','current','allusers') -or ($Key -eq 'WPFTweaksWindowsAI' -and $Option -notin '','copilot','copilot-allusers','office-allusers','coreai')){throw 'Unbekannte App-Option.'}
+   if(($Key -eq 'WPFTweaksWidget' -and $Option -notin '','current','allusers') -or ($Key -eq 'WPFTweaksWindowsAI' -and $Option -notin '','copilot','copilot-allusers','office-allusers')){throw 'Unbekannte App-Option.'}
    $allUsers=($Option -in 'allusers','copilot-allusers','office-allusers')
    if($allUsers -and $Action -ne 'Preview'){Assert-TGFWriteAccess}
-   $names=if($Key -eq 'WPFTweaksWidget'){@('MicrosoftWindows.Client.WebExperience','Microsoft.WidgetsPlatformRuntime')}elseif($Option -eq 'office-allusers'){@('Microsoft.MicrosoftOfficeHub')}elseif($Option -eq 'coreai'){@('MicrosoftWindows.Client.CoreAI')}else{@('Microsoft.Copilot')}
+   $names=if($Key -eq 'WPFTweaksWidget'){@('MicrosoftWindows.Client.WebExperience','Microsoft.WidgetsPlatformRuntime')}elseif($Option -eq 'office-allusers'){@('Microsoft.MicrosoftOfficeHub')}else{@('Microsoft.Copilot')}
    $packages=@(foreach($name in $names){Test-TGFParityAppx $name -AllUsers:$allUsers})
    $scope=if($allUsers){'alle Konten'}else{'das aktuelle Konto'}
    if($Action -eq 'Preview' -and !$packages.Count){return [pscustomobject]@{Success=$true;Message="Für $scope sind keine passenden Pakete vorhanden.";Changed=$false;CanApply=$false}}

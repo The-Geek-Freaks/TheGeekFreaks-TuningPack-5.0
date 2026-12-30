@@ -24,12 +24,23 @@ foreach($case in @(
  @('WPFFixesUpdate',12,$false),@('WPFFixesUpdate',13,$false),@('WPFFixesUpdate',14,$false),
  @('WPFFeaturenfs',1,$true),@('WPFFeaturenfs',3,$false),@('WPFFeaturenfs',4,$false),
  @('WPFTweaksRemoveOneDrive',0,$false),@('WPFTweaksRemoveOneDrive',1,$true),@('WPFTweaksRemoveOneDrive',2,$false),@('WPFTweaksRemoveOneDrive',3,$true),
- @('WPFTweaksWidget',1,$false),@('WPFTweaksWidget',2,$true),@('WPFTweaksWindowsAI',11,$false),@('WPFTweaksWindowsAI',12,$false),
+ @('WPFTweaksWidget',1,$false),@('WPFTweaksWidget',2,$true),@('WPFTweaksWindowsAI',0,$true),@('WPFTweaksWindowsAI',11,$true),@('WPFTweaksWindowsAI',12,$true),
  @('WPFTweaksDisableStoreSearch',1,$true),@('WPFTweaksRazerBlock',2,$true),@('WPFTweaksLogiBlock',2,$true),
  @('WPFWinUtilInstallPSProfile',3,$true),@('WPFWinUtilUninstallPSProfile',3,$false)
 )){
  $e=$entries|Where-Object Key -ceq $case[0]
  if((Test-TGFWinUtilUndo $e $e.Options[$case[1]]) -ne $case[2]){throw "Incorrect Undo availability $($case[0])"}
+}
+foreach($case in @(
+ @('copilot','WPFAppxMicrosoft_Copilot','Aktuelles Konto'),
+ @('copilot-provisioned','WPFAppxMicrosoft_Copilot','Bereitstellung'),
+ @('office-provisioned','WPFAppxMicrosoft_MicrosoftOfficeHub','Bereitstellung')
+)){
+ $binding=Get-TGFWinUtilAppBinding Software WPFTweaksWindowsAI $case[0]
+ if($binding.Key -cne $case[1] -or $binding.Scope -cne $case[2] -or @($entries|Where-Object {$_.Key -ceq $binding.Key -and $binding.Scope -cin $_.Options}).Count -ne 1){throw 'Invalid AI package mapping'}
+}
+foreach($invalid in 'coreai','copilot-allusers','office-allusers','notepad','other'){
+ if(Get-TGFWinUtilAppBinding Software WPFTweaksWindowsAI $invalid){throw 'Wrong AI choice remapped'}
 }
 $script:called=0;$script:observed='A';$script:token=''
 function Assert-TGFWriteAccess {}
@@ -41,7 +52,7 @@ function Invoke-TGFParityHandler {
 }
 $key='WPFToggleShowExt'
 $appEntry=[pscustomobject]@{Group='Appx';Key='WPFAppxTest';CanUndo=$true}
-if(!(Test-TGFWinUtilUndo $appEntry 'Aktuelles Konto') -or (Test-TGFWinUtilUndo $appEntry 'Alle Konten') -or (Test-TGFWinUtilUndo $appEntry 'Bereitstellung')){throw 'Wrong Appx undo scope'}
+if(!(Test-TGFWinUtilUndo $appEntry 'Aktuelles Konto') -or (Test-TGFWinUtilUndo $appEntry 'Alle Konten') -or !(Test-TGFWinUtilUndo $appEntry 'Bereitstellung') -or (Test-TGFWinUtilUndo $appEntry 'Fremder Bereich')){throw 'Wrong Appx undo scope'}
 $preview=Invoke-TGFWinUtilAction $key -Option Ein
 if(!$preview.CanApply -or $preview.Changed -or $preview.Stamp -cnotmatch '^[A-F0-9]{64}$'){throw 'Invalid preview'}
 foreach($bad in @(
@@ -50,6 +61,9 @@ foreach($bad in @(
  @{Key=$key;Action='Apply';Option='Ein';Stamp='0'*64;Confirmed=$true},
  @{Key='WPFToggleDarkMode';Action='Apply';Option='Ein';Stamp=$preview.Stamp;Confirmed=$true},
  @{Key='WPFAppxUnknown';Action='Preview'},
+ @{Key='WPFToggleShowExt';Option='Ein';RebuildAdapters=$true;Action='Preview'},
+ @{Key='WPFFixesNetwork';Option='DNS-Cache leeren';RebuildAdapters=$true;Action='Preview'},
+ @{Key='WPFFixesNetwork';Option='Winsock zurücksetzen';RebuildAdapters=$true;Action='Preview'},
  @{Key='WPFToggleShowExt;return';Action='Preview'},
  @{Key='WPFchangedns';Option='bad';Action='Preview'},
  @{Key='WPFTweaksDeleteTempFiles';Action='RestartExplorer';Confirmed=$true;Stamp=$preview.Stamp}

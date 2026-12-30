@@ -162,31 +162,134 @@ function Get-TGFParityAppxUndoCheck {
  if($validated.Count -ne 1 -or $validated[0].PackageFullName -cne $Record.Package){return @{Available=$false;Reason='Paketversion oder Herausgeber weicht vom Beleg ab.'}}
  return @{Available=$true;Reason='Exakte ursprüngliche Paketidentität ist im Inventar aller Konten nachgewiesen.'}
 }
+# Provision receipts are distinct from per-user undo. No imported paths or commands are used.
+function Get-TGFParityProvisionPath {
+ param($Entry)
+ $dir=Join-Path $env:LOCALAPPDATA 'TGF5\appx-parity-undo'
+ if(Test-Path -LiteralPath $dir){$d=Get-Item -LiteralPath $dir -Force -ErrorAction Stop;if(!$d.PSIsContainer -or ($d.Attributes -band [IO.FileAttributes]::ReparsePoint)){throw 'Ungültiger Rücknahmeordner.'}}
+ Join-Path $dir ($Entry.key+'.provision.json')
+}
+function Read-TGFParityProvisionReceipt {
+ param($Entry)
+ $path=Get-TGFParityProvisionPath $Entry
+ if(!(Test-Path -LiteralPath $path)){return $null}
+ $f=Get-Item -LiteralPath $path -Force -ErrorAction Stop
+ if($f.PSIsContainer -or $f.Length -gt 8192 -or ($f.Attributes -band [IO.FileAttributes]::ReparsePoint)){throw 'Ungültiger Bereitstellungsbeleg.'}
+ $v=[IO.File]::ReadAllText($path,[Text.UTF8Encoding]::new($false,$true))|ConvertFrom-Json -ErrorAction Stop
+ $pattern='\A'+[regex]::Escape($Entry.id)+'_\d+\.\d+\.\d+\.\d+_(?:neutral|x64|x86|arm|arm64)_~?_'+[regex]::Escape($Entry.publisher)+'\z'
+ $registered=if($v.Format -ceq 'tgf-appx-provision-v1'){$v.Package}else{$v.Registered}
+ if($v.Format -cnotin @('tgf-appx-provision-v1','tgf-appx-provision-v2') -or $v.Key -cne $Entry.key -or $v.Sid -cne (Get-TGFParityAppxOwner) -or $v.Family -cne ($Entry.id+'_'+$Entry.publisher) -or $v.Package -cnotmatch $pattern -or $registered -cnotmatch $pattern -or ($v.Package -split '_')[1] -cne ($registered -split '_')[1] -or $v.Identities -isnot [string] -or $registered -cnotin ($v.Identities -split '\|') -or @($v.Identities -split '\|'|Where-Object {$_ -cnotmatch $pattern}).Count -or $v.State -cnotin @('pending','removed','restoring')){throw 'Bereitstellungsbeleg passt nicht zu Konto oder Paket.'}
+ if($v.Format -ceq 'tgf-appx-provision-v1'){$v|Add-Member -NotePropertyName Registered -NotePropertyValue $registered -Force}
+ return $v
+}
+function Write-TGFParityProvisionReceipt {
+ param($Entry,$Record,[switch]$Update)
+ $path=Get-TGFParityProvisionPath $Entry
+ if(!$Update){[void][IO.Directory]::CreateDirectory((Split-Path -Parent $path));$null=Get-TGFParityProvisionPath $Entry;$mode=[IO.FileMode]::CreateNew}
+ else{
+  $current=Read-TGFParityProvisionReceipt $Entry
+  if(!$current -or $current.Format -cne $Record.Format -or $current.Key -cne $Record.Key -or $current.Sid -cne $Record.Sid -or $current.Family -cne $Record.Family -or $current.Package -cne $Record.Package -or $current.Registered -cne $Record.Registered -or $current.Identities -cne $Record.Identities -or !(($current.State -ceq 'pending' -and $Record.State -ceq 'removed') -or ($current.State -ceq 'removed' -and $Record.State -ceq 'restoring') -or ($current.State -ceq 'restoring' -and $Record.State -ceq 'removed'))){throw 'Bereitstellungsbeleg geändert.'}
+  $mode=[IO.FileMode]::Truncate
+ }
+ $b=[Text.Encoding]::UTF8.GetBytes(($Record|ConvertTo-Json -Compress));$f=[IO.File]::Open($path,$mode,[IO.FileAccess]::Write,[IO.FileShare]::None)
+ try{$f.Write($b,0,$b.Length);$f.Flush($true)}finally{$f.Dispose()}
+}
+function Remove-TGFParityProvisionReceipt {param($Entry) Remove-Item -LiteralPath (Get-TGFParityProvisionPath $Entry) -ErrorAction Stop}
+function Test-TGFParityProvisionPayload {
+ param($Package)
+ $root=[Environment]::GetFolderPath('ProgramFiles');$path=[string]$Package.InstallLocation
+ if(!$root -or !$path -or ![IO.Path]::IsPathRooted($path)){return $false}
+ $allowed=[IO.Path]::GetFullPath((Join-Path $root 'WindowsApps')).TrimEnd('\')+'\'
+ $full=[IO.Path]::GetFullPath($path).TrimEnd('\')
+ if(!$full.StartsWith($allowed,[StringComparison]::OrdinalIgnoreCase) -or $full.Substring($allowed.Length).Contains('\') -or [IO.Path]::GetPathRoot($full) -ine [IO.Path]::GetPathRoot([Environment]::SystemDirectory)){return $false}
+ foreach($part in @($allowed.TrimEnd('\'),$full)){$file=Get-Item -LiteralPath $part -Force -ErrorAction Stop;if(!$file.PSIsContainer -or ($file.Attributes -band [IO.FileAttributes]::ReparsePoint)){return $false}}
+ return $true
+}
+function Get-TGFParityProvisionUndoCheck {
+ param($Entry,$Record)
+ if(!$Record -or $Record.State -cnotin @('removed','restoring')){return @{Available=$false;Reason='Kein bestätigter eigener Bereitstellungsbeleg vorhanden.'}}
+ $provisioned=@(Get-TGFParityProvisioned|Where-Object {$_.DisplayName -ceq $Entry.id})
+ if($provisioned.Count){
+  if($Record.State -ceq 'restoring' -and $provisioned.Count -eq 1 -and $provisioned[0].PackageName -ceq $Record.Package){
+   $registered=@(Get-TGFParityRegistered -Scope 'Alle Konten');$valid=@(Test-TGFParityRegistered -Entry $Entry -All $registered)
+   if($valid.Count -eq 1 -and $valid[0].PackageFullName -ceq $(if($Record.Registered){$Record.Registered}else{$Record.Package}) -and (Get-TGFParityAppxIdentities $Entry $registered) -ceq $Record.Identities -and (Test-TGFParityProvisionPayload $valid[0])){return @{Available=$true;AlreadyRestored=$true;Reason='Ursprüngliche Bereitstellung bereits bestätigt; nur eigenen Beleg abschließen. Opt-outs und App-Daten sind nicht gesichert.'}}
+  }
+  return @{Available=$false;Reason='Paket bereits bereitgestellt; keine erneute oder bereinigende Bereitstellung.'}
+ }
+ if($Record.State -ceq 'restoring'){return @{Available=$false;Reason='Früherer Windows-Vorgang noch unklar. Nicht erneut starten; Zustand manuell prüfen.'}}
+ $all=@(Get-TGFParityRegistered -Scope 'Alle Konten')
+ $target=@(Test-TGFParityRegistered -Entry $Entry -All $all)
+ if($target.Count -ne 1 -or $target[0].PackageFullName -cne $(if($Record.Registered){$Record.Registered}else{$Record.Package}) -or (Get-TGFParityAppxIdentities $Entry $all) -cne $Record.Identities){return @{Available=$false;Reason='Ursprüngliche Paketidentität oder Version nicht eindeutig nachweisbar.'}}
+ if(!(Test-TGFParityProvisionPayload $target[0])){return @{Available=$false;Reason='Paket auf dem Systemlaufwerk nicht eindeutig bestätigt.'}}
+ return @{Available=$true;Reason='Originalpaket nachgewiesen. Wiederbereitstellung kann vorhandene Benutzer und frühere Deinstallationen beeinflussen; App-Daten und Opt-outs sind nicht gesichert.'}
+}
+function Invoke-TGFParityProvisionNative {
+ param([string]$Family)
+ Add-Type -AssemblyName System.Runtime.WindowsRuntime -ErrorAction Stop
+ $manager=[Windows.Management.Deployment.PackageManager,Windows.Management.Deployment,ContentType=WindowsRuntime]::new()
+ $resultType=[Windows.Management.Deployment.DeploymentResult,Windows.Management.Deployment,ContentType=WindowsRuntime]
+ $progress=[Windows.Management.Deployment.DeploymentProgress,Windows.Management.Deployment,ContentType=WindowsRuntime]
+ $methods=@([System.WindowsRuntimeSystemExtensions].GetMethods()|Where-Object {$_.Name -eq 'AsTask' -and $_.IsGenericMethod -and $_.GetGenericArguments().Length -eq 2 -and $_.GetParameters().Length -eq 1 -and $_.GetParameters()[0].ParameterType.Name -like 'IAsyncOperationWithProgress*'})
+ if($methods.Count -ne 1){throw 'Windows-Async-Schnittstelle nicht eindeutig.'}
+ $async=$methods[0].MakeGenericMethod($resultType,$progress);$job=$manager.ProvisionPackageForAllUsersAsync($Family);$task=$async.Invoke($null,@($job))
+ if(!$task.Wait(90000)){throw 'Zeitlimit. Windows-Vorgang kann noch laufen; nicht erneut ausführen. Status und Beleg prüfen.'}
+ $result=$task.Result
+ if($result.ExtendedErrorCode -and $result.ExtendedErrorCode.HResult -ne 0){throw ('Windows meldet Bereitstellungsfehler: '+$result.ErrorText)}
+}
 function Invoke-TGFParityAppx {
- [CmdletBinding()]param([Parameter(Mandatory)][string]$Key,[ValidateSet('Preview','Apply','Undo')][string]$Action='Preview',[string]$Option='',[switch]$Confirmed,[string]$PreviewToken='')
+ [CmdletBinding()]param([Parameter(Mandatory)][string]$Key,[ValidateSet('Preview','Apply','Undo')][string]$Action='Preview',[string]$Option='',[switch]$Confirmed,[string]$PreviewToken='',[string]$ImplicitApproval='')
  $changed=$false;$receipt=$null;$removed=0
  try{
   if($Option -eq ''){$Option='Aktuelles Konto'}
+  $provRecord=$null
   if($Option -cnotin @('Aktuelles Konto','Alle Konten','Bereitstellung')){throw 'Bitte einen unterstützten Bereich wählen.'}
   $defs=@(Get-TGFParityAppxDefinitions|Where-Object {$_.key -ceq $Key})
   if($defs.Count -ne 1){throw 'Unbekannte Paketaktion.'};$entry=$defs[0]
-  if($Action -eq 'Undo' -and $Option -cne 'Aktuelles Konto'){
+  if($Action -eq 'Undo' -and $Option -ceq 'Alle Konten'){
    $restore=if($entry.store -cmatch '\A[A-Z0-9]{12,16}\z'){" Microsoft Store: https://apps.microsoft.com/detail/$($entry.store)."}else{''}
-   throw ('Automatische Rücknahme nur für das aktuelle Konto. App-Daten und Bereitstellungen werden nicht wiederhergestellt.'+$restore)
+   throw ('Keine automatische Rücknahme für alle Konten. App-Daten werden nicht wiederhergestellt.'+$restore)
   }
   if($Action -eq 'Undo' -and !$Confirmed){throw 'Bestätigung erforderlich.'}
   if($Action -eq 'Apply' -and -not $Confirmed){throw 'Bestätigung erforderlich.'}
-  if($Action -eq 'Apply'){Assert-TGFWriteAccess}
+  if($Action -in 'Apply','Undo'){Assert-TGFWriteAccess}
   $mutex=[Threading.Mutex]::new($false,'Local\TGF5-AppxManager');$held=$false
   try{
    try{$held=$mutex.WaitOne([TimeSpan]::FromSeconds(5))}catch [Threading.AbandonedMutexException]{$held=$true}
    if(!$held){throw 'Eine andere App-Verwaltung läuft.'}
-   $undo=if($Option -ceq 'Aktuelles Konto'){Read-TGFParityAppxUndo $entry}else{$null}
-   $undoCheck=if($undo){Get-TGFParityAppxUndoCheck -Entry $entry -Record $undo}else{@{Available=$false;Reason='Kein bestätigter eigener Entfernungsbeleg vorhanden.'}}
-   $undoToken=if($undo){$undo.Sid+'|'+$undo.Package+'|'+$undo.Identities+'|'+$undo.State+'|'+$undoCheck.Available+'|'+[bool]$undoCheck.AlreadyRegistered}else{''}
+   $undo=if($Option -ceq 'Aktuelles Konto'){Read-TGFParityAppxUndo $entry}elseif($Option -ceq 'Bereitstellung'){Read-TGFParityProvisionReceipt $entry}else{$null}
+   $undoCheck=if($undo -and $Option -ceq 'Bereitstellung'){Get-TGFParityProvisionUndoCheck -Entry $entry -Record $undo}elseif($undo){Get-TGFParityAppxUndoCheck -Entry $entry -Record $undo}else{@{Available=$false;Reason='Kein bestätigter eigener Entfernungsbeleg vorhanden.'}}
+   $undoToken=if($undo){$undo.Sid+'|'+$undo.Package+'|'+$undo.Registered+'|'+$undo.Identities+'|'+$undo.State+'|'+$undoCheck.Available+'|'+[bool]$undoCheck.AlreadyRegistered+'|'+[bool]$undoCheck.AlreadyRestored+'|'+$Option}else{''}
    if($Action -eq 'Undo'){
     if(!$undoCheck.Available){throw $undoCheck.Reason}
     if(!$PreviewToken -or $PreviewToken -cne $undoToken){throw 'Rücknahmevorschau ist nicht mehr aktuell.'}
+    if($Option -ceq 'Bereitstellung'){
+     if(!$ImplicitApproval -or $ImplicitApproval -cne ('Bereitstellung|'+$undoToken)){throw 'Wiederbereitstellung und Auswirkungen auf bestehende Benutzer gesondert bestätigen.'}
+     if($undoCheck.AlreadyRestored){
+      Remove-TGFParityProvisionReceipt $entry
+      return [pscustomobject]@{Success=$true;Changed=$true;Message='Ursprüngliche Bereitstellung bereits bestätigt; eigener Beleg abgeschlossen. Opt-outs und App-Daten sind nicht gesichert.'}
+     }
+     # Recheck immediately before the call. A concurrent external actor remains possible.
+     $check=Get-TGFParityProvisionUndoCheck -Entry $entry -Record $undo
+     if(!$check.Available){throw $check.Reason}
+     $record=[ordered]@{Format=$undo.Format;Key=$undo.Key;Sid=$undo.Sid;Family=$undo.Family;Package=$undo.Package;Registered=$undo.Registered;Identities=$undo.Identities;State='restoring'}
+     Write-TGFParityProvisionReceipt -Entry $entry -Record $record -Update
+     try{
+      $fresh=Get-TGFParityProvisionUndoCheck -Entry $entry -Record $undo
+      if(!$fresh.Available -or $fresh.AlreadyRestored){throw 'Bereitstellung oder Paketstatus hat sich geändert.'}
+     }catch{
+      $failure=$_.Exception.Message
+      $record.State='removed'
+      try{Write-TGFParityProvisionReceipt -Entry $entry -Record $record -Update}
+      catch{throw ('Kein Windows-Aufruf. Beleg konnte nicht sicher zurückgesetzt werden: '+$_.Exception.Message+' Ursprünglicher Fehler: '+$failure)}
+      throw ('Kein Windows-Aufruf. Eigener Beleg zurückgesetzt. '+$failure)
+     }
+     $changed=$true
+     Invoke-TGFParityProvisionNative -Family ($entry.id+'_'+$entry.publisher)
+     $after=@(Get-TGFParityProvisioned|Where-Object {$_.DisplayName -ceq $entry.id})
+     if($after.Count -ne 1 -or $after[0].PackageName -cne $undo.Package){throw 'Ursprüngliche Bereitstellung nicht eindeutig bestätigt; vor Wiederholung Zustand und Beleg prüfen.'}
+     Remove-TGFParityProvisionReceipt $entry
+     return [pscustomobject]@{Success=$true;Changed=$true;Message='Paket wieder bereitgestellt und Identität gelesen. App-Daten und frühere Opt-outs wurden nicht gesichert; Benutzerkonten können betroffen sein.'}
+    }
     if($undoCheck.AlreadyRegistered){
      Remove-TGFParityAppxUndo $entry
      return [pscustomobject]@{Success=$true;Changed=$true;Message='Ursprüngliches Paket bereits registriert; eigener Rücknahmebeleg abgeschlossen. App-Daten und Bereitstellung wurden nicht wiederhergestellt.'}
@@ -201,14 +304,31 @@ function Invoke-TGFParityAppx {
    $plan=Get-TGFParityAppxPlan -Entry $entry -Scope $Option
    $risk=if($Option -eq 'Bereitstellung'){' Entfernt die Bereitstellung für zukünftige Konten. Bereits registrierte Pakete und App-Daten werden separat behandelt. Für andere bereitgestellte Pakete sind Abhängigkeiten nicht vollständig prüfbar.'}elseif($Option -eq 'Alle Konten'){' Betrifft alle Benutzerkonten. App-Daten können verloren gehen.'}else{' Betrifft das aktuelle Konto. App-Daten können verloren gehen.'}
    if($Action -eq 'Preview'){
-    $names=if($plan.Targets.Count){$plan.Targets -join ', '}else{'Keine passenden Pakete gefunden.'}
-    return [pscustomobject]@{Success=$true;Message=("Vorschau $($entry.name) · $Option · $($plan.Targets.Count) Paket(e). $names.$risk Inventar ist keine Sicherung der App-Daten. WinUtil-Zusatzaktionen werden nicht übernommen. Rücknahme: $($undoCheck.Reason) App-Daten sind nicht gesichert.");Changed=$false;CanApply=($plan.Targets.Count -gt 0 -and !$undo);HasBackup=[bool]$undoCheck.Available;PreviewToken=$undoToken}
+    $names=if($plan.Targets.Count){$plan.Targets -join ', '}else{'Keine passenden Pakete gefunden'}
+    $canApply=($plan.Targets.Count -gt 0 -and !$undo)
+    if($canApply -and $Option -ceq 'Bereitstellung'){
+     $snapshot=@(Get-TGFParityRegistered -Scope 'Alle Konten');$evidence=@(Test-TGFParityRegistered -Entry $entry -All $snapshot)
+     if($plan.Targets.Count -ne 1 -or $evidence.Count -ne 1 -or ([string]$evidence[0].Version -cne (($plan.Targets[0] -split '_')[1])) -or (Get-TGFParityAppxIdentities $entry $snapshot) -cne $plan.Identities -or !(Test-TGFParityProvisionPayload $evidence[0])){$canApply=$false;$risk+=' Originalpaket auf dem Systemlaufwerk nicht eindeutig bestätigt; Entfernung gesperrt.'}
+    }
+    $implicit=if($Option -ceq 'Bereitstellung' -and $undoCheck.Available){'Bereitstellung|'+$undoToken}else{''}
+    $implicitNames=if($implicit){'Wiederbereitstellung kann bestehende Benutzer betreffen; frühere Opt-outs und App-Daten sind nicht gesichert.'}else{''}
+    return [pscustomobject]@{Success=$true;Message=("Vorschau $($entry.name) · $Option · $($plan.Targets.Count) Paket(e). $names.$risk Inventar ist keine Sicherung der App-Daten. WinUtil-Zusatzaktionen werden nicht übernommen. Rücknahme: $($undoCheck.Reason) App-Daten sind nicht gesichert.");Changed=$false;CanApply=$canApply;HasBackup=[bool]$undoCheck.Available;PreviewToken=$undoToken;ImplicitToken=$implicit;ImplicitNames=$implicitNames}
    }
    if(!$plan.Targets.Count){return [pscustomobject]@{Success=$true;Message="Keine passende Paketinstallation für $Option vorhanden. Nichts geändert.";Changed=$false}}
    if($undo){throw 'Ein bestehender Rücknahmebeleg muss zuerst geklärt werden.'}
    if($Option -ceq 'Aktuelles Konto' -and $plan.Targets.Count -ne 1){throw 'Rücknahme erfordert genau eine eindeutige Paketidentität.'}
+   if($Option -ceq 'Bereitstellung' -and $plan.Targets.Count -ne 1){throw 'Wiederbereitstellung erfordert genau eine ursprüngliche Paketidentität.'}
+   if($Option -ceq 'Bereitstellung'){
+    $before=@(Get-TGFParityRegistered -Scope 'Alle Konten')
+    $evidence=@(Test-TGFParityRegistered -Entry $entry -All $before)
+    if($evidence.Count -ne 1 -or ([string]$evidence[0].Version -cne (($plan.Targets[0] -split '_')[1])) -or (Get-TGFParityAppxIdentities $entry $before) -cne $plan.Identities -or !(Test-TGFParityProvisionPayload $evidence[0])){throw 'Exakte signierte Bereitstellung auf dem Systemlaufwerk nicht nachgewiesen. Keine Änderung.'}
+   }
    $receipt=Save-TGFParityAppxReceipt $plan
    $undoRecord=$null
+   if($Option -ceq 'Bereitstellung'){
+    $provRecord=[ordered]@{Format='tgf-appx-provision-v2';Key=$entry.key;Sid=(Get-TGFParityAppxOwner);Family=($entry.id+'_'+$entry.publisher);Package=$plan.Targets[0];Registered=$evidence[0].PackageFullName;Identities=$plan.Identities;State='pending'}
+    Write-TGFParityProvisionReceipt -Entry $entry -Record $provRecord
+   }
    if($Option -ceq 'Aktuelles Konto'){
     $undoRecord=[ordered]@{Version=2;Identities=$plan.Identities;Key=$entry.key;Sid=(Get-TGFParityAppxOwner);Family=($entry.id+'_'+$entry.publisher);Package=$plan.Targets[0];State='pending'}
     Write-TGFParityAppxUndo -Entry $entry -Record $undoRecord
@@ -226,6 +346,7 @@ function Invoke-TGFParityAppx {
     if($remaining.Count){throw 'Windows meldet das Paket weiterhin. Ergebnis ist nicht bestätigt.'}
    }
    if($undoRecord){$undoRecord.State='removed';Write-TGFParityAppxUndo -Entry $entry -Record $undoRecord -Commit}
+   if($provRecord){$provRecord.State='removed';Write-TGFParityProvisionReceipt -Entry $entry -Record $provRecord -Update}
    return [pscustomobject]@{Success=$true;Message="$removed Paket(e) für $Option entfernt und nicht mehr im entsprechenden Inventar gefunden. Nur Inventar gesichert: $receipt. App-Daten sind nicht gesichert.";Changed=$changed}
   }finally{if($held){$mutex.ReleaseMutex()};$mutex.Dispose()}
  }catch{

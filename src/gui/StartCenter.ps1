@@ -68,12 +68,13 @@ function Show-TGFStartCenter {
         $view.Review.IsEnabled = ($count -gt 0 -and -not $state.Child)
         $view.Clear.IsEnabled = $count -gt 0
         $view.SaveChoice.IsEnabled = ($count -gt 0 -and -not $state.Undo)
-        $view.Review.Content = if ($count -and $state.Undo) { "Rücknahme prüfen ($count)" } else { "Auswahl prüfen ($count)" }
-        $view.Foot.Text = if ($count) { "$count markiert · Die Auswahl bleibt beim Wechsel der Ansicht erhalten." } else { 'Änderungen erst nach Prüfung und Bestätigung mit Administratorrechten.' }
+        $view.Review.Content = if ($count -and $state.Undo) { if($inEnglish){"Review undo ($count)"}else{"Rücknahme prüfen ($count)"} } else { if($inEnglish){"Review selection ($count)"}else{"Auswahl prüfen ($count)"} }
+        $view.Foot.Text = if ($count) { if($inEnglish){"$count selected · The selection is retained when changing views."}else{"$count markiert · Die Auswahl bleibt beim Wechsel der Ansicht erhalten."} } else { if($inEnglish){'Changes require review and confirmation with administrator rights.'}else{'Änderungen erst nach Prüfung und Bestätigung mit Administratorrechten.'} }
         $row = $view.Entries.SelectedItem
         $view.Toggle.IsEnabled = ($row -and ($row.CanApply -or $row.CanUndo))
         $view.Toggle.Content = if ($row -and $state.Pick.Contains($row.Id)) { 'Aus Auswahl entfernen' }
             elseif ($row.CanUndo) { 'Für Rücknahme markieren' } else { 'Zur Auswahl hinzufügen' }
+        if($inEnglish){$view.Toggle.Content=[TgfLanguage]::Text([string]$view.Toggle.Content)}
     }
     function Update-TGFDetails {
         $row = $view.Entries.SelectedItem
@@ -120,6 +121,7 @@ function Show-TGFStartCenter {
             'Catalog' { 'KATALOGBEFEHL' }
             default { '' }
         }
+        if($inEnglish){$view.Kind.Text=[TgfLanguage]::Text([string]$view.Kind.Text)}
         $view.Notice.Text = switch ($row.State) {
             'Blocked' { 'Gesperrt. Die ursprüngliche Aktion wird nicht ausgeführt.' }
             'Missing' { 'Sicherungsdatei fehlt. Kein automatisches Zurücksetzen möglich.' }
@@ -132,6 +134,7 @@ function Show-TGFStartCenter {
             'Ready' { if ($row.Id -match '^TGF-(52|PLUS|PLAY|RES|NEW)-') { if($inEnglish){$row.Tweak.Notes}else{$row.Tweak.NotesDE} } elseif ($row.Reboot) { 'Abmeldung oder Neustart erforderlich.' } else { 'Originalwerte werden beim Anwenden gesichert.' } }
             default { '' }
         }
+        if($inEnglish){$view.Notice.Text=[TgfLanguage]::Text([string]$view.Notice.Text)}
         Update-TGFSelectionInfo
     }
     function Update-TGFEntries {
@@ -165,11 +168,13 @@ function Show-TGFStartCenter {
             'chosen' { $view.ProfileInfo.Text = 'Alle markierten Änderungen. Zum Entfernen erneut auswählen.'; $state.Pick.Values }
             'history' {
                 $view.ProfileInfo.Text = 'Einträge mit gesichertem Ursprung. Die letzte Sitzung lässt sich gezielt auswählen.'
-                if ($state.Result.Legacy) { $view.ProfileInfo.Text += " $($state.Result.Legacy) ältere Einträge bleiben im bisherigen Journal." }
+                if ($state.Result.Legacy) { $view.ProfileInfo.Text += $(if($inEnglish){" $($state.Result.Legacy) older entries remain in the previous journal."}else{" $($state.Result.Legacy) ältere Einträge bleiben im bisherigen Journal."}) }
                 $state.Items | Where-Object { $_.CanUndo -or $_.State -eq 'Missing' }
             }
             default { $view.ProfileInfo.Text = if($inEnglish -and $definition.description){$definition.description}else{$definition.descriptionDE}; foreach ($id in $definition.tweaks) { $state.Index[$id] } }
         }
+        if($inEnglish -and $key -ne 'history'){$view.ProfileInfo.Text=[TgfLanguage]::Text([string]$view.ProfileInfo.Text)}
+        elseif($inEnglish -and $key -eq 'history'){$view.ProfileInfo.Text=[TgfLanguage]::Text('Einträge mit gesichertem Ursprung. Die letzte Sitzung lässt sich gezielt auswählen.')+$(if($state.Result.Legacy){" $($state.Result.Legacy) older entries remain in the previous journal."}else{''})}
         $rows = if ($query) { $source | Where-Object { $_.SearchText.IndexOf($query,[StringComparison]::OrdinalIgnoreCase) -ge 0 } } else { $source }
         $state.Filtered = @($rows | Where-Object { $_ })
         $open = @($state.Filtered | Where-Object CanApply).Count

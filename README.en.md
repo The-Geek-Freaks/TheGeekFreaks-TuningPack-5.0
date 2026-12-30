@@ -83,7 +83,8 @@ A checksum mismatch stops the download. An installer may finish after WinGet ret
 The **WinUtil actions** view covers 120 actions with 314 choices. Review the same selection again to check whether a backup can be restored. The personal telemetry option affects only the active user. It leaves services and machine policies unchanged.
 
 - **Windows features** records the original state of the selected components and dependencies. Windows may require a restart. Return to the same selection to review and continue. Additional components observed during installation require separate approval before removal. Unrelated or later changes can block undo.
-- **Windows apps** can only be registered again for the same account when TGF has a matching removal record and Windows still lists the original package. A Store reinstall does not recover app data, other accounts or provisioning.
+- **Windows apps** can be registered again for the current account when TGF has a matching removal record and Windows still lists the original package. **Provision again** is a separate, confirmed operation for apps previously removed from provisioning by TGF. It may affect existing accounts and prior opt-outs. It does not restore deleted app data or individual installations across accounts.
+- **Network repair** offers an optional **Advanced · Reinstall network adapters** path for both TCP/IP actions on eligible DHCP systems. It disconnects the PC and may affect VPN software or custom networking. Save your settings first, work locally and run the same preview again after a manual restart.
 - **RegBack** checks all five files for recent timestamps and nonzero sizes. Keep an independent backup. TGF does not perform a full recovery test.
 - **.NET Framework 3.5** can use Windows Update or a matching local Windows installation source. Removing the feature may leave downloaded files in the component store.
 

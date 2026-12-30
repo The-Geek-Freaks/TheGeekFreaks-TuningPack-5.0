@@ -214,7 +214,15 @@ if($hex.Success -or !$hex.Changed -or $hex.Message -notmatch '0x8A150030'){throw
 
 $script:packages=@([pscustomobject]@{Name='MicrosoftWindows.Client.CoreAI';PackageFullName='MicrosoftWindows.Client.CoreAI_1.0.0.0_x64__cw5n1h2txyewy';PublisherId='cw5n1h2txyewy';IsFramework=$false;IsResourcePackage=$false;NonRemovable=$true;SignatureKind='System';Dependencies=@()})
 $before=$script:calls;$ai=Invoke-TGFParitySoftware -Key WPFTweaksWindowsAI -Action Preview -Option coreai
-if($ai.Success -or $script:calls -ne $before -or $ai.Message -notmatch 'systemgeschützt'){throw 'CoreAI protection incorrectly reported'}
+if(!$ai.Success -or $ai.CanApply -or $ai.Changed -or $script:calls -ne $before -or $ai.Message -notmatch 'systemgeschützt' -or $ai.Message -notmatch 'nur Paint'){throw 'CoreAI protection or alternative incorrectly reported'}
+$blocked=Invoke-TGFParitySoftware -Key WPFTweaksWindowsAI -Action Apply -Option coreai -Confirmed
+if($blocked.Success -or $blocked.Changed -or $script:calls -ne $before){throw 'Protected CoreAI mutation was not blocked'}
+$script:packages=@([pscustomobject]@{Name='MicrosoftWindows.Client.CoreAI';PackageFullName='untrusted';PublisherId='bad';IsFramework=$false;IsResourcePackage=$false;NonRemovable=$false;SignatureKind='Store';Dependencies=@()})
+$bad=Invoke-TGFParitySoftware -Key WPFTweaksWindowsAI -Action Preview -Option coreai
+if($bad.Success -or $bad.CanApply -or $script:calls -ne $before){throw 'Untrusted CoreAI identity accepted'}
+$script:packages=@()
+$absent=Invoke-TGFParitySoftware -Key WPFTweaksWindowsAI -Action Preview -Option coreai
+if(!$absent.Success -or $absent.CanApply -or $absent.Message -notmatch 'kein CoreAI-Paket'){throw 'Missing CoreAI state misreported'}
 'PASS CoreAI system protection is explained and preserved'
 
 $msi.NoRemove=0

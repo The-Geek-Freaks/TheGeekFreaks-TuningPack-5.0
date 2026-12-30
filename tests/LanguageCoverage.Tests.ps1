@@ -26,6 +26,10 @@ try{
  if(($format -f 'C:\Users\Test {unsafe}',7) -cne 'C:\Users\Test {unsafe} entries   ·   7 ready'){throw 'Dynamic value changed during interpolation'}
  if([TgfLanguage]::Text('13 Einträge') -notmatch '^13 (entries|items)$'){throw 'Count-prefixed label not translated'}
  if([TgfLanguage]::Text('UserName Einträge') -cne 'UserName Einträge'){throw 'A user name was treated as a count'}
+ $repair=Get-Content (Join-Path $root 'src\i18n\repair.en.json') -Raw -Encoding UTF8|ConvertFrom-Json
+ foreach($item in $repair.PSObject.Properties){
+  if([TgfLanguage]::Text($item.Name) -cne $item.Value){throw "Missing repair translation: $($item.Name)"}
+ }
  $statuses=@(Get-ChildItem (Join-Path $root 'src\i18n') -Filter '*-status.en.json')
  foreach($file in $statuses){
   $map=Get-Content $file.FullName -Raw -Encoding UTF8|ConvertFrom-Json
@@ -40,7 +44,7 @@ try{
   if([TgfLanguage]::Text($entry.Description) -ceq $entry.Description){throw "Missing English action description for $($entry.Key)"}
   if([TgfLanguage]::Text($entry.Risk) -ceq $entry.Risk){throw "Missing English risk for $($entry.Key)"}
   if($entry.Group -eq 'Appx'){
-   if(!(Test-TGFWinUtilUndo $entry 'Aktuelles Konto') -or (Test-TGFWinUtilUndo $entry 'Alle Konten') -or (Test-TGFWinUtilUndo $entry 'Bereitstellung')){throw "Incorrect recovery scope for $($entry.Key)"}
+   if(!(Test-TGFWinUtilUndo $entry 'Aktuelles Konto') -or (Test-TGFWinUtilUndo $entry 'Alle Konten') -or !(Test-TGFWinUtilUndo $entry 'Bereitstellung') -or (Test-TGFWinUtilUndo $entry 'Fremder Bereich')){throw "Incorrect recovery scope for $($entry.Key)"}
   }
  }
  if($variants -ne 314 -or $entries.Count -ne 120){throw "Unexpected action count $variants"}
@@ -85,6 +89,12 @@ try{
  [TgfLanguage]::Override('de')
  if((ConvertTo-TGFActionText $tcp) -cne $tcp){throw 'German network message was modified'}
  [TgfLanguage]::Override('en')
+ $changed=ConvertTo-TGFActionText 'Kein Windows-Aufruf. Eigener Beleg zurückgesetzt. Bereitstellung oder Paketstatus hat sich geändert.'
+ if($changed -notlike '*record was restored*state changed.*'){throw 'Untranslated reprovisioning race result'}
+ $core='Windows meldet CoreAI als systemgeschützt oder nicht entfernbar.'
+ if((ConvertTo-TGFActionText $core) -notlike 'Windows reports*'){throw 'CoreAI diagnosis not translated'}
+ $app='Vorschau Test · Bereitstellung · 0 Paket(e). Keine passenden Pakete gefunden. Inventar ist keine Sicherung der App-Daten. WinUtil-Zusatzaktionen werden nicht übernommen. Rücknahme: Originalpaket nachgewiesen. Wiederbereitstellung kann vorhandene Benutzer und frühere Deinstallationen beeinflussen; App-Daten und Opt-outs sind nicht gesichert. App-Daten sind nicht gesichert.'
+ if((ConvertTo-TGFActionText $app) -notlike '*Original package verified.*' -or (ConvertTo-TGFActionText $app) -match 'Bereitstellung|Rücknahme|nicht gesichert'){throw 'Provisioning warning not translated'}
  $value='sample {0} $env:USERNAME'
  $line=(ConvertTo-TGFClassicTabText 'DNS erfolgreich auf {0} gesetzt!') -f $value
  if($line -cne "DNS was set to $value."){throw "Dynamic text changed the supplied value: $line"}

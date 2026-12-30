@@ -26,6 +26,15 @@ function ConvertTo-TGFActionText {
   foreach($pair in $parts.GetEnumerator()){$summary=$summary.Replace($pair.Key,$pair.Value)}
   return $summary+$native
  }
+ if($Text -match '(?s)^(.+?) Inventarsicherung: (.+?)\. Bestätigt bearbeitete Pakete: (\d+)\. Nach einem Änderungsversuch kann der Zustand teilweise verändert sein\.$'){
+  return [TgfLanguage]::Text($Matches[1])+' Inventory: '+$Matches[2]+'. Confirmed changes: '+$Matches[3]+'. Some changes may already have taken effect.'
+ }
+ if($Text -match '(?s)^Kein Windows-Aufruf\. Eigener Beleg zurückgesetzt\. (.*)$'){
+  return 'Windows was not called. Your removal record was restored. '+[TgfLanguage]::Text($Matches[1])
+ }
+ if($Text -match '(?s)^Kein Windows-Aufruf\. Beleg konnte nicht sicher zurückgesetzt werden: (.+?) Ursprünglicher Fehler: (.+)$'){
+  return 'Windows was not called. Could not restore the removal record safely. '+[TgfLanguage]::Text($Matches[1])+' Original error: '+[TgfLanguage]::Text($Matches[2])
+ }
  $translated=[TgfLanguage]::Text($Text)
  if($translated -cne $Text){return $translated}
  if($Text -match '^([0-9]+) Paket\(e\) für (Aktuelles Konto|Alle Konten|Bereitstellung) entfernt und nicht mehr im entsprechenden Inventar gefunden\. Nur Inventar gesichert: (.+)\. App-Daten sind nicht gesichert\.$'){
@@ -35,6 +44,7 @@ function ConvertTo-TGFActionText {
  if($Text -match '^Vorschau (.+?) · (Aktuelles Konto|Alle Konten|Bereitstellung) · ([0-9]+) Paket\(e\)\. (.*)$'){
   $name=[TgfLanguage]::Text($Matches[1]);$scope=[TgfLanguage]::Text($Matches[2]);$count=$Matches[3];$body=$Matches[4]
   $parts=[ordered]@{
+   'Originalpaket auf dem Systemlaufwerk nicht eindeutig bestätigt; Entfernung gesperrt.'='Removal is blocked because the original package could not be verified on the system drive.'
    'Keine passenden Pakete gefunden.'='No matching packages found.'
    'Entfernt die Bereitstellung für zukünftige Konten. Bereits registrierte Pakete und App-Daten werden separat behandelt. Für andere bereitgestellte Pakete sind Abhängigkeiten nicht vollständig prüfbar.'='Removes provisioning for future accounts. Already registered packages and app data are handled separately. Dependencies for other provisioned packages cannot be checked completely.'
    'Betrifft alle Benutzerkonten. App-Daten können verloren gehen.'='Affects all user accounts. App data may be lost.'
@@ -50,6 +60,10 @@ function ConvertTo-TGFActionText {
    'Exakte ursprüngliche Paketidentität ist im Inventar aller Konten nachgewiesen.'='The exact original package identity is confirmed in the all-accounts inventory.'
    'App-Daten sind nicht gesichert.'='App data is not backed up.'
   }
+  # Translate only the documented status at the end of the preview, not package names.
+  if($body -match '(?s)^(.* Rücknahme: )(.+?)( App-Daten sind nicht gesichert\.)$'){
+   $body=$Matches[1]+[TgfLanguage]::Text($Matches[2])+$Matches[3]
+  }
   foreach($pair in $parts.GetEnumerator()){$body=$body.Replace($pair.Key,$pair.Value)}
   return "Preview $name · $scope · $count package(s). $body"
  }
@@ -63,6 +77,7 @@ function Show-TGFWinUtilActions {
  . (Join-Path $core 'WinUtilActions.ps1')
  $entries=@(Get-TGFParityCatalog|Sort-Object Category,Title)
  foreach($entry in $entries){$entry|Add-Member -NotePropertyName DisplayTitle -NotePropertyValue (ConvertTo-TGFActionText $entry.Title);$entry|Add-Member -NotePropertyName DisplayCategory -NotePropertyValue (ConvertTo-TGFActionText $entry.Category)}
+ $appBinding=${function:Get-TGFWinUtilAppBinding}
  $undoCheck=${function:Test-TGFWinUtilUndo}
  $markup=[IO.File]::ReadAllText((Join-Path $PSScriptRoot 'WinUtilActions.xaml')).Replace('{Binding Title}','{Binding DisplayTitle}').Replace('{Binding Category}','{Binding DisplayCategory}')
  $reader=[Xml.XmlReader]::Create([IO.StringReader]::new($markup))
@@ -72,7 +87,7 @@ function Show-TGFWinUtilActions {
  $w.MinHeight=[Math]::Min($w.MinHeight,$area.Height);$w.MinWidth=[Math]::Min($w.MinWidth,$area.Width)
  $w.MaxHeight=$area.Height;$w.MaxWidth=$area.Width
  $u=@{}
- foreach($n in 'Count','Navigation','Search','Group','Choices','Scope','Heading','Info','OptionLabel','Option','ChooseFile','Reinstall','NetworkRecovery','Warning','Result','Code','Preview','Apply','Undo','Explorer','Refresh','RestartExplorer','Status','Busy'){
+ foreach($n in 'Count','Navigation','Search','Group','Choices','Scope','Heading','Info','OptionLabel','Option','ChooseFile','Reinstall','NetworkRecovery','Rebuild','Warning','Result','Code','Preview','Apply','Undo','Explorer','Refresh','RestartExplorer','Status','Busy'){
   $u[$n]=$w.FindName($n);if(!$u[$n]){throw "Fehlendes Steuerelement $n"}
  }
  $s=@{Entry=$null;Option='';Worker=$null;Ticket=$null;Pending='';Prompt=$false;InSelection=$false}
@@ -88,7 +103,7 @@ function Show-TGFWinUtilActions {
   'paint-cocreator'='Paint · Cocreator deaktivieren'
   'paint-fill'='Paint · Generatives Füllen deaktivieren'
   'paint-image'='Paint · Bildersteller deaktivieren'
-  'ai-page'='KI-Seite in den Einstellungen ausblenden';'coreai'='CoreAI entfernen, falls Windows dies erlaubt';'office-allusers'='Microsoft 365 Copilot für alle Benutzer entfernen';current='Aktuelles Konto';allusers='Alle Benutzerkonten';'copilot-allusers'='Copilot für alle Benutzer entfernen';download='Von O&O herunterladen und nach Signaturprüfung öffnen';copilot='Copilot im aktuellen Konto entfernen';notepad='KI-Funktionen im Windows-Editor deaktivieren';recall='Windows Recall deaktivieren';fabric='Start des KI-Dienstes abschalten'}
+  'ai-page'='KI-Seite in den Einstellungen ausblenden';'coreai'='CoreAI-Status und unterstützte Alternativen prüfen';'office-allusers'='Microsoft 365 Copilot für alle Benutzer entfernen';current='Aktuelles Konto';allusers='Alle Benutzerkonten';'copilot-allusers'='Copilot für alle Benutzer entfernen';download='Von O&O herunterladen und nach Signaturprüfung öffnen';copilot='Copilot im aktuellen Konto entfernen';notepad='KI-Funktionen im Windows-Editor deaktivieren';recall='Windows Recall deaktivieren';fabric='Start des KI-Dienstes abschalten'}
  $groupIds=@('Alle Bereiche','WinUtil-Vergleich (20)')+@($entries.Category|Sort-Object -Unique)+@('Vorlage · Standard','Vorlage · Minimal','Vorlage · Advanced','Vorlage · AppxDefault')
  $u.Group.DisplayMemberPath='Label'
  $u.Group.ItemsSource=@(foreach($name in $groupIds){[pscustomobject]@{Id=$name;Label=ConvertTo-TGFActionText $name}})
@@ -98,6 +113,7 @@ function Show-TGFWinUtilActions {
   $selected=$null -ne $s.Entry
   $ready=(!$busy -and $selected -and $s.Ticket -and $s.Ticket.Stamp -and $s.Ticket.Key -ceq $s.Entry.Key -and $s.Ticket.Option -ceq $s.Option)
   $canUndo=& $undoCheck $s.Entry $s.Option
+  $s.Binding=& $appBinding $s.Entry.Group $s.Entry.Key $s.Option
   $u.Navigation.IsHitTestVisible=!$busy
   $u.Search.IsReadOnly=$busy
   $u.Group.IsEnabled=!$busy
@@ -105,18 +121,22 @@ function Show-TGFWinUtilActions {
   $u.Option.IsEnabled=!$busy;$u.ChooseFile.IsEnabled=!$busy
   $u.Reinstall.IsEnabled=(!$busy -and $selected)
   $u.NetworkRecovery.IsEnabled=(!$busy -and $selected)
+  $u.Rebuild.IsEnabled=(!$busy -and $selected)
+  $u.Rebuild.Visibility=if($s.Entry.Key -ceq 'WPFFixesNetwork' -and $s.Option -cin 'TCP/IP zurücksetzen','Winsock und TCP/IP zurücksetzen'){'Visible'}else{'Collapsed'}
   $u.Preview.IsEnabled=(!$busy -and $selected)
   $u.Apply.IsEnabled=($ready -and $s.Ticket.CanApply)
   $u.Undo.IsEnabled=($ready -and $canUndo -and $s.Ticket.HasBackup -ne $false)
+  $u.Undo.Content=ConvertTo-TGFActionText $(if($s.Binding.Scope -ceq 'Bereitstellung'){'Erneut bereitstellen'}else{'Zurücknehmen'})
   $u.Undo.Visibility=if($canUndo){'Visible'}else{'Collapsed'}
   $u.Refresh.IsEnabled=$ready;$u.RestartExplorer.IsEnabled=$ready
   $u.Explorer.Visibility=if($s.Entry.Explorer){'Visible'}else{'Collapsed'}
   $u.Busy.Visibility=if($busy){'Visible'}else{'Collapsed'}
-  $u.Warning.Text=ConvertTo-TGFActionText $(if(!$selected){''}elseif($s.Entry.Key -eq 'WPFRemoveUltPerf' -and $canUndo){'Export vor dem Zurücksetzen. Bestehende Pläne werden beim Wiederherstellen nicht überschrieben.'}elseif($canUndo -and $ready -and $s.Ticket.HasBackup -eq $false){'Für diese Funktion liegt noch keine Sicherung vor.'}elseif($canUndo){'Rücknahme mit passender TGF-Sicherung möglich.'}elseif($s.Entry.Risk -eq 'Niedrig'){'Die weitere Auswahl erfolgt in Windows.'}else{'Keine automatische Rücknahme für diese Auswahl.'})
+  $u.Warning.Text=ConvertTo-TGFActionText $(if(!$selected){''}elseif($u.Rebuild.Visibility -eq 'Visible' -and $u.Rebuild.IsChecked){'Alle Adapter werden getrennt. Sicherungen vor dem Start prüfen.'}elseif($s.Binding.Scope -ceq 'Bereitstellung'){'Erneute Bereitstellung ist nur mit dem Originalpaket und einem eigenen Beleg möglich.'}elseif($s.Entry.Key -eq 'WPFRemoveUltPerf' -and $canUndo){'Export vor dem Zurücksetzen. Bestehende Pläne werden beim Wiederherstellen nicht überschrieben.'}elseif($canUndo -and $ready -and $s.Ticket.HasBackup -eq $false){'Für diese Funktion liegt noch keine Sicherung vor.'}elseif($canUndo){'Rücknahme mit passender TGF-Sicherung möglich.'}elseif($s.Entry.Risk -eq 'Niedrig'){'Die weitere Auswahl erfolgt in Windows.'}else{'Keine automatische Rücknahme für diese Auswahl.'})
  }.GetNewClosure()
  $s.Reset={
   $s.Ticket=$null
   $u.NetworkRecovery.Visibility='Collapsed'
+  if(!$s.KeepMode){$u.Rebuild.IsChecked=$false}
   $u.Result.Text=if($s.Entry){ConvertTo-TGFActionText 'Wähle „Vorschau prüfen“, um die Aktion vor der Ausführung zu kontrollieren.'}else{''}
   $u.Status.Text=(ConvertTo-TGFActionText 'Aktives Windows-Konto')+" · $([Security.Principal.WindowsIdentity]::GetCurrent().Name)   ·   "+(ConvertTo-TGFActionText 'Vorschau ohne Änderungen')
   & $s.Buttons
@@ -128,7 +148,7 @@ function Show-TGFWinUtilActions {
    $d=$s.Entry;$s.Option=''
    $u.Heading.Text=if($d){ConvertTo-TGFActionText $d.Title}else{ConvertTo-TGFActionText 'Keine Treffer'}
    $u.Info.Text=if($d.Comparison){(ConvertTo-TGFActionText $d.Description)+[Environment]::NewLine+[Environment]::NewLine+'WinUtil · '+(ConvertTo-TGFActionText $d.Comparison.status)+' · '+(ConvertTo-TGFActionText $d.Comparison.note)}elseif($d){ConvertTo-TGFActionText $d.Description}else{ConvertTo-TGFActionText 'Versuche einen anderen Suchbegriff oder wähle alle Bereiche.'}
-   if($d.Group -ceq 'Appx'){$u.Info.Text+=[Environment]::NewLine+(ConvertTo-TGFActionText 'Rücknahme nur für das aktuelle Konto, wenn die ursprüngliche Paketversion lokal verfügbar ist. App-Daten sind nicht gesichert.')}
+   if($d.Group -ceq 'Appx'){$u.Info.Text+=[Environment]::NewLine+(ConvertTo-TGFActionText 'Rücknahme für das aktuelle Konto und separate Wiederbereitstellung nur mit passendem Originalpaket. Keine Wiederherstellung von App-Daten oder aller Konten.')}
    $u.Scope.Text=if($d){(ConvertTo-TGFActionText $d.Category)+'    ·    '+(ConvertTo-TGFActionText 'Risiko')+' '+(ConvertTo-TGFActionText $d.Risk)}else{''}
    $u.Code.Text=if($d){"WinUtil 26.12.13    /    $($d.Key)"}else{''}
    $options=@(foreach($value in $d.Options){
@@ -161,6 +181,7 @@ function Show-TGFWinUtilActions {
   param($action)
   if($s.Worker -or $s.Prompt -or !$s.Entry){return}
   $item=$s.Entry
+  $extended=$u.Rebuild.Visibility -eq 'Visible' -and [bool]$u.Rebuild.IsChecked
   $stamp='';$implicit=''
   if($action -ne 'Preview'){
    if(!$u[$action].IsEnabled -or !$s.Ticket){return}
@@ -182,19 +203,25 @@ function Show-TGFWinUtilActions {
    if($item.Key -ceq 'WPFTweaksTelemetry' -and $s.Option -ceq 'Nur mein Konto'){
     $detail='Nur eigene Einstellungen für Werbung, Spracheingabe, Personalisierung, Startverlauf und Feedback. Dienste und Richtlinien bleiben unverändert.'
    }
-   if($action -eq 'Undo' -and $item.Group -ceq 'Appx'){
-    $detail='Die ursprüngliche lokal verfügbare Paketversion für das aktive Konto registrieren. Gelöschte App-Daten werden nicht wiederhergestellt.'
+   if($action -eq 'Undo' -and $s.Binding){
+    if($s.Binding.Scope -ceq 'Bereitstellung'){
+     $what='Erneut bereitstellen'
+     $detail='Die App wird für neue Konten wieder bereitgestellt. Auch bestehende Konten können betroffen sein. Frühere Deinstallationen und App-Daten sind nicht gesichert.'
+    }else{$detail='Die ursprüngliche lokal verfügbare Paketversion für das aktive Konto registrieren. Gelöschte App-Daten werden nicht wiederhergestellt.'}
    }
    if($action -eq 'Apply' -and $item.Key -ceq 'WPFFeatureInstall' -and $s.Option -ceq 'NetFx3'){
     $detail+=[Environment]::NewLine+'Fehlende .NET-Komponenten über Windows Update beziehen. Es können Datenkosten entstehen.'
    }
+   if($extended){$detail=$s.Ticket.Message}
    $question=(ConvertTo-TGFActionText $item.Title)+$choice+[Environment]::NewLine+[Environment]::NewLine+(ConvertTo-TGFActionText $detail)+[Environment]::NewLine+[Environment]::NewLine+(ConvertTo-TGFActionText $what)+'?'
    $s.Prompt=$true
    try{
     & $s.Buttons
     $answer=[Windows.MessageBox]::Show($w,$question,(ConvertTo-TGFActionText 'TGF 5.0 · Auswahl bestätigen'),'YesNo','Warning','No')
-    if($answer -eq 'Yes' -and $action -eq 'Undo' -and $s.Ticket.ImplicitToken){
-     $prompt=(ConvertTo-TGFActionText 'Auch die folgenden von Windows mitaktivierten Komponenten deaktivieren?')+[Environment]::NewLine+$s.Ticket.ImplicitNames
+    if($answer -eq 'Yes' -and ($action -eq 'Undo' -or $extended) -and $s.Ticket.ImplicitToken){
+     $prompt=if($extended){ConvertTo-TGFActionText 'Verbindung jetzt trennen und alle Adapter neu einrichten? Ein Neustart ist erforderlich. Das Inventar ist keine vollständige Sicherung.'}
+     elseif($s.Binding){ConvertTo-TGFActionText 'Wiederbereitstellung trotz möglicher Auswirkungen auf bisherige Abwahlen bestätigen?'}
+     else{(ConvertTo-TGFActionText 'Auch die folgenden von Windows mitaktivierten Komponenten deaktivieren?')+[Environment]::NewLine+$s.Ticket.ImplicitNames}
      $answer=[Windows.MessageBox]::Show($w,$prompt,(ConvertTo-TGFActionText 'TGF 5.0 · Auswahl bestätigen'),'YesNo','Warning','No')
      if($answer -eq 'Yes'){$implicit=$s.Ticket.ImplicitToken}
     }
@@ -208,12 +235,12 @@ function Show-TGFWinUtilActions {
   try{
    $s.Worker=[PowerShell]::Create()
    $null=$s.Worker.AddScript({
-    param($base,$id,$mode,$choice,$token,$approval)
+    param($base,$id,$mode,$choice,$token,$approval,$rebuild)
     $ErrorActionPreference='Stop'
     . (Join-Path $base 'TweakEngine.ps1') -ReadOnly:($mode -eq 'Preview') 6>$null 3>$null
     . (Join-Path $base 'WinUtilActions.ps1')
-    Invoke-TGFWinUtilAction -Key $id -Action $mode -Option $choice -Stamp $token -ImplicitApproval $approval -Confirmed:($mode -ne 'Preview')
-   }).AddArgument($core).AddArgument($item.Key).AddArgument($action).AddArgument($s.Option).AddArgument($stamp).AddArgument($implicit)
+    Invoke-TGFWinUtilAction -Key $id -Action $mode -Option $choice -Stamp $token -ImplicitApproval $approval -RebuildAdapters:$rebuild -Confirmed:($mode -ne 'Preview')
+   }).AddArgument($core).AddArgument($item.Key).AddArgument($action).AddArgument($s.Option).AddArgument($stamp).AddArgument($implicit).AddArgument($extended)
    & $s.Buttons
    $u.Status.Text=ConvertTo-TGFActionText $(if($action -eq 'Preview'){'Die Auswahl wird geprüft …'}else{'Windows bearbeitet die bestätigte Aktion …'})
    $s.Handle=$s.Worker.BeginInvoke();$timer.Start()
@@ -234,7 +261,10 @@ function Show-TGFWinUtilActions {
    if($s.Pending -eq 'Apply' -and $s.Entry.Key -ceq 'WPFFixesNetwork' -and $s.Option -in 'TCP/IP zurücksetzen','Winsock und TCP/IP zurücksetzen'){
     $u.NetworkRecovery.Visibility=if($r.Success){'Collapsed'}else{'Visible'}
    }
-   $u.Status.Text=ConvertTo-TGFActionText $(if(!$r.Success){if($r.Changed){'Nicht abgeschlossen. Mögliche Teiländerung prüfen.'}else{'Aktion nicht verfügbar. Siehe Prüfhinweis.'}}
+   $u.Status.Text=ConvertTo-TGFActionText $(if(!$r.Success -and $u.NetworkRecovery.Visibility -eq 'Visible' -and !$u.Rebuild.IsChecked){'Windows-Meldung prüfen. Falls nötig, „Erweitert“ wählen und die Vorschau erneut prüfen.'}
+     elseif($r.Success -and $r.RestartPending){'Neustart erforderlich. Danach dieselbe Vorschau erneut prüfen.'}
+     elseif($r.Success -and $r.Reconnected){'Adapter und Netzwerkroute nach Neustart bestätigt.'}
+     elseif(!$r.Success){if($r.Changed){'Nicht abgeschlossen. Mögliche Teiländerung prüfen.'}else{'Aktion nicht verfügbar. Siehe Prüfhinweis.'}}
      elseif($s.Pending -eq 'Preview'){'Vorschau abgeschlossen. Du entscheidest, ob du fortfahren möchtest.'}
      elseif($r.Changed){'Änderung ausgeführt. Vor einem weiteren Schritt erneut prüfen.'}else{'Vorgang beendet. Beachte den Ergebnistext.'})
   }catch{$u.Status.Text=ConvertTo-TGFActionText 'Fehler bei der Ausführung.';$u.Result.Text=ConvertTo-TGFActionText $_.Exception.Message}
@@ -244,6 +274,13 @@ function Show-TGFWinUtilActions {
  $u.Group.Add_SelectionChanged({& $s.Filter}.GetNewClosure())
  $u.Choices.Add_SelectionChanged({& $s.Select}.GetNewClosure())
  $u.Option.Add_SelectionChanged({if(!$s.InSelection){$s.Option=[string]$u.Option.SelectedItem.Id;& $s.Reset}}.GetNewClosure())
+ $s.ChangeMode={
+  if($s.Worker -or $s.Prompt -or $s.KeepMode -or $s.InSelection){return}
+  $s.KeepMode=$true
+  try{& $s.Reset}finally{$s.KeepMode=$false}
+ }.GetNewClosure()
+ $u.Rebuild.Add_Checked($s.ChangeMode)
+ $u.Rebuild.Add_Unchecked($s.ChangeMode)
  $u.NetworkRecovery.Add_Click({
   if($s.Worker -or $s.Prompt -or $s.Entry.Key -cne 'WPFFixesNetwork' -or $u.NetworkRecovery.Visibility -ne 'Visible'){return}
   $modern=[int](Get-ItemPropertyValue 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion' CurrentBuildNumber) -ge 22000
@@ -288,6 +325,15 @@ function Show-TGFWinUtilActions {
    if($u.Apply.IsEnabled -or $s.Ticket){throw 'Veraltete Freigabe'}
    $u.Search.Text='WPFFixesNetwork'
    if($u.NetworkRecovery.Visibility -ne 'Collapsed'){throw 'Network recovery visible before an error'}
+   $u.Option.SelectedIndex=2
+   if($u.Rebuild.Visibility -ne 'Collapsed'){throw 'Adapter repair offered for Winsock only'}
+   $u.Option.SelectedIndex=3
+   if($u.Rebuild.Visibility -ne 'Visible'){throw 'Adapter repair missing'}
+   $s.Ticket=@{Key=$s.Entry.Key;Option=$s.Option;Stamp='A'*64;CanApply=$true}
+   $u.Rebuild.IsChecked=$true
+   if($s.Ticket -or $u.Apply.IsEnabled){throw 'Changed repair mode retained approval'}
+   $u.Option.SelectedIndex=4
+   if($u.Rebuild.IsChecked -or $u.Rebuild.Visibility -ne 'Visible'){throw 'Repair choice carried across options'}
    $u.Search.Clear();$u.Group.SelectedIndex=[array]::IndexOf($groupIds,'WinUtil-Vergleich (20)')
    if($u.Choices.Items.Count -ne 20 -or $u.Info.Text -notmatch 'WinUtil ·'){throw 'Vergleichsfilter'}
    $u.Group.SelectedIndex=[array]::IndexOf($groupIds,'Vorlage · AppxDefault')
