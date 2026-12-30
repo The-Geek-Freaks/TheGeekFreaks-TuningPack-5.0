@@ -96,8 +96,11 @@ if($PlanPath -or $ApplyPlan -or $ExpectedHash){
         . (Join-Path $TGFRoot 'core\TweakEngine.ps1') -ReadOnly:(!$ApplyPlan) 6>$null 3>$null
         . (Join-Path $TGFRoot 'core\SetupPlan.ps1') 6>$null 3>$null
         $result=Invoke-TGFSetupPlan -Path $PlanPath -Apply:$ApplyPlan -ExpectedHash $ExpectedHash -Unattended 6>$null 3>$null
-        [Console]::OutputEncoding=[Text.UTF8Encoding]::new($false)
-        $result|ConvertTo-Json -Depth 8
+        $previousEncoding = [Console]::OutputEncoding
+        try {
+            [Console]::OutputEncoding = [Text.UTF8Encoding]::new($false)
+            $result|ConvertTo-Json -Depth 8
+        } finally { [Console]::OutputEncoding = $previousEncoding }
         if(!$result.Success){exit 3}
         if($result.RestartNeeded){exit 3010}
         exit 0
@@ -138,8 +141,11 @@ if ($Diagnostics -or $DnsBenchmark -or $NetworkTest -or $Benchmark -or $Compare)
             }
         }
         if ($Json) {
-            [Console]::OutputEncoding = [Text.UTF8Encoding]::new($false)
-            ConvertTo-Json -InputObject $result -Depth 12
+            $previousEncoding = [Console]::OutputEncoding
+            try {
+                [Console]::OutputEncoding = [Text.UTF8Encoding]::new($false)
+                ConvertTo-Json -InputObject $result -Depth 12
+            } finally { [Console]::OutputEncoding = $previousEncoding }
         } elseif ($Diagnostics) { $result | Format-Table Section,Title,Status,Value -AutoSize -Wrap | Out-Host }
         elseif ($DnsBenchmark) {
             $result.Results | Format-Table Server,Role,Reference,Received,Requested,MedianMs,P95Ms,Empty,Timeouts,Errors -AutoSize -Wrap | Out-Host
@@ -186,8 +192,11 @@ if ($Preview -or $CheckCatalog -or $Profile -or $Json) {
         . (Join-Path $TGFRoot 'core\Preview.ps1')
         $rows = @(Get-TGFPreview -ProfileName $Profile -Language $Language -CheckCatalog:$CheckCatalog)
         if ($Json) {
-            [Console]::OutputEncoding = [Text.UTF8Encoding]::new($false)
-            ConvertTo-Json -InputObject $rows -Depth 6
+            $previousEncoding = [Console]::OutputEncoding
+            try {
+                [Console]::OutputEncoding = [Text.UTF8Encoding]::new($false)
+                ConvertTo-Json -InputObject $rows -Depth 6
+            } finally { [Console]::OutputEncoding = $previousEncoding }
         } elseif ($CheckCatalog) { $rows | Format-List | Out-Host }
         elseif ($Profile) { $rows | Format-Table Status,Risk,Name,Undo,Reboot -Wrap -AutoSize | Out-Host }
         else { $rows | Format-Table Profile,Count,Risk,Description -Wrap -AutoSize | Out-Host }

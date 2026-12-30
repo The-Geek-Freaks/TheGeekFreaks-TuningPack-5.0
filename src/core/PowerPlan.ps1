@@ -7,8 +7,35 @@ function Get-TGFPowerGuidFromOutput {
     if (-not $match.Success) { throw 'powercfg did not return a power scheme GUID.' }
     return $match.Value.ToLowerInvariant()
 }
+function Read-TGFPowerSchemeLines {
+    param([ValidatePattern('\A(?i:[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})\z')][string]$Guid)
+    # Query in a fresh process without sharing the caller's console code page.
+    # A cached Windows PowerShell code page otherwise changes the fingerprint.
+    $info=[Diagnostics.ProcessStartInfo]::new()
+    $info.FileName=Join-Path ([Environment]::SystemDirectory) 'powercfg.exe'
+    $info.Arguments='/qh '+$Guid
+    $info.UseShellExecute=$false
+    $info.CreateNoWindow=$true
+    $info.RedirectStandardOutput=$true
+    $info.RedirectStandardError=$true
+    $process=[Diagnostics.Process]::new()
+    $process.StartInfo=$info
+    $stream=[IO.MemoryStream]::new()
+    try {
+        if(!$process.Start()){throw 'Could not start powercfg.'}
+        $errors=$process.StandardError.ReadToEndAsync()
+        $process.StandardOutput.BaseStream.CopyTo($stream)
+        $process.WaitForExit()
+        if($process.ExitCode -ne 0 -or $errors.Result.Trim()){throw 'Windows could not read all power settings.'}
+        $bytes=$stream.ToArray()
+        try{$text=[Text.UTF8Encoding]::new($false,$true).GetString($bytes)}
+        catch [Text.DecoderFallbackException]{$text=[Text.Encoding]::GetEncoding([Globalization.CultureInfo]::CurrentCulture.TextInfo.OEMCodePage).GetString($bytes)}
+        return $text -split '\r?\n'
+    } finally { $stream.Dispose();$process.Dispose() }
+}
 function Invoke-TGFPowerCfg {
     param([string[]]$Arguments)
+    if($Arguments.Count -eq 2 -and $Arguments[0] -eq '/qh'){return Read-TGFPowerSchemeLines $Arguments[1]}
     $output = & powercfg.exe @Arguments 2>&1
     if ($LASTEXITCODE -ne 0) { throw "powercfg $($Arguments[0]) failed with exit code $LASTEXITCODE" }
     return $output

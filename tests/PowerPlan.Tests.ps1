@@ -1,6 +1,9 @@
 ﻿#Requires -Version 5.1
 $ErrorActionPreference = 'Stop'
 . (Join-Path (Split-Path -Parent $PSScriptRoot) 'src\core\PowerPlan.ps1')
+$invalid=$false
+try{Read-TGFPowerSchemeLines 'not-a-guid'}catch [System.Management.Automation.ParameterBindingException]{$invalid=$true}
+if(!$invalid){throw 'Invalid scheme accepted by query'}
 $script:previous = '11111111-1111-1111-1111-111111111111'
 $script:created = '22222222-2222-2222-2222-222222222222'
 $script:active = $script:previous
