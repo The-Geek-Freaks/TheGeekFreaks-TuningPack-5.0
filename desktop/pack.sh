@@ -45,13 +45,16 @@ CGO_ENABLED=0 go build -trimpath -buildvcs=false -ldflags="-s -w" -o "$binary" .
   printf '\n\nSource commit · %s\n' "$(git rev-parse HEAD)"
 } > "$stage/README.md"
 cp ../LICENSE "$stage/LICENSE"
+cp ../NOTICE "$stage/NOTICE"
+mkdir "$stage/vm"
+cp vm/README.md vm/versions-5.0.csv "$stage/vm/"
 if [[ "$os" = darwin ]]; then
   codesign --force --sign - "$stage/$app.app"
   codesign --verify --strict "$stage/$app.app"
   /usr/bin/ditto -c -k --norsrc "$stage" "$out/$name.zip"
   unzip -tq "$out/$name.zip"
 else
-  mv "$stage/README.md" "$stage/LICENSE" "$stage/$name/"
+  mv "$stage/README.md" "$stage/LICENSE" "$stage/NOTICE" "$stage/vm" "$stage/$name/"
   tar -C "$stage" -czf "$out/$name.tar.gz" "$name"
   tar -tzf "$out/$name.tar.gz"
 fi

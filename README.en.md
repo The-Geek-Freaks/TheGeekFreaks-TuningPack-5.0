@@ -204,7 +204,7 @@ The detailed documentation is currently in German.
 - [Measurement methods](docs/Messverfahren.md) – metrics and test limitations
 - [Source review](docs/Quellencheck.md) – context for researched settings
 - [WinUtil comparison](docs/WinUtil-Vergleich.md) – feature comparison and differences
-- [Changelog](CHANGELOG.md) · [License](LICENSE)
+- [Changelog](CHANGELOG.md) · [License](LICENSE) · [Project notice](NOTICE)
 
 ## Code signing policy
 
@@ -214,7 +214,7 @@ The detailed documentation is currently in German.
 
 Source code, build scripts and tests are in the repository. Open [config-builder.html](config-builder.html) locally to use the offline configurator. The <code>scripts</code> folder contains scripts for building the launcher and creating a package. See the [manual](docs/Handbuch.md#entwicklung) for requirements and checks.
 
-The project builds on earlier Tuning Packs from The Geek Freaks. The [GPL-3.0 license](LICENSE) and notices for incorporated components are included in the repository.
+This project builds on earlier Tuning Packs from The Geek Freaks. It is available under the [GNU GPL](LICENSE), [version 3 or later](NOTICE). The repository includes notices for incorporated components.
 
 ## Community
 

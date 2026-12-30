@@ -196,7 +196,7 @@ Die Desktop-Ausgabe läuft lokal im Standardbrowser. **56 Linux-Einstellungen** 
 - [Messverfahren](docs/Messverfahren.md) – Kennzahlen und Grenzen der Tests
 - [Quellencheck](docs/Quellencheck.md) – Einordnung recherchierter Einstellungen
 - [WinUtil-Vergleich](docs/WinUtil-Vergleich.md) – Funktionsvergleich und Unterschiede
-- [Änderungen](CHANGELOG.md) · [Lizenz](LICENSE)
+- [Änderungen](CHANGELOG.md) · [Lizenz](LICENSE) · [Projektvermerk](NOTICE)
 
 ## Code signing policy
 
@@ -206,7 +206,7 @@ Die Desktop-Ausgabe läuft lokal im Standardbrowser. **56 Linux-Einstellungen** 
 
 Der Quellcode, die Build-Skripte und Tests liegen im Repository. Der Offline-Konfigurator kann lokal über [config-builder.html](config-builder.html) geöffnet werden. Für den Bau des Starters und die Erstellung eines Pakets stehen die Skripte im Ordner <code>scripts</code> bereit. Details zu Voraussetzungen und Prüfungen stehen im [Handbuch](docs/Handbuch.md#entwicklung).
 
-Das Projekt baut auf den früheren Tuning-Packs von The Geek Freaks auf. Die [GPL-3.0-Lizenz](LICENSE) und die jeweiligen Hinweise zu übernommenen Bestandteilen liegen im Repository.
+Das Projekt baut auf den früheren Tuning-Packs von The Geek Freaks auf. Es steht unter der [GNU GPL](LICENSE), [Version 3 oder später](NOTICE). Hinweise zu übernommenen Bestandteilen findest du im Repository.
 
 ## Community
 
