@@ -132,7 +132,7 @@ function getApps(){
 }
 function appAction(entry,action,label){
  const pkg=entry.manager+' · '+entry.package+(entry.version?' · '+entry.version:'');
- const notice=action==='remove'?t('Das Paket wird entfernt. Konfigurationen und Abhängigkeiten können bestehen bleiben.','The package will be removed. Configuration and dependencies may remain.'):
+ const notice=action==='remove'?t('Alle installierten Versionen dieses Pakets werden entfernt. Konfigurationen und Abhängigkeiten können bestehen bleiben.','All installed versions of this package will be removed. Configuration and dependencies may remain.'):
  t('Der Paketmanager kann Quellen kontaktieren und notwendige Abhängigkeiten installieren oder aktualisieren.','The package manager may contact repositories and install or upgrade required dependencies.');
  confirmWith(label+' · '+entry.name,[text(pkg),p(notice),hint(t('Paketaktionen sind nicht über die Tweak-Rücknahme umkehrbar. Warte, bis der Paketmanager fertig ist.','Package changes are outside tweak recovery. Wait for the package manager to finish.'))],
  label,()=>task(t('Paketmanager läuft. Prüfe ggf. die lokale Berechtigungsabfrage.','Package manager running. Check for a local permission prompt.'),async()=>{

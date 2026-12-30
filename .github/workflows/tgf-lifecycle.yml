@@ -5,8 +5,18 @@ on:
       platform:
         description: Test hosts
         type: choice
-        options: [both, ubuntu, macos]
+        options: [both, ubuntu, macos, apple, intel]
         default: both
+      series:
+        description: macOS release
+        type: choice
+        options: ['15', '26']
+        default: '15'
+      batches:
+        description: Parallel job groups per Mac architecture
+        type: choice
+        options: ['4', '2', '1']
+        default: '4'
       only:
         description: Comma-separated catalog IDs (empty for all)
         type: string
@@ -20,7 +30,7 @@ permissions:
   contents: read
 jobs:
   ubuntu:
-    if: github.ref == 'refs/heads/main' && inputs.platform != 'macos'
+    if: github.ref == 'refs/heads/main' && (inputs.platform == 'both' || inputs.platform == 'ubuntu')
     strategy:
       fail-fast: false
       matrix:
@@ -60,16 +70,16 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        runner: [macos-15, macos-15-intel]
-        shard: [0, 1, 2, 3]
-    runs-on: ${{ matrix.runner }}
+        suffix: ${{ fromJSON(inputs.platform == 'intel' && '["-intel"]' || inputs.platform == 'apple' && '[""]' || '["", "-intel"]') }}
+        shard: ${{ fromJSON(inputs.batches == '1' && '[0]' || inputs.batches == '2' && '[0,1]' || '[0,1,2,3]') }}
+    runs-on: macos-${{ inputs.series }}${{ matrix.suffix }}
     timeout-minutes: 50
     env:
       TGF_DISPOSABLE: '1'
       CGO_ENABLED: '0'
       ONLY: ${{ inputs.only }}
       SHARD: ${{ matrix.shard }}
-      SHARDS: '4'
+      SHARDS: ${{ inputs.batches }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -86,7 +96,7 @@ jobs:
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: brew-${{ matrix.runner }}-${{ matrix.shard }}
+          name: brew-macos-${{ inputs.series }}${{ matrix.suffix }}-${{ matrix.shard }}
           path: ${{ runner.temp }}/report/*.json
           retention-days: 7
           if-no-files-found: warn

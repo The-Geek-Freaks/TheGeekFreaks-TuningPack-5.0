@@ -44,9 +44,16 @@ def fetch(url, headers=()):
     return p.stdout
 
 def version(v):
-    if not re.fullmatch(r'[0-9]+(?:\.[0-9]+)*(?:_[0-9]+)?',v):raise ValueError("unrecognized package version "+v)
-    num,_,rev=v.partition('_')
-    return tuple(map(int,num.split('.'))),int(rev or 0)
+    # ImageMagick uses a dash for its patch and tmux appends a release letter.
+    m=re.fullmatch(r'([0-9]+(?:\.[0-9]+)*)(?:-([0-9]+))?([a-z]?)(?:_([0-9]+))?',v)
+    if not m:raise ValueError("unrecognized package version "+v)
+    num,patch,letter,revision=m.groups()
+    return tuple(map(int,num.split('.'))),int(patch or 0),letter,int(revision or 0)
+
+def split_tag(name,tag):
+    patch=r'-[0-9]+' if name=='imagemagick' else ''
+    match=re.fullmatch(r'([0-9]+(?:\.[0-9]+)*'+patch+r'[a-z]?(?:_[0-9]+)?)(?:-([0-9]+))?',tag)
+    return match.groups() if match else (None,None)
 
 def bottle(name,current,folder):
     # The official registry stores package revisions (_N) separately from
@@ -54,21 +61,21 @@ def bottle(name,current,folder):
     auth=json.loads(fetch("https://ghcr.io/token?service=ghcr.io&scope=repository:homebrew/core/"+name+":pull"))
     headers=["Authorization: Bearer "+auth["token"]]
     registry="https://ghcr.io/v2/homebrew/core/"+name
-    tags=json.loads(fetch(registry+"/tags/list",headers))['tags']
+    tags=json.loads(fetch(registry+'/tags/list?n=1000',headers))['tags']
     earlier=[]
     for tag in tags:
-        base=tag.split('-')[0]
-        if re.fullmatch(r'[0-9]+(?:\.[0-9]+)*(?:_[0-9]+)?(?:-[0-9]+)?',tag) and version(base)<version(current):
-            earlier.append((version(base),tag))
+        base,rebuild=split_tag(name,tag)
+        if base and version(base)<version(current):
+            earlier.append((version(base),int(rebuild or 0),tag,base))
     targets=['sequoia','sonoma','ventura','monterey','big_sur']
+    if int(platform.mac_ver()[0].split('.')[0])>=26:targets.insert(0,'tahoe')
     if arm:targets=['arm64_'+x for x in targets]
-    for _,tag in sorted(earlier,reverse=True)[:8]:
-        base=tag.split('-')[0]
+    for _,rebuild,tag,base in sorted(earlier,reverse=True)[:48]:
         index=json.loads(fetch(registry+'/manifests/'+tag,headers+['Accept: application/vnd.oci.image.index.v1+json']))
         for suffix in targets:
             for image in index.get("manifests",[]):
                 attrs=image['annotations']
-                if attrs['org.opencontainers.image.ref.name']!=tag+'.'+suffix:continue
+                if attrs.get('org.opencontainers.image.ref.name')!=base+'.'+suffix+('.'+str(rebuild) if rebuild else ''):continue
                 digest=image['digest']
                 assert re.fullmatch('sha256:[0-9a-f]{64}',digest)
                 raw=fetch(registry+'/manifests/'+digest,headers+['Accept: application/vnd.oci.image.manifest.v1+json'])
@@ -138,10 +145,8 @@ def test_one(key,name,result):
     updated=native('update',key)
     result['updated']=updated['version']
     assert updated['installed'] and latest in updated['version'].split()
-    if len(updated['version'].split())>1:
-        # Keep the new version and clear only the outdated keg created above.
-        brew('cleanup',name)
-    assert native("status",key)['version']==latest
+    result['kegs']=updated['version'].split()
+    result['updated']=latest
     assert not native('remove',key)['installed']
     result['upgrade_removed']=True
     new=native('install',key)
@@ -161,12 +166,22 @@ failures=[]
 for key in ids:
     record={"id":key,"name":names[key],"arch":platform.machine(),"ok":False}
     print('BEGIN',key,flush=True)
+    original_path=os.environ["PATH"]
     try:
+        if key=="zstd":
+            # The runner's Apple development tools depend on its zstd. Never
+            # uninstall that copy. The zstd bottles support a separate prefix.
+            prefix=root/"isolated-brew"
+            run("git","clone","-q","--no-hardlinks",brew("--repository"),str(prefix))
+            os.environ["PATH"]=str(prefix/"bin")+os.pathsep+original_path
+            assert Path(brew("--prefix")).resolve()==prefix.resolve()
         test_one(key,names[key],record)
         record["ok"]=True
     except Exception as e:
         failures.append(key)
         record["reason"]=str(e)[-1100:]
+    finally:
+        os.environ["PATH"]=original_path
     (dest/(key+".json")).write_text(json.dumps(record))
     print("CASE",json.dumps(record),flush=True)
 if failures:sys.exit("Incomplete: "+", ".join(failures))

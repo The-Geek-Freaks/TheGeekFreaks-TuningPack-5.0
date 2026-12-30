@@ -303,6 +303,11 @@ func Change(ctx context.Context, id, action string) error {
 			verb = "uninstall"
 		}
 		args = []string{verb, "--formula", "homebrew/core/" + name}
+		if action == "remove" && len(strings.Fields(old.version)) > 1 {
+			// Homebrew may keep older kegs after upgrade. Remove all versions of
+			// the named formula only; Homebrew's dependency check stays active.
+			args = []string{"uninstall", "--formula", "--force", "homebrew/core/" + name}
+		}
 	}
 	output, runErr := packageRun(ctx, command, env, args...)
 	after, readErr := inventory(ctx, mgr, exe)

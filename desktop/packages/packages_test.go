@@ -391,6 +391,9 @@ func TestBrewRemovalWithRemainingVersionFails(t *testing.T) {
 	original := packageRun
 	packageRun = func(ctx context.Context, exe string, env []string, args ...string) (string, error) {
 		if len(args) > 0 && args[0] == "uninstall" {
+			if strings.Join(args, " ") != "uninstall --formula --force homebrew/core/sl" {
+				t.Fatal("expected scoped all-versions removal with dependency checks", args)
+			}
 			(*installed)["sl"] = "1.0"
 			return "", nil
 		}
