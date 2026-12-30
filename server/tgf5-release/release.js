@@ -1,40 +1,21 @@
 (() => {
   'use strict';
   const packages = document.getElementById('pakete');
-  if (!packages || document.getElementById('tgf5-release')) return;
-  const release = 'https://github.com/The-Geek-Freaks/TheGeekFreaks-TuningPack-5.0/releases/tag/v5.0';
-  const download = 'https://github.com/The-Geek-Freaks/TheGeekFreaks-TuningPack-5.0/releases/download/v5.0/';
-  const element = (tag, cls, text) => {
-    const node = document.createElement(tag);
-    if (cls) node.className = cls;
-    if (text) node.textContent = text;
-    return node;
-  };
-  const link = (label, href, cls) => {
-    const a = element('a', cls, label);
-    a.href = href;
-    return a;
-  };
-  const section = element('section', 'tgf5-release');
-  section.id = 'tgf5-release';
-  section.setAttribute('aria-labelledby', 'tgf5-release-title');
-  const copy = element('div', 'tgf5-release__copy');
-  copy.append(element('p', 'tgf5-release__eyebrow', 'DAS TUNING PACK · VERSION 5.0'));
-  const title = element('h2', 'tgf5-release__title', 'Dein Windows. Deine Einstellungen.');
-  title.id = 'tgf5-release-title';
-  copy.append(title, element('p', 'tgf5-release__intro', 'Tweaks, Diagnose und Werkzeuge für Windows in einer Oberfläche. Entdecke die neue Version und entscheide selbst, was du ändern möchtest.'));
-  const actions = element('div', 'tgf5-release__actions');
-  actions.append(link('EXE herunterladen', download + 'TGF-Tuning-Pack-5.0.exe', 'tgf5-release__button tgf5-release__button--primary'), link('ZIP herunterladen', download + 'TGF-Tuning-Pack-5.0.zip', 'tgf5-release__button'), link('Release auf GitHub', release, 'tgf5-release__textlink'));
-  copy.append(actions, element('p', 'tgf5-release__note', 'Windows 10 / 11 · Für manche Funktionen sind Administratorrechte nötig.'));
-  const mark = element('div', 'tgf5-release__mark');
-  mark.setAttribute('aria-hidden', 'true');
-  mark.append(element('span', '', 'TGF'), element('strong', '', '5.0'), element('span', '', 'TUNING PACK'));
-  section.append(copy, mark);
-  packages.before(section);
+  const shell = document.querySelector('.tgf5-shell');
+  if (!shell || !packages) return;
+  packages.before(shell);
   const hero = document.querySelector('.phero .row');
-  if (hero) {
-    const a = link('Tuning Pack 5.0 entdecken', '#tgf5-release', 'btn tgf5-hero-link');
+  if (hero && !hero.querySelector('.tgf5-hero-link')) {
+    const a = document.createElement('a');
+    a.href = '#tgf5-release';
+    a.textContent = 'Tuning Pack 5.0 entdecken';
+    a.className = 'btn tgf5-hero-link';
+    const old = hero.querySelector('a[href="#pakete"]');
+    if (old && old.textContent.trim() === 'Tuning Pack laden') old.textContent = 'Weitere Versionen';
     hero.prepend(a);
+  }
+  if (location.hash === '#tgf5-release') {
+    requestAnimationFrame(() => document.getElementById('tgf5-release')?.scrollIntoView());
   }
   const replacements = {
     'Ninite-Client': ['Apps verwalten', 'Apps über unterstützte Paketquellen auswählen und verwalten.'],

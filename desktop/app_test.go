@@ -82,6 +82,37 @@ func TestNativeRoundTrip(t *testing.T) {
 	engine := tuning.Engine{Path: filepath.Join(t.TempDir(), "undo.json"), All: settings()}
 	options := engine.Catalog(ctx)
 	ids := []string{}
+	// On the disposable Mac, also check restoration when a boolean already has
+	// the target value. Use a private test copy of the definition.
+	for _, o := range options {
+		if !o.Available || o.Current != o.Target || !strings.HasPrefix(o.ID, "mac.") ||
+			(o.Current.Value != "true" && o.Current.Value != "false") {
+			continue
+		}
+		t.Run("restore_existing_"+o.ID, func(t *testing.T) {
+			alternate := o.Current
+			if alternate.Value == "true" {
+				alternate.Value = "false"
+			} else {
+				alternate.Value = "true"
+			}
+			defer func() {
+				if err := o.Write(ctx, o.Current); err != nil {
+					t.Fatal(err)
+				}
+				got, err := o.Read(ctx)
+				if err != nil || got != o.Current {
+					t.Fatal("restore of explicit value", err)
+				}
+			}()
+			if err := o.Write(ctx, alternate); err != nil {
+				t.Fatal(err)
+			}
+			if got, err := o.Read(ctx); err != nil || got != alternate {
+				t.Fatal("alternate value", err)
+			}
+		})
+	}
 	for _, o := range options {
 		if o.ID == "linux.power.balanced" || !o.Available {
 			t.Log("unavailable or not isolated", o.ID)

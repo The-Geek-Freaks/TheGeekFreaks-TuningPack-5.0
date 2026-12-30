@@ -5,7 +5,6 @@
 .tgf5-release__intro { max-width:42rem; margin:1rem 0 1.4rem; color:#e4ddea; font-size:1.05rem; line-height:1.6; }
 .tgf5-release__actions { display:flex; flex-wrap:wrap; align-items:center; gap:.7rem; }
 .tgf5-release__button { display:inline-flex; justify-content:center; align-items:center; min-height:48px; padding:.7rem 1.05rem; color:#fff!important; text-decoration:none!important; font-weight:750; border:1px solid #b8a5ca; border-radius:.6rem; background:#ffffff0b; }
-.tgf5-release__button--primary { background:#e98235; border-color:#e98235; color:#1b1020!important; }
 .tgf5-release__button:hover { filter:brightness(1.12); }
 .tgf5-release__textlink { color:#bfe9f3!important; font-weight:700; padding:.7rem .3rem; text-decoration:underline; text-underline-offset:.2em; }
 .tgf5-release a:focus-visible, .tgf5-hero-link:focus-visible { outline:3px solid #8ce9ff; outline-offset:3px; }
@@ -14,3 +13,15 @@
 .tgf5-release__mark strong { color:#fff; font-size:clamp(3.5rem,7vw,6rem); letter-spacing:-.06em; line-height:1.1; }
 .tgf5-release__mark span:last-child { font-size:.7rem; }
 @media (max-width:680px) { .tgf5-release { grid-template-columns:1fr; } .tgf5-release__mark { display:none; } .tgf5-release__button { flex:1 1 11rem; } .tgf5-release__textlink { flex-basis:100%; } }
+
+.tgf5-shell { max-width:76rem; width:100%; margin-inline:auto; }
+.tgf5-release { box-sizing:border-box; }
+.tgf5-release__copy { min-width:0; overflow-wrap:anywhere; }
+.tgf5-release__actions { margin-block:.85rem; }
+.tgf5-release__actions strong { color:#fff; flex:0 0 9rem; }
+.tgf5-release__actions .tgf5-release__button { flex:1 1 8rem; min-width:0; box-sizing:border-box; text-align:center; }
+.tgf5-release__actions .tgf5-release__button:first-of-type { background:#e98235; border-color:#e98235; color:#1b1020!important; }
+.tgf5-release__textlink { display:inline-block; margin-top:.75rem; }
+.tgf5-release__note + .tgf5-release__note { margin-top:.45rem; }
+@media (max-width:970px) { .tgf5-release { grid-template-columns:1fr; } .tgf5-release__mark { display:none; } }
+@media (max-width:660px) { .tgf5-release__actions strong { flex-basis:100%; } .tgf5-release__actions .tgf5-release__button { flex-basis:7.5rem; } }

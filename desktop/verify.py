@@ -93,6 +93,18 @@ with tempfile.TemporaryDirectory() as work:
         # Exercise only a previously absent utility on these disposable runners.
         tools = post('packages')
         assert len(tools) == 32 and len({item['id'] for item in tools}) == len(tools)
+        names = [item['package'] for item in tools]
+        assert len(set(names)) == len(names)
+        if sys.platform == 'darwin':
+            meta = json.loads(subprocess.check_output(
+                ['brew', 'info', '--json=v2', '--formula', *names],
+                env={**os.environ,'HOMEBREW_NO_AUTO_UPDATE':'1','HOMEBREW_NO_ANALYTICS':'1'}))
+            found = {f['name'] for f in meta['formulae'] if not f.get('disabled')}
+            assert set(names) <= found, sorted(set(names)-found)
+        else:
+            subprocess.run(['apt-get', '--simulate', '--no-remove', '--no-install-recommends',
+                            'install', *names], check=True, stdout=subprocess.DEVNULL)
+        print('Provider catalog verified:',len(names))
         target = next(n for n in ('sl','tree','flac') if any(t['id']==n and not t['installed'] for t in tools))
         def find_package():
             return next(t for t in post('packages') if t['id']==target)
