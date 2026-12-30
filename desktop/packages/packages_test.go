@@ -233,6 +233,34 @@ func TestBrewFallback(t *testing.T) {
 		t.Fatalf("fallback %s %s %v", managerName, exe, err)
 	}
 }
+func TestSharedDependencyPolicy(t *testing.T) {
+	installed, _ := fixture(t, "darwin")
+	(*installed)["libexample"] = "1.0"
+	original := packageRun
+	outdated := false
+	packageRun = func(ctx context.Context, exe string, env []string, args ...string) (string, error) {
+		switch args[0] {
+		case "deps":
+			return "libexample\n", nil
+		case "outdated":
+			if outdated {
+				return "libexample\n", nil
+			}
+		case "uses":
+			if args[len(args)-1] == "homebrew/core/libexample" {
+				return "shared-app", nil
+			}
+		}
+		return original(ctx, exe, env, args...)
+	}
+	if err := Change(context.Background(), "sl", "install"); err != nil {
+		t.Fatal(err)
+	}
+	outdated = true
+	if err := Change(context.Background(), "sl", "update"); err == nil || !strings.Contains(err.Error(), "outdated") {
+		t.Fatal("outdated library accepted", err)
+	}
+}
 func TestBrewCascadeAndUnchanged(t *testing.T) {
 	installed, calls := fixture(t, "darwin")
 	(*installed)["sl"] = "1.0"
