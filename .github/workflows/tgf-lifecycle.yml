@@ -2,6 +2,11 @@ name: TGF 5.0 native package lifecycles
 on:
   workflow_dispatch:
     inputs:
+      platform:
+        description: Test hosts
+        type: choice
+        options: [both, ubuntu, macos]
+        default: both
       only:
         description: Comma-separated catalog IDs (empty for all)
         type: string
@@ -15,7 +20,7 @@ permissions:
   contents: read
 jobs:
   ubuntu:
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' && inputs.platform != 'macos'
     strategy:
       fail-fast: false
       matrix:
@@ -47,6 +52,41 @@ jobs:
         if: always()
         with:
           name: apt-${{ matrix.runner }}
+          path: ${{ runner.temp }}/report/*.json
+          retention-days: 7
+          if-no-files-found: warn
+  macos:
+    if: github.ref == 'refs/heads/main' && inputs.platform != 'ubuntu'
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-15, macos-15-intel]
+        shard: [0, 1, 2, 3]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 50
+    env:
+      TGF_DISPOSABLE: '1'
+      CGO_ENABLED: '0'
+      ONLY: ${{ inputs.only }}
+      SHARD: ${{ matrix.shard }}
+      SHARDS: '4'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v6
+        with:
+          go-version: 'stable'
+          cache: false
+      - name: Run real Homebrew transactions
+        working-directory: desktop
+        run: |
+          df -h /
+          python3 -B vm/brew.py
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: brew-${{ matrix.runner }}-${{ matrix.shard }}
           path: ${{ runner.temp }}/report/*.json
           retention-days: 7
           if-no-files-found: warn

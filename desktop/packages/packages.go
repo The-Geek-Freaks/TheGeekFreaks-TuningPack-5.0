@@ -190,8 +190,8 @@ func brewCoreName(v string) (string, error) {
 	return v, nil
 }
 func requireNoBrewCascade(ctx context.Context, brew, pkg string, installed map[string]inventoryItem) error {
-	// Homebrew can upgrade dependencies and then their dependents. Check the
-	// target and every declared dependency, and refuse outdated installed ones.
+	// Refuse changes that would also upgrade an installed dependency. Other
+	// users of an up-to-date library do not block installing an unrelated tool.
 	deps, err := packageRun(ctx, brew, brewEnv, "deps", "--formula", "--full-name", "homebrew/core/"+pkg)
 	if err != nil {
 		return fmt.Errorf("cannot check dependencies: %w", err)
@@ -208,35 +208,21 @@ func requireNoBrewCascade(ctx context.Context, brew, pkg string, installed map[s
 		}
 		old[name] = true
 	}
-	names := []string{pkg}
-	seen := map[string]bool{pkg: true}
 	for _, raw := range strings.Fields(deps) {
 		name, e := brewCoreName(raw)
 		if e != nil {
 			return e
 		}
-		if !seen[name] {
-			seen[name] = true
-			names = append(names, name)
-		}
-	}
-	for _, name := range names {
 		if name != pkg && installed[name].installed && old[name] {
 			return errors.New("an installed dependency is outdated; action blocked to avoid cascading upgrades")
 		}
-		out, e := packageRun(ctx, brew, brewEnv, "uses", "--installed", "--recursive", "homebrew/core/"+name)
-		if e != nil {
-			return fmt.Errorf("cannot check installed dependents: %w", e)
-		}
-		for _, raw := range strings.Fields(out) {
-			dependent, e := brewCoreName(raw)
-			if e != nil {
-				return e
-			}
-			if dependent != pkg {
-				return errors.New("installed dependents may be upgraded; action blocked")
-			}
-		}
+	}
+	out, e := packageRun(ctx, brew, brewEnv, "uses", "--installed", "--recursive", "homebrew/core/"+pkg)
+	if e != nil {
+		return fmt.Errorf("cannot check installed dependents: %w", e)
+	}
+	if strings.TrimSpace(out) != "" {
+		return errors.New("installed dependents may be upgraded; action blocked")
 	}
 	return nil
 }

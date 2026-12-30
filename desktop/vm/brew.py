@@ -1,0 +1,172 @@
+"""Verify every step in a disposable macOS runner. Never run this on a user's Mac."""
+import hashlib
+import json
+import os
+from pathlib import Path
+import platform
+import re
+import subprocess
+import sys
+import tempfile
+
+if not (sys.platform == "darwin" and os.getenv("GITHUB_ACTIONS") == "true"
+        and os.getenv("RUNNER_ENVIRONMENT") == "github-hosted" and os.getenv("TGF_DISPOSABLE") == "1"):
+    sys.exit("Only supported on disposable hosted runners")
+root = Path(os.environ["RUNNER_TEMP"])
+dest = root/"report"
+dest.mkdir(exist_ok=True)
+os.environ.update(HOMEBREW_NO_AUTO_UPDATE="1", HOMEBREW_NO_ANALYTICS="1",
+                  HOMEBREW_NO_INSTALL_CLEANUP="1", HOMEBREW_NO_AUTOREMOVE="1",
+                  HOMEBREW_NO_ENV_HINTS="1", NONINTERACTIVE="1")
+arm = platform.machine() == "arm64"
+
+def run(*args, env=None, timeout=360):
+    proc = subprocess.run(args, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                          text=True, timeout=timeout, env=env)
+    if proc.returncode:
+        raise RuntimeError(f"{Path(args[0]).name} exit {proc.returncode}: {(proc.stdout+proc.stderr)[-1000:]}")
+    return proc.stdout.strip()
+
+def brew(*args):
+    return run("brew", *args)
+
+def native(op, key=""):
+    data = run(str(root/"guest.test"), "-test.v", "-test.run", "^TestGuestPackage$",
+               env={**os.environ,"TGF_ID":key,"TGF_OPERATION":op}, timeout=510)
+    prefix="CATALOG " if op=="names" else "STATE "
+    return json.loads(next(l[len(prefix):] for l in data.splitlines() if l.startswith(prefix)))
+
+def fetch(url, headers=()):
+    args=["curl","--fail","--silent","--show-error","--location","--max-time","80","--retry","2"]
+    for h in headers:args.extend(["--header",h])
+    p=subprocess.run([*args,url],stdout=subprocess.PIPE,stderr=subprocess.PIPE,timeout=270)
+    if p.returncode:raise RuntimeError("public Homebrew artifact download failed "+str(p.returncode))
+    return p.stdout
+
+def version(v):
+    if not re.fullmatch(r'[0-9]+(?:\.[0-9]+)*(?:_[0-9]+)?',v):raise ValueError("unrecognized package version "+v)
+    num,_,rev=v.partition('_')
+    return tuple(map(int,num.split('.'))),int(rev or 0)
+
+def bottle(name,current,folder):
+    # The official registry stores package revisions (_N) separately from
+    # bottle rebuilds (-N). A rebuild of the same version cannot prove an update.
+    auth=json.loads(fetch("https://ghcr.io/token?service=ghcr.io&scope=repository:homebrew/core/"+name+":pull"))
+    headers=["Authorization: Bearer "+auth["token"]]
+    registry="https://ghcr.io/v2/homebrew/core/"+name
+    tags=json.loads(fetch(registry+"/tags/list",headers))['tags']
+    earlier=[]
+    for tag in tags:
+        base=tag.split('-')[0]
+        if re.fullmatch(r'[0-9]+(?:\.[0-9]+)*(?:_[0-9]+)?(?:-[0-9]+)?',tag) and version(base)<version(current):
+            earlier.append((version(base),tag))
+    targets=['sequoia','sonoma','ventura','monterey','big_sur']
+    if arm:targets=['arm64_'+x for x in targets]
+    for _,tag in sorted(earlier,reverse=True)[:8]:
+        base=tag.split('-')[0]
+        index=json.loads(fetch(registry+'/manifests/'+tag,headers+['Accept: application/vnd.oci.image.index.v1+json']))
+        for suffix in targets:
+            for image in index.get("manifests",[]):
+                attrs=image['annotations']
+                if attrs['org.opencontainers.image.ref.name']!=tag+'.'+suffix:continue
+                digest=image['digest']
+                assert re.fullmatch('sha256:[0-9a-f]{64}',digest)
+                raw=fetch(registry+'/manifests/'+digest,headers+['Accept: application/vnd.oci.image.manifest.v1+json'])
+                assert hashlib.sha256(raw).hexdigest()==digest[7:]
+                layer=json.loads(raw)['layers'][0]
+                checksum=layer['digest']
+                assert re.fullmatch('sha256:[0-9a-f]{64}',checksum)
+                assert attrs.get('sh.brew.bottle.digest',checksum[7:])==checksum[7:]
+                key=layer['annotations']['org.opencontainers.image.title']
+                assert '/' not in key and key.startswith(name+'--') and key.endswith('.tar.gz')
+                data=fetch(registry+'/blobs/'+checksum,headers)
+                assert hashlib.sha256(data).hexdigest()==checksum[7:] and len(data)==layer['size']
+                path=folder/key
+                path.write_bytes(data)
+                return path,base,checksum
+    raise RuntimeError("no compatible previous bottle for "+name+" "+current)
+
+def old_sl():
+    # Upstream SL 5.01, identical SHA-256 to Homebrew/homebrew-core@17492816cc.
+    # Compile with the modern Homebrew DSL because there was no 5.01 bottle.
+    repo=Path(brew("--repository","homebrew/core"))
+    if repo.exists():raise RuntimeError("refusing to alter an existing source tap")
+    recipe=repo/"Formula"/"s"/"sl.rb"
+    recipe.parent.mkdir(parents=True)
+    run("git","init","-q",str(repo))
+    recipe.write_text('''class Sl < Formula
+  desc "Steam locomotive"
+  homepage "https://github.com/mtoyoda/sl"
+  url "https://github.com/mtoyoda/sl/archive/5.01.tar.gz"
+  sha256 "b16fcaa40cb195105e97f86280e3f37a9011d0c01d7e534946386d126408f6da"
+  def install
+    system "make", "CC=#{ENV.cc}"
+    bin.install "sl"
+    man1.install "sl.1"
+  end
+end
+''')
+    try:
+        run("brew","install","--build-from-source","homebrew/core/sl",
+            env={**os.environ,"HOMEBREW_NO_INSTALL_FROM_API":"1"})
+    finally:
+        repo.rename(root/"sl-5.01-source-tap")
+    return "5.01"
+
+def test_one(key,name,result):
+    # A runner image can already contain popular utilities. Set up a clean
+    # target before the test, not a pre-populated version directory.
+    current=native('status',key)
+    if current['installed']:
+        result['preinstalled']=current['version']
+        brew('uninstall','--formula','--force',name)
+    assert not native('status',key)['installed']
+    current_meta=json.loads(brew('info','--formula','--json=v2',name))['formulae'][0]
+    latest=current_meta['versions']['stable']
+    if current_meta['revision']:latest+="_"+str(current_meta['revision'])
+    result['candidate']=latest
+    with tempfile.TemporaryDirectory() as tmp:
+        if name=="sl":
+            prior=old_sl()
+        else:
+            local,prior,result['digest']=bottle(name,latest,Path(tmp))
+            result['bottle']=local.name
+            brew('install','--formula',str(local))
+    old=native("status",key)
+    result['baseline']=old['version']
+    assert old['installed'] and old['version']==prior and version(prior)<version(latest), (old,prior,latest)
+    updated=native('update',key)
+    result['updated']=updated['version']
+    assert updated['installed'] and latest in updated['version'].split()
+    if len(updated['version'].split())>1:
+        # Keep the new version and clear only the outdated keg created above.
+        brew('cleanup',name)
+    assert native("status",key)['version']==latest
+    assert not native('remove',key)['installed']
+    result['upgrade_removed']=True
+    new=native('install',key)
+    assert new['installed'] and new['version']==latest
+    result['installed']=new['version']
+    assert not native('remove',key)['installed']
+    result['removed']=True
+
+run("go","test","-c","-o",str(root/"guest.test"),"./packages")
+names=native('names')
+assert len(names)==32
+only=os.environ.get('ONLY','').strip()
+ids=only.split(',') if only else list(names)
+assert len(ids)==len(set(ids)) and set(ids)<=set(names)
+ids=ids[int(os.environ['SHARD'])::int(os.environ['SHARDS'])]
+failures=[]
+for key in ids:
+    record={"id":key,"name":names[key],"arch":platform.machine(),"ok":False}
+    print('BEGIN',key,flush=True)
+    try:
+        test_one(key,names[key],record)
+        record["ok"]=True
+    except Exception as e:
+        failures.append(key)
+        record["reason"]=str(e)[-1100:]
+    (dest/(key+".json")).write_text(json.dumps(record))
+    print("CASE",json.dumps(record),flush=True)
+if failures:sys.exit("Incomplete: "+", ".join(failures))
