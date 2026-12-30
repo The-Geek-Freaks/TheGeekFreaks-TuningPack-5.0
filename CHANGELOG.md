@@ -1,5 +1,13 @@
 # Changelog
 
+## TGF Tuning Pack 5.0 · 30.12.2026
+
+- [Downloads für Windows, Linux und macOS](https://github.com/The-Geek-Freaks/TheGeekFreaks-TuningPack-5.0/releases/tag/v5.0) mit SHA-256-Prüfsummen.
+- Linux und macOS haben eigene Kataloge mit 56 bzw. 43 Einstellungen. Die Desktop-Ausgabe bietet Vorschau, Rücknahme, Messverlauf, Framezeitvergleich und Paketverwaltung.
+- Getrennte Toplisten für CPU, RAM, Laufwerk, DNS und Profile auf Linux und macOS. Freigegebene Profile lassen sich vor der Übernahme prüfen.
+- [128 Pakettests](desktop/vm/versions-5.0.csv) mit Versionswechsel, Installation und Entfernung. Die Tabelle kennzeichnet archivierte Homebrew-Stände.
+- [Englische Übersicht](README.en.md) und [Medienpaket](docs/README.md) für alle drei Plattformen.
+
 ## TGF Tuning Pack 5.0 · 29.12.2026
 
 - Sprachwechsel für Deutsch und Englisch, englische README und Suche in beiden Sprachen. Die Auswahl bleibt nach dem Neustart erhalten.

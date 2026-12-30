@@ -1,46 +1,33 @@
 ---
-name: 🐛 Bug Report
-about: Report a bug or unexpected behavior
-title: '[BUG] '
+name: Fehler melden / Report a bug
+about: Fehler, Abstürze oder Probleme bei der Rücknahme / Bugs, crashes or recovery issues
+title: '[Bug] '
 labels: bug
-assignees: ''
 ---
 
-## 🐛 Bug Description
+Deutsch oder Englisch ist willkommen. / German or English is welcome.
 
-A clear and concise description of what the bug is.
+## System
 
-## 📋 Steps to Reproduce
+- Windows, Linux oder macOS · Version, x64 oder ARM64
+- TGF-Version / TGF version
+- Windows EXE, ZIP, Linux-Archiv oder macOS-App
+- Linux · Desktop (GNOME, Plasma, …)
 
-1. Go to '...'
-2. Click on '...'
-3. See error
+## Was ist passiert? / What happened?
 
-## ✅ Expected Behavior
+<!-- Name des Werkzeugs, Schritte, erwartetes und tatsächliches Ergebnis. -->
+<!-- Tool name, steps to reproduce, expected result and actual result. -->
 
-What you expected to happen.
+## Rücknahme / Recovery
 
-## ❌ Actual Behavior
+<!-- Falls relevant, welche Einstellung wurde geändert und was zeigte die Rücknahme? -->
+<!-- If relevant, which setting changed and what happened when you tried to undo it? -->
 
-What actually happened.
+## Fehlermeldung / Error message
 
-## 📸 Screenshots
+Bitte nur den relevanten Ausschnitt posten. Entferne Namen, Pfade, Adressen, Schlüssel und Löschbelege. Sicherheitslücken bitte privat melden.
 
-If applicable, add screenshots to help explain your problem.
+Share only the relevant excerpt. Remove names, paths, addresses, keys and removal receipts. Report security issues privately.
 
-## 💻 System Information
-
-- **OS**: [e.g., Windows 11 23H2]
-- **TGF Version**: [e.g., 5.0.2]
-- **PowerShell Version**: [e.g., 5.1 / 7.4]
-- **Mode**: [Beginner / Pro / CLI]
-
-## 📝 Additional Context
-
-Add any other context about the problem here.
-
-## 📋 Log Output
-
-```
-Paste relevant log output here (from %LOCALAPPDATA%\TGF5\logs\)
-```
+[Security policy](https://github.com/The-Geek-Freaks/TheGeekFreaks-TuningPack-5.0/security/policy)

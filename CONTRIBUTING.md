@@ -140,6 +140,7 @@ By contributing, you agree that your contributions will be licensed under the pr
 
 - **Discord**: [discord.gg/thegeekfreaks](https://tgf.click/discord)
 - **Issues**: [GitHub Issues](https://github.com/The-Geek-Freaks/TheGeekFreaks-TuningPack-5.0/issues)
-- **Discussions**: [GitHub Discussions](https://github.com/The-Geek-Freaks/TheGeekFreaks-TuningPack-5.0/discussions)
+- [Report a bug or suggest a tweak](https://github.com/The-Geek-Freaks/TheGeekFreaks-TuningPack-5.0/issues/new/choose)
+- [Linux and macOS development](desktop/README.md) · [Package tests](desktop/vm/README.md) · [Share graphics](docs/README.md)
 
 Thank you for contributing! 💜

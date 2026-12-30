@@ -1,59 +1,69 @@
-[Deutsch](README.md) · **English**
+[Deutsch](README.md) · **English** &nbsp; / &nbsp; [Downloads](#downloads) · [Windows](#windows) · [Linux & macOS](#linux--macos) · [Community](#community)
 
-<picture>
-  <source media="(prefers-reduced-motion: reduce)" srcset="docs/tgf5-hardware.png">
-  <img src="docs/tgf5-hardware.gif" alt="The Geek Freaks · Tuning Pack 5.0 · Analyze, adjust and measure Windows" width="100%">
-</picture>
-
-<h1 align="center">TGF Tuning Pack 5.0</h1>
-
-<p align="center"><strong>Windows 10 &amp; 11 · Linux · macOS · German / English</strong></p>
+<a href="#downloads">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="docs/tgf5-hardware.png">
+    <img src="docs/tgf5-hardware.gif" alt="The Geek Freaks · Tuning Pack 5.0 · Windows, Linux, macOS" width="100%">
+  </picture>
+</a>
 
 <p align="center">
-  <a href="#getting-started"><strong>Get started</strong></a> &nbsp;·&nbsp;
-  <a href="#whats-included">Tools</a> &nbsp;·&nbsp;
-  <a href="docs/Handbuch.md">Manual (German)</a> &nbsp;·&nbsp;
-  <a href="docs/WinUtil-Vergleich.md">WinUtil comparison (German)</a> &nbsp;·&nbsp;
-  <a href="https://thegeekfreaks.de/tuning-pack/">The Geek Freaks</a>
+  <a href="https://github.com/The-Geek-Freaks/TheGeekFreaks-TuningPack-5.0/releases/tag/v5.0"><img alt="Release 5.0" src="https://img.shields.io/badge/Release-5.0-7546ee?style=flat-square&amp;logo=github"></a>
+  <a href="https://github.com/The-Geek-Freaks/TheGeekFreaks-TuningPack-5.0/releases/tag/v5.0"><img alt="Downloads of v5.0 release files" src="https://img.shields.io/github/downloads/The-Geek-Freaks/TheGeekFreaks-TuningPack-5.0/v5.0/total?label=Downloads&amp;style=flat-square&amp;color=7546ee"></a>
+  <a href="https://github.com/The-Geek-Freaks/TheGeekFreaks-TuningPack-5.0/stargazers"><img alt="GitHub Stars" src="https://img.shields.io/github/stars/The-Geek-Freaks/TheGeekFreaks-TuningPack-5.0?style=flat-square&amp;label=Stars&amp;color=ff8734"></a>
+  <a href="LICENSE"><img alt="GPL 3.0 or later" src="https://img.shields.io/badge/License-GPL--3.0--or--later-433361?style=flat-square"></a>
 </p>
 
-<p align="center"><a href="https://github.com/The-Geek-Freaks/TheGeekFreaks-TuningPack-5.0/releases/tag/v5.0"><strong>Downloads and SHA-256 checksums for all platforms</strong></a></p>
+**Does a tweak actually help on your machine?** Take a baseline, change one setting and repeat the test. TGF Tuning Pack 5.0 helps you compare DNS servers, investigate stutters and inspect other people’s profiles before applying anything.
+
+## Downloads
+
+| Platform | Download | Get started |
+| --- | --- | --- |
+| **Windows 10 / 11** | [**EXE**](https://github.com/The-Geek-Freaks/TheGeekFreaks-TuningPack-5.0/releases/download/v5.0/TGF-Tuning-Pack-5.0.exe) · [ZIP](https://github.com/The-Geek-Freaks/TheGeekFreaks-TuningPack-5.0/releases/download/v5.0/TGF-Tuning-Pack-5.0.zip) | x64 · Run the EXE, or extract the ZIP and open `TGF5.exe`. |
+| **Linux** | [**x64**](https://github.com/The-Geek-Freaks/TheGeekFreaks-TuningPack-5.0/releases/download/v5.0/TGF-Tuning-Pack-5.0-Linux-amd64.tar.gz) · [ARM64](https://github.com/The-Geek-Freaks/TheGeekFreaks-TuningPack-5.0/releases/download/v5.0/TGF-Tuning-Pack-5.0-Linux-arm64.tar.gz) | Extract and run `./tgf5` as your desktop user. |
+| **macOS** | [**Apple Silicon**](https://github.com/The-Geek-Freaks/TheGeekFreaks-TuningPack-5.0/releases/download/v5.0/TGF-Tuning-Pack-5.0-macOS-arm64.zip) · [Intel](https://github.com/The-Geek-Freaks/TheGeekFreaks-TuningPack-5.0/releases/download/v5.0/TGF-Tuning-Pack-5.0-macOS-amd64.zip) | Extract the ZIP and open the app. |
+
+[**Release and SHA-256 checksums**](https://github.com/The-Geek-Freaks/TheGeekFreaks-TuningPack-5.0/releases/tag/v5.0) · [Download page](https://thegeekfreaks.de/tuning-pack/#tgf5-release) · [Desktop guide](desktop/README.md#english)
 
 > [!IMPORTANT]
-> **Windows** · [Version 5.0 with EXE, ZIP and checksums](https://github.com/The-Geek-Freaks/TheGeekFreaks-TuningPack-5.0/releases/tag/v5.0). The first build is not digitally signed. [Static cover image](docs/tgf5-hardware.png)
->
-> **Linux and macOS** · [Desktop edition with leaderboards, profiles, packages and undo](desktop/README.md#english). The screenshots and instructions below describe the Windows edition.
+> The Windows build is unsigned. The Mac app is ad hoc signed and has not been notarized by Apple. Check the source and SHA-256 before launch. Back up important data first. Some actions cannot be undone.
 
-| I want to … | Start here |
-| --- | --- |
-| Get guided through the first steps | **Get started** (Einfach starten) → select a goal → review the preview |
-| Investigate stuttering | **Game analysis** (Spielanalyse) → load existing frame-time data |
-| Compare DNS servers | **DNS test** → choose a filter purpose → compare median and p95 |
-| Inspect settings shared on a leaderboard | **Leaderboards & profiles** → choose an entry → **Check profile** |
-| Set up Windows again | **Windows setup** → **Apps & queue** or a setup plan |
+## Your first comparison
 
-## A look at the pack
+1. **Compare DNS.** Check failed requests first, then compare typical response time (median) and slower responses (p95).
+2. **Inspect a profile.** Open the leaderboards and choose an entry with shared settings. Review the selection before you apply it.
+3. **Measure again.** Change one value and repeat the same test under similar conditions. For supported changes, Undo restores the recorded state.
+
+## Windows
+
+**27 profiles · 31 DNS provider profiles · 25 adapter profiles**
+
+The Windows catalog has 1,694 IDs. Several can refer to the same setting. **Get started** explains recommendations, while the search in **Pro mode** takes you straight to individual tools.
 
 ![TGF Tuning Pack 5.0 dashboard and tools](docs/dashboard-5-en.png)
 
-The dashboard shows local system information and provides access to the tool areas. Search for tools by name or keyword and save frequently used features as favorites.
-
-## Getting started
+### Getting started
 
 **Switch language** with the **DE / EN** button in the top-right corner. TGF remembers the choice for your Windows account. You can also start the extracted application with `.\TGF5.exe -Language en` or `.\TGF5.exe -Language de`.
 
-1. Extract the complete ZIP into a writable folder and open **TGF5.exe**. A separately built portable **TGF-Tuning-Pack-5.0.exe** creates its own program folder.
+1. Run the **EXE** from a writable folder. If you chose the **ZIP**, extract it completely and open **TGF5.exe**.
 2. Choose **Get started** for guidance. Under **Tweaks & profiles**, browse individual settings and profiles.
 3. Read the preview and effects of your selections. Check whether each action starts immediately or asks for another confirmation. Some functions require administrator rights.
 4. Check the result and keep your local backups. Where a backup is supported, its corresponding tool provides the rollback option.
 
 On an unstable PC, **Stability check** (Stabilitätscheck) is a useful starting point. Load tests and changes to process affinity are not a sensible first step on an unstable system.
 
-## What's included
+The **Get started** assistant lets you skip questions, change answers and read the reasons behind suggestions. Under **Pro mode → Plugins**, built-in local checklists cover gaming, networking and streaming. The checklists themselves do not make changes.
 
-**53 registered modules · 52 main cards · 27 profiles · 1,694 catalog IDs · 31 DNS profiles · 25 adapter profiles**
+The interface supports German and English, but translation is incomplete in some modules. Text supplied by Windows and hardware vendors may remain in another language. German labels are included here to help you find tools if a screen has not yet been translated.
 
-The additional registered GameTrials module, with its individual Cyberpunk 2077 view, is available in the Gaming Center. Hardware, Windows version and drivers determine which actions are available on your PC.
+### What's included
+
+<details>
+<summary><strong>Windows tools and tweak catalog</strong></summary>
+
+The Windows app registers 53 modules. Of these, 52 have a dedicated card in the main view.
 
 | Area | What you can do |
 | --- | --- |
@@ -64,17 +74,20 @@ The additional registered GameTrials module, with its individual Cyberpunk 2077 
 | **Studio** | OBS logs, audio and application volumes, devices and driver traces |
 | **Benchmarks** | System and practical tests, 3D rendering, frame times, DPC/interrupt counters and controlled comparisons |
 
+The additional registered GameTrials module, with its individual Cyberpunk 2077 view, is available in the Gaming Center. Hardware, Windows version and drivers determine which actions are available on your PC.
+
 ![English guided setup with a review of the proposed settings](docs/guide-5-en.png)
-
-The **Get started** assistant lets you skip questions, change answers and read the reasons behind suggestions. Under **Pro mode → Plugins**, built-in local checklists cover gaming, networking and streaming. The checklists themselves do not make changes.
-
-The interface supports German and English, but translation is incomplete in some modules. Text supplied by Windows and hardware vendors may remain in another language. German labels are included here to help you find tools if a screen has not yet been translated.
 
 ### Settings in context
 
 The catalog provides descriptions, quality information and previews for supported entries. **Tweak review** lists 65 blocked legacy IDs: 58 rows provide a reviewable individual action or alternative, while seven provide a diagnostic. Availability and rollback depend on the PC's state; multiple IDs may refer to the same setting.
 
 TGF saves the original state for many supported changes. **Not every action can be undone automatically.** Removing apps, cleaning files, running external installers and certain system operations can have separate consequences. The relevant dialog and the [manual](docs/Handbuch.md#rücknahme-und-ältere-profile) explain the available rollback path.
+
+</details>
+
+<details>
+<summary><strong>Installation, Windows features and recovery</strong></summary>
 
 ### If an installation fails
 
@@ -90,18 +103,22 @@ The **WinUtil actions** view covers 120 actions with 316 choices. Every preview 
 - **Windows apps** can be registered again for the current account when TGF has a matching removal record and Windows still lists the original package. **Provision again** is a separate, confirmed operation for apps previously removed from provisioning by TGF. It may affect existing accounts and prior opt-outs. It does not restore deleted app data or individual installations across accounts.
 - **Windows AI** has separate controls for CoreAI and the local Edge model. Windows may reject a CoreAI status change. Edge may delete an existing model file. Undo restores the original policy only.
 - **Windows setup → Microsoft Defender** shows the protection status, registered antivirus providers and a short sample of process load.
-- **Classic TCP/IP reset** asks for two confirmations. On verified Windows builds it temporarily grants local administrators permission to delete the NSI 26 network key. After restarting, repeat the preview to verify the original permissions, adapters and route. There is no automatic undo for this reset.
-- **Network repair** offers an optional **Advanced · Reinstall network adapters** path for both TCP/IP actions on eligible DHCP systems. It disconnects the PC and may affect VPN software or custom networking. Save your settings first, work locally and run the same preview again after a manual restart.
-- **RegBack** checks all five files for recent timestamps and nonzero sizes. Keep an independent backup. TGF does not perform a full recovery test.
-- **.NET Framework 3.5** can use Windows Update or a matching local Windows installation source. Removing the feature may leave downloaded files in the component store.
 
-### Network tools
+</details>
+
+<details>
+<summary><strong>DNS test, network adapters and TCP/IP</strong></summary>
 
 The DNS comparison includes **31 provider profiles**. Encrypted DNS-over-HTTPS queries can be tested separately with six providers. The network lab offers **25 adapter profiles**. Individual changes are offered only for options clearly reported by the driver. The separate TCP and UDP lab contains **14 global options**. Experimental values can affect connectivity or performance; review the target, preview and backup before making changes.
 
 ![Adapter analysis in a Windows VM showing an Ethernet adapter and driver values](docs/adapter-5.png)
 
 TGF indicates when the driver already matches a selected profile. In the example, RSS is already active, so no change is recommended. A LAN throughput test requires a reachable peer.
+
+- **Classic TCP/IP reset** asks for two confirmations. On verified Windows builds it temporarily grants local administrators permission to delete the NSI 26 network key. After restarting, repeat the preview to verify the original permissions, adapters and route. There is no automatic undo for this reset.
+- **Network repair** offers an optional **Advanced · Reinstall network adapters** path for both TCP/IP actions on eligible DHCP systems. It disconnects the PC and may affect VPN software or custom networking. Save your settings first, work locally and run the same preview again after a manual restart.
+- **RegBack** checks all five files for recent timestamps and nonzero sizes. Keep an independent backup. TGF does not perform a full recovery test.
+- **.NET Framework 3.5** can use Windows Update or a matching local Windows installation source. Removing the feature may leave downloaded files in the component store.
 
 <details>
 <summary>How do I read the DNS comparison?</summary>
@@ -112,7 +129,10 @@ The median describes typical waiting time. For a provider comparison, the slower
 
 </details>
 
-### Measure and compare
+</details>
+
+<details>
+<summary><strong>Benchmarks, frame times and interrupts</strong></summary>
 
 The system benchmark, practical tests and game analysis answer different questions. For comparisons, use the same hardware, power supply, scene and measurement method wherever possible. The A/B/A effectiveness test measures a supported setting between two baseline measurements.
 
@@ -120,7 +140,10 @@ The system benchmark, practical tests and game analysis answer different questio
 
 Game analysis reads existing frame-time files and reports the average, 1% low, 0.1% low and occurrences over a selected frame budget. Synthetic measurements apply to their specific test workload and do not promise game FPS.
 
-### Leaderboards and profiles
+</details>
+
+<details>
+<summary><strong>Windows leaderboards and profiles</strong></summary>
 
 ![Leaderboards and profiles in TGF Tuning Pack 5.0](docs/toplisten-5.png)
 
@@ -130,7 +153,10 @@ Choose **System**, **CPU**, **DNS** or **Profiles** and load a time period. Gold
 - **Share a file offline** – choose a local JSON file under **Profiles** and select **Review locally**. Save a new file containing just the format version, profile name and validated tweak IDs. No information is published.
 - **Connection interrupted** – the last results for the same period stay visible in the open window with a timestamp and an offline warning. Refresh them before importing a profile. Publication and removal requests are never replayed automatically. Check **My entries** if the outcome is uncertain.
 
-## Requirements
+</details>
+
+<details>
+<summary><strong>Requirements, local data and limitations</strong></summary>
 
 - Windows 10 x64, build 17763 or newer, or Windows 11 x64
 - Windows PowerShell 5.1 and .NET Framework 4.7.2 or newer
@@ -150,9 +176,25 @@ Local previews and the offline configurator do not require a TGF server. Network
 
 Depending on the feature, repository tests cover parsers, selections, rollback, simulated states and parts of the interface. A passing test does not guarantee behavior on every Windows version or hardware configuration. [Measurement methods](docs/Messverfahren.md) explain what benchmarks measure and the limits of their results (German).
 
-### Practical evidence
+</details>
 
 All 27 profiles were tested individually on Windows 10 Pro, Windows 11 Pro and Windows 11 Enterprise LTSC. TGF rolled back 487 logged changes; Windows 10 skipped two Windows 11 settings. These tests demonstrate rollback of those profile actions. Whether your own PC becomes faster can be investigated with the **Wirksamkeitstest** (effectiveness test).
+
+## Linux & macOS
+
+The desktop app opens locally in your default browser. **56 Linux settings** cover GNOME, KDE Plasma and power profiles. On macOS, **43 settings** cover Finder, Dock, Spaces, input and more. The screenshot shows a sample GNOME configuration. Available options depend on your system.
+
+![Guided start on Linux with a sample GNOME configuration](docs/desktop-5-en.png)
+
+- **Measure** · Compare CPU, memory, disk and DNS results or analyze two existing frame-time captures.
+- **Share** · Publish results or profiles, inspect shared settings and remove your own entries. Each operating system has its own leaderboards.
+- **Packages** · Install, upgrade and remove 32 tools through APT or Homebrew. Package operations are outside tweak recovery.
+
+### 32 packages on four targets
+
+**128 verified upgrades.** We installed, upgraded and removed each package on Ubuntu x64, Ubuntu ARM64, Intel Macs and Apple Silicon. For 23 of the 32 Intel Mac checks we used archived Homebrew catalogs. Upgrades include package revisions.
+
+[Versions and VM logs](desktop/vm/versions-5.0.csv) · [Test method (German)](desktop/vm/README.md) · [Linux and macOS guide](desktop/README.md#english)
 
 ## Documentation
 
@@ -174,7 +216,19 @@ Source code, build scripts and tests are in the repository. Open [config-builder
 
 The project builds on earlier Tuning Packs from The Geek Freaks. The [GPL-3.0 license](LICENSE) and notices for incorporated components are included in the repository.
 
-<p align="center"><strong>The Geek Freaks</strong><br>
-  <a href="https://thegeekfreaks.de/tuning-pack/">Project page</a> ·
-  <a href="https://tgf.click/discord">Community</a>
-</p>
+## Community
+
+Found a setting that made a measurable difference? Share your profile in the app or post your before-and-after results on [Discord](https://tgf.click/discord). Include your platform and how you measured the change.
+
+**Find the pack useful?** Star the repository to help others discover it. [Report a bug](https://github.com/The-Geek-Freaks/TheGeekFreaks-TuningPack-5.0/issues/new/choose) · [Contribute](CONTRIBUTING.md) · [Media kit](docs/README.md)
+
+### GitHub star history
+
+<a href="https://www.star-history.com/#The-Geek-Freaks/TheGeekFreaks-TuningPack-5.0&amp;Date">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=The-Geek-Freaks/TheGeekFreaks-TuningPack-5.0&amp;type=Date&amp;theme=dark">
+    <img src="https://api.star-history.com/svg?repos=The-Geek-Freaks/TheGeekFreaks-TuningPack-5.0&amp;type=Date" alt="GitHub star history for TGF Tuning Pack 5.0" width="100%">
+  </picture>
+</a>
+
+<p align="center"><a href="https://thegeekfreaks.de/tuning-pack/#tgf5-release">The Geek Freaks</a> · <a href="https://github.com/The-Geek-Freaks/TheGeekFreaks-TuningPack-5.0/releases/tag/v5.0">Tuning Pack 5.0</a> · <a href="#downloads">Back to downloads</a></p>

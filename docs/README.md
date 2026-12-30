@@ -1,38 +1,37 @@
-# Documentation Assets
+# TGF Tuning Pack 5.0 · Media Kit
 
-This folder contains images and documentation assets for the GitHub README and documentation.
+[Deutsch](../README.md) · [English](../README.en.md) · [Release](https://github.com/The-Geek-Freaks/TheGeekFreaks-TuningPack-5.0/releases/tag/v5.0)
 
-## Required Screenshots
+[![TGF Tuning Pack 5.0 · Windows, Linux, macOS](tgf5-social.jpg)](https://thegeekfreaks.de/tuning-pack/#tgf5-release)
 
-Please add the following screenshots to complete the documentation:
+## Grafiken und Video · Images and video
 
-| Filename | Description | Recommended Size |
-|----------|-------------|------------------|
-| `banner.png` | Main project banner | 1920x360 |
-| `mode-selection.png` | Mode selection dialog (Beginner/Pro/CLI) | 600x400 |
-| `safety-features.png` | Safety features overview | 800x500 |
-| `benchmark.png` | Benchmark tab screenshot | 800x500 |
-| `usecase-gaming.png` | Gaming optimization example | 800x500 |
-| `installation.png` | Installation process | 600x400 |
-| `pro-mode-dashboard.png` | Pro mode dashboard view | 1200x700 |
+| Format | Datei / File |
+| --- | --- |
+| Social preview · 1280 × 640 | [JPG](tgf5-social.jpg) |
+| Animation · 1280 × 640 · 4.8 s | [MP4](https://github.com/The-Geek-Freaks/TheGeekFreaks-TuningPack-5.0/raw/refs/heads/main/docs/tgf5-social.mp4) |
+| GitHub banner · 1600 × 616 | [GIF](tgf5-hardware.gif) · [PNG](tgf5-hardware.png) |
+| Windows | [Deutsch](dashboard-5.png) · [English](dashboard-5-en.png) |
+| Linux · Beispieldaten / Sample data | [Deutsch](desktop-5.png) · [English](desktop-5-en.png) |
 
-## How to Create Screenshots
+## Teilen
 
-1. Run TGF5 in different modes
-2. Use Windows Snipping Tool or ShareX
-3. Save as PNG with the exact filenames above
-4. Recommended: Add subtle drop shadows for polish
+Welcher Tweak bringt auf deinem Rechner wirklich etwas? Mit dem TGF Tuning Pack 5.0 kannst du DNS-Server vergleichen, Framezeiten auswerten und Profile mit der Community teilen. Für Windows, Linux und macOS. https://thegeekfreaks.de/tuning-pack/#tgf5-release
 
-## Existing Assets
+[Bluesky](https://bsky.app/intent/compose?text=Welcher%20Tweak%20bringt%20auf%20deinem%20Rechner%20wirklich%20etwas%3F%20Mit%20dem%20TGF%20Tuning%20Pack%205.0%20kannst%20du%20DNS-Server%20vergleichen%2C%20Framezeiten%20auswerten%20und%20Profile%20mit%20der%20Community%20teilen.%20F%C3%BCr%20Windows%2C%20Linux%20und%20macOS.%20https%3A%2F%2Fthegeekfreaks.de%2Ftuning-pack%2F%23tgf5-release) · [X](https://twitter.com/intent/tweet?text=Welcher%20Tweak%20bringt%20auf%20deinem%20Rechner%20wirklich%20etwas%3F%20Mit%20dem%20TGF%20Tuning%20Pack%205.0%20kannst%20du%20DNS-Server%20vergleichen%2C%20Framezeiten%20auswerten%20und%20Profile%20mit%20der%20Community%20teilen.%20F%C3%BCr%20Windows%2C%20Linux%20und%20macOS.%20https%3A%2F%2Fthegeekfreaks.de%2Ftuning-pack%2F%23tgf5-release)
 
-The following assets are available in `src/Bilder/`:
+Die Links öffnen einen Entwurf. Du entscheidest, ob du ihn veröffentlichst. Bei einem eigenen Testbericht helfen Betriebssystem, Ausgangswert und Messmethode. Zeig bitte keine persönlichen Daten oder Löschbelege.
 
-- `Slogan_White_Trans_1920x360.png` - Can be used as banner
-- `TGF_Banner_2024tra.png` - Alternative banner
-- `logo2tran2es.jpg` - Logo image
+## Share
 
-## Copy Banner Command
+Which tweak actually makes a difference on your machine? Compare DNS servers, analyze frame times and share profiles with TGF Tuning Pack 5.0 for Windows, Linux and macOS. https://thegeekfreaks.de/tuning-pack/#tgf5-release
 
-```powershell
-Copy-Item "src\Bilder\Slogan_White_Trans_1920x360.png" "docs\banner.png"
-```
+[Bluesky](https://bsky.app/intent/compose?text=Which%20tweak%20actually%20makes%20a%20difference%20on%20your%20machine%3F%20Compare%20DNS%20servers%2C%20analyze%20frame%20times%20and%20share%20profiles%20with%20TGF%20Tuning%20Pack%205.0%20for%20Windows%2C%20Linux%20and%20macOS.%20https%3A%2F%2Fthegeekfreaks.de%2Ftuning-pack%2F%23tgf5-release) · [X](https://twitter.com/intent/tweet?text=Which%20tweak%20actually%20makes%20a%20difference%20on%20your%20machine%3F%20Compare%20DNS%20servers%2C%20analyze%20frame%20times%20and%20share%20profiles%20with%20TGF%20Tuning%20Pack%205.0%20for%20Windows%2C%20Linux%20and%20macOS.%20https%3A%2F%2Fthegeekfreaks.de%2Ftuning-pack%2F%23tgf5-release)
+
+These links open an editable draft. You choose whether to publish. If you share your own results, include your operating system, baseline and test method. Keep personal information and removal receipts private.
+
+## Dokumentation · Documentation
+
+[Handbuch](Handbuch.md) · [Messverfahren](Messverfahren.md) · [Linux & macOS](../desktop/README.md) · [Pakettests / Package tests](../desktop/vm/versions-5.0.csv)
+
+To reproduce the artwork, install Playwright Chromium and FFmpeg, then run `python scripts/BuildHero.py --clip tgf5-social.mp4` from the repository root. The renderer uses the TGF wordmark, the dial illustration and a checksum-verified font from the project website. The clip has no audio.
