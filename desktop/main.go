@@ -89,7 +89,7 @@ func start() error {
 	}
 	defer ln.Close()
 	a := &app{engine: engine, host: ln.Addr().String(), token: random(), exit: stop, touched: make(chan struct{}, 1)}
-	srv := &http.Server{Handler: a, ReadHeaderTimeout: 4 * time.Second, ReadTimeout: 10 * time.Second, WriteTimeout: 55 * time.Second, IdleTimeout: 60 * time.Second, MaxHeaderBytes: 8192}
+	srv := &http.Server{Handler: a, ReadHeaderTimeout: 4 * time.Second, ReadTimeout: 10 * time.Second, WriteTimeout: 21 * time.Minute, IdleTimeout: 60 * time.Second, MaxHeaderBytes: 8192}
 	done := make(chan error, 1)
 	go func() { done <- srv.Serve(ln) }()
 	url := "http://" + a.host + "/#" + a.token
@@ -115,7 +115,7 @@ func start() error {
 		case <-idle.C:
 			stop()
 		case <-ctx.Done():
-			closing, cancel := context.WithTimeout(context.Background(), 45*time.Second)
+			closing, cancel := context.WithTimeout(context.Background(), 21*time.Minute)
 			defer cancel()
 			return srv.Shutdown(closing)
 		case err := <-done:

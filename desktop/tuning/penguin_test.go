@@ -277,3 +277,85 @@ func TestLinuxCustomSchemaRejected(t *testing.T) {
 		t.Fatal("custom schema launched command")
 	}
 }
+func TestLinuxAdditionalChoices(t *testing.T) {
+	t.Setenv("XDG_CURRENT_DESKTOP", "GNOME")
+	t.Setenv("GSETTINGS_SCHEMA_DIR", "")
+	t.Setenv("GSETTINGS_BACKEND", "dconf")
+	cases := []struct{ id, schema, key, path, target string }{
+		{"linux.focus.clock-seconds", "org.gnome.desktop.interface", "clock-show-seconds", "/org/gnome/desktop/interface/clock-show-seconds", "true"},
+		{"linux.focus.clock-date", "org.gnome.desktop.interface", "clock-show-date", "/org/gnome/desktop/interface/clock-show-date", "true"},
+		{"linux.focus.clock-24h", "org.gnome.desktop.interface", "clock-format", "/org/gnome/desktop/interface/clock-format", "'24h'"},
+		{"linux.power.battery-percent", "org.gnome.desktop.interface", "show-battery-percentage", "/org/gnome/desktop/interface/show-battery-percentage", "true"},
+		{"linux.workspace.hot-corners-off", "org.gnome.desktop.interface", "enable-hot-corners", "/org/gnome/desktop/interface/enable-hot-corners", "false"},
+		{"linux.input.cursor-no-blink", "org.gnome.desktop.interface", "cursor-blink", "/org/gnome/desktop/interface/cursor-blink", "false"},
+		{"linux.input.middle-paste-off", "org.gnome.desktop.interface", "gtk-enable-primary-paste", "/org/gnome/desktop/interface/gtk-enable-primary-paste", "false"},
+		{"linux.focus.dark-style", "org.gnome.desktop.interface", "color-scheme", "/org/gnome/desktop/interface/color-scheme", "'prefer-dark'"},
+		{"linux.input.touchpad-typing", "org.gnome.desktop.peripherals.touchpad", "disable-while-typing", "/org/gnome/desktop/peripherals/touchpad/disable-while-typing", "true"},
+		{"linux.input.touchpad-two-finger", "org.gnome.desktop.peripherals.touchpad", "two-finger-scrolling-enabled", "/org/gnome/desktop/peripherals/touchpad/two-finger-scrolling-enabled", "true"},
+		{"linux.input.touchpad-edge", "org.gnome.desktop.peripherals.touchpad", "edge-scrolling-enabled", "/org/gnome/desktop/peripherals/touchpad/edge-scrolling-enabled", "true"},
+		{"linux.input.mouse-middle", "org.gnome.desktop.peripherals.mouse", "middle-click-emulation", "/org/gnome/desktop/peripherals/mouse/middle-click-emulation", "true"},
+		{"linux.input.remember-numlock", "org.gnome.desktop.peripherals.keyboard", "remember-numlock-state", "/org/gnome/desktop/peripherals/keyboard/remember-numlock-state", "true"},
+	}
+	old := runLinux
+	defer func() { runLinux = old }()
+	for _, tc := range cases {
+		var current string
+		runLinux = func(ctx context.Context, exe string, args ...string) (string, error) {
+			if exe == "dconf" {
+				if len(args) != 2 || args[1] != tc.path {
+					t.Fatalf("wrong dconf path %v", args)
+				}
+				return current, nil
+			}
+			if exe != "gsettings" {
+				t.Fatalf("unexpected command %s", exe)
+			}
+			switch args[0] {
+			case "list-schemas":
+				return tc.schema, nil
+			case "list-keys":
+				if args[1] != tc.schema {
+					t.Fatal(args)
+				}
+				return tc.key, nil
+			case "writable":
+				return "true", nil
+			case "range":
+				if strings.HasPrefix(tc.target, "'") {
+					return "enum\n  " + tc.target, nil
+				}
+				return "type b", nil
+			case "set":
+				if args[1] != tc.schema || args[2] != tc.key {
+					t.Fatal(args)
+				}
+				current = args[3]
+				return "", nil
+			case "reset":
+				current = ""
+				return "", nil
+			}
+			t.Fatal(args)
+			return "", nil
+		}
+		var item Setting
+		for _, s := range Linux() {
+			if s.ID == tc.id {
+				item = s
+			}
+		}
+		if item.Read == nil || item.Target.Value != tc.target {
+			t.Fatal(tc.id)
+		}
+		initial, err := item.Read(context.Background())
+		if err != nil || initial.Present {
+			t.Fatalf("%s absent: %v", tc.id, err)
+		}
+		if err = item.Write(context.Background(), item.Target); err != nil {
+			t.Fatalf("%s apply: %v", tc.id, err)
+		}
+		if err = item.Write(context.Background(), initial); err != nil {
+			t.Fatalf("%s undo: %v", tc.id, err)
+		}
+	}
+}

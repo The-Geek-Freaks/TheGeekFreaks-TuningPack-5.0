@@ -4,7 +4,7 @@
 
 ## Deutsch
 
-Für den Desktop gibt es einen geführten Einstieg und die freie Auswahl einzelner Einstellungen. Die Übersicht zeigt Systemdaten und Hinweise. Das Programm öffnet die Oberfläche im Standardbrowser auf diesem Rechner. Es benötigt weder einen Cloud-Zugang noch Administratorrechte.
+Für den Desktop gibt es einen geführten Einstieg und die freie Auswahl einzelner Einstellungen. Die Übersicht zeigt Systemdaten und Hinweise. Das Programm öffnet die Oberfläche im Standardbrowser auf diesem Rechner. Starte das Programm im eigenen Konto ohne sudo. Für Paketänderungen kann eine lokale Systemfreigabe erforderlich sein.
 
 - **Linux** · Entpacke das Archiv für x86-64 oder ARM64 und starte `./tgf5` im entpackten Ordner. GNOME benötigt GSettings, dconf und eine D-Bus-Sitzung, Plasma 6 die KDE-Konfigurationswerkzeuge. Das Energieprofil benötigt powerprofilesctl. Fehlende Werkzeuge sperren die jeweilige Option.
 - **macOS** · Entpacke die ZIP für Apple Silicon oder Intel und öffne die App. Diese Ausgabe hat keine Apple-Notarisierung. macOS kann den Start blockieren. Finder und Dock lesen einige Änderungen erst nach dem erneuten Anmelden.
@@ -12,18 +12,25 @@ Für den Desktop gibt es einen geführten Einstieg und die freie Auswahl einzeln
 - **Rücknahme** · Das Programm sichert Werte vor dem Schreiben im Konfigurationsordner des Benutzers. Es liest sie nach jedem Schritt erneut. Bei einer Abweichung wird angehalten. Nimm die letzte Sitzung zuerst zurück. Fremd geänderte Werte bleiben unangetastet. Eine Rücknahme stellt Einstellungen wieder her, keine bereits gelöschten Verläufe oder Dateien.
 - **Messen** · CPU, Speicher, Schreibtest und DNS starten einzeln. Für Vorher/Nachher denselben Test unter vergleichbaren Bedingungen wiederholen. Nur der DNS-Test kontaktiert externe Resolver. Vor dem Start werden Anbieter und Abfragedomains angezeigt. Es werden keine DNS-Einstellungen verändert.
 - **Spielanalyse** · Unter Benchmarks lassen sich zwei vorhandene CSV-Dateien mit Framezeiten in Millisekunden vergleichen. Pro Datei eine Reihe mit maximal 32 MiB. Die Spalten FrameTime und MsBetweenPresents werden getrennt ausgewertet. Die langsamsten 1 % bzw. 0,1 % der Frames bestimmen die Low-FPS. Die Dateien bleiben im Browser.
+- **Toplisten** · Wähle CPU, RAM, Laufwerk, DNS oder Profile und lade 7 Tage, 30 Tage oder alle Einträge. Nur bestätigte Freigaben senden dein Pseudonym, die Plattform und das ausgewählte Ergebnis mit Stichprobenzahl und ggf. DNS-Anbieter an thegeekfreaks.de. Für Profile kommen der Profilname und die ausgewählten Einstellungskennungen hinzu. Profile lassen sich auch einzeln veröffentlichen. Die Liste zeigt Selbstauskünfte. Ausgewählte Einstellungen müssen beim Test nicht aktiv gewesen sein.
+- **Freigaben löschen** · Unter „Meine Freigaben“ die lokalen Belege laden und den Eintrag löschen. Bewahre das private Verzeichnis TGF5/community im Konfigurationsordner auf. Ein Verbindungsabbruch kann einen Beleg hinterlassen. Vor dem erneuten Senden zuerst die Liste und den Beleg prüfen.
+- **Pakete** · Auf Debian und Ubuntu mit APT und pkexec sowie unter macOS mit vorhandenem Homebrew kannst du den Bestand von 32 Werkzeugen prüfen, installieren, aktualisieren oder einzelne Pakete entfernen. Paketmanager kontaktieren externe Quellen und können Abhängigkeiten installieren. Eine Änderung ist über die Tweak-Rücknahme nicht rückgängig zu machen.
 - **Beenden** · „Beenden“ in der Kopfzeile stoppt den lokalen Prozess. Das Schließen des Browser-Tabs allein beendet ihn nicht sofort.
 
 ## English
 
-Extract the Linux archive and run `./tgf5`, or unpack the macOS ZIP and open the app. Choose the build matching your CPU. The macOS app has not been notarized by Apple and may be blocked. No cloud account or elevation is required. The dashboard opens in your browser and connects to this computer only.
+Extract the Linux archive and run `./tgf5`, or unpack the macOS ZIP and open the app. Choose the build matching your CPU. The macOS app has not been notarized by Apple and may be blocked. Run as a normal user without sudo. Package operations may require local authorization. The dashboard opens in your browser and connects to this computer only.
 
 Choose **EN** in the header. Check the system report, pick a guided profile or individual settings, review the saved values and confirm. A system default means there is no explicit user override. Importing a profile selects known IDs for review without making changes. Undo starts with the latest session and stops on external changes. Restoring a preference cannot bring back deleted history. Some macOS preferences need a new login. On Linux, settings depend on the desktop and installed tools.
 
 Run CPU, memory, disk and DNS measurements separately. Repeat a test under comparable conditions for a before/after comparison. Only the optional DNS test sends public domain lookups to external resolvers. It does not change your DNS configuration. Under Benchmarks, compare two single-series CSV files with FrameTime or MsBetweenPresents in milliseconds. Files stay in your browser. Select **Quit** to stop the local process.
 
+**Leaderboards** · Load the CPU, RAM, disk, DNS or profiles board for the last week, month or all time. Sharing publishes your alias, platform, result, sample count and DNS provider where relevant on thegeekfreaks.de. Optionally add a profile name and selected setting IDs, or share just the profile. Scores are self-reported. A profile describes a selection and does not prove which settings were active during a test. Review compatible profiles locally before applying them. Keep the private TGF5/community folder under your configuration directory to delete your entries from **My shares**. After a connection failure, check your receipts before resubmitting.
+
+**Packages** · Manage 32 tools through APT and pkexec on Debian or Ubuntu, or existing Homebrew on macOS. Packages and dependencies can be downloaded from external sources. Package changes are outside tweak recovery.
+
 ## Entwicklung / Development
 
-Go 1.24+ · standard library only. From `desktop/` run `go test ./...`, `go vet ./...`, then `go build -o tgf5 .`. The desktop app is separate from the Windows launcher. Windows registry edits, WinUtil actions, DirectX benchmarks and online leaderboard uploads are outside the desktop catalog. Results from these tests should not be mixed with Windows scores.
+Go 1.24+ · standard library only. From `desktop/` run `go test ./...`, `go vet ./...`, then `go build -o tgf5 .`. The desktop app is separate from the Windows launcher. Windows registry edits, WinUtil actions and DirectX benchmarks are outside the desktop catalog. Results from these tests should not be mixed with Windows scores.
 
 The local process serves embedded files, serializes operations and stores a journal before changing settings. `inspect` collects local diagnostics, `measure` runs explicit measurements, and `tuning` contains OS-specific preferences and verified recovery. The browser never supplies commands or desired values.

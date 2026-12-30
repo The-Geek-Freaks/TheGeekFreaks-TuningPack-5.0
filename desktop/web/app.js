@@ -17,11 +17,16 @@ const state=x=>x.present?x.value:t('Systemvorgabe','System default');
 const pages={
  home:['Übersicht','Overview'], guide:['Einfach starten','Get started'],
  tweaks:['Tweaks & Profile','Tweaks & profiles'], bench:['Benchmarks','Benchmarks'],
- network:['Netzwerk & DNS','Network & DNS'], undo:['Rücknahme','Undo']
+ network:['Netzwerk & DNS','Network & DNS'], undo:['Rücknahme','Undo'],
+ online:['Toplisten','Leaderboards'], apps:['Pakete','Packages']
 };
 const groups={motion:['Bewegung','Motion'],focus:['Fokus','Focus'],input:['Eingabe','Input'],
  files:['Dateien','Files'],privacy:['Privatsphäre','Privacy'],power:['Energie','Power'],workspace:['Arbeitsfläche','Workspace']};
 const errors={
+ community:['Community nicht erreichbar oder Anfrage abgelehnt. Prüfe die Liste und deine Löschbelege.','Community unavailable or request declined. Check the board and your removal receipts.'],
+ share:['Freigabe nicht bestätigt. Prüfe zuerst die Liste und deine Löschbelege, bevor du erneut sendest.','Sharing unconfirmed. Check the board and your removal receipts before resubmitting.'],
+ packages:['Paketliste nicht verfügbar. Unter macOS wird Homebrew benötigt, unter Linux APT mit dpkg.','Package list unavailable. Requires Homebrew on macOS or APT and dpkg on Linux.'],
+ packageAction:['Paketaktion nicht bestätigt. Prüfe den Bestand, die Berechtigungen und die Abhängigkeiten.','Package change not confirmed. Check inventory, permissions and dependencies.'],
  selection:['Diese Auswahl ist ungültig.','This selection is invalid.'],
  read:['Die Einstellung ist nicht mehr lesbar. Prüfe deine Sitzung.','The setting is no longer readable. Check your session.'],
  conflict:['Ein Wert hat sich geändert oder die Vorschau ist abgelaufen. Prüfe die Auswahl erneut.','A value has changed or the preview has expired. Review your selection again.'],
@@ -106,7 +111,7 @@ function render(){
  main.replaceChildren();
  if(!machine||!catalog){main.append(btn(t('Erneut versuchen','Retry'),refresh));return;}
  $('#platform').textContent=(catalog.os==='darwin'?'macOS':'Linux')+' · '+machine.architecture;
- ({home,guide,tweaks,bench,network,undo})[tab]();
+ ({home,guide,tweaks,bench,network,undo,online,apps})[tab]();
 }
 function refresh(){
  task(t('System und Einstellungen werden gelesen …','Reading system and settings …'),async()=>{
@@ -218,7 +223,8 @@ function tweaks(){
   if(!options.length)list.append(available().length?hint(t('Kein Treffer.','No matches.')):unavailable());
  }
  find.oninput=()=>{filter=find.value;draw();};
- main.append(actions(find,preview,clear,download,btn(t('Profil laden','Load profile'),()=>load.click()),load),list);
+ const shareProfile=btn(t('Profil teilen','Share profile'),()=>{boardKind='profile';visit('online');});
+ main.append(actions(find,preview,clear,download,btn(t('Profil laden','Load profile'),()=>load.click()),shareProfile,load),list);
  const locked=catalog.options.filter(x=>!x.available);
  if(locked.length)main.append(el('details','box',el('summary','',t('Nicht verfügbar','Unavailable')+' · '+locked.length),hint(t('Desktop, Werkzeug, Berechtigungen oder Datentyp nicht unterstützt.','Desktop, utility, permission or value type unsupported.')),...locked.map(o=>p(local(o.name)))));
  draw();
@@ -258,7 +264,7 @@ function results(test){
   }
   x.append(a);
  }
- x.append(actions(btn(t('Messverlauf speichern','Export history'),()=>save(test,series))));
+ x.append(actions(btn(t('Messverlauf speichern','Export history'),()=>save(test,series)),btn(t('Zur Topliste','Leaderboard'),()=>{boardKind=test;visit('online');})));
  main.append(x);
  if(series.length>1){
   const archive=el('details','box',el('summary','',t('Frühere Messungen','Previous runs')+' · '+(series.length-1)));

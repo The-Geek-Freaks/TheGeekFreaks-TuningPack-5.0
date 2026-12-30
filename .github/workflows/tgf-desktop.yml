@@ -1,6 +1,11 @@
 name: TGF 5.0 Linux and macOS
 on:
   workflow_dispatch:
+    inputs:
+      live:
+        description: 'Publish and immediately remove temporary desktop reports on the production community service'
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -13,7 +18,7 @@ jobs:
       matrix:
         runner: [ubuntu-26.04, ubuntu-26.04-arm, macos-15, macos-15-intel]
     runs-on: ${{ matrix.runner }}
-    timeout-minutes: 12
+    timeout-minutes: 20
     defaults:
       run:
         shell: bash
@@ -32,6 +37,7 @@ jobs:
         run: |
           go version
           node --check web/app.js
+          node --check web/extras.js
           node frames.test.js
           go vet ./...
           go test -count=1 ./...
@@ -65,6 +71,9 @@ jobs:
           go test -v -count=1 ./tuning -run '^TestMacSession$'
           go test -v -count=1 . -run '^TestNativeRoundTrip$'
       - name: Package native app and exercise the packaged service
+        env:
+          TGF_PACKAGES_CI: '1'
+          TGF_LIVE_COMMUNITY: ${{ inputs.live }}
         run: |
           bash pack.sh "$RUNNER_TEMP/tgf-desktop"
           python3 -B verify.py "$RUNNER_TEMP"/tgf-desktop/*

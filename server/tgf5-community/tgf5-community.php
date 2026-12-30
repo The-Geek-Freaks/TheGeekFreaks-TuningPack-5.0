@@ -2,7 +2,7 @@
 /**
  * Plugin Name: TGF5 Community
  * Description: Self-reported TGF5 scores and explicitly shared tweak IDs.
- * Version: 1.0.1
+ * Version: 1.1.0
  * Requires PHP: 8.1
  */
 if (!defined('ABSPATH')) { exit; }
@@ -75,19 +75,120 @@ function tgf5_allowlist() {
     }
     return $set;
 }
+// A different board per platform and benchmark keeps scores in comparable units.
+// The existing table allows up to 12 characters in kind.
+const TGF5_BOARD_PATTERN = 'system|cpu|dns|profile|(?:lnx|mac)_(?:cpu|memory|disk|dns|profile)';
+function tgf5_kind($kind): bool {
+    return is_string($kind) && preg_match('/\A(?:'.TGF5_BOARD_PATTERN.')\z/D', $kind) === 1;
+}
+
+// Verified against the compiled desktop catalog in desktop/app_test.go.
+const TGF5_DESKTOP_IDS = [
+    'lnx' => [
+        'kde.dolphin.archives',
+        'kde.dolphin.auto-expand',
+        'kde.dolphin.close-confirm',
+        'kde.dolphin.editableurl',
+        'kde.dolphin.external-tab',
+        'kde.dolphin.filterbar',
+        'kde.dolphin.fullpath',
+        'kde.dolphin.new-tab-next',
+        'kde.dolphin.selection-toggle',
+        'kde.dolphin.split-view',
+        'kde.dolphin.tabs',
+        'kde.dolphin.titlepath',
+        'kde.dolphin.tooltips',
+        'kde.dolphin.zoom-slider',
+        'linux.files.hidden',
+        'linux.files.sort-folders',
+        'linux.focus.clock-24h',
+        'linux.focus.clock-date',
+        'linux.focus.clock-seconds',
+        'linux.focus.dark-style',
+        'linux.focus.night-light',
+        'linux.focus.weekday',
+        'linux.input.cursor-no-blink',
+        'linux.input.locate-pointer',
+        'linux.input.middle-paste-off',
+        'linux.input.mouse-middle',
+        'linux.input.remember-numlock',
+        'linux.input.touchpad-edge',
+        'linux.input.touchpad-natural',
+        'linux.input.touchpad-tap',
+        'linux.input.touchpad-two-finger',
+        'linux.input.touchpad-typing',
+        'linux.motion.animations',
+        'linux.motion.overlay-scrolling',
+        'linux.power.balanced',
+        'linux.power.battery-percent',
+        'linux.privacy.notifications',
+        'linux.privacy.recent',
+        'linux.workspace.dynamic',
+        'linux.workspace.edge-tiling',
+        'linux.workspace.hot-corners-off',
+        'linux.workspace.primary-only',
+    ],
+    'mac' => [
+        'mac.dock.animation',
+        'mac.dock.autohide',
+        'mac.dock.indicators',
+        'mac.dock.left',
+        'mac.dock.magnification',
+        'mac.dock.minimize-app',
+        'mac.dock.recents',
+        'mac.dock.scale-effect',
+        'mac.finder.desktop',
+        'mac.finder.extensions',
+        'mac.finder.external-drives',
+        'mac.finder.folders-first',
+        'mac.finder.hard-drives',
+        'mac.finder.hidden',
+        'mac.finder.list-view',
+        'mac.finder.mounted-servers',
+        'mac.finder.pathbar',
+        'mac.finder.recent-tags',
+        'mac.finder.removable-media',
+        'mac.finder.search-current',
+        'mac.finder.statusbar',
+        'mac.finder.title-path',
+        'mac.finder.trash-warning',
+        'mac.finder.warnings',
+        'mac.input.key-repeat',
+        'mac.input.no-auto-capital',
+        'mac.input.no-autocorrect',
+        'mac.input.no-double-space-period',
+        'mac.keyboard.fullaccess',
+        'mac.screenshot.format',
+        'mac.screenshot.shadow',
+        'mac.screenshot.thumbnail',
+    ],
+];
+function tgf5_desktop_fields(array $d, string $test): bool {
+    if ($d['windowsBuild'] !== '' || $d['cpuClass'] !== '' || $d['gpuClass'] !== '') { return false; }
+    if (!preg_match('/\A[A-Za-z0-9 _-]+\z/D', $d['alias']) || !preg_match('/\A[A-Za-z0-9 _-]*\z/D', $d['profileName'])) { return false; }
+    if ($d['profileShared'] && !preg_match('/[A-Za-z0-9]/', $d['profileName'])) { return false; }
+    if ($test === 'profile' && $d['runs'] !== 1) { return false; }
+    if ($test !== 'profile' && $d['score'] <= 0) { return false; }
+    if ($test !== 'dns') { return $d['provider'] === ''; }
+    return in_array($d['provider'], ['System','Cloudflare','Google','Quad9 unfiltered','Cloudflare family','CleanBrowsing family'], true);
+}
+
 function tgf5_share(WP_REST_Request $request) {
     global $wpdb;
     if (!tgf5_rate('share', 30)) { return tgf5_error('rate_limit', 'Rate limit reached.', 429); }
     $d = tgf5_json($request, ['kind','alias','score','profileName','profileShared','tweakIds','cpuClass','gpuClass','windowsBuild','runs','provider','deleteHash']);
     if (is_wp_error($d)) { return $d; }
-    if (!is_string($d['kind']) || !in_array($d['kind'], ['system','cpu','dns','profile'], true) || !tgf5_text($d['alias'],2,24) || trim($d['alias']) !== $d['alias'] || !preg_match('/[\p{L}\p{N}]/u', $d['alias'])) { return tgf5_error('invalid_identity', 'Invalid kind or alias.', 400); }
-    $limits = ['system'=>5000,'cpu'=>1000,'dns'=>60000,'profile'=>0];
-    if ((!is_int($d['score']) && !is_float($d['score'])) || !is_finite((float)$d['score']) || $d['score'] < 0 || $d['score'] > $limits[$d['kind']]) { return tgf5_error('invalid_score', 'Invalid score.', 400); }
-    if (!is_bool($d['profileShared']) || !is_array($d['tweakIds']) || !array_is_list($d['tweakIds']) || !tgf5_text($d['profileName'],0,60) || !tgf5_text($d['cpuClass'],0,40) || !tgf5_text($d['gpuClass'],0,40) || !tgf5_text($d['provider'],0,40) || !is_string($d['windowsBuild']) || !preg_match('/\A[0-9]{4,6}\z/D',$d['windowsBuild']) || !is_int($d['runs']) || $d['runs'] < 1 || $d['runs'] > 1000) { return tgf5_error('invalid_data', 'Invalid report fields.', 400); }
-    if (!$d['profileShared'] && ($d['profileName'] !== '' || count($d['tweakIds']) !== 0 || $d['kind'] === 'profile')) { return tgf5_error('consent_required', 'Profile sharing requires consent.', 400); }
+    if (!tgf5_kind($d['kind']) || !tgf5_text($d['alias'],2,24) || trim($d['alias']) !== $d['alias'] || !preg_match('/[\p{L}\p{N}]/u', $d['alias'])) { return tgf5_error('invalid_identity', 'Invalid kind or alias.', 400); }
+    [$platform, $test] = str_contains($d['kind'], '_') ? explode('_', $d['kind'], 2) : ['win', $d['kind']];
+    $desktop = $platform !== 'win';
+    $limits = ['system'=>5000,'cpu'=>$desktop ? 10000000 : 1000,'memory'=>10000000,'disk'=>10000000,'dns'=>60000,'profile'=>0];
+    if ((!is_int($d['score']) && !is_float($d['score'])) || !is_finite((float)$d['score']) || $d['score'] < 0 || $d['score'] > $limits[$test]) { return tgf5_error('invalid_score', 'Invalid score.', 400); }
+    if (!is_bool($d['profileShared']) || !is_array($d['tweakIds']) || !array_is_list($d['tweakIds']) || !tgf5_text($d['profileName'],0,60) || !tgf5_text($d['cpuClass'],0,40) || !tgf5_text($d['gpuClass'],0,40) || !tgf5_text($d['provider'],0,40) || !is_string($d['windowsBuild']) || (!$desktop && !preg_match('/\A[0-9]{4,6}\z/D',$d['windowsBuild'])) || !is_int($d['runs']) || $d['runs'] < 1 || $d['runs'] > 1000) { return tgf5_error('invalid_data', 'Invalid report fields.', 400); }
+    if ($desktop && !tgf5_desktop_fields($d, $test)) { return tgf5_error('invalid_data', 'Invalid desktop fields.', 400); }
+    if (!$d['profileShared'] && ($d['profileName'] !== '' || count($d['tweakIds']) !== 0 || $test === 'profile')) { return tgf5_error('consent_required', 'Profile sharing requires consent.', 400); }
     if ($d['profileShared']) {
         if (trim($d['profileName']) === '' || count($d['tweakIds']) < 1 || count($d['tweakIds']) > 300) { return tgf5_error('invalid_profile', 'Profile name and tweak IDs required.', 400); }
-        $allowed = tgf5_allowlist(); if ($allowed === false) { return tgf5_error('allowlist_missing', 'Profile allowlist unavailable.', 503); }
+        $allowed = $desktop ? array_fill_keys(TGF5_DESKTOP_IDS[$platform], true) : tgf5_allowlist(); if ($allowed === false) { return tgf5_error('allowlist_missing', 'Profile allowlist unavailable.', 503); }
         $seen=[]; foreach ($d['tweakIds'] as $id) { if (!is_string($id) || !isset($allowed[$id]) || isset($seen[$id])) { return tgf5_error('invalid_tweaks', 'Invalid or duplicate tweak ID.', 400); } $seen[$id]=true; }
     }
     if (!is_string($d['deleteHash']) || !preg_match('/\A[a-f0-9]{64}\z/D', $d['deleteHash'])) {
@@ -122,8 +223,9 @@ function tgf5_boards(WP_REST_Request $request) {
     global $wpdb;
     if (!tgf5_rate('boards', 300)) { return tgf5_error('rate_limit', 'Rate limit reached.', 429); }
     $kind=(string)$request['kind'];$period=$request->get_param('period') ?? 'all';$raw=$request->get_param('limit') ?? '50';
-    if(!in_array($kind,['system','cpu','dns','profile'],true) || !is_string($period) || !in_array($period,['week','month','all'],true) || !is_scalar($raw) || !preg_match('/\A[0-9]{1,3}\z/D',(string)$raw) || (int)$raw<1 || (int)$raw>100){return tgf5_error('invalid_query','Invalid board query.',400);}
-    $table=tgf5_table();$sort=$kind==='dns'?'score ASC, created DESC':($kind==='profile'?'created DESC':'score DESC, created DESC');
+    if(!tgf5_kind($kind) || !is_string($period) || !in_array($period,['week','month','all'],true) || !is_scalar($raw) || !preg_match('/\A[0-9]{1,3}\z/D',(string)$raw) || (int)$raw<1 || (int)$raw>100){return tgf5_error('invalid_query','Invalid board query.',400);}
+    $test=str_contains($kind,'_') ? explode('_',$kind,2)[1] : $kind;
+    $table=tgf5_table();$sort=$test==='dns'?'score ASC, created DESC':($test==='profile'?'created DESC':'score DESC, created DESC');
     $cutoff=$period==='week'?gmdate('Y-m-d H:i:s',time()-7*DAY_IN_SECONDS):($period==='month'?gmdate('Y-m-d H:i:s',time()-30*DAY_IN_SECONDS):'1970-01-01 00:00:00');
     $sql=$wpdb->prepare("SELECT id,kind,alias,created,score,profile_name,profile_shared,tweak_ids,cpu_class,gpu_class,windows_build,runs,provider FROM {$table} WHERE kind=%s AND created >= %s ORDER BY {$sort}, id ASC LIMIT %d",$kind,$cutoff,(int)$raw);
     $data=$wpdb->get_results($sql,ARRAY_A);if(!is_array($data) || $wpdb->last_error){return tgf5_error('storage','Board unavailable.',500);}
@@ -133,7 +235,7 @@ function tgf5_boards(WP_REST_Request $request) {
     return $response;
 }
 add_action('rest_api_init', function(): void {
-    register_rest_route('tgf5/v1','/boards/(?P<kind>system|cpu|dns|profile)',['methods'=>'GET','callback'=>'tgf5_boards','permission_callback'=>'__return_true']);
+    register_rest_route('tgf5/v1','/boards/(?P<kind>'.TGF5_BOARD_PATTERN.')',['methods'=>'GET','callback'=>'tgf5_boards','permission_callback'=>'__return_true']);
     register_rest_route('tgf5/v1','/share',['methods'=>'POST','callback'=>'tgf5_share','permission_callback'=>'__return_true']);
     register_rest_route('tgf5/v1','/remove',['methods'=>'POST','callback'=>'tgf5_remove','permission_callback'=>'__return_true']);
 });

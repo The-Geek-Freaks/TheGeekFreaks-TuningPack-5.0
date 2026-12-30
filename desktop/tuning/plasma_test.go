@@ -120,3 +120,65 @@ func TestPlasmaSession(t *testing.T) {
 		t.Fatalf("undo: %+v %v", state, err)
 	}
 }
+func TestPlasmaAdditionalCatalog(t *testing.T) {
+	want := map[string]bool{"kde.dolphin.new-tab-next": false, "kde.dolphin.external-tab": false, "kde.dolphin.zoom-slider": false, "kde.dolphin.selection-toggle": false, "kde.dolphin.auto-expand": false, "kde.dolphin.close-confirm": false, "kde.dolphin.split-view": false}
+	for _, s := range Plasma() {
+		if _, ok := want[s.ID]; ok {
+			if s.Name.DE == "" || s.Name.EN == "" || s.Detail.DE == "" || s.Detail.EN == "" || s.Target.Value != "true" || !s.Target.Present {
+				t.Fatal(s.ID)
+			}
+			want[s.ID] = true
+		}
+	}
+	for id, found := range want {
+		if !found {
+			t.Fatal("missing", id)
+		}
+	}
+}
+func TestPlasmaAdditionalWrites(t *testing.T) {
+	oldRun, oldFind, oldDir := runPlasma, findPlasma, plasmaConfigDir
+	defer func() { runPlasma, findPlasma, plasmaConfigDir = oldRun, oldFind, oldDir }()
+	dir := t.TempDir()
+	plasmaConfigDir = func() (string, error) { return dir, nil }
+	findPlasma = func(name string) (string, error) { return name, nil }
+	want := map[string]string{"kde.dolphin.new-tab-next": "OpenNewTabAfterLastTab", "kde.dolphin.external-tab": "OpenExternallyCalledFolderInNewTab", "kde.dolphin.zoom-slider": "ShowZoomSlider", "kde.dolphin.selection-toggle": "ShowSelectionToggle", "kde.dolphin.auto-expand": "AutoExpandFolders", "kde.dolphin.close-confirm": "ConfirmClosingMultipleTabs", "kde.dolphin.split-view": "SplitView"}
+	for _, s := range Plasma() {
+		key, ok := want[s.ID]
+		if !ok {
+			continue
+		}
+		present := false
+		path := filepath.Join(dir, "dolphinrc")
+		runPlasma = func(_ context.Context, cmd string, args ...string) ([]byte, error) {
+			if len(args) < 6 || args[5] != key {
+				t.Fatalf("wrong key for %s: %v", s.ID, args)
+			}
+			if cmd == "kreadconfig6" {
+				if present {
+					return []byte("true\n"), nil
+				}
+				return []byte(plasmaMissing + "\n"), nil
+			}
+			if cmd != "kwriteconfig6" {
+				t.Fatal(cmd)
+			}
+			if args[len(args)-1] == "--delete" {
+				present = false
+				return nil, os.WriteFile(path, []byte("[General]\n"), 0600)
+			}
+			present = true
+			return nil, os.WriteFile(path, []byte("[General]\n"+key+"=true\n"), 0600)
+		}
+		initial, err := s.Read(context.Background())
+		if err != nil || initial.Present {
+			t.Fatalf("%s initial: %v", s.ID, err)
+		}
+		if err = s.Write(context.Background(), s.Target); err != nil {
+			t.Fatalf("%s apply: %v", s.ID, err)
+		}
+		if err = s.Write(context.Background(), initial); err != nil {
+			t.Fatalf("%s undo: %v", s.ID, err)
+		}
+	}
+}

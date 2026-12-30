@@ -73,3 +73,9 @@ dialog .actions{justify-content:flex-end;margin-bottom:0}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 @media(max-width:650px){.actions{align-items:stretch}.banner{background-size:cover}.banner p{text-wrap:pretty}}
 @media(max-width:375px){.controls button{padding-inline:.49rem}.top img{width:93px}}
+.check{display:inline-flex;gap:.65rem;align-items:center}
+.check input{margin:0}
+.actions select,.actions input{min-width:0}
+.stat .actions{margin-top:auto;margin-bottom:0;padding-top:.7rem;gap:8px}
+.stat .actions button{font-size:.92rem;padding:.52rem .7rem}
+@media(min-width:651px) and (max-width:1090px){.bar nav{display:grid;grid-template-columns:repeat(4,1fr)}}

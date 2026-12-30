@@ -31,10 +31,18 @@ type run struct {
 	Rows []measure.Result `json:"rows"`
 }
 type request struct {
-	IDs    []string  `json:"ids"`
-	Ticket string    `json:"ticket"`
-	Time   time.Time `json:"time"`
-	Kind   string    `json:"kind"`
+	IDs           []string  `json:"ids"`
+	Ticket        string    `json:"ticket"`
+	Time          time.Time `json:"time"`
+	Kind          string    `json:"kind"`
+	Period        string    `json:"period"`
+	ID            string    `json:"id"`
+	Action        string    `json:"action"`
+	Alias         string    `json:"alias"`
+	ProfileName   string    `json:"profileName"`
+	ProfileShared bool      `json:"profileShared"`
+	Confirmed     bool      `json:"confirmed"`
+	Provider      string    `json:"provider"`
 }
 type app struct {
 	lock                sync.Mutex
@@ -79,7 +87,7 @@ func (a *app) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	}
 	if r.Method == "GET" {
 		path := r.URL.Path
-		types := map[string]string{"/": "text/html; charset=utf-8", "/app.js": "text/javascript; charset=utf-8", "/frames.js": "text/javascript; charset=utf-8", "/style.css": "text/css; charset=utf-8", "/pattern.jpg": "image/jpeg", "/brand.png": "image/png"}
+		types := map[string]string{"/": "text/html; charset=utf-8", "/app.js": "text/javascript; charset=utf-8", "/frames.js": "text/javascript; charset=utf-8", "/extras.js": "text/javascript; charset=utf-8", "/style.css": "text/css; charset=utf-8", "/pattern.jpg": "image/jpeg", "/brand.png": "image/png"}
 		typ, ok := types[path]
 		if !ok {
 			http.NotFound(w, r)
@@ -118,12 +126,19 @@ func (a *app) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	case a.touched <- struct{}{}:
 	default:
 	}
-	ctx, cancel := context.WithTimeout(r.Context(), 40*time.Second)
+	timeout := 40 * time.Second
+	parent := r.Context()
+	if r.URL.Path == "/api/package" {
+		// Avoid killing the package manager when a browser tab is closed.
+		parent = context.WithoutCancel(parent)
+		timeout = 20 * time.Minute
+	}
+	ctx, cancel := context.WithTimeout(parent, timeout)
 	defer cancel()
 	result, err := a.action(ctx, r.URL.Path, in)
 	if err != nil {
 		code := "failed"
-		for _, kind := range []error{tuning.ErrSelection, tuning.ErrConflict, tuning.ErrStore, tuning.ErrWrite, tuning.ErrRead} {
+		for _, kind := range []error{tuning.ErrSelection, tuning.ErrConflict, tuning.ErrStore, tuning.ErrWrite, tuning.ErrRead, errCommunity, errShare, errPackages, errPackage} {
 			if errors.Is(err, kind) {
 				code = kind.Error()
 				break
@@ -148,6 +163,8 @@ func (a *app) runs() ([]run, error) {
 }
 func (a *app) action(ctx context.Context, path string, in request) (any, error) {
 	switch path {
+	case "/api/board", "/api/share", "/api/mine", "/api/remove", "/api/packages", "/api/package":
+		return a.extras(ctx, path, in)
 	case "/api/system":
 		return inspect.Scan(ctx), nil
 	case "/api/options":
