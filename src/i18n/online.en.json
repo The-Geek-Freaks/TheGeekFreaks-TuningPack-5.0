@@ -195,5 +195,7 @@
   "Das Löschrecht für diesen Eintrag ist auf diesem PC nicht lesbar. Die Datei bleibt erhalten.": "The removal record for this entry is unreadable on this PC. The file has been kept.",
   "TGF-Profil (*.json)|*.json": "TGF profile (*.json)|*.json",
   "TGF-Profil.json": "TGF-Profile.json",
-  "Start fehlgeschlagen: {0}": "Could not start: {0}"
+  "Start fehlgeschlagen: {0}": "Could not start: {0}",
+  "Gesamter Zeitraum": "All time",
+  "Freigegebene Profile": "Shared profiles"
 }

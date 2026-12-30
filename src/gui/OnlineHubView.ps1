@@ -52,14 +52,14 @@ function Show-TGFOnlineHub {
   <DockPanel Margin="0,0,0,12"><Border DockPanel.Dock="Right" Background="#173E35" CornerRadius="8" Padding="10,6" VerticalAlignment="Center"><TextBlock x:Name="Count" Foreground="#71E6BA" FontWeight="SemiBold" Text="Noch nicht geladen"/></Border><StackPanel><TextBlock Text="TGF 5.0 · COMMUNITY" Foreground="#FF893E" FontSize="11" FontWeight="ExtraBold"/><TextBlock Text="Toplisten &amp; Profile" FontSize="25" FontWeight="Bold"/><TextBlock Text="Vergleichen, Profile prüfen und Ergebnisse bewusst teilen" FontSize="12" Foreground="#CDCBD8"/></StackPanel></DockPanel>
   <WrapPanel Grid.Row="1" x:Name="Navigation" Margin="0,0,0,9">
    <Button x:Name="System" Content="System"/><Button x:Name="Cpu" Content="CPU"/><Button x:Name="Dns" Content="DNS"/><Button x:Name="Profiles" Content="Profile"/>
-   <ComboBox x:Name="Period" MinWidth="130" SelectedIndex="2" AutomationProperties.Name="Zeitraum"><ComboBoxItem Content="Woche"/><ComboBoxItem Content="Monat"/><ComboBoxItem Content="Gesamt"/></ComboBox>
+   <ComboBox x:Name="Period" MinWidth="130" SelectedIndex="2" AutomationProperties.Name="Zeitraum"><ComboBoxItem Content="Woche"/><ComboBoxItem Content="Monat"/><ComboBoxItem Content="Gesamter Zeitraum"/></ComboBox>
    <Button x:Name="Load" Content="Liste laden" Background="#205548"/><Button x:Name="Own" Content="Meine Einträge"/>
   </WrapPanel>
   <Grid Grid.Row="2"><Grid.ColumnDefinitions><ColumnDefinition Width="42*" MinWidth="230"/><ColumnDefinition Width="58*"/></Grid.ColumnDefinitions>
    <Grid Margin="0,0,14,0"><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
     <TextBlock x:Name="ListTitle" Text="System · Gesamt" FontWeight="SemiBold" Margin="4,0,0,7"/>
     <ListBox Grid.Row="1" x:Name="Rows" Background="Transparent" BorderThickness="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled" AutomationProperties.Name="Ranglisteneintrag auswählen"><ListBox.ItemTemplate><DataTemplate><StackPanel><DockPanel><TextBlock DockPanel.Dock="Right" Text="{Binding ScoreText}" Foreground="#71E6BA" FontWeight="SemiBold"/><TextBlock DockPanel.Dock="Left" Text="{Binding MedalText}" Foreground="{Binding MedalColor}" Visibility="{Binding MedalVisibility}" FontWeight="Bold" Margin="0,0,9,0"/><TextBlock Text="{Binding Heading}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"/></DockPanel><TextBlock Text="{Binding HardwareText}" Foreground="#C3BFD0" FontSize="11" Margin="0,3,0,0"/></StackPanel></DataTemplate></ListBox.ItemTemplate></ListBox>
-    <ScrollViewer Grid.Row="1" x:Name="Intro" VerticalScrollBarVisibility="Auto"><Border VerticalAlignment="Top" CornerRadius="12" Background="#201F29" Padding="19">
+    <ScrollViewer Grid.Row="1" x:Name="Intro" Background="#131218" VerticalScrollBarVisibility="Auto"><Border VerticalAlignment="Top" CornerRadius="12" Background="#201F29" Padding="19">
      <StackPanel>
       <TextBlock Text="SO FUNKTIONIERT'S" FontSize="11" Foreground="#FF974E" FontWeight="Bold"/>
       <TextBlock x:Name="IntroTitle" Text="Deine Vergleichsgruppe" FontSize="20" FontWeight="SemiBold" Margin="0,6,0,9"/>
@@ -106,7 +106,7 @@ function Show-TGFOnlineHub {
  $area=[Windows.SystemParameters]::WorkArea;$w.MinWidth=[Math]::Min($w.MinWidth,$area.Width);$w.MinHeight=[Math]::Min($w.MinHeight,$area.Height);$w.MaxWidth=$area.Width;$w.MaxHeight=$area.Height
  $u=@{};foreach($n in 'Count','Navigation','System','Cpu','Dns','Profiles','Period','Load','Own','ListTitle','Intro','IntroTitle','IntroText','Rows','ProfileNameLabel','Heading','Detail','SelectionInfo','Result','ShareTitle','Alias','ProfileName','ShareProfile','ProfileFilePanel','ChooseFile','Local','ProfilePath','Compare','ProfileReview','Open','Save','Share','Submit','Remove','Cancel','Busy','Status'){$u[$n]=$w.FindName($n);if(!$u[$n]){throw "Fehlendes Element $n"}}
  $s=@{Kind=if($InitialKind){$InitialKind}else{'system'};Own=$false;Row=$null;Ticket=$null;TicketRow=$null;ShareTicket=$null;Input=$null;Path='';Worker=$null;Handle=$null;Pending='';Prompt=$false;CancelRequested=$false;TimerClock=$null;Rows=@();Changing=$false;LoadedAt=$null;Stale=$false}
- $kindLabels=@{system='System';cpu='CPU';dns='DNS';profile='Profile'};$periodIds=@('week','month','all')
+ $kindLabels=@{system='System';cpu='CPU';dns='DNS';profile=(Get-TGFHubText 'Profile')};$periodIds=@('week','month','all')
  $s.GetPeriod={ $periodIds[$u.Period.SelectedIndex] }.GetNewClosure()
  $s.SetButtons={
   $busy=$s.Prompt -or $null -ne $s.Worker;$selected=$null -ne $s.Row
@@ -116,7 +116,8 @@ function Show-TGFOnlineHub {
   $u.Navigation.IsEnabled=!$busy;$u.Rows.IsEnabled=!$busy
   foreach($n in 'Alias','ProfileName','ShareProfile','ChooseFile'){$u[$n].IsEnabled=!$busy}
   if($s.Kind -in 'dns','profile'){$u.ShareProfile.IsEnabled=$false}
-  $u.ProfileReview.Visibility=if($hasProfile){'Visible'}else{'Collapsed'}
+  $u.Compare.Visibility=if($s.Own -or $hasProfile -or $s.Kind -eq 'profile'){'Collapsed'}else{'Visible'}
+  $u.ProfileReview.Visibility=if($hasProfile -and !$ready){'Visible'}else{'Collapsed'}
   $u.Open.Visibility=if($ready -and $s.Ticket.CanOpen){'Visible'}else{'Collapsed'}
   $u.Save.Visibility=$u.Open.Visibility
   $u.Remove.Visibility=if($s.Own -and $selected -and !$s.Row.Unreadable){'Visible'}else{'Collapsed'}
@@ -138,7 +139,7 @@ function Show-TGFOnlineHub {
  $s.ClearRows={
   $s.LoadedAt=$null;$s.Stale=$false;$u.Load.Content=Get-TGFHubText 'Liste laden'
   $s.Changing=$true;try{$u.Rows.ItemsSource=$null;$s.Rows=@()}finally{$s.Changing=$false};& $s.ResetRow;$u.Count.Text=(Get-TGFHubText 'Noch nicht geladen');$u.Result.Text=''
-  $u.Intro.Visibility='Visible';$u.IntroTitle.Text=if(('TgfLanguage' -as [type]) -and [TgfLanguage]::English){'Compare '+$kindLabels[$s.Kind]}else{$kindLabels[$s.Kind]+' vergleichen'}
+  $u.Intro.Visibility='Visible';$u.IntroTitle.Text=if($s.Kind -eq 'profile'){Get-TGFHubText 'Freigegebene Profile'}elseif(('TgfLanguage' -as [type]) -and [TgfLanguage]::English){'Compare '+$kindLabels[$s.Kind]}else{$kindLabels[$s.Kind]+' vergleichen'}
   $u.IntroText.Text=switch($s.Kind){
    'cpu'{(Get-TGFHubText 'Nur die CPU-Teilwertung zählt. Eine Hardware-Grafikkarte ist dafür nicht nötig.')}
    'dns'{(Get-TGFHubText 'Der p95 zeigt, wie lange 95 % der Abfragen höchstens dauerten. Kleinere Werte sind besser.')}
@@ -277,7 +278,7 @@ function Show-TGFOnlineHub {
      $u.IntroTitle.Text=if($s.Own){(Get-TGFHubText 'Noch keine eigenen Einträge')}else{(Get-TGFHubText 'Noch keine Einträge')}
      $u.IntroText.Text=if($s.Own){(Get-TGFHubText 'Du kannst deine Freigaben hier mit demselben Windows-Konto zurücknehmen.')}else{(Get-TGFHubText 'Versuche einen längeren Zeitraum oder eine andere Liste.')}
     }
-    $u.Count.Text=if($display.Count -eq 1){(Get-TGFHubText '1 Eintrag')}else{((Get-TGFHubText '{0} Einträge') -f $display.Count)};$u.ListTitle.Text=if($s.Own){(Get-TGFHubText 'Meine Einträge')}else{$kindLabels[$s.Kind]+' · '+[string]$u.Period.SelectedItem.Content+$(if($s.Kind -eq 'dns'){(Get-TGFHubText ' · p95 in ms, kleiner ist besser')}else{''})}
+    $u.Count.Text=if($display.Count -eq 1){(Get-TGFHubText '1 Eintrag')}else{((Get-TGFHubText '{0} Einträge') -f $display.Count)};$u.ListTitle.Text=if($s.Own){(Get-TGFHubText 'Meine Einträge')}else{$kindLabels[$s.Kind]+' · '+(Get-TGFHubText ([string]$u.Period.SelectedItem.Content))+$(if($s.Kind -eq 'dns'){(Get-TGFHubText ' · p95 in ms, kleiner ist besser')}else{''})}
     $u.Status.Text=if($display.Count){(Get-TGFHubText 'Eintrag auswählen. Freiwillige Angaben sind nicht unabhängig geprüft.')}else{(Get-TGFHubText 'Keine Einträge gefunden.')}
     if($r.Skipped -gt 0){
      $u.Status.Text=if($s.Own){Get-TGFHubText 'Lokale Daten sind unvollständig. Einige Löschbelege sind nicht lesbar und bleiben erhalten.'}else{(Get-TGFHubText '{0} ungültige Einträge wurden übersprungen. Die Originalränge bleiben erhalten.') -f $r.Skipped}
@@ -307,7 +308,7 @@ function Show-TGFOnlineHub {
   if($s.Worker -or $s.Prompt){return}
   $s.Kind=$kind;$s.Own=$false;$s.Path='';$u.ProfilePath.Text=(Get-TGFHubText 'Noch keine Datei ausgewählt.')
   $s.Changing=$true;try{$u.ShareProfile.IsChecked=$false}finally{$s.Changing=$false}
-  & $s.ResetShare;& $s.ClearRows;$u.ListTitle.Text=$kindLabels[$kind]+' · '+[string]$u.Period.SelectedItem.Content
+  & $s.ResetShare;& $s.ClearRows;$u.ListTitle.Text=$kindLabels[$kind]+' · '+(Get-TGFHubText ([string]$u.Period.SelectedItem.Content))
   foreach($n in 'System','Cpu','Dns','Profiles'){$u[$n].Background=[Windows.Media.BrushConverter]::new().ConvertFromString('#49366B')}
   $active=switch($kind){'cpu'{'Cpu'}'dns'{'Dns'}'profile'{'Profiles'}default{'System'}}
   $u[$active].Background=[Windows.Media.BrushConverter]::new().ConvertFromString('#7146BC')
@@ -317,7 +318,7 @@ function Show-TGFOnlineHub {
   $u[$name].Tag=switch($name){'Cpu'{'cpu'}'Dns'{'dns'}'Profiles'{'profile'}default{'system'}}
   $u[$name].Add_Click({& $s.Switch ([string]$this.Tag)}.GetNewClosure())
  }
- $u.Period.Add_SelectionChanged({if(!$s.Changing){$s.Own=$false;& $s.ResetShare;& $s.ClearRows;$u.ListTitle.Text=$kindLabels[$s.Kind]+' · '+[string]$u.Period.SelectedItem.Content}}.GetNewClosure())
+ $u.Period.Add_SelectionChanged({if(!$s.Changing){$s.Own=$false;& $s.ResetShare;& $s.ClearRows;$u.ListTitle.Text=$kindLabels[$s.Kind]+' · '+(Get-TGFHubText ([string]$u.Period.SelectedItem.Content))}}.GetNewClosure())
  $u.Rows.Add_SelectionChanged({if(!$s.Changing){& $s.Select}}.GetNewClosure())
  foreach($n in 'Alias','ProfileName'){$u[$n].Add_TextChanged({if(!$s.Changing){& $s.ResetShare}}.GetNewClosure())}
  $u.ShareProfile.Add_Checked({if(!$s.Changing){& $s.ResetShare}}.GetNewClosure());$u.ShareProfile.Add_Unchecked({if(!$s.Changing){& $s.ResetShare}}.GetNewClosure())
@@ -339,6 +340,7 @@ function Show-TGFOnlineHub {
  & $s.Switch $s.Kind
  if($SelfTest){
   try{
+   if(('TgfLanguage' -as [type]) -and [TgfLanguage]::English -and $u.ListTitle.Text -match 'Gesamt|Woche|Monat'){throw 'Untranslated leaderboard period'}
    if($s.Worker -or $s.Rows.Count -or $s.Ticket -or $s.ShareTicket -or $u.Submit.IsEnabled -or $u.Open.IsEnabled -or $u.ShareProfile.IsChecked){throw 'Ungültiger Anfangszustand.'}
    $rows=@(
     [pscustomobject]@{Source=[pscustomobject]@{Id='A';Alias='A';ProfileShared=$false};Heading='A';ScoreText='';HardwareText=''},

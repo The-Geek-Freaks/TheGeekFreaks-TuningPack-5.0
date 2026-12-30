@@ -28,6 +28,7 @@ $result=Invoke-TGFHubWorkflow -Action Compare -Kind profile -Row $row
 if(-not $result.Success -or $result.Message -notmatch 'English setting' -or $result.Message -match 'Deutsche Einstellung' -or $result.Message -notmatch 'Risk Safe'){throw "English profile preview failed: $($result.Message)"}
 if((Get-TGFHubText '{0:N2} CPU-Pkt.') -notmatch 'CPU'){throw 'Score translation missing'}
 if((Get-TGFHubRankBadge -Kind system -Rank 2 -Score 100 -Own $false).Text -ne 'Silver'){throw 'Rank badge not translated'}
+if((Get-TGFHubText 'Gesamter Zeitraum') -cne 'All time'){throw 'Missing all-time period'}
 if(-not (Show-TGFOnlineHub -SelfTest).Success){throw 'Hub WPF failed'}
 & {
  function Get-TGFOnlineBoard {throw 'Ungültiges Feld: Alias'}

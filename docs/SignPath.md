@@ -1,11 +1,21 @@
-# SignPath: manueller Vorbereitungs-Build
+# Code signing policy
 
-Der Workflow `.github/workflows/tgf-build.yml` baut ausschließlich nach manueller Auslösung auf `main` auf einem von GitHub gehosteten Windows-2025-Runner. Er fordert nur `contents: read` an. Er löscht vor dem Build die mit ausgecheckten erzeugten Binärdateien, installiert Rust 1.100.0 für Windows GNU, lädt die durch `Cargo.lock` festgelegten Abhängigkeiten und baut Rust-DLL, Launcher und beide Benchmark-Helfer neu. Danach baut er ZIP und portable EXE, prüft Datei-Metadaten, fehlende Signaturen und SHA-256-Gleichheit der ZIP-Inhalte und der im portablen Starter eingebetteten ZIP-Datei. Rust-Tests und ausgewählte isolierte PowerShell-Mocktests laufen ebenfalls. Der Job startet keine Benchmarks oder Spiele.
+Das TGF Tuning Pack 5.0 besitzt bisher kein öffentlich vertrauenswürdiges SignPath-Zertifikat. Ein lokal signierter Testbuild ist an „TGF Tuning Pack 5.0 Local Test Signing“ erkennbar. Ein bestätigter Zeitstempel allein belegt keine Herausgeberidentität. Installiere für ein Testpaket kein zusätzliches Stammzertifikat auf deinem PC.
 
-Nach dem Einchecken auf dem Standardbranch und der Freigabe zur Nutzung kann unter **Actions → TGF 5.0 unsigned build → Run workflow → main** ein Lauf gestartet werden. Ein erfolgreicher Lauf stellt ein unsigniertes Workflow-Artefakt für sieben Tage bereit. Das Artefakt enthält das ZIP mit den neu gebauten inneren EXEs und der DLL sowie die portable EXE und Hashwerte. Es ist kein Release und keine Signaturanfrage.
+## Herkunft der Dateien
 
-Der Workflow ist eine Vorbereitung, keine SignPath-Integration: Es gibt keine SignPath-Zugangsdaten, keinen Zertifikatszugriff, keine Signaturanfrage und keine automatische Veröffentlichung. Die Signierung der inneren Dateien, der anschließende erneute Build der portablen EXE und deren Signierung benötigen eine gesondert abgestimmte, herkunftsprüfbare SignPath-Pipeline. Die Eignung des eingebetteten .NET-ZIP und die mehrstufige Herkunft müssen mit SignPath geklärt werden.
+Der [manuelle Workflow](https://github.com/The-Geek-Freaks/TheGeekFreaks-TuningPack-5.0/actions/workflows/tgf-build.yml) läuft nur für `main` auf einem von GitHub gehosteten Windows-2025-Runner. Er hat ausschließlich Lesezugriff auf den Repository-Inhalt und entfernt die generierten Dateien aus seinem frischen Checkout. Dann baut er die Rust-DLL, den Launcher, beide Benchmark-Helfer, das ZIP und die portable EXE aus den Quellen. Das Windows-Programm prüft den eingebetteten SHA-256-Wert des nativen Kerns. Die Tests im Workflow prüfen zusätzlich die Versionsangaben und die Übereinstimmung der eingebetteten Dateien.
 
-Der GitHub-Runner und seine GCC-Version können sich ändern; identische Bytefolgen zwischen Läufen sind daher nicht zugesichert. `Cargo.lock` und die Rust-Version sind festgelegt, aber der erste erfolgreiche GitHub-Lauf und eine SignPath-Prüfung stehen noch aus. Die Tests ersetzen weder vollständige Windows-VM-Prüfungen noch die manuelle Releasefreigabe.
+Der [erste erfolgreiche Lauf](https://github.com/The-Geek-Freaks/TheGeekFreaks-TuningPack-5.0/actions/runs/52753762992) gehört zu `e64f8b1`. Ein neuer Stand braucht einen eigenen Lauf. Das unsignierte Prüfartefakt liegt jeweils sieben Tage in GitHub Actions. Der Workflow startet keine Spiele, signiert keine Dateien und veröffentlicht kein Release. Die Rust-Version und Cargo-Abhängigkeiten sind festgelegt. Das Runner-Image und die GCC-Version können sich ändern.
 
-Quellen: [GitHub Workflow-Syntax](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax), [SignPath GitHub-Integration](https://docs.signpath.io/trusted-build-systems/github), [SignPath-Bedingungen](https://signpath.org/terms).
+## SignPath und Freigabe
+
+Die [SignPath Foundation](https://signpath.org/terms) prüft die Aufnahme unabhängig. Vor einer Signierung müssen Verantwortliche für Änderungen, Prüfung und Freigabe benannt sein. Auch die Projektfreigabe, die Mehrfaktor-Authentifizierung und die Richtlinien für die Datenverarbeitung müssen bestätigt sein. Eine öffentliche Signatur wird erst nach positiver Prüfung ausgewiesen.
+
+Die portable EXE enthält ein ZIP als .NET-Ressource. Daher müssen Launcher und Benchmark-Helfer vor dem Einbetten und die portable EXE anschließend signiert werden. Falls die Rust-DLL signiert wird, muss der Launcher ihren finalen Hash enthalten. Die [GitHub-Anbindung](https://docs.signpath.io/trusted-build-systems/github) und die Herkunft beider Buildstufen müssen mit SignPath abgestimmt werden. Dieser Workflow enthält weder ein SignPath-Token noch eine automatische Signaturanfrage.
+
+## Datenschutz und Entfernung
+
+Die [Hinweise zu Onlinefunktionen](Handbuch.md#lokale-daten-und-onlinefunktionen) erklären optionale Übertragungen. Rankingdaten und Profile werden erst nach Vorschau und Bestätigung gesendet. Ein lokal gespeicherter Löschbeleg gehört zum Windows-Konto. Nimm eigene Veröffentlichungen über **Meine Einträge** zurück, bevor du diese Belege entfernst.
+
+Beende das portable Programm und sichere zuerst deine Profile, Rücknahmebelege und Einstellungen. Nimm gewünschte Änderungen im jeweiligen Werkzeug zurück. Ein Löschen des Programmordners macht Systemänderungen nicht rückgängig. Den entpackten Programmordner und die portable EXE kannst du danach löschen. Installierte Drittprogramme verwaltest du getrennt unter **Einstellungen → Apps**. [Grenzen der Rücknahme](Handbuch.md#installation-und-wiederherstellung)
