@@ -384,5 +384,5 @@ function Show-TGFNetworkLab {
     }
     $window.Add_Closing({param($sender,$eventArgs) if ($state.Job) {$eventArgs.Cancel=$true; $controls.Message.Text='Laufenden Auftrag zuerst abbrechen oder beenden.'}} )
     $window.Add_Closed({$state.Timer.Stop();foreach ($name in @($state.OwnedQos)) {try {Remove-TGFNetworkLabQos -Name $name | Out-Null} catch {Write-Warning "QoS $name konnte nicht entfernt werden: $_"}}} )
-    $window.ShowDialog() | Out-Null
+    $(if('TgfToolHost' -as [type]){[TgfToolHost]::Show($window)}else{$window.ShowDialog()}) | Out-Null
 }

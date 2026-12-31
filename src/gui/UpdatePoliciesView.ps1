@@ -70,5 +70,5 @@ function Show-TGFUpdatePolicies {
  }.GetNewClosure())
  if($SelfTest){try{if($ui.Preset.Items.Count -ne 3 -or $ui.Apply.IsEnabled){throw 'Initialzustand fehlerhaft'};return @{Success=$true}}finally{$w.Close()}}
  $ui.Preset.SelectedIndex=0
- $null=$w.ShowDialog()
+ $null=$(if('TgfToolHost' -as [type]){[TgfToolHost]::Show($w)}else{$w.ShowDialog()})
 }

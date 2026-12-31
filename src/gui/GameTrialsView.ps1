@@ -222,5 +222,5 @@ function Show-TGFGameTrials {
     }
     $ui.Option.SelectedIndex=0
     & $list
-    $null=$w.ShowDialog()
+    $null=$(if('TgfToolHost' -as [type]){[TgfToolHost]::Show($w)}else{$w.ShowDialog()})
 }

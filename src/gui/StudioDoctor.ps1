@@ -24,5 +24,5 @@ function Show-TGFStudioDoctor {
     $window.Add_Closing({param($sender,$eventArgs) if($script:TGFStudioTraceSession){$eventArgs.Cancel=$true;$out.Text='Bitte die laufende Aufzeichnung zuerst speichern.'}})
     $window.FindName('Settings').Add_Click({Start-Process 'ms-settings:sound'})
     if($SelfTest){try{if(-not $window.FindName('Obs') -or -not $window.FindName('Trace')){throw 'Bedienelement fehlt'};return @{Success=$true}}finally{$window.Close()}}
-    [void]$window.ShowDialog()
+    [void]$(if('TgfToolHost' -as [type]){[TgfToolHost]::Show($window)}else{$window.ShowDialog()})
 }

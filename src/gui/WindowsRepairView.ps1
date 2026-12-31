@@ -86,5 +86,5 @@ function Show-TGFWindowsRepair {
   finally{$state.Worker.Dispose();$state.Worker=$null;$state.Handle=$null;$ui.Start.IsEnabled=$true;$ui.Troubleshoot.IsEnabled=$true;$ui.NetworkReset.IsEnabled=$true;$ui.WingetStore.IsEnabled=$true;$ui.Stop.IsEnabled=$false;foreach($key in $actions.Keys){$ui[$key].IsEnabled=$true}}
  }.GetNewClosure())
  $w.Add_Closing({param($sender,$eventArgs) if($state.Worker){$eventArgs.Cancel=$true;$ui.Status.Text='Laufenden Schritt abschließen lassen. Weitere Schritte können abgebrochen werden.'}}.GetNewClosure())
- $null=$w.ShowDialog()
+ $null=$(if('TgfToolHost' -as [type]){[TgfToolHost]::Show($w)}else{$w.ShowDialog()})
 }

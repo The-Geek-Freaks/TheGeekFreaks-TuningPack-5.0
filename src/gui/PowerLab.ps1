@@ -56,5 +56,5 @@ function Show-TGFPowerLab {
     $controls.PlanStop.Add_Click({try {if(-not $state.Session){throw 'Keine Sitzung aktiv.'};$state.Timer.Stop();$result=Stop-TGFPowerLabPlanSession -Session $state.Session;$state.Session=$null;& $display $result}catch{$controls.Message.Text="Fehler: $_"}}.GetNewClosure())
     $controls.Recover.Add_Click({try {if($state.Session){throw 'Aktive Sitzung zuerst beenden.'};if([Windows.MessageBox]::Show((& $translate 'Gesicherte unterbrochene Sitzung wiederherstellen?'),(& $translate 'Sitzung'),'YesNo','Warning') -eq 'Yes'){& $display (Stop-TGFPowerLabPlanSession)}}catch{$controls.Message.Text="Fehler: $_"}}.GetNewClosure())
     $window.Add_Closing({param($sender,$eventArgs) if($state.Session){try{$state.Timer.Stop();Stop-TGFPowerLabPlanSession -Session $state.Session | Out-Null;$state.Session=$null}catch{$eventArgs.Cancel=$true;$controls.Message.Text="Wiederherstellung fehlgeschlagen: $_"}}}.GetNewClosure())
-    $window.ShowDialog() | Out-Null
+    $(if('TgfToolHost' -as [type]){[TgfToolHost]::Show($window)}else{$window.ShowDialog()}) | Out-Null
 }

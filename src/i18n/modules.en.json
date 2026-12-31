@@ -72,7 +72,7 @@
   "Netzwerk & Adapter": "Network & adapters",
   "Verbindung prüfen, Adapter und Treiber analysieren, passende Profile vergleichen.": "Check connectivity, analyze adapters and drivers, and compare suitable profiles.",
   "DNS-Vergleich": "DNS comparison",
-  "Anbieter nach Filterzweck wählen, Antwortzeiten und Ausfälle messen, Empfehlung prüfen.": "Choose providers by filtering purpose, measure response times and failures, and review recommendations.",
+  "Antwortzeiten und Ausfälle messen, die schnellsten Anbieter ermitteln und nach Rückfrage direkt übernehmen.": "Measure response times and failures, find the fastest providers and apply one directly after a confirmation.",
   "TCP- und UDP-Labor": "TCP & UDP lab",
   "Globale TCP- und UDP-Optionen einzeln prüfen, experimentell ändern und zurücknehmen.": "Review, experimentally change, and undo individual global TCP and UDP options.",
   "Systemvergleich": "System comparison",

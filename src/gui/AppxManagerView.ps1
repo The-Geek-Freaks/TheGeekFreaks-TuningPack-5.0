@@ -28,5 +28,5 @@ function Show-TGFAppxManager {
   $result=Invoke-TGFAppxRegistration -Id $selected[0].Id -Confirmed;$ui.Status.Text=$result.Message
  }.GetNewClosure())
  $ui.Store.Add_Click({$selected=@($ui.List.SelectedItems);if($selected.Count -ne 1){$ui.Status.Text=(& $tr 'Für die Store-Suche eine App auswählen.');return};$store=[string]$selected[0].StoreId;$q=[uri]::EscapeDataString([string]$selected[0].Name);$uri=if($store -cmatch '^[-A-Z0-9]{12,16}$'){"ms-windows-store://pdp/?productid=$store"}else{"ms-windows-store://search/?query=$q"};try{Start-Process $uri -ErrorAction Stop;$ui.Status.Text='Suche im Microsoft Store geöffnet. Verfügbarkeit und Installation dort prüfen.'}catch{$ui.Status.Text='Microsoft Store konnte nicht geöffnet werden.'}}.GetNewClosure())
- & $filter;$null=$w.ShowDialog()
+ & $filter;$null=$(if('TgfToolHost' -as [type]){[TgfToolHost]::Show($w)}else{$w.ShowDialog()})
 }

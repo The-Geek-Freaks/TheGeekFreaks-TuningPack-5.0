@@ -19,5 +19,5 @@ function Show-TGFSoundEvents {
  $refresh={try{$list.ItemsSource=@(Get-TGFSoundRows)}catch{$status.Text=$_.Exception.Message}}.GetNewClosure()
  $mute.Add_Click({$row=$list.SelectedItem;if(-not $row){$status.Text='Bitte ein Ereignis auswählen.';return};if([Windows.MessageBox]::Show($(if($english){"Mute $($row.Name)?"}else{"$($row.Name) stummschalten?"}),$(if($english){'Event sound'}else{'Ereignisklang'}),'YesNo','Question','No') -ne 'Yes'){return};try{$r=Invoke-TGFSoundChange -Id $row.Id;$status.Text=$r.Message;& $refresh}catch{$status.Text=$_.Exception.Message}}.GetNewClosure())
  $undo.Add_Click({$row=$list.SelectedItem;if(-not $row){$status.Text='Bitte ein Ereignis auswählen.';return};if([Windows.MessageBox]::Show($(if($english){"Restore the saved sound for $($row.Name)?"}else{"Gesicherten Klang für $($row.Name) wiederherstellen?"}),$(if($english){'Event sound'}else{'Ereignisklang'}),'YesNo','Question','No') -ne 'Yes'){return};try{$r=Invoke-TGFSoundChange -Id $row.Id -Restore;$status.Text=$r.Message;& $refresh}catch{$status.Text=$_.Exception.Message}}.GetNewClosure())
- & $refresh;$null=$w.ShowDialog()
+ & $refresh;$null=$(if('TgfToolHost' -as [type]){[TgfToolHost]::Show($w)}else{$w.ShowDialog()})
 }

@@ -55,5 +55,5 @@ function Show-TGFTweakDrift {
   }
  }.GetNewClosure())
  $w.Add_Closed({$timer.Stop();if($state.Worker){$state.Worker.Stop();$state.Worker.Dispose()}}.GetNewClosure())
- $null=$w.ShowDialog()
+ $null=$(if('TgfToolHost' -as [type]){[TgfToolHost]::Show($w)}else{$w.ShowDialog()})
 }

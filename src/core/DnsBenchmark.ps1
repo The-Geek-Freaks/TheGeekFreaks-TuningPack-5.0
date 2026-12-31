@@ -74,6 +74,40 @@ function Get-TGFDnsRecommendation {
  if($ranked.Count -gt 1 -and [math]::Abs($ranked[1].P95-$best.P95) -lt 1 -and [math]::Abs($ranked[1].Median-$best.Median) -lt 1){return ('Kein klarer Zeitvorteil für '+$purpose+': Die besten vollständigen Anbieter liegen bei Median und p95 unter 1 ms auseinander. Zweck, Filter und Datenschutz prüfen; UDP ist unverschlüsselt.')}
  return ('Vorschlag für '+$purpose+': '+$best.Name+'; beide Server vollständig, mittlerer Median '+('{0:N2}' -f $best.Median)+' ms, schlechterer p95 '+('{0:N2}' -f $best.P95)+' ms. Nur fünf Testnamen; Filterwirkung und Datenschutz sind nicht gemessen. UDP ist unverschlüsselt.')
 }
+# Fastest complete provider pairs of one measurement, independent of the chosen purpose and of the
+# cautious recommendation above. Entries carry keys and timings only; addresses stay in the catalog.
+function Get-TGFDnsFastest {
+    param([array]$Rows,[bool]$Changed,[ValidateRange(1,10)][int]$Top=3,[string]$Purpose='')
+    if($Changed){return @()}
+    $adapter=@($Rows|Where-Object {$_.Reference -eq 1 -and $_.Eligible})|Select-Object -First 1
+    $pairs=@(foreach($group in @($Rows|Where-Object {$_.ProviderKey}|Group-Object ProviderKey)){
+        $primary=@($group.Group|Where-Object {$_.Role -eq 'Hauptserver' -and $_.Eligible})
+        $secondary=@($group.Group|Where-Object {$_.Role -eq 'Ersatzserver' -and $_.Eligible})
+        if($primary.Count -ne 1 -or $secondary.Count -ne 1){continue}
+        $median=[math]::Round(([double]$primary[0].MedianMs+[double]$secondary[0].MedianMs)/2,3)
+        [pscustomobject][ordered]@{
+            Rank=0; ProviderKey=[string]$group.Name; Name=$primary[0].Server; Purpose=$primary[0].Purpose
+            MedianMs=$median; P95Ms=[math]::Round([math]::Max([double]$primary[0].P95Ms,[double]$secondary[0].P95Ms),3)
+            AdapterGainMs=if($adapter){[math]::Round([double]$adapter.MedianMs-$median,3)}else{$null}
+            Current=($primary[0].Reference -gt 0 -and $secondary[0].Reference -gt 0)
+        }
+    })
+    # The rank counts every complete provider. A purpose only narrows which entries are returned.
+    $rank=0
+    $ranked=@($pairs|Sort-Object MedianMs,P95Ms,Name|ForEach-Object {$rank++;$_.Rank=$rank;$_})
+    if($Purpose){$ranked=@($ranked|Where-Object {$_.Purpose -eq $Purpose})}
+    @($ranked|Select-Object -First $Top)
+}
+function Get-TGFDnsFastestNote {
+    param([array]$Rows,[array]$Fastest,[bool]$Changed)
+    if($Changed){return 'Keine Bestenliste: Adapter oder DNS-Konfiguration wechselte während der Messung.'}
+    if(-not @($Fastest).Count){return 'Keine Bestenliste: Kein Anbieter hat mit Haupt- und Ersatzserver vollständig geantwortet.'}
+    if(@($Rows|Where-Object {$_.PrivateAddresses -gt 0}).Count){return 'Vorsicht: Mindestens ein Resolver lieferte eine private Adresse. Bei Umleitung oder Split-DNS sagt die Rangfolge wenig aus.'}
+    $eligible=@($Rows|Where-Object Eligible|Sort-Object MedianMs)
+    if($eligible.Count -ge 5 -and $eligible[-1].MedianMs -lt 2 -and ($eligible[-1].MedianMs-$eligible[0].MedianMs) -lt 1){return 'Vorsicht: Alle Zeiten liegen sehr dicht beieinander. Ein gemeinsamer Cache oder eine DNS-Umleitung ist möglich; ein Wechsel bringt dann wenig.'}
+    if(@($Fastest).Count -gt 1 -and ([double]$Fastest[1].MedianMs-[double]$Fastest[0].MedianMs) -lt 1){return 'Die schnellsten Anbieter liegen unter 1 ms auseinander. Zweck und Filter dürfen dann entscheiden.'}
+    return 'Rangfolge nach dem mittleren Median von Haupt- und Ersatzserver. Nur fünf Testnamen; Filterwirkung und Datenschutz sind nicht gemessen.'
+}
 function Get-TGFResolverContext {
     param([ValidateSet('IPv4','IPv6')][string]$Transport='IPv4')
     if($Transport -eq 'IPv6'){
@@ -209,8 +243,12 @@ function New-TGFDnsReport {
     $complete=@($rows|Where-Object Eligible)
     $summary=Get-TGFDnsInterpretation -Rows $rows -Changed $changed
     $windowsOk=@($windows|Where-Object Status -eq 'OK').Count
+    $fastest=@(Get-TGFDnsFastest -Rows $rows -Changed $Changed)
     [pscustomobject][ordered]@{
         Schema='tgf-dns-v1'; StartedAt=$Start; FinishedAt=$End; Profile=$Profile; Recommendation=(Get-TGFDnsRecommendation -Rows $rows -Profile $Profile -Changed $Changed)
+        Fastest=$fastest; FastestNote=(Get-TGFDnsFastestNote -Rows $rows -Fastest $fastest -Changed $Changed)
+        # Shown next to the three fastest when all of them filter, so a filter is never the only quick choice.
+        FastestUnfiltered=(@(Get-TGFDnsFastest -Rows $rows -Changed $Changed -Purpose 'Ungefiltert' -Top 1)|Select-Object -First 1)
         Protocol=('UDP/53 '+$Transport); Transport=$Transport; Record=$Record; TimeoutMs=800; Domains=$domains; Count=$Count
         Requests=$Count*$rows.Count; Answered=($rows|Measure-Object -Property Received -Sum).Sum
         Empty=($rows|Measure-Object -Property Empty -Sum).Sum; Timeouts=($rows|Measure-Object -Property Timeouts -Sum).Sum; PrivateAddresses=($rows|Measure-Object -Property PrivateAddresses -Sum).Sum

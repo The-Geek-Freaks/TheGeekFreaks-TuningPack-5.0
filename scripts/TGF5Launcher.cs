@@ -77,6 +77,8 @@ internal static class Launcher
             TgfLanguage.Attach();
             if (args.Length == 0 || (args.Length == 1 && args[0].Equals("-SelfTest", StringComparison.OrdinalIgnoreCase)))
                 return AppShell.Run(root, args.Length > 0);
+            // Opens every non-elevated tool inside the start window and closes it again. For test machines.
+            if(args.Length==1 && args[0].Equals("-HostTest",StringComparison.OrdinalIgnoreCase)) return AppShell.HostTest(root);
             if(args.Length==1 && (args[0].Equals("-BeginnerMode",StringComparison.OrdinalIgnoreCase) ||
                 args[0].Equals("-Guide",StringComparison.OrdinalIgnoreCase))) return AppShell.OpenById(root,"Guided");
             if(args[0].Equals("-Hub",StringComparison.OrdinalIgnoreCase)){
@@ -124,8 +126,27 @@ internal static class Launcher
                     UseShellExecute=false,CreateNoWindow=true,WorkingDirectory=root};
                 using(var child=Process.Start(start)){if(child==null)return 3;child.WaitForExit();return child.ExitCode;}
             }
-            if (args.Length==2 && args[0].Equals("-Tool",StringComparison.OrdinalIgnoreCase))
-                return AppShell.OpenById(root,args[1]);
+            bool dnsUndo=args.Length==1 && args[0].Equals("-DnsUndo",StringComparison.OrdinalIgnoreCase);
+            if(dnsUndo || args[0].Equals("-DnsApply",StringComparison.OrdinalIgnoreCase)){
+                // One-shot of the DNS window: set one catalog provider on the adapter or restore the saved setting.
+                // The worker checks the key again and reports through its exit code.
+                if(!dnsUndo && (args.Length!=3 || !Regex.IsMatch(args[2],@"\A[0-9A-F]{64}\z") || !Regex.IsMatch(args[1],@"\A[A-Za-z][A-Za-z0-9]{1,39}\z")))return 2;
+                if(!new WindowsPrincipal(WindowsIdentity.GetCurrent()).IsInRole(WindowsBuiltInRole.Administrator)){
+                    using(var child=Process.Start(new ProcessStartInfo(Path.Combine(root,"TGF5.exe"),dnsUndo?"-DnsUndo":"-DnsApply "+args[1]+" "+args[2]){
+                        UseShellExecute=true,Verb="runas",WorkingDirectory=root,WindowStyle=ProcessWindowStyle.Hidden
+                    })){if(child==null)return 4;child.WaitForExit();return child.ExitCode;}
+                }
+                var dnsStart=new ProcessStartInfo(Path.Combine(Environment.SystemDirectory,@"WindowsPowerShell\v1.0\powershell.exe")){
+                    Arguments="-NoLogo -NoProfile -NonInteractive -File \""+Path.Combine(root,@"src\core\DnsApplyWorker.ps1")+"\" "+(dnsUndo?"-Undo":"-Provider "+args[1]+" -PreviewId "+args[2]),
+                    UseShellExecute=false,CreateNoWindow=true,WorkingDirectory=root};
+                using(var child=Process.Start(dnsStart)){if(child==null)return 4;child.WaitForExit();return child.ExitCode;}
+            }
+            if ((args.Length==2 || args.Length==4) && args[0].Equals("-Tool",StringComparison.OrdinalIgnoreCase)) {
+                // -At carries the place of the start window, so an elevated tool appears where the overview was.
+                if(args.Length==4 && (!args[2].Equals("-At",StringComparison.OrdinalIgnoreCase) ||
+                    !Regex.IsMatch(args[3],@"\A-?\d{1,6},-?\d{1,6},\d{2,6},\d{2,6},[01]\z")))return 2;
+                return AppShell.OpenById(root,args[1],null,args.Length==4?args[3]:null);
+            }
             if (args[0].Equals("-PlanPath",StringComparison.OrdinalIgnoreCase)) {
                 if(args.Length<2)throw new ArgumentException("Plandatei fehlt.");
                 bool apply=args.Length==5 && args[2].Equals("-ApplyPlan",StringComparison.OrdinalIgnoreCase) &&

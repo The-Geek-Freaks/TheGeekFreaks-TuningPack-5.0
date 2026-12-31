@@ -42,5 +42,5 @@ function Show-TGFWindowsPlus {
     $ui.Search.Text='Win +'
     if ($ui.List.Items.Count -lt 12) {throw 'Tastenkombinationen fehlen'}
     $ui.Search.Text='powercfg'; if($ui.List.Items.Count -lt 4){throw 'Suche fehlgeschlagen'}; return @{Success=$true;Tips=$tips.Count} } finally {$window.Close()} }
- $null=$window.ShowDialog()
+ $null=$(if('TgfToolHost' -as [type]){[TgfToolHost]::Show($window)}else{$window.ShowDialog()})
 }

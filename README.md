@@ -31,7 +31,7 @@
 
 ## Dein erster Vergleich
 
-1. **DNS testen.** Starte den DNS-Test. Schau zuerst auf fehlgeschlagene Anfragen, dann auf die typische Antwortzeit (Median) und die langsameren Antworten (p95).
+1. **DNS testen.** Starte den DNS-Test. Schau zuerst auf fehlgeschlagene Anfragen, dann auf die typische Antwortzeit (Median) und die langsameren Antworten (p95). Die drei schnellsten Anbieter stehen danach als Knöpfe bereit. Ein Klick übernimmt einen davon nach Rückfrage; die vorherige Einstellung lässt sich wiederherstellen.
 2. **Profil prüfen.** Öffne die Toplisten und wähle einen Eintrag mit freigegebenem Profil. Du siehst die vorgeschlagenen Einstellungen, bevor du etwas übernimmst.
 3. **Wirkung messen.** Ändere einen Wert und wiederhole denselben Test unter gleichen Bedingungen. Bei unterstützten Änderungen stellt die Rücknahme den gespeicherten Zustand wieder her.
 
@@ -39,7 +39,7 @@
 
 **27 Profile · 31 DNS-Anbieterprofile · 25 Adapterprofile**
 
-Der Windows-Katalog umfasst 1.694 Kennungen. Mehrere können dieselbe Einstellung betreffen. Unter **Einfach starten** kannst du dir Vorschläge erklären lassen. Im **Profi-Modus** findest du die einzelnen Werkzeuge über die Suche.
+Der Windows-Katalog umfasst 1.694 Kennungen. Mehrere können dieselbe Einstellung betreffen. Unter **Einfach starten** kannst du dir Vorschläge erklären lassen. Im **Profi-Modus** findest du die einzelnen Werkzeuge über die Suche. Werkzeuge öffnen sich im Hauptfenster; **← Übersicht** führt zurück. Unter dem Zahnrad stehen Sprache und Fensteransicht.
 
 ![TGF Tuning Pack 5.0 mit Übersicht und Werkzeugen](docs/dashboard-5.png)
 
@@ -118,6 +118,8 @@ Bei den beiden TCP/IP-Aktionen kannst du für geeignete DHCP-Systeme **Erweitert
 ![DNS-Test in einer Windows-VM mit Hauptservern, Ersatzservern, Median und p95](docs/dns-5.png)
 
 Der Median beschreibt die typische Wartezeit. Für einen Anbietervergleich zählt auch der langsamere p95 beider Server. Anbieter mit Lücken scheiden aus. Der Test misst die Namensauflösung. Für die Spiellatenz ist der Weg zum Spielserver entscheidend.
+
+Nach jeder Messung nennt TGF die drei schnellsten Anbieter, bei denen Haupt- und Ersatzserver vollständig geantwortet haben, mit Median, p95 und Filterzweck. Filtern alle drei, steht der schnellste ungefilterte Anbieter daneben. Ein Klick zeigt Adapter, bisherige und neue Server und übernimmt den Anbieter nach Bestätigung und Windows-Abfrage. TGF sichert vorher die bisherige Einstellung, liest die neue zurück und prüft die Namensauflösung. Löst kein Testname auf, ist die bisherige Einstellung sofort wieder aktiv. **Vorherige DNS wiederherstellen** führt auch nach mehreren Wechseln zum Ausgangsstand zurück. Hat inzwischen jemand anderes die DNS-Server geändert, bleibt die Sicherung unangetastet.
 
 </details>
 

@@ -69,5 +69,5 @@ function Show-TGFTcpLab {
  })
  foreach($mode in 'Preview','Apply','Undo'){$u[$mode].Tag=$mode;$u[$mode].Add_Click({& $run ([string]$this.Tag)})}
  $w.Add_Closing({param($sender,$eventArgs) if($state.Worker){$eventArgs.Cancel=$true;$u.Status.Text=& $translate 'Laufenden Auftrag bitte abwarten.'}})
- try{$null=$w.ShowDialog()}finally{$timer.Stop()}
+ try{$null=$(if('TgfToolHost' -as [type]){[TgfToolHost]::Show($w)}else{$w.ShowDialog()})}finally{$timer.Stop()}
 }

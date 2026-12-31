@@ -412,13 +412,13 @@
     "id": "DNS",
     "group": "System & Netz",
     "title": "DNS-Vergleich",
-    "description": "Anbieter nach Filterzweck wählen, Antwortzeiten und Ausfälle messen, Empfehlung prüfen.",
+    "description": "Antwortzeiten und Ausfälle messen, die schnellsten Anbieter ermitteln und nach Rückfrage direkt übernehmen.",
     "script": "DnsBenchmarkView",
     "entry": "Show-TGFDnsBenchmark",
     "icon": "E968",
     "admin": false,
-    "keywords": "DNS Resolver Vergleich Latenz Quad9 Cloudflare Google AdGuard NextDNS OpenDNS IPv4 A AAAA DNS-Test",
-    "keywordsEN": "dns benchmark comparison providers latency response filter failure"
+    "keywords": "DNS Resolver Vergleich Latenz Quad9 Cloudflare Google AdGuard NextDNS OpenDNS IPv4 A AAAA DNS-Test schnellste schnellster übernehmen anwenden setzen wiederherstellen",
+    "keywordsEN": "dns benchmark comparison providers latency response filter failure fastest apply set restore"
   },
   {
     "id": "TcpLab",

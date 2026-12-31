@@ -1,5 +1,13 @@
 # Changelog
 
+## TGF Tuning Pack 5.0 · 31.12.2026
+
+- Werkzeuge öffnen sich im Hauptfenster. **← Übersicht** oder Alt+Pfeil links führt zurück. Werkzeuge mit Administratorrechten erscheinen nach der Windows-Abfrage an derselben Stelle. Ist das Fenster kleiner als das Mindestmaß eines Werkzeugs, lässt sich der Inhalt rollen. Das Eingabelabor behält sein eigenes Fenster.
+- Das Zahnrad öffnet Einstellungen im Programm: Sprache, Fensteransicht, Anleitung und Datenordner. Die frühere Ansicht mit eigenen Fenstern bleibt dort wählbar. Der Offline-Konfigurator hat einen eigenen, ausdrücklich beschrifteten Knopf.
+- Der DNS-Vergleich nennt nach jeder Messung die drei schnellsten Anbieter mit Median, p95 und Filterzweck, bei drei Filtern zusätzlich den schnellsten ungefilterten. Ein Klick übernimmt einen Anbieter nach Rückfrage. TGF sichert die bisherige Einstellung, liest zurück und prüft die Namensauflösung. Löst kein Testname auf, ist die bisherige Einstellung wieder aktiv.
+- **Vorherige DNS wiederherstellen** führt zum Stand vor der ersten Übernahme zurück. Eine zwischenzeitlich von anderer Seite geänderte Einstellung wird nicht überschrieben.
+- Liegt neben der portablen EXE schon eine andere Ausgabe, fragt sie nach und benennt deren Programmordner um, statt den Start abzubrechen. Gelöscht wird nichts; Einstellungen und Sicherungen im Benutzerprofil bleiben erhalten.
+
 ## TGF Tuning Pack 5.0 · 30.12.2026
 
 - [Downloads für Windows, Linux und macOS](https://github.com/The-Geek-Freaks/TheGeekFreaks-TuningPack-5.0/releases/tag/v5.0) mit SHA-256-Prüfsummen.

@@ -135,5 +135,5 @@ function Show-TGFSetupPlan {
   $ui.Preview.IsEnabled=$true
   $w.Add_ContentRendered({if(!$state.InitialPreview){$state.InitialPreview=$true;& $start $false}}.GetNewClosure())
  }
- $null=$w.ShowDialog()
+ $null=$(if('TgfToolHost' -as [type]){[TgfToolHost]::Show($w)}else{$w.ShowDialog()})
 }

@@ -257,5 +257,5 @@ function Show-TGFReviewLab {
    return @{Success=$true;Entries=$entries.Count}
   }finally{$timer.Stop();$w.Close()}
  }
- $null=$w.ShowDialog()
+ $null=$(if('TgfToolHost' -as [type]){[TgfToolHost]::Show($w)}else{$w.ShowDialog()})
 }

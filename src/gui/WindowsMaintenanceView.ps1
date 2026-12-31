@@ -78,5 +78,5 @@ function Show-TGFWindowsMaintenance {
  }
  $w.Add_Closing({param($sender,$eventArgs)if($state.Worker){$eventArgs.Cancel=$true;$ui.Status.Text='Bitte den gestarteten Schritt abschließen lassen.'}}.GetNewClosure())
  $w.Add_Closed({$timer.Stop()}.GetNewClosure())
- $null=$w.ShowDialog()
+ $null=$(if('TgfToolHost' -as [type]){[TgfToolHost]::Show($w)}else{$w.ShowDialog()})
 }

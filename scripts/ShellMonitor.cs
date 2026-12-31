@@ -101,6 +101,7 @@ internal sealed partial class AppShell
     void InitMonitor()
     {
         var palette=ReadToolTheme();
+        toolPalette=palette;
         UsePalette(home,palette,true);
         home.SourceInitialized+=delegate { SetTitleBar(home); };
         // Only theme our dark WPF dialogs on the shell dispatcher.

@@ -32,5 +32,5 @@ function Show-TGFSandboxLab {
    $status.Text="Dateien erstellt: $($r.Configuration). Sandbox separat starten."
   }catch{$status.Text=$_.Exception.Message}finally{$dialog.Dispose()}
  }.GetNewClosure())
- $null=$w.ShowDialog()
+ $null=$(if('TgfToolHost' -as [type]){[TgfToolHost]::Show($w)}else{$w.ShowDialog()})
 }

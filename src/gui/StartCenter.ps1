@@ -499,7 +499,7 @@ function Show-TGFStartCenter {
         try { Start-TGFScan }
         catch { $state.Exception = $_.Exception.Message; $view.Foot.Text = $state.Exception; if ($SelfTest) { $window.Close() } }
     })
-    $null = $window.ShowDialog()
+    $null = $(if('TgfToolHost' -as [type]){[TgfToolHost]::Show($window)}else{$window.ShowDialog()})
     $timer.Stop()
     $childTimer.Stop()
     if ($state.Worker) { $state.Worker.Stop(); $state.Worker.Dispose() }

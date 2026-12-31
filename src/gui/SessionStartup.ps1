@@ -43,5 +43,5 @@ function Show-TGFSessionStartup {
         try{$result=Undo-TGFDelayedStartup -Backup $dialog.FileName;$ui.Status.Text=$result.Message}catch{$ui.Status.Text="Rücknahme fehlgeschlagen: $_"}
     }.GetNewClosure())
     $window.Add_Loaded({$report=Get-TGFStartupReport;$ui.Entries.ItemsSource=$report.Entries;$ui.Events.ItemsSource=$report.Events;if($report.Warnings.Count){$ui.Status.Text=$report.Warnings -join ' · '}}.GetNewClosure())
-    $window.Add_Closed({$timer.Stop();$state.Path=$null}.GetNewClosure());$null=$window.ShowDialog()
+    $window.Add_Closed({$timer.Stop();$state.Path=$null}.GetNewClosure());$null=$(if('TgfToolHost' -as [type]){[TgfToolHost]::Show($window)}else{$window.ShowDialog()})
 }

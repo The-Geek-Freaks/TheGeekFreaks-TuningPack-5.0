@@ -57,5 +57,5 @@ function Show-TGFInputPrecision {
   try{. $core;$null=Undo-TGFInputPrecisionValue -Id $item.Id;& $refresh}catch{$msg=$_.Exception.Message;& $refresh;$ui.Status.Text=$msg}
  }.GetNewClosure())
  $ui.Options.SelectedIndex=0
- $null=$w.ShowDialog()
+ $null=$(if('TgfToolHost' -as [type]){[TgfToolHost]::Show($w)}else{$w.ShowDialog()})
 }

@@ -151,5 +151,5 @@ function Show-TGFMigrationPlan {
  $ui.Save.Add_Click({try{if(-not $state.Source -or -not $state.Target){throw 'Quelle und Ziel zuerst öffnen.'};& $write (New-TGFMigrationManifest $state.Source $state.Target $state.Profile) 'PC-Umzug.json'}catch{$ui.Status.Text=$_.Exception.Message}}.GetNewClosure())
  $ui.Apps.Add_Click({try{if(-not $state.Source -or -not $state.Target){throw 'Quelle und Ziel zuerst öffnen.'};$items=@(Compare-TGFMigration $state.Source $state.Target $knownApps|Where-Object Status -eq 'Fehlt'|ForEach-Object Id);if(-not $items.Count){throw 'Kein fehlendes Paket mit bekannter WinGet-ID.'};& $write @{format='tgf-apps-v1';packages=$items} 'Fehlende-Apps.json'}catch{$ui.Status.Text=$_.Exception.Message}}.GetNewClosure())
  $ui.ExportProfile.Add_Click({try{if(-not $state.Profile){throw 'Zuerst ein TGF-Profil öffnen.'};$safe=@(Get-TGFMigrationProfileAssessment $state.Profile $tweakCatalog|Where-Object Status -eq 'Portabel'|ForEach-Object Id);if(-not $safe.Count){throw 'Keine portablen Tweaks erkannt.'};& $write @{formatVersion=2;name=($state.Profile.name+' portabel');tweaks=$safe} 'TGF-Profil-portabel.json'}catch{$ui.Status.Text=$_.Exception.Message}}.GetNewClosure())
- $null=$w.ShowDialog()
+ $null=$(if('TgfToolHost' -as [type]){[TgfToolHost]::Show($w)}else{$w.ShowDialog()})
 }

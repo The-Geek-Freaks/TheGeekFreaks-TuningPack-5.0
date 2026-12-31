@@ -49,5 +49,5 @@ function Show-TGFPowerExtras {
  }.GetNewClosure())
  if($SelfTest){try{$ui.Option.SelectedIndex=0; $ui.Option.SelectedIndex=3; if ($ui.Target.Items.Count -ne 2){throw "Zielauswahl fehlt"};if($ui.Option.Items.Count -ne 6 -or $ui.Apply.IsEnabled -or $ui.Undo.IsEnabled){throw 'Initialzustand fehlerhaft'};return @{Success=$true}}finally{$w.Close()}}
  $ui.Option.SelectedIndex=0
- $null=$w.ShowDialog()
+ $null=$(if('TgfToolHost' -as [type]){[TgfToolHost]::Show($w)}else{$w.ShowDialog()})
 }

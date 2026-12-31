@@ -232,7 +232,13 @@ public static class TgfLanguage
         foreach(PresentationSource source in PresentationSource.CurrentSources){
             if(!source.CheckAccess() || source.IsDisposed)continue;
             var root=source.RootVisual as FrameworkElement;
-            if(root==null || !root.IsVisible || root.FindName("QuickStart")!=null)continue;
+            if(root==null || !root.IsVisible)continue;
+            if(root.FindName("QuickStart")!=null){
+                // The start window translates itself. A tool shown inside it is translated like its own window was.
+                var host=root.FindName("ToolHost") as FrameworkElement;
+                if(host!=null && host.IsVisible)Visit(host);
+                continue;
+            }
             Visit(root);
         }
     }

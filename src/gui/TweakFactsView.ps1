@@ -104,5 +104,5 @@ function Show-TGFTweakFacts {
   catch{$ui.Status.Text=$_.Exception.Message}
  }.GetNewClosure())
  $ui.Evidence.Add_Click({$d=[Microsoft.Win32.OpenFileDialog]::new();$d.Filter='VM-Nachweis (*.json)|*.json';if($d.ShowDialog($w)){try{$file=Get-Item -LiteralPath $d.FileName;if($file.Length -gt 1MB){throw 'Datei zu groß.'};. $core;$proof=Import-TGFTweakEvidence -Json ([IO.File]::ReadAllText($file.FullName)) -KnownIds @($state.Catalog|ForEach-Object Id);$state.Systems+= [pscustomobject]@{Label="$($proof.Label) · extern";Data=$proof};$ui.SystemA.ItemsSource=$null;$ui.SystemB.ItemsSource=$null;$ui.SystemA.ItemsSource=$state.Systems;$ui.SystemB.ItemsSource=$state.Systems;$ui.SystemA.SelectedIndex=$state.Systems.Count-1;if($state.Systems.Count -gt 1){$ui.SystemB.SelectedIndex=0};$ui.Status.Text='Externer Nachweis geladen. Herkunft nicht authentifiziert.';& $filter}catch{$ui.Status.Text=$_.Exception.Message}}}.GetNewClosure())
- $w.Add_Closed({$timer.Stop();if($state.Worker){$state.Worker.Stop();$state.Worker.Dispose()}}.GetNewClosure());$null=$w.ShowDialog()
+ $w.Add_Closed({$timer.Stop();if($state.Worker){$state.Worker.Stop();$state.Worker.Dispose()}}.GetNewClosure());$null=$(if('TgfToolHost' -as [type]){[TgfToolHost]::Show($w)}else{$w.ShowDialog()})
 }

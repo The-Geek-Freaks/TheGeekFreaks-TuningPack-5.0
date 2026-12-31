@@ -266,5 +266,5 @@ function Show-TGFBenchmarkView {
         } finally { $benchWindow.Close() }
     }
     Update-TGFHistory
-    $null=$benchWindow.ShowDialog()
+    $null=$(if('TgfToolHost' -as [type]){[TgfToolHost]::Show($benchWindow)}else{$benchWindow.ShowDialog()})
 }

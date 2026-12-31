@@ -424,5 +424,5 @@ function Show-TGFGuidedSetup {
             return @{Success=$true}
         }finally{$w.Close()}
     }
-    $null=$w.ShowDialog()
+    $null=$(if('TgfToolHost' -as [type]){[TgfToolHost]::Show($w)}else{$w.ShowDialog()})
 }

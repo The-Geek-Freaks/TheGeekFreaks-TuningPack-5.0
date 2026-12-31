@@ -366,5 +366,5 @@ function Show-TGFOnlineHub {
    return @{Success=$true;Kinds=4}
   }finally{$timer.Stop();$w.Close()}
  }
- $null=$w.ShowDialog()
+ $null=$(if('TgfToolHost' -as [type]){[TgfToolHost]::Show($w)}else{$w.ShowDialog()})
 }

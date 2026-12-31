@@ -52,5 +52,5 @@ function Show-TGFRenderView {
     $window.Add_Closing({ if ($state.Worker) { $state.Cancel.CancelRequested=$true } }.GetNewClosure())
     $window.Add_Closed({ if ($state.Worker) { $timer.Stop(); $state.Worker.Stop(); $state.Worker.Dispose(); $state.Worker=$null } }.GetNewClosure())
     if ($SelfTest) { if($mode.Items.Count -ne 2 -or $mode.SelectedItem.Tag -ne 'Hardware'){throw 'Render-Auswahl unvollständig'}; $window.ShowActivated=$false; $window.Opacity=0; $window.ShowInTaskbar=$false; $window.Show(); $window.Close(); return @{Success=$true} }
-    [void]$window.ShowDialog()
+    [void]$(if('TgfToolHost' -as [type]){[TgfToolHost]::Show($window)}else{$window.ShowDialog()})
 }

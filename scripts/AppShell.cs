@@ -106,9 +106,9 @@ internal sealed partial class AppShell
         Find<Button>("Language").Content=TgfLanguage.English?"EN / DE":"DE / EN";
         Find<Button>("Pro").Content=L("Profi-Modus","Pro mode");
         Find<Button>("Pro").ToolTip=L("Klassisches Dashboard mit Administratorrechten öffnen","Open classic dashboard with administrator rights");
-        Find<Button>("Configurator").ToolTip=L("Offline-Konfigurator öffnen","Open offline configurator");
+        Find<Button>("Settings").ToolTip=L("Einstellungen","Settings");
         Find<Button>("Guide").ToolTip=L("Anleitung öffnen","Open guide");
-        AutomationProperties.SetName(Find<Button>("Configurator"),L("Konfigurator","Configurator"));
+        AutomationProperties.SetName(Find<Button>("Settings"),L("Einstellungen","Settings"));
         AutomationProperties.SetName(Find<Button>("Guide"),L("Hilfe","Help"));
         AutomationProperties.SetName(search,L("Werkzeuge durchsuchen","Search tools"));
         Find<TextBlock>("SearchHint").Text=L("Werkzeug suchen","Search tools");
@@ -174,6 +174,7 @@ internal sealed partial class AppShell
         search=Find<TextBox>("Search");
         InitMonitor();
         ReadFavorites();
+        InitHost();
         Find<Button>("QuickStart").Click+=delegate { Open(tools.First(t=>t.id=="Guided")); };
         Find<Button>("Favorites").Click+=delegate { current=Favorites; search.Clear(); Draw(); };
         Find<CheckBox>("NoAdmin").Checked+=delegate { Draw(); };
@@ -186,6 +187,11 @@ internal sealed partial class AppShell
         };
         search.TextChanged+=delegate { Draw(); };
         home.PreviewKeyDown+=delegate(object sender,KeyEventArgs e) {
+            // The shortcuts of the overview rest while a tool or the settings fill the window.
+            if(Top!=null || settingsPage!=null || singleTool) {
+                if(e.Key==Key.System && e.SystemKey==Key.Left && Keyboard.Modifiers==ModifierKeys.Alt) { e.Handled=true; GoBack(); }
+                return;
+            }
             if(e.Key==Key.F && Keyboard.Modifiers==ModifierKeys.Control) { search.Focus(); search.SelectAll(); e.Handled=true; }
             if(e.Key==Key.Enter && search.IsKeyboardFocused && visible.Count==1) { e.Handled=true; Open(visible[0]); }
             if(e.Key==Key.Escape && search.Text.Length>0) { search.Clear(); e.Handled=true; }
@@ -220,18 +226,7 @@ internal sealed partial class AppShell
         Find<Button>("Language").Click+=delegate { try { TgfLanguage.Select(TgfLanguage.English?"de":"en"); UpdateLanguage(); } catch(Exception ex) { ShowError(ex); } };
         UpdateLanguage();
         Find<Button>("Check").Click+=delegate { Open(tools.First(t=>t.id=="Check")); };
-        Find<Button>("Configurator").Click+=delegate {
-            try {
-                string builder=Path.Combine(root,"config-builder.html");
-                if(!File.Exists(builder) || (File.GetAttributes(builder)&FileAttributes.ReparsePoint)!=0)
-                    throw new InvalidDataException(L("Lokaler Konfigurator fehlt.","Local configurator is missing."));
-                Process.Start(new ProcessStartInfo(builder){UseShellExecute=true});
-            } catch(Exception ex){ShowError(ex);}
-        };
-        Find<Button>("Guide").Click+=delegate {
-            try { Process.Start(new ProcessStartInfo(Path.Combine(Environment.SystemDirectory,"notepad.exe"),"\"" + Path.Combine(root,"README.md")+"\"") { UseShellExecute=false }); }
-            catch(Exception e) { ShowError(e); }
-        };
+        Find<Button>("Guide").Click+=delegate { OpenGuide(); };
         var key=@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows NT\CurrentVersion";
         string build=Convert.ToString(Registry.GetValue(key,"CurrentBuildNumber",""));
         int n;
@@ -376,6 +371,7 @@ internal sealed partial class AppShell
     {
         var message=L("Fehler: ","Error: ")+ex.Message;
         Find<TextBlock>("Status").Text=message;
+        if(testing) { lastError=message; Console.Error.WriteLine(message); return; }
         MessageBox.Show(home,message,"TGF Tuning Pack 5.0",MessageBoxButton.OK,MessageBoxImage.Warning);
     }
 
@@ -401,30 +397,32 @@ internal sealed partial class AppShell
 
     void Open(ToolDescriptor tool,bool elevate=false)
     {
-        if(busy) return;
+        if(busy || waitingChild) return;
         busy=true;
         Find<TextBlock>("Status").Text=TgfLanguage.Text(tool.title)+L(" wird geöffnet…"," is opening…");
         try {
-            if(tool.admin || elevate) {
-                string args=tool.id=="Classic" ? "-Mode GUI -Language "+TgfLanguage.Code : "-Tool "+tool.id;
-                var info=new ProcessStartInfo(Path.Combine(root,"TGF5.exe"),args) {
-                    WorkingDirectory=root, UseShellExecute=true, Verb="runas", WindowStyle=ProcessWindowStyle.Hidden };
-                using (var child=Process.Start(info)) { if(child==null) throw new InvalidOperationException(L("Start abgebrochen","Launch canceled")); }
-            } else InvokeModule(tool,false);
-            Find<TextBlock>("Status").Text=L("Bereit","Ready");
+            // An already elevated start window runs every tool itself; otherwise elevated tools get their own process.
+            if(tool.id=="Classic" || ((tool.admin || elevate) && !IsElevated())) StartElevated(tool);
+            else {
+                InvokeModule(tool,false);
+                Find<TextBlock>("Status").Text=L("Bereit","Ready");
+            }
         } catch(Exception ex) { ShowError(ex); }
         finally { busy=false; }
     }
 
-    internal static int OpenById(string root,string id,string planPath=null)
+    internal static int OpenById(string root,string id,string planPath=null,string at=null)
     {
         var shell=new AppShell(root);
         var tool=shell.tools.FirstOrDefault(t=>t.id.Equals(id,StringComparison.OrdinalIgnoreCase));
         if(tool==null) throw new ArgumentException("Unbekanntes Werkzeug");
-        if(tool.id=="Classic" || (tool.admin && !new System.Security.Principal.WindowsPrincipal(
-            System.Security.Principal.WindowsIdentity.GetCurrent()).IsInRole(System.Security.Principal.WindowsBuiltInRole.Administrator)))
+        if(tool.id=="Classic" || (tool.admin && !IsElevated()))
             shell.Open(tool);
-        else shell.InvokeModule(tool,false,planPath);
+        else {
+            // Started by the start window for an elevated tool: show the same frame at the same place.
+            if(at!=null && shell.embedTools) shell.ShowSingle(tool,at);
+            shell.InvokeModule(tool,false,planPath);
+        }
         shell.home.Close();
         return 0;
     }
@@ -435,6 +433,13 @@ internal sealed partial class AppShell
         var shell=new AppShell(root);
         if (!check) { shell.home.ShowDialog(); return 0; }
         if(!File.Exists(Path.Combine(root,"config-builder.html"))) throw new InvalidDataException("Konfigurator fehlt.");
+        // The gear opens the settings inside the window. No tool is embedded while the window is not shown.
+        if(shell.CanHost(new Window { Content=new Grid(), Background=Color("#131218") })) throw new InvalidOperationException("Einbettung ohne sichtbares Hauptfenster");
+        shell.Find<Button>("Settings").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        if(shell.settingsPage==null || shell.Find<ContentControl>("ToolHost").Content!=shell.settingsPage ||
+           shell.Find<ScrollViewer>("Scroller").Visibility==Visibility.Visible || shell.Find<Button>("Pro").IsEnabled) throw new InvalidOperationException("Einstellungen nicht im Hauptfenster");
+        shell.Find<Button>("ToolBack").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        if(shell.settingsPage!=null || shell.Find<ScrollViewer>("Scroller").Visibility!=Visibility.Visible || !shell.Find<Button>("Pro").IsEnabled) throw new InvalidOperationException("Rückweg aus den Einstellungen");
         shell.CheckMonitor();
         shell.CheckPalette();
         shell.favorites.Clear();

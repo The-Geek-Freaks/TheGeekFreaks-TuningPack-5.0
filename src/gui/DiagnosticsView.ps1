@@ -93,5 +93,5 @@ return @{Rows=$rows;Dpc=$dpc}
     $ui.Ping.Add_Click({ $target=$ui.Target.Text.Trim(); if (-not $target) { $ui.NetworkResult.Text='Bitte zuerst einen Hostnamen oder eine IP-Adresse eingeben.'; return }; & $start 'Network' $target ([int]$ui['Count'].SelectedItem.Content) }.GetNewClosure())
     $window.Add_Closed({ $state.Cancel.CancelRequested=$true; $timer.Stop(); if ($state.PowerShell) { $state.PowerShell.Stop(); $state.PowerShell.Dispose() } }.GetNewClosure())
     $window.Add_ContentRendered({ & $start 'Scan' '' 0 }.GetNewClosure())
-    $null=$window.ShowDialog()
+    $null=$(if('TgfToolHost' -as [type]){[TgfToolHost]::Show($window)}else{$window.ShowDialog()})
 }

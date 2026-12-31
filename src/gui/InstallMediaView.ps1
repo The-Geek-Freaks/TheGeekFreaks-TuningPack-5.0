@@ -69,5 +69,5 @@ function Show-TGFInstallMedia {
  $ui.BrowseBundle.Add_Click({$d=[Microsoft.Win32.OpenFileDialog]::new();$d.Filter='TGF-Release (*.zip)|*.zip';if($d.ShowDialog($w)){$ui.Bundle.Text=$d.FileName}}.GetNewClosure())
  $ui.BrowseDrivers.Add_Click({Add-Type -AssemblyName System.Windows.Forms;$d=New-Object Windows.Forms.FolderBrowserDialog;try{if($d.ShowDialog() -eq 'OK'){$ui.Drivers.Text=$d.SelectedPath}}finally{$d.Dispose()}}.GetNewClosure())
  $w.Add_Closing({param($sender,$eventArgs)if($state.Worker){$eventArgs.Cancel=$true;$state.Sync.CancelRequested=$true;$ui.Status.Text='Laufenden Schritt abschließen lassen.'}}.GetNewClosure())
- $null=$w.ShowDialog()
+ $null=$(if('TgfToolHost' -as [type]){[TgfToolHost]::Show($w)}else{$w.ShowDialog()})
 }

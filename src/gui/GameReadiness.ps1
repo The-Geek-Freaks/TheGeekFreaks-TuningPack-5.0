@@ -55,5 +55,5 @@ function Show-TGFGameReadiness {
     $ui.Items.Add_SelectionChanged({$row=$ui.Items.SelectedItem; if($row){$ui.Details.Text="$($row.Title)`n$($row.Value)`n`n$($row.Detail)"}}.GetNewClosure())
     $ui.Refresh.Add_Click({& $start}.GetNewClosure())
     $window.Add_Closed({$timer.Stop();if($state.PowerShell){$state.PowerShell.Stop();$state.PowerShell.Dispose()}}.GetNewClosure())
-    $null=$window.ShowDialog()
+    $null=$(if('TgfToolHost' -as [type]){[TgfToolHost]::Show($window)}else{$window.ShowDialog()})
 }

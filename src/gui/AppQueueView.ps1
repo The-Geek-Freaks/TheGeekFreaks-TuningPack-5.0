@@ -345,5 +345,5 @@ function Show-TGFAppQueue {
  if($state.Selection.Count -ne 1 -or -not $state.Selection.ContainsKey('7zip.7zip') -or $ui.Action.SelectedIndex -ne 1){throw 'Update-Auswahl fehlgeschlagen'}
  return @{Success=$true}}finally{$w.Close()}}
  & $refresh
- $null=$w.ShowDialog()
+ $null=$(if('TgfToolHost' -as [type]){[TgfToolHost]::Show($w)}else{$w.ShowDialog()})
 }

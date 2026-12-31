@@ -48,8 +48,15 @@ jobs:
       - name: Run isolated regression tests
         run: |
           $ErrorActionPreference = 'Stop'
-          foreach ($test in @('tests/AdapterRepair.Tests.ps1','tests/ParityAppx.Tests.ps1')) {
-            & powershell.exe -NoProfile -NonInteractive -File $test
+          foreach ($test in @(
+            'tests/AdapterRepair.Tests.ps1',
+            'tests/ParityAppx.Tests.ps1',
+            'tests/DnsApply.Tests.ps1',
+            'tests/DnsBenchmark.Tests.ps1',
+            'tests/DnsHttps.Tests.ps1',
+            'tests/Gui.Markup.ps1'
+          )) {
+            & powershell.exe -NoProfile -NonInteractive -STA -File $test
             if ($LASTEXITCODE -ne 0) { throw "Test failed: $test" }
           }
       - name: Build portable and verify exact packaged outputs

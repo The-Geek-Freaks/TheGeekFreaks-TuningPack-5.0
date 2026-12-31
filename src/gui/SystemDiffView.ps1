@@ -81,5 +81,5 @@ function Show-TGFSystemDiff {
  $w.Add_Closed({$timer.Stop();if($state.Worker){$state.Worker.Stop();$state.Worker.Dispose();$state.Worker=$null}}.GetNewClosure())
  if($SelfTest){try {if($ui.SaveA.IsEnabled -or $ui.SaveB.IsEnabled -or $ui.Cancel.IsEnabled){throw 'Initialzustand falsch'};return @{Success=$true}}finally{$w.Close()}}
  & $refresh
- $null=$w.ShowDialog()
+ $null=$(if('TgfToolHost' -as [type]){[TgfToolHost]::Show($w)}else{$w.ShowDialog()})
 }

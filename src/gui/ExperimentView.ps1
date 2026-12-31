@@ -116,5 +116,5 @@ function Show-TGFExperimentView {
         catch { $ui.Status.Text="Rücknahme fehlgeschlagen: $_" }
         Refresh-Experiment
     })
-    $null=$w.ShowDialog()
+    $null=$(if('TgfToolHost' -as [type]){[TgfToolHost]::Show($w)}else{$w.ShowDialog()})
 }

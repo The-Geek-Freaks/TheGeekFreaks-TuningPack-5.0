@@ -92,5 +92,5 @@ function Show-TGFFrameView {
     $ui.Graph.Add_SizeChanged({ & $render }.GetNewClosure())
     $w.Add_Closed({ $timer.Stop(); if($state.Worker){$state.Worker.Stop(); $state.Worker.Dispose(); $state.Worker=$null} }.GetNewClosure())
     if($SelfTest) { try { $sample="Application,ProcessID,MsBetweenPresents`ntest.exe,1,10`ntest.exe,1,20`ntest.exe,1,40"; $r=Import-TGFFrameTimes -CsvText $sample; if(-not $r.Success){throw $r.Error}; & $showResult 'A' $r; $sampleB=$sample.Replace('test.exe,1,','test.exe,2,'); $rB=Import-TGFFrameTimes -CsvText $sampleB; & $showResult 'B' $rB; if($ui.StatsA.Text -notmatch '0,1 % Low' -or $ui.StatsB.Text -notmatch 'p99,9' -or $ui.StatsB.Text -notmatch 'Ziel 60 FPS' -or @($ui.Graph.Children | Where-Object { $_ -is [Windows.Shapes.Polyline] }).Count -ne 2 -or $ui.Compare.Text -notmatch 'B − A' -or $ui.Compare.Text -notmatch 'Kurze Aufnahme') {throw 'FrameView self-test failed'}; return @{ Success=$true; FrameCount=$r.FrameCount; GraphItems=$ui.Graph.Children.Count; Compare=$true } } finally { $timer.Stop(); $w.Close() } }
-    [void]$w.ShowDialog()
+    [void]$(if('TgfToolHost' -as [type]){[TgfToolHost]::Show($w)}else{$w.ShowDialog()})
 }

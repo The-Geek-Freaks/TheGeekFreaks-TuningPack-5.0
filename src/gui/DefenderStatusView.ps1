@@ -23,5 +23,5 @@ function Show-TGFDefenderStatus {
  }else{if(!$r.Processes.Count){$ui.LoadText.Text=$t.NoProcess}else{$ui.LoadText.Text=(@($r.Processes|ForEach-Object {"$($_.Name) (PID $($_.Id)): $($_.CpuPercent)% CPU, $($_.WorkingSetMiB) MiB"}) -join "`n") + ("`n{0:N1} s" -f $r.Seconds)}};$ui.Footer.Text=$t.Done
  }catch{$ui.Footer.Text=$t.Error+': '+$_.Exception.Message}finally{$state.Worker.Dispose();$state.Worker=$null;$ui.Check.IsEnabled=$true;$ui.Measure.IsEnabled=$true}}.GetNewClosure())
  $w.Add_Closed({$timer.Stop();if($state.Worker){$state.Worker.Stop();$state.Worker.Dispose();$state.Worker=$null}}.GetNewClosure())
- $null=$w.ShowDialog()
+ $null=$(if('TgfToolHost' -as [type]){[TgfToolHost]::Show($w)}else{$w.ShowDialog()})
 }

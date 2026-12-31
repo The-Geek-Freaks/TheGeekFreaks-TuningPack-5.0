@@ -122,5 +122,5 @@ function Show-TGFWindowsFeatures {
   $valid=$valid -and !$state.Worker -and !$ui.Apply.IsEnabled -and $ui.Status.Text -ceq (& $translate 'Funktionen auswählen.')
   return @{Success=$valid}
  }finally{$w.Close()}}
- $null=$w.ShowDialog()
+ $null=$(if('TgfToolHost' -as [type]){[TgfToolHost]::Show($w)}else{$w.ShowDialog()})
 }

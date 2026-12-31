@@ -37,5 +37,5 @@ function Show-TGFSystemPanels {
   try{. $core;$result=Open-TGFSystemPanel -Id $item.Id -Confirmed;$ui.Status.Text=$result.Message}catch{$ui.Status.Text=$_.Exception.Message}
  }.GetNewClosure())
  $ui.Category.SelectedIndex=0
- $null=$w.ShowDialog()
+ $null=$(if('TgfToolHost' -as [type]){[TgfToolHost]::Show($w)}else{$w.ShowDialog()})
 }

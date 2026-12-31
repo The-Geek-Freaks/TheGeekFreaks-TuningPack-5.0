@@ -99,7 +99,7 @@
                 </StackPanel>
                 <Button x:Name="Pro" Padding="13,8" Margin="17,0,0,0" FontSize="12" FontWeight="Bold" VerticalAlignment="Center" Background="#6B35FF" ToolTip="Klassisches Dashboard mit Administratorrechten öffnen" Content="Profi-Modus"/>
                 <Button x:Name="Language" DockPanel.Dock="Right" Content="DE / EN" Padding="8,7" Margin="4,0" ToolTip="Sprache wechseln / Change language" AutomationProperties.Name="Sprache wechseln / Change language"/>
-                <Button x:Name="Configurator" DockPanel.Dock="Right" FontFamily="Segoe MDL2 Assets" FontSize="19" Width="40" Height="40" Padding="0" HorizontalContentAlignment="Center" Background="{StaticResource Purple}" AutomationProperties.Name="Konfigurator" ToolTip="Offline-Konfigurator öffnen" Content="&#xE713;"/>
+                <Button x:Name="Settings" DockPanel.Dock="Right" FontFamily="Segoe MDL2 Assets" FontSize="19" Width="40" Height="40" Padding="0" HorizontalContentAlignment="Center" Background="{StaticResource Purple}" AutomationProperties.Name="Einstellungen" ToolTip="Einstellungen" Content="&#xE713;"/>
                 <Button x:Name="Guide" DockPanel.Dock="Right" FontFamily="Segoe MDL2 Assets" FontSize="19" Width="40" Height="40" Margin="8,0" Padding="0" HorizontalContentAlignment="Center" Background="{StaticResource Purple}" AutomationProperties.Name="Hilfe" ToolTip="Anleitung öffnen" Content="&#xE897;"/>
                 <Border x:Name="SearchBox" HorizontalAlignment="Right" VerticalAlignment="Center" Background="#111114" CornerRadius="11" BorderThickness="1" Width="304">
                     <Border.Style><Style TargetType="Border">
@@ -118,7 +118,7 @@
             </DockPanel>
         </Border>
         <Image x:Name="Backdrop" Grid.Row="1" Grid.RowSpan="2" IsHitTestVisible="False" Opacity=".12" Stretch="UniformToFill" RenderOptions.BitmapScalingMode="HighQuality"/>
-        <DockPanel Grid.Row="1" Margin="28,12,28,12">
+        <DockPanel x:Name="NavRow" Grid.Row="1" Margin="28,12,28,12">
             <Button x:Name="Favorites" DockPanel.Dock="Right" Padding="10,7" Margin="5,0,0,0" FontSize="13" VerticalAlignment="Center" ToolTip="Favoriten anzeigen · Strg+D am Werkzeug zum Hinzufügen oder Entfernen"/>
             <WrapPanel x:Name="Nav" VerticalAlignment="Center"/>
         </DockPanel>
@@ -191,6 +191,17 @@
                 <StackPanel x:Name="Cards"/>
             </StackPanel>
         </ScrollViewer>
+        <!-- A tool or the settings take the place of navigation and tiles. AppShell fills ToolHost. -->
+        <Grid x:Name="ToolPanel" Grid.Row="1" Grid.RowSpan="2" Visibility="Collapsed">
+            <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+            <Border Background="#E817161B" BorderBrush="#34313F" BorderThickness="0,0,0,1" Padding="28,8">
+                <DockPanel>
+                    <Button x:Name="ToolBack" Padding="13,7" FontSize="13" VerticalAlignment="Center" Background="#302548" Content="←   Übersicht"/>
+                    <TextBlock x:Name="ToolTitle" Margin="16,0,0,0" FontSize="17" FontWeight="Bold" Foreground="#DBCAFF" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                </DockPanel>
+            </Border>
+            <ContentControl x:Name="ToolHost" Grid.Row="1" Focusable="False" IsTabStop="False"/>
+        </Grid>
         <Border Grid.Row="3" Padding="28,9" Background="#17161B" BorderBrush="#34343B" BorderThickness="0,1,0,0">
             <DockPanel>
                 <Border DockPanel.Dock="Right" Background="#173328" Padding="9,4" CornerRadius="6">

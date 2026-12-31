@@ -35,5 +35,5 @@ function Show-TGFPointerSettings {
     }
     if($SelfTest){try{if($items.Count -ne 8){throw 'Einstellungen fehlen'};$ui.Value.Minimum=0;$ui.Value.Maximum=31;$ui.Value.Value=12;if($ui.Number.Text -ne 'Neuer Wert: 12'){throw 'Schieberegler funktioniert nicht'};return @{Success=$true;Count=$items.Count}}finally{$window.Close()}}
     $ui.Items.SelectedIndex=0
-    $null=$window.ShowDialog()
+    $null=$(if('TgfToolHost' -as [type]){[TgfToolHost]::Show($window)}else{$window.ShowDialog()})
 }

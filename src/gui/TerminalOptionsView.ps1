@@ -103,5 +103,5 @@ function Show-TGFTerminalOptions {
     if($ui.Change.IsEnabled -or $state.Token){throw 'Alte Auswahl weiterhin aktiv.'}
     return @{Success=$true}
  }finally{$w.Close()}}
- $null=$w.ShowDialog()
+ $null=$(if('TgfToolHost' -as [type]){[TgfToolHost]::Show($w)}else{$w.ShowDialog()})
 }

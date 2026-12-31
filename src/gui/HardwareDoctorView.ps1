@@ -56,5 +56,5 @@ function Show-TGFHardwareDoctor {
     $ui.Refresh.Add_Click({& $start}.GetNewClosure())
     $window.Add_ContentRendered({& $start}.GetNewClosure())
     $window.Add_Closed({$timer.Stop();if($state.PowerShell){$state.PowerShell.Stop();$state.PowerShell.Dispose()}}.GetNewClosure())
-    $null=$window.ShowDialog()
+    $null=$(if('TgfToolHost' -as [type]){[TgfToolHost]::Show($window)}else{$window.ShowDialog()})
 }

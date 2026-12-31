@@ -39,7 +39,7 @@
 
 **27 profiles · 31 DNS provider profiles · 25 adapter profiles**
 
-The Windows catalog has 1,694 IDs. Several can refer to the same setting. **Get started** explains recommendations, while the search in **Pro mode** takes you straight to individual tools.
+The Windows catalog has 1,694 IDs. Several can refer to the same setting. **Get started** explains recommendations, while the search in **Pro mode** takes you straight to individual tools. Tools open inside the main window; **← Overview** returns. The gear holds language and window settings.
 
 ![TGF Tuning Pack 5.0 dashboard and tools](docs/dashboard-5-en.png)
 
@@ -126,6 +126,8 @@ TGF indicates when the driver already matches a selected profile. In the example
 ![DNS test in a Windows VM showing primary and secondary servers, median and p95](docs/dns-5.png)
 
 The median describes typical waiting time. For a provider comparison, the slower p95 of the two servers matters too; providers with missing results are excluded. The test measures name resolution. The network path to a game server determines game latency.
+
+After each measurement TGF lists the three fastest providers whose primary and secondary servers answered completely, with median, p95 and filtering purpose. If all three filter, the fastest unfiltered provider is shown next to them. One click shows the adapter, the current and the new servers and applies the provider after your confirmation and the Windows prompt. TGF saves the current setting first, reads the new one back and tests name resolution. If no test name resolves, the previous setting is active again at once. **Restore previous DNS** returns to the starting point even after several changes. If someone else changed the DNS servers in the meantime, the saved setting stays untouched.
 
 </details>
 
