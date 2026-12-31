@@ -230,7 +230,7 @@ if($elevated){
         if($undo){$r=Restore-TGFDnsProviderServers;return [pscustomobject]@{ExitCode=$(if($r.NoRecord){5}else{0});Message=$r.Message}}
         $r=Set-TGFDnsProviderServers -ProviderKey $key -PreviewId $previewId
         return [pscustomobject]@{ExitCode=$(if($r.Success){0}elseif($r.RolledBack){3}else{4});Message=$r.Message}
-    }catch{return [pscustomobject]@{ExitCode=$(if($_.Exception.Data['TgfRestoreFailed']){6}else{4});Message=$_.Exception.Message}}
+    }catch{return [pscustomobject]@{ExitCode=$(if($_.Exception.Data['TgfRestoreFailed']){6}elseif($_.Exception.Data['TgfDrift']){7}else{4});Message=$_.Exception.Message}}
 }
 $process=Start-Process -FilePath $exe -ArgumentList $arguments -Verb RunAs -WindowStyle Hidden -PassThru -Wait
 [pscustomobject]@{ExitCode=[int]$process.ExitCode;Message=$null}
@@ -254,9 +254,10 @@ $process=Start-Process -FilePath $exe -ArgumentList $arguments -Verb RunAs -Wind
                 3 { if($en){"$name did not resolve any test name on this connection. The previous setting is active again."}else{"$name hat auf diesem Anschluss keinen Testnamen aufgelöst. Die vorherige Einstellung ist wieder aktiv."} }
                 5 { if($en){'No saved DNS setting was found. Nothing was changed.'}else{'Keine gesicherte DNS-Einstellung gefunden. Es wurde nichts geändert.'} }
                 6 { if($en){'The change failed and the previous setting could not be restored completely. Please check the DNS servers of the adapter in Windows settings.'}else{'Die Änderung ist fehlgeschlagen, und die vorherige Einstellung ließ sich nicht vollständig zurücksetzen. Bitte die DNS-Server des Adapters in den Windows-Einstellungen prüfen.'} }
+                7 { if($en){'The adapter or DNS settings changed after the preview. Nothing was changed. Review the current settings and try again.'}else{'Adapter oder DNS-Einstellungen haben sich seit der Vorschau geändert. TGF hat nichts übernommen. Prüfe die aktuellen Werte und versuche es erneut.'} }
                 default { if($en){"The change was not completed (code $code). The line below shows what the adapter uses now."}else{"Die Änderung wurde nicht abgeschlossen (Code $code). Die Zeile unten zeigt, was der Adapter jetzt verwendet."} }
             }
-            if ($outcome.Message -and $code -ne 0) { $ui.Headline.Text+=' '+$outcome.Message }
+            if ($outcome.Message -and $code -notin 0,7) { $ui.Headline.Text+=' '+$outcome.Message }
         }
         $ui.Hint.Text=if($en){'Run the comparison again for timings with the current setting.'}else{'Für Messwerte mit der jetzigen Einstellung den Vergleich erneut starten.'}
         & $showCurrent

@@ -77,7 +77,7 @@ internal static class Launcher
             TgfLanguage.Attach();
             if (args.Length == 0 || (args.Length == 1 && args[0].Equals("-SelfTest", StringComparison.OrdinalIgnoreCase)))
                 return AppShell.Run(root, args.Length > 0);
-            // Opens every non-elevated tool inside the start window and closes it again. For test machines.
+            // On test machines, probe embedded tools. Include admin tools when already elevated.
             if(args.Length==1 && args[0].Equals("-HostTest",StringComparison.OrdinalIgnoreCase)) return AppShell.HostTest(root);
             if(args.Length==1 && (args[0].Equals("-BeginnerMode",StringComparison.OrdinalIgnoreCase) ||
                 args[0].Equals("-Guide",StringComparison.OrdinalIgnoreCase))) return AppShell.OpenById(root,"Guided");

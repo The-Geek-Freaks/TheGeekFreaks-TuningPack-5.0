@@ -420,7 +420,7 @@ internal sealed partial class AppShell
             shell.Open(tool);
         else {
             // Started by the start window for an elevated tool: show the same frame at the same place.
-            if(at!=null && shell.embedTools) shell.ShowSingle(tool,at);
+            if(at!=null && shell.embedTools && !SystemParameters.HighContrast) shell.ShowSingle(tool,at);
             shell.InvokeModule(tool,false,planPath);
         }
         shell.home.Close();

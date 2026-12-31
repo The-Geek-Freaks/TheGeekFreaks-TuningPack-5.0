@@ -74,12 +74,12 @@ try {
     $savedGuid=$script:guid
     $script:guid='{99999999-2222-3333-4444-555555555555}'
     $blocked=$false
-    try { $null=Set-TGFDnsProviderServers -ProviderKey Cloudflare -PreviewId $preview.PreviewId } catch { $blocked=$true }
+    try { $null=Set-TGFDnsProviderServers -ProviderKey Cloudflare -PreviewId $preview.PreviewId } catch { $blocked=$_.Exception.Data['TgfDrift'] -eq $true }
     Assert-That ($blocked -and -not $script:writes.Count -and -not (Test-Path (Get-TGFDnsApplyRecordPath))) 'Applied to another adapter'
     $script:guid=$savedGuid
     $script:route6=$false
     $blocked=$false
-    try { $null=Set-TGFDnsProviderServers -ProviderKey Cloudflare -PreviewId $preview.PreviewId } catch { $blocked=$true }
+    try { $null=Set-TGFDnsProviderServers -ProviderKey Cloudflare -PreviewId $preview.PreviewId } catch { $blocked=$_.Exception.Data['TgfDrift'] -eq $true }
     Assert-That ($blocked -and -not $script:writes.Count) 'Accepted changed address families'
     $script:route6=$true
     $file=Get-TGFDnsApplyRecordPath

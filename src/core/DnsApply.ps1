@@ -199,7 +199,9 @@ function Set-TGFDnsProviderServers {
             [pscustomobject]@{ Family=$entry.Family; BeforeSource=$entry.StartSource; BeforeServers=$entry.StartServers; AppliedServers=$entry.AppliedServers }
         })
         if ($PreviewId -ine (Get-TGFDnsPreviewId $guid $plan.Key $current)) {
-            throw 'Die DNS-Vorschau ist veraltet. Bitte Adapter und Adressen erneut prüfen.'
+            $drift = [InvalidOperationException]::new('Die DNS-Vorschau ist veraltet. Bitte Adapter und Adressen erneut prüfen.')
+            $drift.Data['TgfDrift'] = $true
+            throw $drift
         }
     }
     # A family the earlier provider set and the new one does not cover goes back to its saved state.

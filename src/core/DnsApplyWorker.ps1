@@ -1,7 +1,7 @@
 ﻿#Requires -Version 5.1
 # Elevated one-shot for the DNS window. TGF5.exe checks the arguments and starts this file hidden.
 # Exit codes: 0 done · 2 invalid call · 3 names did not resolve, previous setting active again · 4 failed, nothing kept
-#             5 no saved setting · 6 failed and the previous setting could not be restored completely
+#             5 no saved setting · 6 incomplete restore · 7 stale preview, nothing changed
 param([string]$Provider, [string]$PreviewId, [switch]$Undo)
 $ErrorActionPreference = 'Stop'
 try {
@@ -21,5 +21,6 @@ try {
 } catch {
     [Console]::Error.WriteLine($_.Exception.Message)
     if ($_.Exception.Data -and $_.Exception.Data['TgfRestoreFailed']) { exit 6 }
+    if ($_.Exception.Data -and $_.Exception.Data['TgfDrift']) { exit 7 }
     exit 4
 }

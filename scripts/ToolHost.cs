@@ -419,13 +419,13 @@ internal sealed partial class AppShell
     // same place; this window steps aside once the other one is up and returns when that process ends.
     void StartElevated(ToolDescriptor tool)
     {
-        bool inPlace=embedTools && tool.id!="Classic" && !singleTool && home.IsVisible && home.WindowState!=WindowState.Minimized;
+        bool inPlace=embedTools && tool.id!="Classic" && !singleTool && !SystemParameters.HighContrast && home.IsVisible && home.WindowState!=WindowState.Minimized;
         string args=tool.id=="Classic" ? "-Mode GUI -Language "+TgfLanguage.Code : "-Tool "+tool.id+(inPlace ? " -At "+Bounds() : "");
         var info=new ProcessStartInfo(Path.Combine(root,"TGF5.exe"),args) {
             WorkingDirectory=root, UseShellExecute=true, Verb="runas", WindowStyle=ProcessWindowStyle.Hidden };
         var child=Process.Start(info);
         if(child==null)throw new InvalidOperationException(L("Start abgebrochen","Launch canceled"));
-        if(!inPlace) { child.Dispose(); return; }
+        if(!inPlace) { child.Dispose(); Find<TextBlock>("Status").Text=L("Bereit","Ready"); return; }
         waitingChild=true;
         IntPtr shellHandle=new WindowInteropHelper(home).Handle;
         var timer=new DispatcherTimer { Interval=TimeSpan.FromMilliseconds(120) };
