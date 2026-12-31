@@ -66,9 +66,12 @@ try {
     # Unknown key, wrong case and missing elevation change nothing.
     foreach ($bad in 'Nope', 'cloudflare') { $blocked = $false; try { $null = Set-TGFDnsProviderServers -ProviderKey $bad } catch { $blocked = $true }; Assert-That ($blocked -and -not $script:writes.Count) "Provider key accepted: $bad" }
     $script:admin = $false; $blocked = $false
+    # The elevated account may own a receipt that is invisible to the interactive user.
+    Assert-That (Test-TGFDnsRestoreAvailable) 'Restore hidden when a different administrator might own the receipt'
     try { $null = Set-TGFDnsProviderServers -ProviderKey Cloudflare } catch { $blocked = $true }
     Assert-That ($blocked -and -not $script:writes.Count -and -not (Test-Path -LiteralPath (Get-TGFDnsApplyRecordPath))) 'Write without elevation'
     $script:admin = $true
+    Assert-That (-not (Test-TGFDnsRestoreAvailable)) 'Elevated session falsely offers restore without a receipt'
 
     # A change between preview and consent must not touch the new network, even without a receipt.
     $savedGuid=$script:guid
@@ -92,6 +95,7 @@ try {
 
     # Apply: record first, both families set and read back.
     $done = Set-TGFDnsProviderServers -ProviderKey Cloudflare -PreviewId $preview.PreviewId
+    Assert-That (Test-TGFDnsRestoreAvailable) 'Elevated session cannot restore its saved settings'
     Assert-That ($done.Success -and $done.Changed -and (Get-State IPv4) -eq 'Manual:1.1.1.1,1.0.0.1' -and (Get-State IPv6) -eq 'Manual:2606:4700:4700::1111,2606:4700:4700::1001') 'Provider not applied to both families'
     Assert-That ($script:probed.Count -eq 1 -and $script:probed[0] -eq '1.1.1.1') 'The check after the change did not ask the new server'
     $record = Read-TGFDnsApplyRecord

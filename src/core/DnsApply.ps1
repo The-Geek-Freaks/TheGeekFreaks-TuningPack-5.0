@@ -9,6 +9,12 @@ function Test-TGFDnsApplyAdmin {
     return $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
 }
 function Get-TGFDnsApplyRecordPath { Join-Path $env:LOCALAPPDATA 'TGF5\dns-apply.json' }
+function Test-TGFDnsRestoreAvailable {
+    # A standard user may have picked a different administrator at the Windows prompt.
+    # Only the elevated worker can check that account's saved settings.
+    if (-not (Test-TGFDnsApplyAdmin)) { return $true }
+    Test-Path -LiteralPath (Get-TGFDnsApplyRecordPath) -PathType Leaf -ErrorAction SilentlyContinue
+}
 function Get-TGFDnsApplyAdapter {
     $adapter = Get-TGFRequiredPhysicalAdapter
     if (-not $adapter -or [string]$adapter.Status -ne 'Up') { throw 'Kein aktiver physischer Standardadapter.' }

@@ -125,7 +125,7 @@ function Show-TGFDnsBenchmark {
     $busyKeys=@('Profile','Providers','Expert','Number','Transport','Record','Start','DoH','Load','Fast','Undo')
     $canRestore={
         . $applyEngine
-        Test-Path -LiteralPath (Get-TGFDnsApplyRecordPath) -PathType Leaf -ErrorAction SilentlyContinue
+        Test-TGFDnsRestoreAvailable
     }.GetNewClosure()
     $finish={
         $timer.Stop()
@@ -179,7 +179,7 @@ function Show-TGFDnsBenchmark {
         try {
             . $applyEngine
             if ($undo) {
-                $question=if($en){'Restore the DNS setting that was active before TGF changed it? Windows will ask for administrator rights.'}else{'Die DNS-Einstellung wiederherstellen, die vor der Übernahme durch TGF aktiv war? Windows fragt gleich nach Administratorrechten.'}
+                $question=if($en){'Restore the DNS settings from before the change? If Windows asks, use the same administrator account you used to apply the change.'}else{'Vorherige DNS-Einstellung wiederherstellen? Falls Windows nachfragt, wähle dasselbe Administratorkonto wie bei der Übernahme.'}
             } else {
                 $plan=Get-TGFDnsApplyPreview -ProviderKey $key
                 $previewId=$plan.PreviewId
