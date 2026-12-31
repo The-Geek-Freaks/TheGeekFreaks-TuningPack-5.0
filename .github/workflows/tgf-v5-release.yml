@@ -1,0 +1,35 @@
+name: TGF 5.0 verified release assembly
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tgf-v5-release-assembly
+  cancel-in-progress: false
+
+jobs:
+  assemble:
+    if: github.repository_id == '1144283554' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: .github
+      - name: Assemble the six original outputs and compare them with release v5.0
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -IB .github/assemble-v5.py
+      - name: Attest the verified release assembly
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: dist/*

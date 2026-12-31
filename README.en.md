@@ -24,7 +24,7 @@
 | **Linux** | [**x64**](https://github.com/The-Geek-Freaks/TheGeekFreaks-TuningPack-5.0/releases/download/v5.0/TGF-Tuning-Pack-5.0-Linux-amd64.tar.gz) · [ARM64](https://github.com/The-Geek-Freaks/TheGeekFreaks-TuningPack-5.0/releases/download/v5.0/TGF-Tuning-Pack-5.0-Linux-arm64.tar.gz) | Extract and run `./tgf5` as your desktop user. |
 | **macOS** | [**Apple Silicon**](https://github.com/The-Geek-Freaks/TheGeekFreaks-TuningPack-5.0/releases/download/v5.0/TGF-Tuning-Pack-5.0-macOS-arm64.zip) · [Intel](https://github.com/The-Geek-Freaks/TheGeekFreaks-TuningPack-5.0/releases/download/v5.0/TGF-Tuning-Pack-5.0-macOS-amd64.zip) | Extract the ZIP and open the app. |
 
-[**Release and SHA-256 checksums**](https://github.com/The-Geek-Freaks/TheGeekFreaks-TuningPack-5.0/releases/tag/v5.0) · [Download page](https://thegeekfreaks.de/tuning-pack/#tgf5-release) · [Desktop guide](desktop/README.md#english)
+[**Release and SHA-256 checksums**](https://github.com/The-Geek-Freaks/TheGeekFreaks-TuningPack-5.0/releases/tag/v5.0) · [Verify a download](docs/SignPath.md#verify-a-download) · [Download page](https://thegeekfreaks.de/tuning-pack/#tgf5-release) · [Desktop guide](desktop/README.md#english)
 
 > [!IMPORTANT]
 > The Windows build is unsigned. The Mac app is ad hoc signed and has not been notarized by Apple. Check the source and SHA-256 before launch. Back up important data first. Some actions cannot be undone.
