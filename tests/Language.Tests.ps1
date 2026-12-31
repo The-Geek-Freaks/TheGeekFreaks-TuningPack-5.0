@@ -28,6 +28,9 @@ try{
  [TgfLanguage]::Override('de')
  if([TgfLanguage]::Text('Einfach starten') -cne 'Einfach starten'){throw 'German fallback'}
  [TgfLanguage]::Override('en')
+ . (Join-Path $root 'src\gui\DnsBenchmarkView.ps1')
+ if ((ConvertTo-TGFDnsEnglish 'Vorschlag für Ungefiltert: Cloudflare') -cne 'Suggestion for Unfiltered: Cloudflare') {throw 'Partially translated DNS suggestion'}
+ if ((ConvertTo-TGFDnsEnglish 'Keine Empfehlung für Ungefiltert:') -cne 'No recommendation for Unfiltered:') {throw 'Partially translated DNS fallback'}
  foreach($file in $files){
   $map=Get-Content $file.FullName -Raw -Encoding UTF8|ConvertFrom-Json
   foreach($label in $map.PSObject.Properties){
