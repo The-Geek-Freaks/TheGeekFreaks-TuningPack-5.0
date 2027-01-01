@@ -51,6 +51,14 @@ $assertions = {
     if (-not $Window.FindName("MainTabControl") -or $controls['TweakList'].Items.Count -ne 3) { throw 'Missing main window or sample tweaks' }
     if (-not $script:PopulateTaskList -or -not $script:PopulateFirewallList) { throw 'Missing tool handlers' }
     if ($Language -ne $controls['LanguageSelector'].SelectedItem.Tag) { throw 'Wrong language selected' }
+    $card=$Window.FindName('ComparisonWidget')
+    $copy=$Window.FindName('BtnDashboardShare')
+    if ($card.Parent.RowDefinitions.Count -lt 5) { throw 'Status would overlap the comparison' }
+    $null=Update-TGFDashboardComparison -Comparison @{Success=$true;Before=@{TotalScore=500};After=@{TotalScore=550};PercentChange=@{Total=10}}
+    if ($card.Visibility -ne 'Visible' -or !$copy.IsEnabled -or $Window.FindName('CompareAfterScore').Text -cne '550') { throw 'Comparison not visible' }
+    if ($Language -eq 'en' -and $Window.FindName('CompareAfterLabel').Text -cne 'After') { throw 'Comparison label not translated' }
+    $null=Update-TGFDashboardComparison -Comparison @{Success=$false}
+    if ($card.Visibility -ne 'Collapsed' -or $copy.IsEnabled) { throw 'Stale comparison offered' }
     $controls['TweakSearch'].Text = 'one'
     $controls['BtnSelectAll'].RaiseEvent([Windows.RoutedEventArgs]::new([Windows.Controls.Button]::ClickEvent))
     $choices = @($controls['TweakList'].Items | ForEach-Object { Get-TweakCheckBox $_ })

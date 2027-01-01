@@ -429,6 +429,7 @@ $XAML = @"
                             <RowDefinition Height="Auto"/>
                             <RowDefinition Height="Auto"/>
                             <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
                             <RowDefinition Height="*"/>
                         </Grid.RowDefinitions>
                         <StackPanel Grid.Row="0" HorizontalAlignment="Right" VerticalAlignment="Top" Orientation="Horizontal" Margin="0,0,6,0" Panel.ZIndex="2">
@@ -550,7 +551,7 @@ $XAML = @"
                         <!-- Before/After Comparison -->
                         <Border Grid.Row="3" Background="$($script:theme.SecondaryBg)" CornerRadius="10" Padding="20" Margin="0,0,0,20" BorderBrush="$($script:theme.BorderColor)" BorderThickness="1" x:Name="ComparisonWidget" Visibility="Collapsed">
                             <StackPanel>
-                                <TextBlock Text="📊 Leistungsvergleich" Foreground="$($script:theme.TextPrimary)" FontSize="18" FontWeight="Bold" Margin="0,0,0,15"/>
+                                <TextBlock x:Name="CompareHeading" Text="📊 Leistungsvergleich" Foreground="$($script:theme.TextPrimary)" FontSize="18" FontWeight="Bold" Margin="0,0,0,15"/>
                                 <Grid>
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="*"/>
@@ -560,7 +561,7 @@ $XAML = @"
                                     
                                     <Border Grid.Column="0" Background="#1e1e1e" CornerRadius="8" Padding="15">
                                         <StackPanel>
-                                            <TextBlock Text="VOR Tweaks" Foreground="#6b7280" FontWeight="Bold" HorizontalAlignment="Center" Margin="0,0,0,10"/>
+                                            <TextBlock x:Name="CompareBeforeLabel" Text="Vorher" Foreground="#BBBCC7" FontWeight="Bold" HorizontalAlignment="Center" Margin="0,0,0,10"/>
                                             <TextBlock x:Name="CompareBeforeScore" Text="---" Foreground="#9ca3af" FontSize="32" FontWeight="Bold" HorizontalAlignment="Center"/>
                                         </StackPanel>
                                     </Border>
@@ -572,7 +573,7 @@ $XAML = @"
                                     
                                     <Border Grid.Column="2" Background="#1e1e1e" CornerRadius="8" Padding="15">
                                         <StackPanel>
-                                            <TextBlock Text="NACH Tweaks" Foreground="{StaticResource SafeColor}" FontWeight="Bold" HorizontalAlignment="Center" Margin="0,0,0,10"/>
+                                            <TextBlock x:Name="CompareAfterLabel" Text="Nachher" Foreground="{StaticResource SafeColor}" FontWeight="Bold" HorizontalAlignment="Center" Margin="0,0,0,10"/>
                                             <TextBlock x:Name="CompareAfterScore" Text="---" Foreground="{StaticResource SafeColor}" FontSize="32" FontWeight="Bold" HorizontalAlignment="Center"/>
                                         </StackPanel>
                                     </Border>

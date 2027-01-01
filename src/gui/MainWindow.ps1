@@ -2207,6 +2207,9 @@ $runspace.SessionStateProxy.SetVariable("syncHash", $syncHash)
                 $script:CurrentLang = $newLang
                 $Window.FindName('BtnDashboardAwards').Content=if($newLang -eq 'en'){'Achievements'}else{'Auszeichnungen'}
                 $Window.FindName('BtnDashboardShare').Content=if($newLang -eq 'en'){'Copy comparison'}else{'Vergleich kopieren'}
+                $Window.FindName('CompareHeading').Text=if($newLang -eq 'en'){'Performance comparison'}else{'Leistungsvergleich'}
+                $Window.FindName('CompareBeforeLabel').Text=if($newLang -eq 'en'){'Before'}else{'Vorher'}
+                $Window.FindName('CompareAfterLabel').Text=if($newLang -eq 'en'){'After'}else{'Nachher'}
                 if ('TgfLanguage' -as [type]) { [TgfLanguage]::Override([string]$newLang) }
                 
                 if ($newLang -eq "de") {
@@ -2330,13 +2333,22 @@ $runspace.SessionStateProxy.SetVariable("syncHash", $syncHash)
     })
 
     function Update-TGFDashboardComparison {
+        param($Comparison)
+        $card=$Window.FindName('ComparisonWidget')
+        $copy=$Window.FindName('BtnDashboardShare')
+        $card.Visibility='Collapsed'
+        $copy.IsEnabled=$false
         try {
-            if (-not (Get-Command Compare-TGFBenchmarks -ErrorAction SilentlyContinue)) { . (Join-Path $script:ModuleRoot 'core\BenchmarkEngine.ps1') }
-            $comparison=Compare-TGFBenchmarks
+            if (!$PSBoundParameters.ContainsKey('Comparison')) {
+                if (-not (Get-Command Compare-TGFBenchmarks -ErrorAction SilentlyContinue)) { . (Join-Path $script:ModuleRoot 'core\BenchmarkEngine.ps1') }
+                $comparison=Compare-TGFBenchmarks
+            }
             if(-not $comparison.Success){throw 'No comparable benchmark pair.'}
             $Window.FindName('CompareBeforeScore').Text=[string]$comparison.Before.TotalScore
             $Window.FindName('CompareAfterScore').Text=[string]$comparison.After.TotalScore
             $Window.FindName('CompareImprovement').Text=('{0:+0.00;-0.00;0.00}%' -f $comparison.PercentChange.Total)
+            $card.Visibility='Visible'
+            $copy.IsEnabled=$true
             return $comparison
         }catch{
             $Window.FindName('CompareBeforeScore').Text='---';$Window.FindName('CompareAfterScore').Text='---';$Window.FindName('CompareImprovement').Text='---'
@@ -2448,17 +2460,11 @@ $runspace.SessionStateProxy.SetVariable("syncHash", $syncHash)
                 . "$script:ModuleRoot\core\BenchmarkEngine.ps1"
             }
             $comparison = Compare-TGFBenchmarks
-            
+            $null=Update-TGFDashboardComparison -Comparison $comparison
             if (-not $comparison.Success) {
-                $Window.FindName('CompareBeforeScore').Text='---'
-                $Window.FindName('CompareAfterScore').Text='---'
-                $Window.FindName('CompareImprovement').Text='---'
                 [System.Windows.MessageBox]::Show($comparison.Message, (ConvertTo-TGFClassicDialogText "Vergleich"), "OK", "Warning")
                 return
             }
-            $Window.FindName('CompareBeforeScore').Text=[string]$comparison.Before.TotalScore
-            $Window.FindName('CompareAfterScore').Text=[string]$comparison.After.TotalScore
-            $Window.FindName('CompareImprovement').Text=('{0:+0.00;-0.00;0.00}%' -f $comparison.PercentChange.Total)
             
             $msg = "=== BENCHMARK VERGLEICH ===`n`n"
             $msg += "CPU:     $($comparison.Before.Scores.CPU) → $($comparison.After.Scores.CPU) ($($comparison.PercentChange.CPU)%)`n"
