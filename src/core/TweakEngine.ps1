@@ -967,6 +967,23 @@ function Get-TGFProfileDefinition {
     return $item
 }
 
+function Write-TGFProfileAchievement {
+    param([string[]]$Ids)
+    if ($script:TGFReadOnly -or !$Ids.Count) { return }
+    try {
+        # Two copies of the same selection count once. No user-supplied names,
+        # paths or hardware IDs are stored in the local progress file.
+        $active=@(Get-TGFAppliedTweaks)
+        if (@($Ids | Where-Object {$_ -notin $active}).Count) { return }
+        $key=(@($Ids | ForEach-Object {$_.ToUpperInvariant()} | Sort-Object -Unique) -join ',')
+        $hash=[Security.Cryptography.SHA256]::Create()
+        try { $identity=[BitConverter]::ToString($hash.ComputeHash([Text.Encoding]::UTF8.GetBytes($key))).Replace('-','') }
+        finally { $hash.Dispose() }
+        . (Join-Path $PSScriptRoot 'SocialFeatures.ps1')
+        Add-TGFVerifiedAchievementEvent -Kind Profile -EvidenceId $identity -Confirmed
+    } catch { Write-Warning "Profile progress could not be saved. $_" }
+}
+
 function Get-TGFAppliedTweaks {
     param([switch]$Legacy)
     $active = [ordered]@{}
@@ -1175,9 +1192,11 @@ function Invoke-TGFProfile {
     }
     Write-Host "╚════════════════════════════════════════════════════════════╝" -ForegroundColor Cyan
     
+    $complete=($successCount -gt 0 -and $failCount -eq 0 -and $skippedTweaks.Count -eq 0)
+    if($complete -and !$DryRun){Write-TGFProfileAchievement -Ids $profileData.tweaks}
     return @{
         Profile = $ProfileName
-        Success = ($successCount -gt 0 -and $failCount -eq 0 -and $skippedTweaks.Count -eq 0)
+        Success = $complete
         DryRun = [bool]$DryRun
         Results = $results
         SuccessCount = $successCount

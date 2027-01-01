@@ -141,12 +141,18 @@ function Get-TGFReviewDiagnosis {
  if($Entry.Id -eq 'TGF-BIOS-013'){
   $zones=@(Get-CimInstance -Namespace root/wmi -ClassName MSAcpi_ThermalZoneTemperature -ErrorAction SilentlyContinue)
   $lines=@(foreach($z in $zones){if($z.CurrentTemperature -gt 0 -and $z.CurrentTemperature -lt 5000){'{0} · {1:N1} °C' -f $z.InstanceName,($z.CurrentTemperature/10-273.15)}})
-  if(!$lines.Count){return 'Keine lesbare ACPI-Temperaturzone gemeldet. Eine Kerntemperatur wird daraus nicht abgeleitet.'}
-  return $lines -join [Environment]::NewLine
+  if(!$lines.Count){return 'Keine lesbare ACPI-Temperaturzone gemeldet. Eine Kerntemperatur wird daraus nicht abgeleitet. Prüfe CPU- und GPU-Temperatur mit dem Werkzeug des Hardwareherstellers; Firmware und Sensorunterstützung bestimmen die Verfügbarkeit.'}
+  return (($lines -join [Environment]::NewLine)+[Environment]::NewLine+'ACPI-Zonen sind keine bestätigten CPU-Kerntemperaturen. Für Kerntemperaturen das Werkzeug des Hardwareherstellers verwenden.')
  }
  $gpu=@(Get-CimInstance Win32_VideoController -ErrorAction Stop)
- if(!$gpu.Count){return 'Keine Grafikadapter gemeldet.'}
- (@(foreach($g in $gpu){"$($g.Name) · Treiber $($g.DriverVersion) · $($g.Status)"}) -join [Environment]::NewLine)
+ if(!$gpu.Count){return 'Keine Grafikadapter gemeldet. Prüfe Geräte-Manager und den installierten Grafiktreiber; ein bestimmter Betriebszustand ist damit nicht nachgewiesen.'}
+ $list=(@(foreach($g in $gpu){"$($g.Name) · Treiber $($g.DriverVersion) · $($g.Status)"}) -join [Environment]::NewLine)
+ $next=if($Entry.Id -in 'TGF-BIOS-005','TGF-NV-001-NVIDIA-AMD','TGF-NV-016','TGF-AMD-013'){
+  'Resizable-BAR-Status wird hier nicht erkannt. Prüfe den Status im Treiberwerkzeug des Herstellers und die Voraussetzungen in dessen UEFI-Dokumentation.'
+ }elseif($Entry.Id -eq 'TGF-DX-002'){
+  'Die Adapterliste bestätigt keinen WARP-Modus. Für einen getrennten Software-Funktionstest im Werkzeug 3D-Rendering ausdrücklich WARP wählen; das Ergebnis ist kein GPU-Leistungswert.'
+ }else{'Die Adapterliste bestätigt die alte DirectX-Vorgabe nicht. Prüfe Anwendung und Grafiktreiber; der Shader-Cache wurde nicht verändert.'}
+ return ($list+[Environment]::NewLine+$next)
 }
 
 function Get-TGFReviewTarget {

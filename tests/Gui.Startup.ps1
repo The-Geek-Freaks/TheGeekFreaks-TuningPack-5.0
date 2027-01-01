@@ -10,6 +10,14 @@ $script:Settings = @{ theme = 'dark'; autoCheckUpdates = $false }
 $script:BrushConverter = [System.Windows.Media.BrushConverter]::new()
 $script:theme = @{ PrimaryBg='#0d0d0d'; SecondaryBg='#1a1a1a'; CardBg='#242424'; TextPrimary='#ffffff'; TextSecondary='#9ca3af'; TextMuted='#6b7280'; BorderColor='#374151'; HeaderBg='#0d0d0d'; AccentColor='#9333ea' }
 . (Join-Path $script:GUIRoot 'MainWindow.XAML.ps1')
+# Use the actual catalog and local filters without accessing the installed plugin folder.
+$pluginAst=[Management.Automation.Language.Parser]::ParseFile((Join-Path $root 'src\plugins\PluginManager.ps1'),[ref]$null,[ref]$null)
+foreach($functionName in 'Get-TGFBundledPluginCatalog','Get-AvailablePlugins','Select-TGFPluginCatalog'){
+    $item=$pluginAst.Find({param($node) $node -is [Management.Automation.Language.FunctionDefinitionAst] -and $node.Name -eq $functionName},$true)
+    . ([scriptblock]::Create($item.Extent.Text))
+}
+function Get-InstalledPlugins { @() }
+function Get-TGFPluginCatalogBytes { throw 'Unexpected refresh' }
 function Get-TGFSystemInfo { @{ OSName='Test'; CPU='Test'; GPU='Test'; RAM=16; IsAdmin=$false } }
 function Get-TGFAppliedTweaks { @() }
 function Get-TGFRegistryPlan { @() }
@@ -59,6 +67,13 @@ $assertions = {
     if ($Language -eq 'en' -and $Window.FindName('CompareAfterLabel').Text -cne 'After') { throw 'Comparison label not translated' }
     $null=Update-TGFDashboardComparison -Comparison @{Success=$false}
     if ($card.Visibility -ne 'Collapsed' -or $copy.IsEnabled) { throw 'Stale comparison offered' }
+    $pluginTab=$Window.FindName('TabPlugins')
+    $pluginTab.IsSelected=$true
+    if($controls['AvailablePluginsList'].Items.Count -ne 12){throw "Plugin tab failed. $($controls['StatusText'].Text)"}
+    $controls['PluginSearchBox'].Text='QoS'
+    $controls['BtnPluginSearch'].RaiseEvent([Windows.RoutedEventArgs]::new([Windows.Controls.Button]::ClickEvent))
+    if($controls['AvailablePluginsList'].Items.Count -ne 1 -or $controls['AvailablePluginsList'].Items[0].Tag -cne 'tgf-network-pro'){throw 'QoS plugin filter not wired'}
+    $Window.FindName('TabDashboard').IsSelected=$true
     $controls['TweakSearch'].Text = 'one'
     $controls['BtnSelectAll'].RaiseEvent([Windows.RoutedEventArgs]::new([Windows.Controls.Button]::ClickEvent))
     $choices = @($controls['TweakList'].Items | ForEach-Object { Get-TweakCheckBox $_ })

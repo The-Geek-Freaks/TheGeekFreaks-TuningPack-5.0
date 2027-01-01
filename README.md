@@ -22,7 +22,8 @@
 
 - **DNS unter Linux und macOS** · Sieh dir die Adressen von fünf Anbietern an, bestätige deine Wahl und stelle die vorherige Konfiguration bei Bedarf wieder her. Linux benötigt eine aktive NetworkManager-Verbindung mit DHCP. macOS fragt bei Bedarf nach Administratorrechten.
 - **Alpha-Profile unter Windows** · Öffne die Datei unter **Tweaks & Profile**. Bei mehrdeutigen Kennungen wählst du das passende Ziel oder lässt den Eintrag aus. Für die acht Originalvorlagen kannst du auch das heutige Profil mit anderer Zusammensetzung wählen. Die Übernahme speichert eine Kopie. Erst danach entscheidest du, was du anwendest.
-- **Im klassischen Fenster** · Die Tour erklärt sechs Bereiche. Die Smart-Optimierung zeigt die vorgeschlagenen Änderungen vor der Freigabe. Neun Datenplugins liefern Hinweise und Diagnosen. Der optionale Online-Abgleich prüft die Katalogdatei von GitHub.
+- **Plugins im klassischen Fenster** · Der Katalog umfasst zwölf Einträge. Speichere Mauswerte pro Anwendung, schätze die Counts pro Zoll mit einer gemessenen Strecke, setze eine QoS-Markierung für eine EXE oder starte eine zeitlich begrenzte RGB-Sitzung für kompatible LampArray-Geräte. Suche und Filter laufen lokal. Der Community-Import verlangt eine gültige Authenticode-Signatur für `main.ps1`.
+- **Dashboard** · Die Tour führt durch sechs Bereiche. Bei passenden Messungen zeigt das Dashboard den Vergleich. Unter „Auszeichnungen“ findest du den Fortschritt für sechs Erfolge und kannst eine Vergleichskarte als PNG speichern.
 - **NIC-Teaming** · Die Vorschau prüft Adapter und Methoden. Erstellen und Entfernen von Teams sind gesperrt.
 
 ## Downloads

@@ -57,6 +57,15 @@ jobs:
             'tests/ProfileMigration.Tests.ps1',
             'tests/DashboardFeatures.Tests.ps1',
             'tests/PluginCatalog.Tests.ps1',
+            'tests/CommunityImport.Tests.ps1',
+            'tests/TGFMousePlugin.Tests.ps1',
+            'tests/MouseOptimizer.Tests.ps1',
+            'tests/TGFQoSPlugin.Tests.ps1',
+            'tests/NetworkProPlugin.Tests.ps1',
+            'tests/RgbSession.Tests.ps1',
+            'tests/NetworkSuggestion.Tests.ps1',
+            'tests/StartCenterSingle.Tests.ps1',
+            'tests/ReviewLab.Tests.ps1',
             'tests/Probe.Smart.Tests.ps1',
             'tests/NicTeaming.Tests.ps1',
             'tests/UpdateManager.Tests.ps1',
@@ -85,6 +94,10 @@ jobs:
             'src/gui/ProfileMigration.ps1'='src/gui/ProfileMigration.ps1'
             'src/gui/OnboardingTour.ps1'='src/gui/OnboardingTour.ps1'
             'src/plugins/catalog-v1.json'='src/plugins/catalog-v1.json'
+            'src/plugins/CommunityImport.ps1'='src/plugins/CommunityImport.ps1'
+            'src/gui/MouseCalibration.ps1'='src/gui/MouseCalibration.ps1'
+            'src/gui/NetworkProPlugin.ps1'='src/gui/NetworkProPlugin.ps1'
+            'src/gui/RgbSession.ps1'='src/gui/RgbSession.ps1'
             'docs/Kennungen-5.0.3.csv'='docs/Kennungen-5.0.3.csv'
           }
           $archive = [IO.Compression.ZipFile]::OpenRead($zip)

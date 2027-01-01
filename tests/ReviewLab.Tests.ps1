@@ -92,3 +92,13 @@ if((Invoke-TGFReviewAction 'TGF-DOES-NOT-EXIST').Success){throw 'Unknown id acce
 $ui=Show-TGFReviewLab -InitialId TGF-FPS-089 -SelfTest
 if(!$ui.Success -or $ui.Entries -ne 65){throw 'Review UI'}
 'PASS 65 blocked IDs, 58 targeted alternatives, isolated preview/consent/undo and UI'
+
+# Read-only diagnosis: adapter inventory must not be presented as BAR or WARP proof.
+function Get-CimInstance { param($ClassName,$Namespace,$ErrorAction) if($ClassName -eq 'Win32_VideoController') { [pscustomobject]@{Name='Fixture GPU';DriverVersion='1.2';Status='OK'} } else { @() } }
+$bar=Get-TGFReviewDiagnosis ([pscustomobject]@{Id='TGF-BIOS-005';Group='Hardware'})
+if($bar -notmatch 'Fixture GPU' -or $bar -notmatch 'Status wird hier nicht erkannt'){throw 'BAR diagnosis claims or loses evidence'}
+$warp=Get-TGFReviewDiagnosis ([pscustomobject]@{Id='TGF-DX-002';Group='Grafik'})
+if($warp -notmatch 'kein GPU-Leistungswert'){throw 'WARP diagnosis lacks software test limitation'}
+$thermal=Get-TGFReviewDiagnosis ([pscustomobject]@{Id='TGF-BIOS-013';Group='Hardware'})
+if($thermal -notmatch 'Keine lesbare ACPI' -or $thermal -notmatch 'Hardwareherstellers'){throw 'Empty ACPI diagnosis lacks next step'}
+'PASS isolated diagnosis and limitations'

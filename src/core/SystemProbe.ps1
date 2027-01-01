@@ -135,6 +135,10 @@ function Get-NetworkInfo {
             Description = $adapter.InterfaceDescription
             Type = if ($isWifi) { "WiFi" } elseif ($isEthernet) { "Ethernet" } else { "Other" }
             Speed = $adapter.LinkSpeed
+            LinkBitsPerSecond = if($adapter.TransmitLinkSpeed -is [ValueType]){[uint64]$adapter.TransmitLinkSpeed}else{[uint64]0}
+            Physical = ($adapter.HardwareInterface -eq $true)
+            InterfaceIndex = [int]$adapter.ifIndex
+            InterfaceGuid = [string]$adapter.InterfaceGuid
             MacAddress = $adapter.MacAddress
         }
     }
@@ -360,6 +364,19 @@ function Get-SmartTweakProfile {
         $reasonsDE += 'Kreativ- oder Streaming-Software erkannt. Hinweise und Aufnahmeoptionen prüfen.'
         $reasons += 'Creative or streaming software detected: review notification and capture preferences.'
     }
+    if ($Probe.Software.IsDeveloper) {
+        $data.tweaks = @($data.tweaks) + @((Get-TGFProfileDefinition 'EasyFiles').tweaks)
+        $reasonsDE += 'Entwicklungssoftware erkannt. Dateinamen und Explorer-Einstellungen werden zur Prüfung vorgeschlagen; Entwicklerfunktionen bleiben erhalten.'
+        $reasons += 'Development software detected. File names and Explorer preferences are proposed for review; development features remain unchanged.'
+    }
+    if ($Probe.Software.HasAntiCheat) {
+        $reasonsDE += 'Anti-Cheat erkannt. Kompatibilitätsprüfung beachten; sie garantiert keine Freigabe durch den Spielehersteller.'
+        $reasons += 'Anti-cheat detected. Review compatibility; this does not guarantee approval by the game vendor.'
+    }
+    if ($Probe.CPU.Vendor -or $Probe.GPU.Vendor -or $Probe.Storage.SystemDiskType -or $Probe.RAM.TotalGB) {
+        $reasonsDE += 'Hardwaredaten erkannt; sie lösen keine automatischen Treiber-, Takt-, Speicher- oder Dienständerungen aus.'
+        $reasons += 'Hardware information detected; it does not trigger automatic driver, clock, memory or service changes.'
+    }
     if ($Probe.FormFactor.HasBattery) {
         $data.tweaks = @($data.tweaks) + @((Get-TGFProfileDefinition 'EasyLaptop').tweaks)
         $reasonsDE += 'Das leise Laptop-Profil wird berücksichtigt.'
@@ -367,13 +384,23 @@ function Get-SmartTweakProfile {
     } else {
         $reasonsDE += 'Der Energiesparplan wird nicht automatisch gewechselt.'
         $reasons += 'Desktop or unknown form factor: no automatic power plan change.' }
-    if (@($Probe.Network.Adapters | Where-Object { [string]$_.Speed -match '^\s*(10|25|40|100)\s*Gbps' }).Count) {
+    $networkAdvice=@(foreach($adapter in @($Probe.Network.Adapters)){
+        $guid=[guid]::Empty;$bps=[uint64]0
+        if($adapter.LinkBitsPerSecond){$bps=[uint64]$adapter.LinkBitsPerSecond}
+        elseif([string]$adapter.Speed -match '^\s*(\d+(?:[.,]\d+)?)\s*Gbps\s*$'){
+            $number=0.0;if([double]::TryParse($Matches[1].Replace(',','.'),[Globalization.NumberStyles]::AllowDecimalPoint,[Globalization.CultureInfo]::InvariantCulture,[ref]$number)){$bps=[uint64]($number*1000000000)}
+        }
+        if($adapter.Physical -eq $true -and $adapter.Type -eq 'Ethernet' -and $adapter.InterfaceIndex -gt 0 -and [guid]::TryParse([string]$adapter.InterfaceGuid,[ref]$guid) -and $bps -ge 10000000000){
+            [pscustomobject]@{InterfaceIndex=[int]$adapter.InterfaceIndex;InterfaceGuid=$guid.ToString();Name=[string]$adapter.Name;LinkBitsPerSecond=$bps;Profile='throughput';ReasonDE='10-Gbit/s- oder schnellere Ethernet-Verbindung: Adapter-Durchsatzprofil im Netzwerklabor einzeln prüfen; keine automatische Änderung.';ReasonEN='10 Gbit/s or faster Ethernet link: review the adapter throughput profile individually; no automatic change.'}
+        }
+    })
+    if ($networkAdvice.Count) {
         $reasonsDE += 'Schnelle Verbindung erkannt. Netzwerk und Adapter separat prüfen.'
         $reasons += 'Fast network link detected: review Network & Adapter separately; no network tuning is applied.'
     }
     return @{
         ProfileType = $data.id; Categories = @(); Tweaks = @($data.tweaks | Select-Object -Unique)
-        Skip = $avoid; MaxRisk = 'Safe'; Reasons = $reasons; ReasonsDE = $reasonsDE; EstimatedMinutes = 2
+        Skip = $avoid; MaxRisk = 'Safe'; Reasons = $reasons; ReasonsDE = $reasonsDE; NetworkAdvice=$networkAdvice; EstimatedMinutes = 2
     }
 }
 

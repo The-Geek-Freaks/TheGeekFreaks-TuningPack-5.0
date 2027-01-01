@@ -26,10 +26,12 @@ $stale=Invoke-TGFSmartOptimization -ApprovedIds @('good')
 if($stale.Success -or $stale.AppliedTweaks.Count -or ($stale.Errors -join ' ') -notmatch 'approved plan'){throw 'Changed approval was not blocked'}
 $profileFn=$ast.Find({param($n) $n -is [System.Management.Automation.Language.FunctionDefinitionAst] -and $n.Name -eq 'Get-SmartTweakProfile'},$true)
 . ([scriptblock]::Create($profileFn.Extent.Text))
-function Get-TGFProfileDefinition {param($Name) switch($Name){'SanfterBoost'{@{id='base';tweaks=@('base')}} 'EasyClips'{@{tweaks=@('creative')}} 'EasyLaptop'{@{tweaks=@('laptop')}} default{throw 'Unexpected profile'}}}
-$probe=@{FormFactor=@{HasBattery=$true};Software=@{IsGamer=$true;IsCreative=$true;IsStreamer=$true};Network=@{Adapters=@(@{Speed='10 Gbps'})}}
+function Get-TGFProfileDefinition {param($Name) switch($Name){'SanfterBoost'{@{id='base';tweaks=@('base')}} 'EasyClips'{@{tweaks=@('creative')}} 'EasyLaptop'{@{tweaks=@('laptop')}} 'EasyFiles'{@{tweaks=@('files')}} default{throw 'Unexpected profile'}}}
+$probe=@{FormFactor=@{HasBattery=$true};Software=@{IsGamer=$true;IsCreative=$true;IsStreamer=$true;IsDeveloper=$true};Network=@{Adapters=@(@{Name='10G';Speed='10 Gbps';Physical=$true;Type='Ethernet';InterfaceIndex=7;InterfaceGuid='aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee'})}}
 $p=Get-SmartTweakProfile $probe
-if('creative' -notin $p.Tweaks -or 'laptop' -notin $p.Tweaks -or 'TGF-FPS-001' -notin $p.Tweaks -or ($p.Reasons -join ' ') -notmatch 'network' -or 'TGF-FPS-005' -notin $p.Skip){throw 'Hardware and software selection failed'}
+if('creative' -notin $p.Tweaks -or 'laptop' -notin $p.Tweaks -or 'files' -notin $p.Tweaks -or 'TGF-FPS-001' -notin $p.Tweaks -or ($p.Reasons -join ' ') -notmatch 'network' -or 'TGF-FPS-005' -notin $p.Skip -or $p.NetworkAdvice.Count -ne 1 -or $p.NetworkAdvice[0].InterfaceIndex -ne 7){throw 'Hardware and software selection failed'}
+$probe.Network.Adapters[0].Physical=$false
+if(@((Get-SmartTweakProfile $probe).NetworkAdvice).Count){throw 'Virtual adapter received 10G recommendation'}
 'PASS fixture-based profile selection'
 $wizardPath=Join-Path (Split-Path $PSScriptRoot -Parent) 'src\core\SetupWizard.ps1'
 $tokens=$null;$errors=$null;$wizardAst=[Management.Automation.Language.Parser]::ParseFile($wizardPath,[ref]$tokens,[ref]$errors)

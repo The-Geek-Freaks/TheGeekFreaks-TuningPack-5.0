@@ -34,3 +34,51 @@ if($a.Success){throw 'Unconfirmed removal allowed'}
 $a=Remove-TGFNICTeam -TeamName Test -Force -Confirmed
 if($a.Success -or $a.Message -notmatch 'Eigentumsbeleg'){throw 'Unowned removal allowed'}
 'PASS mock-only NIC selection, client LBFO, SET mode and confirmation'
+
+# Lifecycle tests use only in-memory mocks, including the backup ledger.
+. (Join-Path $PSScriptRoot '..\src\core\NicTeamRecovery.ps1')
+& {
+ $script:mockRoute=$false;$script:mockDhcp='Disabled';$script:mockVirtual=$false;$script:mockForeign=$false
+ function Get-Command {param($Name,$ErrorAction) if($Name -ne 'Get-VMSwitch'){[pscustomobject]@{Name=$Name}}}
+ function Get-CimInstance {param($ClassName,$ErrorAction) [pscustomobject]@{ProductType=3}}
+ function Get-NetAdapter {param($Name,$ErrorAction) [pscustomobject]@{Name=$Name;HardwareInterface=(!$script:mockVirtual);Status='Up';InterfaceDescription='Ethernet';InterfaceGuid=if($Name -eq 'A'){'aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee'}else{'aaaaaaaa-bbbb-cccc-dddd-ffffffffffff'};ifIndex=if($Name -eq 'A'){2}else{3}}}
+ function Get-NetIPAddress {param($InterfaceIndex,$ErrorAction) @()}
+ function Get-NetRoute {param($InterfaceIndex,$ErrorAction) if($script:mockRoute){[pscustomobject]@{DestinationPrefix='0.0.0.0/0'}}}
+ function Get-DnsClientServerAddress {param($InterfaceIndex,$ErrorAction) [pscustomobject]@{ServerAddresses=@()}}
+ function Get-NetIPInterface {param($InterfaceIndex,$ErrorAction) [pscustomobject]@{Dhcp=$script:mockDhcp}}
+ function Get-NetLbfoTeam {param($ErrorAction) if($script:mockForeign){[pscustomobject]@{Name='foreign'}}}
+ function Get-NetLbfoTeamMember {param($Team,$ErrorAction) [pscustomobject]@{Name='A'}}
+ if(@(Get-TGFNicTeamSnapshot @('A','B')).Count -ne 2){throw 'Empty adapter snapshot failed'}
+ foreach($condition in 'mockRoute','mockVirtual','mockForeign'){
+  Set-Variable -Name $condition -Scope Script -Value $true;$failed=$false;try{$null=Get-TGFNicTeamSnapshot @('A','B')}catch{$failed=$true};if(-not $failed){throw "Unsafe $condition accepted"};Set-Variable -Name $condition -Scope Script -Value $false
+ }
+ $script:mockDhcp='Enabled';$failed=$false;try{$null=Get-TGFNicTeamSnapshot @('A','B')}catch{$failed=$true};if(-not $failed){throw 'DHCP adapter accepted'}
+}
+$script:record=$null;$script:teamCreated=$false;$script:foreign=$false;$script:networkChanged=$false
+$script:mockSnapshot=@([pscustomobject]@{Name='A';Guid='aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee';Index=2;Description='Adapter A'},[pscustomobject]@{Name='B';Guid='aaaaaaaa-bbbb-cccc-dddd-ffffffffffff';Index=3;Description='Adapter B'})
+function Get-TGFNicTeamSnapshot {param($Members) if($script:foreign){throw 'Adapter besitzt benutzerdefinierte Konfiguration.'};return $script:mockSnapshot}
+function Get-TGFNicTeamRecordPath {param($Name) 'mock.json'}
+function Test-Path {param($LiteralPath) return [bool]$script:record}
+function Read-TGFNicTeamRecord {param($Name) $script:record}
+function Write-TGFNicTeamRecord {param($Name,$Record,[switch]$Update) $script:record=$Record}
+function Remove-TGFNicTeamRecord {param($Name) $script:record=$null}
+function Get-NetLbfoTeam {param($Name,$ErrorAction) if($script:teamCreated){[pscustomobject]@{TeamingMode='SwitchIndependent';LoadBalancingAlgorithm='Dynamic'}}}
+function Get-NetAdapter {param($Name,$ErrorAction) [pscustomobject]@{InterfaceGuid='11111111-2222-3333-4444-555555555555';ifIndex=5}}
+function Get-NetLbfoTeamMember {param($Team,$ErrorAction) [pscustomobject]@{Name='A'};[pscustomobject]@{Name='B'}}
+function Get-TGFNicTeamNetworkState {param($Adapter) [pscustomobject][ordered]@{IPs=@();Routes=@();DNS=@();Interfaces=@($(if($script:networkChanged){'changed'}else{'initial'}))}}
+function New-NetLbfoTeam {param($Name,$TeamMembers,$TeamingMode,$LoadBalancingAlgorithm,[switch]$Confirm,$ErrorAction) $script:teamCreated=$true}
+function Remove-NetLbfoTeam {param($Name,[switch]$Confirm,$ErrorAction) $script:teamCreated=$false}
+$params=@{Name='TGF-Test';Members=@('A','B')}
+$p=Invoke-TGFNicTeamLifecycle @params -Action Preview
+if(-not $p.Success -or -not $p.CanApply -or -not $p.Stamp){throw "Lifecycle preview failed: $($p.Message)"}
+$r=Invoke-TGFNicTeamLifecycle @params -Action Apply -Confirmed -Stamp 'stale';if($r.Success -or $script:record){throw 'Stale lifecycle accepted'}
+$r=Invoke-TGFNicTeamLifecycle @params -Action Apply -Confirmed -Stamp $p.Stamp
+if(-not $r.Success -or -not $r.Changed -or -not $script:teamCreated -or $script:record.State -ne 'Owned'){throw "Lifecycle apply failed: $($r.Message)"}
+$p=Invoke-TGFNicTeamLifecycle @params -Action Preview
+if(-not $p.Success -or -not $p.HasBackup){throw "Owned preview failed: $($p.Message)"}
+$script:networkChanged=$true;$r=Invoke-TGFNicTeamLifecycle @params -Action Undo -Confirmed -Stamp $p.Stamp
+if($r.Success -or -not $script:teamCreated -or -not $script:record){throw 'Changed team configuration was removed'}
+$script:networkChanged=$false;$p=Invoke-TGFNicTeamLifecycle @params -Action Preview;$r=Invoke-TGFNicTeamLifecycle @params -Action Undo -Confirmed -Stamp $p.Stamp
+if(-not $r.Success -or $script:teamCreated -or $script:record){throw "Lifecycle undo failed: $($r.Message)"}
+$script:foreign=$true;$r=Invoke-TGFNicTeamLifecycle @params -Action Preview;if($r.Success -or $script:record){throw 'Configured adapter accepted'}
+'PASS mock LBFO lifecycle preview, guarded apply, changed-team refusal and undo'

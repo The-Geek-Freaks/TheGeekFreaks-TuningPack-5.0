@@ -1769,13 +1769,15 @@ $XAML = @"
                     </Grid.RowDefinitions>
 
                     <StackPanel Grid.Row="0" Margin="0,0,0,20">
-                        <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                        <WrapPanel Orientation="Horizontal" Margin="0,0,0,10">
                             <Button x:Name="BtnRefreshPlugins" Content="🔄 Refresh" Margin="0,0,10,0"/>
                             <Button x:Name="BtnBrowseStore" Content="🛒 Community Store" Margin="0,0,10,0"/>
                             <Button x:Name="BtnCheckUpdates" Content="📥 Check Updates" Margin="0,0,10,0"/>
                             <Button x:Name="BtnCreatePlugin" Content="➕ Create Plugin" Margin="0,0,10,0" Background="#6836F8"/>
-                            <Button x:Name="BtnSubmitPlugin" Content="📤 Plugin einreichen" Background="#92400E" Foreground="White"/>
-                        </StackPanel>
+                            <Button x:Name="BtnSubmitPlugin" Content="📤 Plugin einreichen" Margin="0,0,10,0" Background="#92400E" Foreground="White"/>
+                            <Button x:Name="BtnPluginCommunity" Content="Community" Margin="0,0,10,0"/>
+                            <Button x:Name="BtnPluginArchive" Content="ZIP importieren" Background="#454156"/>
+                        </WrapPanel>
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="Kategorie:" Foreground="$($script:theme.TextSecondary)" VerticalAlignment="Center" Margin="0,0,8,0"/>
                             <ComboBox x:Name="PluginCategoryFilter" Width="180" Margin="0,0,15,0">
@@ -1783,8 +1785,8 @@ $XAML = @"
                             </ComboBox>
                             <TextBlock Text="Sortierung:" Foreground="$($script:theme.TextSecondary)" VerticalAlignment="Center" Margin="0,0,8,0"/>
                             <ComboBox x:Name="PluginSortOrder" Width="150" Margin="0,0,15,0">
-                                <ComboBoxItem Content="📥 Downloads" IsSelected="True" Tag="downloads"/>
-                                <ComboBoxItem Content="🆕 Neueste" Tag="newest"/>
+                                <ComboBoxItem Content="TGF" IsSelected="True" Tag="catalog"/>
+                                <ComboBoxItem Content="Kategorie" Tag="category"/>
                                 <ComboBoxItem Content="🔤 Name" Tag="name"/>
                             </ComboBox>
                             <TextBox x:Name="PluginSearchBox" Width="200" Background="#1e1e1e" Foreground="White" Padding="8,5" ToolTip="Suchen..."/>

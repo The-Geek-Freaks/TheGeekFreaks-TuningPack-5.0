@@ -4,7 +4,7 @@ function ConvertTo-TGFNetworkAdapterChoices {
  $items=@(foreach($a in $Adapters){
   if([int]$a.ifIndex -le 0 -or [string]::IsNullOrWhiteSpace([string]$a.Name)){continue}
   $isVirtual=($a.HardwareInterface -ne $true -or ($a.Name+' '+$a.InterfaceDescription) -match '(?i)virtual|vpn|tunnel|wireguard|tailscale|hyper-v|vmware')
-  [pscustomobject]@{Index=[int]$a.ifIndex;Name=[string]$a.Name;Status=[string]$a.Status;Virtual=$isVirtual;Label=('{0} · {1} · Index {2}{3}' -f $a.Name,$a.Status,$a.ifIndex,$(if($isVirtual){' · virtuell/VPN'}else{''}))}
+  [pscustomobject]@{Index=[int]$a.ifIndex;Guid=[string]$a.InterfaceGuid;Name=[string]$a.Name;Status=[string]$a.Status;Virtual=$isVirtual;Label=('{0} · {1} · Index {2}{3}' -f $a.Name,$a.Status,$a.ifIndex,$(if($isVirtual){' · virtuell/VPN'}else{''}))}
  })
  $eligible=@($items|Where-Object {-not $_.Virtual -and $_.Status -eq 'Up'})
  $ranked=@(@(foreach($r in $Routes){if($r.InterfaceIndex -in $eligible.Index){[pscustomobject]@{Index=[int]$r.InterfaceIndex;Metric=([long]$r.RouteMetric+[long]$r.InterfaceMetric)}}})|Sort-Object Metric,Index)
@@ -83,8 +83,23 @@ function Format-TGFNetworkReading {
     if('TgfLanguage' -as [type]){return [TgfLanguage]::Text($text)}
     return $text
 }
+function Resolve-TGFNetworkSuggestion {
+ param($Suggestion,[array]$Items,[string[]]$ProfileIds)
+ if(!$Suggestion){return $null}
+ $guid=[guid]::Empty;$index=0
+ if(-not [guid]::TryParse([string]$Suggestion.InterfaceGuid,[ref]$guid) -or -not [int]::TryParse([string]$Suggestion.InterfaceIndex,[ref]$index) -or $index -le 0 -or [string]$Suggestion.Profile -cnotin $ProfileIds){return $null}
+ $matches=@($Items|Where-Object {$g=[guid]::Empty;[guid]::TryParse([string]$_.Guid,[ref]$g) -and $g -eq $guid -and $_.Index -eq $index -and !$_.Virtual -and $_.Status -eq 'Up'})
+ if($matches.Count -ne 1){return $null}
+ return [pscustomobject]@{Index=$index;Profile=[string]$Suggestion.Profile}
+}
+function Add-TGFNetworkAchievement {
+ param($Result,[string]$Action,[string]$Core)
+ if($Action -cne 'AdvisorApply' -or $Result.Success -isnot [bool] -or !$Result.Success -or $Result.Changed -isnot [bool] -or !$Result.Changed){return}
+ . (Join-Path $Core 'SocialFeatures.ps1')
+ Add-TGFVerifiedAchievementEvent -Kind Network -EvidenceId 'adapter-option' -Confirmed
+}
 function Show-TGFNetworkLab {
-    param($Owner, [switch]$SelfTest)
+    param($Owner, [switch]$SelfTest, $SuggestedAdapter)
     Add-Type -AssemblyName PresentationFramework
     $markup = @'
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="TGF Netzwerklabor" Width="1050" Height="760" MinWidth="740" MinHeight="500" Background="#131218" Foreground="#F4F6FF" FontFamily="Segoe UI" WindowStartupLocation="CenterOwner">
@@ -221,8 +236,10 @@ function Show-TGFNetworkLab {
                 try {
                     $manual=[pscustomobject]@{Index=0;Label=if('TgfLanguage' -as [type]){[TgfLanguage]::Text('Manuell · Index selbst eingeben')}else{'Manuell · Index selbst eingeben'}}
                     $controls.AdapterPicker.ItemsSource=@($manual)+@($list.Items)
-                    $wanted=if($state.AdapterInitialized){$previous}else{$list.Preferred}
+                    $suggested=if(!$state.AdapterInitialized -and $SuggestedAdapter){Resolve-TGFNetworkSuggestion -Suggestion $SuggestedAdapter -Items $list.Items -ProfileIds @($controls.AdvisorProfile.Items|ForEach-Object {[string]$_.Tag})}else{$null}
+                    $wanted=if($state.AdapterInitialized){$previous}elseif($SuggestedAdapter){if($suggested){$suggested.Index}else{0}}else{$list.Preferred}
                     if($wanted -gt 0 -and @($list.Items|Where-Object Index -eq $wanted).Count -eq 1){$controls.AdapterPicker.SelectedValue=[int]$wanted}else{$controls.AdapterPicker.SelectedValue=0}
+                    if($suggested){$controls.AdvisorProfile.SelectedValue=$suggested.Profile;$state.SuggestedGuid=[string]$SuggestedAdapter.InterfaceGuid;$state.SuggestedIndex=$suggested.Index}
                     $state.AdapterInitialized=$true
                 } finally {$state.AdapterUpdating=$false}
                 $state.Last=$null;$state.AdvisorTicket=$null;$controls.AdvisorProperty.ItemsSource=$null;$controls.AdvisorApply.IsEnabled=$false;$controls.AdvisorUndo.IsEnabled=$false
@@ -238,11 +255,16 @@ function Show-TGFNetworkLab {
                 $controls.AdvisorApply.IsEnabled=($value.Success -and $value.CanApply)
                 $controls.AdvisorUndo.IsEnabled=($value.Success -and $value.HasBackup)
             }
+            $achievementError=$false
+            if($state.Action -eq 'AdvisorApply' -and $value.Success -eq $true -and $value.Changed -eq $true){
+                try{Add-TGFNetworkAchievement -Result $value -Action $state.Action -Core (Split-Path -Parent $core)}catch{$achievementError=$true}
+            }
             if($state.Action -ne 'AdapterList'){$controls.Output.Text=Format-TGFNetworkReading $state.Action $value}
             if($state.Action -eq 'Advisor' -and $state.Idle -and $state.Idle.Success){
                 $controls.Output.AppendText("`r`n`r`nLetzte Ruhe-Latenz im Labor: $($state.Idle.Target) · Median $($state.Idle.MedianMs) ms · p95 $($state.Idle.P95Ms) ms. Der tatsächlich verwendete Adapter wurde dabei nicht zugeordnet.")
             }
             if($state.Action -ne 'AdapterList'){$controls.Message.Text=if($state.Action -in 'AdvisorPreview','AdvisorApply','AdvisorUndo' -and !$value.Success){'Nicht abgeschlossen. Ergebnis und gegebenenfalls Sicherung prüfen.'}else{"Abgeschlossen · $($state.ActionTitle)"}}
+            if($achievementError){$controls.Message.Text+=' · Erfolgsnachweis konnte nicht gespeichert werden.'}
         } catch {
             $controls.Message.Text=if ($state.Cancel.CancelRequested) { 'Messung abgebrochen.' } else { "Fehler: $_" }
             $controls.Output.Text=$controls.Message.Text
@@ -275,6 +297,11 @@ function Show-TGFNetworkLab {
             $mutex=New-Object System.Threading.Mutex($false,'Local\TGF5-NetworkLab-Active')
             $held=$false
             try {
+            if($argsMap.ContainsKey('ExpectedGuid')){
+                $expected=[guid]$argsMap.ExpectedGuid;$argsMap.Remove('ExpectedGuid')
+                $actual=@(Get-NetAdapter -InterfaceIndex $argsMap.InterfaceIndex -ErrorAction Stop)
+                if($actual.Count -ne 1 -or ([guid]$actual[0].InterfaceGuid) -ne $expected -or $actual[0].HardwareInterface -ne $true -or [string]$actual[0].Status -ne 'Up'){throw 'Der vorgeschlagene Adapter hat sich geändert. Auswahl erneut prüfen.'}
+            }
             try { $held=$mutex.WaitOne(0) } catch [Threading.AbandonedMutexException] { $held=$true }
             if (-not $held) { throw 'Ein anderes Netzwerklabor führt bereits eine Messung aus.' }
             switch($action) {
@@ -282,7 +309,7 @@ function Show-TGFNetworkLab {
                 'AdapterList' {
                     # NetAdapter's extended CIM aliases are scoped to this runspace.
                     $adapters=@(Get-NetAdapter -ErrorAction Stop|ForEach-Object {
-                        [pscustomobject]@{ifIndex=[int]$_.ifIndex;Name=[string]$_.Name;Status=[string]$_.Status;HardwareInterface=($_.HardwareInterface -eq $true);InterfaceDescription=[string]$_.InterfaceDescription}
+                        [pscustomobject]@{ifIndex=[int]$_.ifIndex;InterfaceGuid=[string]$_.InterfaceGuid;Name=[string]$_.Name;Status=[string]$_.Status;HardwareInterface=($_.HardwareInterface -eq $true);InterfaceDescription=[string]$_.InterfaceDescription}
                     })
                     $routes=@(Get-NetRoute -AddressFamily IPv4 -DestinationPrefix '0.0.0.0/0' -ErrorAction SilentlyContinue|Select-Object InterfaceIndex,RouteMetric,InterfaceMetric)
                     @{Adapters=$adapters;Routes=$routes}
@@ -317,7 +344,9 @@ function Show-TGFNetworkLab {
                 'Advisor' {
                     try{$n=& $getAdapterIndex}catch{$controls.Message.Text=$_.Exception.Message;return}
                     $state.AdvisorTicket=$null;$controls.AdvisorApply.IsEnabled=$false;$controls.AdvisorUndo.IsEnabled=$false;$controls.AdvisorProperty.ItemsSource=$null
-                    & $run $action @{InterfaceIndex=$n;Profile=[string]$controls.AdvisorProfile.SelectedValue}
+                    $args=@{InterfaceIndex=$n;Profile=[string]$controls.AdvisorProfile.SelectedValue}
+                    if($state.SuggestedGuid -and $n -eq $state.SuggestedIndex){$args.ExpectedGuid=$state.SuggestedGuid}
+                    & $run $action $args
                 }
                 'Mtu' {& $run $action @{Target=$target}}
                 'Dns' {& $run $action @{Target=$target;Count=3}}
@@ -336,13 +365,15 @@ function Show-TGFNetworkLab {
     })
     $controls.AdvisorProfile.Add_SelectionChanged({& $resetAdvisor;$controls.AdvisorProperty.ItemsSource=$null})
     $controls.AdvisorProperty.Add_SelectionChanged({& $resetAdvisor})
-    $controls.AdapterPicker.Add_SelectionChanged({if(-not $state.AdapterUpdating){$controls.AdapterIndex.IsEnabled=([int]$controls.AdapterPicker.SelectedItem.Index -eq 0);& $resetAdvisor;$controls.AdvisorProperty.ItemsSource=$null;$state.Last=$null;$controls.Output.Text=& $translate 'Adapterauswahl geändert. Analyse erneut starten.';$controls.Message.Text=& $translate 'Adapterauswahl geändert.'}})
+    $controls.AdapterPicker.Add_SelectionChanged({if(-not $state.AdapterUpdating){$state.SuggestedGuid=$null;$controls.AdapterIndex.IsEnabled=([int]$controls.AdapterPicker.SelectedItem.Index -eq 0);& $resetAdvisor;$controls.AdvisorProperty.ItemsSource=$null;$state.Last=$null;$controls.Output.Text=& $translate 'Adapterauswahl geändert. Analyse erneut starten.';$controls.Message.Text=& $translate 'Adapterauswahl geändert.'}})
     $controls.AdapterIndex.Add_TextChanged({if([int]$controls.AdapterPicker.SelectedValue -eq 0){& $resetAdvisor;$controls.AdvisorProperty.ItemsSource=$null;$state.Last=$null;$controls.Output.Text=& $translate 'Manueller Index geändert. Analyse erneut starten.'}})
     $controls.AdvisorPreview.Add_Click({
         $n=0;$p=$controls.AdvisorProperty.SelectedItem
         if(!$p){$controls.Message.Text=& $translate 'Adapter analysieren und eine Option wählen.';return};try{$n=& $getAdapterIndex}catch{$controls.Message.Text=$_.Exception.Message;return}
         & $resetAdvisor;$state.AdvisorIndex=$n;$state.AdvisorProfile=[string]$controls.AdvisorProfile.SelectedValue;$state.AdvisorKeyword=[string]$p.Keyword
-        & $run 'AdvisorPreview' @{InterfaceIndex=$n;Profile=$state.AdvisorProfile;Keyword=$state.AdvisorKeyword;Action='Preview'}
+        $args=@{InterfaceIndex=$n;Profile=$state.AdvisorProfile;Keyword=$state.AdvisorKeyword;Action='Preview'}
+        if($state.SuggestedGuid -and $n -eq $state.SuggestedIndex){$args.ExpectedGuid=$state.SuggestedGuid}
+        & $run 'AdvisorPreview' $args
     })
     foreach($mode in @('Apply','Undo')){
         $button=$controls['Advisor'+$mode];$button.Tag=$mode
@@ -352,6 +383,7 @@ function Show-TGFNetworkLab {
             $question=if($mode -eq 'Apply'){'Die ausgewählte Treiberoption jetzt ändern?'}else{'Den gesicherten Treiberwert wiederherstellen?'}
             if([Windows.MessageBox]::Show(((& $translate $ticket.Message)+"`n`n"+(& $translate $question)),(& $translate 'Adapteroption bestätigen'),'YesNo','Warning','No') -ne 'Yes'){return}
             $args=@{InterfaceIndex=$state.AdvisorIndex;Profile=$state.AdvisorProfile;Keyword=$state.AdvisorKeyword;Action=$mode;Stamp=$ticket.Stamp;Confirmed=$true}
+            if($state.SuggestedGuid -and $state.AdvisorIndex -eq $state.SuggestedIndex){$args.ExpectedGuid=$state.SuggestedGuid}
             & $resetAdvisor;& $run ('Advisor'+$mode) $args
         })
     }

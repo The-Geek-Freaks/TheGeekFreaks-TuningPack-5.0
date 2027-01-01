@@ -232,8 +232,16 @@ function Get-TGFUpdateInfo {
  }catch{return @{Success=$false;UpdateAvailable=$false;Error=$_.Exception.Message}}
 }
 function Start-TGFUpdate {
- param([Parameter(Mandatory)][hashtable]$UpdateInfo,[switch]$Force,[switch]$DryRun)
- return @{Success=$false;Error='Automatic installation is disabled. Use Save-TGFReleaseDownload to download a verified archive.'}
+ [CmdletBinding()]param([Parameter(Mandatory)][hashtable]$UpdateInfo,[string]$Directory,[switch]$Confirmed,[switch]$Force,[switch]$DryRun)
+ if(!$UpdateInfo.Success -or $UpdateInfo.Checksum -cnotmatch '^[a-f0-9]{64}$'){return @{Success=$false;Error='Check release metadata first.'}}
+ if($DryRun){return @{Success=$true;Changed=$false;Checksum=$UpdateInfo.Checksum;ReleaseSource=$UpdateInfo.ReleaseSource;Directory=$Directory}}
+ if(!$Confirmed -or !$Directory){return @{Success=$false;Changed=$false;Error='Confirm a new folder for the verified copy. No automatic installation.'}}
+ $download=Save-TGFReleaseDownload -UpdateInfo $UpdateInfo -Directory $Directory
+ if(!$download.Success){return $download}
+ $copy=Expand-TGFVerifiedRelease -Archive $download.Path -Directory (Split-Path -Parent $download.Path) -UpdateInfo $UpdateInfo
+ $copy.Archive=$download.Path
+ if(!$copy.Success){$copy.Error+=" ZIP: $($download.Path)"}
+ return $copy
 }
 function Invoke-TGFUpdateAndRestart {
  param([Parameter(Mandatory)][string]$UpdateScript)
@@ -256,6 +264,56 @@ function Save-TGFReleaseDownload {
    return @{Success=$true;Path=$file;Checksum=$UpdateInfo.Checksum}
   }finally{if([IO.File]::Exists($part)){[IO.File]::Delete($part)}}
  }catch{return @{Success=$false;Error=$_.Exception.Message}}
+}
+
+function Expand-TGFVerifiedRelease {
+ [CmdletBinding()]param([Parameter(Mandatory)][string]$Archive,[Parameter(Mandatory)][string]$Directory,[Parameter(Mandatory)][hashtable]$UpdateInfo)
+ $stage='';$zip=$null
+ try {
+  $fresh=Get-TGFUpdateInfo
+  if(!$fresh.Success -or !$UpdateInfo.Success -or $fresh.Checksum -cne $UpdateInfo.Checksum -or $fresh.ReleaseSource -cne $UpdateInfo.ReleaseSource){throw 'Release metadata changed or could not be verified; check again.'}
+  $input=Get-Item -LiteralPath $Archive -Force -ErrorAction Stop
+  if($input.PSIsContainer -or ($input.Attributes -band [IO.FileAttributes]::ReparsePoint)){throw 'Archive is not a regular file.'}
+  if((Get-FileHash -LiteralPath $input.FullName -Algorithm SHA256).Hash -ine $fresh.Checksum){throw 'Archive SHA-256 does not match the release.'}
+  $base=(Resolve-Path -LiteralPath $Directory -ErrorAction Stop).Path
+  $parent=Get-Item -LiteralPath $base -Force -ErrorAction Stop
+  while($parent){if($parent.Attributes -band [IO.FileAttributes]::ReparsePoint){throw 'Linked destination paths are not supported.'};$parent=$parent.Parent}
+  Add-Type -AssemblyName System.IO.Compression.FileSystem
+  $zip=[IO.Compression.ZipFile]::OpenRead($input.FullName)
+  if($zip.Entries.Count -gt 30000){throw 'Archive contains too many entries.'}
+  $entries=@{};$size=[long]0;$prefix='TGF-Tuning-Pack-5.0/'
+  foreach($entry in $zip.Entries){
+   $name=$entry.FullName
+   if(!$name.StartsWith($prefix,[StringComparison]::Ordinal) -or $name.Contains('\') -or $name -match '[\x00-\x1f:]'){throw 'Invalid archive path.'}
+   $rel=$name.Substring($prefix.Length);if(!$rel){continue}
+   $parts=$rel.TrimEnd('/').Split('/')
+   foreach($part in $parts){if(!$part -or $part -in '.','..' -or $part.EndsWith('.') -or $part.EndsWith(' ') -or $part -match '^(?i:con|prn|aux|nul|com[1-9]|lpt[1-9])(\.|$)'){throw 'Unsafe archive component.'}}
+   $unixType=($entry.ExternalAttributes -shr 16) -band 0xF000
+   if($unixType -notin 0,0x8000,0x4000 -or ($entry.ExternalAttributes -band 0x400)){throw 'Archive link or unsupported file type.'}
+   $key=$rel.TrimEnd('/').ToLowerInvariant();if($entries.ContainsKey($key)){throw 'Duplicate archive path.'};$entries[$key]=$entry
+   $size+=$entry.Length;if($size -gt 2147483648 -or $entry.Length -gt 536870912){throw 'Archive exceeds extraction limits.'}
+  }
+  foreach($required in @('tgf5.exe','src/launcher.ps1','src/modules.json')){if(!$entries.ContainsKey($required) -or $entries[$required].Length -eq 0){throw "Required release file missing: $required"}}
+  $stage=Join-Path $base ('.tgf5-stage-'+[guid]::NewGuid().ToString('N'));[void][IO.Directory]::CreateDirectory($stage)
+  foreach($entry in $zip.Entries){
+   $rel=$entry.FullName.Substring($prefix.Length);if(!$rel){continue}
+   $dest=Join-Path $stage ($rel.Replace('/','\'))
+   if(!$dest.StartsWith($stage+'\',[StringComparison]::OrdinalIgnoreCase)){throw 'Archive path escaped staging.'}
+   if($rel.EndsWith('/')){[void][IO.Directory]::CreateDirectory($dest);continue}
+   [void][IO.Directory]::CreateDirectory((Split-Path -Parent $dest))
+   $source=$entry.Open();$target=[IO.File]::Open($dest,[IO.FileMode]::CreateNew,[IO.FileAccess]::Write,[IO.FileShare]::None)
+   try{$source.CopyTo($target)}finally{$target.Dispose();$source.Dispose()}
+  }
+  $exe=Join-Path $stage 'TGF5.exe';$version=[Diagnostics.FileVersionInfo]::GetVersionInfo($exe)
+  if($version.FileMajorPart -ne 5 -or $version.FileMinorPart -ne 0){throw 'Executable version is not 5.0.'}
+  $marker=Join-Path $stage 'src\build-source.txt'
+  if(Test-Path -LiteralPath $marker){$sha=([IO.File]::ReadAllText($marker)).Trim();if($sha -cnotmatch '^[a-f0-9]{40}$' -or $sha -cne $fresh.ReleaseSource){throw 'Build source does not match release metadata.'}}
+  $zip.Dispose();$zip=$null
+  $final=Join-Path $base ('TGF5-5.0-'+[guid]::NewGuid().ToString('N'))
+  [IO.Directory]::Move($stage,$final);$stage=''
+  return @{Success=$true;Path=$final;Executable=(Join-Path $final 'TGF5.exe')}
+ }catch{return @{Success=$false;Error=$_.Exception.Message}}
+ finally{if($zip){$zip.Dispose()};if($stage -and [IO.Directory]::Exists($stage)){[IO.Directory]::Delete($stage,$true)}}
 }
 
 function Get-TGFUpdateHistory {
@@ -317,6 +375,7 @@ if ($MyInvocation.MyCommand.ScriptBlock.Module) {
         'ConvertFrom-TGFNewsMarkdown',
         'Get-TGFUpdateInfo',
         'Save-TGFReleaseDownload',
+        'Expand-TGFVerifiedRelease',
         'Start-TGFUpdate',
         'Invoke-TGFUpdateAndRestart',
         'Get-TGFUpdateHistory',

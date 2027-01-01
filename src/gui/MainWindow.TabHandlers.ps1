@@ -1058,6 +1058,13 @@ function ConvertTo-TGFClassicTabText {
                             $controls['StatusText'].Text = "[DRY-RUN] $totalTweaks Hardcore-Tweaks würden angewendet"
                         } else {
                             $controls['StatusText'].Text = "🔥 HARDCORE: $totalTweaks Adapteränderungen angewendet."
+                            if($totalTweaks -gt 0 -and !$hardcoreResult.Errors.Count -and $hardcoreResult.BackupPath) {
+                                try {
+                                    . (Join-Path $script:ModuleRoot 'core\SocialFeatures.ps1')
+                                    Add-TGFVerifiedAchievementEvent -Kind Hardcore -EvidenceId 'adapter-backup' -Confirmed
+                                    Add-TGFVerifiedAchievementEvent -Kind Network -EvidenceId 'adapter-backup' -Confirmed
+                                } catch {Write-Warning "Network progress could not be saved. $_"}
+                            }
                         }
                         
                         $detailMsg = "🔥 HARDCORE 10GbE Tuning " + $(if ($dryRun) { "(DRY-RUN)" } else { (ConvertTo-TGFClassicTabText "ABGESCHLOSSEN") }) + "!`n`n"

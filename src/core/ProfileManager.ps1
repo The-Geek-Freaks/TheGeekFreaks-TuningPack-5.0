@@ -566,6 +566,9 @@ function Invoke-TGFProfileFromData {
         }
     }
     
+    if ($successCount -gt 0 -and !$failCount -and !$skippedCount -and (Get-Command Write-TGFProfileAchievement -ErrorAction SilentlyContinue)) {
+        Write-TGFProfileAchievement -Ids $ProfileData.tweaks
+    }
     # Exported machine-specific details are informational. Only catalog IDs are applied.
     return @{
         Success = ($failCount -eq 0 -and $skippedCount -eq 0)

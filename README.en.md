@@ -22,7 +22,8 @@
 
 - **DNS on Linux and macOS** · Preview server pairs from five providers, confirm your choice and restore your previous settings when needed. Linux requires an active NetworkManager connection using DHCP. macOS requests administrator approval if needed.
 - **Windows alpha profiles** · Open a file in **Tweaks & profiles**. Choose the intended setting for each ambiguous ID or skip that entry. For the eight original presets you can also select the corresponding current preset, which has different contents. Saving creates a copy. Applying changes is a separate step.
-- **Classic window** · Explore six sections in the guided tour, review Smart suggestions before applying them and use nine built-in data plugins for tips and diagnostics. The optional online check verifies the GitHub catalog file.
+- **Plugins in Classic** · The catalog contains twelve entries. Save per-app pointer presets, estimate counts per inch using a measured distance, set a QoS marking for one EXE or start a timed RGB session on supported LampArray devices. Search and filters run locally. Community imports require a valid Authenticode signature for `main.ps1`.
+- **Dashboard** · Take the six-step tour, view compatible before and after runs and open Achievements to see progress toward six goals or export the comparison as a PNG.
 - **NIC teaming** · Preview available methods and adapters. Team creation and removal are disabled.
 
 ## Downloads

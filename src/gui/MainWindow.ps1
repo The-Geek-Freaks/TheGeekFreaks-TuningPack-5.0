@@ -1604,6 +1604,17 @@ function Start-TGFGui {
             $smartPreview=Invoke-TGFSmartOptimization -DryRun
             if(-not $smartPreview.Success -or -not $smartPreview.Plan.Count){[System.Windows.MessageBox]::Show(($smartPreview.Errors -join "`n"),'Smart Optimization','OK','Warning')|Out-Null;return}
             $approvedSmartIds=@($smartPreview.Plan)
+            foreach ($suggestion in @($smartPreview.Profile.NetworkAdvice)) {
+                if (!$suggestion.InterfaceGuid) {continue}
+                $ask=if($script:CurrentLang -eq 'en'){"$($suggestion.Name) · $($suggestion.ReasonEN) Open the adapter preview now?"}else{"$($suggestion.Name) · $($suggestion.ReasonDE) Jetzt die Adaptervorschau öffnen?"}
+                if([Windows.MessageBox]::Show($Window,$ask,'Smart · Network','YesNo','Question','No') -eq 'Yes'){
+                    try {
+                        . (Join-Path $script:GUIRoot 'NetworkLab.ps1')
+                        $null=Show-TGFNetworkLab -Owner $Window -SuggestedAdapter $suggestion
+                    } catch { $controls['StatusText'].Text=$_.Exception.Message }
+                    return
+                }
+            }
             # Show confirmation dialog with warning
             $lang = if ($controls['LanguageSelector'].SelectedIndex -eq 0) { "DE" } else { "EN" }
             
@@ -1709,7 +1720,7 @@ $runspace.SessionStateProxy.SetVariable("syncHash", $syncHash)
                                 "Angewendete Tweaks: $($result.AppliedTweaks.Count)`n" +
                                 "Übersprungene Tweaks: $($result.SkippedTweaks.Count)`n`n" +
                                 "Erkanntes Profil:`n" +
-                                "• $($result.Profile.Reasons -join "`n• ")`n`n" +
+                                "• $($result.Profile.ReasonsDE -join "`n• ")`n`n" +
                                 "Einzelsicherungen und Rücknahme im TGF-Journal prüfen."
                             } else {
                                 "✅ Smart Optimization completed!`n`n" +
@@ -1718,6 +1729,12 @@ $runspace.SessionStateProxy.SetVariable("syncHash", $syncHash)
                                 "Detected Profile:`n" +
                                 "• $($result.Profile.Reasons -join "`n• ")`n`n" +
                                 "Review individual backups and undo in the TGF journal."
+                            }
+                            if(!$result.DryRun -and $result.AppliedTweaks.Count){
+                                try {
+                                    . (Join-Path $script:ModuleRoot 'core\SocialFeatures.ps1')
+                                    Add-TGFVerifiedAchievementEvent -Kind Smart -EvidenceId 'smart-approved' -Confirmed
+                                } catch { Write-Warning "Smart progress could not be saved. $_" }
                             }
                             [System.Windows.MessageBox]::Show($successMsg, "Smart Optimization", "OK", "Information")
                             $controls['StatusText'].Text = if ($langNow -eq "DE") { "Smart Optimization erfolgreich!" } else { "Smart Optimization successful!" }
@@ -1818,7 +1835,12 @@ $runspace.SessionStateProxy.SetVariable("syncHash", $syncHash)
     $updateStart={param($mode,$info,$directory)
         $updateState.Mode=$mode;$updateState.Canceled=$false
         $updateState.Worker=[PowerShell]::Create()
-        $null=$updateState.Worker.AddScript('param($core,$mode,$info,$directory) . $core; if($mode -eq "check"){Get-TGFUpdateInfo}else{Save-TGFReleaseDownload -UpdateInfo $info -Directory $directory}').AddArgument($updateCore).AddArgument($mode).AddArgument($info).AddArgument($directory)
+        $null=$updateState.Worker.AddScript({
+            param($core,$mode,$info,$directory)
+            . $core
+            if ($mode -eq 'check') {return Get-TGFUpdateInfo}
+            return Start-TGFUpdate -UpdateInfo $info -Directory $directory -Confirmed
+        }).AddArgument($updateCore).AddArgument($mode).AddArgument($info).AddArgument($directory)
         $updateState.Handle=$updateState.Worker.BeginInvoke();$updateTimer.Start()
         $controls['StatusText'].Text=if($script:CurrentLang -eq 'en'){'Working… Click update again to cancel.'}else{'Vorgang läuft … Zum Abbrechen Update erneut anklicken.'}
     }
@@ -1829,13 +1851,25 @@ $runspace.SessionStateProxy.SetVariable("syncHash", $syncHash)
             $out=@($updateState.Worker.EndInvoke($updateState.Handle));if($updateState.Worker.HadErrors){throw $updateState.Worker.Streams.Error[0]};$r=$out[-1]
             if($canceled){$controls['StatusText'].Text=if($script:CurrentLang -eq 'en'){'Canceled.'}else{'Abgebrochen.'};return}
             if(!$r -or !$r.Success){throw $r.Error}
-            if($mode -eq 'download'){$controls['StatusText'].Text=if($script:CurrentLang -eq 'en'){'Verified download: '+$r.Path}else{'Download geprüft: '+$r.Path};return}
+            if($mode -eq 'download'){
+                $en=$script:CurrentLang -eq 'en'
+                $controls['StatusText'].Text=if($en){'Verified new copy in '+$r.Path}else{'Neue Kopie geprüft in '+$r.Path}
+                $prompt=if($en){"The verified copy is ready. This window and your original copy remain unchanged. Open the new folder?"}else{"Die geprüfte Kopie ist bereit. Dieses Fenster und der bisherige Ordner bleiben erhalten. Neuen Ordner öffnen?"}
+                if([Windows.MessageBox]::Show($Window,($prompt+[Environment]::NewLine+$r.Executable),'TGF 5.0','YesNo','Question','No') -eq 'Yes'){
+                    Start-Process -FilePath "$env:WINDIR\explorer.exe" -ArgumentList ('"'+$r.Path+'"') -WindowStyle Normal
+                }
+                return
+            }
             $en=$script:CurrentLang -eq 'en'
             $state=switch($r.Status){'same' {if($en){'The Windows source matches this release.'}else{'Der Windows-Quellstand entspricht diesem Release.'}} 'different' {if($en){'The Windows source differs; the newer build is unknown.'}else{'Der Windows-Quellstand ist unterschiedlich; welcher Build neuer ist, ist unbekannt.'}} default {if($en){'Local build identity is unavailable.'}else{'Die lokale Build-Kennung fehlt.'}}}
-            $question=$state+"`n`n"+$(if($en){'Download and verify the release ZIP? No installation will run.'}else{'Release-ZIP herunterladen und prüfen? Es wird nichts installiert.'})
+            $question=$state+"`n`n"+$(if($en){'Download, verify and unpack this ZIP in a new folder? Nothing will run automatically.'}else{'Release-ZIP herunterladen, prüfen und in einem neuen Ordner entpacken? Es wird nichts automatisch gestartet.'})
             if([Windows.MessageBox]::Show($Window,$question,'TGF 5.0','YesNo','Question','No') -eq 'Yes'){
-                $dialog=[Microsoft.Win32.SaveFileDialog]::new();$dialog.Title=if($en){'Choose download location'}else{'Download-Ziel wählen'};$dialog.FileName='TGF-Tuning-Pack-5.0.zip';$dialog.Filter='ZIP (*.zip)|*.zip'
-                if($dialog.ShowDialog($Window)){$updateState.Info=$r;$updateState.NextDirectory=[IO.Path]::GetDirectoryName($dialog.FileName)}else{$controls['StatusText'].Text=if($en){'Canceled.'}else{'Abgebrochen.'}}
+                Add-Type -AssemblyName System.Windows.Forms
+                $dialog=[Windows.Forms.FolderBrowserDialog]::new()
+                try {
+                    $dialog.Description=if($en){'Choose a parent folder for a new copy of 5.0'}else{'Zielordner für eine neue Kopie von 5.0 wählen'}
+                    if($dialog.ShowDialog() -eq 'OK'){$updateState.Info=$r;$updateState.NextDirectory=$dialog.SelectedPath}else{$controls['StatusText'].Text=if($en){'Canceled.'}else{'Abgebrochen.'}}
+                } finally { $dialog.Dispose() }
             }else{$controls['StatusText'].Text=$state}
         }catch{$controls['StatusText'].Text=if($canceled){if($script:CurrentLang -eq 'en'){'Canceled.'}else{'Abgebrochen.'}}elseif($script:CurrentLang -eq 'en'){'Update failed: '+$_.Exception.Message}else{'Update fehlgeschlagen: '+$_.Exception.Message}}
         finally{$updateState.Worker.Dispose();$updateState.Worker=$null;$updateState.Handle=$null}
@@ -2205,6 +2239,9 @@ $runspace.SessionStateProxy.SetVariable("syncHash", $syncHash)
             $script:Settings.language=$newLang
             if ($newLang -ne $script:CurrentLang) {
                 $script:CurrentLang = $newLang
+                $Window.FindName('BtnPluginArchive').Content=if($newLang -eq 'en'){'Import ZIP'}else{'ZIP importieren'}
+                $controls['PluginCategoryFilter'].Items[0].Content=if($newLang -eq 'en'){'All categories'}else{'Alle Kategorien'}
+                $controls['PluginSortOrder'].Items[1].Content=if($newLang -eq 'en'){'Category'}else{'Kategorie'}
                 $Window.FindName('BtnDashboardAwards').Content=if($newLang -eq 'en'){'Achievements'}else{'Auszeichnungen'}
                 $Window.FindName('BtnDashboardShare').Content=if($newLang -eq 'en'){'Copy comparison'}else{'Vergleich kopieren'}
                 $Window.FindName('CompareHeading').Text=if($newLang -eq 'en'){'Performance comparison'}else{'Leistungsvergleich'}
@@ -2881,6 +2918,15 @@ $runspace.SessionStateProxy.SetVariable("syncHash", $syncHash)
                 $instance = (Get-LoadedPlugins)[$plugin.Id]
                 $buttons = @()
                 if ($instance) {
+                    if ($instance.BundledData) {
+                        $en=$script:CurrentLang -eq 'en'
+                        $toolTitle=switch -CaseSensitive ($plugin.Id) {
+                            'tgf-mouse-optimizer' {if($en){'Pointer & profiles'}else{'Maus & Profile'}}
+                            'tgf-network-pro' {if($en){'Per-app QoS'}else{'QoS je Anwendung'}}
+                            'tgf-rgb-sync' {if($en){'Start lighting session'}else{'Lichtsitzung öffnen'}}
+                        }
+                        if ($toolTitle) { $buttons += @{ Caption=$toolTitle; Kind='Configure' } }
+                    }
                     foreach ($action in $instance.Actions) {
                         $buttons += @{ Caption = $action.Name; Kind = 'Run'; Action = $action.Id }
                     }
@@ -2897,12 +2943,36 @@ $runspace.SessionStateProxy.SetVariable("syncHash", $syncHash)
                     $button.Add_Click({
                         $info = $this.Tag
                         try {
+                            if ($info.Kind -eq 'Configure') {
+                                $instance=(Get-LoadedPlugins)[$info.Id]
+                                if (!$instance.BundledData -or !(Test-TGFBundledPlugin -PluginPath $instance.Path).Valid) {
+                                    throw 'Plugin verification failed.'
+                                }
+                                $manifest=Get-Content -LiteralPath (Join-Path $instance.Path 'plugin.json') -Raw -Encoding UTF8|ConvertFrom-Json
+                                if(!$manifest.enabled -or $manifest.id -cne $info.Id){throw 'Disabled or changed plugin.'}
+                                $languageCode=if($script:CurrentLang -eq 'en'){'en'}else{'de'}
+                                switch -CaseSensitive ($info.Id) {
+                                    'tgf-mouse-optimizer' {
+                                        . (Join-Path $script:GUIRoot 'MouseOptimizer.ps1')
+                                        Show-TGFMouseOptimizer -Owner $Window -Language $languageCode
+                                    }
+                                    'tgf-network-pro' {
+                                        . (Join-Path $script:GUIRoot 'NetworkProPlugin.ps1')
+                                        Show-TGFNetworkProPlugin -Owner $Window -Language $languageCode
+                                    }
+                                    'tgf-rgb-sync' {
+                                        $rgb=Join-Path $script:GUIRoot 'RgbSession.ps1'
+                                        Start-Process -FilePath "$env:WINDIR\System32\WindowsPowerShell\v1.0\powershell.exe" -ArgumentList @('-NoProfile','-STA','-ExecutionPolicy','RemoteSigned','-File',('"'+$rgb+'"'),'-Language',$languageCode) -WindowStyle Hidden
+                                    }
+                                }
+                                return
+                            }
                             if ($info.Kind -eq 'Run') {
                                 if ([Windows.MessageBox]::Show(((ConvertTo-TGFClassicDialogText "Aktion '{0}' des Plugins '{1}' ausführen?") -f $info.Action,$info.Id),'Plugin','YesNo','Question','No') -ne 'Yes') { return }
                                 $result = Invoke-TGFPluginAction -PluginId $info.Id -Action $info.Action
                                 if (-not $result.Success) { throw $result.Error }
-                                [Windows.MessageBox]::Show([string]$result.Message,$(if($script:CurrentLang -eq 'en'){'Checklist'}else{'Checkliste'}),'OK','Information') | Out-Null
-                                $controls['StatusText'].Text = $(if($script:CurrentLang -eq 'en'){'Checklist opened.'}else{'Checkliste geöffnet.'})
+                                [Windows.MessageBox]::Show($Window,[string]$result.Message,$info.Id,'OK','Information') | Out-Null
+                                $controls['StatusText'].Text = $(if($script:CurrentLang -eq 'en'){'Plugin action complete.'}else{'Plugin-Aktion abgeschlossen.'})
                                 return
                             }
                             if ($info.Kind -eq 'Remove') {
@@ -2947,21 +3017,74 @@ $runspace.SessionStateProxy.SetVariable("syncHash", $syncHash)
         } catch { $controls['StatusText'].Text = "Plugin-Fehler: $_" }
     }
     $controls['BtnRefreshPlugins'].Add_Click({ Update-TGFInstalledPlugins })
+    $Window.FindName('BtnPluginArchive').Add_Click({
+        $en=$script:CurrentLang -eq 'en'
+        $dialog=[Microsoft.Win32.OpenFileDialog]::new()
+        $dialog.Filter='TGF plugin (*.zip)|*.zip'
+        if(!$dialog.ShowDialog($Window)){return}
+        try {
+            . (Join-Path $script:ModuleRoot 'plugins\CommunityImport.ps1')
+            Initialize-PluginEnvironment
+            $preview=Import-TGFCommunityArchive -Path $dialog.FileName -Preview
+            if(!$preview.Success){throw $preview.Message}
+            $question=if($en){'Only main.ps1 has a verified signature. The ZIP and manifest are unsigned. Install disabled without running the script?'}else{'Nur die Signatur von main.ps1 wurde geprüft. ZIP und Manifest sind unsigniert. Deaktiviert installieren, ohne das Skript auszuführen?'}
+            $info=@($preview.Id,$preview.Publisher,'SHA-256 '+$preview.Stamp,'',$question) -join [Environment]::NewLine
+            if([Windows.MessageBox]::Show($Window,$info,'TGF · Community','YesNo','Question','No') -ne 'Yes'){return}
+            $added=Import-TGFCommunityArchive -Path $dialog.FileName -Stamp $preview.Stamp -Confirmed
+            if(!$added.Success){throw $added.Message}
+            Update-TGFInstalledPlugins
+            $controls['StatusText'].Text=if($en){'Installed and disabled. No script was run.'}else{$added.Message}
+        } catch { $controls['StatusText'].Text=$_.Exception.Message }
+    })
+    $Window.FindName('BtnPluginCommunity').Add_Click({
+        $en=$script:CurrentLang -eq 'en'
+        try {
+            $response=Get-TGFPluginStoreAPI -Limit 100 -SortBy newest
+            if(!$response.Success){throw $response.Error}
+            $rows=@(foreach($item in @($response.Plugins | Select-Object -First 100)){
+                if($item.id -cnotmatch '\A[a-z0-9][a-z0-9-]{1,39}\z' -or $item.id -match '^tgf-'){continue}
+                if($item.name -isnot [string] -or $item.name.Length -gt 140 -or $item.name -match '[\x00-\x1f]'){continue}
+                "$($item.name) · $($item.id)"
+            })
+            if(!$rows.Count){
+                $controls['StatusText'].Text=if($en){'No community submissions available. The built-in catalog remains available.'}else{'Keine Community-Einträge verfügbar. Der lokale Katalog bleibt nutzbar.'}
+                return
+            }
+            $tip=if($en){'Community entries are unverified. Import local packages separately using Import ZIP.'}else{'Community-Einträge sind ungeprüft. Lokale Pakete über „ZIP importieren“ separat prüfen.'}
+            $list=[Windows.Controls.ListBox]::new()
+            $list.ItemsSource=$rows
+            $view=[Windows.Window]::new()
+            $view.Owner=$Window;$view.Title='TGF · Community';$view.Width=660;$view.Height=450;$view.WindowStartupLocation='CenterOwner'
+            $panel=[Windows.Controls.DockPanel]::new();$panel.Margin='18'
+            $hint=[Windows.Controls.TextBlock]::new();$hint.Text=$tip;$hint.TextWrapping='Wrap';$hint.Margin='0,0,0,10'
+            [Windows.Controls.DockPanel]::SetDock($hint,'Top')
+            $null=$panel.Children.Add($hint);$null=$panel.Children.Add($list);$view.Content=$panel
+            $null=$view.ShowDialog()
+        } catch { $controls['StatusText'].Text=if($en){"Community unavailable. $_"}else{"Community nicht erreichbar. $_"} }
+    })
 
+    $pluginStore=@{Snapshot=$null}
     $controls['BtnBrowseStore'].Add_Click({
         $onlineChoice = [Windows.MessageBox]::Show($(if($script:CurrentLang -eq 'en'){'Check the official GitHub data catalog? No plugin code is downloaded or run. Choose No for offline.'}else{'Offiziellen GitHub-Datenkatalog prüfen? Es wird kein Plugin-Code geladen oder ausgeführt. Nein öffnet den Offline-Katalog.'}),$(if($script:CurrentLang -eq 'en'){'Plugin catalog'}else{'Plugin-Katalog'}),'YesNoCancel','Question','No')
         if($onlineChoice -eq 'Cancel'){return}
         $controls['StatusText'].Text = $(if($script:CurrentLang -eq 'en'){'Loading plugin catalog...'}else{'Plugin-Katalog wird geladen...'})
-        $Window.Dispatcher.BeginInvoke([Action]{
+        try {
+            $pluginStore.Snapshot=Get-AvailablePlugins -Online:($onlineChoice -eq 'Yes')
+            Update-TGFPluginStoreView
+        } catch { $controls['StatusText'].Text=$_.Exception.Message }
+    })
+
+    function Update-TGFPluginStoreView {
             try {
-                $response = Get-AvailablePlugins -Online:($onlineChoice -eq 'Yes')
-                $plugins = if ($response.plugins) { $response.plugins } else { @() }
+                if (!$pluginStore.Snapshot) { $pluginStore.Snapshot=Get-AvailablePlugins }
+                $response=$pluginStore.Snapshot
+                $plugins=@(Select-TGFPluginCatalog -Plugins $response.plugins -Search $controls['PluginSearchBox'].Text -Category $controls['PluginCategoryFilter'].SelectedItem.Tag -SortBy $controls['PluginSortOrder'].SelectedItem.Tag -English:($script:CurrentLang -eq 'en'))
                 
                 $controls['AvailablePluginsList'].Items.Clear()
                 
                 if (-not $plugins -or $plugins.Count -eq 0) {
                     $emptyItem = New-Object System.Windows.Controls.ListBoxItem
-                    $emptyItem.Content = "Keine Plugins im Store verfügbar"
+                    $emptyItem.Content = if ($script:CurrentLang -eq 'en') { 'No matching plugins.' } else { 'Keine passenden Plugins.' }
                     $emptyItem.Foreground = $script:BrushConverter.ConvertFromString("#9ca3af")
                     $controls['AvailablePluginsList'].Items.Add($emptyItem)
                 } else {
@@ -2990,7 +3113,7 @@ $runspace.SessionStateProxy.SetVariable("syncHash", $syncHash)
                         $statusBadge.Margin = New-Object System.Windows.Thickness(0,0,0,8)
                         $statusText = New-Object System.Windows.Controls.TextBlock
                         $statusLabel = switch ($plugin.status) { "coming_soon" { "COMING SOON" } "available" { "VERFÜGBAR" } "beta" { "BETA" } default { "INFO" } }
-                        $statusText.Text = $statusLabel
+                        $statusText.Text = if($script:CurrentLang -eq 'en'){$plugin.status.ToUpperInvariant()}else{$statusLabel}
                         $statusText.FontSize = 9
                         $statusText.FontWeight = "Bold"
                         $statusText.Foreground = [System.Windows.Media.Brushes]::White
@@ -3008,7 +3131,7 @@ $runspace.SessionStateProxy.SetVariable("syncHash", $syncHash)
                         
                         # Author & Version
                         $metaText = New-Object System.Windows.Controls.TextBlock
-                        $metaText.Text = "von $($plugin.author) • v$($plugin.version)"
+                        $metaText.Text = "$($plugin.author) • v$($plugin.version)"
                         $metaText.FontSize = 11
                         $metaText.Foreground = $script:BrushConverter.ConvertFromString("#9ca3af")
                         $metaText.Margin = New-Object System.Windows.Thickness(0,2,0,6)
@@ -3023,7 +3146,8 @@ $runspace.SessionStateProxy.SetVariable("syncHash", $syncHash)
                         $descText.Foreground = $script:BrushConverter.ConvertFromString("#e5e7eb")
                         $stack.Children.Add($descText)
                         
-                        # Rating Stars Display
+                        # Ratings only exist for community results, never invent a score for bundled tools.
+                        if ($plugin.totalRatings -gt 0) {
                         $ratingPanel = New-Object System.Windows.Controls.StackPanel
                         $ratingPanel.Orientation = "Horizontal"
                         $ratingPanel.Margin = New-Object System.Windows.Thickness(0,8,0,0)
@@ -3072,11 +3196,12 @@ $runspace.SessionStateProxy.SetVariable("syncHash", $syncHash)
                             param($sender, $e)
                             $pluginId = $sender.Tag
                             Show-PluginRatingDialog -PluginId $pluginId -Controls $controls
-                        }.GetNewClosure())
+                        })
                         $ratingPanel.Children.Add($rateBtn)
                         
                         $stack.Children.Add($ratingPanel)
                         
+                        }
                         # Tags
                         if ($plugin.tags -and $plugin.tags.Count -gt 0) {
                             $tagsPanel = New-Object System.Windows.Controls.WrapPanel
@@ -3138,15 +3263,14 @@ $runspace.SessionStateProxy.SetVariable("syncHash", $syncHash)
                 $controls['StatusText'].Text = "Store nicht erreichbar: $_"
                 Write-Warning "Store error: $_"
             }
-        }.GetNewClosure())
-    })
-    
+    }
+
     $controls['BtnCheckUpdates'].Add_Click({
         $controls['StatusText'].Text = "Prüfe auf Updates..."
         try {
             $updates = Get-PluginUpdates
             if (-not $updates -or $updates.Count -eq 0) {
-                $controls['StatusText'].Text = "Alle Plugins sind aktuell!"
+                $controls['StatusText'].Text = if($script:CurrentLang -eq 'en'){'No newer version in the bundled catalog.'}else{'Keine neuere Version im mitgelieferten Katalog.'}
             } else {
                 $controls['StatusText'].Text = "$($updates.Count) Update(s) verfügbar"
             }
@@ -3575,22 +3699,29 @@ Das Manifest sagt TGF5 alles über dein Plugin:
         }
     })
     
-    # Plugin category filter and search handlers
-    $controls['PluginCategoryFilter'].Add_SelectionChanged({
-        # Trigger store refresh with new filter
-        $controls['BtnBrowseStore'].RaiseEvent((New-Object System.Windows.RoutedEventArgs([System.Windows.Controls.Button]::ClickEvent)))
+    # Search and sorting use the cached list. Only an explicit refresh goes online.
+    $categoryBox=$controls['PluginCategoryFilter']
+    if (Get-Command Get-TGFBundledPluginCatalog -ErrorAction SilentlyContinue) {
+        foreach($category in @(Get-TGFBundledPluginCatalog | ForEach-Object category | Sort-Object -Unique)){
+            $option=[Windows.Controls.ComboBoxItem]::new()
+            $option.Content=$category
+            $option.Tag=$category
+            [void]$categoryBox.Items.Add($option)
+        }
+    }
+    $categoryBox.Add_SelectionChanged({Update-TGFPluginStoreView})
+    $controls['PluginSortOrder'].Add_SelectionChanged({Update-TGFPluginStoreView})
+    $controls['BtnPluginSearch'].Add_Click({Update-TGFPluginStoreView})
+    $controls['PluginSearchBox'].Add_KeyDown({param($sender,$eventArgs)
+        if ($eventArgs.Key -eq 'Return') {Update-TGFPluginStoreView;$eventArgs.Handled=$true}
     })
-    
-    $controls['PluginSortOrder'].Add_SelectionChanged({
-        # Trigger store refresh with new sort
-        $controls['BtnBrowseStore'].RaiseEvent((New-Object System.Windows.RoutedEventArgs([System.Windows.Controls.Button]::ClickEvent)))
+    $Window.FindName('MainTabControl').Add_SelectionChanged({param($source,$eventArgs)
+        if($source -eq $eventArgs.OriginalSource -and $source.SelectedItem -eq $Window.FindName('TabPlugins') -and !$pluginStore.Snapshot){
+            Update-TGFInstalledPlugins
+            Update-TGFPluginStoreView
+        }
     })
-    
-    $controls['BtnPluginSearch'].Add_Click({
-        # Trigger store refresh with search
-        $controls['BtnBrowseStore'].RaiseEvent((New-Object System.Windows.RoutedEventArgs([System.Windows.Controls.Button]::ClickEvent)))
-    })
-    
+
     # Tools Tab Button Handlers
     $controls['BtnToolLatencyMon'].Add_Click({
         $toolPath = Join-Path $script:ModuleRoot "tools\LatencyMon\LatMon.exe"
@@ -4446,13 +4577,25 @@ Das Manifest sagt TGF5 alles über dein Plugin:
     if($awardsButton){$awardsButton.Add_Click({
         try{
             . (Join-Path $script:ModuleRoot 'core\SocialFeatures.ps1')
-            $journal=@();$journalFile=$script:Config.JournalPath
-            if(Test-Path -LiteralPath $journalFile -PathType Leaf){$file=Get-Item -LiteralPath $journalFile -Force;if($file.Length -gt 8MB -or ($file.Attributes -band [IO.FileAttributes]::ReparsePoint)){throw 'Journal nicht lesbar.'};foreach($line in @(Get-Content -LiteralPath $journalFile -Encoding UTF8)){try{$journal+=($line|ConvertFrom-Json -ErrorAction Stop)}catch{}}}
+            . (Join-Path $script:GUIRoot 'AchievementView.ps1')
+            if(!(Get-Command Test-TGFCompleteBenchmark -ErrorAction SilentlyContinue)){. (Join-Path $script:ModuleRoot 'core\BenchmarkEngine.ps1')}
+            $journal=@()
+            $journalFile=$script:Config.JournalPath
+            if(Test-Path -LiteralPath $journalFile -PathType Leaf){
+                $file=Get-Item -LiteralPath $journalFile -Force
+                if($file.Length -gt 8MB -or ($file.Attributes -band [IO.FileAttributes]::ReparsePoint)){throw 'Invalid journal file.'}
+                $journal=@(foreach($line in Get-Content -LiteralPath $journalFile -Encoding UTF8){
+                    if($line.Trim()){ $line | ConvertFrom-Json -ErrorAction Stop }
+                })
+            }
+            $results=@(foreach($file in Get-ChildItem -LiteralPath $script:BenchmarkConfig.ResultsPath -Filter 'benchmark_*.json' -File -ErrorAction SilentlyContinue){
+                if($file.Length -gt 2MB -or ($file.Attributes -band [IO.FileAttributes]::ReparsePoint)){continue}
+                try {Get-Content -LiteralPath $file.FullName -Raw -Encoding UTF8 | ConvertFrom-Json -ErrorAction Stop}
+                catch {Write-Verbose "Invalid benchmark: $($file.Name)"}
+            })
             $comparison=Update-TGFDashboardComparison
-            $awards=@(Get-TGFVerifiedAchievements -JournalEntries $journal -Comparison $comparison -Language $script:CurrentLang)
-            $message=if($awards.Count){($awards.Name -join [Environment]::NewLine)}elseif($script:CurrentLang -eq 'en'){'No verified achievements yet.'}else{'Noch keine belegten Auszeichnungen.'}
-            [Windows.MessageBox]::Show($Window,$message,$(if($script:CurrentLang -eq 'en'){'Achievements'}else{'Auszeichnungen'}),'OK','Information')|Out-Null
-        }catch{$controls['StatusText'].Text=$_.Exception.Message}
+            Show-TGFAchievementView -Owner $Window -JournalEntries $journal -BenchmarkResults $results -Events @(Get-TGFVerifiedAchievementEvents) -Comparison $comparison -Language $script:CurrentLang
+        } catch { $controls['StatusText'].Text=$_.Exception.Message }
     })}
     $shareButton=$Window.FindName('BtnDashboardShare')
     if($shareButton){$shareButton.Add_Click({

@@ -58,7 +58,7 @@ function Show-TGFStartCenter {
     $window.MaxHeight = [Windows.SystemParameters]::WorkArea.Height
     $window.MaxWidth = [Windows.SystemParameters]::WorkArea.Width
     $view = @{}
-    foreach ($name in 'OpenTools','LastSession','Import','SaveChoice','FrameTimes','Benchmark','Diagnostics','OpenSettings','ReviewLegacy','Reload','Profiles','Search','Hint','Summary','SystemName','Hardware','ProfileInfo','Count','Entries','Code','Title','Description','Kind','Detail','Notice','ChooseProfile','Toggle','Clear','Foot','Review','Logo') {
+    foreach ($name in 'OpenTools','LastSession','Import','SaveChoice','FrameTimes','Benchmark','Diagnostics','OpenSettings','ReviewLegacy','Reload','Profiles','Search','Hint','Summary','SystemName','Hardware','ProfileInfo','Count','Entries','Code','Title','Description','Kind','Detail','Notice','ChooseProfile','Toggle','SingleApply','SingleUndo','Clear','Foot','Review','Logo') {
         $view[$name] = $window.FindName($name)
         if (-not $view[$name]) { throw "Missing control $name" }
     }
@@ -68,6 +68,7 @@ function Show-TGFStartCenter {
         Profiles = @{}; Worker = $null; Handle = $null; Exception = $null; Undo = $false
     })
     $inEnglish=(('TgfLanguage' -as [type]) -and [TgfLanguage]::English)
+    if($inEnglish){$view.SingleApply.Content='Apply individually …';$view.SingleUndo.Content='Undo individually …'}
     $state.Language=if($inEnglish){'en'}else{'de'}
     $labels = [ordered]@{
         GamingLight='Gaming Light'; GameVoice='Gaming & Sprachchat'; GameClips='Gaming & Clips'
@@ -101,6 +102,8 @@ function Show-TGFStartCenter {
         $view.Foot.Text = if ($count) { if($inEnglish){"$count selected · The selection is retained when changing views."}else{"$count markiert · Die Auswahl bleibt beim Wechsel der Ansicht erhalten."} } else { if($inEnglish){'Changes require review and confirmation with administrator rights.'}else{'Änderungen erst nach Prüfung und Bestätigung mit Administratorrechten.'} }
         $row = $view.Entries.SelectedItem
         $view.Toggle.IsEnabled = ($row -and ($row.CanApply -or $row.CanUndo))
+        $view.SingleApply.IsEnabled = [bool]($row -and $row.CanApply -and -not $state.Child)
+        $view.SingleUndo.IsEnabled = [bool]($row -and $row.CanUndo -and -not $state.Child)
         $view.Toggle.Content = if ($row -and $state.Pick.Contains($row.Id)) { 'Aus Auswahl entfernen' }
             elseif ($row.CanUndo) { 'Für Rücknahme markieren' } else { 'Zur Auswahl hinzufügen' }
         if($inEnglish){$view.Toggle.Content=[TgfLanguage]::Text([string]$view.Toggle.Content)}
@@ -248,7 +251,7 @@ function Show-TGFStartCenter {
     }
     function Start-TGFScan {
         if ($state.Worker) { return }
-        foreach ($key in 'Reload','Import','SaveChoice','Review','Toggle','ChooseProfile','Clear','Search','Profiles','Entries') { $view[$key].IsEnabled = $false }
+        foreach ($key in 'Reload','Import','SaveChoice','Review','Toggle','SingleApply','SingleUndo','ChooseProfile','Clear','Search','Profiles','Entries') { $view[$key].IsEnabled = $false }
         $view.Summary.Text = 'Prüfe Windows…'
         $state.Worker = [PowerShell]::Create()
         $null = $state.Worker.AddScript({
@@ -472,19 +475,25 @@ function Show-TGFStartCenter {
         try { Start-Process -FilePath $launcher -ArgumentList '-Mode GUI' -WindowStyle Hidden -ErrorAction Stop }
         catch { $view.Foot.Text = $_.Exception.Message }
     })
-    $view.Review.Add_Click({
+    $startReview={param([string[]]$selection,[bool]$undo,[bool]$single)
         try {
-            $ids = @($state.Pick.Keys) -join ','
+            if($state.Child -or !$selection.Count -or @($selection|Where-Object {$_ -cnotmatch '^TGF-[A-Za-z0-9-]+$'}).Count){throw 'Ungültige Auswahl.'}
+            $ids = $selection -join ','
             if ($ids.Length -gt 16000) { throw 'Bitte in kleineren Gruppen prüfen.' }
-            $flag = if ($state.Undo) { '-UndoSelection' } else { '-Selection' }
+            $flag = if ($undo) { '-UndoSelection' } else { '-Selection' }
             $process = Start-Process -FilePath $launcher -ArgumentList "$flag $ids" -WindowStyle Hidden -PassThru -ErrorAction Stop
             $view.Review.IsEnabled = $false
+            $view.SingleApply.IsEnabled=$false;$view.SingleUndo.IsEnabled=$false
             $view.Reload.IsEnabled = $false
-            $view.Foot.Text = 'Warte auf die Bestätigung im zweiten Fenster…'
+            $view.Foot.Text = if($inEnglish){'Waiting for review and confirmation in the second window…'}else{'Warte auf die Prüfung und Bestätigung im zweiten Fenster…'}
+            $state.SingleReview=$single
             $state.Child = $process
             $childTimer.Start()
         } catch { $view.Foot.Text = $_.Exception.Message }
-    })
+    }
+    $view.Review.Add_Click({& $startReview @($state.Pick.Keys) ([bool]$state.Undo) $false})
+    $view.SingleApply.Add_Click({$row=$view.Entries.SelectedItem;if($row -and $row.CanApply){& $startReview @([string]$row.Id) $false $true}})
+    $view.SingleUndo.Add_Click({$row=$view.Entries.SelectedItem;if($row -and $row.CanUndo){& $startReview @([string]$row.Id) $true $true}})
     $childTimer = [Windows.Threading.DispatcherTimer]::new()
     $childTimer.Interval = [TimeSpan]::FromMilliseconds(300)
     $childTimer.Add_Tick({
@@ -494,7 +503,8 @@ function Show-TGFStartCenter {
         $state.Child.Dispose()
         $state.Child = $null
         $view.Reload.IsEnabled = $true
-        if ($code -eq 0 -or $code -eq 3) { Start-TGFScan }
+        if (($code -eq 0 -or $code -eq 3) -and $state.SingleReview) { Update-TGFSelectionInfo; $view.Foot.Text=if($inEnglish){'Individual action finished. Reload to refresh status; your selection remains.'}else{'Einzelaktion beendet. Status bei Bedarf neu laden; die Auswahl bleibt erhalten.'} }
+        elseif ($code -eq 0 -or $code -eq 3) { Start-TGFScan }
         else { Update-TGFSelectionInfo; $view.Foot.Text = 'Vorgang abgebrochen oder nicht verfügbar.' }
     })
     foreach ($key in $labels.Keys) {

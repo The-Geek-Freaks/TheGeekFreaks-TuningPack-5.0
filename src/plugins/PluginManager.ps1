@@ -69,6 +69,9 @@ function Get-TGFBundledPluginCatalog {
   [pscustomobject]@{id='tgf-display-check';name='Display Checklist';nameDE='Anzeige-Checkliste';description='Review display settings and refresh rate.';descriptionDE='Anzeigeeinstellungen und Bildwiederholrate prüfen.';author='TheGeekFreaks';version='1.0.0';category='display';tags=@('display');riskLevel='Safe';status='available';verified=$false;official=$true;rating=0}
   [pscustomobject]@{id='tgf-disk-diagnostic';name='System Drive Diagnostic';nameDE='Systemlaufwerk-Diagnose';description='Read current capacity and free space.';descriptionDE='Aktuelle Kapazität und freien Speicher lesen.';author='TheGeekFreaks';version='1.0.0';category='system';tags=@('storage');riskLevel='Safe';status='available';verified=$false;official=$true;rating=0}
   [pscustomobject]@{id='tgf-adapter-diagnostic';name='Network Adapter Diagnostic';nameDE='Netzadapter-Diagnose';description='Read adapter status and link speed.';descriptionDE='Adapterstatus und Verbindungsgeschwindigkeit lesen.';author='TheGeekFreaks';version='1.0.0';category='network';tags=@('network');riskLevel='Safe';status='available';verified=$false;official=$true;rating=0}
+  [pscustomobject]@{id='tgf-mouse-optimizer';name='Mouse Optimizer';nameDE='Maus-Optimierung';description='Set Windows pointer speed and acceleration, save app profiles and estimate raw counts per inch.';descriptionDE='Windows-Zeigergeschwindigkeit und Beschleunigung einstellen, App-Profile speichern und Counts pro Zoll schätzen.';author='TheGeekFreaks';version='1.0.0';category='input';tags=@('mouse','input');riskLevel='Safe';status='available';verified=$false;official=$true;rating=0}
+  [pscustomobject]@{id='tgf-network-pro';name='Network Pro';nameDE='Netzwerk-Pro';description='Preview, apply and undo per-application QoS markings. Also reads DNS configuration.';descriptionDE='QoS-Markierungen pro Anwendung prüfen, setzen und zurücknehmen. Zeigt auch die DNS-Konfiguration.';author='TheGeekFreaks';version='1.0.0';category='network';tags=@('network','dns');riskLevel='Safe';status='available';verified=$false;official=$true;rating=0}
+  [pscustomobject]@{id='tgf-rgb-sync';name='RGB Sync';nameDE='RGB-Synchronisierung';description='Temporarily set a shared foreground color on compatible Windows LampArray devices.';descriptionDE='Kompatiblen Windows-LampArray-Geräten vorübergehend eine gemeinsame Farbe im Vordergrund zuweisen.';author='TheGeekFreaks';version='1.0.0';category='hardware';tags=@('lighting','devices');riskLevel='Safe';status='available';verified=$false;official=$true;rating=0}
  )
 }
 function Test-TGFBundledPlugin {
@@ -165,7 +168,23 @@ function Get-TGFPluginCatalogBytes {
     }finally{$response.Dispose()}
     return ,$bytes
 }
-# Fetch available plugins from REST API with fallback to CDN
+function Select-TGFPluginCatalog {
+    param([array]$Plugins,[string]$Category='all',[string]$Search='',[string]$SortBy='catalog',[switch]$English)
+    $needle=$Search.Trim()
+    $rows=@(foreach($plugin in $Plugins){
+        if($Category -and $Category -ne 'all' -and $Category -ne $plugin.category){continue}
+        $text=@($plugin.id,$plugin.name,$plugin.nameDE,$plugin.description,$plugin.descriptionDE,$plugin.category,($plugin.tags -join ' ')) -join ' '
+        if(!$needle -or $text.IndexOf($needle,[StringComparison]::OrdinalIgnoreCase) -ge 0){$plugin}
+    })
+    switch($SortBy){
+        'name'     {return $rows|Sort-Object {if($English){$_.name}else{$_.nameDE}}}
+        'category' {return $rows|Sort-Object category,name}
+        'newest'   {return $rows|Sort-Object {try{[version]$_.version}catch{[version]'0.0'}} -Descending}
+        default    {return $rows}
+    }
+}
+
+# Online mode confirms the reviewed list of IDs. No executable files are fetched.
 function Get-AvailablePlugins {
     param(
         [switch]$ForceRefresh,
@@ -175,19 +194,20 @@ function Get-AvailablePlugins {
         [switch]$Online
     )
     if(-not $Online){
-        $plugins=@(Get-TGFBundledPluginCatalog | Where-Object {($Category -eq 'all' -or $_.category -eq $Category) -and (-not $Search -or $_.name -like "*$Search*" -or $_.nameDE -like "*$Search*" -or $_.descriptionDE -like "*$Search*")})
-        return @{plugins=$plugins;totalCount=$plugins.Count;categories=@('gaming','network','streaming');source='bundled'}
+        $all=@(Get-TGFBundledPluginCatalog)
+        $plugins=@(Select-TGFPluginCatalog -Plugins $all -Category $Category -Search $Search -SortBy $SortBy -English:($script:CurrentLang -eq 'en'))
+        return @{plugins=$plugins;totalCount=$plugins.Count;categories=@($all.category|Sort-Object -Unique);source='bundled'}
     }
     
     # Explicit online refresh: bytes must match the reviewed catalog shipped with this version.
     try {
         $bytes=Get-TGFPluginCatalogBytes
         $sha=[Security.Cryptography.SHA256]::Create();try{$hash=[BitConverter]::ToString($sha.ComputeHash($bytes)).Replace('-','')}finally{$sha.Dispose()}
-        if($hash -cne '36C7947C7F96F57C8B01D5B8CF01CD607BE7F830ED856CF50F82D4D08D98C156'){throw 'Katalogprüfsumme stimmt nicht.'}
+        if($hash -cne '5DA71A5F4F0BF32338B94BFF3BAF27B3066B3496422A98DB591E5614BBF1B5D7'){throw 'Katalogprüfsumme stimmt nicht.'}
         $remote=[Text.UTF8Encoding]::new($false,$true).GetString($bytes)|ConvertFrom-Json -ErrorAction Stop
         $local=@(Get-TGFBundledPluginCatalog)
         if($remote.format -cne 'tgf-data-catalog-v1' -or ($remote.ids -join '|') -cne ($local.id -join '|')){throw 'Kataloginhalt stimmt nicht.'}
-        $plugins=@($local|Where-Object {($Category -eq 'all' -or $_.category -eq $Category) -and (-not $Search -or $_.name -like "*$Search*" -or $_.nameDE -like "*$Search*" -or $_.descriptionDE -like "*$Search*")})
+        $plugins=@(Select-TGFPluginCatalog -Plugins $local -Category $Category -Search $Search -SortBy $SortBy -English:($script:CurrentLang -eq 'en'))
         return @{plugins=$plugins;totalCount=$plugins.Count;source='github-verified'}
     } catch {
         $fallback=Get-AvailablePlugins -Category $Category -SortBy $SortBy -Search $Search
@@ -341,7 +361,7 @@ function Get-PluginUpdates {
     return $updates
 }
 
-# Verify plugin signature (placeholder for future implementation)
+# Verify every PowerShell source in the selected plugin.
 function Test-PluginSignature {
     param([Parameter(Mandatory)][string]$PluginPath)
     try {
@@ -498,8 +518,11 @@ function Import-TGFPlugin {
         if ($PluginId -notmatch '^[A-Za-z0-9][A-Za-z0-9_-]*$' -or $manifest.id -ne $PluginId) { return @{ Success = $false; Error = 'Invalid plugin ID' } }
         $bundled=Test-TGFBundledPlugin -PluginPath $installedPath
         if($bundled.Valid){
-            $label=if($PluginId -cin @('tgf-disk-diagnostic','tgf-adapter-diagnostic')){if(('TgfLanguage' -as [type]) -and [TgfLanguage]::English){'Run diagnostic'}else{'Diagnose starten'}}else{if(('TgfLanguage' -as [type]) -and [TgfLanguage]::English){'Show checklist'}else{'Checkliste anzeigen'}}
+            $label=if($PluginId -cin @('tgf-disk-diagnostic','tgf-adapter-diagnostic')){if($script:CurrentLang -eq 'en' -or (('TgfLanguage' -as [type]) -and [TgfLanguage]::English)){'Run diagnostic'}else{'Diagnose starten'}}else{if($script:CurrentLang -eq 'en' -or (('TgfLanguage' -as [type]) -and [TgfLanguage]::English)){'Show checklist'}else{'Checkliste anzeigen'}}
             $actions=@([pscustomobject]@{Id='show';Name=$label})
+            if($PluginId -cin @('tgf-gaming-check','tgf-network-check','tgf-streaming-check','tgf-stability-check','tgf-audio-check','tgf-backup-check','tgf-display-check','tgf-mouse-optimizer','tgf-network-pro','tgf-rgb-sync')){
+                $actions+=@([pscustomobject]@{Id='diagnose';Name=$(if($script:CurrentLang -eq 'en' -or (('TgfLanguage' -as [type]) -and [TgfLanguage]::English)){'Read status'}else{'Status lesen'})})
+            }
             $script:LoadedPlugins[$PluginId]=@{Id=$PluginId;Path=$installedPath;BundledData=$true;Actions=$actions;HasMainScript=$false;Initialized=$true}
             return @{Success=$true;PluginId=$PluginId;HasMainScript=$false;Actions=$actions;Initialized=$true;Type='BundledData'}
         }
@@ -578,6 +601,32 @@ function Get-TGFPluginDriveMetrics {
     return @{Root=$root;Total=$drive.TotalSize;Free=$drive.AvailableFreeSpace}
 }
 
+function Get-TGFPluginDiagnostic {
+ param([string]$Id,[bool]$English)
+ $heading=if($English){'Read-only status'}else{'Status (nur lesend)'}
+ try{
+  $lines=@(switch -CaseSensitive ($Id){
+   'tgf-gaming-check' { Get-CimInstance Win32_VideoController -ErrorAction Stop | Select-Object -First 8 | ForEach-Object {"GPU: $($_.Name) · $($_.DriverVersion)"} }
+   'tgf-network-check' { Get-NetAdapter -ErrorAction Stop | Select-Object -First 32 | ForEach-Object {"$($_.Name) · $($_.Status) · $($_.LinkSpeed)"} }
+   'tgf-network-pro' { Get-DnsClientServerAddress -ErrorAction Stop | Select-Object -First 32 | ForEach-Object {"$($_.InterfaceAlias) · $($_.AddressFamily) · $($_.ServerAddresses -join ', ')"} }
+   'tgf-streaming-check' { Get-Process -Name 'obs64','obs32' -ErrorAction SilentlyContinue | Select-Object -First 8 | ForEach-Object {"OBS · $($_.ProcessName) · PID $($_.Id)"} }
+   'tgf-stability-check' { Get-WinEvent -FilterHashtable @{LogName='System';Level=1,2;StartTime=(Get-Date).AddDays(-1)} -MaxEvents 10 -ErrorAction Stop | ForEach-Object {"$($_.TimeCreated) · $($_.ProviderName) · ID $($_.Id)"} }
+   'tgf-audio-check' { Get-CimInstance Win32_SoundDevice -ErrorAction Stop | Select-Object -First 32 | ForEach-Object {"$($_.Name) · $($_.Status)"} }
+   'tgf-backup-check' { $d=Get-TGFPluginDriveMetrics;"$($d.Root) · $([Math]::Round($d.Free/1GB,2)) GiB / $([Math]::Round($d.Total/1GB,2)) GiB" }
+   'tgf-display-check' { Get-CimInstance Win32_VideoController -ErrorAction Stop | Select-Object -First 8 | ForEach-Object {"$($_.Name) · $($_.CurrentHorizontalResolution) × $($_.CurrentVerticalResolution) · $($_.CurrentRefreshRate) Hz"} }
+   'tgf-mouse-optimizer' { $m=Get-ItemProperty -LiteralPath 'HKCU:\Control Panel\Mouse' -Name MouseSpeed,MouseSensitivity -ErrorAction Stop;"MouseSpeed: $($m.MouseSpeed) · MouseSensitivity: $($m.MouseSensitivity)" }
+   'tgf-rgb-sync' { Get-PnpDevice -PresentOnly -ErrorAction Stop | Where-Object {$_.FriendlyName -match '(?i)RGB|lighting|beleuchtung'} | Select-Object -First 32 | ForEach-Object {"$($_.FriendlyName) · $($_.Status)"} }
+   default {throw 'Unbekannte Diagnose.'}
+  })
+  if(!$lines.Count){$lines=@($(if($English){'No matching results were found.'}else{'Keine passenden Ergebnisse gefunden.'}))}
+  return @{Success=$true;Message=($heading+[Environment]::NewLine+($lines -join [Environment]::NewLine));Type='BundledData'}
+ }catch{
+  # WinEvent uses this exception when no records matched the query.
+  if($Id -ceq 'tgf-stability-check' -and $_.Exception -is [System.Exception] -and $_.Exception.Message -match 'No events were found|Keine Ereignisse wurden gefunden'){return @{Success=$true;Message=$(if($English){'No matching critical or error events in the last 24 hours.'}else{'Keine passenden kritischen oder Fehlerereignisse in den letzten 24 Stunden.'});Type='BundledData'}}
+  return @{Success=$false;Error=$(if($English){'Status could not be read.'}else{'Status konnte nicht gelesen werden.'})}
+ }
+}
+
 function Invoke-TGFPluginAction {
     <#
     .SYNOPSIS
@@ -610,8 +659,9 @@ function Invoke-TGFPluginAction {
         $check=Test-TGFBundledPlugin -PluginPath $plugin.Path
         if(-not $check.Valid){return @{Success=$false;Error='Das lokale Datenplugin wurde verändert. Erneut installieren.'}}
         $state=Get-Content -LiteralPath (Join-Path $plugin.Path 'plugin.json') -Raw -Encoding UTF8|ConvertFrom-Json
-        if(-not $state.enabled -or $Action -cne 'show' -or $Parameters.Count){return @{Success=$false;Error='Unbekannte oder deaktivierte Aktion.'}}
-        $english=(('TgfLanguage' -as [type]) -and [TgfLanguage]::English)
+        if(-not $state.enabled -or $Action -cnotin @('show','diagnose') -or $Parameters.Count){return @{Success=$false;Error='Unbekannte oder deaktivierte Aktion.'}}
+        $english=($script:CurrentLang -eq 'en' -or (('TgfLanguage' -as [type]) -and [TgfLanguage]::English))
+        if($Action -ceq 'diagnose'){return Get-TGFPluginDiagnostic -Id $PluginId -English $english}
         if($PluginId -ceq 'tgf-disk-diagnostic'){
             try {
                 $drive=Get-TGFPluginDriveMetrics
@@ -637,9 +687,12 @@ function Invoke-TGFPluginAction {
           'tgf-audio-check' {'Standardgerät und Pegel prüfen; Treiber und Aussetzer dokumentieren; eine Vergleichsaufnahme anhören.'}
           'tgf-backup-check' {'Wichtige Daten extern sichern; Wiederherstellung testen; Rücknahmehinweise vor Änderungen lesen.'}
           'tgf-display-check' {'Auflösung, Bildwiederholrate und Kabel prüfen; Änderungen einzeln testen; Farbmodus dokumentieren.'}
+          'tgf-mouse-optimizer' {'Unter „Maus & Profile“ kannst du deine Windows-Zeigerwerte sichern und anpassen oder die Kalibrierung öffnen.'}
+          'tgf-network-pro' {'Wähle „QoS je Anwendung“, um eine lokale EXE auszuwählen und die Markierung für ihren ausgehenden Verkehr zu prüfen.'}
+          'tgf-rgb-sync' {'„Lichtsitzung öffnen“ setzt eine gemeinsame Farbe auf verfügbaren LampArray-Geräten. Die Steuerung endet bei Fokusverlust oder spätestens nach 60 Sekunden.'}
           default {return @{Success=$false;Error='Unbekanntes Datenplugin.'}}
         }
-        if(('TgfLanguage' -as [type]) -and [TgfLanguage]::English){
+        if($english){
             $message=switch -CaseSensitive ($PluginId){
               'tgf-gaming-check' {'Compare the same scene and settings; document multiple runs and frame times; check background load and temperatures.'}
               'tgf-network-check' {'Test DNS providers separately; check idle latency and packet loss; DNS lookup is not game ping.'}
@@ -648,6 +701,9 @@ function Invoke-TGFPluginAction {
               'tgf-audio-check' {'Check the default device and levels; document drivers and dropouts; listen to a comparison recording.'}
               'tgf-backup-check' {'Back up important data externally; test restoration; read undo notes before changes.'}
               'tgf-display-check' {'Check resolution, refresh rate and cable; test changes individually; document the color mode.'}
+              'tgf-mouse-optimizer' {'Open Pointer & profiles to save or adjust Windows pointer settings or calibrate motion.'}
+              'tgf-network-pro' {'Open Per-app QoS to select an EXE and review markings for its outgoing traffic.'}
+              'tgf-rgb-sync' {'Start a lighting session to set a shared color on available LampArray devices. Control ends on focus loss or after 60 seconds.'}
             }
         }
         return @{Success=$true;Message=$message;Type='BundledData'}

@@ -9,6 +9,9 @@
     "tgf-backup-check",
     "tgf-display-check",
     "tgf-disk-diagnostic",
-    "tgf-adapter-diagnostic"
+    "tgf-adapter-diagnostic",
+    "tgf-mouse-optimizer",
+    "tgf-network-pro",
+    "tgf-rgb-sync"
   ]
 }

@@ -3,6 +3,7 @@
 $ErrorActionPreference='Stop'
 $root=Join-Path $PSScriptRoot '..\src'
 . (Join-Path $root 'core\SocialFeatures.ps1')
+. (Join-Path $root 'gui\AchievementView.ps1')
 . (Join-Path $root 'gui\OnboardingTour.ps1')
 foreach($language in 'de','en'){
  if(!(Show-TGFOnboardingTour -Language $language -SelfTest).Success){throw "Tour navigation failed $language"}
@@ -19,6 +20,21 @@ $awards=@(Get-TGFVerifiedAchievements -JournalEntries $journal -Comparison $comp
 if(($awards.Id -join ',') -cne 'first_apply,first_undo,benchmark_pair'){throw 'Verified achievements missing'}
 $comparison.Success=$false
 if(@(Get-TGFVerifiedAchievements -Comparison $comparison).Count){throw 'Failed comparison counted'}
+$events=@([pscustomobject]@{Version=1;Kind='Network';EvidenceId='net1';Confirmed=$true},[pscustomobject]@{Version=1;Kind='Smart';EvidenceId='no';Confirmed=$false},[pscustomobject]@{Version=1;Kind='Profile';EvidenceId='one';Confirmed=$true},[pscustomobject]@{Version=1;Kind='Profile';EvidenceId='one';Confirmed=$true})
+$progress=@(Get-TGFAchievementProgress -JournalEntries $journal -Events $events)
+if($progress.Count -ne 6 -or !($progress|Where-Object Id -eq 'nic_optimizer').Unlocked -or ($progress|Where-Object Id -eq 'smart_optimizer').Unlocked -or ($progress|Where-Object Id -eq 'profile_master').Progress -ne 1){throw 'Invalid achievement progress'}
+$blocked=$false;try{Add-TGFVerifiedAchievementEvent -Kind Smart -EvidenceId 'fixture'}catch{$blocked=$true};if(!$blocked){throw 'Unconfirmed event accepted'}
+if(!(Show-TGFAchievementView -SelfTest).Success){throw 'Achievement view failed'}
+function Test-TGFCompleteBenchmark {param($Result) return [bool]$Result.Valid}
+$runs=@(1..10|ForEach-Object {[pscustomobject]@{Id=('00000000-0000-0000-0000-'+('{0:d12}' -f $_));SchemaVersion=5;Incomplete=$false;Valid=$true}})
+$benchmarkProgress=@(Get-TGFAchievementProgress -BenchmarkResults ($runs+$runs))|Where-Object Id -eq 'benchmark_master'
+if(!$benchmarkProgress.Unlocked -or $benchmarkProgress.Progress -ne 10 -or $benchmarkProgress.Points -ne 50){throw 'Benchmark progress or deduplication incorrect'}
+$cfg=@{};foreach($key in 'MachineKey','VolumeKey','CPU','GPU','RAM','OSBuild','Architecture','LogicalProcessors','CpuWorkers','TestVolume','Runs','Warmup','SkipGPU','Method','Scoring'){$cfg[$key]='fixture'}
+$pair=@{Success=$true;Before=@{Valid=$true;TotalScore=100;ComparisonConfig=$cfg};After=@{Valid=$true;TotalScore=105;ComparisonConfig=$cfg};PercentChange=@{Total=5}}
+$bitmap=New-TGFComparisonShareCard $pair -Language en
+if($bitmap.PixelWidth -ne 960 -or $bitmap.PixelHeight -ne 540){throw 'Wrong share card dimensions'}
+$pair.PercentChange.Total=99;$rejected=$false;try{$null=New-TGFComparisonShareCard $pair}catch{$rejected=$true};if(!$rejected){throw 'False comparison accepted'}
+$pair.PercentChange.Total=5;$pair.After.ComparisonConfig=$cfg.Clone();$pair.After.ComparisonConfig.CPU='other';$rejected=$false;try{$null=New-TGFComparisonShareCard $pair}catch{$rejected=$true};if(!$rejected){throw 'Mismatched comparison accepted'}
 foreach($file in 'gui\OnboardingTour.ps1','gui\MainWindow.ps1','gui\MainWindow.XAML.ps1','core\SocialFeatures.ps1'){
  $t=$null;$e=$null;[void][Management.Automation.Language.Parser]::ParseFile((Join-Path $root $file),[ref]$t,[ref]$e);if($e.Count){throw "Parser error $file"}
 }
