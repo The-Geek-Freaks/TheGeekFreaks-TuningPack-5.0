@@ -19,7 +19,9 @@ mount -t tmpfs -o mode=755,nosuid,nodev tmpfs /run
 mount -t tmpfs -o mode=755,nosuid,nodev tmpfs /etc/NetworkManager
 mount -t tmpfs -o mode=755,nosuid,nodev tmpfs /var/lib/NetworkManager
 mkdir -p /run/dbus /run/NetworkManager /etc/NetworkManager/system-connections
-printf '[main]\nplugins=keyfile\ndns=none\nrc-manager=unmanaged\n[device]\nwifi.scan-rand-mac-address=no\n' > /etc/NetworkManager/NetworkManager.conf
+# Ubuntu excludes dummy devices in its distribution defaults. This namespace
+# has a single test device, created and owned by our private daemon.
+printf '[main]\nplugins=keyfile\ndns=none\nrc-manager=unmanaged\n[keyfile]\nunmanaged-devices=none\n[device-tgf]\nmatch-device=interface-name:tgf-dns-test\nmanaged=1\n' > /etc/NetworkManager/NetworkManager.conf
 dbus-daemon --system --fork --nopidfile
 NetworkManager --no-daemon --config /etc/NetworkManager/NetworkManager.conf >/dev/null 2>&1 &
 nm_pid=$!
@@ -28,10 +30,8 @@ export LC_ALL=C
 ready=0
 for i in 1 2 3 4 5 6 7 8 9 10; do if nmcli -t -f RUNNING general 2>/dev/null | grep -qx running; then ready=1; break; fi; sleep 1; done
 [ "$ready" -eq 1 ] || { echo "FAIL: private NetworkManager not ready"; exit 1; }
-ip link add tgf-dns-test type dummy
-ip link set tgf-dns-test up
-nmcli connection add type dummy ifname tgf-dns-test con-name tgf-dns-test ipv4.method auto ipv4.addresses 192.0.2.2/24 ipv4.dhcp-timeout 4 ipv4.may-fail yes ipv6.method disabled >/dev/null
-nmcli connection up tgf-dns-test >/dev/null
+nmcli connection add type dummy ifname tgf-dns-test con-name tgf-dns-test connection.autoconnect no ipv4.method auto ipv4.addresses 192.0.2.2/24 ipv4.dhcp-timeout 4 ipv4.may-fail yes ipv6.method disabled >/dev/null
+nmcli --wait 25 connection up tgf-dns-test >/dev/null || { nmcli device status; exit 1; }
 ip route add default dev tgf-dns-test metric 42760
 export TGF_DNS_LIVE_TEST=1
 [ -n "${TGF_DNS_TEST_BINARY:-}" ] && [ -x "$TGF_DNS_TEST_BINARY" ] || { echo "FAIL: precompiled DNS test binary missing"; exit 1; }
