@@ -24,6 +24,18 @@
     "keywordsEN": "registry rollback backup browser gaming privacy taskbar desktop updates power tweaks"
   },
   {
+    "id": "PrivacyProfiles",
+    "group": "Optimierung",
+    "title": "Datenschutzprofile",
+    "description": "CFG-Dateien vergleichen und passende App-Berechtigungen als Setup-Plan prüfen.",
+    "script": "PrivacyProfilesView",
+    "entry": "Show-TGFPrivacyProfiles",
+    "icon": "E72E",
+    "admin": false,
+    "keywords": "Datenschutz O&O ShutUp10 CFG Datei App Berechtigung Import Export Vergleich",
+    "keywordsEN": "privacy O&O ShutUp10 CFG import export app permissions comparison"
+  },
+  {
     "id": "ReviewLab",
     "group": "Optimierung",
     "title": "Tweak-Prüfung",
@@ -58,6 +70,18 @@
     "admin": false,
     "keywords": "Tweak DNA Steckbrief Konflikte Labor Prüfung Nachweis",
     "keywordsEN": "tweak details registry conflict evidence laboratory restore windows versions"
+  },
+  {
+    "id": "ShellPreferences",
+    "group": "Optimierung",
+    "title": "Desktop, Start & Taskleiste",
+    "description": "Explorer, Fenster und Startmenü anpassen. Verfügbarkeit prüfen und den Ausgangszustand wiederherstellen.",
+    "script": "ShellPreferencesView",
+    "entry": "Show-TGFShellPreferences",
+    "icon": "E8B7",
+    "admin": true,
+    "keywords": "Explorer Downloads Laufwerk Desktop Details Finder virtuelle Desktops Alt+Tab Windows Startmenü Taskleistenvorschau 26H1 Experimental Größe Thumbnails Liste",
+    "keywordsEN": "Start menu size Windows taskbar thumbnails preview list 26H1 Experimental"
   },
   {
     "id": "Drift",
@@ -132,6 +156,18 @@
     "keywordsEN": "install uninstall update packages winget queue inventory applications"
   },
   {
+    "id": "ChocolateyQueue",
+    "group": "Windows-Setup",
+    "title": "Chocolatey-Pakete",
+    "description": "Installierte Versionen prüfen, Paketlisten übertragen und Installation, Update oder Entfernung bestätigen.",
+    "script": "ChocolateyQueueView",
+    "entry": "Show-TGFChocolateyQueue",
+    "icon": "E7B8",
+    "admin": true,
+    "keywords": "Paketverwaltung Software Apps Installieren Update Entfernen Chocolatey Choco Warteschlange Import Export",
+    "keywordsEN": "apps software installation queue packages choco remove upgrade export import"
+  },
+  {
     "id": "Appx",
     "group": "Windows-Setup",
     "title": "Windows-Apps verwalten",
@@ -168,9 +204,21 @@
     "keywordsEN": "windows update active hours schedule policies feature updates drivers"
   },
   {
+    "id": "ActionWorkflow",
+    "group": "Windows-Setup",
+    "title": "Windows-Abläufe",
+    "description": "Eigene Aktionsfolgen oder Vorlagen öffnen, Schritt für Schritt prüfen und als Profil speichern.",
+    "script": "ActionWorkflowView",
+    "entry": "Show-TGFActionWorkflow",
+    "icon": "E8FD",
+    "admin": true,
+    "keywords": "Ablauf Schritte Reihenfolge WinUtil Import Export JSON Profile Setup Standard Minimal Advanced AppxDefault",
+    "keywordsEN": "Windows workflows steps presets profiles import export queue"
+  },
+  {
     "id": "WinUtil",
     "group": "Windows-Setup",
-    "title": "WinUtil-Aktionen",
+    "title": "Windows-Aktionen",
     "description": "Windows-Funktionen einzeln prüfen, ausführen und, wo möglich, zurücknehmen.",
     "script": "WinUtilActionsView",
     "entry": "Show-TGFWinUtilActions",
@@ -180,10 +228,22 @@
     "keywordsEN": "winutil windows actions optional features restore"
   },
   {
+    "id": "AccountProfiles",
+    "group": "Windows-Setup",
+    "title": "Explorer für mehrere Konten",
+    "description": "Dateiendungen und Auswahlhilfen für ein angemeldetes lokales Konto prüfen, ändern und zurücknehmen.",
+    "script": "AccountProfilesView",
+    "entry": "Show-TGFAccountProfiles",
+    "icon": "E77B",
+    "admin": true,
+    "keywords": "Benutzerkonto Nutzer Profil Explorer Dateiendungen Kontrollkästchen",
+    "keywordsEN": "local account user profiles file extensions check boxes"
+  },
+  {
     "id": "Migration",
     "group": "Windows-Setup",
     "title": "PC-Umzug",
-    "description": "WinUtil-Auswahl prüfen, Teilziele übernehmen und Programme oder Profile übertragen.",
+    "description": "Auswahl importieren, Teilziele prüfen und Programme oder Profile übertragen.",
     "script": "MigrationPlanView",
     "entry": "Show-TGFMigrationPlan",
     "icon": "E8AB",
@@ -219,7 +279,7 @@
     "id": "Services",
     "group": "Windows-Setup",
     "title": "Dienste vergleichen",
-    "description": "Windows-Dienste mit WinUtil vergleichen und Abhängigkeiten prüfen.",
+    "description": "Starttypen von Diensten vergleichen und Abhängigkeiten prüfen.",
     "script": "ServiceOverviewView",
     "entry": "Show-TGFServiceOverview",
     "icon": "E713",
@@ -255,7 +315,7 @@
     "id": "FileSurvey",
     "group": "Windows-Setup",
     "title": "Dateien prüfen",
-    "description": "Große Dateien, identische Inhalte und offene Dateien untersuchen. Ohne Löschen.",
+    "description": "Speicherkarte, große Dateien, identische Inhalte und offene Dateien untersuchen. Ohne Löschen.",
     "script": "FileSurveyView",
     "entry": "Show-TGFFileSurvey",
     "icon": "E8B7",
@@ -688,7 +748,7 @@
     "id": "TeamSetup",
     "group": "System & Netz",
     "title": "Hyper-V und Netzwerkverbund",
-    "description": "Voraussetzungen und Adapter prüfen, Hyper-V nach Freigabe einrichten oder zurücknehmen.",
+    "description": "Hyper-V auf Windows-Clients prüfen und verwalten. Auf Windows Server freie Adapter per LBFO oder SET bündeln.",
     "script": "NicTeamWizard",
     "entry": "Show-TGFNicTeamWizard",
     "icon": "E839",

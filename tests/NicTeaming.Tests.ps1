@@ -42,6 +42,7 @@ if($a.Success -or $a.Message -notmatch 'Eigentumsbeleg'){throw 'Unowned removal 
  function Get-Command {param($Name,$ErrorAction) if($Name -ne 'Get-VMSwitch'){[pscustomobject]@{Name=$Name}}}
  function Get-CimInstance {param($ClassName,$ErrorAction) [pscustomobject]@{ProductType=3}}
  function Get-NetAdapter {param($Name,$ErrorAction) [pscustomobject]@{Name=$Name;HardwareInterface=(!$script:mockVirtual);Status='Up';InterfaceDescription='Ethernet';InterfaceGuid=if($Name -eq 'A'){'aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee'}else{'aaaaaaaa-bbbb-cccc-dddd-ffffffffffff'};ifIndex=if($Name -eq 'A'){2}else{3}}}
+ function Get-NetAdapterBinding {param($Name,[switch]$IncludeHidden,[switch]$AllBindings,$ErrorAction) [pscustomobject]@{ComponentID='ms_tcpip';Enabled=$true}}
  function Get-NetIPAddress {param($InterfaceIndex,$ErrorAction) @()}
  function Get-NetRoute {param($InterfaceIndex,$ErrorAction) if($script:mockRoute){[pscustomobject]@{DestinationPrefix='0.0.0.0/0'}}}
  function Get-DnsClientServerAddress {param($InterfaceIndex,$ErrorAction) [pscustomobject]@{ServerAddresses=@()}}
@@ -62,9 +63,10 @@ function Test-Path {param($LiteralPath) return [bool]$script:record}
 function Read-TGFNicTeamRecord {param($Name) $script:record}
 function Write-TGFNicTeamRecord {param($Name,$Record,[switch]$Update) $script:record=$Record}
 function Remove-TGFNicTeamRecord {param($Name) $script:record=$null}
-function Get-NetLbfoTeam {param($Name,$ErrorAction) if($script:teamCreated){[pscustomobject]@{TeamingMode='SwitchIndependent';LoadBalancingAlgorithm='Dynamic'}}}
+function Get-NetLbfoTeam {param($Name,$ErrorAction) if($script:teamCreated){[pscustomobject]@{Name='TGF-Test';TeamingMode='SwitchIndependent';LoadBalancingAlgorithm='Dynamic'}}}
 function Get-NetAdapter {param($Name,$ErrorAction) [pscustomobject]@{InterfaceGuid='11111111-2222-3333-4444-555555555555';ifIndex=5}}
 function Get-NetLbfoTeamMember {param($Team,$ErrorAction) [pscustomobject]@{Name='A'};[pscustomobject]@{Name='B'}}
+function Get-TGFNicTeamMemberState {param($Members) @($Members|ForEach-Object {[pscustomobject]@{Name=$_.Name;Guid=$_.Guid;Bindings=@('ms_tcpip|True')}})}
 function Get-TGFNicTeamNetworkState {param($Adapter) [pscustomobject][ordered]@{IPs=@();Routes=@();DNS=@();Interfaces=@($(if($script:networkChanged){'changed'}else{'initial'}))}}
 function New-NetLbfoTeam {param($Name,$TeamMembers,$TeamingMode,$LoadBalancingAlgorithm,[switch]$Confirm,$ErrorAction) $script:teamCreated=$true}
 function Remove-NetLbfoTeam {param($Name,[switch]$Confirm,$ErrorAction) $script:teamCreated=$false}
@@ -78,7 +80,15 @@ $p=Invoke-TGFNicTeamLifecycle @params -Action Preview
 if(-not $p.Success -or -not $p.HasBackup){throw "Owned preview failed: $($p.Message)"}
 $script:networkChanged=$true;$r=Invoke-TGFNicTeamLifecycle @params -Action Undo -Confirmed -Stamp $p.Stamp
 if($r.Success -or -not $script:teamCreated -or -not $script:record){throw 'Changed team configuration was removed'}
+$retained=$script:record
 $script:networkChanged=$false;$p=Invoke-TGFNicTeamLifecycle @params -Action Preview;$r=Invoke-TGFNicTeamLifecycle @params -Action Undo -Confirmed -Stamp $p.Stamp
 if(-not $r.Success -or $script:teamCreated -or $script:record){throw "Lifecycle undo failed: $($r.Message)"}
+$script:record=$retained
+$recovery=Invoke-TGFNicTeamLifecycle @params -Action Preview
+if(!$recovery.Success -or !$recovery.HasBackup){throw 'Missing delayed-readback recovery'}
+$wrong=Invoke-TGFNicTeamLifecycle @params -Action Undo -Stamp 'stale' -Confirmed
+if($wrong.Success -or !$script:record){throw 'Cleared a stale receipt'}
+$finish=Invoke-TGFNicTeamLifecycle @params -Action Undo -Stamp $recovery.Stamp -Confirmed
+if(!$finish.Success -or $finish.Changed -or $script:record){throw 'Could not close the verified receipt without a repeated removal'}
 $script:foreign=$true;$r=Invoke-TGFNicTeamLifecycle @params -Action Preview;if($r.Success -or $script:record){throw 'Configured adapter accepted'}
 'PASS mock LBFO lifecycle preview, guarded apply, changed-team refusal and undo'

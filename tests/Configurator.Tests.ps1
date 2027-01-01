@@ -28,7 +28,7 @@ foreach($entry in $data.tweaks){
  if($entry.Contains('applyCommand') -or $entry.Contains('undoCommand')){throw 'Raw commands leaked'}
 }
 $apps=Get-TGFQueueCatalog
-if($data.profiles.Count -ne 38 -or @($data.profiles|Where-Object guided).Count -ne 16){throw 'Missing editor presets'}
+if($data.profiles.Count -ne 42 -or @($data.profiles|Where-Object guided).Count -ne 16){throw 'Missing editor presets'}
 foreach($p in $data.profiles){
  $definition=Get-TGFProfileDefinition $p.id
  if(($p.tweaks -join ',') -cne ($definition.tweaks -join ',') -or $p.en.name -cne $definition.name -or !$p.en.description){throw "Wrong profile $($p.id)"}
@@ -40,7 +40,7 @@ if(@($data.apps).Count -lt 50 -or @($data.features).Count -lt 1 -or @($data.appx
 $de=New-TGFEditorIndex $data
 $en=New-TGFEditorIndex $data -English
 if($en.profiles['EasyArchive'].Title -cne 'Archives and media' -or $de.profiles['EasyArchive'].Title -cne 'Archiv und Medien'){throw 'Preset language mismatch'}
-if($de.tweaks.Count -ne 1741 -or @($de.tweaks.Values|Where-Object {$_.Data.selectable}).Count -ne 619){throw 'Unexpected selectable catalog'}
+if($de.tweaks.Count -ne 1775 -or @($de.tweaks.Values|Where-Object {$_.Data.selectable}).Count -ne 653){throw 'Unexpected selectable catalog'}
 $homeTarget=@{Build=19045;Edition='Core'}
 $pro=@{Build=26100;Edition='Professional'}
 if(-not (Test-TGFEditorTarget $de.tweaks['TGF-52-TYPES'].Data $homeTarget) -or

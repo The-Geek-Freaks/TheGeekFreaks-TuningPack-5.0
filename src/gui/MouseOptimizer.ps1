@@ -29,7 +29,7 @@ function Show-TGFMouseOptimizer {
  Add-Type -AssemblyName PresentationFramework,PresentationCore,WindowsBase
  $src=Split-Path -Parent $PSScriptRoot;$core=Join-Path $src 'core\TGFMousePlugin.ps1';$gui=Join-Path $PSScriptRoot 'MouseOptimizer.ps1';. $core
  $en=$Language -eq 'en'
- $w=[Windows.Window]::new();$w.Title=if($en){'TGF 5.0.1 · Mouse'}else{'TGF 5.0.1 · Maus'};$w.Width=760;$w.Height=580;$w.MinWidth=600;$w.MinHeight=400;$w.Background='#131218';$w.Foreground='White';$w.WindowStartupLocation='CenterScreen';if($Owner){$w.Owner=$Owner;$w.WindowStartupLocation='CenterOwner'}
+ $w=[Windows.Window]::new();$w.Title=if($en){'TGF 5.0.2 · Mouse'}else{'TGF 5.0.2 · Maus'};$w.Width=760;$w.Height=580;$w.MinWidth=600;$w.MinHeight=400;$w.Background='#131218';$w.Foreground='White';$w.WindowStartupLocation='CenterScreen';if($Owner){$w.Owner=$Owner;$w.WindowStartupLocation='CenterOwner'}
  $panel=[Windows.Controls.StackPanel]::new();$panel.Margin='22';$w.Content=$panel
  $head=[Windows.Controls.TextBlock]::new();$head.FontSize=22;$head.Text=if($en){'Mouse settings and profiles'}else{'Mauseinstellungen und Profile'};[void]$panel.Children.Add($head)
  $speed=[Windows.Controls.ComboBox]::new();$speed.Width=80;$speed.HorizontalAlignment='Left';$speed.Margin='0,12,0,4';$speed.ItemsSource=@(1..20);$speed.SelectedItem=10;[void]$panel.Children.Add($speed)

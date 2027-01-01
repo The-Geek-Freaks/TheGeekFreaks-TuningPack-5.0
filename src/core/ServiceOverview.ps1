@@ -7,7 +7,7 @@ function Get-TGFServiceBaseline {
  if($f.Length -gt 1MB -or ($f.Attributes -band [IO.FileAttributes]::ReparsePoint)){throw 'Ungültige Referenzdatei.'}
  $d=Get-Content -LiteralPath $path -Raw -Encoding UTF8|ConvertFrom-Json -ErrorAction Stop
  if($d.schema -cne 'tgf-service-baseline-v1' -or $d.services -isnot [array] -or $d.services.Count -ne 8 -or
-    $d.source -cne 'https://github.com/ChrisTitusTech/winutil/blob/26.12.13/config/tweaks.json'){throw 'Ungültige WinUtil-Referenz.'}
+    $d.source -cne 'https://github.com/ChrisTitusTech/winutil/blob/26.12.13/config/tweaks.json'){throw 'Die Dienstereferenz ist ungültig.'}
  $expected=@{lfsvc='Disabled';CscService='Disabled';DiagTrack='Disabled';MapsBroker='Manual';StorSvc='Manual';SharedAccess='Disabled';WerSvc='Disabled';WSearch='Disabled'}
  $seen=@{}
  foreach($s in $d.services){

@@ -105,6 +105,7 @@ function Invoke-TGFTaskTargetChange {
   if($exists){
    $record=Read-TGFTaskTargetSnapshot $path
    if($record.Version -ne 1 -or $record.Id -cne $Id -or $record.Path -cne $Plan.Path -or $record.Original -isnot [bool] -or -not $record.Original -or $record.DefinitionHash -cne $state.DefinitionHash){throw 'Sicherung passt nicht zur aktuellen Aufgabendefinition.'}
+   if($state.Enabled){throw 'Aufgabenstatus wurde extern geändert oder eine frühere Änderung nicht bestätigt. Sicherung bleibt erhalten.'}
   }else{
    if(-not $state.Enabled){throw 'Aufgabe bereits deaktiviert. Kein Ausgangszustand gesichert.'}
    foreach($file in @(Get-ChildItem -LiteralPath $script:TGFTaskTargetFolder -Filter '*.json' -File -ErrorAction SilentlyContinue)){

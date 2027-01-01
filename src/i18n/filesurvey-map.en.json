@@ -1,0 +1,13 @@
+{
+  "Speicherkarte": "Storage map",
+  "Eine Ebene zurück": "Up one level",
+  "Zuerst Ordner prüfen": "Scan a folder first",
+  "Dateien und Ordner": "Files and folders",
+  "Dateitypfilter": "File type filter",
+  "Dateityp": "File type",
+  "Name filtern": "Filter by name",
+  "Sortierung": "Sort order",
+  "Typübersicht exportieren": "Export file type summary",
+  "Weitere Einträge": "Other entries",
+  "Flächen entsprechen der logischen Dateigröße. Die Karte zeigt höchstens 100 größte Einträge dieser Ebene; weitere und Nullgrößen stehen in der Liste. Leere Ordner erscheinen nicht.": "Areas represent logical file size. The map shows up to the 100 largest entries at this level; further and zero-size entries remain in the list. Empty folders are not shown."
+}

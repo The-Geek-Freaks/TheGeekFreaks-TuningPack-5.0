@@ -2,6 +2,7 @@
 . (Join-Path $PSScriptRoot 'AppInstaller.ps1')
 . (Join-Path $PSScriptRoot 'AdvancedTools.ps1')
 . (Join-Path $PSScriptRoot 'DnsHttps.ps1')
+. (Join-Path $PSScriptRoot 'DnsTls.ps1')
 
 function Get-TGFDnsDomains { @('example.com','example.net','example.org','cloudflare.com','wikipedia.org') }
 # Additional public UDP resolvers; names, addresses and filter purposes are provider claims, not tested privacy guarantees.
@@ -23,6 +24,11 @@ function Get-TGFDnsCatalog {
   OpenDNSFamily=@{Name='OpenDNS FamilyShield';IPv4Primary='208.67.222.123';IPv4Secondary='208.67.220.123';Purpose='Familie';Source='https://www.opendns.com/setupguide/'}
  }
  $catalog=@{}
+ $catalog['DnsForge']=@{Name='dnsforge · Normal';Purpose='Werbung';IPv4Primary='49.12.67.122';IPv4Secondary='91.99.154.175';IPv6Primary='2a01:4f8:c013:29d::122';IPv6Secondary='2a01:4f8:c010:8c35::175';Source='https://dnsforge.de/';Base=$false}
+ $catalog['DnsForgeClean']=@{Name='dnsforge · Clean';Purpose='Familie';IPv4Primary='49.12.223.2';IPv4Secondary='49.12.43.208';IPv6Primary='2a01:4f8:c17:4fbc::2';IPv6Secondary='2a01:4f8:c012:ed89::208';Source='https://dnsforge.de/';Base=$false}
+ $catalog['DnsForgeHard']=@{Name='dnsforge · Hard';Purpose='Werbung';IPv4Primary='49.12.222.213';IPv4Secondary='88.198.122.154';IPv6Primary='2a01:4f8:c17:2c61::213';IPv6Secondary='2a01:4f8:c013:5ec0::154';Source='https://dnsforge.de/';Base=$false}
+ $catalog['DnsForgeBlank']=@{Name='dnsforge · Blank';Purpose='Ungefiltert';IPv4Primary='138.199.149.249';IPv4Secondary='78.47.71.194';IPv6Primary='2a01:4f8:c17:7aa5::249';IPv6Secondary='2a01:4f8:c013:aae9::194';Source='https://dnsforge.de/';Base=$false}
+ $catalog['FFMUC']=@{Name='Freifunk München';Purpose='Ungefiltert';IPv4Primary='5.1.66.255';IPv4Secondary='185.150.99.255';IPv6Primary='2001:678:e68:f000::';IPv6Secondary='2001:678:ed0:f000::';Source='https://www.ffmuc.net/dns-privacy/';Base=$false}
  # DNS4EU publishes different primary and secondary suffixes for the unfiltered pair.
  foreach($pair in @(
   @('Dns4EuProtect','DNS4EU Schutz','Sicherheit',1,201),

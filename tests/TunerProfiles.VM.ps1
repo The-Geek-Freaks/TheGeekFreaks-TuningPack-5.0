@@ -20,7 +20,7 @@ if(-not $compatibility.Success){throw 'Compatibility unavailable'}
 $originalPlan=Get-TGFActivePowerGuid
 $names=if($Guide){@(Get-TGFGuideChoices|ForEach-Object {$_.id})}else{@(Get-ChildItem (Join-Path $src 'profiles') -Filter '*.json' -File|Sort-Object Name|ForEach-Object BaseName)}
 if($Only.Count){$names=@($names|Where-Object {$_ -in $Only});if($names.Count -ne $Only.Count){throw 'Unknown profile(s)'}}
-elseif(($Guide -and $names.Count -ne 16) -or (-not $Guide -and $names.Count -ne 38)){throw 'Profile coverage changed'}
+elseif(($Guide -and $names.Count -ne 16) -or (-not $Guide -and $names.Count -ne 42)){throw 'Profile coverage changed'}
 $count=0;$targets=0;$changed=0;$already=0;$failed=@()
 function Confirm-ProfileRows($Rows){
     foreach($row in $Rows){

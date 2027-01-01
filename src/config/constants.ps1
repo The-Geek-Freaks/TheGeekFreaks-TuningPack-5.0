@@ -2,13 +2,13 @@
 
 <#
 .SYNOPSIS
-    TGF Tuning Pack 5.0.1 - Global Constants
+    TGF Tuning Pack 5.0.2 - Global Constants
 .DESCRIPTION
     Centralized constants file to eliminate magic numbers throughout the codebase.
     All hardcoded values should be defined here for maintainability.
 .NOTES
     Author: TheGeekFreaks Team
-    Version: 5.0.1
+    Version: 5.0.2
 #>
 
 # ═══════════════════════════════════════════════════════════════════════════════

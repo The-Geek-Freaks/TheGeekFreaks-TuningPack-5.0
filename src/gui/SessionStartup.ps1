@@ -5,7 +5,7 @@ function Show-TGFSessionStartup {
     Add-Type -AssemblyName PresentationFramework
     . (Join-Path (Split-Path -Parent $PSScriptRoot) 'core\SessionStartup.ps1')
     $xaml=@'
-<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="TGF · Autostart" Width="1040" Height="795" MinWidth="800" MinHeight="600" Background="#131218" Foreground="White" FontFamily="Segoe UI" WindowStartupLocation="CenterOwner"><Grid Margin="20"><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions><StackPanel><TextBlock Text="TGF 5.0.1    /    SYSTEM &amp; NETZ" FontSize="11" Foreground="#FF893E" FontWeight="ExtraBold" Margin="0,0,0,3"/><TextBlock Text="Windows-Start analysieren" FontSize="23" FontWeight="Bold" Margin="0,5,0,10"/><TextBlock Text="Zwei getrennte Zeiträume im Vergleich. Negative Werte bedeuten kürzere Starts. Neustarts nach Installationen und fehlende Zeitwerte bleiben aus der Statistik heraus." TextWrapping="Wrap" Foreground="#CFCBDD"/><WrapPanel Margin="0,10,0,5">
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="TGF · Autostart" Width="1040" Height="795" MinWidth="800" MinHeight="600" Background="#131218" Foreground="White" FontFamily="Segoe UI" WindowStartupLocation="CenterOwner"><Grid Margin="20"><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions><StackPanel><TextBlock Text="TGF 5.0.2    /    SYSTEM &amp; NETZ" FontSize="11" Foreground="#FF893E" FontWeight="ExtraBold" Margin="0,0,0,3"/><TextBlock Text="Windows-Start analysieren" FontSize="23" FontWeight="Bold" Margin="0,5,0,10"/><TextBlock Text="Zwei getrennte Zeiträume im Vergleich. Negative Werte bedeuten kürzere Starts. Neustarts nach Installationen und fehlende Zeitwerte bleiben aus der Statistik heraus." TextWrapping="Wrap" Foreground="#CFCBDD"/><WrapPanel Margin="0,10,0,5">
  <TextBlock Text="Starts pro Zeitraum" VerticalAlignment="Center" Margin="0,0,7,0"/>
  <ComboBox x:Name="SampleCount" Padding="8,4" Width="60" Margin="0,0,10,0" AutomationProperties.Name="Starts pro Zeitraum"/>
  <CheckBox x:Name="UseMarker" Content="Ab Markierung" Foreground="White" VerticalAlignment="Center" Margin="0,0,12,0"/>
@@ -133,7 +133,7 @@ function Show-TGFSessionStartup {
     }
     $ui.Mark.Add_Click({
         $message=& $tr 'Ab jetzt neue Systemstarts mit den letzten Starts davor vergleichen? Eine frühere Zeitmarkierung wird ersetzt. Windows wird nicht neu gestartet.'
-        if([Windows.MessageBox]::Show($message,'TGF 5.0.1','YesNo','Question','No') -ne 'Yes'){return}
+        if([Windows.MessageBox]::Show($message,'TGF 5.0.2','YesNo','Question','No') -ne 'Yes'){return}
         try{
             $state.Since=Set-TGFStartupMarker
             $ui.UseMarker.IsEnabled=$true;$ui.UseMarker.IsChecked=$true

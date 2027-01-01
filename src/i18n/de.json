@@ -5,7 +5,7 @@
     "version": "5.0.0"
   },
   "app": {
-    "title": "TheGeekFreaks Tuning Pack 5.0.1",
+    "title": "TheGeekFreaks Tuning Pack 5.0.2",
     "subtitle": "Der ultimative Windows-Tweaker",
     "version": "Version"
   },
@@ -89,7 +89,7 @@
   },
   "wizard": {
     "title": "Einrichtungsassistent",
-    "welcome": "Willkommen bei TGF Tuning Pack 5.0.1!",
+    "welcome": "Willkommen bei TGF Tuning Pack 5.0.2!",
     "welcomeDesc": "Optimieren wir dein Windows-System sicher und effektiv.",
     "step": "Schritt",
     "of": "von",
@@ -229,7 +229,7 @@
     "noUpdates": "Du verwendest die neueste Version"
   },
   "about": {
-    "title": "Über TGF Tuning Pack 5.0.1",
+    "title": "Über TGF Tuning Pack 5.0.2",
     "description": "Der ultimative Windows-Tweaker von TheGeekFreaks",
     "credits": "Credits",
     "team": "TheGeekFreaks Team",

@@ -6,6 +6,25 @@ function Get-TGFPowerTargetPlan {
  param([string]$Command)
  if($Command -notmatch '^\s*(?i:powercfg(?:\.exe)?\s)'){return $null}
  $parts=@($Command -split ';'|ForEach-Object {$_.Trim()}|Where-Object {$_})
+ # /change and /x use minutes; PowerRead/Write*ValueIndex use seconds.
+ # Map only Microsoft's four documented inactivity settings, never execute text.
+ if($parts.Count -and $parts[0] -match '^(?i:powercfg(?:\.exe)?\s+[-/](?:change|x)\s)'){
+  $map=@{
+   monitor=@('7516b95f-f776-4464-8c53-06167f40cc99','3c0bc021-c8a8-4e07-a973-6b14cbcb2b7e')
+   disk=@('0012ee47-9041-4b5d-9b77-535fba8b1442','6738e2c4-e8a5-4a42-b16a-e040e769756e')
+   standby=@('238c9fa8-0aad-41ed-83f4-97be242c8f20','29f6c1db-86da-48c5-9fdb-f2b67b1f44da')
+   hibernate=@('238c9fa8-0aad-41ed-83f4-97be242c8f20','9d7815a6-7ee4-497e-8888-515a05f02364')
+  }
+  $items=[Collections.Generic.List[object]]::new();$seen=@{}
+  foreach($line in $parts){
+   if($line -notmatch '^(?i:powercfg(?:\.exe)?\s+[-/](?:change|x)\s+[-/]?(?<setting>monitor|disk|standby|hibernate)-timeout-(?<mode>ac|dc)\s+(?<value>\d{1,10}))$'){return $null}
+   $name=$Matches.setting.ToLowerInvariant();$mode=$Matches.mode.ToUpperInvariant();$minutes=[uint64]$Matches.value
+   if($minutes -gt [math]::Floor([uint32]::MaxValue / 60)){return $null}
+   $key="$name|$mode";if($seen.ContainsKey($key)){return $null};$seen[$key]=$true
+   $items.Add([pscustomobject]@{Mode=$mode;Group=$map[$name][0];Guid=$map[$name][1];Wanted=[uint32]($minutes*60)})
+  }
+  return [pscustomobject]@{Version=1;Targets=$items.ToArray()}
+ }
  if($parts.Count -lt 2 -or $parts[-1] -notmatch '^(?i:powercfg(?:\.exe)?\s+[-/]setactive\s+scheme_current)$'){return $null}
  $items=[Collections.Generic.List[object]]::new();$seen=@{}
  foreach($line in $parts[0..($parts.Count-2)]){

@@ -208,7 +208,7 @@ function Remove-TGFUserRegistryTarget {
  if(Test-Path -LiteralPath $path){Remove-Item -LiteralPath $path -ErrorAction Stop}
 }
 function Invoke-TGFRegistryChangeCore {
-    param([ValidatePattern('^[A-Za-z0-9_-]+$')][string]$Id, [array]$Plan, [switch]$Undo, [switch]$KeepSnapshot)
+    param([ValidatePattern('^[A-Za-z0-9_-]+$')][string]$Id, [array]$Plan, [switch]$Undo, [switch]$KeepSnapshot, [array]$ExpectedBefore)
     if (-not $Plan.Count) { throw 'Empty registry change' }
     $file = Join-Path $script:Config.BackupPath "$Id.clixml"
     if (-not $Undo) {
@@ -226,6 +226,17 @@ function Invoke-TGFRegistryChangeCore {
         }
     }
     $before = @(foreach ($target in $Plan) { Read-TGFRegistryValue $target })
+    # New browser policies are opt-in. Never replace an existing, possibly managed rule.
+    if (!$Undo -and $Id -match '^TGF-502-(CHROME|EDGE)-' -and @($before|Where-Object Exists).Count) {
+        throw 'Browser-Richtlinie bereits vorhanden / Existing browser policy. No changes.'
+    }
+    if ($null -ne $ExpectedBefore) {
+        if ($ExpectedBefore.Count -ne $before.Count) { throw 'Preview does not match the target count.' }
+        for ($i=0;$i -lt $before.Count;$i++) {
+            if ($before[$i].Path -ine $ExpectedBefore[$i].Path -or $before[$i].Name -ine $ExpectedBefore[$i].Name -or
+                !(Test-TGFRegistryEqual $before[$i] $ExpectedBefore[$i])) { throw 'Value changed after preview.' }
+        }
+    }
     $exists = Test-Path -LiteralPath $file
     $userTarget = if($Id -like 'TGF-USER-*'){Read-TGFUserRegistryTarget -Id $Id -Plan $Plan}else{$null}
     if(!$exists -and $userTarget){throw (Get-TGFRollbackText 'Zielwertsicherung ohne Ursprungssicherung. Keine Änderung.')}

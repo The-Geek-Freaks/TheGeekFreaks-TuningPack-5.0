@@ -2,7 +2,7 @@
 
 <#
 .SYNOPSIS
-    TGF Tuning Pack 5.0.1 - Tab Event Handlers
+    TGF Tuning Pack 5.0.2 - Tab Event Handlers
 .DESCRIPTION
     Event handlers for Tools, Hardcore, and Profile tabs.
     Loaded by MainWindow.ps1 via dot-sourcing.
@@ -1217,6 +1217,13 @@ function ConvertTo-TGFClassicTabText {
     # Explicit selection and preview; no feature installation or automatic network change.
     if ($controls['BtnNICBonding']) {
         $controls['BtnNICBonding'].Add_Click({
+            try{
+                if([int](Get-CimInstance Win32_OperatingSystem -ErrorAction Stop).ProductType -in 2,3){
+                    . (Join-Path $script:GUIRoot 'NicTeamWizard.ps1')
+                    Show-TGFNicTeamLifecycleWindow -Owner $Window -Language $script:CurrentLang
+                    return
+                }
+            }catch{$controls['StatusText'].Text=$_.Exception.Message;return}
             try {
                 $english=('TgfLanguage' -as [type]) -and [TgfLanguage]::English
                 $status=Get-TGFNICBondingStatus
@@ -1240,7 +1247,7 @@ function ConvertTo-TGFClassicTabText {
                     try {
                         $preview=New-TGFNICTeam @teamOptions -DryRun
                         if(-not $preview.Success){[Windows.MessageBox]::Show($preview.Message,$dialog.Title,'OK','Warning')|Out-Null;return}
-                        $notice=if($english){'Preview only. Creation and removal remain unavailable until the original network configuration can be backed up and restored reliably.'}else{'Nur Vorschau. Erstellung und Entfernung bleiben gesperrt, bis sich die ursprüngliche Netzkonfiguration zuverlässig sichern und wiederherstellen lässt.'}
+                        $notice=if($english){'Windows client preview. Creation and removal are available on Windows Server with dedicated ports.'}else{'Vorschau unter Windows-Client. Erstellen und Entfernen ist auf Windows Server mit freien Adaptern verfügbar.'}
                         [Windows.MessageBox]::Show(($preview.Message+"`n`n"+$notice),$dialog.Title,'OK','Information')|Out-Null
                     } catch {[Windows.MessageBox]::Show($_.Exception.Message,$dialog.Title,'OK','Error')|Out-Null}
                 }.GetNewClosure())

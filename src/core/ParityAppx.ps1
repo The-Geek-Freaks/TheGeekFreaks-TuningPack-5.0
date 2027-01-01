@@ -23,7 +23,7 @@ function Get-TGFParityAppx {
  foreach($e in @(Get-TGFParityAppxDefinitions)){
   [pscustomobject]@{
    Key=$e.key;Title=$e.name;StoreId=[string]$e.store
-   Description=("Paket {0}. Aktuelles Konto, alle Konten oder Bereitstellung separat wählen. App-Daten können verloren gehen, die Inventarsicherung enthält keine App-Daten. Windows prüft Entfernbarkeit, Herausgeber, Signatur und bekannte Abhängigkeiten. Bei unterstützten Microsoft-Paketen kann Windows auch eine vertrauenswürdige Developer-Signatur melden. WinUtil kann Zusatzaktionen enthalten." -f $e.id) + $(if($e.critical){' Diese App kann Windows-, Konto- oder Spielfunktionen beeinträchtigen.'}else{''})
+   Description=("Paket {0}. Aktuelles Konto, alle Konten oder Bereitstellung separat wählen. App-Daten können verloren gehen, die Inventarsicherung enthält keine App-Daten. Windows prüft Entfernbarkeit, Herausgeber, Signatur und bekannte Abhängigkeiten. Bei unterstützten Microsoft-Paketen kann Windows auch eine vertrauenswürdige Developer-Signatur melden. Das Quellprofil kann weitere Aktionen enthalten." -f $e.id) + $(if($e.critical){' Diese App kann Windows-, Konto- oder Spielfunktionen beeinträchtigen.'}else{''})
    CanUndo=$true;Risk='Hoch';Options=@('Aktuelles Konto','Alle Konten','Bereitstellung')
   }
  }
@@ -321,7 +321,7 @@ function Invoke-TGFParityAppx {
     }
     $implicit=if($Option -ceq 'Bereitstellung' -and $undoCheck.Available){'Bereitstellung|'+$undoToken}else{''}
     $implicitNames=if($implicit){'Wiederbereitstellung kann bestehende Benutzer betreffen; frühere Opt-outs und App-Daten sind nicht gesichert.'}else{''}
-    return [pscustomobject]@{Success=$true;Message=("Vorschau $($entry.name) · $Option · $($plan.Targets.Count) Paket(e). $names.$risk Inventar ist keine Sicherung der App-Daten. WinUtil-Zusatzaktionen werden nicht übernommen. Rücknahme: $($undoCheck.Reason) App-Daten sind nicht gesichert.");Changed=$false;CanApply=$canApply;HasBackup=[bool]$undoCheck.Available;PreviewToken=$undoToken;ImplicitToken=$implicit;ImplicitNames=$implicitNames}
+    return [pscustomobject]@{Success=$true;Message=("Vorschau $($entry.name) · $Option · $($plan.Targets.Count) Paket(e). $names.$risk Inventar ist keine Sicherung der App-Daten. Zusätzliche Schritte aus dem Quellprofil werden ausgelassen. Rücknahme: $($undoCheck.Reason) App-Daten sind nicht gesichert.");Changed=$false;CanApply=$canApply;HasBackup=[bool]$undoCheck.Available;PreviewToken=$undoToken;ImplicitToken=$implicit;ImplicitNames=$implicitNames}
    }
    if(!$plan.Targets.Count){return [pscustomobject]@{Success=$true;Message="Keine passende Paketinstallation für $Option vorhanden. Nichts geändert.";Changed=$false}}
    if($undo){throw 'Ein bestehender Rücknahmebeleg muss zuerst geklärt werden.'}

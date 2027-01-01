@@ -95,7 +95,7 @@ function ConvertFrom-TGFWinUtilPlan {
     }
     if($selected.Count){
      $resolved=$selected -join ', '
-     if($status -cne 'Konflikt'){$reason='Explizit ausgewählte identische Registry-Ziele. Weitere WinUtil-Aktionen werden nicht übernommen. '+$e.reason}
+     if($status -cne 'Konflikt'){$reason='Explizit ausgewählte identische Registry-Ziele. Übrige Schritte lassen sich separat als Windows-Ablauf prüfen. '+$e.reason}
     }elseif($e.partialCandidates.Count -and $status -cne 'Konflikt'){$reason+=' Teilziele sind optional auswählbar.'}
    }
    if($e.kind -ceq 'appx' -and $e.appxId){
@@ -111,7 +111,7 @@ function ConvertFrom-TGFWinUtilPlan {
    }
    if($e.status -cne 'Vollständig'){
     if($status -ceq 'Ungeprüft'){$status='Einzelaktion'}
-    $reason+=' In TGF: Windows-Setup → WinUtil-Aktionen. „Einzelaktion prüfen“ zeigt die verfügbaren Optionen und Einschränkungen.'
+    $reason+=' In TGF: Windows-Setup → Windows-Aktionen. „Einzelaktion prüfen“ zeigt die verfügbaren Optionen und Einschränkungen.'
    }
 
   }

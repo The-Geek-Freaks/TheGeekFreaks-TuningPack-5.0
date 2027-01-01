@@ -2,7 +2,7 @@
 # WinUtil 26.12.13 values. TGF owns its own snapshots and never executes upstream scripts.
 $script:ParityServiceBase='https://github.com/ChrisTitusTech/winutil/blob/26.12.13/config/tweaks.json'
 $script:ParityServiceTitles=[ordered]@{
- WPFTweaksServices=@{Title='WinUtil-Dienststarttypen';Description='Ändert die Starttypen von Offline-Dateien, Telemetrie, Karten, Speicherverwaltung und Internetfreigabe. Bereits laufende Dienste bleiben unverändert. Internetfreigabe und Offlinedateien können ausfallen.'}
+ WPFTweaksServices=@{Title='Dienststarttypen anpassen';Description='Ändert die Starttypen von Offline-Dateien, Telemetrie, Karten, Speicherverwaltung und Internetfreigabe. Bereits laufende Dienste bleiben unverändert. Internetfreigabe und Offlinedateien können ausfallen.'}
  WPFTweaksLocation=@{Title='Standortzugriff';Description='Deaktiviert den Starttyp des Standortdienstes und setzt drei Standort-/Kartenwerte. Standortbasierte Anwendungen und die Gerätesuche können betroffen sein.'}
  WPFTweaksTelemetry=@{Title='Diagnose und Telemetrie';Description='Ändert zwei Dienststarttypen, Diagnose-, Spracheingabe- und Personalisierungswerte, PS7-Telemetrie sowie die automatische Defender-Probeneinreichung. Letztere ist eine sicherheitsrelevante Funktion und wird ausdrücklich geändert.'}
  WPFTweaksDisableSearchIndexing=@{Title='Windows-Suchindex';Description='Deaktiviert und stoppt die Windows-Suche. Suche und Outlook-Indizierung können langsamer werden oder ausfallen.'}

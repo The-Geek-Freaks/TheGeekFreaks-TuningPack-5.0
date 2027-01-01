@@ -7,9 +7,9 @@ using System.Security.Principal;
 using System.Text.RegularExpressions;
 
 [assembly: AssemblyTitle("TheGeekFreaks Tuning Pack")]
-[assembly: AssemblyProduct("TGF Tuning Pack 5.0.1")]
-[assembly: AssemblyVersion("5.0.1.0")]
-[assembly: AssemblyFileVersion("5.0.1.0")]
+[assembly: AssemblyProduct("TGF Tuning Pack 5.0.2")]
+[assembly: AssemblyVersion("5.0.2.0")]
+[assembly: AssemblyFileVersion("5.0.2.0")]
 
 internal static class Launcher
 {
@@ -60,6 +60,13 @@ internal static class Launcher
             if (!File.Exists(file))
                 throw new FileNotFoundException("Bitte das komplette ZIP entpacken. Es fehlt " + file);
 
+            if(args.Length==5 && args[0]=="-FromHome" && args[1]=="-Mode" && args[2]=="GUI" && args[3]=="-Language" && (args[4]=="de"||args[4]=="en")){
+                Environment.SetEnvironmentVariable("TGF5_CLASSIC_HANDOVER","1",EnvironmentVariableTarget.Process);
+                args=args.Skip(1).ToArray();
+            }
+            int forwarded;
+            if(AppUpdate.Redirect(args,out forwarded))return forwarded;
+            if(AppUpdate.Candidate || AppUpdate.Requested)args=new string[0];
             if(Array.Exists(args,a=>a.Equals("-NativeStatus",StringComparison.OrdinalIgnoreCase))) {
                 if(args.Length!=1) throw new ArgumentException("NativeStatus darf nicht mit anderen Aktionen kombiniert werden.");
                 return PrintNativeStatus(root);
@@ -203,8 +210,9 @@ internal static class Launcher
         {
             Console.Error.WriteLine(ex.ToString());
             if (args.Length == 0 || (args.Length > 0 && Regex.IsMatch(args[0],@"^-(Tool|BeginnerMode|Guide|Hub|SharedProfile|OpenPlan|WinUtilAction|ReviewTweak)$",RegexOptions.IgnoreCase)))
-                System.Windows.MessageBox.Show(ex.Message, "TGF Tuning Pack 5.0.1");
+                System.Windows.MessageBox.Show(ex.Message, "TGF Tuning Pack 5.0.2");
             return 1;
         }
+        finally { AppUpdate.LeaveSession(); }
     }
 }

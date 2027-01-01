@@ -4,7 +4,7 @@ function Show-TGFPowerLab {
     Add-Type -AssemblyName PresentationFramework, System.Windows.Forms
     . (Join-Path (Split-Path -Parent $PSScriptRoot) 'core\PowerLab.ps1')
     $markup=@'
-<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="TGF 5.0.1 · Energie &amp; Akku" Width="980" Height="740" MinWidth="750" MinHeight="540" Background="#131218" Foreground="#F6F5FB" FontFamily="Segoe UI" FontSize="14" WindowStartupLocation="CenterOwner">
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="TGF 5.0.2 · Energie &amp; Akku" Width="980" Height="740" MinWidth="750" MinHeight="540" Background="#131218" Foreground="#F6F5FB" FontFamily="Segoe UI" FontSize="14" WindowStartupLocation="CenterOwner">
 <Window.Resources>
  <Style TargetType="Button"><Setter Property="Background" Value="#372D50"/><Setter Property="Foreground" Value="White"/><Setter Property="Padding" Value="13,8"/><Setter Property="BorderThickness" Value="0"/><Setter Property="Margin" Value="0,3,8,3"/></Style>
  <Style TargetType="TextBlock"><Setter Property="TextWrapping" Value="Wrap"/><Setter Property="VerticalAlignment" Value="Center"/></Style>
@@ -14,7 +14,7 @@ function Show-TGFPowerLab {
 </Window.Resources>
 <Grid Margin="24,18"><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
 <StackPanel>
- <TextBlock Text="TGF 5.0.1    /    SYSTEM &amp; NETZ" FontSize="11" Foreground="#FF893E" FontWeight="ExtraBold"/>
+ <TextBlock Text="TGF 5.0.2    /    SYSTEM &amp; NETZ" FontSize="11" Foreground="#FF893E" FontWeight="ExtraBold"/>
  <TextBlock Text="Energie &amp; Akku" FontSize="25" FontWeight="SemiBold" Margin="0,3,0,12"/>
  <Border Background="#262332" CornerRadius="9" Padding="14,10" Margin="0,0,0,16">
   <StackPanel>
@@ -225,7 +225,7 @@ function Show-TGFPowerLab {
             catch{
                 $controls.Message.Text=& $translate $_.Exception.Message
                 $prompt=$controls.Message.Text+[Environment]::NewLine+(& $translate 'Sicherung behalten und ohne weitere Änderung schließen?')
-                $eventArgs.Cancel=[Windows.MessageBox]::Show($prompt,'TGF 5.0.1','YesNo','Warning','No') -ne 'Yes'
+                $eventArgs.Cancel=[Windows.MessageBox]::Show($prompt,'TGF 5.0.2','YesNo','Warning','No') -ne 'Yes'
             }
         }
         if(-not $eventArgs.Cancel){Stop-TGFHold}

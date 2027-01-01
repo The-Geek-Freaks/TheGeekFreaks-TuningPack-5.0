@@ -2238,7 +2238,7 @@ function Enable-TGFNICBondingLBFO {
 function New-TGFNICTeam {
     <#
     .SYNOPSIS
-        Preview a NIC team on supported systems. Creation is disabled.
+        Preview a team. Creation requires eligible dedicated adapters, the reviewed stamp and explicit confirmation.
     .PARAMETER TeamName
         Name for the new team
     .PARAMETER Members
@@ -2266,7 +2266,8 @@ function New-TGFNICTeam {
         
         [switch]$UseHyperVSET,
         [switch]$DryRun,
-        [switch]$Confirmed
+        [switch]$Confirmed,
+        [string]$Stamp=''
     )
     
     $result = [PSCustomObject]@{
@@ -2286,6 +2287,13 @@ function New-TGFNICTeam {
     if ([int]$os.ProductType -notin @(1,2,3)) {$result.Message='Windows-Edition konnte nicht eindeutig geprüft werden.';return $result}
     if ([int]$os.ProductType -eq 1 -and -not $UseHyperVSET) {$result.Message='LBFO-Teamverwaltung ist lokal auf Windows-Clients nicht unterstützt.';return $result}
     if ($UseHyperVSET -and ($Mode -ne 'SwitchIndependent' -or $LoadBalancing -notin 'Dynamic','HyperVPort')) {$result.Message='Hyper-V SET unterstützt hier nur SwitchIndependent sowie Dynamic oder HyperVPort.';return $result}
+    if($TeamName -cmatch '^TGF-[A-Za-z0-9_-]{1,11}$' -and [int]$os.ProductType -in 2,3){
+        . (Join-Path $PSScriptRoot 'EmbeddedTeaming.ps1')
+        $job=@{Name=$TeamName;Members=$Members;Algorithm=$LoadBalancing;Action=$(if($DryRun){'Preview'}else{'Apply'});Stamp=$Stamp;Confirmed=$Confirmed}
+        if($UseHyperVSET){return Invoke-TGFSetLifecycle @job}
+        return Invoke-TGFNicTeamLifecycle @job -Mode $Mode
+    }
+    # Keep the older planning interface for unowned names and for Windows clients.
     # Validate members exist
     foreach ($member in $Members) {
         $adapter = Get-NetAdapter -Name $member -EA SilentlyContinue
@@ -2323,12 +2331,18 @@ function New-TGFNICTeam {
     }
 
     # Preview only until a complete configuration snapshot and ownership-bound restore exist.
-    $result.Message = 'Erstellung gesperrt: vollständige Sicherung und Wiederherstellung der bestehenden Netzkonfiguration sind nicht nachgewiesen. Nur Vorschau verfügbar.'
+    $result.Message = 'Erstellung gesperrt. Ein geprüfter TGF-Teamname, Windows Server und ungenutzte Zusatzadapter sind erforderlich.'
     return $result
 }
 
 function Remove-TGFNICTeam {
-    [CmdletBinding()]param([Parameter(Mandatory)][string]$TeamName,[switch]$Force,[switch]$Confirmed)
+    [CmdletBinding()]param([Parameter(Mandatory)][string]$TeamName,[switch]$Force,[switch]$Confirmed,[switch]$UseHyperVSET,[switch]$DryRun,[string]$Stamp='')
+    if($TeamName -cmatch '^TGF-[A-Za-z0-9_-]{1,11}$' -and ($DryRun -or ($Confirmed -and $Stamp))){
+        . (Join-Path $PSScriptRoot 'EmbeddedTeaming.ps1')
+        $job=@{Name=$TeamName;Action=$(if($DryRun){'Preview'}else{'Undo'});Stamp=$Stamp;Confirmed=$Confirmed}
+        if($UseHyperVSET){return Invoke-TGFSetLifecycle @job}
+        return Invoke-TGFNicTeamLifecycle @job
+    }
     if (-not $Confirmed) {return @{Success=$false;Message='Ausdrückliche Bestätigung erforderlich.'}}
     return @{Success=$false;Message='Entfernung gesperrt: Ein verifizierter TGF-Eigentumsbeleg und die Wiederherstellung der vorherigen Netzkonfiguration sind nicht verfügbar.'}
 }

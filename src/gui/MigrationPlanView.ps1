@@ -5,13 +5,13 @@ function Show-TGFMigrationPlan {
  $core=Join-Path (Split-Path -Parent $PSScriptRoot) 'core'
  . (Join-Path $core 'MigrationPlan.ps1')
  $xaml=@'
-<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="TGF 5.0.1 · PC-Umzug" Width="1000" Height="710" MinWidth="800" MinHeight="580" Background="#131218" Foreground="White" FontFamily="Segoe UI" WindowStartupLocation="CenterOwner"><Grid Margin="24"><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions><StackPanel><TextBlock Text="TGF 5.0.1    /    WINDOWS-SETUP" FontSize="11" Foreground="#FF893E" FontWeight="ExtraBold" Margin="0,0,0,3"/><TextBlock Text="PC-Umzug" FontSize="26" FontWeight="Bold"/><TextBlock Text="WinUtil-Auswahl oder WinGet-Export mit einem WinGet-Zielinventar vergleichen. Die Paketliste installiert nichts." Foreground="#C5C4D8" Margin="0,6,0,14" TextWrapping="Wrap"/></StackPanel><WrapPanel Grid.Row="1"><Button x:Name="Inventory" Content="Inventar erstellen" Padding="12,8" Margin="0,0,8,8"/><Button x:Name="Source" Content="Quelle öffnen" Padding="12,8" Margin="0,0,8,8"/><Button x:Name="Target" Content="Ziel öffnen" Padding="12,8" Margin="0,0,8,8"/><Button x:Name="Profile" Content="TGF-Profil öffnen" Padding="12,8" Margin="0,0,8,8"/><Button x:Name="Load" Content="Plan öffnen" Padding="12,8" Margin="0,0,8,8"/><Button x:Name="WinUtil" Content="WinUtil-Konfiguration prüfen" Padding="12,8" Margin="0,0,8,8"/><Button x:Name="WinUtilSave" Content="TGF-Setupplan speichern" Padding="12,8" Margin="0,0,8,8" IsEnabled="False"/><Button x:Name="WinUtilParts" Content="Teilziele auswählen" Padding="12,8" Margin="0,0,8,8" IsEnabled="False"/><ComboBox x:Name="WinUtilPreset" Width="155" Padding="7,5" Margin="0,0,8,8" SelectedIndex="0" AutomationProperties.Name="WinUtil-Preset auswählen"><ComboBoxItem Content="Standard"/><ComboBoxItem Content="Minimal"/><ComboBoxItem Content="Advanced"/><ComboBoxItem Content="AppxDefault"/></ComboBox><Button x:Name="WinUtilPresetLoad" Content="Preset prüfen" Padding="12,8" Margin="0,0,8,8"/></WrapPanel><DataGrid RowHeight="32" x:Name="Rows" Grid.Row="2" AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False" Background="#201F29" Foreground="White" RowBackground="#201F29" AlternatingRowBackground="#262530" HeadersVisibility="Column"><DataGrid.Resources><Style x:Key="Entry" TargetType="TextBlock"><Setter Property="Foreground" Value="White"/><Setter Property="Margin" Value="7,0"/><Setter Property="VerticalAlignment" Value="Center"/></Style><Style TargetType="DataGridColumnHeader"><Setter Property="Background" Value="#2C2938"/><Setter Property="Foreground" Value="White"/><Setter Property="Padding" Value="8,9"/></Style><Style TargetType="DataGridCell"><Setter Property="Foreground" Value="White"/></Style></DataGrid.Resources><DataGrid.Columns><DataGridTextColumn ElementStyle="{StaticResource Entry}" Header="Paket oder Auswahl" Width="*" Binding="{Binding Id}"/><DataGridTextColumn ElementStyle="{StaticResource Entry}" Header="Abgleich" Width="150" Binding="{Binding Status}"/><DataGridTextColumn ElementStyle="{StaticResource Entry}" Header="Hinweis" Width="300" Binding="{Binding Reason}"/></DataGrid.Columns></DataGrid><WrapPanel Grid.Row="3" Margin="0,14,0,0"><Button x:Name="GoTo" Visibility="Collapsed" Content="Passende Ansicht öffnen" Padding="12,8" Margin="0,0,8,8"/><Button x:Name="Save" Content="Plan speichern" Padding="12,8" Margin="0,0,8,8"/><Button x:Name="Apps" Content="Fehlende Apps exportieren" Padding="12,8" Margin="0,0,8,8"/><Button x:Name="ExportProfile" Content="Nur portable Tweaks exportieren" Padding="12,8"/></WrapPanel><StackPanel Grid.Row="4"><TextBlock x:Name="Status" Margin="0,12,0,0" Foreground="#B9A4FF" TextWrapping="Wrap" Text="Quelle als WinGet-Export oder WinUtil-Auswahl öffnen. Als Ziel den WinGet-Export des zweiten PCs wählen."/><TextBox x:Name="WinUtilDetail" Height="70" Margin="0,6,0,0" Foreground="White" Background="#262530" TextWrapping="Wrap" IsReadOnly="True" VerticalScrollBarVisibility="Auto" Text="Eine Zeile für den vollständigen Hinweis auswählen."/></StackPanel></Grid></Window>
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="TGF 5.0.2 · PC-Umzug" Width="1000" Height="710" MinWidth="800" MinHeight="580" Background="#131218" Foreground="White" FontFamily="Segoe UI" WindowStartupLocation="CenterOwner"><Grid Margin="24"><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions><StackPanel><TextBlock Text="TGF 5.0.2    /    WINDOWS-SETUP" FontSize="11" Foreground="#FF893E" FontWeight="ExtraBold" Margin="0,0,0,3"/><TextBlock Text="PC-Umzug" FontSize="26" FontWeight="Bold"/><TextBlock Text="WinUtil-Auswahl oder WinGet-Export mit einem WinGet-Zielinventar vergleichen. Die Paketliste installiert nichts." Foreground="#C5C4D8" Margin="0,6,0,14" TextWrapping="Wrap"/></StackPanel><WrapPanel Grid.Row="1"><Button x:Name="Inventory" Content="Inventar erstellen" Padding="12,8" Margin="0,0,8,8"/><Button x:Name="Source" Content="Quelle öffnen" Padding="12,8" Margin="0,0,8,8"/><Button x:Name="Target" Content="Ziel öffnen" Padding="12,8" Margin="0,0,8,8"/><Button x:Name="Profile" Content="TGF-Profil öffnen" Padding="12,8" Margin="0,0,8,8"/><Button x:Name="Load" Content="Plan öffnen" Padding="12,8" Margin="0,0,8,8"/><Button x:Name="WinUtil" Content="Auswahl importieren" Padding="12,8" Margin="0,0,8,8"/><Button x:Name="SaveWorkflow" Content="Gesamten Ablauf speichern" Padding="12,8" Margin="0,0,8,8" IsEnabled="False"/><Button x:Name="WinUtilSave" Content="TGF-Setupplan speichern" Padding="12,8" Margin="0,0,8,8" IsEnabled="False"/><Button x:Name="WinUtilParts" Content="Teilziele auswählen" Padding="12,8" Margin="0,0,8,8" IsEnabled="False"/><ComboBox x:Name="WinUtilPreset" Width="155" Padding="7,5" Margin="0,0,8,8" SelectedIndex="0" AutomationProperties.Name="WinUtil-Preset auswählen"><ComboBoxItem Content="Standard"/><ComboBoxItem Content="Minimal"/><ComboBoxItem Content="Advanced"/><ComboBoxItem Content="AppxDefault"/></ComboBox><Button x:Name="WinUtilPresetLoad" Content="Preset prüfen" Padding="12,8" Margin="0,0,8,8"/></WrapPanel><DataGrid RowHeight="32" x:Name="Rows" Grid.Row="2" AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False" Background="#201F29" Foreground="White" RowBackground="#201F29" AlternatingRowBackground="#262530" HeadersVisibility="Column"><DataGrid.Resources><Style x:Key="Entry" TargetType="TextBlock"><Setter Property="Foreground" Value="White"/><Setter Property="Margin" Value="7,0"/><Setter Property="VerticalAlignment" Value="Center"/></Style><Style TargetType="DataGridColumnHeader"><Setter Property="Background" Value="#2C2938"/><Setter Property="Foreground" Value="White"/><Setter Property="Padding" Value="8,9"/></Style><Style TargetType="DataGridCell"><Setter Property="Foreground" Value="White"/></Style></DataGrid.Resources><DataGrid.Columns><DataGridTextColumn ElementStyle="{StaticResource Entry}" Header="Paket oder Auswahl" Width="*" Binding="{Binding Id}"/><DataGridTextColumn ElementStyle="{StaticResource Entry}" Header="Abgleich" Width="150" Binding="{Binding Status}"/><DataGridTextColumn ElementStyle="{StaticResource Entry}" Header="Hinweis" Width="300" Binding="{Binding Reason}"/></DataGrid.Columns></DataGrid><WrapPanel Grid.Row="3" Margin="0,14,0,0"><Button x:Name="GoTo" Visibility="Collapsed" Content="Passende Ansicht öffnen" Padding="12,8" Margin="0,0,8,8"/><Button x:Name="Save" Content="Plan speichern" Padding="12,8" Margin="0,0,8,8"/><Button x:Name="Apps" Content="Fehlende Apps exportieren" Padding="12,8" Margin="0,0,8,8"/><Button x:Name="ExportProfile" Content="Nur portable Tweaks exportieren" Padding="12,8"/></WrapPanel><StackPanel Grid.Row="4"><TextBlock x:Name="Status" Margin="0,12,0,0" Foreground="#B9A4FF" TextWrapping="Wrap" Text="Quelle als WinGet-Export oder WinUtil-Auswahl öffnen. Als Ziel den WinGet-Export des zweiten PCs wählen."/><TextBox x:Name="WinUtilDetail" Height="70" Margin="0,6,0,0" Foreground="White" Background="#262530" TextWrapping="Wrap" IsReadOnly="True" VerticalScrollBarVisibility="Auto" Text="Eine Zeile für den vollständigen Hinweis auswählen."/></StackPanel></Grid></Window>
 '@
  $reader=[Xml.XmlReader]::Create([IO.StringReader]::new($xaml));try{$w=[Windows.Markup.XamlReader]::Load($reader)}finally{$reader.Dispose()};if($Owner){$w.Owner=$Owner};$w.MaxHeight=[Windows.SystemParameters]::WorkArea.Height
- $ui=@{};foreach($n in 'Inventory','Source','Target','Profile','Load','WinUtil','WinUtilSave','WinUtilParts','WinUtilPreset','WinUtilPresetLoad','Rows','WinUtilDetail','GoTo','Save','Apps','ExportProfile','Status'){$ui[$n]=$w.FindName($n)}
+ $ui=@{};foreach($n in 'Inventory','Source','Target','Profile','Load','WinUtil','WinUtilSave','SaveWorkflow','WinUtilParts','WinUtilPreset','WinUtilPresetLoad','Rows','WinUtilDetail','GoTo','Save','Apps','ExportProfile','Status'){$ui[$n]=$w.FindName($n)}
  $destinations=Get-TGFMigrationDestinations
  $launcher=Join-Path (Split-Path -Parent (Split-Path -Parent $core)) 'TGF5.exe'
- if($SelfTest){try{return @{Success=($null -ne $ui.GoTo -and $null -ne $ui.Rows -and $null -ne $ui.Apps -and $null -ne $ui.WinUtilParts -and $null -ne $ui.WinUtilPreset -and $null -ne $ui.WinUtilDetail)}}finally{$w.Close()}}
+ if($SelfTest){try{return @{Success=($null -ne $ui.GoTo -and $null -ne $ui.Rows -and $null -ne $ui.Apps -and $null -ne $ui.SaveWorkflow -and $null -ne $ui.WinUtilParts -and $null -ne $ui.WinUtilPreset -and $null -ne $ui.WinUtilDetail)}}finally{$w.Close()}}
  . (Join-Path $core 'TweakEngine.ps1') -ReadOnly
  $tweakCatalog=@(Get-TGFTweakCatalog)
  $knownTweaks=@($tweakCatalog|Where-Object {-not $_.Quality.Blocked -and $_.ApplyCommand -notmatch '^\s*Write-Host\b'}|ForEach-Object {$_.Id});$knownApps=@(Get-TGFMigrationCatalog)
@@ -46,7 +46,7 @@ function Show-TGFMigrationPlan {
  }.GetNewClosure())
  $w.Add_Closing({param($sender,$eventArgs) if($inventory.Process){$eventArgs.Cancel=$true;$ui.Status.Text='WinGet bitte erst beenden.'}}.GetNewClosure())
  $refresh={
-    $ui.WinUtilSave.IsEnabled=$false;$ui.WinUtilParts.IsEnabled=$false
+    $ui.SaveWorkflow.IsEnabled=$false;$ui.WinUtilSave.IsEnabled=$false;$ui.WinUtilParts.IsEnabled=$false
     $state.WinUtilPlan=$null;$state.WinUtilJson=$null;$ui.GoTo.Visibility='Collapsed'
     $entries=@()
     if($state.Source -and $state.Target){$entries+=@(Compare-TGFMigration $state.Source $state.Target $knownApps)}
@@ -60,7 +60,7 @@ function Show-TGFMigrationPlan {
  $write={param($data,$name) $dialog=[Microsoft.Win32.SaveFileDialog]::new();$dialog.Filter='JSON-Datei (*.json)|*.json';$dialog.FileName=$name;if($dialog.ShowDialog($w)){$data|ConvertTo-Json -Depth 10|Set-Content -LiteralPath $dialog.FileName -Encoding UTF8 -ErrorAction Stop;$ui.Status.Text='Datei gespeichert.'}}.GetNewClosure()
  $ui.WinUtil.Add_Click({
     try{
-       $state.WinUtilPlan=$null;$state.WinUtilJson=$null;$state.Partial=@();$state.PartialOptions=@();$ui.WinUtilSave.IsEnabled=$false;$ui.WinUtilParts.IsEnabled=$false
+       $state.WinUtilPlan=$null;$state.WinUtilJson=$null;$state.Partial=@();$state.PartialOptions=@();$ui.SaveWorkflow.IsEnabled=$false;$ui.WinUtilSave.IsEnabled=$false;$ui.WinUtilParts.IsEnabled=$false
        $ui.Rows.ItemsSource=$null
        . (Join-Path $core 'WinUtilImport.ps1')
        $openWinUtil=[Microsoft.Win32.OpenFileDialog]::new()
@@ -70,7 +70,7 @@ function Show-TGFMigrationPlan {
        . (Join-Path $core 'SetupPlan.ps1')
        . (Join-Path $core 'WinUtilImport.ps1')
        $converted=ConvertFrom-TGFWinUtilPlan -Json $json -Catalog $tweakCatalog
-       $state.WinUtilJson=$json;$state.PartialOptions=@($converted.PartialOptions);$ui.WinUtilParts.IsEnabled=($state.PartialOptions.Count -gt 0)
+       $state.WinUtilJson=$json;$ui.SaveWorkflow.IsEnabled=$true;$state.PartialOptions=@($converted.PartialOptions);$ui.WinUtilParts.IsEnabled=($state.PartialOptions.Count -gt 0)
        $ui.Rows.ItemsSource=@($converted.Rows)
        $accepted=@($converted.Rows|Where-Object Status -eq 'Vollständig').Count
        $other=$converted.Rows.Count-$accepted
@@ -81,14 +81,14 @@ function Show-TGFMigrationPlan {
  }.GetNewClosure())
  $ui.WinUtilPresetLoad.Add_Click({
     $state.WinUtilPlan=$null;$state.WinUtilJson=$null;$state.Partial=@();$state.PartialOptions=@()
-    $ui.WinUtilSave.IsEnabled=$false;$ui.WinUtilParts.IsEnabled=$false;$ui.Rows.ItemsSource=$null
+    $ui.SaveWorkflow.IsEnabled=$false;$ui.WinUtilSave.IsEnabled=$false;$ui.WinUtilParts.IsEnabled=$false;$ui.Rows.ItemsSource=$null
     try{
        . (Join-Path $core 'SetupPlan.ps1'); . (Join-Path $core 'WinUtilImport.ps1')
        $name=[string]$ui.WinUtilPreset.SelectedItem.Content
        $preset=@(Get-TGFWinUtilPreset -Name $name)
        $json=ConvertTo-Json -InputObject $preset -Compress
        $converted=ConvertFrom-TGFWinUtilPlan -Json $json -Catalog $tweakCatalog
-       $state.WinUtilJson=$json;$state.WinUtilPlan=$converted.Plan;$state.Partial=@();$state.PartialOptions=@($converted.PartialOptions)
+       $state.WinUtilJson=$json;$ui.SaveWorkflow.IsEnabled=$true;$state.WinUtilPlan=$converted.Plan;$state.Partial=@();$state.PartialOptions=@($converted.PartialOptions)
        $ui.Rows.ItemsSource=@($converted.Rows)
        $ui.WinUtilParts.IsEnabled=($state.PartialOptions.Count -gt 0)
        $ui.WinUtilSave.IsEnabled=($converted.Plan.tweaks.Count+$converted.Plan.features.Count+$converted.Plan.packages.Count+$converted.Plan.removeApps.Count -gt 0)
@@ -120,7 +120,7 @@ function Show-TGFMigrationPlan {
     $popup.Title='Teilziele einzeln auswählen';$popup.Owner=$w;$popup.Width=850;$popup.Height=610;$popup.MinWidth=600;$popup.MinHeight=430;$popup.WindowStartupLocation='CenterOwner';$popup.Background=[Windows.Media.BrushConverter]::new().ConvertFromString('#201F29');$popup.Foreground=[Windows.Media.Brushes]::White
     $grid=[Windows.Controls.Grid]::new();$grid.Margin='18';$popup.Content=$grid
     foreach($height in 'Auto','*','Auto','Auto'){$row=[Windows.Controls.RowDefinition]::new();$row.Height=[Windows.GridLengthConverter]::new().ConvertFromString($height);$grid.RowDefinitions.Add($row)}
-    $intro=[Windows.Controls.TextBlock]::new();$intro.Text='Nur ausgewählte, identische Registrypläne oder ausdrücklich markierte App-Entfernungen werden vorgemerkt. Andere WinUtil-Aktionen fehlen weiterhin. Mehrfachauswahl mit Strg oder Umschalt.';$intro.TextWrapping='Wrap';$intro.Foreground=[Windows.Media.Brushes]::White;$intro.Margin='0,0,0,10';$grid.Children.Add($intro)|Out-Null
+    $intro=[Windows.Controls.TextBlock]::new();$intro.Text='Nur ausgewählte, identische Registrypläne oder ausdrücklich markierte App-Entfernungen werden vorgemerkt. Weitere Schritte aus dem Quellprofil bleiben separat. Mehrfachauswahl mit Strg oder Umschalt.';$intro.TextWrapping='Wrap';$intro.Foreground=[Windows.Media.Brushes]::White;$intro.Margin='0,0,0,10';$grid.Children.Add($intro)|Out-Null
     $list=[Windows.Controls.ListBox]::new();$list.SelectionMode='Extended';$list.DisplayMemberPath='Label';$list.Background=[Windows.Media.BrushConverter]::new().ConvertFromString('#262530');$list.Foreground=[Windows.Media.Brushes]::White
     [Windows.Controls.Grid]::SetRow($list,1);$grid.Children.Add($list)|Out-Null
     foreach($item in $state.PartialOptions){[void]$list.Items.Add($item);if($item.Token -cin $state.Partial){[void]$list.SelectedItems.Add($item)}}
@@ -141,6 +141,24 @@ function Show-TGFMigrationPlan {
        $ui.WinUtilSave.IsEnabled=($converted.Plan.tweaks.Count+$converted.Plan.features.Count+$converted.Plan.packages.Count+$converted.Plan.removeApps.Count -gt 0)
        $ui.Status.Text="$($selected.Count) Teilziele gewählt. Teilübernahme ist unvollständig. Plan im TGF-Konfigurator prüfen."
     }catch{$ui.Status.Text="Teilübernahme fehlgeschlagen: $($_.Exception.Message)"}
+ }.GetNewClosure())
+ $ui.SaveWorkflow.Add_Click({
+    try{
+       if(!$state.WinUtilJson){return}
+       . (Join-Path $core 'SetupPlan.ps1')
+       . (Join-Path $core 'WinUtilActions.ps1')
+       . (Join-Path $core 'WinUtilImport.ps1')
+       . (Join-Path $core 'ActionWorkflow.ps1')
+       $allActions=@(Get-TGFParityCatalog)
+       $flow=ConvertFrom-TGFActionWorkflow -Text $state.WinUtilJson -Actions $allActions -Catalog $tweakCatalog
+       $save=[Microsoft.Win32.SaveFileDialog]::new()
+       $save.Filter='JSON (*.json)|*.json';$save.FileName='TGF-Windows.json'
+       if($save.ShowDialog($w)){
+          if(Test-Path -LiteralPath $save.FileName){throw 'Bitte neuen Dateinamen wählen.'}
+          Write-TGFWorkflowFile -Path $save.FileName -Json (ConvertTo-TGFActionWorkflow $flow $allActions)
+          $ui.Status.Text=if(('TgfLanguage' -as [type]) -and [TgfLanguage]::English){'Open the saved file in Windows workflows. It contains the original selection, with separate review for each local action.'}else{'Öffne die Datei unter Windows-Abläufe. Sie enthält die ursprüngliche Auswahl mit getrennter Prüfung der einzelnen TGF-Aktionen.'}
+       }
+    }catch{$ui.Status.Text=$_.Exception.Message}
  }.GetNewClosure())
  $ui.WinUtilSave.Add_Click({
     try{

@@ -5,7 +5,7 @@ function Show-TGFRenderView {
     $xaml = @"
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" Title="TGF Render-Benchmark" Width="760" Height="650" MinWidth="600" MinHeight="500" WindowStartupLocation="CenterOwner" Background="#0D0D0F" Foreground="#F4F6FF" FontFamily="Segoe UI">
  <Grid Margin="22"><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-  <StackPanel><TextBlock Text="TGF 5.0.1    /    MESSEN" FontSize="11" Foreground="#C4A0FF" FontWeight="ExtraBold" Margin="0,0,0,3"/><TextBlock Text="Direct3D 11 · Renderprüfung" FontSize="23" FontWeight="SemiBold"/><TextBlock Text="Hardwarebenchmark oder WARP-Softwaretest auswählen" Foreground="#B0B3C2" Margin="0,6,0,14"/></StackPanel>
+  <StackPanel><TextBlock Text="TGF 5.0.2    /    MESSEN" FontSize="11" Foreground="#C4A0FF" FontWeight="ExtraBold" Margin="0,0,0,3"/><TextBlock Text="Direct3D 11 · Renderprüfung" FontSize="23" FontWeight="SemiBold"/><TextBlock Text="Hardwarebenchmark oder WARP-Softwaretest auswählen" Foreground="#B0B3C2" Margin="0,6,0,14"/></StackPanel>
   <Border Grid.Row="1" Background="#080D16" CornerRadius="8" Padding="4"><Image Name="Preview" Stretch="Uniform"/></Border>
   <TextBlock Name="Result" Grid.Row="2" Text="Bereit für die Messung" FontSize="18" Margin="0,16,0,4" TextWrapping="Wrap"/>
   <TextBlock Name="Detail" Grid.Row="3" Text="Die Vorschau zeigt das zuletzt gerenderte Bild. Die FPS gelten nur für diese Szene." Foreground="#CDCBD8" TextWrapping="Wrap" Margin="0,0,0,16"/>

@@ -1,4 +1,4 @@
-# TGF Tuning Pack 5.0.1
+# TGF Tuning Pack 5.0.2
 
 `../scripts/AppShell.cs` lädt `gui/Shell.xaml` und den Werkzeugkatalog `modules.json`. `gui/OpenModule.ps1` ruft die registrierte Funktion im STA-Runspace auf. Für die klassische Anwendung bleibt der Start über `launcher.ps1` erhalten. Die C++-Quellen für die beiden Direct3D-Messungen liegen in `../scripts`.
 

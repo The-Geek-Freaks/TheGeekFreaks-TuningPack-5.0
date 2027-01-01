@@ -5,13 +5,13 @@ function Show-TGFTerminalOptions {
  $core=Join-Path (Split-Path -Parent $PSScriptRoot) 'core\TerminalOptions.ps1'
  . $core
  $markup=@'
-<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="TGF 5.0.1 · Windows Terminal" Width="1000" Height="706" MinWidth="780" MinHeight="480" WindowStartupLocation="CenterOwner" Background="#131218" Foreground="#F6F5FB" FontFamily="Segoe UI" FontSize="14">
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="TGF 5.0.2 · Windows Terminal" Width="1000" Height="706" MinWidth="780" MinHeight="480" WindowStartupLocation="CenterOwner" Background="#131218" Foreground="#F6F5FB" FontFamily="Segoe UI" FontSize="14">
 <Window.Resources>
  <Style TargetType="Button"><Setter Property="Background" Value="#49366D"/><Setter Property="Foreground" Value="White"/><Setter Property="Padding" Value="12,9"/><Setter Property="Margin" Value="0,0,9,7"/></Style>
  <Style TargetType="TextBlock"><Setter Property="TextWrapping" Value="Wrap"/><Setter Property="Foreground" Value="#EAE9F5"/></Style>
 </Window.Resources>
 <Grid Margin="24"><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-<StackPanel><TextBlock Text="TGF 5.0.1    /    SYSTEM &amp; NETZ" FontSize="11" Foreground="#FF893E" FontWeight="ExtraBold" Margin="0,0,0,3"/><TextBlock Text="Windows Terminal" FontSize="26" FontWeight="Bold" Margin="0,5,0,5"/><TextBlock Text="Kopieren, Tabs und Fenster für das aktuelle Windows-Konto anpassen. Profile und Befehle bleiben erhalten." Foreground="#C8C5D8" Margin="0,0,0,16"/></StackPanel>
+<StackPanel><TextBlock Text="TGF 5.0.2    /    SYSTEM &amp; NETZ" FontSize="11" Foreground="#FF893E" FontWeight="ExtraBold" Margin="0,0,0,3"/><TextBlock Text="Windows Terminal" FontSize="26" FontWeight="Bold" Margin="0,5,0,5"/><TextBlock Text="Kopieren, Tabs und Fenster für das aktuelle Windows-Konto anpassen. Profile und Befehle bleiben erhalten." Foreground="#C8C5D8" Margin="0,0,0,16"/></StackPanel>
 <WrapPanel Grid.Row="1" Margin="0,0,0,7"><TextBlock Text="Ausgabe" Margin="0,7,10,0"/><ComboBox x:Name="Edition" Width="205" DisplayMemberPath="Title" Padding="8,6" Margin="0,0,14,6" AutomationProperties.Name="Terminal-Ausgabe"/><TextBox x:Name="Search" Width="245" Padding="8,6" Margin="0,0,10,6" ToolTip="Suchen" AutomationProperties.Name="Optionen durchsuchen"/><Button x:Name="Read" Content="Erneut einlesen"/></WrapPanel>
 <Grid Grid.Row="2"><Grid.ColumnDefinitions><ColumnDefinition Width="4*"/><ColumnDefinition Width="5*"/></Grid.ColumnDefinitions>
 <ListBox x:Name="List" DisplayMemberPath="Title" Foreground="White" Background="#201F29" BorderBrush="#3B3848" ScrollViewer.HorizontalScrollBarVisibility="Disabled" AutomationProperties.Name="Terminal-Optionen">

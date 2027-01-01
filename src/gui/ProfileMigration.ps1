@@ -20,7 +20,7 @@ function Show-TGFProfileMigration {
    <RowDefinition Height="*"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
   </Grid.RowDefinitions>
   <StackPanel>
-   <TextBlock Text="TGF 5.0.1    /    PROFILE" Foreground="#FF924B" FontSize="12" FontWeight="Bold"/>
+   <TextBlock Text="TGF 5.0.2    /    PROFILE" Foreground="#FF924B" FontSize="12" FontWeight="Bold"/>
    <TextBlock x:Name="TitleText" FontSize="23" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Margin="0,4"/>
    <TextBlock x:Name="Intro" Foreground="#CDCBD8" TextWrapping="Wrap" Margin="0,0,0,9"/>
   </StackPanel>

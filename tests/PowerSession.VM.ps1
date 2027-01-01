@@ -10,7 +10,7 @@ $before=Get-TGFPowerLabActiveScheme
 function Get-RequestCount {
     $q=Invoke-TGFPowerLabCommand @('/requests')
     if(-not $q.Success){throw $q.Output}
-    return [regex]::Matches($q.Output,'TGF 5\.0\.1 - Awake').Count
+    return [regex]::Matches($q.Output,'TGF 5\.0\.2 - Awake').Count
 }
 if((Get-RequestCount) -ne 0){throw 'Another TGF request is active'}
 $hold=Start-TGFPowerRequest -Minutes 1 -Display

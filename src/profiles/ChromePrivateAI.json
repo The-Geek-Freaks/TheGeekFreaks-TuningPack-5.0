@@ -1,0 +1,33 @@
+{
+  "id": "ChromePrivateAI",
+  "name": "Chrome · AI data controls",
+  "nameDE": "Chrome · Datengrenzen für KI",
+  "description": "Restricts sharing of tabs, files and pages with the built-in AI, plus AI actions on sites. Uses computer policies.",
+  "descriptionDE": "Begrenzt die Weitergabe von Tabs, Dateien und Webseiten an die integrierte KI sowie KI-Aktionen auf Webseiten. Gilt als Computerrichtlinie.",
+  "category": "privacy",
+  "riskLevel": "Fast",
+  "targetAudience": "advanced",
+  "estimatedTime": "< 1 min",
+  "requiresReboot": false,
+  "author": "TheGeekFreaks",
+  "version": "5.0.2",
+  "tweaks": [
+    "TGF-502-CHROME-GEMINISPARKSETTINGS",
+    "TGF-502-CHROME-GEMINIACTONWEBSETTINGS",
+    "TGF-502-CHROME-GEMINICHROMEFILEUPLOADSETTINGS",
+    "TGF-502-CHROME-SEARCHCONTENTSHARINGSETTINGS",
+    "TGF-502-CHROME-SMARTTABSHARINGSETTINGS",
+    "TGF-502-CHROME-TABCOMPARESETTINGS",
+    "TGF-502-CHROME-THIRDPARTYAICHATSETTINGS"
+  ],
+  "excludedTweaks": [],
+  "preApplyChecks": [
+    "isAdmin"
+  ],
+  "postApplyActions": [],
+  "tags": [
+    "browser",
+    "policy",
+    "privacy"
+  ]
+}

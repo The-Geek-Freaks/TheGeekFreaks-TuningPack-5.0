@@ -35,7 +35,7 @@ function Show-TGFReviewLab {
  $entries=@(Get-TGFReviewEntries |Sort-Object Group,Title,Id)
  if(-not $entries.Count){throw 'Keine prüfbaren ältere Einträge vorhanden.'}
  $xaml=@"
-<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="TGF 5.0.1 · Tweak-Prüfung" Width="1080" Height="750" MinWidth="780" MinHeight="540" Background="#131218" Foreground="#F6F5FB" FontFamily="Segoe UI" FontSize="14" WindowStartupLocation="CenterOwner" UseLayoutRounding="True">
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="TGF 5.0.2 · Tweak-Prüfung" Width="1080" Height="750" MinWidth="780" MinHeight="540" Background="#131218" Foreground="#F6F5FB" FontFamily="Segoe UI" FontSize="14" WindowStartupLocation="CenterOwner" UseLayoutRounding="True">
  <Window.Resources>
   <Style TargetType="Button"><Setter Property="Background" Value="#49366B"/><Setter Property="Foreground" Value="White"/><Setter Property="Padding" Value="12,8"/><Setter Property="Margin" Value="0,0,8,7"/><Setter Property="BorderBrush" Value="#665C7B"/><Setter Property="Cursor" Value="Hand"/><Setter Property="FontWeight" Value="SemiBold"/></Style>
   <Style TargetType="ComboBox"><Setter Property="Padding" Value="7,5"/><Setter Property="Margin" Value="0,0,0,8"/></Style>
@@ -46,7 +46,7 @@ function Show-TGFReviewLab {
   <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
   <DockPanel Margin="0,0,0,12">
    <Border DockPanel.Dock="Right" Background="#173E35" CornerRadius="8" Padding="10,6" VerticalAlignment="Center"><TextBlock x:Name="Count" Foreground="#71E6BA" FontWeight="SemiBold"/></Border>
-   <StackPanel><TextBlock Text="TGF 5.0.1    /    OPTIMIERUNG" Foreground="#FF893E" FontSize="11" FontWeight="ExtraBold"/><TextBlock Text="Tweak-Prüfung" FontSize="25" FontWeight="Bold"/><TextBlock Text="Gesperrte ältere Einträge verstehen und einzeln prüfen" FontSize="12" Foreground="#CDCBD8"/></StackPanel>
+   <StackPanel><TextBlock Text="TGF 5.0.2    /    OPTIMIERUNG" Foreground="#FF893E" FontSize="11" FontWeight="ExtraBold"/><TextBlock Text="Tweak-Prüfung" FontSize="25" FontWeight="Bold"/><TextBlock Text="Gesperrte ältere Einträge verstehen und einzeln prüfen" FontSize="12" Foreground="#CDCBD8"/></StackPanel>
   </DockPanel>
   <Grid Grid.Row="1">
    <Grid.ColumnDefinitions><ColumnDefinition Width="34*" MinWidth="215"/><ColumnDefinition Width="66*"/></Grid.ColumnDefinitions>

@@ -8,7 +8,7 @@ using System.Threading;
 using System.Threading.Tasks;
 
 namespace TGF {
-    // Fixed Quad9 DoH wire query. No credentials, redirect, cookies or TLS overrides.
+    // Fixed HTTP/2 DNS providers and wire queries. No credentials, redirect, cookies or TLS overrides.
     public sealed class Quad9WireResult {
         public string Payload { get; set; }
         public double Milliseconds { get; set; }
@@ -57,17 +57,31 @@ namespace TGF {
             int ms=(int)Math.Min(left,3500);
             Check(WinHttpSetTimeouts(handle,ms,ms,ms,ms),"WinHTTP-Zeitlimits setzen");
         }
-        public static Task<Quad9WireResult> Start(string query) {
+        private static string Endpoint(string id) {
+            switch(id) {
+                case "Quad9": return "dns.quad9.net";
+                case "DigitaleGesellschaft": return "dns.digitale-gesellschaft.ch";
+                case "DismailOne": return "fdns1.dismail.de";
+                case "DismailTwo": return "fdns2.dismail.de";
+                case "UncensoredAny": return "anycast.uncensoreddns.org";
+                case "UncensoredUni": return "unicast.uncensoreddns.org";
+                default: throw new ArgumentException("Unknown HTTP/2 resolver.");
+            }
+        }
+        public static Task<Quad9WireResult> Start(string query) { return Start(query,"Quad9"); }
+        public static Task<Quad9WireResult> Start(string query, string provider) {
+            Endpoint(provider);
             ValidateQuery(query);
-            if(!Busy.Wait(0)) throw new InvalidOperationException("Vorherige Quad9-Anfrage wird noch beendet.");
+            if(!Busy.Wait(0)) throw new InvalidOperationException("Vorherige HTTP/2-Anfrage wird noch beendet.");
             Task<Quad9WireResult> task;
             try {
-                task=Task.Run(() => { try { return Query(query); } finally { Busy.Release(); } });
+                task=Task.Run(() => { try { return Query(query,provider); } finally { Busy.Release(); } });
             } catch { Busy.Release(); throw; }
             task.ContinueWith(t => { var ignored=t.Exception; },TaskContinuationOptions.OnlyOnFaulted);
             return task;
         }
-        public static Quad9WireResult Query(string query) {
+        public static Quad9WireResult Query(string query) { return Query(query,"Quad9"); }
+        private static Quad9WireResult Query(string query,string provider) {
             ValidateQuery(query);
             IntPtr session=IntPtr.Zero,connection=IntPtr.Zero,request=IntPtr.Zero;
             var watch=Stopwatch.StartNew();
@@ -75,7 +89,7 @@ namespace TGF {
                 session=WinHttpOpen("TGF5 DoH",0,null,null,0);if(session==IntPtr.Zero) throw new Win32Exception(Marshal.GetLastWin32Error(),"WinHttpOpen");
                 uint enabled=Http2;Check(WinHttpSetOption(session,EnableHttpProtocol,ref enabled,4),"HTTP/2 aktivieren");
                 SetRemaining(session,watch);
-                connection=WinHttpConnect(session,"dns.quad9.net",443,0);if(connection==IntPtr.Zero) throw new Win32Exception(Marshal.GetLastWin32Error(),"WinHttpConnect");
+                connection=WinHttpConnect(session,Endpoint(provider),443,0);if(connection==IntPtr.Zero) throw new Win32Exception(Marshal.GetLastWin32Error(),"WinHttpConnect");
                 request=WinHttpOpenRequest(connection,"GET","/dns-query?dns="+query,null,null,IntPtr.Zero,Secure);if(request==IntPtr.Zero) throw new Win32Exception(Marshal.GetLastWin32Error(),"WinHttpOpenRequest");
                 uint disabled=DisableCookiesRedirectsAuthentication;Check(WinHttpSetOption(request,DisableFeature,ref disabled,4),"Cookies, Redirects und Authentisierung ausschalten");
                 uint autologon=AutoLogonHigh;Check(WinHttpSetOption(request,AutoLogonPolicy,ref autologon,4),"AutoLogon ausschalten");

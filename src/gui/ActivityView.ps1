@@ -9,7 +9,7 @@ function Show-TGFActivity {
  Width="940" Height="630" Background="#15141D" Foreground="#F6F5FB" WindowStartupLocation="CenterOwner" FontFamily="Segoe UI" FontSize="14">
  <Grid Margin="24">
   <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-  <StackPanel><TextBlock Text="TGF 5.0.1" Foreground="#FF8A61" FontSize="12" FontWeight="Bold"/>
+  <StackPanel><TextBlock Text="TGF 5.0.2" Foreground="#FF8A61" FontSize="12" FontWeight="Bold"/>
    <TextBlock Name="Heading" FontWeight="SemiBold" FontSize="26"/>
    <TextBlock Name="Info" TextWrapping="Wrap" Foreground="#C5C2D2" Margin="0,6,0,14"/>
   </StackPanel>

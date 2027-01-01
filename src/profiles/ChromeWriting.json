@@ -1,0 +1,31 @@
+{
+  "id": "ChromeWriting",
+  "name": "Chrome · Writing without AI",
+  "nameDE": "Chrome · Schreiben ohne KI",
+  "description": "Disables AI assistance for forms, writing, dictation and DevTools for everyone on this computer.",
+  "descriptionDE": "Schaltet die KI-Hilfen für Formulare, Texte, Spracheingabe und DevTools ab. Gilt für alle Nutzer des Computers.",
+  "category": "privacy",
+  "riskLevel": "Fast",
+  "targetAudience": "advanced",
+  "estimatedTime": "< 1 min",
+  "requiresReboot": false,
+  "author": "TheGeekFreaks",
+  "version": "5.0.2",
+  "tweaks": [
+    "TGF-502-CHROME-AUTOFILLGENAISETTINGS",
+    "TGF-502-CHROME-CHROMESUGGESTIONSSETTINGS",
+    "TGF-502-CHROME-DEVTOOLSGENAISETTINGS",
+    "TGF-502-CHROME-HELPMEWRITESETTINGS",
+    "TGF-502-CHROME-VOICETYPINGSETTINGS"
+  ],
+  "excludedTweaks": [],
+  "preApplyChecks": [
+    "isAdmin"
+  ],
+  "postApplyActions": [],
+  "tags": [
+    "browser",
+    "policy",
+    "privacy"
+  ]
+}

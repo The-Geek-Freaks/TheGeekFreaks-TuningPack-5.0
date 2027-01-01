@@ -6,7 +6,7 @@ function Test-TGFSetupPlanViewPreview {
    $Result.Message -is [string] -and $null -ne $Result.Rows)
 }
 function Show-TGFSetupPlan {
- param($Owner,[switch]$SelfTest,[string]$PlanPath)
+ param($Owner,[switch]$SelfTest,[string]$PlanPath,[hashtable]$Outcome)
  Add-Type -AssemblyName PresentationFramework,PresentationCore,WindowsBase
  $src=Split-Path -Parent $PSScriptRoot
  $root=Split-Path -Parent $src
@@ -15,7 +15,7 @@ function Show-TGFSetupPlan {
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="TGF · Setup-Plan" Width="1120" Height="780" MinWidth="820" MinHeight="560" Background="#131218" Foreground="#F6F5FB" FontFamily="Segoe UI" FontSize="14" WindowStartupLocation="CenterOwner">
 <Window.Resources><Style TargetType="Button"><Setter Property="Background" Value="#49366D"/><Setter Property="Foreground" Value="White"/><Setter Property="Padding" Value="13,8"/><Setter Property="Margin" Value="0,0,9,8"/></Style><Style TargetType="TextBlock"><Setter Property="Foreground" Value="#F6F5FB"/><Setter Property="TextWrapping" Value="Wrap"/></Style></Window.Resources>
 <Grid Margin="24"><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-<StackPanel><TextBlock Text="TGF 5.0.1    /    WINDOWS-SETUP" FontSize="11" Foreground="#FF893E" FontWeight="ExtraBold" Margin="0,0,0,3"/><TextBlock Text="Setup-Plan" FontSize="25" FontWeight="Bold" Margin="0,5,0,7"/><TextBlock Text="Plan im Konfigurator erstellen und hier prüfen. Die Vorschau führt keine Änderungen aus." Foreground="#C5C3D7" Margin="0,0,0,14"/></StackPanel>
+<StackPanel><TextBlock Text="TGF 5.0.2    /    WINDOWS-SETUP" FontSize="11" Foreground="#FF893E" FontWeight="ExtraBold" Margin="0,0,0,3"/><TextBlock Text="Setup-Plan" FontSize="25" FontWeight="Bold" Margin="0,5,0,7"/><TextBlock Text="Plan im Konfigurator erstellen und hier prüfen. Die Vorschau führt keine Änderungen aus." Foreground="#C5C3D7" Margin="0,0,0,14"/></StackPanel>
 <WrapPanel Grid.Row="1"><Button x:Name="Builder" Content="Konfigurator öffnen"/><Button x:Name="Open" Content="Plan öffnen"/><Button x:Name="Preview" Content="Vorschau" IsEnabled="False"/><Button x:Name="Apply" Content="Anwenden" IsEnabled="False" Background="#7446B8"/><Button x:Name="Cancel" Content="Nach Schritt abbrechen" IsEnabled="False"/><Button x:Name="Export" Content="Bericht speichern" IsEnabled="False"/></WrapPanel>
 <Border Grid.Row="2" Background="#262432" CornerRadius="8" Padding="12" Margin="0,2,0,10"><TextBlock x:Name="PlanLabel" Text="Noch kein Setup-Plan ausgewählt." Foreground="#D9D2E9"/></Border>
 <DataGrid Grid.Row="3" x:Name="Rows" AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False" HeadersVisibility="Column" Background="#201F29" Foreground="White" RowBackground="#262530" AlternatingRowBackground="#262530">
@@ -104,6 +104,11 @@ function Show-TGFSetupPlan {
    $result=$output | Select-Object -Last 1
    if($null -eq $result -or $result.Success -isnot [bool] -or $result.Message -isnot [string] -or $null -eq $result.Rows){throw 'Ungültiges Ergebnis vom Setup-Plan.'}
    $state.Report=$result
+   if($null -ne $Outcome -and $PlanPath -and $state.Path -ceq $PlanPath){
+    $Outcome.Action=if($state.Applying){'Apply'}else{'Preview'}
+    $Outcome.Success=[bool]$result.Success -and !$state.Sync.CancelRequested
+    $Outcome.Detail=$result.Message
+   }
    $english=('TgfLanguage' -as [type]) -and [TgfLanguage]::English
    $statusNames=if($english){
      @{Already='Already set';Planned='Planned';Blocked='Blocked';Done='Done';Failed='Failed';Skipped='Skipped'}
@@ -146,6 +151,7 @@ function Show-TGFSetupPlan {
   $file=Get-Item -LiteralPath $PlanPath -ErrorAction Stop
   if($file.PSIsContainer -or $file.Length -gt 1MB -or ($file.Attributes -band [IO.FileAttributes]::ReparsePoint) -or $file.Extension -ine '.json'){throw 'Ungültige lokale Plandatei.'}
   $state.Path=$file.FullName
+  if($null -ne $Outcome){$ui.Open.Visibility='Collapsed';$ui.Builder.Visibility='Collapsed'}
   $ui.PlanLabel.Text="Plan gewählt · $($file.Name) · $($file.Length) Bytes"
   $ui.Preview.IsEnabled=$true
   $w.Add_ContentRendered({if(!$state.InitialPreview){$state.InitialPreview=$true;& $start $false}}.GetNewClosure())

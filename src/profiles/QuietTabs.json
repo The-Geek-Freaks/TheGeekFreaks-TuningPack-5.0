@@ -1,0 +1,31 @@
+{
+  "id": "QuietTabs",
+  "name": "Edge · Cleaner tabs",
+  "nameDE": "Edge · Aufgeräumte Tabs",
+  "description": "Cuts down on recommendations, suggested sites and subscription offers in tabs and PDFs.",
+  "descriptionDE": "Reduziert Empfehlungen, voreingestellte Links und Zusatzangebote beim Öffnen von Tabs und PDFs.",
+  "category": "privacy",
+  "riskLevel": "Fast",
+  "targetAudience": "advanced",
+  "estimatedTime": "< 1 min",
+  "requiresReboot": false,
+  "author": "TheGeekFreaks",
+  "version": "5.0.2",
+  "tweaks": [
+    "TGF-502-EDGE-NEWTABPAGECONTENTENABLED",
+    "TGF-502-EDGE-NEWTABPAGEHIDEDEFAULTTOPSITES",
+    "TGF-502-EDGE-TABSERVICESENABLED",
+    "TGF-502-EDGE-SPOTLIGHTEXPERIENCESANDRECOMMENDATIONSENABLED",
+    "TGF-502-EDGE-SHOWACROBATSUBSCRIPTIONBUTTON"
+  ],
+  "excludedTweaks": [],
+  "preApplyChecks": [
+    "isAdmin"
+  ],
+  "postApplyActions": [],
+  "tags": [
+    "browser",
+    "policy",
+    "privacy"
+  ]
+}

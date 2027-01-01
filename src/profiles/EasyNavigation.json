@@ -13,7 +13,7 @@
   "estimatedTime": "< 1 min",
   "requiresReboot": false,
   "author": "TheGeekFreaks",
-  "version": "5.0.1",
+  "version": "5.0.2",
   "tweaks": [
     "TGF-EXP-006-REGISTRY-EXPLORER",
     "TGF-52-DRIVES",

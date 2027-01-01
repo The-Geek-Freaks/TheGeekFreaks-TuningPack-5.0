@@ -15,14 +15,26 @@ if ($toolSpec.admin -and -not $SelfTest) {
     if (-not $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) { throw 'Administratorrechte erforderlich.' }
 }
 $script:ModuleRoot = $root
-if ($Tool -in 'Pointer','Experiment') {
+if ($Tool -eq 'ActionWorkflow') {
+    # Keep nested view functions in the root of the tool runspace so event
+    # script blocks still see the translators after the first click.
+    . (Join-Path $PSScriptRoot 'WinUtilActionsView.ps1')
+    . (Join-Path $PSScriptRoot 'SetupPlanView.ps1')
+    . (Join-Path $root 'core\WinUtilImport.ps1')
+    . (Join-Path $root 'core\WinUtilActions.ps1')
+}
+if ($Tool -in 'PrivacyProfiles','ActionWorkflow') {
+    . (Join-Path $root 'core\TweakEngine.ps1') -ReadOnly
+    . (Join-Path $root 'core\SetupPlan.ps1')
+}
+if ($Tool -in 'Pointer','Experiment','ShellPreferences') {
     . (Join-Path $root 'core\TweakEngine.ps1') -ReadOnly:$SelfTest
     . (Join-Path $root 'core\Planner.ps1')
 }
 # Dot-source dependencies in the isolated module runspace so WPF event
 # closures resolve their functions even after the initial setup scope exits.
 $coreFile = Join-Path $root ('core\' + ($toolSpec.script -replace 'View$','') + '.ps1')
-if ($Tool -in 'ReviewLab','WinUtil','Gaming','Guided','Maintenance','Services','DefenderStatus','RegistryBackup','Panels','Advisor','Features','Appx','Updates','Sandbox','SystemDiff','Facts','Media','PowerExtras','Events','PrecisionInput','Terminal','Apps','Migration','Drift','Repair','Readiness','GameTrials','Stability','Network','Power','Hardware','Display','Studio','Mixer','Community','Input','Pointer','Tips','Startup','Extended' -and (Test-Path -LiteralPath $coreFile)) {
+if ($Tool -in 'ChocolateyQueue','ShellPreferences','AccountProfiles','PrivacyProfiles','ActionWorkflow','ReviewLab','WinUtil','Gaming','Guided','Maintenance','Services','DefenderStatus','RegistryBackup','Panels','Advisor','Features','Appx','Updates','Sandbox','SystemDiff','Facts','Media','PowerExtras','Events','PrecisionInput','Terminal','Apps','Migration','Drift','Repair','Readiness','GameTrials','Stability','Network','Power','Hardware','Display','Studio','Mixer','Community','Input','Pointer','Tips','Startup','Extended' -and (Test-Path -LiteralPath $coreFile)) {
     . $coreFile
 }
 $moduleFile = Join-Path $PSScriptRoot ($toolSpec.script + '.ps1')

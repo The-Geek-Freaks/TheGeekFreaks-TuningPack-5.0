@@ -53,7 +53,7 @@ try{
   if($ai.Count -ne 1 -or $option -cnotin $ai[0].Options -or !(Test-TGFWinUtilUndo $ai[0] $option)){throw "Missing AI option or undo: $option"}
  }
  $catalog=@(Get-TGFTweakCatalog)
- if($catalog.Count -ne 1741 -or @($catalog|Where-Object {!$_.Name -or !$_.Description}).Count){throw 'Missing English catalog fields'}
+ if($catalog.Count -ne 1775 -or @($catalog|Where-Object {!$_.Name -or !$_.Description}).Count){throw 'Missing English catalog fields'}
  $quality=@($catalog|ForEach-Object {$_.Quality.Label;$_.Quality.Reason}|Where-Object {$_}|Sort-Object -Unique)
  foreach($label in $quality){
   if([TgfLanguage]::Text($label) -ceq $label){throw "Untranslated catalog quality label: $label"}
@@ -96,7 +96,7 @@ try{
   if(!$warning -or (ConvertTo-TGFActionText $warning) -ceq $warning){throw "Missing AI warning translation: $option"}
  }
  $pending='Entfernung nicht bestätigt. Ursprüngliches Paket ist unverändert registriert; nur den eigenen offenen Beleg abschließen. Nur fortfahren, wenn der frühere Windows-Vorgang beendet ist.'
- $preview='Vorschau Test · Aktuelles Konto · 0 Paket(e). Keine passenden Pakete gefunden.. Betrifft das aktuelle Konto. App-Daten können verloren gehen. Inventar ist keine Sicherung der App-Daten. WinUtil-Zusatzaktionen werden nicht übernommen. Rücknahme: '+$pending+' App-Daten sind nicht gesichert.'
+ $preview='Vorschau Test · Aktuelles Konto · 0 Paket(e). Keine passenden Pakete gefunden.. Betrifft das aktuelle Konto. App-Daten können verloren gehen. Inventar ist keine Sicherung der App-Daten. Zusätzliche Schritte aus dem Quellprofil werden ausgelassen. Rücknahme: '+$pending+' App-Daten sind nicht gesichert.'
  $dialog=Get-TGFWinUtilAppUndoDialog -Scope 'Aktuelles Konto' -PreviewMessage $preview
  if($dialog.What -cne 'Offenen Beleg abschließen' -or $dialog.Detail -cne $pending -or (ConvertTo-TGFActionText $dialog.Detail) -ceq $dialog.Detail){throw 'Pending account record confirmation is misleading or untranslated'}
  $pendingProvision='Entfernung nicht bestätigt. Ursprüngliche Bereitstellung ist unverändert vorhanden; nur den eigenen offenen Beleg abschließen. Nur fortfahren, wenn der frühere Windows-Vorgang beendet ist.'
@@ -117,10 +117,10 @@ try{
  if($changed -notlike '*record was restored*state changed.*'){throw 'Untranslated reprovisioning race result'}
  $core='Windows meldet CoreAI als systemgeschützt oder nicht entfernbar.'
  if((ConvertTo-TGFActionText $core) -notlike 'Windows reports*'){throw 'CoreAI diagnosis not translated'}
- $app='Vorschau Test · Bereitstellung · 0 Paket(e). Keine passenden Pakete gefunden. Inventar ist keine Sicherung der App-Daten. WinUtil-Zusatzaktionen werden nicht übernommen. Rücknahme: Originalpaket nachgewiesen. Wiederbereitstellung kann vorhandene Benutzer und frühere Deinstallationen beeinflussen; App-Daten und Opt-outs sind nicht gesichert. App-Daten sind nicht gesichert.'
+ $app='Vorschau Test · Bereitstellung · 0 Paket(e). Keine passenden Pakete gefunden. Inventar ist keine Sicherung der App-Daten. Zusätzliche Schritte aus dem Quellprofil werden ausgelassen. Rücknahme: Originalpaket nachgewiesen. Wiederbereitstellung kann vorhandene Benutzer und frühere Deinstallationen beeinflussen; App-Daten und Opt-outs sind nicht gesichert. App-Daten sind nicht gesichert.'
  if((ConvertTo-TGFActionText $app) -notlike '*Original package verified.*' -or (ConvertTo-TGFActionText $app) -match 'Bereitstellung|Rücknahme|nicht gesichert'){throw 'Provisioning warning not translated'}
  $value='sample {0} $env:USERNAME'
  $line=(ConvertTo-TGFClassicTabText 'DNS erfolgreich auf {0} gesetzt!') -f $value
  if($line -cne "DNS was set to $value."){throw "Dynamic text changed the supplied value: $line"}
- 'PASS 1741 catalog entries, 120 descriptions, 316 options, four DE/EN WPF views, AI warnings, app undo dialogs and classic text interpolation'
+ 'PASS 1775 catalog entries, 120 descriptions, 316 options, four DE/EN WPF views, AI warnings, app undo dialogs and classic text interpolation'
 }finally{[TgfLanguage]::Override($old)}

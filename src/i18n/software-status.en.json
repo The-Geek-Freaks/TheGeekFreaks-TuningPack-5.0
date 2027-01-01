@@ -237,7 +237,7 @@
   "DoH-Ziel nicht auf der festen Anbieterliste.": "DoH endpoint is not on the fixed provider list.",
   "Eine andere Netzwerkmessung läuft.": "Another network measurement is running.",
   "Ungültige Referenzdatei.": "Invalid reference file.",
-  "Ungültige WinUtil-Referenz.": "Invalid WinUtil reference.",
+  "Die Dienstereferenz ist ungültig.": "Invalid service reference.",
   "Ungültiger Referenzeintrag.": "Invalid reference entry.",
   "Ungültiger Dienstname.": "Invalid service name.",
   "Dienststatus nicht lesbar.": "Service status cannot be read.",

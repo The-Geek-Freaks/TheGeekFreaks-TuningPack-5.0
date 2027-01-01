@@ -153,32 +153,11 @@ function Install-TGFWinGet {
 }
 
 function Install-TGFChocolatey {
-    <#
-    .SYNOPSIS
-        Installs Chocolatey package manager
-    #>
+    . (Join-Path $PSScriptRoot 'ChocolateyQueue.ps1')
     try {
-        if (Test-TGFChocolatey) {
-            Write-Host "Chocolatey is already installed" -ForegroundColor Green
-            return $true
-        }
-        
-        Write-Host "Installing Chocolatey..." -ForegroundColor Cyan
-        
-        Set-ExecutionPolicy Bypass -Scope Process -Force
-        [System.Net.ServicePointManager]::SecurityProtocol = [System.Net.ServicePointManager]::SecurityProtocol -bor 3072
-        $installScript = (New-Object System.Net.WebClient).DownloadString('https://community.chocolatey.org/install.ps1')
-        $scriptBlock = [ScriptBlock]::Create($installScript)
-        & $scriptBlock
-        
-        # Refresh PATH
-        $env:Path = [System.Environment]::GetEnvironmentVariable("Path", "Machine") + ";" + [System.Environment]::GetEnvironmentVariable("Path", "User")
-        
-        return Test-TGFChocolatey
-    } catch {
-        Write-Warning "Failed to install Chocolatey: $_"
-        return $false
-    }
+        $result=Install-TGFSignedChocolatey -Confirmed
+        return [bool]$result.Success
+    }catch{Write-Warning $_.Exception.Message;return $false}
 }
 
 function Install-TGFApp {

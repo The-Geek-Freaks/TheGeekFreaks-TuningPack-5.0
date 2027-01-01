@@ -39,6 +39,10 @@ if(-not $r.Success -or -not $r.Changed -or $value -or $store.Count -ne 1){throw 
 $r=Invoke-TGFTaskTargetChange -Id ONE -Plan $plan
 if(-not $r.Success -or $r.Changed -or $writes -ne 1){throw 'Reapplication incorrectly reported a change'}
 $script:value=$true
+foreach($undo in @($false,$true)){
+ $blocked=$false;try{Invoke-TGFTaskTargetChange -Id ONE -Plan $plan -Undo:$undo}catch{$blocked=$true}
+ if(!$blocked -or $writes -ne 1 -or $store.Count -ne 1){throw 'Externally re-enabled task changed or backup removed'}
+}
 function Get-ChildItem {param($LiteralPath,$Filter,[switch]$File,$ErrorAction) foreach($k in $script:store.Keys){[pscustomobject]@{FullName=$k}}}
 $blocked=$false;try{Invoke-TGFTaskTargetChange -Id TWO -Plan $plan}catch{$blocked=$true}
 if(-not $blocked -or $writes -ne 1 -or $store.Count -ne 1){throw 'Alias collision accepted'}

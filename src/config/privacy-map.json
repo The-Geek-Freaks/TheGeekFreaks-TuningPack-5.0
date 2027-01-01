@@ -1,0 +1,72 @@
+{
+  "P107": {
+    "tweak": "TGF-50-APP-ACCOUNT",
+    "scope": "Local Machine",
+    "reason": "Proposed device-wide app-permission equivalent; implementation and affected apps may differ."
+  },
+  "P111": {
+    "tweak": "TGF-50-APP-CALENDAR",
+    "scope": "Local Machine",
+    "reason": "Proposed device-wide app-permission equivalent; implementation and affected apps may differ."
+  },
+  "P112": {
+    "tweak": "TGF-50-APP-CAMERA",
+    "scope": "Local Machine",
+    "reason": "Proposed device-wide app-permission equivalent; implementation and affected apps may differ."
+  },
+  "P113": {
+    "tweak": "TGF-50-APP-MIC",
+    "scope": "Local Machine",
+    "reason": "Proposed device-wide app-permission equivalent; implementation and affected apps may differ."
+  },
+  "P114": {
+    "tweak": "TGF-50-APP-MESSAGES",
+    "scope": "Local Machine",
+    "reason": "Proposed device-wide app-permission equivalent; implementation and affected apps may differ."
+  },
+  "P118": {
+    "tweak": "TGF-50-APP-CALLLOG",
+    "scope": "Local Machine",
+    "reason": "Proposed device-wide app-permission equivalent; implementation and affected apps may differ."
+  },
+  "P120": {
+    "tweak": "TGF-50-APP-CONTACTS",
+    "scope": "Local Machine",
+    "reason": "Proposed device-wide app-permission equivalent; implementation and affected apps may differ."
+  },
+  "P047": {
+    "tweak": "TGF-50-APP-NOTICES",
+    "scope": "Local Machine",
+    "reason": "Proposed device-wide app-permission equivalent; implementation and affected apps may differ."
+  },
+  "P048": {
+    "tweak": "TGF-50-APP-MOTION",
+    "scope": "Local Machine",
+    "reason": "Proposed device-wide app-permission equivalent; implementation and affected apps may differ."
+  },
+  "P050": {
+    "tweak": "TGF-50-APP-PHONE",
+    "scope": "Local Machine",
+    "reason": "Proposed device-wide app-permission equivalent; implementation and affected apps may differ."
+  },
+  "P052": {
+    "tweak": "TGF-50-APP-RADIOS",
+    "scope": "Local Machine",
+    "reason": "Proposed device-wide app-permission equivalent; implementation and affected apps may differ."
+  },
+  "P033": {
+    "tweak": "TGF-50-APP-DIAGNOSTICS",
+    "scope": "Local Machine",
+    "reason": "Proposed device-wide app-permission equivalent; implementation and affected apps may differ."
+  },
+  "P056": {
+    "tweak": "TGF-50-APP-LOCATION",
+    "scope": "Local Machine",
+    "reason": "Proposed device-wide app-permission equivalent; implementation and affected apps may differ."
+  },
+  "P084": {
+    "tweak": "TGF-50-APP-PRESENCE",
+    "scope": "Local Machine",
+    "reason": "Proposed device-wide app-permission equivalent; implementation and affected apps may differ."
+  }
+}

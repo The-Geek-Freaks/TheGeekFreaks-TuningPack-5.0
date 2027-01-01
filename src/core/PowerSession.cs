@@ -52,7 +52,7 @@ namespace TGF
         {
             if (seconds < 1 || seconds > 86400) throw new ArgumentOutOfRangeException("seconds");
             duration = TimeSpan.FromSeconds(seconds);
-            Reason reason = new Reason { Flags = 1, Text = "TGF 5.0.1 - Awake" };
+            Reason reason = new Reason { Flags = 1, Text = "TGF 5.0.2 - Awake" };
             handle = PowerCreateRequest(ref reason);
             try
             {

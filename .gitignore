@@ -19,6 +19,7 @@ $RECYCLE.BIN/
 !TGF5.exe
 !src/core/TGF5.GpuBench.exe
 !src/core/TGF5.RenderBench.exe
+!src/core/TGF5.Update.exe
 !src/core/TGF5.Native.dll
 native/target/
 build/*.exe

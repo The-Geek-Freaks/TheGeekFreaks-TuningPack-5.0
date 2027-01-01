@@ -65,10 +65,10 @@
   "NFS-Verwaltungstools": "NFS administration tools",
   "Ausgangszustände bestätigt. Sicherung abgeschlossen.": "Original states confirmed. Backup finalized.",
   "Nach Neustart fortsetzen": "Continue after restart",
-  "Diese Sicherung gehört zu WinUtil und muss dort fortgesetzt werden.": "This backup belongs to WinUtil and must be continued there.",
+  "Diese Sicherung gehört zu Windows-Aktionen und muss dort fortgesetzt werden.": "This backup belongs to Windows actions and must be continued there.",
   "Nicht alle Ausgangszustände sind wiederhergestellt.": "Not all original states have been restored.",
   "Feature-Auswirkungen haben sich seit der Rücknahmevorschau geändert.": "Feature impact changed since the undo preview.",
-  "Diese Sicherung gehört zu einer bestimmten WinUtil-Auswahl. Dort zurücknehmen.": "This backup belongs to a specific WinUtil selection. Undo it there.",
+  "Diese Sicherung gehört zu einer bestimmten Auswahl unter Windows-Aktionen. Dort zurücknehmen.": "This backup belongs to a specific selection under Windows actions. Undo it there.",
   "Gesicherte Ausgangswerte stimmen nicht überein.": "Saved original values do not match.",
   "Feature-Auswirkungen haben sich seit der Vorschau geändert. Bitte erneut prüfen.": "Feature impact changed since the preview. Please review again.",
   "Windows-Neustart steht noch aus.": "A Windows restart is still pending.",
@@ -81,7 +81,7 @@
   "Fortsetzung passt nicht zur gesicherten Auswahl oder Quelle.": "Continuation does not match the saved selection or source.",
   "Sicherung ungültig.": "Invalid backup.",
   "Neustart oder fremde Änderung steht noch aus.": "A restart or external change is still pending.",
-  "Diese Sicherung gehört zu WinUtil und muss dort zurückgenommen werden.": "This backup belongs to WinUtil and must be undone there.",
+  "Diese Sicherung gehört zu Windows-Aktionen und muss dort zurückgenommen werden.": "This backup belongs to Windows actions and must be undone there.",
   "Keine fortsetzbare Sicherung vorhanden.": "No resumable backup is available.",
   "Sicherung gehört nicht zu dieser Auswahl.": "The backup belongs to a different selection."
 }

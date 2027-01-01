@@ -2,12 +2,12 @@
 
 <#
 .SYNOPSIS
-    TGF Tuning Pack 5.0.1 - GUI Helper Functions
+    TGF Tuning Pack 5.0.2 - GUI Helper Functions
 .DESCRIPTION
     Reusable UI helper functions extracted from MainWindow.ps1 for better maintainability.
 .NOTES
     Author: TheGeekFreaks Team
-    Version: 5.0.1
+    Version: 5.0.2
 #>
 
 # ============================================================================

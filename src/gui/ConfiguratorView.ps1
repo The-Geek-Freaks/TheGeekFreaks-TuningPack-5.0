@@ -14,7 +14,7 @@ function Show-TGFConfigurator {
     }
     $markup=@'
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
- Title="TGF 5.0.1 · Offline-Konfigurator" Width="1150" Height="790" MinWidth="780" MinHeight="540" Background="#131218" Foreground="#F6F5FB" FontFamily="Segoe UI" FontSize="14" WindowStartupLocation="CenterOwner">
+ Title="TGF 5.0.2 · Offline-Konfigurator" Width="1150" Height="790" MinWidth="780" MinHeight="540" Background="#131218" Foreground="#F6F5FB" FontFamily="Segoe UI" FontSize="14" WindowStartupLocation="CenterOwner">
 <Window.Resources>
  <Style TargetType="Button"><Setter Property="Background" Value="#3A2D57"/><Setter Property="Foreground" Value="White"/><Setter Property="Padding" Value="12,8"/><Setter Property="Margin" Value="0,3,7,3"/><Setter Property="BorderThickness" Value="0"/></Style>
  <Style TargetType="TextBlock"><Setter Property="VerticalAlignment" Value="Center"/><Setter Property="TextWrapping" Value="Wrap"/></Style>
@@ -27,7 +27,7 @@ function Show-TGFConfigurator {
 </Grid.RowDefinitions>
 <DockPanel>
  <StackPanel DockPanel.Dock="Right" VerticalAlignment="Center"><TextBlock Text="Windows-Ziel" FontSize="12" Foreground="#C3BED3"/><ComboBox x:Name="Platform" Width="255" DisplayMemberPath="Label" AutomationProperties.Name="Windows-Ziel"/></StackPanel>
- <StackPanel Margin="0,0,14,0"><TextBlock Text="TGF 5.0.1    /    WINDOWS-SETUP" Foreground="#FF893E" FontWeight="ExtraBold" FontSize="11"/>
+ <StackPanel Margin="0,0,14,0"><TextBlock Text="TGF 5.0.2    /    WINDOWS-SETUP" Foreground="#FF893E" FontWeight="ExtraBold" FontSize="11"/>
  <TextBlock Text="Offline-Konfigurator" FontSize="25" FontWeight="SemiBold" Margin="0,3,0,3"/>
  <TextBlock Text="Stell deinen Plan zusammen. Erst die Prüfung auf dem Ziel-PC kann Änderungen freigeben." Foreground="#CBC6DC"/></StackPanel>
 </DockPanel>
@@ -89,7 +89,7 @@ function Show-TGFConfigurator {
  <DockPanel Margin="0,7,0,4">
   <Button x:Name="Plan" DockPanel.Dock="Right" Content="Meine Auswahl" Margin="8,0,0,0"/>
   <TextBlock Text="Planname" Margin="0,0,8,0"/>
-  <TextBox x:Name="Name" Width="180" Text="TGF 5.0.1" MaxLength="120" AutomationProperties.Name="Planname" Margin="0,0,12,0"/>
+  <TextBox x:Name="Name" Width="180" Text="TGF 5.0.2" MaxLength="120" AutomationProperties.Name="Planname" Margin="0,0,12,0"/>
   <TextBlock x:Name="Summary" Foreground="#D7C6FF" FontWeight="SemiBold"/>
  </DockPanel>
  <TextBlock x:Name="Status" Text="Lokaler Katalog wird geladen…" Foreground="#CCAFFF" AutomationProperties.LiveSetting="Polite"/>

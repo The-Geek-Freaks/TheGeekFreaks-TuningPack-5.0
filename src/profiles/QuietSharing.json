@@ -10,7 +10,7 @@
   "estimatedTime": "< 1 min",
   "requiresReboot": false,
   "author": "TheGeekFreaks",
-  "version": "5.0.1",
+  "version": "5.0.2",
   "tweaks": [
     "TGF-50-PREF-SIGNIN",
     "TGF-50-PREF-LOCKNOTICES",

@@ -449,7 +449,7 @@ function Undo-TGFFeatureSelection {
  $record=Read-TGFFeatureSnapshot
  $ids=@($record.Items|ForEach-Object {[string]$_.Id})
  $allowed=if($record.Impact -is [array]){@($ids)}else{@('NetFx3','Printing-PrintToPDFServices-Features')}
- if($record.OwnerKey -and -not $OwnedSelection){throw 'Diese Sicherung gehört zu einer bestimmten WinUtil-Auswahl. Dort zurücknehmen.'}
+ if($record.OwnerKey -and -not $OwnedSelection){throw 'Diese Sicherung gehört zu einer bestimmten Auswahl unter Windows-Aktionen. Dort zurücknehmen.'}
  if($OwnedSelection){
   Assert-TGFFeatureIds $OwnedSelection
   if($OwnerKey -cnotin 'WPFFeatureInstall','WPFFeaturenfs' -or !$OwnerOption -or $record.OwnerKey -cne $OwnerKey -or $record.OwnerOption -cne $OwnerOption -or $record.Selection -isnot [array] -or $record.Selection.Count -ne $OwnedSelection.Count -or @(Compare-Object @($record.Selection) @($OwnedSelection) -CaseSensitive).Count){throw 'Sicherung gehört nicht zu dieser Auswahl.'}

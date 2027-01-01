@@ -13,7 +13,7 @@
   "estimatedTime": "< 1 min",
   "requiresReboot": false,
   "author": "TheGeekFreaks",
-  "version": "5.0.1",
+  "version": "5.0.2",
   "tweaks": [
     "TGF-EXP-007-REGISTRY-EXPLORER",
     "TGF-EXP-008-REGISTRY-EXPLORER",

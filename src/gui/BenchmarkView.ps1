@@ -69,7 +69,7 @@ function Show-TGFBenchmarkView {
 
     function Present-TGFTestResult {
         param($Measurement,$Comparison)
-        if ($Measurement.SchemaVersion -ne 5) { throw 'Andere Messversion. Bitte mit TGF 5.0.1 neu messen.' }
+        if ($Measurement.SchemaVersion -ne 5) { throw 'Andere Messversion. Bitte mit TGF 5.0.2 neu messen.' }
         $session.Result = $Measurement
         $hub.IsEnabled=$true
         if ($Measurement.RunCount -in 1,3,5) { $ui.Runs.SelectedIndex = @(1,3,5).IndexOf([int]$Measurement.RunCount) }

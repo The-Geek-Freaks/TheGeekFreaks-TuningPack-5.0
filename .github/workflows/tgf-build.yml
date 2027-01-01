@@ -1,4 +1,4 @@
-name: TGF 5.0.1 unsigned build
+name: TGF 5.0.2 unsigned build
 
 on:
   workflow_dispatch:
@@ -19,6 +19,10 @@ jobs:
         uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - uses: actions/setup-go@v6
+        with:
+          go-version: 'stable'
+          cache: false
       - name: Prepare tools and clean generated binaries
         run: |
           $ErrorActionPreference = 'Stop'
@@ -30,7 +34,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Rust toolchain installation failed.' }
           rustup run 1.100.0-x86_64-pc-windows-gnu cargo fetch --locked --manifest-path native/Cargo.toml
           if ($LASTEXITCODE -ne 0) { throw 'Cargo fetch failed.' }
-          foreach ($file in @('TGF5.exe','src/core/TGF5.Native.dll','src/core/NativeStamp.cs','src/core/TGF5.GpuBench.exe','src/core/TGF5.RenderBench.exe')) {
+          foreach ($file in @('TGF5.exe','src/core/TGF5.Native.dll','src/core/NativeStamp.cs','src/core/TGF5.Update.exe','src/core/UpdateStamp.cs','src/core/TGF5.GpuBench.exe','src/core/TGF5.RenderBench.exe')) {
             if (Test-Path -LiteralPath $file) { Remove-Item -LiteralPath $file -Force }
             if (Test-Path -LiteralPath $file) { throw "Could not clear generated file: $file" }
           }
@@ -42,6 +46,11 @@ jobs:
       - name: Build launcher and benchmark helpers
         run: |
           $ErrorActionPreference = 'Stop'
+          Push-Location desktop
+          try {
+            go test -count=1 ./update ./cmd/tgfupdate
+            if ($LASTEXITCODE) { throw 'Update tests failed.' }
+          } finally { Pop-Location }
           & ./scripts/BuildGpu.ps1
           & ./scripts/BuildRender.ps1
           & ./scripts/Build.ps1 -LauncherOnly
@@ -49,6 +58,15 @@ jobs:
         run: |
           $ErrorActionPreference = 'Stop'
           foreach ($test in @(
+            'tests/DnsTls.Tests.ps1',
+            'tests/ChocolateyQueue.Tests.ps1',
+            'tests/BrowserControls.Tests.ps1',
+            'tests/ActionWorkflow.Tests.ps1',
+            'tests/AccountProfiles.Tests.ps1',
+            'tests/PrivacyProfiles.Tests.ps1',
+            'tests/ShellPreferences.Tests.ps1',
+            'tests/TeamWorkflow.Tests.ps1',
+            'tests/EmbeddedTeaming.Tests.ps1',
             'tests/AdapterRepair.Tests.ps1',
             'tests/ParityAppx.Tests.ps1',
             'tests/DnsApply.Tests.ps1',
@@ -114,14 +132,22 @@ jobs:
           [void][IO.Directory]::CreateDirectory($out)
           & ./scripts/Package.ps1 -Destination $out
           Add-Type -AssemblyName System.IO.Compression.FileSystem
-          $zip = Join-Path $out 'TGF-Tuning-Pack-5.0.1.zip'
-          $portable = Join-Path $out 'TGF-Tuning-Pack-5.0.1.exe'
+          $zip = Join-Path $out 'TGF-Tuning-Pack-5.0.2.zip'
+          $portable = Join-Path $out 'TGF-Tuning-Pack-5.0.2.exe'
           $checks = [ordered]@{
             'TGF5.exe'='TGF5.exe'
             'src/core/TGF5.GpuBench.exe'='src/core/TGF5.GpuBench.exe'
             'src/core/TGF5.RenderBench.exe'='src/core/TGF5.RenderBench.exe'
             'src/core/TGF5.Native.dll'='src/core/TGF5.Native.dll'
             'src/core/Configurator.ps1'='src/core/Configurator.ps1'
+            'src/core/TGF5.Update.exe'='src/core/TGF5.Update.exe'
+            'src/core/UpdateStamp.cs'='src/core/UpdateStamp.cs'
+            'desktop/update/release.pub'='desktop/update/release.pub'
+            'src/core/EmbeddedTeaming.ps1'='src/core/EmbeddedTeaming.ps1'
+            'src/core/ActionWorkflow.ps1'='src/core/ActionWorkflow.ps1'
+            'src/core/DnsTlsClient.cs'='src/core/DnsTlsClient.cs'
+            'src/config/chocolatey-map.json'='src/config/chocolatey-map.json'
+            'src/catalog/browser_controls_502.json'='src/catalog/browser_controls_502.json'
             'src/gui/ConfiguratorView.ps1'='src/gui/ConfiguratorView.ps1'
             'src/core/ProcessorProfiles.ps1'='src/core/ProcessorProfiles.ps1'
             'src/core/FileSurvey.cs'='src/core/FileSurvey.cs'
@@ -144,9 +170,18 @@ jobs:
             'src/gui/NicTeamWizard.ps1'='src/gui/NicTeamWizard.ps1'
             'docs/Kennungen-5.0.3.csv'='docs/Kennungen-5.0.3.csv'
           }
+          $env:TGF_TEST_PACKAGE=$zip
+          $env:TGF_TEST_OS='windows'
+          $env:TGF_TEST_ARCH='amd64'
+          $env:TGF_TEST_SOURCE=$env:GITHUB_SHA
+          Push-Location desktop
+          try {
+            go test -count=1 -v -run '^TestVerifiedPackage$' ./update
+            if ($LASTEXITCODE) { throw 'Packaged update validation failed.' }
+          } finally { Pop-Location }
           $archive = [IO.Compression.ZipFile]::OpenRead($zip)
           try {
-            $marker = $archive.GetEntry('TGF-Tuning-Pack-5.0.1/src/build-source.txt')
+            $marker = $archive.GetEntry('TGF-Tuning-Pack-5.0.2/src/build-source.txt')
             if (!$marker) { throw 'Build identifier missing.' }
             $reader = [IO.StreamReader]::new($marker.Open())
             try { if ($reader.ReadToEnd().Trim() -cne $env:GITHUB_SHA) { throw 'Wrong build identifier.' } }
@@ -154,7 +189,7 @@ jobs:
             if (@($archive.Entries | Where-Object FullName -like '*.VM.ps1').Count) { throw 'Lab scripts in public ZIP.' }
             if (@($archive.Entries | Where-Object FullName -like '*.html').Count) { throw 'Browser entry in Windows package.' }
             foreach ($path in $checks.Keys) {
-              $entry = $archive.GetEntry('TGF-Tuning-Pack-5.0.1/' + $path)
+              $entry = $archive.GetEntry('TGF-Tuning-Pack-5.0.2/' + $path)
               if (!$entry) { throw "Missing ZIP entry: $path" }
               $stream = $entry.Open(); $sha = [Security.Cryptography.SHA256]::Create()
               try { $actual = [BitConverter]::ToString($sha.ComputeHash($stream)).Replace('-','') }
@@ -171,7 +206,7 @@ jobs:
           if ($hash -cne (Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash) { throw 'Portable embedded ZIP mismatch.' }
           foreach ($file in @('TGF5.exe','src/core/TGF5.GpuBench.exe','src/core/TGF5.RenderBench.exe',$portable)) {
             $v = [Diagnostics.FileVersionInfo]::GetVersionInfo((Resolve-Path -LiteralPath $file).Path)
-            if ($v.ProductName -cne 'TGF Tuning Pack 5.0.1' -or $v.ProductVersion -cne '5.0.1.0' -or $v.FileVersion -cne '5.0.1.0') { throw "Unexpected metadata: $file" }
+            if ($v.ProductName -cne 'TGF Tuning Pack 5.0.2' -or $v.ProductVersion -cne '5.0.2.0' -or $v.FileVersion -cne '5.0.2.0') { throw "Unexpected metadata: $file" }
             if ((Get-AuthenticodeSignature -LiteralPath $file).Status -ne 'NotSigned') { throw "Expected unsigned executable: $file" }
           }
           if ((Get-AuthenticodeSignature -LiteralPath 'src/core/TGF5.Native.dll').Status -ne 'NotSigned') { throw 'Expected unsigned native DLL.' }
@@ -204,8 +239,8 @@ jobs:
       - name: Select the Windows release files
         run: |
           mkdir dist
-          cp packages/TGF-Tuning-Pack-5.0.1.exe dist/
-          cp packages/TGF-Tuning-Pack-5.0.1.zip dist/
+          cp packages/TGF-Tuning-Pack-5.0.2.exe dist/
+          cp packages/TGF-Tuning-Pack-5.0.2.zip dist/
       - name: Attest the tested downloads
         uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
         with:

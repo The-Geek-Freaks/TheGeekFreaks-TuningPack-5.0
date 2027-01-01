@@ -2,13 +2,13 @@
 
 <#
 .SYNOPSIS
-    TGF Tuning Pack 5.0.1 - Benchmark Engine
+    TGF Tuning Pack 5.0.2 - Benchmark Engine
 .DESCRIPTION
     Comprehensive system benchmark with CPU, GPU, Disk, RAM, and Latency tests.
     Supports before/after comparison and leaderboard upload.
 .NOTES
     Author: TheGeekFreaks Team
-    Version: 5.0.1
+    Version: 5.0.2
 #>
 
 $script:ModuleRoot = Split-Path -Parent $PSScriptRoot
@@ -1283,7 +1283,7 @@ function Submit-TGFBenchmark {
         afterScore = $existingScores.afterScore
         appliedTweaks = if ($ShareTweaks) { $BenchmarkResult.AppliedTweaks } else { @() }
         shareTweaks = $ShareTweaks.IsPresent
-        version = "5.0.1"
+        version = "5.0.2"
     }
     
     try {

@@ -8,7 +8,7 @@ function Show-TGFExperimentView {
     $tr={param([string]$text) if('TgfLanguage' -as [type]){[TgfLanguage]::Text($text)}else{$text}}
     $xml=@'
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    Title="TGF 5.0.1 · Wirksamkeitstest" Width="1000" Height="790" MinHeight="540" MinWidth="745" WindowStartupLocation="CenterOwner" Background="#131218" Foreground="#F6F5FB" FontFamily="Segoe UI" FontSize="14">
+    Title="TGF 5.0.2 · Wirksamkeitstest" Width="1000" Height="790" MinHeight="540" MinWidth="745" WindowStartupLocation="CenterOwner" Background="#131218" Foreground="#F6F5FB" FontFamily="Segoe UI" FontSize="14">
 <Window.Resources>
  <Style TargetType="Button"><Setter Property="Background" Value="#3A2E54"/><Setter Property="Foreground" Value="White"/><Setter Property="Padding" Value="12,9"/><Setter Property="Margin" Value="0,3,8,3"/><Setter Property="BorderThickness" Value="0"/></Style>
  <Style TargetType="TextBlock"><Setter Property="TextWrapping" Value="Wrap"/><Setter Property="VerticalAlignment" Value="Center"/></Style>
@@ -17,7 +17,7 @@ function Show-TGFExperimentView {
 </Window.Resources>
 <Grid Margin="22,16"><Grid.RowDefinitions><RowDefinition Height="*"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
 <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"><StackPanel Margin="0,0,10,0">
-<TextBlock Text="TGF 5.0.1    /    MESSEN" FontSize="11" Foreground="#FF893E" FontWeight="ExtraBold"/>
+<TextBlock Text="TGF 5.0.2    /    MESSEN" FontSize="11" Foreground="#FF893E" FontWeight="ExtraBold"/>
 <TextBlock Text="Was bringt die Änderung?" FontSize="25" FontWeight="SemiBold" Margin="0,3,0,5"/>
 <TextBlock Text="Erst messen, dann entscheiden. Nur in Phase B gelten die Testwerte. Vor der Kontrollmessung stellt TGF den Ausgangszustand wieder her." Foreground="#CECDDF" Margin="0,0,0,12"/>
 <Border x:Name="Editor" Background="#22202D" CornerRadius="9" Padding="14">
@@ -212,7 +212,7 @@ function Show-TGFExperimentView {
                 }
             }
             $prompt+=[Environment]::NewLine+[Environment]::NewLine+(& $tr 'Der Ausgangszustand wird vorher gesichert. Höhere Werte können Strombedarf und Wärme erhöhen.')
-            if([Windows.MessageBox]::Show($prompt,'TGF 5.0.1','YesNo','Question','No') -ne 'Yes'){return}
+            if([Windows.MessageBox]::Show($prompt,'TGF 5.0.2','YesNo','Question','No') -ne 'Yes'){return}
             Clear-TGFTrialDisplay
             $ui.Editor.IsEnabled=$ui.Restore.IsEnabled=$ui.Apply.IsEnabled=$ui.Begin.IsEnabled=$false
             $ui.Stop.IsEnabled=-not $keep
@@ -256,7 +256,7 @@ function Show-TGFExperimentView {
         if($state.Worker){$eventArgs.Cancel=$true;$state.Sync.CancelRequested=$true;$ui.Status.Text=& $tr 'Warte auf sichere Rücknahme…'}
     })
     $ui.Restore.Add_Click({
-        if([Windows.MessageBox]::Show((& $tr 'Gesicherte CPU-Werte des aktiven Energieplans wiederherstellen?'),'TGF 5.0.1','YesNo','Question','No') -ne 'Yes'){return}
+        if([Windows.MessageBox]::Show((& $tr 'Gesicherte CPU-Werte des aktiven Energieplans wiederherstellen?'),'TGF 5.0.2','YesNo','Question','No') -ne 'Yes'){return}
         try{Restore-TGFTrial;$ui.Status.Text=& $tr 'Ausgangswert geprüft und wiederhergestellt.'}
         catch{$ui.Status.Text=& $tr $_.Exception.Message}
         Refresh-Experiment

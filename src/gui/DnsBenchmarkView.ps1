@@ -17,10 +17,11 @@ function ConvertTo-TGFDnsEnglish {
 }
 function Show-TGFDnsBenchmark {
     param($Owner,[switch]$SelfTest)
+    $translateDns=${function:ConvertTo-TGFDnsEnglish}
     Add-Type -AssemblyName PresentationFramework
     $markup=@'
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    Title="TGF 5.0.1 · DNS-Benchmark" Width="1040" Height="720" MinWidth="740" MinHeight="500"
+    Title="TGF 5.0.2 · DNS-Benchmark" Width="1040" Height="720" MinWidth="740" MinHeight="500"
     FontFamily="Segoe UI" Foreground="#F4F6FF" Background="#131218" FontSize="14" WindowStartupLocation="CenterOwner" UseLayoutRounding="True">
  <Window.Resources>
   <Style TargetType="TextBlock"><Setter Property="Foreground" Value="#F4F6FF"/></Style>
@@ -36,7 +37,7 @@ function Show-TGFDnsBenchmark {
   <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
  </Grid.RowDefinitions>
  <StackPanel>
-  <TextBlock Text="TGF 5.0.1    /    SYSTEM &amp; NETZ" FontSize="11" Foreground="#FF893E" FontWeight="ExtraBold" Margin="0,0,0,3"/>
+  <TextBlock Text="TGF 5.0.2    /    SYSTEM &amp; NETZ" FontSize="11" Foreground="#FF893E" FontWeight="ExtraBold" Margin="0,0,0,3"/>
   <TextBlock Text="DNS-Benchmark" FontSize="26" FontWeight="Bold" Margin="0,3,0,3"/>
   <TextBlock Text="Vergleicht Haupt- und Ersatzserver mit dem Adapter-DNS. Die Messung ändert keine Einstellungen." TextWrapping="Wrap" Foreground="#C5C6D9"/>
  </StackPanel>
@@ -52,7 +53,8 @@ function Show-TGFDnsBenchmark {
    <TextBlock Text="Antworttyp" Margin="0,7,10,0"/>
    <ComboBox x:Name="Record" Width="92" Height="32" Padding="8,5" SelectedIndex="0" Margin="0,0,18,6" AutomationProperties.Name="DNS-Eintragstyp"><ComboBoxItem>A</ComboBoxItem><ComboBoxItem>AAAA</ComboBoxItem></ComboBox>
    <Button x:Name="Start" Content="Vergleich starten" Background="#7950C9" FontWeight="SemiBold"/>
-   <Button x:Name="DoH" Content="DoH testen · experimentell"/>
+   <Button x:Name="DoH" Content="DNS over HTTPS"/>
+   <Button x:Name="DoT" Content="DNS over TLS"/>
    <Button x:Name="Stop" Content="Abbrechen" IsEnabled="False"/>
    <Button x:Name="Load" Content="JSON öffnen"/>
    <Button x:Name="Save" Content="JSON speichern" IsEnabled="False"/>
@@ -105,7 +107,7 @@ function Show-TGFDnsBenchmark {
     $w.MaxHeight=[Windows.SystemParameters]::WorkArea.Height
     $w.MaxWidth=[Windows.SystemParameters]::WorkArea.Width
     $ui=@{}
-    foreach ($n in 'Profile','Providers','Expert','Number','Transport','Record','Start','DoH','Stop','Load','Save','Headline','Hint','Progress','Rows','Detail','FastBox','Fast','FastNote','Current','Undo') {
+    foreach ($n in 'Profile','Providers','Expert','Number','Transport','Record','Start','DoH','DoT','Stop','Load','Save','Headline','Hint','Progress','Rows','Detail','FastBox','Fast','FastNote','Current','Undo') {
         $ui[$n]=$w.FindName($n)
         if (-not $ui[$n]) { throw "Fehlendes Steuerelement $n" }
     }
@@ -115,14 +117,14 @@ function Show-TGFDnsBenchmark {
     $engine=Join-Path (Split-Path -Parent $PSScriptRoot) 'core\DnsBenchmark.ps1'
     . $engine
     $catalog=Get-TGFDnsCatalog
-    $ui.Providers.ItemsSource=@(foreach($id in @($catalog.Keys|Sort-Object)){$provider=$catalog[$id];[pscustomobject]@{Id=$id;Label=((ConvertTo-TGFDnsEnglish $provider.Name)+' · '+(ConvertTo-TGFDnsEnglish $provider.Purpose))}})
+    $ui.Providers.ItemsSource=@(foreach($id in @($catalog.Keys|Sort-Object)){$provider=$catalog[$id];[pscustomobject]@{Id=$id;Label=((& $translateDns $provider.Name)+' · '+(& $translateDns $provider.Purpose))}})
     $state=@{Worker=$null;Handle=$null;Report=$null;Sync=$null;Mode='UDP';ApplyName='';ApplyUndo=$false}
     $timer=[Windows.Threading.DispatcherTimer]::new()
     $timer.Interval=[timespan]::FromMilliseconds(100)
     # Taking over a provider is a separate, confirmed step. The measurement itself never changes a setting.
     $applyEngine=Join-Path (Split-Path -Parent $PSScriptRoot) 'core\DnsApply.ps1'
     $launcher=Join-Path (Split-Path -Parent (Split-Path -Parent $PSScriptRoot)) 'TGF5.exe'
-    $busyKeys=@('Profile','Providers','Expert','Number','Transport','Record','Start','DoH','Load','Fast','Undo')
+    $busyKeys=@('Profile','Providers','Expert','Number','Transport','Record','Start','DoH','DoT','Load','Fast','Undo')
     $canRestore={
         . $applyEngine
         Test-TGFDnsRestoreAvailable
@@ -183,13 +185,13 @@ function Show-TGFDnsBenchmark {
             } else {
                 $plan=Get-TGFDnsApplyPreview -ProviderKey $key
                 $previewId=$plan.PreviewId
-                $name=ConvertTo-TGFDnsEnglish ([string]$plan.Name)
+                $name=& $translateDns ([string]$plan.Name)
                 if ($plan.Unchanged) { $ui.Hint.Text=$(if($en){'{0} is already set on “{1}”.'}else{'{0} ist auf „{1}“ bereits eingestellt.'}) -f $name,$plan.Adapter; return }
                 $lines=@(foreach($family in $plan.Families){
                     $old=if($family.BeforeSource -eq 'Automatic'){$(if($en){'automatic'}else{'automatisch'})+$(if(@($family.BeforeServers).Count){' ('+(@($family.BeforeServers) -join ', ')+')'}else{''})}else{@($family.BeforeServers) -join ', '}
                     '{0}:  {1}   →   {2}' -f $family.Family,$old,(@($family.AppliedServers) -join ', ')
                 })
-                $purpose=ConvertTo-TGFDnsEnglish ([string]$plan.Purpose)
+                $purpose=& $translateDns ([string]$plan.Purpose)
                 $filtered=$plan.Purpose -ne 'Ungefiltert'
                 $measured=if($state.Report -and $state.Report.Transport){[string]$state.Report.Transport}else{'IPv4'}
                 $both=@($plan.Families).Count -gt 1
@@ -277,10 +279,10 @@ $process=Start-Process -FilePath $exe -ArgumentList $arguments -Verb RunAs -Wind
         foreach ($item in $shown) {
             $caption=New-Object Windows.Controls.StackPanel
             $head=New-Object Windows.Controls.TextBlock
-            $head.Text=('{0}  ·  {1}' -f $item.Rank,(ConvertTo-TGFDnsEnglish ([string]$item.Name)))
+            $head.Text=('{0}  ·  {1}' -f $item.Rank,(& $translateDns ([string]$item.Name)))
             $head.FontWeight='Bold'
             $times=New-Object Windows.Controls.TextBlock
-            $times.Text=[string]::Format($numbers,'Median {0:N2} ms  ·  p95 {1:N2} ms  ·  {2}',[double]$item.MedianMs,[double]$item.P95Ms,(ConvertTo-TGFDnsEnglish ([string]$item.Purpose)))
+            $times.Text=[string]::Format($numbers,'Median {0:N2} ms  ·  p95 {1:N2} ms  ·  {2}',[double]$item.MedianMs,[double]$item.P95Ms,(& $translateDns ([string]$item.Purpose)))
             $times.FontSize=12;$times.FontWeight='Normal'
             $gain=New-Object Windows.Controls.TextBlock
             $gain.FontSize=12;$gain.FontWeight='Normal';$gain.Foreground='#9FE8C9'
@@ -294,18 +296,19 @@ $process=Start-Process -FilePath $exe -ArgumentList $arguments -Verb RunAs -Wind
             $button.Margin='0,0,8,6';$button.Padding='12,7';$button.MinWidth=250;$button.HorizontalContentAlignment='Left'
             $button.IsEnabled=-not $item.Current
             $button.ToolTip=if($en){'Sets this provider on the network adapter. A confirmation and the Windows administrator prompt follow.'}else{'Setzt diesen Anbieter am Netzwerkadapter. Es folgen eine Rückfrage und die Windows-Abfrage für Administratorrechte.'}
-            [Windows.Automation.AutomationProperties]::SetName($button,$(if($en){'Apply '}else{'Übernehmen: '})+(ConvertTo-TGFDnsEnglish ([string]$item.Name)))
+            [Windows.Automation.AutomationProperties]::SetName($button,$(if($en){'Apply '}else{'Übernehmen: '})+(& $translateDns ([string]$item.Name)))
             $button.Add_Click({ param($sender,$eventArgs) & $apply ([string]$sender.Tag) $false }.GetNewClosure())
             $null=$ui.Fast.Children.Add($button)
         }
-        $ui.FastNote.Text=ConvertTo-TGFDnsEnglish ([string]$data.FastestNote)
+        $ui.FastNote.Text=& $translateDns ([string]$data.FastestNote)
     }.GetNewClosure()
     $ui.Rows.Add_SelectionChanged({
         $row=$ui.Rows.SelectedItem
         if (-not $row) {return}
         $times=foreach ($s in $row.Samples) { if($s.Status -eq 'OK') { '{0}  {1:N2} ms' -f $s.Domain,$s.Ms } elseif($s.Status -eq 'NoData') { $(if($en){"$($s.Domain)  no address"}else{"$($s.Domain)  ohne Adresse"}) } else { "$($s.Domain)  $($s.Status)" } }
-        if($row.Role -eq 'DoH'){
-            $ui.Detail.Text=if($en){"DNS over HTTPS · $($row.Purpose) · $($row.Source)"+[Environment]::NewLine+'Five A queries over HTTPS. No UDP rating or DNS settings changed.'+[Environment]::NewLine+($times -join '    ·    ')}else{"DNS über HTTPS · $($row.Purpose) · $($row.Source)"+[Environment]::NewLine+'Fünf A-Abfragen über HTTPS. Keine UDP-Wertung oder Änderung der DNS-Einstellungen.'+[Environment]::NewLine+($times -join '    ·    ')}
+        if($row.Role -in 'DoH','DoT'){
+            $wire=if($row.Role -ceq 'DoT'){'TLS'}else{'HTTPS'}
+            $ui.Detail.Text=if($en){"DNS over $wire · $($row.Purpose) · $($row.Source)"+[Environment]::NewLine+"Five A queries over $wire. No UDP rating or DNS settings changed."+[Environment]::NewLine+($times -join '    ·    ')}else{"DNS über $wire · $($row.Purpose) · $($row.Source)"+[Environment]::NewLine+"Fünf A-Abfragen über $wire. Keine UDP-Wertung oder Änderung der DNS-Einstellungen."+[Environment]::NewLine+($times -join '    ·    ')}
             $ui.Detail.ScrollToHome()
             return
         }
@@ -337,16 +340,16 @@ $process=Start-Process -FilePath $exe -ArgumentList $arguments -Verb RunAs -Wind
         $state.Report=$data
         $list=@(foreach($row in $data.Results) {
             [pscustomobject]@{
-                Server=(ConvertTo-TGFDnsEnglish $row.Server); Role=(ConvertTo-TGFDnsEnglish $row.Role); Purpose=if($row.Purpose){ConvertTo-TGFDnsEnglish $row.Purpose}else{ConvertTo-TGFDnsEnglish 'Unbekannt'}; Source=$row.Source; Adapter=if($row.Reference){[string]$row.Reference}else{'–'};
+                Server=(& $translateDns $row.Server); Role=(& $translateDns $row.Role); Purpose=if($row.Purpose){& $translateDns $row.Purpose}else{& $translateDns 'Unbekannt'}; Source=$row.Source; Adapter=if($row.Reference){[string]$row.Reference}else{'–'};
                 FirstPassMs=$row.FirstPassMs; RepeatMs=$row.RepeatMs; MaxMs=$row.MaxMs
                 Answers="$($row.Received) / $($row.Requested)"; Received=$row.Received
                 MedianMs=$row.MedianMs; P95Ms=$row.P95Ms; Timeouts=$row.Timeouts; PrivateAddresses=$row.PrivateAddresses; Samples=$row.Samples
-                Rating=ConvertTo-TGFDnsEnglish $(if($data.ContextChanged){'Netzwechsel'}elseif($row.PrivateAddresses -gt 0){'Private Adresse'}elseif($row.Eligible){'Vollständig'}elseif($row.Empty -eq $row.Requested){'Keine Adresse'}else{'Lücken'})
+                Rating=& $translateDns $(if($data.ContextChanged){'Netzwechsel'}elseif($row.PrivateAddresses -gt 0){'Private Adresse'}elseif($row.Eligible){'Vollständig'}elseif($row.Empty -eq $row.Requested){'Keine Adresse'}else{'Lücken'})
             }
         })
         $ui.Rows.ItemsSource=$list
         $ui.Rows.SelectedIndex=0
-        $ui.Headline.Text=if($data.Recommendation){ConvertTo-TGFDnsEnglish $data.Recommendation}else{ConvertTo-TGFDnsEnglish $data.Summary}
+        $ui.Headline.Text=if($data.Recommendation){& $translateDns $data.Recommendation}else{& $translateDns $data.Summary}
         $ui.Hint.Text="$($data.Protocol) · $($data.Record) · $($data.Answered) von $($data.Requests) mit Adresse · $($data.Empty) ohne Adresse · $($data.Timeouts) Timeouts · $($data.PrivateAddresses) private Antworten · Windows-Kontrolle $($data.WindowsResolved)/$($data.Domains.Count) Namen"
         if($en){$ui.Hint.Text="$($data.Protocol) · $($data.Record) · $($data.Answered) of $($data.Requests) with addresses · $($data.Empty) without addresses · $($data.Timeouts) timeouts · $($data.PrivateAddresses) private answers · Windows check $($data.WindowsResolved)/$($data.Domains.Count) names"}
         $ui.Progress.Value=1
@@ -357,16 +360,17 @@ $process=Start-Process -FilePath $exe -ArgumentList $arguments -Verb RunAs -Wind
     $displayDoh={
         param($data)
         $state.Report=$null;$ui.Save.IsEnabled=$false
-        # DoH timings are a separate experiment and never turn into a plain DNS setting.
-        $ui.Fast.Children.Clear();$ui.FastNote.Text=if($en){'DoH comparison: no fastest list and nothing to apply. Run the UDP comparison for that.'}else{'DoH-Vergleich: keine Bestenliste und keine Übernahme. Dafür den UDP-Vergleich starten.'}
+        $protocol=if($data.Schema -ceq 'tgf-dot-v1'){'DoT'}else{'DoH'}
+        $ui.Fast.Children.Clear();$ui.FastNote.Text=if($en){"$protocol timings are separate. Use the UDP test to choose system DNS."}else{"$protocol-Zeiten werden getrennt gemessen. Zum Einstellen des System-DNS den UDP-Test wählen."}
         $list=@(foreach($row in $data.Results){
             $private=@($row.Samples|Where-Object Status -eq 'PrivateAddress').Count
-            [pscustomobject]@{Server=$row.Server;Role='DoH';Purpose=(ConvertTo-TGFDnsEnglish $row.Purpose);Source=$row.Source;Adapter='–';FirstPassMs=$null;RepeatMs=$null;MaxMs=$null;Answers="$($row.Received) / $($row.Requested)";Received=$row.Received;MedianMs=$row.MedianMs;P95Ms=$null;Timeouts=$row.Timeouts;PrivateAddresses=$private;Samples=$row.Samples;Rating=ConvertTo-TGFDnsEnglish $(if($private){'Private Adresse'}elseif($row.Eligible){'Vollständig'}elseif(@($row.Samples|Where-Object Status -like 'TLS-*').Count){'TLS-Fehler'}elseif(@($row.Samples|Where-Object Status -like 'WinHTTP*').Count){'WinHTTP'}else{'Lücken'})}
+            [pscustomobject]@{Server=$row.Server;Role=$protocol;Purpose=(& $translateDns $row.Purpose);Source=$row.Source;Adapter='–';FirstPassMs=$null;RepeatMs=$null;MaxMs=$null;Answers="$($row.Received) / $($row.Requested)";Received=$row.Received;MedianMs=$row.MedianMs;P95Ms=$null;Timeouts=$row.Timeouts;PrivateAddresses=$private;Samples=$row.Samples;Rating=& $translateDns $(if($private){'Private Adresse'}elseif($row.Eligible){'Vollständig'}elseif(@($row.Samples|Where-Object Status -like 'TLS-*').Count){'TLS-Fehler'}elseif(@($row.Samples|Where-Object Status -like 'WinHTTP*').Count){'WinHTTP'}else{'Lücken'})}
         })
         $ui.Rows.ItemsSource=$list;$ui.Rows.SelectedIndex=0
-        $ui.Headline.Text=ConvertTo-TGFDnsEnglish $data.Summary
-        $ui.Hint.Text="DoH · $($data.Answered) von $($data.Requests) positiven Antworten · eigenes Experiment, kein UDP-Ranking. $($data.Note)"
-        if($en){$ui.Hint.Text="DoH · $($data.Answered) of $($data.Requests) positive answers · separate experiment, not a UDP ranking. HTTPS uses Windows certificate checks and the system proxy. The system resolver may resolve DoH hostnames. A new connection is made for each query. Filtering and privacy were not assessed."}
+        $ui.Headline.Text=& $translateDns $data.Summary
+        $ui.Hint.Text="$protocol · $($data.Answered) von $($data.Requests) positiven Antworten · eigenes Experiment, kein UDP-Ranking. $($data.Note)"
+        if($en -and $protocol -ceq 'DoT'){$ui.Hint.Text="DoT · $($data.Answered) of $($data.Requests) positive answers. Includes a new TLS handshake per query. No UDP ranking, filter or privacy assessment."}
+        elseif($en){$ui.Hint.Text="DoH · $($data.Answered) of $($data.Requests) positive answers · separate experiment, not a UDP ranking. HTTPS uses Windows certificate checks and the system proxy. The system resolver may resolve DoH hostnames. A new connection is made for each query. Filtering and privacy were not assessed."}
         $ui.Progress.Value=1
         & $revealRows
     }.GetNewClosure()
@@ -389,8 +393,8 @@ $process=Start-Process -FilePath $exe -ArgumentList $arguments -Verb RunAs -Wind
             if ($state.Sync.CancelRequested) {throw 'Abgebrochen.'}
             if ($state.Worker.HadErrors) {throw $state.Worker.Streams.Error[0]}
             if (-not $data.Results) {throw 'Keine Messergebnisse.'}
-            if($state.Mode -eq 'DoH'){
-                if($data.Schema -cne 'tgf-doh-v1'){throw 'Ungültiges DoH-Ergebnis.'}
+            if($state.Mode -in 'DoH','DoT'){
+                if($data.Schema -cne ('tgf-'+$state.Mode.ToLowerInvariant()+'-v1')){throw 'Ungültiges DNS-Ergebnis.'}
                 & $displayDoh $data
             }else{
                 & $display $data
@@ -405,7 +409,7 @@ $process=Start-Process -FilePath $exe -ArgumentList $arguments -Verb RunAs -Wind
         } catch {
             $ui.Headline.Text=if ($state.Sync.CancelRequested) { if($en){'Measurement canceled.'}else{'Messung abgebrochen.'} } else { if($en){"Measurement failed. $($_.Exception.Message)"}else{"Messung fehlgeschlagen. $($_.Exception.Message)"} }
             $ui.Hint.Text=if($en){'No rating. You can start a new comparison.'}else{'Keine Wertung. Du kannst einen neuen Vergleich starten.'}
-            if($state.Mode -ne 'DoH'){try{. $engine;$null=Save-TGFDnsRankingCandidate -Result $null}catch{$ui.Hint.Text+=' Lokaler Kandidat konnte nicht sicher entfernt werden: '+$_.Exception.Message}}
+            if($state.Mode -eq 'UDP'){try{. $engine;$null=Save-TGFDnsRankingCandidate -Result $null}catch{$ui.Hint.Text+=' Lokaler Kandidat konnte nicht sicher entfernt werden: '+$_.Exception.Message}}
         } finally { & $finish }
     }.GetNewClosure())
     $ui.Start.Add_Click({
@@ -426,20 +430,85 @@ $process=Start-Process -FilePath $exe -ArgumentList $arguments -Verb RunAs -Wind
             $timer.Start()
         } catch { $ui.Headline.Text=$_.Exception.Message; $ui.Hint.Text=if($en){'Could not start.'}else{'Start fehlgeschlagen.'}; & $finish }
     }.GetNewClosure())
-    $ui.DoH.Add_Click({
+    # Let the user select the exact recipients before sending test names.
+    $pickSecure={
+        param($protocol,$items,[switch]$Verify)
+        $dlg=[Windows.Window]::new()
+        $dlg.Title=if($en){"Choose $protocol providers"}else{"$protocol-Anbieter auswählen"}
+        if($w.IsVisible){$dlg.Owner=$w};$dlg.WindowStartupLocation='CenterOwner';$dlg.Width=700;$dlg.Height=622
+        $dlg.MaxHeight=[Windows.SystemParameters]::WorkArea.Height;$dlg.MaxWidth=[Windows.SystemParameters]::WorkArea.Width
+        $dlg.Background=[Windows.Media.BrushConverter]::new().ConvertFromString('#171620');$dlg.Foreground=[Windows.Media.Brushes]::White
+        $layout=[Windows.Controls.DockPanel]::new();$layout.Margin='20';$dlg.Content=$layout
+        $intro=[Windows.Controls.TextBlock]::new();$intro.TextWrapping='Wrap';$intro.Margin='0,0,0,12';$intro.FontSize=14
+        $intro.Text=if($en){'Send five public test names to each selected resolver. Measurements include a new connection per query. DNS settings and the public rankings stay unchanged.'}else{'Sende fünf öffentliche Testnamen an jeden ausgewählten Dienst. Jede Messung enthält einen neuen Verbindungsaufbau. DNS-Einstellungen und öffentliche Ranglisten bleiben unverändert.'}
+        $intro.Text+=[Environment]::NewLine+$(if($protocol -eq 'DoT'){
+         if($en){'TLS over TCP port 853 directly to the listed IPs. Windows checks the certificate and host name.'}else{'TLS über TCP-Port 853 direkt zu den angegebenen IPs. Windows prüft Zertifikat und Hostnamen.'}
+        }else{if($en){'HTTPS uses Windows name resolution and the configured system proxy.'}else{'HTTPS nutzt die Namensauflösung von Windows und den konfigurierten Systemproxy.'}})
+        [Windows.Controls.DockPanel]::SetDock($intro,'Top');[void]$layout.Children.Add($intro)
+        $footer=[Windows.Controls.WrapPanel]::new();$footer.Margin='0,13,0,0';[Windows.Controls.DockPanel]::SetDock($footer,'Bottom')
+        [void]$layout.Children.Add($footer)
+        $checks=[Collections.Generic.List[object]]::new()
+        $buttons=@{}
+        foreach($code in 'All','None','Start','Cancel'){
+            $b=[Windows.Controls.Button]::new();$b.Padding='13,8';$b.Margin='0,0,8,4'
+            $b.Content=if($en){@{All='Select all';None='Clear';Start='Run test';Cancel='Cancel'}[$code]}else{@{All='Alle wählen';None='Leeren';Start='Test starten';Cancel='Abbrechen'}[$code]}
+            $buttons[$code]=$b;[void]$footer.Children.Add($b)
+        }
+        $buttons.Cancel.IsCancel=$true
+        $buttons.All.Add_Click({foreach($i in $checks){$i.IsChecked=$true}}.GetNewClosure())
+        $buttons.None.Add_Click({foreach($i in $checks){$i.IsChecked=$false}}.GetNewClosure())
+        $buttons.Start.Add_Click({if(@($checks|Where-Object IsChecked).Count){$dlg.DialogResult=$true}}.GetNewClosure())
+        $list=[Windows.Controls.StackPanel]::new()
+        $scroll=[Windows.Controls.ScrollViewer]::new();$scroll.Content=$list;$scroll.VerticalScrollBarVisibility='Auto'
+        [void]$layout.Children.Add($scroll)
+        $update={ $buttons.Start.IsEnabled=@($checks|Where-Object IsChecked).Count -gt 0 }.GetNewClosure()
+        foreach($endpoint in $items){
+            $box=[Windows.Controls.CheckBox]::new();$box.Tag=[string]$endpoint.Id;$box.Margin='4,6';$box.Foreground=[Windows.Media.Brushes]::White
+            $dest=if($protocol -eq 'DoT'){"$($endpoint.HostName)   ·   $($endpoint.IP)"}else{$endpoint.Uri}
+            $box.Content=$endpoint.Name+'   ·   '+(& $translateDns $endpoint.Purpose)+'   ·   '+$dest
+            $box.ToolTip=$endpoint.Source
+            $checks.Add($box);$box.IsChecked=($endpoint.Id -in 'Cloudflare','Google','Quad9')
+            $box.Add_Checked($update);$box.Add_Unchecked($update)
+            [void]$list.Children.Add($box)
+        }
+        & $update
+        if($Verify){
+            try{
+                if(!$buttons.Start.IsEnabled){throw 'Initial provider selection missing.'}
+                $buttons.None.RaiseEvent([Windows.RoutedEventArgs]::new([Windows.Controls.Button]::ClickEvent))
+                if($buttons.Start.IsEnabled){throw 'Empty provider selection accepted.'}
+                $buttons.All.RaiseEvent([Windows.RoutedEventArgs]::new([Windows.Controls.Button]::ClickEvent))
+                return @($checks|Where-Object IsChecked|ForEach-Object Tag)
+            }finally{$dlg.Close()}
+        }
+        if($dlg.ShowDialog() -eq $true){return @($checks|Where-Object IsChecked|ForEach-Object Tag)}
+    }.GetNewClosure()
+    $startSecure={
+        param($protocol)
         if($state.Worker){return}
-        $notice=if($en){"The experimental DoH comparison sends five public test names over HTTPS to Cloudflare, Google, Quad9, DNS.SB, AdGuard and Control D. Quad9 filters malware; AdGuard also filters ads. Windows may resolve the DoH hostnames using the system resolver and configured system proxy. No DNS settings are changed and no UDP ranking is produced. Run the test?"}else{"Der experimentelle DoH-Vergleich sendet fünf öffentliche Testnamen per HTTPS an cloudflare-dns.com, dns.google, dns.quad9.net, doh.dns.sb, dns.adguard-dns.com und freedns.controld.com. Quad9 filtert Malware, AdGuard auch Werbung. Windows kann die DoH-Hostnamen zunächst über den Systemresolver auflösen und einen konfigurierten Systemproxy verwenden. Es werden keine DNS-Einstellungen geändert und kein UDP-Ranking erstellt. Jetzt testen?"}
-        if([Windows.MessageBox]::Show($notice,'DoH-Test','YesNo','Question') -ne 'Yes'){return}
-        $state.Mode='DoH';$state.Report=$null;$ui.Save.IsEnabled=$false;$ui.Rows.ItemsSource=$null;$ui.Detail.Clear();$ui.Progress.Value=0;$ui.Fast.Children.Clear()
-        $ui.Headline.Text=if($en){'DoH requests in progress…'}else{'DoH-Anfragen laufen …'};$ui.Hint.Text=if($en){'HTTPS endpoints are resolved by Windows. The measurement can be canceled.'}else{'HTTPS-Ziele werden über Windows aufgelöst. Die Messung kann abgebrochen werden.'}
-        foreach($key in $busyKeys){$ui[$key].IsEnabled=$false}
-        $state.Sync=[hashtable]::Synchronized(@{CancelRequested=$false;Total=0;Done=0});$ui.Stop.IsEnabled=$true
         try{
+            . $engine
+            $items=if($protocol -eq 'DoT'){@(Get-TGFDotEndpoints)}else{@(Get-TGFDohEndpoints)}
+            $chosen=@(& $pickSecure $protocol $items)
+            if(!$chosen.Count){return}
+            $state.Mode=$protocol;$state.Report=$null;$ui.Save.IsEnabled=$false;$ui.Rows.ItemsSource=$null;$ui.Detail.Clear();$ui.Progress.Value=0;$ui.Fast.Children.Clear()
+            $ui.Headline.Text=if($en){"$protocol requests in progress…"}else{"$protocol-Anfragen laufen …"}
+            $ui.Hint.Text=if($en){"$($chosen.Count) selected endpoints. You can cancel this test."}else{"$($chosen.Count) ausgewählte Ziele. Du kannst diesen Test abbrechen."}
+            foreach($key in $busyKeys){$ui[$key].IsEnabled=$false}
+            $state.Sync=[hashtable]::Synchronized(@{CancelRequested=$false;Total=0;Done=0});$ui.Stop.IsEnabled=$true
             $state.Worker=[PowerShell]::Create()
-            $null=$state.Worker.AddScript('param($engine,$sync) $ErrorActionPreference="Stop"; . $engine; Start-TGFDohBenchmark -Sync $sync').AddArgument($engine).AddArgument($state.Sync)
+            $null=$state.Worker.AddScript({
+                param($engine,$sync,$protocol,$ids)
+                $ErrorActionPreference='Stop'
+                . $engine
+                if($protocol -ceq 'DoT'){Start-TGFDotBenchmark -Sync $sync -EndpointIds $ids}
+                elseif($protocol -ceq 'DoH'){Start-TGFDohBenchmark -Sync $sync -EndpointIds $ids}
+            }).AddArgument($engine).AddArgument($state.Sync).AddArgument($protocol).AddArgument($chosen)
             $state.Handle=$state.Worker.BeginInvoke();$timer.Start()
-        }catch{$ui.Headline.Text=$_.Exception.Message;$ui.Hint.Text=if($en){'The DoH test could not be started.'}else{'DoH-Test konnte nicht gestartet werden.'};& $finish}
-    }.GetNewClosure())
+        }catch{$ui.Headline.Text=$_.Exception.Message;$ui.Hint.Text=if($en){'The DNS test could not be started.'}else{'DNS-Test konnte nicht gestartet werden.'};& $finish}
+    }.GetNewClosure()
+    $ui.DoH.Add_Click({& $startSecure 'DoH'}.GetNewClosure())
+    $ui.DoT.Add_Click({& $startSecure 'DoT'}.GetNewClosure())
     $ui.Stop.Add_Click({ if ($state.Worker) {$state.Sync.CancelRequested=$true;$ui.Stop.IsEnabled=$false;$ui.Headline.Text=if($en){'Cancellation requested…'}else{'Abbruch angefordert …'}} }.GetNewClosure())
     $ui.Load.Add_Click({
         if ($state.Worker) {return}
@@ -499,6 +568,10 @@ $process=Start-Process -FilePath $exe -ArgumentList $arguments -Verb RunAs -Wind
             $w.Content.Arrange([Windows.Rect]::new(0,0,900,480))
             $w.Content.UpdateLayout()
             if ($ui.Rows.ActualHeight -lt 160 -or $w.Content.ScrollableHeight -le 0) {throw 'DNS rows or details clipped in a small tool window.'}
+            $ids=@(& $pickSecure 'DoT' @(Get-TGFDotEndpoints) -Verify)
+            if($ids.Count -ne @(Get-TGFDotEndpoints).Count){throw 'Unexpected TLS recipient selection.'}
+            & $displayDoh @{Summary='DoT';Schema='tgf-dot-v1';Results=@(@{Server='Test';Purpose='Test';Received=1;Requested=1;Eligible=$true;Samples=@(@{Status='OK';Ms=5;Domain='example.com'})})}
+            if($ui.Rows.Items.Count -ne 1 -or $ui.Detail.Text -notmatch 'DNS (über|over) TLS' -or $ui.Save.IsEnabled -or $state.Report -or $ui.Fast.Children.Count){throw 'DoT results leaked into UDP.'}
             & $displayDoh @{Summary='DoH';Results=@(@{Server='Test';Purpose='Test';Received=1;Requested=1;Eligible=$true;Samples=@(@{Status='OK';Ms=5;Domain='example.com'})})}
             if($ui.Rows.Items.Count -ne 1 -or $ui.Detail.Text -notmatch 'DNS (über|over) HTTPS' -or $ui.Save.IsEnabled -or $state.Report -or $ui.Fast.Children.Count){throw 'DoH-Anzeige vermischt Messverfahren.'}
             return @{Success=$true}

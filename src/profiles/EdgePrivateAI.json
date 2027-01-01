@@ -1,0 +1,31 @@
+{
+  "id": "EdgePrivateAI",
+  "name": "Edge · Page content and history",
+  "nameDE": "Edge · Seiten und Verlauf",
+  "description": "Restricts AI access to web pages and history. Some policies only apply to business accounts with Entra ID.",
+  "descriptionDE": "Begrenzt KI-Zugriffe auf Webseiten und Verlauf. Einige Vorgaben gelten nur für Geschäftskonten mit Entra ID.",
+  "category": "privacy",
+  "riskLevel": "Fast",
+  "targetAudience": "advanced",
+  "estimatedTime": "< 1 min",
+  "requiresReboot": false,
+  "author": "TheGeekFreaks",
+  "version": "5.0.2",
+  "tweaks": [
+    "TGF-502-EDGE-COPILOTPAGECONTEXT",
+    "TGF-502-EDGE-EDGEENTRACOPILOTPAGECONTEXT",
+    "TGF-502-EDGE-EDGEHISTORYAISEARCHENABLED",
+    "TGF-502-EDGE-BUILTINAIAPISENABLED",
+    "TGF-502-EDGE-SHAREBROWSINGHISTORYWITHCOPILOTSEARCHALLOWED"
+  ],
+  "excludedTweaks": [],
+  "preApplyChecks": [
+    "isAdmin"
+  ],
+  "postApplyActions": [],
+  "tags": [
+    "browser",
+    "policy",
+    "privacy"
+  ]
+}

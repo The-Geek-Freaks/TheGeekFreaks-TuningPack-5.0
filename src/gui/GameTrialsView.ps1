@@ -6,7 +6,7 @@ function Show-TGFGameTrials {
     . $engine
     $markup=@'
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-  Title="TGF 5.0.1 · Cyberpunk 2077" Width="1100" Height="792" MinWidth="740" MinHeight="500" WindowStartupLocation="CenterOwner" Background="#131218" Foreground="#F6F5FB" FontFamily="Segoe UI" FontSize="14">
+  Title="TGF 5.0.2 · Cyberpunk 2077" Width="1100" Height="792" MinWidth="740" MinHeight="500" WindowStartupLocation="CenterOwner" Background="#131218" Foreground="#F6F5FB" FontFamily="Segoe UI" FontSize="14">
 <Window.Resources>
  <Style TargetType="Button"><Setter Property="Background" Value="#473465"/><Setter Property="Foreground" Value="White"/><Setter Property="Padding" Value="14,8"/><Setter Property="Margin" Value="0,0,9,5"/><Setter Property="BorderThickness" Value="0"/></Style>
  <Style TargetType="TextBlock"><Setter Property="TextWrapping" Value="Wrap"/><Setter Property="Foreground" Value="#EAE9F5"/></Style>
@@ -16,7 +16,7 @@ function Show-TGFGameTrials {
  <Style TargetType="TextBlock" x:Key="Cell"><Setter Property="VerticalAlignment" Value="Center"/><Setter Property="Foreground" Value="White"/><Setter Property="Margin" Value="8,0"/></Style>
 </Window.Resources>
 <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"><StackPanel Margin="24,18">
- <TextBlock Text="TGF 5.0.1    /    GAMING &amp; GERÄTE" FontSize="11" Foreground="#FF893E" FontWeight="ExtraBold" Margin="0,0,0,3"/>
+ <TextBlock Text="TGF 5.0.2    /    GAMING &amp; GERÄTE" FontSize="11" Foreground="#FF893E" FontWeight="ExtraBold" Margin="0,0,0,3"/>
  <TextBlock Text="Cyberpunk 2077" FontWeight="Bold" FontSize="26" Margin="0,4,0,4"/>
  <TextBlock Text="Hier kannst du vorhandene Benchmarkberichte auswerten. TGF startet kein Spiel." Foreground="#C1BFD1" Margin="0,0,0,15"/>
  <TextBlock Text="Drei Aufnahmen vergleichen" FontSize="19" FontWeight="SemiBold" Margin="0,0,0,3"/>

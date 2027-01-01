@@ -6,9 +6,9 @@ function Show-TGFDesktopOptions {
  $core=Join-Path (Split-Path -Parent $PSScriptRoot) 'core\DesktopOptions.ps1'
  . $core
  $xml=@"
-<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="TGF 5.0.1 · Desktop und Eingabe" Width="950" Height="680" MinWidth="760" MinHeight="480" Background="#131218" Foreground="White" FontFamily="Segoe UI" FontSize="14" WindowStartupLocation="CenterOwner">
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="TGF 5.0.2 · Desktop und Eingabe" Width="950" Height="680" MinWidth="760" MinHeight="480" Background="#131218" Foreground="White" FontFamily="Segoe UI" FontSize="14" WindowStartupLocation="CenterOwner">
 <Grid Margin="24"><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-<StackPanel><TextBlock Text="TGF 5.0.1    /    SYSTEM &amp; NETZ" FontSize="11" Foreground="#FF893E" FontWeight="ExtraBold" Margin="0,0,0,3"/><TextBlock Text="Windows-Optionen" FontSize="25" FontWeight="Bold" Margin="0,4,0,6"/><TextBlock Text="Einzelne Windows-Optionen lesen, ändern und zurücknehmen." Foreground="#C5C4D8" Margin="0,0,0,14"/></StackPanel>
+<StackPanel><TextBlock Text="TGF 5.0.2    /    SYSTEM &amp; NETZ" FontSize="11" Foreground="#FF893E" FontWeight="ExtraBold" Margin="0,0,0,3"/><TextBlock Text="Windows-Optionen" FontSize="25" FontWeight="Bold" Margin="0,4,0,6"/><TextBlock Text="Einzelne Windows-Optionen lesen, ändern und zurücknehmen." Foreground="#C5C4D8" Margin="0,0,0,14"/></StackPanel>
 <Grid Grid.Row="1"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
 <ListBox x:Name="Options" DisplayMemberPath="Title" Background="#262530" Foreground="White" BorderBrush="#3B3848" ScrollViewer.HorizontalScrollBarVisibility="Disabled" AutomationProperties.Name="Bedienungsoptionen">
  <ListBox.ItemContainerStyle><Style TargetType="ListBoxItem"><Setter Property="Padding" Value="10,7"/><Setter Property="Foreground" Value="White"/></Style></ListBox.ItemContainerStyle>

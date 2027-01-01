@@ -21,7 +21,7 @@ function Test-TGFMediaBundle {
  $zip=[IO.Compression.ZipFile]::OpenRead($file.FullName)
  try{
   foreach($entry in $zip.Entries){
-   if($entry.FullName -notmatch '^TGF-Tuning-Pack-5\.0\.1/(?<relative>[A-Za-z0-9._/ -]+)$'){throw 'Unbekannter Paketpfad.'}
+   if($entry.FullName -notmatch '^TGF-Tuning-Pack-5\.0\.2/(?<relative>[A-Za-z0-9._/ -]+)$'){throw 'Unbekannter Paketpfad.'}
    $relative=$Matches.relative
    if($relative -match '(^|/)([. ]+|[^/]*[. ]|)(/|$)' -or $seen.ContainsKey($relative)){throw 'Ungültiger oder doppelter Paketeintrag.'}
    $seen[$relative]=$true;$count++
@@ -209,7 +209,7 @@ function Add-TGFMediaBundle {
    $zip=[IO.Compression.ZipFile]::OpenRead((Get-Item -LiteralPath $BundleZip).FullName)
    try{foreach($entry in $zip.Entries){
     if($Sync.CancelRequested){throw [OperationCanceledException]::new('Abgebrochen')}
-    $relative=$entry.FullName.Substring('TGF-Tuning-Pack-5.0.1/'.Length).Replace('/','\')
+    $relative=$entry.FullName.Substring('TGF-Tuning-Pack-5.0.2/'.Length).Replace('/','\')
     $dest=[IO.Path]::GetFullPath((Join-Path $folder $relative))
     if(-not $dest.StartsWith($folder+'\',[StringComparison]::OrdinalIgnoreCase)){throw 'Ungültiger Paketpfad.'}
     $dir=[IO.Path]::GetDirectoryName($dest)

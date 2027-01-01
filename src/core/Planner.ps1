@@ -37,6 +37,11 @@ function Get-TGFPlanRows {
                     if (-not (Test-TGFRegistryEqual $current $target)) { $state = 'Ready' }
                 }
                 $supported = $true
+                if (!$active[$id] -and $id -match '^TGF-502-(CHROME|EDGE)-' -and $current.Exists -and $state -ne 'Set') {
+                    $state='Conflict'
+                    $supported=$false
+                    $detail += if($de){'Eine vorhandene Browser-Richtlinie hat Vorrang.'}else{'An existing browser policy takes precedence.'}
+                }
             } elseif ($service) {
                 $kind = 'Service'
                 $targetKeys += "service/$($service.Name)"
@@ -225,7 +230,7 @@ function Invoke-TGFReviewedSelection {
     if ($failures.Count) { $result += [Environment]::NewLine + ($failures -join [Environment]::NewLine) }
     if ($cleanupWarnings.Count) { $result += [Environment]::NewLine + ($cleanupWarnings -join [Environment]::NewLine) }
     $actionLabel=if($english){if($Undo){'Undo'}else{'Apply'}}else{$action}
-    [Windows.MessageBox]::Show($result, "TGF 5.0.1 · $actionLabel", 'OK', $(if ($failures.Count -or $cleanupWarnings.Count) { 'Warning' } else { 'Information' })) | Out-Null
+    [Windows.MessageBox]::Show($result, "TGF 5.0.2 · $actionLabel", 'OK', $(if ($failures.Count -or $cleanupWarnings.Count) { 'Warning' } else { 'Information' })) | Out-Null
     if ($failures.Count) { return 3 }
     return 0
 }
@@ -236,7 +241,7 @@ function Confirm-TGFPlan {
     $review = New-Object Windows.Window
     $english = (('TgfLanguage' -as [type]) -and [TgfLanguage]::English)
     $actionLabel = if($english){if($Undo){'Undo'}else{'Apply'}}else{$Action}
-    $review.Title = "TGF 5.0.1 · $actionLabel"
+    $review.Title = "TGF 5.0.2 · $actionLabel"
     $review.Width = 740
     $review.Height = 520
     $review.WindowStartupLocation = 'CenterScreen'

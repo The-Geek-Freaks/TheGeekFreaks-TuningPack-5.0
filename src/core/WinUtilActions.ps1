@@ -13,7 +13,7 @@ function Get-TGFParityCatalog {
  }
  $map=Get-Content -LiteralPath (Join-Path (Split-Path -Parent $PSScriptRoot) 'config\winutil-import.json') -Raw -Encoding UTF8|ConvertFrom-Json
  $comparison=Get-Content -LiteralPath (Join-Path (Split-Path -Parent $PSScriptRoot) 'config\winutil-comparison.json') -Raw -Encoding UTF8 | ConvertFrom-Json
- if(@($comparison.PSObject.Properties).Count -ne 20){throw 'Der WinUtil-Vergleich ist unvollständig.'}
+ if(@($comparison.PSObject.Properties).Count -ne 20){throw 'Die Hinweise zu den Windows-Aktionen sind unvollständig.'}
  $expected=@($map.entries|Where-Object status -cne 'Vollständig'|ForEach-Object key)
  $seen=@{}
  $rows=@(foreach($group in $groups.Keys){
@@ -135,7 +135,7 @@ function Invoke-TGFWinUtilAction {
  $attempt=$false
  try{
   $entry=Get-TGFParityCatalog|Where-Object Key -ceq $Key
-  if(!$entry){throw 'Unbekannter WinUtil-Schlüssel.'}
+  if(!$entry){throw 'Unbekannte Windows-Aktion.'}
   if(!$Option -and $entry.Options.Count){$Option=$entry.Options[0]}
   $classic=!$RebuildAdapters -and $Key -ceq 'WPFFixesNetwork' -and $Option -cin 'TCP/IP zurücksetzen','Winsock und TCP/IP zurücksetzen'
   $localFile=$Key -ceq 'WPFOOSUbutton' -and $Option -match '\A[a-z]:\\[^:]+\.exe\z'

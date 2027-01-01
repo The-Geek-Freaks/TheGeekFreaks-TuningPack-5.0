@@ -5,12 +5,23 @@ $ErrorActionPreference='Stop'
 . (Join-Path $PSScriptRoot '..\src\core\PowerTargets.ps1')
 $all=@(Get-TGFTweakCatalog)
 $power=@($all|Where-Object {Get-TGFPowerTargetPlan $_.ApplyCommand})
-if($power.Count -ne 57){throw "Power catalog recognition changed: $($power.Count)"}
+if($power.Count -ne 64){throw "Power catalog recognition changed: $($power.Count)"}
 foreach($expected in @(@('TGF-LAT-022','PERFCHECK'),@('TGF-LAT-025','PROCTHROTTLEMAX'))){
  $entry=@($power|Where-Object Id -ceq $expected[0])
  $target=Get-TGFPowerTargetPlan $entry[0].ApplyCommand
  if($entry.Count -ne 1 -or $target.Targets.Count -ne 1 -or $target.Targets[0].Guid -ne $expected[1] -or $target.Targets[0].Wanted -ne 100 -or $target.Targets[0].Mode -ne 'AC'){throw "Invalid catalog power target $($expected[0])"}
 }
+# The legacy /change options map minutes to the exact power setting in seconds.
+$timeoutIds=@('TGF-PWE-004','TGF-PWE-005','TGF-PWE-008','TGF-PWE-009','TGF-PWR-003-POWER-PLAN-EXTENDED','TGF-PWR-004-POWER-PLAN-EXTENDED','TGF-PWR-005-POWER-PLAN-EXTENDED')
+foreach($id in $timeoutIds){if(@($power|Where-Object Id -ceq $id).Count -ne 1){throw "Timeout missing: $id"}}
+$change=Get-TGFPowerTargetPlan 'powercfg -change -monitor-timeout-ac 5; powercfg.exe /x monitor-timeout-dc 10'
+if($change.Targets.Count -ne 2 -or $change.Targets[0].Wanted -ne 300 -or $change.Targets[1].Wanted -ne 600 -or $change.Targets[1].Mode -ne 'DC' -or $change.Targets[0].Guid -ne '3c0bc021-c8a8-4e07-a973-6b14cbcb2b7e'){throw 'Timeout unit or setting mapping failed'}
+foreach($entry in @(
+ @('disk','0012ee47-9041-4b5d-9b77-535fba8b1442','6738e2c4-e8a5-4a42-b16a-e040e769756e'),
+ @('standby','238c9fa8-0aad-41ed-83f4-97be242c8f20','29f6c1db-86da-48c5-9fdb-f2b67b1f44da'),
+ @('hibernate','238c9fa8-0aad-41ed-83f4-97be242c8f20','9d7815a6-7ee4-497e-8888-515a05f02364')
+)){$p=Get-TGFPowerTargetPlan ("powercfg /change {0}-timeout-ac 1" -f $entry[0]);if($p.Targets[0].Group -ne $entry[1] -or $p.Targets[0].Guid -ne $entry[2] -or $p.Targets[0].Wanted -ne 60){throw "Timeout GUID mismatch $($entry[0])"}}
+foreach($s in @('powercfg /change monitor-timeout-ac 71582789','powercfg /change monitor-timeout-ac -1','powercfg /change monitor-timeout-ac 1; whoami','powercfg /change monitor-timeout-ac 1; powercfg /change monitor-timeout-ac 2','powercfg /change foo-timeout-ac 1','powercfg /hibernate off','powercfg /change monitor-timeout-ac 1; powercfg /setactive scheme_current')){if(Get-TGFPowerTargetPlan $s){throw "Unsafe timeout accepted: $s"}}
 $a=Get-TGFPowerTargetPlan 'powercfg /SETACVALUEINDEX SCHEME_CURRENT SUB_PROCESSOR PROCTHROTTLEMIN 100; powercfg /SETDCVALUEINDEX SCHEME_CURRENT SUB_PROCESSOR PROCTHROTTLEMIN 50; powercfg /SETACTIVE SCHEME_CURRENT'
 if(-not $a -or $a.Targets.Count -ne 2 -or $a.Targets[1].Mode -ne 'DC' -or $a.Targets[0].Wanted -ne 100){throw 'Parser failed'}
 foreach($s in @('powercfg /setacvalueindex scheme_current a b 5','powercfg /setacvalueindex scheme_current a b 5; whoami; powercfg /setactive scheme_current','powercfg /setacvalueindex scheme_current a b 5; powercfg /setacvalueindex scheme_current a b 4; powercfg /setactive scheme_current','powercfg /setacvalueindex other a b 4; powercfg /setactive scheme_current')){if(Get-TGFPowerTargetPlan $s){throw 'Unsafe command accepted'}}
@@ -85,3 +96,15 @@ if(-not $bad -or $values[0] -ne 20 -or $values[1] -ne 30 -or $memory.Count -ne 1
  if($script:values[0] -ne 30 -or $script:memory.Count){throw 'Failed to recover the original time check interval'}
 }
 'PASS legacy PERFCHECK recovery and drift guard'
+
+# Exercise the new /change route using the same in-memory transaction mocks.
+$script:memory=@{};$script:values=@(900,1200);$script:scheme='aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa'
+$null=Invoke-TGFPowerTargetChange -Id TIMEOUT -Plan $change
+if($values[0] -ne 300 -or $values[1] -ne 600){throw 'Timeout apply failed'}
+$script:values[0]=301;$blocked=$false
+try{Invoke-TGFPowerTargetChange -Id TIMEOUT -Plan $change -Undo}catch{$blocked=$true}
+if(-not $blocked -or $values[0] -ne 301 -or $memory.Count -ne 1){throw 'Timeout drift was not blocked'}
+$script:values[0]=300
+$null=Invoke-TGFPowerTargetChange -Id TIMEOUT -Plan $change -Undo
+if($values[0] -ne 900 -or $values[1] -ne 1200 -or $memory.Count){throw 'Timeout undo failed'}
+'PASS timeout apply, drift guard and exact undo (in-memory)'

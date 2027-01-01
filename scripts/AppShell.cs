@@ -103,6 +103,9 @@ internal sealed partial class AppShell
     static string L(string de,string en) { return TgfLanguage.English ? en : de; }
     void UpdateLanguage()
     {
+        var updateLink=Find<Button>("AppUpdates");
+        updateLink.ToolTip=L("Nach Programmupdates suchen","Check for application updates");
+        System.Windows.Automation.AutomationProperties.SetName(updateLink,updateLink.ToolTip.ToString());
         Find<Button>("Language").Content=TgfLanguage.English?"EN / DE":"DE / EN";
         Find<Button>("Pro").Content=L("Profi-Modus","Pro mode");
         Find<Button>("Pro").ToolTip=L("Klassisches Dashboard mit Administratorrechten öffnen","Open classic dashboard with administrator rights");
@@ -127,7 +130,7 @@ internal sealed partial class AppShell
         Find<Button>("Pause").ToolTip=L("Live-Anzeige pausieren oder fortsetzen","Pause or resume live display");
         AutomationProperties.SetName(Find<Button>("Pause"),L("Live-Anzeige pausieren","Pause live display"));
         Find<Grid>("Plot").ToolTip=L("CPU-Auslastung aus den Windows-Prozessorzeiten","CPU usage from Windows processor times");
-        string[,] quick={{"QuickStart","Einfach starten","Get started"},{"Check","Systemcheck","System check"},{"QuickTweaks","Tweaks & Profile","Tweaks & profiles"},{"QuickConfig","Konfigurator","Configurator"},{"QuickBench","Benchmark","Benchmark"},{"QuickDNS","DNS-Test","DNS test"},{"QuickOnline","Toplisten","Leaderboards"},{"QuickWinUtil","WinUtil-Aktionen","WinUtil actions"}};
+        string[,] quick={{"QuickStart","Einfach starten","Get started"},{"Check","Systemcheck","System check"},{"QuickTweaks","Tweaks & Profile","Tweaks & profiles"},{"QuickConfig","Konfigurator","Configurator"},{"QuickBench","Benchmark","Benchmark"},{"QuickDNS","DNS-Test","DNS test"},{"QuickOnline","Toplisten","Leaderboards"},{"QuickWinUtil","Windows-Aktionen","Windows actions"}};
         for(int i=0;i<quick.GetLength(0);i++) Find<Button>(quick[i,0]).Content=L(quick[i,1],quick[i,2]);
         foreach(var pair in nav) {
             var panel=(DockPanel)pair.Value.Content;
@@ -175,6 +178,7 @@ internal sealed partial class AppShell
         InitMonitor();
         ReadFavorites();
         InitHost();
+        InitializeUpdates();
         Find<Button>("QuickStart").Click+=delegate { Open(tools.First(t=>t.id=="Guided")); };
         Find<Button>("Favorites").Click+=delegate { current=Favorites; search.Clear(); Draw(); };
         Find<CheckBox>("NoAdmin").Checked+=delegate { Draw(); };
@@ -372,7 +376,7 @@ internal sealed partial class AppShell
         var message=L("Fehler: ","Error: ")+ex.Message;
         Find<TextBlock>("Status").Text=message;
         if(testing) { lastError=message; Console.Error.WriteLine(message); return; }
-        MessageBox.Show(home,message,"TGF Tuning Pack 5.0.1",MessageBoxButton.OK,MessageBoxImage.Warning);
+        MessageBox.Show(home,message,"TGF Tuning Pack 5.0.2",MessageBoxButton.OK,MessageBoxImage.Warning);
     }
 
     // One STA runspace per tool. No text from a search, game name or path is executed as a command.
@@ -431,7 +435,7 @@ internal sealed partial class AppShell
     {
         if(check) TgfLanguage.Override("de");
         var shell=new AppShell(root);
-        if (!check) { shell.home.ShowDialog(); return 0; }
+        if (!check) return shell.ShowHome();
         if(!File.Exists(Path.Combine(root,@"src\gui\ConfiguratorView.ps1")) || !File.Exists(Path.Combine(root,@"src\core\Configurator.ps1")))
             throw new InvalidDataException("Konfigurator fehlt.");
         // The gear opens the settings inside the window. No tool is embedded while the window is not shown.

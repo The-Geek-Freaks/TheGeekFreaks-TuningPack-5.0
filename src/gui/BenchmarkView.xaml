@@ -24,7 +24,7 @@
         <DockPanel Margin="0,0,0,16">
             <Button x:Name="Export" DockPanel.Dock="Right" VerticalAlignment="Center" Content="Ergebnis exportieren" IsEnabled="False"/>
             <StackPanel>
-                <TextBlock Text="TGF 5.0.1    /    MESSEN" FontSize="11" Foreground="#FF893E" FontWeight="ExtraBold" Margin="0,0,0,3"/>
+                <TextBlock Text="TGF 5.0.2    /    MESSEN" FontSize="11" Foreground="#FF893E" FontWeight="ExtraBold" Margin="0,0,0,3"/>
                 <TextBlock Text="Systembenchmark" FontSize="26" FontWeight="Bold"/>
             </StackPanel>
         </DockPanel>

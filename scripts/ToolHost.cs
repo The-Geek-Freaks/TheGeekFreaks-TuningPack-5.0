@@ -265,7 +265,7 @@ internal sealed partial class AppShell
         Find<Grid>("ToolPanel").Visibility=page ? Visibility.Visible : Visibility.Collapsed;
         Find<DockPanel>("NavRow").Visibility=page ? Visibility.Collapsed : Visibility.Visible;
         Find<ScrollViewer>("Scroller").Visibility=page ? Visibility.Collapsed : Visibility.Visible;
-        foreach(var name in new[]{"Pro","Settings","Guide","Language"})Find<Button>(name).IsEnabled=!page;
+        foreach(var name in new[]{"Pro","Settings","Guide","Language","AppUpdates"})Find<Button>(name).IsEnabled=!page;
         Find<Border>("SearchBox").IsEnabled=!page;
         var title=Find<TextBlock>("ToolTitle");
         BindingOperations.ClearBinding(title,TextBlock.TextProperty);
@@ -326,6 +326,16 @@ internal sealed partial class AppShell
         }
         panel.Children.Add(languages);
 
+        panel.Children.Add(section(L("PROGRAMMUPDATES","APPLICATION UPDATES")));
+        var release=action(L("Nach Updates suchen","Check for updates"),L("Stabile GitHub-Version prüfen","Check the stable GitHub release"),normal);
+        release.Click+=delegate { CheckRelease(false); };
+        panel.Children.Add(release);
+        var check=new CheckBox { IsChecked=AppUpdate.Enabled, Content=Label(L("Beim Start automatisch prüfen (alle 12 Stunden). Installation nur mit Zustimmung.","Check automatically at startup (every 12 hours). Ask before installing."),13,"#CDCBD8",false), Foreground=Brushes.White };
+        check.Click+=delegate {
+            try { AppUpdate.Enabled=check.IsChecked==true; }
+            catch(Exception ex){check.IsChecked=AppUpdate.Enabled;ShowError(ex);}
+        };
+        panel.Children.Add(check);
         panel.Children.Add(section(L("WERKZEUGE ÖFFNEN","OPENING TOOLS")));
         var modes=new StackPanel();
         Action<bool,string,string> mode=delegate(bool value,string title,string detail) {
@@ -376,7 +386,7 @@ internal sealed partial class AppShell
 
         panel.Children.Add(section(L("ÜBER","ABOUT")));
         string print=TGF.NativeEngine.Fingerprint ?? "";
-        panel.Children.Add(Label("TGF Tuning Pack 5.0.1   ·   Rust "+TGF.NativeEngine.Version+"   ·   "+(print.Length>12 ? print.Substring(0,12) : print)+"   ·   "+
+        panel.Children.Add(Label("TGF Tuning Pack 5.0.2   ·   Rust "+TGF.NativeEngine.Version+"   ·   "+(print.Length>12 ? print.Substring(0,12) : print)+"   ·   "+
             (IsElevated() ? L("mit Administratorrechten gestartet","started with administrator rights") : L("ohne Administratorrechte gestartet","started without administrator rights")),12,"#CDCBD8",false));
         return new ScrollViewer { Content=panel, VerticalScrollBarVisibility=ScrollBarVisibility.Auto, HorizontalScrollBarVisibility=ScrollBarVisibility.Disabled, Focusable=false };
     }
@@ -434,11 +444,27 @@ internal sealed partial class AppShell
     void StartElevated(ToolDescriptor tool)
     {
         bool inPlace=embedTools && tool.id!="Classic" && !singleTool && !SystemParameters.HighContrast && home.IsVisible && home.WindowState!=WindowState.Minimized;
-        string args=tool.id=="Classic" ? "-Mode GUI -Language "+TgfLanguage.Code : "-Tool "+tool.id+(inPlace ? " -At "+Bounds() : "");
+        string args=tool.id=="Classic" ? "-FromHome -Mode GUI -Language "+TgfLanguage.Code : "-Tool "+tool.id+(inPlace ? " -At "+Bounds() : "");
         var info=new ProcessStartInfo(Path.Combine(root,"TGF5.exe"),args) {
             WorkingDirectory=root, UseShellExecute=true, Verb="runas", WindowStyle=ProcessWindowStyle.Hidden };
         var child=Process.Start(info);
         if(child==null)throw new InvalidOperationException(L("Start abgebrochen","Launch canceled"));
+        if(tool.id=="Classic" && home.IsVisible) {
+            var returning=new DispatcherTimer { Interval=TimeSpan.FromMilliseconds(350) };
+            returning.Tick+=delegate {
+                if(!child.HasExited && !disposed)return;
+                returning.Stop();
+                bool check=!disposed && child.ExitCode==76;
+                child.Dispose();
+                if(check && !disposed){
+                    home.Activate();
+                    if(!busy && Top==null)CheckRelease(false);
+                    else Find<TextBlock>("Status").Text=L("Bitte zuerst das Werkzeug schließen und dann auf Updates klicken.","Close the tool first, then select Updates.");
+                }
+            };
+            returning.Start();
+            return;
+        }
         if(!inPlace) { child.Dispose(); Find<TextBlock>("Status").Text=L("Bereit","Ready"); return; }
         waitingChild=true;
         IntPtr shellHandle=new WindowInteropHelper(home).Handle;

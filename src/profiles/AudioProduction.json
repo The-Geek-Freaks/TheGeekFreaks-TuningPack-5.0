@@ -8,7 +8,7 @@
   "description": "Prevent communication ducking and silence notification and Explorer navigation sounds.",
   "descriptionDE": "Verhindert das Absenken der Lautstärke bei Anrufen. Schaltet Hinweis- und Explorer-Navigationsklänge aus.",
   "riskLevel": "Safe",
-  "version": "5.0.1",
+  "version": "5.0.2",
   "estimatedTime": "< 1 min",
   "requiresReboot": false,
   "tweaks": [

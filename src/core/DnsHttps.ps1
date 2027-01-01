@@ -8,6 +8,17 @@ function Get-TGFDohEndpoints {
   [pscustomobject]@{Id='DNSSB';Name='DNS.SB';Uri='https://doh.dns.sb/dns-query';Purpose='Ungefiltert';Source='https://dns.sb/doh/'}
   [pscustomobject]@{Id='AdGuard';Name='AdGuard DNS';Uri='https://dns.adguard-dns.com/dns-query';Purpose='Werbefilter';Source='https://adguard-dns.io/en/public-dns.html'}
   [pscustomobject]@{Id='ControlD';Name='Control D';Uri='https://freedns.controld.com/p0';Purpose='Ungefiltert';Source='https://docs.controld.com/docs/free-dns'}
+  [pscustomobject]@{Id='DnsForge';Name='dnsforge · Normal';Uri='https://dnsforge.de/dns-query';Purpose='Werbung';Source='https://dnsforge.de/'}
+  [pscustomobject]@{Id='DnsForgeClean';Name='dnsforge · Clean';Uri='https://clean.dnsforge.de/dns-query';Purpose='Familie';Source='https://dnsforge.de/'}
+  [pscustomobject]@{Id='DnsForgeHard';Name='dnsforge · Hard';Uri='https://hard.dnsforge.de/dns-query';Purpose='Werbung';Source='https://dnsforge.de/'}
+  [pscustomobject]@{Id='DnsForgeBlank';Name='dnsforge · Blank';Uri='https://blank.dnsforge.de/dns-query';Purpose='Ungefiltert';Source='https://dnsforge.de/'}
+  [pscustomobject]@{Id='FFMUC';Name='Freifunk München';Uri='https://doh.ffmuc.net/dns-query';Purpose='Ungefiltert';Source='https://www.ffmuc.net/dns-privacy/'}
+  [pscustomobject]@{Id='DismailOne';Name='Dismail · 1';Uri='https://fdns1.dismail.de/dns-query';Purpose='Werbung';Source='https://dismail.de/info.html'}
+  [pscustomobject]@{Id='DismailTwo';Name='Dismail · 2';Uri='https://fdns2.dismail.de/dns-query';Purpose='Werbung';Source='https://dismail.de/info.html'}
+  [pscustomobject]@{Id='DigitaleGesellschaft';Name='Digitale Gesellschaft';Uri='https://dns.digitale-gesellschaft.ch/dns-query';Purpose='Ungefiltert';Source='https://www.digitale-gesellschaft.ch/dns/'}
+  [pscustomobject]@{Id='LibreDNS';Name='LibreDNS';Uri='https://doh.libredns.gr/dns-query';Purpose='Ungefiltert';Source='https://libredns.gr/'}
+  [pscustomobject]@{Id='UncensoredAny';Name='UncensoredDNS · Anycast';Uri='https://anycast.uncensoreddns.org/dns-query';Purpose='Ungefiltert';Source='https://blog.uncensoreddns.org/dns-servers/'}
+  [pscustomobject]@{Id='UncensoredUni';Name='UncensoredDNS · Unicast';Uri='https://unicast.uncensoreddns.org/dns-query';Purpose='Ungefiltert';Source='https://blog.uncensoreddns.org/dns-servers/'}
  )
 }
 function New-TGFDohPacket {
@@ -43,19 +54,19 @@ function Wait-TGFDohAsync {
 }
 function New-TGFDohStopwatch {return [Diagnostics.Stopwatch]::StartNew()}
 function Start-TGFQuad9NativeTask {
- param([string]$Encoded)
+ param([string]$Encoded,[string]$Provider='Quad9')
  if(-not ('TGF.DohWinHttp' -as [type])){Add-Type -Path (Join-Path $PSScriptRoot 'DnsHttpsNative.cs') -ErrorAction Stop}
- return [TGF.DohWinHttp]::Start($Encoded)
+ return [TGF.DohWinHttp]::Start($Encoded,$Provider)
 }
 function Invoke-TGFDohQuad9 {
- param([string]$Domain,[ValidateRange(500,10000)][int]$TimeoutMs=4000,[hashtable]$Sync=@{})
+ param([string]$Domain,[ValidateRange(500,10000)][int]$TimeoutMs=4000,[hashtable]$Sync=@{},[string]$Provider='Quad9')
  if($Sync.CancelRequested){throw [OperationCanceledException]::new('DoH-Messung abgebrochen.')}
  if($Sync.Quad9NativeInitError){return [pscustomobject]@{Domain=$Domain;Status=('WinHTTP nicht verfügbar: '+$Sync.Quad9NativeInitError);Ms=$null}}
  $packet=New-TGFDohPacket -Domain $Domain
  $encoded=[Convert]::ToBase64String($packet).TrimEnd('=').Replace('+','-').Replace('/','_')
  $watch=New-TGFDohStopwatch
  try{
-  $task=Start-TGFQuad9NativeTask -Encoded $encoded
+  $task=Start-TGFQuad9NativeTask -Encoded $encoded -Provider $Provider
   while(-not $task.IsCompleted){
    if($Sync.CancelRequested){throw [OperationCanceledException]::new('DoH-Messung abgebrochen. Eine laufende WinHTTP-Anfrage kann mit Zeitlimit im Hintergrund auslaufen.')}
    if($watch.ElapsedMilliseconds -ge $TimeoutMs){return [pscustomobject]@{Domain=$Domain;Status='Timeout; WinHTTP räumt im Hintergrund auf';Ms=$null}}
@@ -136,7 +147,7 @@ function Invoke-TGFDohQuery {
  $known=@(Get-TGFDohEndpoints|Where-Object {$_.Id -ceq $Endpoint.Id -and $_.Uri -ceq $Endpoint.Uri})
  if($known.Count -ne 1){throw 'DoH-Ziel nicht auf der festen Anbieterliste.'}
  if($known[0].Id -ceq 'DNSSB' -and (Test-TGFDnsSbNativeRequired)){return Invoke-TGFDnsSbNative -Domain $Domain -TimeoutMs $TimeoutMs -Sync $Sync}
- if($known[0].Id -ceq 'Quad9'){return Invoke-TGFDohQuad9 -Domain $Domain -TimeoutMs $TimeoutMs -Sync $Sync}
+ if($known[0].Id -cin 'Quad9','DigitaleGesellschaft','DismailOne','DismailTwo','UncensoredAny','UncensoredUni'){return Invoke-TGFDohQuad9 -Domain $Domain -TimeoutMs $TimeoutMs -Sync $Sync -Provider $known[0].Id}
  $packet=New-TGFDohPacket -Domain $Domain
  $encoded=[Convert]::ToBase64String($packet).TrimEnd('=').Replace('+','-').Replace('/','_')
  $request=$null;$response=$null;$stream=$null;$buffer=[byte[]]::new(1024);$memory=[IO.MemoryStream]::new();$watch=[Diagnostics.Stopwatch]::StartNew()
@@ -165,7 +176,7 @@ function Invoke-TGFDohQuery {
  finally{if($request){$request.Abort()};if($stream){$stream.Dispose()};if($response){$response.Dispose()};$memory.Dispose()}
 }
 function Start-TGFDohBenchmark {
- [CmdletBinding()]param([hashtable]$Sync=@{})
+ [CmdletBinding()]param([hashtable]$Sync=@{},[string[]]$EndpointIds=@())
  $mutex=[Threading.Mutex]::new($false,'Local\TGF5-NetworkLab-Active');$held=$false
  try{
   try{$held=$mutex.WaitOne(0)}catch [Threading.AbandonedMutexException]{$held=$true}
@@ -174,6 +185,10 @@ function Start-TGFDohBenchmark {
   $Sync.Quad9NativeInitError=$null
   if(-not ('TGF.DohWinHttp' -as [type])){try{Add-Type -Path (Join-Path $PSScriptRoot 'DnsHttpsNative.cs') -ErrorAction Stop}catch{$Sync.Quad9NativeInitError=$_.Exception.Message}}
   $domains=@(Get-TGFDnsDomains);$endpoints=@(Get-TGFDohEndpoints);$samples=@{}
+  if($EndpointIds.Count){
+   $endpoints=@($endpoints|Where-Object {$_.Id -cin $EndpointIds})
+   if(!$endpoints.Count -or $endpoints.Count -ne $EndpointIds.Count){throw 'Ungültige oder doppelte DoH-Auswahl.'}
+  }
   foreach($e in $endpoints){$samples[$e.Id]=[Collections.Generic.List[object]]::new()}
   $Sync.Total=$domains.Count*$endpoints.Count;$Sync.Done=0
   for($round=0;$round -lt $domains.Count;$round++){

@@ -2,7 +2,7 @@
 
 <#
 .SYNOPSIS
-    TGF Tuning Pack 5.0.1 - Secure API Client
+    TGF Tuning Pack 5.0.2 - Secure API Client
 .DESCRIPTION
     REST API client with HMAC-SHA256 authentication for leaderboards, profiles, and plugins.
 .NOTES
@@ -21,7 +21,7 @@ $script:APIConfig = @{
     BaseUrl = "https://tp5.tgfsense.work"
     TimeoutSec = 15
     MaxRetries = 3
-    Version = "5.0.1"
+    Version = "5.0.2"
 }
 
 #region HMAC-SHA256 Authentication

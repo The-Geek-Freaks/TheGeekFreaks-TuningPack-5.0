@@ -30,6 +30,12 @@ $script:TGFAppxChoices=@(
  @{Id='MicrosoftCorporationII.QuickAssist';Name='Remotehilfe';Group='Windows';StoreId='9P7BP5VNWKX5'}
  @{Id='Microsoft.Copilot';Name='Microsoft Copilot';Group='Produktivität';StoreId='9NHT9RB2F4HD'}
  @{Id='Microsoft.XboxSpeechToTextOverlay';Name='Xbox Sprachausgabe';Group='Spiele'}
+ @{Id='Microsoft.3DBuilder';Name='3D Builder';Group='Kreativität'}
+ @{Id='Microsoft.MSPaint';Name='Paint 3D';Group='Kreativität'}
+ @{Id='Microsoft.Print3D';Name='Print 3D';Group='Kreativität'}
+ @{Id='Microsoft.WindowsMaps';Name='Windows Maps';Group='Reisen'}
+ @{Id='Microsoft.BingSports';Name='MSN Sports';Group='Nachrichten'}
+ @{Id='Microsoft.Office.OneNote';Name='OneNote for Windows 10';Group='Produktivität'}
 
 )
 function Get-TGFAppxChoices { foreach($choice in $script:TGFAppxChoices){[pscustomobject]$choice} }
@@ -52,7 +58,7 @@ function Get-TGFAppxPreview {
    $same=@($all|Where-Object Name -eq $id);$found=@($same|Where-Object {-not $_.IsResourcePackage});$bundles=@($found|Where-Object {$_.IsBundle});if($bundles.Count){$found=$bundles}
    if($found.Count -eq 0){[pscustomobject]@{Id=$id;Status='Nicht installiert';Packages=@()};continue}
    foreach($p in $found){
-    if($p.PublisherId -cne (Get-TGFAppxExpectedPublisher $id) -or $p.IsFramework -or $p.IsResourcePackage -or $p.NonRemovable -or [string]$p.SignatureKind -notin @('Store','System') -or -not $p.PackageFullName -or $null -eq $p.PSObject.Properties['Dependencies']){throw "Paketprüfung fehlgeschlagen: $id"}
+    if($p.PublisherId -cne (Get-TGFAppxExpectedPublisher $id) -or $p.IsFramework -or $p.IsResourcePackage -or $p.NonRemovable -or [string]$p.SignatureKind -cne 'Store' -or -not $p.PackageFullName -or $null -eq $p.PSObject.Properties['Dependencies']){throw "Paketprüfung fehlgeschlagen: $id"}
     foreach($other in $all){if($other.Name -ne $id -and @($other.Dependencies|Where-Object {$_.PackageFullName -in @($same|ForEach-Object PackageFullName)}).Count){throw "Ein anderes Paket hängt von $id ab."}}
    }
    [pscustomobject]@{Id=$id;Status='Installiert';Packages=@($found|ForEach-Object PackageFullName)}
@@ -64,7 +70,11 @@ function Save-TGFAppxInventory {
  param([string[]]$Packages)
  $dir=Join-Path $env:LOCALAPPDATA 'TGF5\appx-inventory';[void][IO.Directory]::CreateDirectory($dir)
  $path=Join-Path $dir ('Appx-'+[guid]::NewGuid().ToString('N')+'.json')
- $bytes=[Text.Encoding]::UTF8.GetBytes((@{Version=1;Captured=(Get-Date).ToString('o');Packages=$Packages}|ConvertTo-Json -Depth 4))
+ # Capture only exact installed main package identities, never app data or commands.
+ $all=@(Get-TGFAppxInventory)
+ $names=@($all|Where-Object {$_.PackageFullName -in $Packages}|ForEach-Object Name|Sort-Object -Unique)
+ $restore=@($all|Where-Object {$_.Name -in $names -and !$_.IsBundle -and !$_.IsResourcePackage -and !$_.IsFramework -and $_.PackageFullName}|ForEach-Object {[string]$_.PackageFullName}|Sort-Object -Unique)
+ $bytes=[Text.Encoding]::UTF8.GetBytes((@{Version=2;Captured=(Get-Date).ToString('o');Packages=$Packages;RestoreCandidates=$restore}|ConvertTo-Json -Depth 4))
  $f=[IO.File]::Open($path,[IO.FileMode]::CreateNew,[IO.FileAccess]::Write,[IO.FileShare]::None);try{$f.Write($bytes,0,$bytes.Length);$f.Flush($true)}finally{$f.Dispose()}
  return $path
 }
@@ -83,15 +93,45 @@ function Get-TGFAppxRegistrationPath {
  if(-not $identity -or $identity.GetAttribute('Name') -cne $Package.Name -or $identity.GetAttribute('Publisher') -cne $Package.Publisher -or $identity.GetAttribute('Version') -cne [string]$Package.Version){throw 'Manifestidentität stimmt nicht mit dem registrierten Paket überein.'}
  return $manifest
 }
+function Get-TGFAppxRecordedPackages {
+ param([string]$Id)
+ $expected=Get-TGFAppxExpectedPublisher $Id
+ $dir=Join-Path $env:LOCALAPPDATA 'TGF5\appx-inventory'
+ if(-not (Test-Path -LiteralPath $dir -PathType Container)){return @()}
+ $node=[IO.DirectoryInfo]::new([IO.Path]::GetFullPath($dir))
+ while($node){if($node.Exists -and ($node.Attributes -band [IO.FileAttributes]::ReparsePoint)){throw 'Inventarpfad ist verknüpft.'};$node=$node.Parent}
+ $files=@(Get-ChildItem -LiteralPath $dir -File -Filter 'Appx-*.json' -ErrorAction Stop)
+ if($files.Count -gt 1000){throw 'Zu viele Inventarsicherungen; bitte manuell prüfen.'}
+ foreach($f in $files){
+  if($f.Name -cnotmatch '^Appx-[0-9a-f]{32}\.json$' -or ($f.Attributes -band [IO.FileAttributes]::ReparsePoint) -or $f.Length -gt 1048576){continue}
+  try{$record=Get-Content -LiteralPath $f.FullName -Raw -Encoding UTF8 -ErrorAction Stop|ConvertFrom-Json -ErrorAction Stop}catch{continue}
+  if($record.Version -notin 1,2){continue}
+  foreach($name in @($record.Packages)+@($record.RestoreCandidates)){
+   if($name -is [string] -and $name.StartsWith($Id+'_',[StringComparison]::Ordinal) -and $name.EndsWith('__'+$expected,[StringComparison]::Ordinal) -and $name -cmatch '^[A-Za-z0-9.]+_[A-Za-z0-9.]+_[A-Za-z0-9]+_[A-Za-z0-9.~-]*_[a-z0-9]+$'){[string]$name}
+  }
+ }
+}
+function Get-TGFAppxLocalOriginalInventory {
+ param([string]$Id)
+ # Read-only metadata query. This never mutates other accounts.
+ @(Get-AppxPackage -AllUsers -Name $Id -PackageTypeFilter Main -ErrorAction Stop|Where-Object {$_.Name -ceq $Id})
+}
 function Get-TGFAppxRegistrationCandidate {
  param([string]$Id)
  if($Id -notin @(Get-TGFAppxChoices|ForEach-Object Id)){throw 'Paket ist nicht zugelassen.'}
- $found=@(Get-TGFAppxInventory |Where-Object {$_.Name -eq $Id -and -not $_.IsBundle -and -not $_.IsResourcePackage})
- if($found.Count -ne 1){throw 'Kein eindeutig installiertes Hauptpaket gefunden. Store-Seite verwenden.'}
+ $found=@(Get-TGFAppxInventory |Where-Object {$_.Name -ceq $Id -and -not $_.IsBundle -and -not $_.IsResourcePackage})
+ $origin='current'
+ if(!$found.Count){
+  $recorded=@(Get-TGFAppxRecordedPackages $Id|Sort-Object -Unique)
+  if(!$recorded.Count){throw 'Kein früher erfasstes lokales Originalpaket. Store-Seite verwenden.'}
+  $found=@(Get-TGFAppxLocalOriginalInventory $Id|Where-Object {$_.PackageFullName -cin $recorded -and -not $_.IsBundle -and -not $_.IsResourcePackage})
+  $origin='recorded'
+ }
+ if($found.Count -ne 1){throw 'Kein eindeutig erhaltenes Originalpaket gefunden. Store-Seite verwenden.'}
  $p=$found[0]
- if($p.PublisherId -cne (Get-TGFAppxExpectedPublisher $Id) -or $p.IsFramework -or $p.NonRemovable -or [string]$p.SignatureKind -notin @('Store','System') -or -not $p.PackageFullName){throw 'Paketidentität ist nicht ausreichend bestätigt.'}
+ if($p.PublisherId -cne (Get-TGFAppxExpectedPublisher $Id) -or $p.IsFramework -or $p.NonRemovable -or [string]$p.SignatureKind -cne 'Store' -or -not $p.PackageFullName){throw 'Paketidentität ist nicht ausreichend bestätigt.'}
  $manifest=Get-TGFAppxRegistrationPath $p
- return @{Id=$Id;Package=$p.PackageFullName;Manifest=$manifest}
+ return @{Id=$Id;Package=$p.PackageFullName;Manifest=$manifest;Origin=$origin}
 }
 function Invoke-TGFAppxRegistration {
  [CmdletBinding()]param([string]$Id,[switch]$Confirmed)

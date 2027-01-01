@@ -6,7 +6,7 @@ function Show-TGFCompanionTools {
  $en=$Language -ceq 'en';$core=Join-Path (Split-Path -Parent $PSScriptRoot) 'core'
  if(!(Get-Command Get-TGFCompanionDefinitions -ErrorAction SilentlyContinue)){. (Join-Path $core 'CompanionTools.ps1')}
  $xaml=@'
-<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="TGF 5.0.1 · Companion Tools" Width="830" Height="640" MinWidth="620" MinHeight="480" Background="#17151e" Foreground="#f6f2fa" FontFamily="Segoe UI" FontSize="14" WindowStartupLocation="CenterOwner">
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="TGF 5.0.2 · Companion Tools" Width="830" Height="640" MinWidth="620" MinHeight="480" Background="#17151e" Foreground="#f6f2fa" FontFamily="Segoe UI" FontSize="14" WindowStartupLocation="CenterOwner">
 <Grid Margin="22"><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
 <StackPanel><TextBlock x:Name="Title" FontSize="24" FontWeight="Bold"/><TextBlock x:Name="Intro" Foreground="#cec6da" TextWrapping="Wrap" Margin="0,6,0,14"/></StackPanel>
 <Grid Grid.Row="1"><Grid.ColumnDefinitions><ColumnDefinition Width="220"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
@@ -41,7 +41,7 @@ function Show-TGFCompanionTools {
  $u.Launch.Add_Click({
   if(!$state.Proof){return}
   $text=if($en){'Start this exact file? It can make its own system changes.'}else{'Diese konkrete Datei starten? Sie kann eigene Systemänderungen ausführen.'}
-  if([Windows.MessageBox]::Show($w,$text,'TGF 5.0.1','YesNo','Warning','No') -ne 'Yes'){return}
+  if([Windows.MessageBox]::Show($w,$text,'TGF 5.0.2','YesNo','Warning','No') -ne 'Yes'){return}
   try{Start-TGFCompanion $state.Proof;& $reset;$u.Status.Text=if($en){'Start requested.'}else{'Start angefordert.'}}catch{& $reset;$u.Status.Text=$_.Exception.Message}
  })
  $u.Source.Add_Click({

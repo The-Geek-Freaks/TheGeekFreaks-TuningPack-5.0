@@ -92,6 +92,40 @@ namespace TGF
             public Item[] Largest { get; internal set; }
             public Item[] Duplicates { get; internal set; }
             public FileType[] Types { get; internal set; }
+            public string Root { get; internal set; }
+            public Item[] MapFiles { get; internal set; }
+        }
+        public sealed class MapEntry
+        {
+            public string Name { get; internal set; }
+            public string Path { get; internal set; }
+            public long Bytes { get; internal set; }
+            public bool IsFolder { get; internal set; }
+            public string Size { get { return SizeText(Bytes); } }
+        }
+        public static MapEntry[] MapChildren(Report report, string directory, string extension)
+        {
+            if (report == null || report.MapFiles == null || String.IsNullOrEmpty(report.Root)) throw new ArgumentException("No scan report.");
+            string root = report.Root.TrimEnd('\\') + "\\";
+            string folder = Path.GetFullPath(directory).TrimEnd('\\') + "\\";
+            if (!folder.StartsWith(root, StringComparison.OrdinalIgnoreCase)) throw new ArgumentException("Folder outside scanned root.");
+            if (!String.IsNullOrEmpty(extension) && extension != "—" && (extension.Length > 255 || extension[0] != '.' || extension.IndexOfAny(new char[]{'\\','/',':'}) >= 0)) throw new ArgumentException("Invalid extension.");
+            var groups = new Dictionary<string, MapEntry>(StringComparer.OrdinalIgnoreCase);
+            foreach (Item item in report.MapFiles)
+            {
+                if (!item.FullName.StartsWith(folder, StringComparison.OrdinalIgnoreCase)) continue;
+                string ext = Path.GetExtension(item.FullName);
+                if (!String.IsNullOrEmpty(extension) && !String.Equals(extension == "—" ? "" : extension, ext, StringComparison.OrdinalIgnoreCase)) continue;
+                string relative = item.FullName.Substring(folder.Length);
+                int slash = relative.IndexOf('\\');
+                string name = slash < 0 ? relative : relative.Substring(0, slash);
+                if (name.Length == 0) continue;
+                string full = Path.Combine(directory, name);
+                MapEntry entry;
+                if (!groups.TryGetValue(full, out entry)) { entry = new MapEntry { Name=name, Path=full, IsFolder=slash>=0 }; groups.Add(full, entry); }
+                entry.Bytes = checked(entry.Bytes + item.Bytes);
+            }
+            return groups.Values.OrderByDescending(x => x.Bytes).ThenBy(x => x.Name, StringComparer.OrdinalIgnoreCase).ToArray();
         }
         public static string SizeText(long bytes)
         {
@@ -213,6 +247,8 @@ namespace TGF
                 }
             }
             report.Files = files.Count;
+            report.Root = selected;
+            report.MapFiles = files.ToArray();
             report.Largest = files.OrderByDescending(x => x.Bytes).ThenBy(x => x.FullName, StringComparer.OrdinalIgnoreCase).Take(200).ToArray();
             report.Types = files.GroupBy(x => Path.GetExtension(x.FullName).ToLowerInvariant())
                 .Select(g => new FileType { Extension = String.IsNullOrEmpty(g.Key) ? "—" : g.Key, Count = g.Count(), Bytes = g.Sum(f => f.Bytes) })

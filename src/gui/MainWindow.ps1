@@ -2,12 +2,12 @@
 
 <#
 .SYNOPSIS
-    TGF Tuning Pack 5.0.1 - WPF GUI
+    TGF Tuning Pack 5.0.2 - WPF GUI
 .DESCRIPTION
-    Modern WPF-based graphical user interface for TGF Tuning Pack 5.0.1
+    Modern WPF-based graphical user interface for TGF Tuning Pack 5.0.2
 .NOTES
     Author: TheGeekFreaks Team - Alex
-    Version: 5.0.1
+    Version: 5.0.2
 #>
 
 param(
@@ -178,7 +178,7 @@ function Show-ModeSelectionDialog {
     
     $strings = if ($Lang -eq "de") {
         @{
-            Title = "TheGeekFreaks Tuning Pack 5.0.1"
+            Title = "TheGeekFreaks Tuning Pack 5.0.2"
             Welcome = "Willkommen!"
             Question = "Wie möchtest du starten?"
             BeginnerTitle = "Einsteiger-Modus"
@@ -192,7 +192,7 @@ function Show-ModeSelectionDialog {
         }
     } else {
         @{
-            Title = "TheGeekFreaks Tuning Pack 5.0.1"
+            Title = "TheGeekFreaks Tuning Pack 5.0.2"
             Welcome = "Welcome!"
             Question = "How would you like to start?"
             BeginnerTitle = "Beginner Mode"
@@ -476,7 +476,7 @@ function Show-SetupWizardGUI {
                 </LinearGradientBrush>
             </Border.Background>
             <StackPanel>
-                <TextBlock Text="🥋 TGF TUNING PACK 5.0.1" Foreground="White" FontSize="24" FontWeight="Bold"/>
+                <TextBlock Text="🥋 TGF TUNING PACK 5.0.2" Foreground="White" FontSize="24" FontWeight="Bold"/>
                 <TextBlock Text="$modeQuestion" Foreground="#e0e0e0" FontSize="14" Margin="0,8,0,0"/>
             </StackPanel>
         </Border>
@@ -864,7 +864,7 @@ function Confirm-TGFNoRestore {
     }else{
         'Windows konnte keinen neuen Wiederherstellungspunkt bestätigen. Die geprüfte Auswahl nur mit den Einzelsicherungen anwenden?'
     }
-    return [Windows.MessageBox]::Show(($question+[Environment]::NewLine+[Environment]::NewLine+$Message),'TGF 5.0.1','YesNo','Warning','No') -eq 'Yes'
+    return [Windows.MessageBox]::Show(($question+[Environment]::NewLine+[Environment]::NewLine+$Message),'TGF 5.0.2','YesNo','Warning','No') -eq 'Yes'
 }
 
 function Start-TGFGui {
@@ -1894,65 +1894,19 @@ function Start-TGFGui {
         })
     })
     
-    # App Update Check button
-    $updateState=@{Worker=$null;Handle=$null;Mode='';Info=$null;Canceled=$false}
-    $updateTimer=[Windows.Threading.DispatcherTimer]::new();$updateTimer.Interval=[TimeSpan]::FromMilliseconds(150)
-    $updateCore=Join-Path $script:ModuleRoot 'core\UpdateManager.ps1'
-    $updateStart={param($mode,$info,$directory)
-        $updateState.Mode=$mode;$updateState.Canceled=$false
-        $updateState.Worker=[PowerShell]::Create()
-        $null=$updateState.Worker.AddScript({
-            param($core,$mode,$info,$directory)
-            . $core
-            if ($mode -eq 'check') {return Get-TGFUpdateInfo}
-            return Start-TGFUpdate -UpdateInfo $info -Directory $directory -Confirmed
-        }).AddArgument($updateCore).AddArgument($mode).AddArgument($info).AddArgument($directory)
-        $updateState.Handle=$updateState.Worker.BeginInvoke();$updateTimer.Start()
-        $controls['StatusText'].Text=if($script:CurrentLang -eq 'en'){'Working… Click update again to cancel.'}else{'Vorgang läuft … Zum Abbrechen Update erneut anklicken.'}
-    }
-    $updateTimer.Add_Tick({
-        if(!$updateState.Worker -or !$updateState.Handle.IsCompleted){return}
-        $updateTimer.Stop();$mode=$updateState.Mode;$canceled=$updateState.Canceled
-        try {
-            $out=@($updateState.Worker.EndInvoke($updateState.Handle));if($updateState.Worker.HadErrors){throw $updateState.Worker.Streams.Error[0]};$r=$out[-1]
-            if($canceled){$controls['StatusText'].Text=if($script:CurrentLang -eq 'en'){'Canceled.'}else{'Abgebrochen.'};return}
-            if(!$r -or !$r.Success){throw $r.Error}
-            if($mode -eq 'download'){
-                $en=$script:CurrentLang -eq 'en'
-                $controls['StatusText'].Text=if($en){'Verified new copy in '+$r.Path}else{'Neue Kopie geprüft in '+$r.Path}
-                $prompt=if($en){"The verified copy is ready. This window and your original copy remain unchanged. Open the new folder?"}else{"Die geprüfte Kopie ist bereit. Dieses Fenster und der bisherige Ordner bleiben erhalten. Neuen Ordner öffnen?"}
-                if([Windows.MessageBox]::Show($Window,($prompt+[Environment]::NewLine+$r.Executable),'TGF 5.0.1','YesNo','Question','No') -eq 'Yes'){
-                    Start-Process -FilePath "$env:WINDIR\explorer.exe" -ArgumentList ('"'+$r.Path+'"') -WindowStyle Normal
-                }
-                return
-            }
-            $en=$script:CurrentLang -eq 'en'
-            $state=switch($r.Status){'same' {if($en){'The Windows source matches this release.'}else{'Der Windows-Quellstand entspricht diesem Release.'}} 'different' {if($en){'The Windows source differs; the newer build is unknown.'}else{'Der Windows-Quellstand ist unterschiedlich; welcher Build neuer ist, ist unbekannt.'}} default {if($en){'Local build identity is unavailable.'}else{'Die lokale Build-Kennung fehlt.'}}}
-            $question=$state+"`n`n"+$(if($en){'Download, verify and unpack this ZIP in a new folder? Nothing will run automatically.'}else{'Release-ZIP herunterladen, prüfen und in einem neuen Ordner entpacken? Es wird nichts automatisch gestartet.'})
-            if([Windows.MessageBox]::Show($Window,$question,'TGF 5.0.1','YesNo','Question','No') -eq 'Yes'){
-                Add-Type -AssemblyName System.Windows.Forms
-                $dialog=[Windows.Forms.FolderBrowserDialog]::new()
-                try {
-                    $dialog.Description=if($en){'Choose a parent folder for a new copy of 5.0.1'}else{'Zielordner für eine neue Kopie von 5.0.1 wählen'}
-                    if($dialog.ShowDialog() -eq 'OK'){$updateState.Info=$r;$updateState.NextDirectory=$dialog.SelectedPath}else{$controls['StatusText'].Text=if($en){'Canceled.'}else{'Abgebrochen.'}}
-                } finally { $dialog.Dispose() }
-            }else{$controls['StatusText'].Text=$state}
-        }catch{$controls['StatusText'].Text=if($canceled){if($script:CurrentLang -eq 'en'){'Canceled.'}else{'Abgebrochen.'}}elseif($script:CurrentLang -eq 'en'){'Update failed: '+$_.Exception.Message}else{'Update fehlgeschlagen: '+$_.Exception.Message}}
-        finally{$updateState.Worker.Dispose();$updateState.Worker=$null;$updateState.Handle=$null}
-        if($updateState.NextDirectory){$directory=$updateState.NextDirectory;$updateState.NextDirectory=$null;& $updateStart 'download' $updateState.Info $directory}
-    })
-    $Window.Add_Closed({
-        $updateTimer.Stop()
-        if ($updateState.Worker) {
-            $updateState.Canceled=$true
-            try { $null=$updateState.Worker.BeginStop($null,$null) } catch { Write-Verbose $_ }
-            $updateState.Worker.Dispose()
-            $updateState.Worker=$null
-        }
-    })
+    # Close the classic view before handing control to the launcher's update dialog.
+    $script:TGFRequestAppUpdate=$false
     $controls['BtnCheckAppUpdate'].Add_Click({
-        if($updateState.Worker){$updateState.Canceled=$true;try{$null=$updateState.Worker.BeginStop($null,$null)}catch{};return}
-        try{& $updateStart 'check' $null ''}catch{$controls['StatusText'].Text=$_.Exception.Message}
+        $en=$script:CurrentLang -eq 'en'
+        if($script:SmartOptTimer.IsEnabled -or ($script:BenchSyncHash -and !$script:BenchSyncHash.Done)){
+            $controls['StatusText'].Text=if($en){'Finish the running task before updating.'}else{'Bitte vor dem Update die laufende Aufgabe abschließen.'}
+            return
+        }
+        $prompt=if($en){'Close the classic view and check for a new version in the main window?'}else{'Klassische Ansicht schließen und im Hauptfenster nach einer neuen Version suchen?'}
+        if([Windows.MessageBox]::Show($Window,$prompt,'TGF Tuning Pack',[Windows.MessageBoxButton]::YesNo,[Windows.MessageBoxImage]::Question) -ne 'Yes'){return}
+        $script:TGFRequestAppUpdate=$true
+        $Window.Close()
+        if($Window.IsVisible){$script:TGFRequestAppUpdate=$false}
     })
 
     # Helper function to apply profile with skipped tweaks notification
@@ -2715,7 +2669,7 @@ function Start-TGFGui {
         }
         $result = [System.Windows.MessageBox]::Show($restartMsg, "Theme", "YesNo", "Question")
         if ($result -eq "Yes") {
-            if($script:SmartOptTimer.IsEnabled -or $updateState.Worker -or ($script:BenchSyncHash -and !$script:BenchSyncHash.Done)){
+            if($script:SmartOptTimer.IsEnabled -or ($script:BenchSyncHash -and !$script:BenchSyncHash.Done)){
                 $controls['StatusText'].Text=if($script:CurrentLang -eq 'en'){'Finish pending operations before restarting.'}else{'Laufende Vorgänge vor dem Neustart abschließen.'}
                 return
             }
@@ -2732,11 +2686,11 @@ function Start-TGFGui {
         $controls['HelpBtn'].Add_Click({
             $isDE = $script:Settings.language -eq "de"
             
-            $helpTitle = if ($isDE) { "❓ TGF Tuning Pack 5.0.1 - Hilfe" } else { "❓ TGF Tuning Pack 5.0.1 - Help" }
+            $helpTitle = if ($isDE) { "❓ TGF Tuning Pack 5.0.2 - Hilfe" } else { "❓ TGF Tuning Pack 5.0.2 - Help" }
             $helpContent = if ($isDE) {
 @"
 ═══════════════════════════════════════════════════════════════
-  TGF TUNING PACK 5.0.1 - FUNKTIONSÜBERSICHT
+  TGF TUNING PACK 5.0.2 - FUNKTIONSÜBERSICHT
 ═══════════════════════════════════════════════════════════════
 
 📊 DASHBOARD
@@ -2802,7 +2756,7 @@ function Start-TGFGui {
             } else {
 @"
 ═══════════════════════════════════════════════════════════════
-  TGF TUNING PACK 5.0.1 - FUNCTION OVERVIEW
+  TGF TUNING PACK 5.0.2 - FUNCTION OVERVIEW
 ═══════════════════════════════════════════════════════════════
 
 📊 DASHBOARD
@@ -3398,7 +3352,7 @@ function Start-TGFGui {
         $docPath = Join-Path $script:ModuleRoot "docs\PLUGIN_GUIDE.md"
         
         $docContent = @'
-# [+] TGF TUNING PACK 5.0.1 - PLUGIN DEVELOPER GUIDE
+# [+] TGF TUNING PACK 5.0.2 - PLUGIN DEVELOPER GUIDE
 ## 🇬🇧 ENGLISH | 🇩🇪 DEUTSCH
 
 ---
@@ -3732,7 +3686,7 @@ Das Manifest sagt TGF5 alles über dein Plugin:
 
 ---
 
-*© 2026 TheGeekFreaks - TGF Tuning Pack 5.0.1*
+*© 2026 TheGeekFreaks - TGF Tuning Pack 5.0.2*
 '@
         
         # Save and open
@@ -4063,7 +4017,7 @@ Das Manifest sagt TGF5 alles über dein Plugin:
                     RAM = [math]::Round((Get-CimInstance Win32_ComputerSystem).TotalPhysicalMemory / 1GB, 1)
                     CPU = (Get-CimInstance Win32_Processor).Name
                     GPU = (Get-CimInstance Win32_VideoController | Select-Object -First 1).Name
-                    TGFVersion = "5.0.1"
+                    TGFVersion = "5.0.2"
                     PowerShell = $PSVersionTable.PSVersion.ToString()
                     Admin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
                 }
@@ -4572,7 +4526,7 @@ Das Manifest sagt TGF5 alles über dein Plugin:
             if(-not (Get-Command Compare-TGFBenchmarks -ErrorAction SilentlyContinue)){. (Join-Path $script:ModuleRoot 'core\BenchmarkEngine.ps1')}
             $comparison=Compare-TGFBenchmarks
             if(-not $comparison.Success){throw $comparison.Message}
-            $shareText="TGF 5.0.1 benchmark · $($comparison.Before.TotalScore) → $($comparison.After.TotalScore) · $($comparison.PercentChange.Total)%"
+            $shareText="TGF 5.0.2 benchmark · $($comparison.Before.TotalScore) → $($comparison.After.TotalScore) · $($comparison.PercentChange.Total)%"
             Set-Clipboard -Value $shareText
             $controls['StatusText'].Text=if($script:CurrentLang -eq 'en'){'Comparison copied. No hardware details included.'}else{'Vergleich kopiert. Keine Hardwaredaten enthalten.'}
         }catch{$controls['StatusText'].Text=$_.Exception.Message}

@@ -6,7 +6,7 @@ $root=Join-Path $PSScriptRoot '..\src'
 Add-Type -Path (Join-Path $root 'core\DnsProbe.cs')
 function Assert-True($ok,$message){if(-not $ok){throw $message}}
 $endpoints=@(Get-TGFDohEndpoints)
-Assert-True ($endpoints.Count -eq 6 -and @($endpoints|Where-Object {$_.Uri -notmatch '^https://(?:[^/?]+/dns-query|freedns\.controld\.com/p0)$'}).Count -eq 0) 'Invalid fixed DoH endpoints'
+Assert-True ($endpoints.Count -eq 17 -and @($endpoints.Id|Sort-Object -Unique).Count -eq 17 -and @($endpoints.Uri|Sort-Object -Unique).Count -eq 17 -and @($endpoints|Where-Object {$_.Uri -notmatch '^https://(?:[^/?]+/dns-query|freedns\.controld\.com/p0)$'}).Count -eq 0) 'Invalid fixed DoH endpoints'
 $settings=New-TGFDohRequest $endpoints[0].Uri
 try{Assert-True (!$settings.KeepAlive -and !$settings.AllowAutoRedirect) 'DoH must compare fresh connections without redirects'}finally{$settings.Abort()}
 $packet=New-TGFDohPacket -Domain 'example.com'
@@ -116,11 +116,17 @@ $native=Get-Content (Join-Path $root 'core\DnsHttpsNative.cs') -Raw -Encoding UT
 Assert-True ($native -match 'EnableHttpProtocol=133' -and $native -match 'HttpProtocolUsed=134' -and $native -match 'DisableCookiesRedirectsAuthentication=7' -and $native -match 'AutoLogonHigh=2' -and $native -match 'SemaphoreSlim' -and $native -notmatch 'Process\.Start|SECURITY_FLAG_IGNORE|DisableCertificate') 'Native HTTP/2 or security invariants missing'
 function Invoke-TGFDohQuery {param($Endpoint,$Domain,$TimeoutMs,$Sync) [pscustomobject]@{Domain=$Domain;Status=if($Endpoint.Id -eq 'Quad9' -and $Domain -eq 'example.net'){'Timeout'}else{'OK'};Ms=if($Endpoint.Id -eq 'Cloudflare'){8.0}else{15.0}}}
 $sync=@{};$result=Start-TGFDohBenchmark -Sync $sync
-Assert-True ($result.Schema -eq 'tgf-doh-v1' -and $result.Requests -eq 30 -and $result.Answered -eq 29 -and $sync.Done -eq 30) 'DoH loop or progress failed'
+Assert-True ($result.Schema -eq 'tgf-doh-v1' -and $result.Requests -eq 85 -and $result.Answered -eq 84 -and $sync.Done -eq 85) 'DoH loop or progress failed'
 Assert-True (($result.Results|Where-Object Server -eq 'Quad9').Eligible -eq $false) 'Incomplete DoH provider was considered eligible'
 Assert-True ($result.Summary -match 'Cloudflare' -and $result.Note -match 'nicht mit UDP-Ranking vergleichbar') 'DoH result not separated'
 $cancelled=$false;try{Start-TGFDohBenchmark -Sync @{CancelRequested=$true}}catch [OperationCanceledException]{$cancelled=$true}
 Assert-True $cancelled 'DoH loop did not cancel'
+$pick=Start-TGFDohBenchmark -Sync @{} -EndpointIds @('FFMUC','DnsForge')
+Assert-True ($pick.Requests -eq 10 -and $pick.Results.Count -eq 2) 'Selected providers ignored'
+foreach($bad in @(@('DnsForge','DnsForge'),@('FFMUC','unexpected'))){
+ $denied=$false;try{$null=Start-TGFDohBenchmark -Sync @{} -EndpointIds $bad}catch{$denied=$true}
+ Assert-True $denied 'Unexpected DoH selection accepted'
+}
 $source=Get-Content (Join-Path $root 'core\DnsHttps.ps1') -Raw -Encoding UTF8
 Assert-True ($source -match '\$request\.AllowAutoRedirect=\$false' -and $source -notmatch 'ServerCertificateValidationCallback|CertificatePolicy|Set-DnsClientServerAddress|Save-TGFDnsRankingCandidate') 'TLS, redirect or ranking boundary missing'
 $gui=Get-Content (Join-Path $root 'gui\DnsBenchmarkView.ps1') -Raw -Encoding UTF8
@@ -129,5 +135,6 @@ Assert-True ($parseErrors.Count -eq 0) 'DNS GUI script does not parse'
 $markup=[regex]::Match($gui,"(?s)\`$markup=@'\s*(.*?)\s*'@")
 Assert-True $markup.Success 'DNS WPF markup not found'
 [xml]$xml=$markup.Groups[1].Value
-Assert-True ($xml.OuterXml -match 'x:Name="DoH"' -and $gui -match "`\$state.Mode -eq 'DoH'" -and $gui -match 'Start-TGFDohBenchmark') 'DoH GUI control or separate dispatch missing'
+Assert-True ($xml.OuterXml -match 'x:Name="DoH"' -and $xml.OuterXml -match 'x:Name="DoT"' -and $gui.Contains("$"+"state.Mode -in 'DoH','DoT'") -and $gui.Contains('Start-TGFDohBenchmark -Sync $sync -EndpointIds $ids') -and $gui.Contains('Start-TGFDotBenchmark -Sync $sync -EndpointIds $ids')) 'Encrypted DNS picker or separate dispatch missing'
+
 'PASS isolated DoH packet, HTTPS validation, cancellation, provider loop and ranking boundary'

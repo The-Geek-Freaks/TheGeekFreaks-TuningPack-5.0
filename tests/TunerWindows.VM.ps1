@@ -103,7 +103,7 @@ foreach($toolId in 'Configurator','Power','Experiment','Startup','FileSurvey'){
                     $watch.Phase=1;return
                 }
                 if($screen.FindName('Cancel').IsEnabled){return}
-                if($screen.FindName('Largest').Items.Count -ne 38 -or !$screen.FindName('Save').IsEnabled){throw "Wrong file total $status"}
+                if($screen.FindName('Largest').Items.Count -ne 42 -or !$screen.FindName('Save').IsEnabled){throw "Wrong file total $status"}
              }
             }
             $watch.Done=$true
