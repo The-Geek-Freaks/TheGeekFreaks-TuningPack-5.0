@@ -19,6 +19,7 @@ import tempfile
 import time
 import urllib.parse
 import urllib.request
+import urllib.error
 
 ROOT = Path(__file__).resolve().parents[1]
 FIXTURES = ROOT / "vm" / "testdata"
@@ -72,8 +73,11 @@ def session(binary, env):
             req = urllib.request.Request(address + 'api/' + op, data=json.dumps(payload).encode(),
                  headers={'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json',
                           'Origin': address.rstrip('/')})
-            with urllib.request.urlopen(req, timeout=70) as stream:
-                return json.load(stream)
+            try:
+                with urllib.request.urlopen(req, timeout=70) as stream:
+                    return json.load(stream)
+            except urllib.error.HTTPError as error:
+                raise RuntimeError(f"{op}: HTTP {error.code} {error.read(120)!r}") from None
 
         yield post
         assert post("exit")
@@ -124,9 +128,10 @@ def desktop_check(archive):
         env = dict(os.environ, REHEARSAL_PID=str(pidfile))
         if sys.platform == "linux":
             for key in ["XDG_CONFIG_HOME", "XDG_CACHE_HOME", "XDG_RUNTIME_DIR"]:
-                tempdir = root / key
-                tempdir.mkdir(mode=0o700)
-                env[key] = str(tempdir)
+                # dconf-service is activated by D-Bus. Both processes must see
+                # the same isolated directories for a real write and readback.
+                tempdir = Path(env[key])
+                assert tempdir.parent == Path(env["TGF_UPGRADE_ROOT"]) and tempdir.is_dir()
             env.update(GSETTINGS_BACKEND="dconf", XDG_CURRENT_DESKTOP="GNOME")
             config = Path(env["XDG_CONFIG_HOME"]) / "TGF5"
         else:

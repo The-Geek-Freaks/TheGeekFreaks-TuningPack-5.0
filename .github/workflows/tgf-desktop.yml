@@ -94,9 +94,14 @@ jobs:
           archive=("$RUNNER_TEMP"/tgf-desktop/*)
           TGF_TEST_PACKAGE="${archive[0]}" TGF_TEST_OS="$(go env GOOS)" TGF_TEST_ARCH="$(go env GOARCH)" TGF_TEST_SOURCE="$GITHUB_SHA" go test -count=1 -v -run '^TestVerifiedPackage$' ./update
           if [[ "$(go env GOOS)" == linux ]]; then
-            dbus-run-session -- xvfb-run -a python3 -B vm/rehearse.py "${archive[0]}"
+            export TGF_UPGRADE_ROOT="$(mktemp -d)"
+            export XDG_CONFIG_HOME="$TGF_UPGRADE_ROOT/config" XDG_RUNTIME_DIR="$TGF_UPGRADE_ROOT/runtime" XDG_CACHE_HOME="$TGF_UPGRADE_ROOT/cache"
+            mkdir -m 700 "$XDG_CONFIG_HOME" "$XDG_CACHE_HOME" "$XDG_RUNTIME_DIR"
+            export GSETTINGS_BACKEND=dconf XDG_CURRENT_DESKTOP=GNOME
+            unset GSETTINGS_SCHEMA_DIR
+            dbus-run-session -- xvfb-run -a python3 -IB vm/rehearse.py "${archive[0]}"
           else
-            python3 -B vm/rehearse.py "${archive[0]}"
+            python3 -IB vm/rehearse.py "${archive[0]}"
           fi
       - uses: actions/upload-artifact@v7
         with:
