@@ -27,9 +27,11 @@ with tempfile.TemporaryDirectory() as work:
     check = [binary, "-window-check"]
     if sys.platform == "linux":
         check = ["dbus-run-session", "--", "xvfb-run", "-a", *check]
-    verified = subprocess.run(check, text=True, stdout=subprocess.PIPE, timeout=100, check=True)
     expected = "WKWebView" if sys.platform == "darwin" else "WebKitGTK"
-    assert f"TGF_WINDOW_OK {expected}" in verified.stdout, "Window did not connect to local system data"
+    with tempfile.TemporaryFile(mode="w+t", dir=work) as window_log:
+        subprocess.run(check, stdout=window_log, timeout=100, check=True)
+        window_log.seek(0)
+        assert f"TGF_WINDOW_OK {expected}" in window_log.read().splitlines(), "Window did not connect to local system data"
     print("Native window and authenticated UI verified", expected)
     proc = subprocess.Popen([binary, "-no-browser"], stdout=subprocess.PIPE, text=True)
     try:

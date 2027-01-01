@@ -12,6 +12,18 @@
 @end
 
 @implementation TGFWindow
+- (void)finish:(int)code {
+    self.result = code;
+    if (self.checking) {
+        // A WebKit delegate is not an AppKit event. stop: alone can wait for
+        // another user event forever on a non-interactive runner.
+        fflush(stdout);
+        exit(code);
+    }
+    [NSApp stop:nil];
+    [NSApp postEvent:[NSEvent otherEventWithType:NSEventTypeApplicationDefined location:NSZeroPoint
+        modifierFlags:0 timestamp:0 windowNumber:0 context:nil subtype:0 data1:0 data2:0] atStart:NO];
+}
 - (BOOL)local:(NSURL *)url {
     return [url.scheme isEqualToString:@"http"] && [url.host isEqualToString:@"127.0.0.1"] &&
         [url.port isEqual:self.start.port] && [url.path isEqualToString:@"/"] &&
@@ -23,8 +35,14 @@
     handler(allowed ? WKNavigationActionPolicyAllow : WKNavigationActionPolicyCancel);
 }
 - (void)webViewWebContentProcessDidTerminate:(WKWebView *)webView {
-    self.result = 2;
-    [NSApp stop:nil];
+    [self finish:2];
+}
+- (void)webView:(WKWebView *)webView didFailProvisionalNavigation:(WKNavigation *)navigation withError:(NSError *)error {
+    fprintf(stderr, "TGF local view navigation failed (%ld).\n", (long)error.code);
+    if (self.checking) [self finish:6];
+}
+- (void)webView:(WKWebView *)webView didFinishNavigation:(WKNavigation *)navigation {
+    if (self.checking) fputs("TGF: local document loaded.\n", stderr);
 }
 - (void)webView:(WKWebView *)webView runOpenPanelWithParameters:(WKOpenPanelParameters *)parameters
         initiatedByFrame:(WKFrameInfo *)frame completionHandler:(void (^)(NSArray<NSURL *> *))completion {
@@ -44,7 +62,7 @@
         self.result = 0;
         if (self.checking) {
             puts("TGF_WINDOW_OK WKWebView");
-            [NSApp stop:nil];
+            [self finish:0];
         }
         return;
     }
@@ -66,6 +84,7 @@
     }];
 }
 - (void)applicationDidFinishLaunching:(NSNotification *)notification {
+    if (self.checking) fputs("TGF: Cocoa started.\n", stderr);
     WKWebViewConfiguration *config = [WKWebViewConfiguration new];
     config.websiteDataStore = [WKWebsiteDataStore nonPersistentDataStore];
     [config.userContentController addScriptMessageHandler:self name:@"tgfReady"];
@@ -85,7 +104,7 @@
     [self.view loadRequest:[NSURLRequest requestWithURL:self.start]];
     if (self.checking) {
         dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 80*NSEC_PER_SEC), dispatch_get_main_queue(), ^{
-            if (!self.ready) { fputs("TGF: the local view did not initialize.\n", stderr); [NSApp stop:nil]; }
+            if (!self.ready) { fputs("TGF: the local view did not initialize.\n", stderr); [self finish:7]; }
         });
     }
 }
