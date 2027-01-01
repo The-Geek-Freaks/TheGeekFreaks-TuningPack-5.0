@@ -1,26 +1,21 @@
 # Code signing policy
 
-Das TGF Tuning Pack 5.0 besitzt bisher kein öffentlich vertrauenswürdiges SignPath-Zertifikat. Ein lokal signierter Testbuild ist an „TGF Tuning Pack 5.0 Local Test Signing“ erkennbar. Ein bestätigter Zeitstempel allein belegt keine Herausgeberidentität. Installiere für ein Testpaket kein zusätzliches Stammzertifikat auf deinem PC.
+Die Windows-Ausgabe **5.0.1** ist unsigniert. Die Mac-App wird beim Packen lokal signiert und hat keine Apple-Notarisierung. GitHub-Herkunftsnachweise verbinden eine Datei mit einem Build und dem zugehörigen Quellstand. Sie ersetzen keine Herausgebersignatur.
 
 ## Downloads prüfen
 
-Für alle sechs [Downloads von v5.0](https://github.com/The-Geek-Freaks/TheGeekFreaks-TuningPack-5.0/releases/tag/v5.0) kannst du vor dem Öffnen die GitHub Artifact Attestation prüfen. Wechsle im Terminal in den Downloadordner und ersetze bei Bedarf den Dateinamen durch den der ZIP- oder TAR.GZ-Datei. Verwende die aktuelle [GitHub CLI](https://cli.github.com/) und melde dich bei Bedarf mit `gh auth login` an.
+Wähle die Datei aus dem [Release v5.0.1](https://github.com/The-Geek-Freaks/TheGeekFreaks-TuningPack-5.0/releases/tag/v5.0.1). Vergleiche ihren SHA-256-Wert mit der Tabelle im Release. Für die zusätzliche Herkunftsprüfung mit der [GitHub CLI](https://cli.github.com/) gibt es je nach Plattform zwei Befehle. Ersetze den Dateinamen durch den tatsächlichen Download und prüfe das Archiv vor dem Entpacken.
 
 ```sh
-gh attestation verify TGF-Tuning-Pack-5.0.exe --repo The-Geek-Freaks/TheGeekFreaks-TuningPack-5.0 --signer-workflow The-Geek-Freaks/TheGeekFreaks-TuningPack-5.0/.github/workflows/tgf-v5-release.yml --source-ref refs/heads/main
+gh attestation verify TGF-Tuning-Pack-5.0.1.exe --repo The-Geek-Freaks/TheGeekFreaks-TuningPack-5.0 --signer-workflow The-Geek-Freaks/TheGeekFreaks-TuningPack-5.0/.github/workflows/tgf-build.yml --source-ref refs/heads/main
+gh attestation verify TGF-Tuning-Pack-5.0.1-macOS-arm64.zip --repo The-Geek-Freaks/TheGeekFreaks-TuningPack-5.0 --signer-workflow The-Geek-Freaks/TheGeekFreaks-TuningPack-5.0/.github/workflows/tgf-desktop.yml --source-ref refs/heads/main
 ```
 
-Der [Release-Workflow](https://github.com/The-Geek-Freaks/TheGeekFreaks-TuningPack-5.0/actions/workflows/tgf-v5-release.yml) stellt die Dateien aus den ursprünglichen GitHub-Actions-Archiven zusammen. Er prüft für jede Datei den [festgehaltenen SHA-256-Wert](../.github/assemble-v5.py) und vergleicht sie bytegenau mit dem öffentlichen Download. Der Nachweis nennt den Commit dieses nachträglichen Abgleichs. Die ursprünglichen Builds stammen aus [Windows · b4bc323](https://github.com/The-Geek-Freaks/TheGeekFreaks-TuningPack-5.0/actions/runs/52948476459) und [Linux und macOS · ffe5393](https://github.com/The-Geek-Freaks/TheGeekFreaks-TuningPack-5.0/actions/runs/52790347441).
-
-Für die Prüfung des Nachweises brauchst du die zeitlich befristeten Build-Archive nicht.
-
-Bei weiteren Builds erstellen [Windows](https://github.com/The-Geek-Freaks/TheGeekFreaks-TuningPack-5.0/actions/workflows/tgf-build.yml) und [Linux/macOS](https://github.com/The-Geek-Freaks/TheGeekFreaks-TuningPack-5.0/actions/workflows/tgf-desktop.yml) nach den Tests eigene Nachweise. Für diese Dateien verwende im Befehl den jeweiligen Workflow. Die Prüfung bestätigt die Herkunft der Datei. Sie ersetzt weder Windows Authenticode noch die Apple-Notarisierung.
+Der erste Befehl gilt für die Windows-EXE und die Windows-ZIP. Der zweite gilt für die Linux- und macOS-Archive. Mit `--source-digest` und dem vollständigen Commit aus dem Release kannst du zusätzlich den exakten Quellstand festlegen. Beim [früheren Release v5.0](https://github.com/The-Geek-Freaks/TheGeekFreaks-TuningPack-5.0/releases/tag/v5.0) wurden die sechs Dateien nachträglich über den historischen Workflow `tgf-v5-release.yml` geprüft.
 
 ## Verify a download
 
-Run the command above in the download directory with the [GitHub CLI](https://cli.github.com/). Substitute the exact name of the downloaded EXE, ZIP or TAR.GZ file. Verify the archive before extracting it. The [v5.0 workflow](https://github.com/The-Geek-Freaks/TheGeekFreaks-TuningPack-5.0/actions/workflows/tgf-v5-release.yml) assembles the six files from the original build archives and checks each against its fixed SHA-256 and the public download. Its attestation identifies that later workflow run. The original builds are [Windows](https://github.com/The-Geek-Freaks/TheGeekFreaks-TuningPack-5.0/actions/runs/52948476459) and [Linux and macOS](https://github.com/The-Geek-Freaks/TheGeekFreaks-TuningPack-5.0/actions/runs/52790347441).
-
-You can still verify the attestation after the build archives expire. For later build outputs, replace `tgf-v5-release.yml` with `tgf-build.yml` for Windows or `tgf-desktop.yml` for Linux and macOS. Attestations verify provenance. They do not provide Windows Authenticode signatures or Apple notarization.
+Download an asset from [release v5.0.1](https://github.com/The-Geek-Freaks/TheGeekFreaks-TuningPack-5.0/releases/tag/v5.0.1) and compare its SHA-256 checksum with the release table. Run the first command above for Windows or the second for Linux and macOS, using the exact filename you downloaded. Add `--source-digest` followed by the full release commit to pin the source. GitHub build attestations confirm provenance. Windows executables are unsigned and the macOS app has no Apple notarization.
 
 ## Herkunft der Dateien
 

@@ -10,23 +10,12 @@ function Test-TGFGuideEnglish {
 }
 function Get-TGFGuideProfileText {
  param([string]$Id,[ValidateSet('Name','Goal','Description')][string]$Field)
- $values=@{
-  EasyEveryday=@('Einfacher Alltag','Ich möchte weniger Tipps und klarere Dateinamen.','Weniger Windows-Tipps und sichtbare Dateiendungen.')
-  EasyGaming=@('Gaming mit Sprachchat','Ich nutze Discord oder Teams beim Spielen.','Spielmodus und gleichbleibende Lautstärke bei Anrufen. Die Aufnahme bleibt verfügbar.')
-  EasyClips=@('Aufnehmen und streamen','Ich möchte während einer Aufnahme weniger Störungen.','Weniger Hinweistöne und Tipps. Die Aufnahmefunktion bleibt unverändert.')
-  EasyCalls=@('Videokonferenzen','Ich möchte beim Telefonieren den Rest weiter hören.','Die Lautstärke anderer Programme bleibt bei Anrufen erhalten. Hinweistöne sind aus.')
-  EasyFiles=@('Dateien sicher sortieren','Ich ziehe und kopiere oft Dateien und Ordner.','Dateitypen und Namenskonflikte werden sichtbar. Dateien lassen sich mit Häkchen auswählen.')
-  EasyClicks=@('Weniger Fehlklicks','Ich verschiebe manchmal aus Versehen Dateien.','Ein größerer Ziehabstand und Auswahlkästchen erleichtern das Markieren.')
-  EasyPresent=@('Bildschirm teilen','Ich teile meinen Bildschirm bei der Arbeit.','Weniger Spuren zuletzt geöffneter Dateien und weniger Hinweistöne. Kein vollständiger Sichtschutz.')
-  EasyLaptop=@('Ruhiger Laptop','Ich möchte weniger Bewegung auf dem Bildschirm.','Reduziert Transparenz und Animationen. Akkulaufzeit und Energieplan bleiben ungeprüft.')
-  EasyDesk=@('Mehrere Desktops','Ich trenne Arbeit und Privates mit virtuellen Desktops.','Taskleiste und Fensterwechsel zeigen die Fenster des aktuellen Desktops.')
-  EasyPrivacy=@('Weniger Empfehlungen','Ich möchte weniger Werbung und Vorschläge.','Reduziert personalisierte Empfehlungen, Startvorschläge und App-Hinweise.')
-  EasyResume=@('Arbeit fortsetzen','Ich öffne oft dieselben Ordner nach der Anmeldung.','Explorer-Fenster nach der Anmeldung wieder öffnen und den vollständigen Pfad zeigen.')
-  EasyMultiDisplay=@('Zwei Bildschirme','Ich nutze einen zweiten Monitor.','Auf jedem Monitor eine Taskleiste mit den dort geöffneten Fenstern.')
- }
- if(-not $values.ContainsKey($Id)){throw 'Ungültiges Einsteigerziel.'}
- $index=switch($Field){'Name'{0} 'Goal'{1} 'Description'{2}}
- return Get-TGFGuideLanguageText $values[$Id][$index]
+ if($Id -cnotmatch '^Easy[A-Za-z]{2,40}$'){throw 'Ungültiges Einsteigerziel.'}
+ $src=Split-Path -Parent $PSScriptRoot
+ $p=Get-Content -LiteralPath (Join-Path $src "profiles\$Id.json") -Raw -Encoding UTF8 -ErrorAction Stop|ConvertFrom-Json -ErrorAction Stop
+ if($p.id -cne $Id -or $p.guided -ne $true){throw 'Ungültiges Einsteigerziel.'}
+ $text=switch($Field){'Name'{$p.nameDE} 'Goal'{$p.goalDE} 'Description'{$p.descriptionDE}}
+ return Get-TGFGuideLanguageText $text
 }
 function Get-TGFGuideActionText {
  param([string]$Id,[ValidateSet('title','hint')][string]$Field,[string]$Fallback)
@@ -63,12 +52,16 @@ function Get-TGFGuideQuestions {
   [pscustomobject]@{Id='screens';Text='Nutzt du mehrere Monitore und möchtest auf jedem eine passende Taskleiste?';Profile='EasyMultiDisplay';Reason='Taskleiste für mehrere Bildschirme prüfen.'}
   [pscustomobject]@{Id='tips';Text='Sollen zusätzliche Hinweise und Tipps im Alltag seltener erscheinen?';Profile='EasyEveryday';Reason='Zusätzliche Windows-Tipps reduzieren.'}
   [pscustomobject]@{Id='suggestions';Text='Stören dich App-Vorschläge im Startmenü?';Profile='EasyPrivacy';Reason='App-Vorschläge und personalisierte Hinweise reduzieren.'}
+  [pscustomobject]@{Id='archive';Text='Sortierst du Fotos oder Archive und möchtest Dateitypen sofort erkennen?';Profile='EasyArchive';Reason='Dateitypen und farbige Dateinamen prüfen.'}
+  [pscustomobject]@{Id='pointer';Text='Soll sich der Mauszeiger ohne Beschleunigung und automatische Sprünge bewegen?';Profile='EasyPointer';Reason='Mausbewegung und Dialogverhalten prüfen.'}
+  [pscustomobject]@{Id='previews';Text='Sollen Ordnerlisten und Dateivorschauen beim Vorführen unauffälliger sein?';Profile='EasyShared';Reason='Verlauf und Explorer-Vorschau begrenzen.'}
+  [pscustomobject]@{Id='navigation';Text='Möchtest du Laufwerke und den aktuellen Ordner im Navigationsbereich sehen?';Profile='EasyNavigation';Reason='Explorer mit Laufwerken und ausgeklapptem Pfad verwenden.'}
  ) | ForEach-Object { $_.Text=Get-TGFGuideLanguageText $_.Text;$_.Reason=Get-TGFGuideLanguageText $_.Reason;$_ }
 }
 function Get-TGFGuideQuestionRecommendations {
  [CmdletBinding()]param([hashtable]$Answers=@{},[Parameter(Mandatory)][array]$Profiles)
  $questions=@(Get-TGFGuideQuestions)
- if($questions.Count -ne 15 -or @($questions.Id|Sort-Object -Unique).Count -ne 15){throw 'Fragenkatalog ist unvollständig.'}
+ if($questions.Count -lt 1 -or $questions[0].Id -ne 'stability' -or @($questions.Id|Sort-Object -Unique).Count -ne $questions.Count){throw 'Fragenkatalog ist unvollständig.'}
  $known=@{};foreach($q in $questions){$known[$q.Id]=$q}
  foreach($id in $Answers.Keys){if(-not $known.ContainsKey($id) -or $Answers[$id] -cnotin 'Yes','No','Skip'){throw 'Ungültige Antwort.'}}
  $answered=@($Answers.Keys|Where-Object {$Answers[$_] -in 'Yes','No'}).Count

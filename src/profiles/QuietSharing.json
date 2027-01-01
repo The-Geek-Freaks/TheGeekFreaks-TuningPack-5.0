@@ -1,0 +1,29 @@
+{
+  "id": "QuietSharing",
+  "name": "Screen and sign-in privacy",
+  "nameDE": "Bildschirm und Anmeldung",
+  "description": "Hides sign-in details and lock screen app notifications for all accounts. Hides recent files and frequent folders in Explorer for this account.",
+  "descriptionDE": "Verbirgt Kontodetails bei der Anmeldung und App-Hinweise am Sperrbildschirm für alle Konten. Blendet für dieses Konto letzte Dateien und häufige Ordner im Explorer aus.",
+  "category": "privacy",
+  "riskLevel": "Fast",
+  "targetAudience": "advanced",
+  "estimatedTime": "< 1 min",
+  "requiresReboot": false,
+  "author": "TheGeekFreaks",
+  "version": "5.0.1",
+  "tweaks": [
+    "TGF-50-PREF-SIGNIN",
+    "TGF-50-PREF-LOCKNOTICES",
+    "TGF-EXP-001-EXPLORER-SHELL",
+    "TGF-DESK-RECENT"
+  ],
+  "excludedTweaks": [],
+  "preApplyChecks": [
+    "isAdmin"
+  ],
+  "postApplyActions": [],
+  "tags": [
+    "policy",
+    "privacy"
+  ]
+}

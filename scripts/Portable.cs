@@ -6,10 +6,10 @@ using System.Reflection;
 using System.Security.Cryptography;
 using System.Windows.Forms;
 
-[assembly: AssemblyTitle("TheGeekFreaks Tuning Pack 5.0")]
-[assembly: AssemblyProduct("TGF Tuning Pack 5.0")]
-[assembly: AssemblyVersion("5.0.0.0")]
-[assembly: AssemblyFileVersion("5.0.0.0")]
+[assembly: AssemblyTitle("TheGeekFreaks Tuning Pack 5.0.1")]
+[assembly: AssemblyProduct("TGF Tuning Pack 5.0.1")]
+[assembly: AssemblyVersion("5.0.1.0")]
+[assembly: AssemblyFileVersion("5.0.1.0")]
 
 // A file in the target folder differs from this package: another issue of the pack is already there.
 internal sealed class OtherIssueException : IOException
@@ -19,7 +19,7 @@ internal sealed class OtherIssueException : IOException
 
 internal static class Portable
 {
-    const string Folder = "TGF-Tuning-Pack-5.0";
+    const string Folder = "TGF-Tuning-Pack-5.0.1";
 
     // Offers to rename the folder of the other issue, so this one can be unpacked next to the EXE. Nothing is deleted.
     static bool MoveOtherIssueAside(string root)

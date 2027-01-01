@@ -20,7 +20,7 @@ foreach($r in @(
 if(-not (Show-TGFSetupPlan -SelfTest).Success){throw 'WPF failed'}
 $source=[IO.File]::ReadAllText((Resolve-Path $path))
 if($source -notmatch 'ExpectedHash \$hash' -or $source -notmatch 'Invoke-TGFSetupPlan -Path \$path -Sync \$sync' -or
-   $source -notmatch 'config-builder[.]html' -or $source -notmatch 'Daten löschen' -or
+   $source -notmatch 'Show-TGFConfigurator -Owner \$w -ReturnPlan' -or $source -match 'config-builder[.]html|Start-Process' -or $source -notmatch 'Daten löschen' -or
    $source -notmatch 'Nach Schritt abbrechen' -or $source -notmatch '-ReadOnly:\$\(!\$apply\)' -or
    $source -notmatch 'MessageBox' -or $source -notmatch '\$file.Length -gt 1MB'){throw 'Missing UI protection or workflow'}
 'PASS preview gate, cancellation, hash binding, fixed configurator and WPF'

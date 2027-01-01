@@ -2,12 +2,12 @@
 
 <#
 .SYNOPSIS
-    TGF Tuning Pack 5.0 - Update Manager & News System
+    TGF Tuning Pack 5.0.1 - Update Manager & News System
 .DESCRIPTION
     Reads release metadata, verifies manual downloads and loads news.
 .NOTES
     Author: TheGeekFreaks Team
-    Version: 5.0.0
+    Version: 5.0.1
 #>
 
 $script:UpdateRoot = $PSScriptRoot
@@ -19,7 +19,7 @@ $script:UpdateConfig = @{
     NewsApiUrl = "https://tp5.tgfsense.work/news"
     LocalCachePath = Join-Path $env:LOCALAPPDATA "TGF5\cache"
     LocalUpdatePath = Join-Path $env:LOCALAPPDATA "TGF5\updates"
-    CurrentVersion = "5.0.0"
+    CurrentVersion = "5.0.1"
 }
 
 #region News System
@@ -215,11 +215,11 @@ function Get-TGFUpdateInfo {
  param([string]$CurrentVersion=$script:UpdateConfig.CurrentVersion)
  try {
   $repo='The-Geek-Freaks/TheGeekFreaks-TuningPack-5.0'
-  $release=Invoke-RestMethod -Uri "https://api.github.com/repos/$repo/releases/tags/v5.0" -Headers @{'User-Agent'='TGF5-Update';Accept='application/vnd.github+json'} -TimeoutSec 15 -UseBasicParsing -MaximumRedirection 0 -ErrorAction Stop
-  if($release.draft -or $release.prerelease -or $release.tag_name -cne 'v5.0'){throw 'Invalid GitHub release.'}
-  $asset=@($release.assets|Where-Object {$_.name -ceq 'TGF-Tuning-Pack-5.0.zip'})
+  $release=Invoke-RestMethod -Uri "https://api.github.com/repos/$repo/releases/tags/v5.0.1" -Headers @{'User-Agent'='TGF5-Update';Accept='application/vnd.github+json'} -TimeoutSec 15 -UseBasicParsing -MaximumRedirection 0 -ErrorAction Stop
+  if($release.draft -or $release.prerelease -or $release.tag_name -cne 'v5.0.1'){throw 'Invalid GitHub release.'}
+  $asset=@($release.assets|Where-Object {$_.name -ceq 'TGF-Tuning-Pack-5.0.1.zip'})
   if($asset.Count -ne 1 -or $asset[0].digest -cnotmatch '^sha256:([a-f0-9]{64})$'){throw 'Release SHA-256 is missing or ambiguous.'}
-  $digest=$Matches[1];$url="https://github.com/$repo/releases/download/v5.0/TGF-Tuning-Pack-5.0.zip"
+  $digest=$Matches[1];$url="https://github.com/$repo/releases/download/v5.0.1/TGF-Tuning-Pack-5.0.1.zip"
   if($asset[0].browser_download_url -cne $url){throw 'Unexpected release asset URL.'}
   $pattern='\[Windows source [a-fA-F0-9]{7,40}\]\(https://github\.com/The-Geek-Freaks/TheGeekFreaks-TuningPack-5\.0/commit/([a-fA-F0-9]{40})\)'
   $matchesFound=[regex]::Matches([string]$release.body,$pattern)
@@ -228,7 +228,7 @@ function Get-TGFUpdateInfo {
   $marker=Join-Path $script:ModuleRoot 'build-source.txt'
   if(Test-Path -LiteralPath $marker -PathType Leaf){$local=([IO.File]::ReadAllText($marker)).Trim().ToLowerInvariant();if($local -cnotmatch '^[a-f0-9]{40}$'){$local=''}}
   $status=if(!$local){'unknown'}elseif($local -ceq $remote){'same'}else{'different'}
-  return @{Success=$true;Status=$status;UpdateAvailable=$false;CurrentVersion=$CurrentVersion;LatestVersion='5.0';LocalSource=$local;ReleaseSource=$remote;DownloadUrl=$url;Checksum=$digest;ReleaseDate=$release.published_at;FileSize=$asset[0].size}
+  return @{Success=$true;Status=$status;UpdateAvailable=$false;CurrentVersion=$CurrentVersion;LatestVersion='5.0.1';LocalSource=$local;ReleaseSource=$remote;DownloadUrl=$url;Checksum=$digest;ReleaseDate=$release.published_at;FileSize=$asset[0].size}
  }catch{return @{Success=$false;UpdateAvailable=$false;Error=$_.Exception.Message}}
 }
 function Start-TGFUpdate {
@@ -250,12 +250,12 @@ function Invoke-TGFUpdateAndRestart {
 function Save-TGFReleaseDownload {
  param([Parameter(Mandatory)][hashtable]$UpdateInfo,[Parameter(Mandatory)][string]$Directory)
  try {
-  $expected='https://github.com/The-Geek-Freaks/TheGeekFreaks-TuningPack-5.0/releases/download/v5.0/TGF-Tuning-Pack-5.0.zip'
+  $expected='https://github.com/The-Geek-Freaks/TheGeekFreaks-TuningPack-5.0/releases/download/v5.0.1/TGF-Tuning-Pack-5.0.1.zip'
   if(!$UpdateInfo.Success -or $UpdateInfo.DownloadUrl -cne $expected -or $UpdateInfo.Checksum -cnotmatch '^[a-f0-9]{64}$'){throw 'Invalid release metadata.'}
   $base=(Resolve-Path -LiteralPath $Directory -ErrorAction Stop).Path
   $dir=Join-Path $base ('TGF5-download-'+[guid]::NewGuid().ToString('N'))
   [void][IO.Directory]::CreateDirectory($dir)
-  $file=Join-Path $dir 'TGF-Tuning-Pack-5.0.zip'
+  $file=Join-Path $dir 'TGF-Tuning-Pack-5.0.1.zip'
   $part=Join-Path $dir 'download.part'
   try {
    Invoke-WebRequest -Uri $expected -OutFile $part -UseBasicParsing -TimeoutSec 300 -ErrorAction Stop
@@ -281,7 +281,7 @@ function Expand-TGFVerifiedRelease {
   Add-Type -AssemblyName System.IO.Compression.FileSystem
   $zip=[IO.Compression.ZipFile]::OpenRead($input.FullName)
   if($zip.Entries.Count -gt 30000){throw 'Archive contains too many entries.'}
-  $entries=@{};$size=[long]0;$prefix='TGF-Tuning-Pack-5.0/'
+  $entries=@{};$size=[long]0;$prefix='TGF-Tuning-Pack-5.0.1/'
   foreach($entry in $zip.Entries){
    $name=$entry.FullName
    if(!$name.StartsWith($prefix,[StringComparison]::Ordinal) -or $name.Contains('\') -or $name -match '[\x00-\x1f:]'){throw 'Invalid archive path.'}
@@ -305,11 +305,11 @@ function Expand-TGFVerifiedRelease {
    try{$source.CopyTo($target)}finally{$target.Dispose();$source.Dispose()}
   }
   $exe=Join-Path $stage 'TGF5.exe';$version=[Diagnostics.FileVersionInfo]::GetVersionInfo($exe)
-  if($version.FileMajorPart -ne 5 -or $version.FileMinorPart -ne 0){throw 'Executable version is not 5.0.'}
+  if($version.FileMajorPart -ne 5 -or $version.FileMinorPart -ne 0 -or $version.FileBuildPart -ne 1 -or $version.FilePrivatePart -ne 0){throw 'Expected TGF 5.0.1.'}
   $marker=Join-Path $stage 'src\build-source.txt'
   if(Test-Path -LiteralPath $marker){$sha=([IO.File]::ReadAllText($marker)).Trim();if($sha -cnotmatch '^[a-f0-9]{40}$' -or $sha -cne $fresh.ReleaseSource){throw 'Build source does not match release metadata.'}}
   $zip.Dispose();$zip=$null
-  $final=Join-Path $base ('TGF5-5.0-'+[guid]::NewGuid().ToString('N'))
+  $final=Join-Path $base ('TGF5-5.0.1-'+[guid]::NewGuid().ToString('N'))
   [IO.Directory]::Move($stage,$final);$stage=''
   return @{Success=$true;Path=$final;Executable=(Join-Path $final 'TGF5.exe')}
  }catch{return @{Success=$false;Error=$_.Exception.Message}}

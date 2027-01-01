@@ -1,0 +1,27 @@
+{
+  "id": "SearchDesk",
+  "name": "Focused search",
+  "nameDE": "Suche ohne Extras",
+  "description": "Hides search highlights and excludes removable drives from indexing. Searches on those drives may take longer.",
+  "descriptionDE": "Blendet Suchhighlights aus und nimmt Wechseldatenträger vom Index aus. Die Suche dort kann länger dauern.",
+  "category": "search",
+  "riskLevel": "Fast",
+  "targetAudience": "advanced",
+  "estimatedTime": "< 1 min",
+  "requiresReboot": false,
+  "author": "TheGeekFreaks",
+  "version": "5.0.1",
+  "tweaks": [
+    "TGF-50-PREF-HIGHLIGHTS",
+    "TGF-50-PREF-REMOVABLE"
+  ],
+  "excludedTweaks": [],
+  "preApplyChecks": [
+    "isAdmin"
+  ],
+  "postApplyActions": [],
+  "tags": [
+    "policy",
+    "search"
+  ]
+}

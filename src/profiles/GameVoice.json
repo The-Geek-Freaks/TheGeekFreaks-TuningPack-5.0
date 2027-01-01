@@ -2,20 +2,21 @@
   "id": "GameVoice",
   "name": "Gaming & Sprachchat",
   "nameDE": "Gaming & Sprachchat",
-  "description": "Turns on Game Mode, prevents communication ducking and silences notification sounds and Game Bar tips.",
-  "descriptionDE": "Aktiviert den Spielmodus, verhindert die automatische Lautstärkeabsenkung bei Anrufen und schaltet Benachrichtigungstöne sowie Game-Bar-Tipps aus.",
+  "description": "Enables Game Mode and keeps audio levels during calls. Hides badges and Game Bar tips and silences notifications.",
+  "descriptionDE": "Aktiviert den Spielmodus und behält die Lautstärke bei Anrufen. Blendet App-Abzeichen und Game-Bar-Tipps aus und schaltet Hinweistöne ab.",
   "category": "gaming",
   "riskLevel": "Safe",
   "targetAudience": "beginner",
   "estimatedTime": "< 1 min",
   "requiresReboot": false,
   "author": "TheGeekFreaks",
-  "version": "5.0.0",
+  "version": "5.0.1",
   "tweaks": [
     "TGF-FPS-001",
     "TGF-SND-008",
     "TGF-NOT-003",
-    "TGF-GAM-002"
+    "TGF-GAM-002",
+    "TGF-52-BADGES"
   ],
   "excludedTweaks": [],
   "preApplyChecks": [

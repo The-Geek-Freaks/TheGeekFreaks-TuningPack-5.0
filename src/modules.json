@@ -96,6 +96,18 @@
     "keywordsEN": "advanced expert management install apps profiles wizard command line"
   },
   {
+    "id": "Configurator",
+    "group": "Windows-Setup",
+    "title": "Offline-Konfigurator",
+    "description": "Profile und Apps in einem Plan kombinieren, Zielsystem prüfen und JSON direkt in TGF bearbeiten.",
+    "script": "ConfiguratorView",
+    "entry": "Show-TGFConfigurator",
+    "icon": "E713",
+    "admin": false,
+    "keywords": "Setup Plan Profil Editor Konfigurator JSON Paket Vorlagen Offline Apps Updates Funktionen",
+    "keywordsEN": "offline configuration editor JSON plan presets apps packages features updates"
+  },
+  {
     "id": "Setup",
     "group": "Windows-Setup",
     "title": "Setup-Plan",
@@ -238,6 +250,18 @@
     "admin": true,
     "keywords": "Windows RegBack Registry Backup Sicherung Wiederherstellung Zeitpunkt Zustand",
     "keywordsEN": "registry backup restore regback recovery"
+  },
+  {
+    "id": "FileSurvey",
+    "group": "Windows-Setup",
+    "title": "Dateien prüfen",
+    "description": "Große Dateien, identische Inhalte und offene Dateien untersuchen. Ohne Löschen.",
+    "script": "FileSurveyView",
+    "entry": "Show-TGFFileSurvey",
+    "icon": "E8B7",
+    "admin": false,
+    "keywords": "Speicherplatz Duplikate doppelte Dateien Größe Ordner Prüfsumme SHA-256 gesperrt Zugriff Prozess Dateisperre",
+    "keywordsEN": "disk space duplicates folder largest files hash SHA-256 file locks process in use"
   },
   {
     "id": "Maintenance",
@@ -448,13 +472,13 @@
     "id": "Power",
     "group": "System & Netz",
     "title": "Energie & Akku",
-    "description": "Energiepläne für Netz- und Akkubetrieb und Ruhezustand.",
+    "description": "PC wach halten, Energiepläne bei Leerlauf oder Akkuwechsel umschalten und App-Ausnahmen verwalten.",
     "script": "PowerLab",
     "entry": "Show-TGFPowerLab",
     "icon": "E945",
     "admin": true,
-    "keywords": "Akku Netzbetrieb Standby Power Throttling Aufwecken AC DC Hibernation",
-    "keywordsEN": "power plans battery ac dc hibernation sleep"
+    "keywords": "Akku Netzbetrieb Standby Power Throttling Aufwecken AC DC Ruhezustand Leerlauf Wachmodus Präsentation Bildschirm",
+    "keywordsEN": "power plans battery ac dc hibernation sleep idle timer awake display presentation power throttling"
   },
   {
     "id": "PowerExtras",
@@ -472,13 +496,13 @@
     "id": "Startup",
     "group": "System & Netz",
     "title": "Start & Anmeldung",
-    "description": "Startverlauf, Autostarts und verzögertes Öffnen von Anwendungen.",
+    "description": "Startzeiten vergleichen und Verzögerungen durch Apps, Dienste oder Treiber prüfen.",
     "script": "SessionStartup",
     "entry": "Show-TGFSessionStartup",
     "icon": "E823",
     "admin": false,
-    "keywords": "Autostart Anmeldung Verzögerung Boot Explorer",
-    "keywordsEN": "startup boot sign in autorun delay applications"
+    "keywords": "Autostart Anmeldung Verzögerung Boot Explorer Treiber Startzeit Median P95 Vergleich",
+    "keywordsEN": "startup boot sign in autorun delay applications drivers services timings median P95 comparison"
   },
   {
     "id": "Desktop",
@@ -616,13 +640,13 @@
     "id": "Experiment",
     "group": "Messen",
     "title": "Wirksamkeitstest",
-    "description": "Eine Änderung isoliert messen und den Ausgangszustand erneut prüfen.",
+    "description": "Einzelne CPU-Werte und Profile mit Vorher-, Test- und Kontrollmessung vergleichen und zurücknehmen.",
     "script": "ExperimentView",
     "entry": "Show-TGFExperimentView",
     "icon": "E9CA",
     "admin": true,
-    "keywords": "A/B/A Strom Energie CPU Boost Prozessor Vergleich",
-    "keywordsEN": "experiment before after measurement control effectiveness rollback"
+    "keywords": "A/B/A Strom Energie CPU Boost Prozessor Vergleich Kerne Kernparken CPU-Profile Akku EPP Benchmark Test",
+    "keywordsEN": "experiment before after measurement control effectiveness rollback processor CPU profiles core parking boost EPP benchmark"
   },
   {
     "id": "Community",

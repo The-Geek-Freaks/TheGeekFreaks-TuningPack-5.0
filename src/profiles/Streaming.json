@@ -2,15 +2,15 @@
   "id": "Streaming",
   "name": "Streaming",
   "nameDE": "Streaming & Präsentation",
-  "description": "Hide recent files, notification sounds, badges and jump list history without disabling recording.",
-  "descriptionDE": "Blendet zuletzt verwendete Dateien, App-Abzeichen und Hinweistöne aus. Die Spielaufnahme bleibt verfügbar.",
+  "description": "Hides file history, frequent folders, Game Bar tips and badges. Separates virtual desktops and silences alerts. Recording remains available.",
+  "descriptionDE": "Verbirgt Dateiverlauf, häufige Ordner, Game-Bar-Tipps und App-Abzeichen. Trennt virtuelle Desktops und schaltet Hinweistöne aus. Aufnahmen bleiben verfügbar.",
   "category": "desktop",
   "riskLevel": "Safe",
   "targetAudience": "beginner",
   "estimatedTime": "< 1 min",
   "requiresReboot": false,
   "author": "TheGeekFreaks",
-  "version": "5.0.0",
+  "version": "5.0.1",
   "tweaks": [
     "TGF-52-BADGES",
     "TGF-52-VALT",
@@ -19,7 +19,8 @@
     "TGF-DESK-CLOUD",
     "TGF-NOT-003",
     "TGF-EXP-001-EXPLORER-SHELL",
-    "TGF-SND-008"
+    "TGF-SND-008",
+    "TGF-GAM-002"
   ],
   "excludedTweaks": [],
   "preApplyChecks": [

@@ -13,9 +13,9 @@ function Show-TGFWindowsFeatures {
  Add-Type -AssemblyName PresentationFramework
  $core=Join-Path (Split-Path -Parent $PSScriptRoot) 'core\WindowsFeatures.ps1';. $core
  $xml=@"
-<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="TGF 5.0 · Windows-Features" Width="980" Height="700" MinWidth="780" MinHeight="480" Background="#131218" Foreground="White" FontFamily="Segoe UI" FontSize="14" WindowStartupLocation="CenterOwner">
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="TGF 5.0.1 · Windows-Features" Width="980" Height="700" MinWidth="780" MinHeight="480" Background="#131218" Foreground="White" FontFamily="Segoe UI" FontSize="14" WindowStartupLocation="CenterOwner">
 <Grid Margin="24"><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-<StackPanel><TextBlock Text="TGF 5.0    /    WINDOWS-SETUP" FontSize="11" Foreground="#FF893E" FontWeight="ExtraBold" Margin="0,0,0,3"/><TextBlock Text="Optionale Windows-Funktionen" FontSize="25" FontWeight="Bold" Margin="0,4,0,6"/><TextBlock Text="Mehrere Funktionen auswählen. Erst die Vorschau liest Status und Abhängigkeiten." Foreground="#C5C4D8" TextWrapping="Wrap" Margin="0,0,0,14"/></StackPanel>
+<StackPanel><TextBlock Text="TGF 5.0.1    /    WINDOWS-SETUP" FontSize="11" Foreground="#FF893E" FontWeight="ExtraBold" Margin="0,0,0,3"/><TextBlock Text="Optionale Windows-Funktionen" FontSize="25" FontWeight="Bold" Margin="0,4,0,6"/><TextBlock Text="Mehrere Funktionen auswählen. Erst die Vorschau liest Status und Abhängigkeiten." Foreground="#C5C4D8" TextWrapping="Wrap" Margin="0,0,0,14"/></StackPanel>
 <Grid Grid.Row="1"><Grid.ColumnDefinitions><ColumnDefinition Width="2*"/><ColumnDefinition Width="3*"/></Grid.ColumnDefinitions>
 <ListBox x:Name="Options" SelectionMode="Extended" DisplayMemberPath="Name" Background="#262530" Foreground="White" BorderBrush="#3B3848"/>
 <TextBox x:Name="Output" Grid.Column="1" Background="#262530" Foreground="White" BorderThickness="0" Padding="14" Margin="14,0,0,0" IsReadOnly="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"/></Grid>

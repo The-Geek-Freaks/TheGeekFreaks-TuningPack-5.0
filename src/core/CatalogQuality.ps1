@@ -82,7 +82,7 @@ function Get-TGFCatalogQuality {
             $vendor = if (($tweak.Tags -join ' ') -match '(?i)\b(amd|nvidia|intel)\b') { $Matches[1].ToLowerInvariant() } else { '' }
             $scope = @($tweak.Scope | Sort-Object) -join ','
             $editions = @($tweak.Editions | Sort-Object) -join ','
-            $key = $command.Trim() + '|' + $scope + '|' + $vendor + '|' + $tweak.MinBuild + '|' + $tweak.MaxBuild + '|' + $editions + '|' + $tweak.UndoCommand + '|' + $tweak.ProbeCommand + '|' + $tweak.RequiresReboot + '|' + $tweak.Risk
+            $key = $command.Trim() + '|' + $scope + '|' + $vendor + '|' + $tweak.MinBuild + '|' + $tweak.MinWindows11Build + '|' + $tweak.MaxBuild + '|' + $editions + '|' + $tweak.UndoCommand + '|' + $tweak.ProbeCommand + '|' + $tweak.RequiresReboot + '|' + $tweak.Risk
             if (-not $groups.ContainsKey($key)) { $groups[$key] = [Collections.Generic.List[string]]::new() }
             $groups[$key].Add($id)
         }

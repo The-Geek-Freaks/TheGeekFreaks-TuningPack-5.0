@@ -2,15 +2,15 @@
   "id": "LowLatencyPro",
   "name": "Low-Latency Pro",
   "nameDE": "Low-Latency Pro",
-  "description": "Gaming Light with fast keyboard repeat, fewer animations and Windows game capture off.",
-  "descriptionDE": "Gaming Light mit schneller Tastenwiederholung, weniger Animationen und abgeschalteter Windows-Spielaufnahme.",
+  "description": "Gaming Light with faster key repeat, fewer animations and Windows game recording switched off. Review before recording clips.",
+  "descriptionDE": "Gaming Light mit schneller Tastenwiederholung, weniger Animationen und deaktivierter Windows-Spielaufnahme. Für Clips vorher prüfen.",
   "category": "gaming",
   "riskLevel": "Fast",
   "targetAudience": "pro",
   "estimatedTime": "< 1 min",
   "requiresReboot": false,
   "author": "TheGeekFreaks",
-  "version": "5.0.0",
+  "version": "5.0.1",
   "tweaks": [
     "TGF-FPS-001",
     "TGF-FPS-008",
@@ -20,7 +20,8 @@
     "TGF-PS-006",
     "TGF-MOU-006",
     "TGF-FPS-002",
-    "TGF-FPS-009-FPS-GAMING"
+    "TGF-FPS-009-FPS-GAMING",
+    "TGF-52-SNAP"
   ],
   "excludedTweaks": [],
   "preApplyChecks": [

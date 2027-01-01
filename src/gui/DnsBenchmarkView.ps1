@@ -20,7 +20,7 @@ function Show-TGFDnsBenchmark {
     Add-Type -AssemblyName PresentationFramework
     $markup=@'
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    Title="TGF 5.0 · DNS-Benchmark" Width="1040" Height="720" MinWidth="740" MinHeight="500"
+    Title="TGF 5.0.1 · DNS-Benchmark" Width="1040" Height="720" MinWidth="740" MinHeight="500"
     FontFamily="Segoe UI" Foreground="#F4F6FF" Background="#131218" FontSize="14" WindowStartupLocation="CenterOwner" UseLayoutRounding="True">
  <Window.Resources>
   <Style TargetType="TextBlock"><Setter Property="Foreground" Value="#F4F6FF"/></Style>
@@ -36,7 +36,7 @@ function Show-TGFDnsBenchmark {
   <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
  </Grid.RowDefinitions>
  <StackPanel>
-  <TextBlock Text="TGF 5.0    /    SYSTEM &amp; NETZ" FontSize="11" Foreground="#FF893E" FontWeight="ExtraBold" Margin="0,0,0,3"/>
+  <TextBlock Text="TGF 5.0.1    /    SYSTEM &amp; NETZ" FontSize="11" Foreground="#FF893E" FontWeight="ExtraBold" Margin="0,0,0,3"/>
   <TextBlock Text="DNS-Benchmark" FontSize="26" FontWeight="Bold" Margin="0,3,0,3"/>
   <TextBlock Text="Vergleicht Haupt- und Ersatzserver mit dem Adapter-DNS. Die Messung ändert keine Einstellungen." TextWrapping="Wrap" Foreground="#C5C6D9"/>
  </StackPanel>

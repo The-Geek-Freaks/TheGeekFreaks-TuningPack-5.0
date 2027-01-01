@@ -4,25 +4,73 @@ function ConvertFrom-TGFStartupEvent {
     $xml=[xml]$Event.ToXml();$data=@{}
     foreach($part in $xml.Event.EventData.Data){$data[[string]$part.Name]=[string]$part.'#text'}
     function Read-TGFEventTime([string]$field) {
-        $ms = [uint32]0
-        if ([uint32]::TryParse([string]$data[$field],[ref]$ms)) { return [long]$ms }
+        $ms=[uint32]0
+        if([uint32]::TryParse([string]$data[$field],[ref]$ms)){return [long]$ms}
         return $null
     }
-    if ($Event.Id -eq 100) {
+    $types=@{101='Autostart';102='Treiber';103='Dienst';104='Systemkern';105='Prefetch (Vordergrund)';106='Prefetch (Hintergrund)'
+             107='Computerrichtlinie';108='Benutzerrichtlinie';109='Gerät';110='Sitzungsverwaltung'}
+    $id=[int]$Event.Id
+    if($id -eq 100){
+        $started=[DateTimeOffset]::MinValue
+        $time=if([DateTimeOffset]::TryParse($data.BootStartTime,[ref]$started)){$started.LocalDateTime}else{$Event.TimeCreated}
         [pscustomobject]@{
-            Time=$Event.TimeCreated; Type='Systemstart'; Name='Windows'
-            DurationMs=Read-TGFEventTime 'BootTime'; MainPathMs=Read-TGFEventTime 'MainPathBootTime'
-            ExplorerMs=Read-TGFEventTime 'BootExplorerInitTime'; ImpactMs=$null
+            EventId=100;Time=$time;Type='Systemstart';Name='Windows'
+            DurationMs=Read-TGFEventTime 'BootTime';MainPathMs=Read-TGFEventTime 'MainPathBootTime'
+            ExplorerMs=Read-TGFEventTime 'BootExplorerInitTime';ImpactMs=$null
+            PostBootMs=Read-TGFEventTime 'BootPostBootTime';StartupApps=Read-TGFEventTime 'BootNumStartupApps'
+            AfterInstall=$data.BootIsRebootAfterInstall -in '1','true'
             Detail='Windows Diagnostics-Performance, Ereignis 100. Explorer-Initialisierung beim Systemstart.'
         }
-    } elseif ($Event.Id -eq 101) {
+    }elseif($types.ContainsKey($id)){
+        $name=if($data.FriendlyName){$data.FriendlyName}else{$data.Name}
         [pscustomobject]@{
-            Time=$Event.TimeCreated; Type='Autostart'; Name=$data.FriendlyName
-            DurationMs=Read-TGFEventTime 'TotalTime'; ImpactMs=Read-TGFEventTime 'DegradationTime'
-            ExplorerMs=$null; MainPathMs=$null
-            Detail='Windows Diagnostics-Performance, Ereignis 101. Nur gemeldete Verzögerungen.'
+            EventId=$id;Time=$Event.TimeCreated;Type=$types[$id];Name=$name
+            DurationMs=Read-TGFEventTime 'TotalTime';ImpactMs=Read-TGFEventTime 'DegradationTime'
+            ExplorerMs=$null;MainPathMs=$null;PostBootMs=$null;StartupApps=$null;AfterInstall=$false
+            Detail="Windows Diagnostics-Performance · $id"
         }
     }
+}
+function Get-TGFStartupStatistics {
+    param([object[]]$Events=@(),[int]$Window=5,[Nullable[datetime]]$Since=$null)
+    if($Window -notin 3,5,10){throw 'Ungültiges Messfenster.'}
+    $boots=@($Events|Where-Object {$_.EventId -eq 100 -and $_.DurationMs -gt 0 -and $_.Time -and -not $_.AfterInstall}|Sort-Object Time -Descending)
+    $delays=@($Events|Where-Object {$_.EventId -ge 101 -and $_.EventId -le 110 -and $_.ImpactMs -gt 0}|Sort-Object ImpactMs -Descending)
+    function Get-TGFStartupMedian([object[]]$Rows,[string]$Field='DurationMs'){
+        $values=@($Rows|Where-Object {$null -ne $_.$Field}|ForEach-Object {[double]$_.$Field}|Sort-Object)
+        $n=$values.Count
+        if(-not $n){return $null}
+        $middle=[int][Math]::Floor($n/2.0)
+        if($n%2){return $values[$middle]}
+        return ($values[$middle-1]+$values[$middle])/2.0
+    }
+    $stats=[ordered]@{
+        Count=$boots.Count;Window=$Window;AfterInstall=@($Events|Where-Object {$_.EventId -eq 100 -and $_.AfterInstall}).Count
+        MedianMs=Get-TGFStartupMedian $boots;P95Ms=$null;MainMedianMs=Get-TGFStartupMedian $boots 'MainPathMs'
+        PostMedianMs=Get-TGFStartupMedian $boots 'PostBootMs';ExplorerMedianMs=Get-TGFStartupMedian $boots 'ExplorerMs'
+        Worst=($delays|Select-Object -First 1);DelayCount=$delays.Count
+        Since=$Since;BeforeCount=0;AfterCount=0;BeforeMedianMs=$null;AfterMedianMs=$null;DeltaMs=$null;DeltaPercent=$null
+    }
+    if($boots.Count){
+        $rank=[int][math]::Ceiling(0.95*$boots.Count)-1
+        $stats.P95Ms=($boots|Sort-Object DurationMs|Select-Object -Index $rank).DurationMs
+    }
+    if($null -ne $Since){
+        $old=@($boots|Where-Object {$_.Time -lt $Since}|Select-Object -First $Window)
+        $new=@($boots|Where-Object {$_.Time -ge $Since}|Select-Object -First $Window)
+    }else{
+        $new=@($boots|Select-Object -First $Window)
+        $old=@($boots|Select-Object -Skip $Window -First $Window)
+    }
+    $stats.BeforeCount=$old.Count;$stats.AfterCount=$new.Count
+    if($old.Count -eq $Window -and $new.Count -eq $Window){
+        $stats.BeforeMedianMs=Get-TGFStartupMedian $old
+        $stats.AfterMedianMs=Get-TGFStartupMedian $new
+        $stats.DeltaMs=$stats.AfterMedianMs-$stats.BeforeMedianMs
+        $stats.DeltaPercent=[math]::Round(100.0*$stats.DeltaMs/$stats.BeforeMedianMs,2)
+    }
+    return [pscustomobject]$stats
 }
 function Get-TGFStartupReport {
     [CmdletBinding()]param([ValidateRange(1,100)][int]$MaxEvents=30)
@@ -32,10 +80,30 @@ function Get-TGFStartupReport {
             [pscustomobject]@{Name=[string]$_.Name;Command=[string]$_.Command;Location=[string]$_.Location;User=[string]$_.User}
         } | Sort-Object Name)
     } catch { $result.Warnings+= "Autostart nicht lesbar: $($_.Exception.Message)" }
-    try {
-        $result.Events=@(Get-WinEvent -FilterHashtable @{LogName='Microsoft-Windows-Diagnostics-Performance/Operational';Id=100,101} -MaxEvents $MaxEvents -ErrorAction Stop | ForEach-Object {ConvertFrom-TGFStartupEvent $_})
-    } catch { $result.Warnings+= "Startzeitdaten nicht verfügbar: $($_.Exception.Message)" }
+    # Delay reports can be much more frequent than boots. Keep independent limits.
+    foreach($idSet in @(@{Ids=100;Max=$MaxEvents},@{Ids=101..110;Max=$MaxEvents*4})){
+        try {
+            $result.Events+=@(Get-WinEvent -FilterHashtable @{LogName='Microsoft-Windows-Diagnostics-Performance/Operational';Id=$idSet.Ids} -MaxEvents $idSet.Max -ErrorAction Stop | ForEach-Object {ConvertFrom-TGFStartupEvent $_})
+        } catch {
+            if($_.FullyQualifiedErrorId -notlike 'NoMatchingEventsFound*'){$result.Warnings+="Startzeitdaten nicht verfügbar: $($_.Exception.Message)"}
+        }
+    }
+    $result.Events=@($result.Events|Sort-Object Time -Descending)
+    $result.Stats=Get-TGFStartupStatistics -Events $result.Events
     return $result
+}
+function Get-TGFStartupMarkerPath {Join-Path $env:LOCALAPPDATA 'TGF5\boot-window.utc'}
+function Get-TGFStartupMarker {
+    $file=Get-TGFStartupMarkerPath
+    if(-not (Test-Path -LiteralPath $file -PathType Leaf)){return $null}
+    $text=[IO.File]::ReadAllText($file)
+    return [DateTimeOffset]::ParseExact($text,'o',[Globalization.CultureInfo]::InvariantCulture).LocalDateTime
+}
+function Set-TGFStartupMarker {
+    $file=Get-TGFStartupMarkerPath
+    $null=[IO.Directory]::CreateDirectory((Split-Path -Parent $file))
+    [IO.File]::WriteAllText($file,[DateTimeOffset]::UtcNow.ToString('o'),[Text.Encoding]::ASCII)
+    return Get-TGFStartupMarker
 }
 function Get-TGFStartupExecutable {
     param([Parameter(Mandatory)][string]$Command)

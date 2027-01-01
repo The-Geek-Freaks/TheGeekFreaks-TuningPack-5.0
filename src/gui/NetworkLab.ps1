@@ -123,7 +123,7 @@ function Show-TGFNetworkLab {
 <Grid Margin="20,14">
  <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
  <DockPanel Margin="0,0,0,12">
-  <StackPanel><TextBlock Text="TGF 5.0    /    SYSTEM &amp; NETZ" FontSize="11" Foreground="#FF893E" FontWeight="Bold"/><TextBlock Text="Netzwerk &amp; Adapter" FontSize="25" FontWeight="Bold"/></StackPanel>
+  <StackPanel><TextBlock Text="TGF 5.0.1    /    SYSTEM &amp; NETZ" FontSize="11" Foreground="#FF893E" FontWeight="Bold"/><TextBlock Text="Netzwerk &amp; Adapter" FontSize="25" FontWeight="Bold"/></StackPanel>
  </DockPanel>
  <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" MaxHeight="298" Margin="0,0,0,10">
   <StackPanel>

@@ -409,9 +409,13 @@
       "risk": "Safe",
       "recommendation": "Recommended",
       "scope": [
-        "W11"
+        "W10",
+        "W11",
+        "LTSC"
       ],
-      "minBuild": 22631,
+      "minBuild": 17763,
+      "minWindows11Build": 22631,
+      "source": "https://learn.microsoft.com/en-us/windows/apps/develop/settings/settings-common#registry-values-under-hkcusoftwaremicrosoftwindowscurrentversionexploreradvancedmmtaskbarglomlevel",
       "tags": [
         "5.0",
         "taskbar",

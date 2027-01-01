@@ -12,7 +12,7 @@
   "estimatedTime": "< 1 min",
   "requiresReboot": false,
   "author": "TheGeekFreaks",
-  "version": "5.0.0",
+  "version": "5.0.1",
   "tweaks": [
     "TGF-52-SCREENS",
     "TGF-52-SCREENAPPS",

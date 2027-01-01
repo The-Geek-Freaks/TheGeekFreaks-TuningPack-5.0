@@ -1,0 +1,32 @@
+{
+  "id": "EasyArchive",
+  "name": "Archives and media",
+  "nameDE": "Archiv und Medien",
+  "description": "Shows file types, extensions and the status bar. Compressed and encrypted files use distinct colors.",
+  "descriptionDE": "Zeigt Dateitypen, Endungen und die Statusleiste. Komprimierte und verschlüsselte Dateien werden farbig markiert.",
+  "goalDE": "Ich sortiere Fotos, Archive und Projektdateien.",
+  "goal": "I organize photos, archives and project files.",
+  "category": "guided",
+  "riskLevel": "Safe",
+  "targetAudience": "beginner",
+  "guided": true,
+  "estimatedTime": "< 1 min",
+  "requiresReboot": false,
+  "author": "TheGeekFreaks",
+  "version": "5.0.1",
+  "tweaks": [
+    "TGF-52-TYPES",
+    "TGF-52-COMPRESS",
+    "TGF-DEB-011",
+    "TGF-DESK-STATUS"
+  ],
+  "excludedTweaks": [],
+  "preApplyChecks": [
+    "isAdmin"
+  ],
+  "postApplyActions": [],
+  "tags": [
+    "guided",
+    "beginner"
+  ]
+}

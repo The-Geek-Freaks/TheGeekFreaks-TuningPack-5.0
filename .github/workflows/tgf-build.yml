@@ -1,4 +1,4 @@
-name: TGF 5.0 unsigned build
+name: TGF 5.0.1 unsigned build
 
 on:
   workflow_dispatch:
@@ -80,6 +80,23 @@ jobs:
             'tests/ReviewLab.Tests.ps1',
             'tests/Probe.Smart.Tests.ps1',
             'tests/PowerTargets.Tests.ps1',
+            'tests/PowerLab.Tests.ps1',
+            'tests/ProcessorProfiles.Tests.ps1',
+            'tests/Experiment.Tests.ps1',
+            'tests/Benchmark.Contracts.ps1',
+            'tests/SessionStartup.Tests.ps1',
+            'tests/Configurator.Tests.ps1',
+            'tests/SetupPlanView.Tests.ps1',
+            'tests/TweakFacts.Tests.ps1',
+            'tests/TunerPolicies.Tests.ps1',
+            'tests/TuningAdvisor.Tests.ps1',
+            'tests/FileSurvey.Tests.ps1',
+            'tests/GuidedSetup.Tests.ps1',
+            'tests/GuidedQuestions.Tests.ps1',
+            'tests/GamingPlus.Tests.ps1',
+            'tests/LanguageCoverage.Tests.ps1',
+            'tests/Release52.ps1',
+            'tests/InstallMedia.Tests.ps1',
             'tests/NicTeaming.Tests.ps1',
             'tests/UpdateManager.Tests.ps1',
             'tests/AlphaCoverage.Tests.ps1',
@@ -97,13 +114,20 @@ jobs:
           [void][IO.Directory]::CreateDirectory($out)
           & ./scripts/Package.ps1 -Destination $out
           Add-Type -AssemblyName System.IO.Compression.FileSystem
-          $zip = Join-Path $out 'TGF-Tuning-Pack-5.0.zip'
-          $portable = Join-Path $out 'TGF-Tuning-Pack-5.0.exe'
+          $zip = Join-Path $out 'TGF-Tuning-Pack-5.0.1.zip'
+          $portable = Join-Path $out 'TGF-Tuning-Pack-5.0.1.exe'
           $checks = [ordered]@{
             'TGF5.exe'='TGF5.exe'
             'src/core/TGF5.GpuBench.exe'='src/core/TGF5.GpuBench.exe'
             'src/core/TGF5.RenderBench.exe'='src/core/TGF5.RenderBench.exe'
             'src/core/TGF5.Native.dll'='src/core/TGF5.Native.dll'
+            'src/core/Configurator.ps1'='src/core/Configurator.ps1'
+            'src/gui/ConfiguratorView.ps1'='src/gui/ConfiguratorView.ps1'
+            'src/core/ProcessorProfiles.ps1'='src/core/ProcessorProfiles.ps1'
+            'src/core/FileSurvey.cs'='src/core/FileSurvey.cs'
+            'src/core/PowerSession.cs'='src/core/PowerSession.cs'
+            'src/catalog/app_permissions_50.json'='src/catalog/app_permissions_50.json'
+            'src/catalog/system_preferences_50.json'='src/catalog/system_preferences_50.json'
             'src/gui/ProfileMigration.ps1'='src/gui/ProfileMigration.ps1'
             'src/config/alpha-5.0.3-profiles.json'='src/config/alpha-5.0.3-profiles.json'
             'src/gui/OnboardingTour.ps1'='src/gui/OnboardingTour.ps1'
@@ -122,14 +146,15 @@ jobs:
           }
           $archive = [IO.Compression.ZipFile]::OpenRead($zip)
           try {
-            $marker = $archive.GetEntry('TGF-Tuning-Pack-5.0/src/build-source.txt')
+            $marker = $archive.GetEntry('TGF-Tuning-Pack-5.0.1/src/build-source.txt')
             if (!$marker) { throw 'Build identifier missing.' }
             $reader = [IO.StreamReader]::new($marker.Open())
             try { if ($reader.ReadToEnd().Trim() -cne $env:GITHUB_SHA) { throw 'Wrong build identifier.' } }
             finally { $reader.Dispose() }
             if (@($archive.Entries | Where-Object FullName -like '*.VM.ps1').Count) { throw 'Lab scripts in public ZIP.' }
+            if (@($archive.Entries | Where-Object FullName -like '*.html').Count) { throw 'Browser entry in Windows package.' }
             foreach ($path in $checks.Keys) {
-              $entry = $archive.GetEntry('TGF-Tuning-Pack-5.0/' + $path)
+              $entry = $archive.GetEntry('TGF-Tuning-Pack-5.0.1/' + $path)
               if (!$entry) { throw "Missing ZIP entry: $path" }
               $stream = $entry.Open(); $sha = [Security.Cryptography.SHA256]::Create()
               try { $actual = [BitConverter]::ToString($sha.ComputeHash($stream)).Replace('-','') }
@@ -146,7 +171,7 @@ jobs:
           if ($hash -cne (Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash) { throw 'Portable embedded ZIP mismatch.' }
           foreach ($file in @('TGF5.exe','src/core/TGF5.GpuBench.exe','src/core/TGF5.RenderBench.exe',$portable)) {
             $v = [Diagnostics.FileVersionInfo]::GetVersionInfo((Resolve-Path -LiteralPath $file).Path)
-            if ($v.ProductName -cne 'TGF Tuning Pack 5.0' -or $v.ProductVersion -cne '5.0.0.0' -or $v.FileVersion -cne '5.0.0.0') { throw "Unexpected metadata: $file" }
+            if ($v.ProductName -cne 'TGF Tuning Pack 5.0.1' -or $v.ProductVersion -cne '5.0.1.0' -or $v.FileVersion -cne '5.0.1.0') { throw "Unexpected metadata: $file" }
             if ((Get-AuthenticodeSignature -LiteralPath $file).Status -ne 'NotSigned') { throw "Expected unsigned executable: $file" }
           }
           if ((Get-AuthenticodeSignature -LiteralPath 'src/core/TGF5.Native.dll').Status -ne 'NotSigned') { throw 'Expected unsigned native DLL.' }
@@ -179,8 +204,8 @@ jobs:
       - name: Select the Windows release files
         run: |
           mkdir dist
-          cp packages/TGF-Tuning-Pack-5.0.exe dist/
-          cp packages/TGF-Tuning-Pack-5.0.zip dist/
+          cp packages/TGF-Tuning-Pack-5.0.1.exe dist/
+          cp packages/TGF-Tuning-Pack-5.0.1.zip dist/
       - name: Attest the tested downloads
         uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
         with:

@@ -24,6 +24,8 @@ foreach ($item in $new) {
     $key = "$($plan[0].Path)\$($plan[0].Name)"
     if ($targets[$key].Count -gt 1) { throw "Duplicate target $key" }
 }
+$script:CachedOSInfo = @{ IsW11=$false; IsW10=$true; Build=19045; EditionID='Professional' }
+if (-not $index['TGF-52-SCREENTEXT'].IsApplicable()) { throw 'Windows 10 secondary taskbar grouping missing' }
 $script:CachedOSInfo = @{ IsW11=$true; IsW10=$false; Build=22000; EditionID='Core' }
 if ($index['TGF-52-LOCK'].IsApplicable() -or $index['TGF-52-SCREENTEXT'].IsApplicable()) { throw 'Build or edition gate ignored' }
 $script:CachedOSInfo = @{ IsW11=$true; IsW10=$false; Build=26100; EditionID='Professional' }

@@ -2,7 +2,7 @@
 
 <#
 .SYNOPSIS
-    TGF Tuning Pack 5.0 - Tab Event Handlers
+    TGF Tuning Pack 5.0.1 - Tab Event Handlers
 .DESCRIPTION
     Event handlers for Tools, Hardcore, and Profile tabs.
     Loaded by MainWindow.ps1 via dot-sourcing.

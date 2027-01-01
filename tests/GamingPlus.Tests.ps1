@@ -14,7 +14,10 @@ foreach($t in $catalog){
     }
 }
 foreach($t in $new){
-    if(-not $t.DescriptionDE -or $t.MinBuild -lt 22000 -or $t.Scope -notcontains 'W11'){throw "Missing Windows 11 metadata $($t.Id)"}
+    if(-not $t.DescriptionDE -or $t.Scope -notcontains 'W11'){throw "Missing Windows 11 metadata $($t.Id)"}
+    if($t.Id -eq 'TGF-PLAY-CURSOR'){
+        if($t.MinBuild -ne 17763 -or $t.Scope -notcontains 'W10'){throw 'Windows 10 capture preference missing'}
+    }elseif($t.MinBuild -lt 22000){throw "Unexpected scope for Windows 11 guide $($t.Id)"}
     if($t.ApplyCommand -match '^Write-Host'){
         if($t.UndoCommand -notmatch '^Write-Host'){throw "Guidance cannot be automatically undone $($t.Id)"}
         if((Invoke-TGFApply $t -DryRun).Success){throw "Guidance reported as automatically executable $($t.Id)"}
@@ -30,5 +33,6 @@ if(@($new|Where-Object {-not $_.IsApplicable()}).Count){throw 'Windows 11 Home e
 $script:CachedOSInfo.EditionID='Professional'
 if(@($new|Where-Object {-not $_.IsApplicable()}).Count){throw 'Windows 11 Pro excluded'}
 $script:CachedOSInfo=@{IsW10=$true;IsW11=$false;IsLTSC=$false;Build=19045;EditionID='Professional'}
-if(@($new|Where-Object {$_.IsApplicable()}).Count){throw 'Windows 10 accepted'}
-'PASS one reversible Game Bar preference and seven manual guides, unique targets, Windows 11 gates'
+$available=@($new|Where-Object {$_.IsApplicable()})
+if($available.Count -ne 1 -or $available[0].Id -ne 'TGF-PLAY-CURSOR'){throw 'Only the verified cursor setting is available on Windows 10'}
+'PASS reversible Windows 10/11 capture preference, seven Windows 11 guides and unique targets'

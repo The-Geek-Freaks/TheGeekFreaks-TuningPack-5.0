@@ -53,7 +53,7 @@ try{
   if($ai.Count -ne 1 -or $option -cnotin $ai[0].Options -or !(Test-TGFWinUtilUndo $ai[0] $option)){throw "Missing AI option or undo: $option"}
  }
  $catalog=@(Get-TGFTweakCatalog)
- if($catalog.Count -ne 1694 -or @($catalog|Where-Object {!$_.Name -or !$_.Description}).Count){throw 'Missing English catalog fields'}
+ if($catalog.Count -ne 1741 -or @($catalog|Where-Object {!$_.Name -or !$_.Description}).Count){throw 'Missing English catalog fields'}
  $quality=@($catalog|ForEach-Object {$_.Quality.Label;$_.Quality.Reason}|Where-Object {$_}|Sort-Object -Unique)
  foreach($label in $quality){
   if([TgfLanguage]::Text($label) -ceq $label){throw "Untranslated catalog quality label: $label"}
@@ -122,5 +122,5 @@ try{
  $value='sample {0} $env:USERNAME'
  $line=(ConvertTo-TGFClassicTabText 'DNS erfolgreich auf {0} gesetzt!') -f $value
  if($line -cne "DNS was set to $value."){throw "Dynamic text changed the supplied value: $line"}
- 'PASS 1694 catalog entries, 120 descriptions, 316 options, four DE/EN WPF views, AI warnings, app undo dialogs and classic text interpolation'
+ 'PASS 1741 catalog entries, 120 descriptions, 316 options, four DE/EN WPF views, AI warnings, app undo dialogs and classic text interpolation'
 }finally{[TgfLanguage]::Override($old)}

@@ -5,7 +5,7 @@ function Show-TGFNetworkProPlugin {
  $en=$Language -ceq 'en'
  if(-not (Get-Command Invoke-TGFQoSPlugin -ErrorAction SilentlyContinue)){. (Join-Path (Split-Path -Parent $PSScriptRoot) 'core\TGFQoSPlugin.ps1')}
  $xaml=@'
-<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="TGF 5.0 · Network Pro" Width="760" Height="650" MinWidth="580" MinHeight="500" Background="#17151e" Foreground="#f8f6ff" WindowStartupLocation="CenterOwner" FontFamily="Segoe UI" FontSize="14">
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="TGF 5.0.1 · Network Pro" Width="760" Height="650" MinWidth="580" MinHeight="500" Background="#17151e" Foreground="#f8f6ff" WindowStartupLocation="CenterOwner" FontFamily="Segoe UI" FontSize="14">
 <Grid Margin="24"><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
 <StackPanel><TextBlock x:Name="TitleText" FontSize="24" FontWeight="Bold"/><TextBlock x:Name="Intro" TextWrapping="Wrap" Foreground="#d1c9da" Margin="0,6,0,14"/></StackPanel>
 <StackPanel Grid.Row="1"><TextBlock x:Name="PathLabel"/><DockPanel Margin="0,6,0,12"><Button x:Name="Browse" DockPanel.Dock="Right" Margin="8,0,0,0" Padding="12,6"/><TextBox x:Name="Path" Background="#292633" Foreground="White" CaretBrush="White" Padding="8"/></DockPanel></StackPanel>

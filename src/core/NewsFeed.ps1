@@ -11,7 +11,7 @@ function ConvertTo-TGFNewsPlainText {
 }
 function Invoke-TGFNewsFetch {
    $url='https://thegeekfreaks.de/wp-json/wp/v2/posts?per_page=5&_fields=date,link,title,excerpt'
-   $req=[Net.HttpWebRequest]::Create($url);$req.Method='GET';$req.AllowAutoRedirect=$false;$req.Timeout=10000;$req.ReadWriteTimeout=10000;$req.Accept='application/json';$req.UserAgent='TGF-Tuning-Pack/5.0'
+   $req=[Net.HttpWebRequest]::Create($url);$req.Method='GET';$req.AllowAutoRedirect=$false;$req.Timeout=10000;$req.ReadWriteTimeout=10000;$req.Accept='application/json';$req.UserAgent='TGF-Tuning-Pack/5.0.1'
    $response=$req.GetResponse()
    try{
     if([int]$response.StatusCode -ne 200 -or $response.ContentType -notmatch '^application/json(?:\s*;|$)' -or $response.ContentLength -gt 524288){throw 'Invalid news response.'}

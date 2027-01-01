@@ -1,0 +1,29 @@
+{
+  "id": "ContactChoice",
+  "name": "Contacts and messages",
+  "nameDE": "Kontakte und Nachrichten",
+  "description": "Restricts default access to contacts, call history, messages and email. Communication apps may lose features.",
+  "descriptionDE": "Beschränkt Standardzugriffe auf Adressbuch, Anrufverlauf, Nachrichten und E-Mail. Kommunikations-Apps können Funktionen verlieren.",
+  "category": "privacy",
+  "riskLevel": "Fast",
+  "targetAudience": "advanced",
+  "estimatedTime": "< 1 min",
+  "requiresReboot": false,
+  "author": "TheGeekFreaks",
+  "version": "5.0.1",
+  "tweaks": [
+    "TGF-50-APP-CONTACTS",
+    "TGF-50-APP-CALLLOG",
+    "TGF-50-APP-MESSAGES",
+    "TGF-50-APP-MAIL"
+  ],
+  "excludedTweaks": [],
+  "preApplyChecks": [
+    "isAdmin"
+  ],
+  "postApplyActions": [],
+  "tags": [
+    "policy",
+    "privacy"
+  ]
+}

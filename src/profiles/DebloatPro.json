@@ -10,7 +10,7 @@
   "estimatedTime": "< 1 min",
   "requiresReboot": false,
   "author": "TheGeekFreaks",
-  "version": "5.0.0",
+  "version": "5.0.1",
   "tweaks": [
     "TGF-PS-006",
     "TGF-PS-007",

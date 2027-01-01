@@ -1,5 +1,5 @@
 ﻿<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
- Title="TGF 5.0 · Einfach starten" Width="948" Height="706" MinWidth="700" MinHeight="525" WindowStartupLocation="CenterScreen" Background="#131218" Foreground="#F4F6FF" FontFamily="Segoe UI" FontSize="14" UseLayoutRounding="True" TextOptions.TextFormattingMode="Display">
+ Title="TGF 5.0.1 · Einfach starten" Width="948" Height="706" MinWidth="700" MinHeight="525" WindowStartupLocation="CenterScreen" Background="#131218" Foreground="#F4F6FF" FontFamily="Segoe UI" FontSize="14" UseLayoutRounding="True" TextOptions.TextFormattingMode="Display">
  <Window.Resources>
   <Style TargetType="Button"><Setter Property="Foreground" Value="White"/><Setter Property="Background" Value="#262530"/><Setter Property="Padding" Value="16,11"/><Setter Property="Margin" Value="0,0,9,0"/><Setter Property="Cursor" Value="Hand"/><Setter Property="FontWeight" Value="SemiBold"/>
    <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button"><Border x:Name="Frame" Background="{TemplateBinding Background}" CornerRadius="10" BorderBrush="#3B3848" BorderThickness="1" Padding="{TemplateBinding Padding}"><ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center"/></Border>
@@ -21,7 +21,7 @@
  <Grid Margin="30,22,30,21">
   <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
   <StackPanel>
-   <DockPanel><TextBlock x:Name="Step" Foreground="#5CE4CB" FontSize="12" FontWeight="SemiBold" DockPanel.Dock="Right"/><TextBlock Text="TGF 5.0    /    EINFACH STARTEN" FontWeight="ExtraBold" FontSize="12" Foreground="#FF893E"/></DockPanel>
+   <DockPanel><TextBlock x:Name="Step" Foreground="#5CE4CB" FontSize="12" FontWeight="SemiBold" DockPanel.Dock="Right"/><TextBlock Text="TGF 5.0.1    /    EINFACH STARTEN" FontWeight="ExtraBold" FontSize="12" Foreground="#FF893E"/></DockPanel>
    <ProgressBar x:Name="Progress" Margin="0,11,0,19" Height="4" Minimum="0" Maximum="5" BorderThickness="0" Foreground="#9474E9" Background="#2B3143"/>
    <TextBlock x:Name="TitleText" FontSize="27" FontWeight="Bold" Foreground="White"/>
    <TextBlock x:Name="Intro" Foreground="#CDCBD8" Margin="0,7,0,16"/>
@@ -35,7 +35,7 @@
      </Button>
      <Button x:Name="QuestionStart" Background="#263748" Padding="22,18" Margin="0,0,0,12" HorizontalContentAlignment="Stretch">
       <DockPanel><TextBlock DockPanel.Dock="Right" FontSize="22" Foreground="#9FE7D8" Text="→" VerticalAlignment="Center"/>
-       <StackPanel><TextBlock Text="15 Fragen für passende Ziele" Style="{StaticResource Heading}"/><TextBlock Text="Freiwillig: Fragen überspringen, Antworten ändern und eine begründete Auswahl erhalten." Style="{StaticResource Small}"/></StackPanel></DockPanel>
+       <StackPanel><TextBlock Text="Passende Ziele finden" Style="{StaticResource Heading}"/><TextBlock Text="Freiwillig: Fragen überspringen, Antworten ändern und eine begründete Auswahl erhalten." Style="{StaticResource Small}"/></StackPanel></DockPanel>
      </Button>
      <Button x:Name="Unsure" Background="#192E34" Padding="22,18" Margin="0,0,0,12" HorizontalContentAlignment="Stretch">
       <DockPanel><TextBlock DockPanel.Dock="Right" FontSize="22" Foreground="#52E2A3" Text="→" VerticalAlignment="Center"/>

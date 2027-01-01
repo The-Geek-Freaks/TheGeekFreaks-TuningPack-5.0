@@ -2,7 +2,7 @@
 
 <#
 .SYNOPSIS
-    TGF Tuning Pack 5.0 - XAML Definition
+    TGF Tuning Pack 5.0.1 - XAML Definition
 .DESCRIPTION
     WPF XAML markup for main window. Loaded by MainWindow.ps1.
 .NOTES
@@ -14,7 +14,7 @@
 $XAML = @"
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="TheGeekFreaks Tuning Pack 5.0"
+        Title="TheGeekFreaks Tuning Pack 5.0.1"
         Height="850" Width="1280"
         MinHeight="700" MinWidth="1000"
         WindowStartupLocation="CenterScreen"
@@ -391,7 +391,7 @@ $XAML = @"
                     </Ellipse>
                     <StackPanel VerticalAlignment="Center">
                         <TextBlock Text="THEGEEKFREAKS" FontSize="11" FontWeight="Bold" Foreground="$(if ($script:Settings.theme -eq 'dark') {'#FF893E'} else {'#994000'})"/>
-                        <TextBlock Text="TUNING PACK 5.0" FontSize="22" FontWeight="Bold" Foreground="$($script:theme.TextPrimary)" Margin="0,-2,0,0"/>
+                        <TextBlock Text="TUNING PACK 5.0.1" FontSize="22" FontWeight="Bold" Foreground="$($script:theme.TextPrimary)" Margin="0,-2,0,0"/>
                     </StackPanel>
                     <Border CornerRadius="6" Padding="10,5" Margin="20,0,0,0" VerticalAlignment="Center">
                         <Border.Background>
@@ -1847,7 +1847,7 @@ $XAML = @"
                             <StackPanel x:Name="NewsContainer">
                                 <Border Background="$($script:theme.CardBg)" CornerRadius="8" Padding="15" Margin="0,0,0,10">
                                     <StackPanel>
-                                        <TextBlock Text="🎉 TGF Tuning Pack 5.0" Foreground="$(if ($script:Settings.theme -eq 'dark') {'#FF893E'} else {'#994000'})" FontWeight="Bold" FontSize="14"/>
+                                        <TextBlock Text="🎉 TGF Tuning Pack 5.0.1" Foreground="$(if ($script:Settings.theme -eq 'dark') {'#FF893E'} else {'#994000'})" FontWeight="Bold" FontSize="14"/>
                                         <TextBlock Text="Januar 2026" Foreground="$($script:theme.TextSecondary)" FontSize="11" Margin="0,3,0,8"/>
                                         <TextBlock Text="Preview profile changes and check the available rollback method before applying." Foreground="$($script:theme.TextPrimary)" TextWrapping="Wrap"/>
                                     </StackPanel>
@@ -1977,11 +1977,11 @@ $XAML = @"
                         <!-- Logo + Title inline -->
                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,10,0,0">
                             <TextBlock Text="⚡" FontSize="36" VerticalAlignment="Center" Margin="0,0,10,0"/>
-                            <TextBlock Text="TheGeekFreaks Tuning Pack 5.0" FontSize="28" FontWeight="Bold" Foreground="$($script:theme.TextPrimary)" VerticalAlignment="Center"/>
+                            <TextBlock Text="TheGeekFreaks Tuning Pack 5.0.1" FontSize="28" FontWeight="Bold" Foreground="$($script:theme.TextPrimary)" VerticalAlignment="Center"/>
                         </StackPanel>
                         <TextBlock Text="The Ultimate Windows Tweaker" FontSize="16" Foreground="$($script:theme.TextSecondary)" HorizontalAlignment="Center" Margin="0,5,0,15"/>
                         
-                        <TextBlock Text="Version 5.0" Foreground="$(if ($script:Settings.theme -eq 'dark') {'#FF893E'} else {'#994000'})" HorizontalAlignment="Center"/>
+                        <TextBlock Text="Version 5.0.1" Foreground="$(if ($script:Settings.theme -eq 'dark') {'#FF893E'} else {'#994000'})" HorizontalAlignment="Center"/>
                         <TextBlock Text="Windows 10/11/LTSC Compatible" Foreground="$($script:theme.TextSecondary)" HorizontalAlignment="Center" Margin="0,5,0,20"/>
                         
                         <!-- Tweak Statistics -->
@@ -2073,7 +2073,7 @@ $XAML = @"
                 <StackPanel Grid.Column="3" Orientation="Horizontal">
                     <TextBlock Text="Admin: " Foreground="$($script:theme.TextSecondary)" VerticalAlignment="Center" FontSize="11"/>
                     <TextBlock x:Name="AdminStatus" Text="✓" Foreground="{StaticResource SafeColor}" VerticalAlignment="Center" Margin="0,0,12,0" FontSize="11"/>
-                    <TextBlock x:Name="VersionText" Text="v5.0" Foreground="#6b7280" VerticalAlignment="Center" FontSize="11"/>
+                    <TextBlock x:Name="VersionText" Text="v5.0.1" Foreground="#6b7280" VerticalAlignment="Center" FontSize="11"/>
                 </StackPanel>
                 
                 <!-- Copyright Row -->

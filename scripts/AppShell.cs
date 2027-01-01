@@ -113,7 +113,7 @@ internal sealed partial class AppShell
         AutomationProperties.SetName(search,L("Werkzeuge durchsuchen","Search tools"));
         Find<TextBlock>("SearchHint").Text=L("Werkzeug suchen","Search tools");
         Find<TextBlock>("ShortcutText").Text=L("Strg+F","Ctrl+F");
-        foreach(var link in new Dictionary<string,string> {{"HardwareDetails","Hardware"},{"QuickTweaks","Katalog"},{"QuickWinUtil","WinUtil"},{"QuickBench","Bench"},{"QuickDNS","DNS"},{"QuickOnline","Online"}}) {
+        foreach(var link in new Dictionary<string,string> {{"HardwareDetails","Hardware"},{"QuickTweaks","Katalog"},{"QuickConfig","Configurator"},{"QuickWinUtil","WinUtil"},{"QuickBench","Bench"},{"QuickDNS","DNS"},{"QuickOnline","Online"}}) {
             var tool=tools.Single(t=>t.id==link.Value); var button=Find<Button>(link.Key);
             button.ToolTip=TgfLanguage.Text(tool.title)+(tool.admin?L(" · benötigt Administratorrechte"," · requires administrator rights"):"");
             AutomationProperties.SetName(button,TgfLanguage.Text(tool.title));
@@ -127,7 +127,7 @@ internal sealed partial class AppShell
         Find<Button>("Pause").ToolTip=L("Live-Anzeige pausieren oder fortsetzen","Pause or resume live display");
         AutomationProperties.SetName(Find<Button>("Pause"),L("Live-Anzeige pausieren","Pause live display"));
         Find<Grid>("Plot").ToolTip=L("CPU-Auslastung aus den Windows-Prozessorzeiten","CPU usage from Windows processor times");
-        string[,] quick={{"QuickStart","Einfach starten","Get started"},{"Check","Systemcheck","System check"},{"QuickTweaks","Tweaks & Profile","Tweaks & profiles"},{"QuickBench","Benchmark","Benchmark"},{"QuickDNS","DNS-Test","DNS test"},{"QuickOnline","Toplisten","Leaderboards"},{"QuickWinUtil","WinUtil-Aktionen","WinUtil actions"}};
+        string[,] quick={{"QuickStart","Einfach starten","Get started"},{"Check","Systemcheck","System check"},{"QuickTweaks","Tweaks & Profile","Tweaks & profiles"},{"QuickConfig","Konfigurator","Configurator"},{"QuickBench","Benchmark","Benchmark"},{"QuickDNS","DNS-Test","DNS test"},{"QuickOnline","Toplisten","Leaderboards"},{"QuickWinUtil","WinUtil-Aktionen","WinUtil actions"}};
         for(int i=0;i<quick.GetLength(0);i++) Find<Button>(quick[i,0]).Content=L(quick[i,1],quick[i,2]);
         foreach(var pair in nav) {
             var panel=(DockPanel)pair.Value.Content;
@@ -197,7 +197,7 @@ internal sealed partial class AppShell
             if(e.Key==Key.Escape && search.Text.Length>0) { search.Clear(); e.Handled=true; }
         };
         foreach(var link in new Dictionary<string,string> {
-            {"Pro","Classic"},{"HardwareDetails","Hardware"},{"QuickTweaks","Katalog"},
+            {"Pro","Classic"},{"HardwareDetails","Hardware"},{"QuickTweaks","Katalog"},{"QuickConfig","Configurator"},
             {"QuickWinUtil","WinUtil"},{"QuickBench","Bench"},{"QuickDNS","DNS"},{"QuickOnline","Online"} }) {
             var tool=tools.Single(t=>t.id==link.Value);
             var shortcut=Find<Button>(link.Key);
@@ -372,7 +372,7 @@ internal sealed partial class AppShell
         var message=L("Fehler: ","Error: ")+ex.Message;
         Find<TextBlock>("Status").Text=message;
         if(testing) { lastError=message; Console.Error.WriteLine(message); return; }
-        MessageBox.Show(home,message,"TGF Tuning Pack 5.0",MessageBoxButton.OK,MessageBoxImage.Warning);
+        MessageBox.Show(home,message,"TGF Tuning Pack 5.0.1",MessageBoxButton.OK,MessageBoxImage.Warning);
     }
 
     // One STA runspace per tool. No text from a search, game name or path is executed as a command.
@@ -432,7 +432,8 @@ internal sealed partial class AppShell
         if(check) TgfLanguage.Override("de");
         var shell=new AppShell(root);
         if (!check) { shell.home.ShowDialog(); return 0; }
-        if(!File.Exists(Path.Combine(root,"config-builder.html"))) throw new InvalidDataException("Konfigurator fehlt.");
+        if(!File.Exists(Path.Combine(root,@"src\gui\ConfiguratorView.ps1")) || !File.Exists(Path.Combine(root,@"src\core\Configurator.ps1")))
+            throw new InvalidDataException("Konfigurator fehlt.");
         // The gear opens the settings inside the window. No tool is embedded while the window is not shown.
         if(shell.CanHost(new Window { Content=new Grid(), Background=Color("#131218") })) throw new InvalidOperationException("Einbettung ohne sichtbares Hauptfenster");
         shell.Find<Button>("Settings").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));

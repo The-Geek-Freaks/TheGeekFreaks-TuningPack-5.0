@@ -1,0 +1,28 @@
+{
+  "id": "SensorChoice",
+  "name": "Sensor access",
+  "nameDE": "Sensoren und Apps",
+  "description": "Restricts default access to motion, background spatial sensing and voice activation while locked. Check individual choices before using VR.",
+  "descriptionDE": "Beschränkt den Standardzugriff auf Bewegungsdaten, Hintergrund-Raumerkennung und Sprachaktivierung bei Sperre. Vor der Nutzung von VR einzeln prüfen.",
+  "category": "privacy",
+  "riskLevel": "Fast",
+  "targetAudience": "advanced",
+  "estimatedTime": "< 1 min",
+  "requiresReboot": false,
+  "author": "TheGeekFreaks",
+  "version": "5.0.1",
+  "tweaks": [
+    "TGF-50-APP-MOTION",
+    "TGF-50-APP-SPACE",
+    "TGF-50-APP-VOICELOCK"
+  ],
+  "excludedTweaks": [],
+  "preApplyChecks": [
+    "isAdmin"
+  ],
+  "postApplyActions": [],
+  "tags": [
+    "policy",
+    "privacy"
+  ]
+}

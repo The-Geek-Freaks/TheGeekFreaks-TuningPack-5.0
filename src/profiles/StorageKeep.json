@@ -1,0 +1,28 @@
+{
+  "id": "StorageKeep",
+  "name": "Keep local files",
+  "nameDE": "Dateien lokal behalten",
+  "description": "Excludes Downloads, the Recycle Bin and local cloud copies from Storage Sense. This can increase disk usage.",
+  "descriptionDE": "Schützt Downloads, Papierkorb und lokale Cloudkopien vor der Speicheroptimierung. Belegt unter Umständen mehr Speicherplatz.",
+  "category": "storage",
+  "riskLevel": "Fast",
+  "targetAudience": "advanced",
+  "estimatedTime": "< 1 min",
+  "requiresReboot": false,
+  "author": "TheGeekFreaks",
+  "version": "5.0.1",
+  "tweaks": [
+    "TGF-50-PREF-DOWNLOADS",
+    "TGF-50-PREF-RECYCLE",
+    "TGF-50-PREF-CLOUD"
+  ],
+  "excludedTweaks": [],
+  "preApplyChecks": [
+    "isAdmin"
+  ],
+  "postApplyActions": [],
+  "tags": [
+    "policy",
+    "storage"
+  ]
+}

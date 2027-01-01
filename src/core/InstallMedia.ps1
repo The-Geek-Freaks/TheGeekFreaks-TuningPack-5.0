@@ -16,12 +16,12 @@ function Test-TGFMediaBundle {
  Add-Type -AssemblyName System.IO.Compression,System.IO.Compression.FileSystem
  $sourceRootItem=Assert-TGFMediaPlainPath $SourceRoot $true
  $root=[IO.Path]::GetFullPath($sourceRootItem.FullName).TrimEnd('\')+'\'
- $required=@('TGF5.exe','src/launcher.ps1','src/core/TweakEngine.ps1','src/core/SetupPlan.ps1','src/gui/SetupPlanView.ps1','src/modules.json','src/core/TGF5.Native.dll','src/gui/Shell.xaml','config-builder.html')
+ $required=@('TGF5.exe','src/launcher.ps1','src/core/TweakEngine.ps1','src/core/SetupPlan.ps1','src/gui/SetupPlanView.ps1','src/modules.json','src/core/TGF5.Native.dll','src/gui/Shell.xaml','src/core/Configurator.ps1','src/gui/ConfiguratorView.ps1')
  $seen=@{};$count=0
  $zip=[IO.Compression.ZipFile]::OpenRead($file.FullName)
  try{
   foreach($entry in $zip.Entries){
-   if($entry.FullName -notmatch '^TGF-Tuning-Pack-5\.0/(?<relative>[A-Za-z0-9._/ -]+)$'){throw 'Unbekannter Paketpfad.'}
+   if($entry.FullName -notmatch '^TGF-Tuning-Pack-5\.0\.1/(?<relative>[A-Za-z0-9._/ -]+)$'){throw 'Unbekannter Paketpfad.'}
    $relative=$Matches.relative
    if($relative -match '(^|/)([. ]+|[^/]*[. ]|)(/|$)' -or $seen.ContainsKey($relative)){throw 'Ungültiger oder doppelter Paketeintrag.'}
    $seen[$relative]=$true;$count++
@@ -209,7 +209,7 @@ function Add-TGFMediaBundle {
    $zip=[IO.Compression.ZipFile]::OpenRead((Get-Item -LiteralPath $BundleZip).FullName)
    try{foreach($entry in $zip.Entries){
     if($Sync.CancelRequested){throw [OperationCanceledException]::new('Abgebrochen')}
-    $relative=$entry.FullName.Substring('TGF-Tuning-Pack-5.0/'.Length).Replace('/','\')
+    $relative=$entry.FullName.Substring('TGF-Tuning-Pack-5.0.1/'.Length).Replace('/','\')
     $dest=[IO.Path]::GetFullPath((Join-Path $folder $relative))
     if(-not $dest.StartsWith($folder+'\',[StringComparison]::OrdinalIgnoreCase)){throw 'Ungültiger Paketpfad.'}
     $dir=[IO.Path]::GetDirectoryName($dest)

@@ -6,7 +6,7 @@ function Show-TGFCompanionTools {
  $en=$Language -ceq 'en';$core=Join-Path (Split-Path -Parent $PSScriptRoot) 'core'
  if(!(Get-Command Get-TGFCompanionDefinitions -ErrorAction SilentlyContinue)){. (Join-Path $core 'CompanionTools.ps1')}
  $xaml=@'
-<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="TGF 5.0 · Companion Tools" Width="830" Height="640" MinWidth="620" MinHeight="480" Background="#17151e" Foreground="#f6f2fa" FontFamily="Segoe UI" FontSize="14" WindowStartupLocation="CenterOwner">
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="TGF 5.0.1 · Companion Tools" Width="830" Height="640" MinWidth="620" MinHeight="480" Background="#17151e" Foreground="#f6f2fa" FontFamily="Segoe UI" FontSize="14" WindowStartupLocation="CenterOwner">
 <Grid Margin="22"><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
 <StackPanel><TextBlock x:Name="Title" FontSize="24" FontWeight="Bold"/><TextBlock x:Name="Intro" Foreground="#cec6da" TextWrapping="Wrap" Margin="0,6,0,14"/></StackPanel>
 <Grid Grid.Row="1"><Grid.ColumnDefinitions><ColumnDefinition Width="220"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
@@ -23,7 +23,7 @@ function Show-TGFCompanionTools {
  $u.Title.Text=if($en){'Companion tools'}else{'Zusatzwerkzeuge'}
  $u.Intro.Text=if($en){'Select a tool and review its executable before starting it. No downloads run automatically.'}else{'Werkzeug wählen und Programmdatei vor dem Start prüfen. Downloads starten nicht automatisch.'}
  $u.Hint.Text=if($en){'Enter or select a local EXE. Publisher and signature are shown, not guaranteed.'}else{'Lokale EXE eingeben oder auswählen. Herausgeber und Signatur werden angezeigt, nicht garantiert.'}
- $u.Browse.Content=if($en){'Browse…'}else{'Auswählen…'};$u.Save.Content=if($en){'Remember path'}else{'Pfad merken'};$u.Preview.Content=if($en){'Review'}else{'Prüfen'};$u.Launch.Content=if($en){'Start'}else{'Starten'};$u.Source.Content=if($en){'Vendor page'}else{'Herstellerseite'}
+ $u.Browse.Content=if($en){'Browse…'}else{'Auswählen…'};$u.Save.Content=if($en){'Remember path'}else{'Pfad merken'};$u.Preview.Content=if($en){'Review'}else{'Prüfen'};$u.Launch.Content=if($en){'Start'}else{'Starten'};$u.Source.Content=if($en){'Show vendor address'}else{'Herstelleradresse anzeigen'}
  $u.Tools.ItemsSource=@(Get-TGFCompanionDefinitions);$state=@{Proof=$null}
  $reset={$state.Proof=$null;$u.Launch.IsEnabled=$false;$u.Status.Text=if($en){'Review the selected file.'}else{'Ausgewählte Datei prüfen.'}}
  $u.Path.Add_TextChanged($reset)
@@ -41,10 +41,17 @@ function Show-TGFCompanionTools {
  $u.Launch.Add_Click({
   if(!$state.Proof){return}
   $text=if($en){'Start this exact file? It can make its own system changes.'}else{'Diese konkrete Datei starten? Sie kann eigene Systemänderungen ausführen.'}
-  if([Windows.MessageBox]::Show($w,$text,'TGF 5.0','YesNo','Warning','No') -ne 'Yes'){return}
+  if([Windows.MessageBox]::Show($w,$text,'TGF 5.0.1','YesNo','Warning','No') -ne 'Yes'){return}
   try{Start-TGFCompanion $state.Proof;& $reset;$u.Status.Text=if($en){'Start requested.'}else{'Start angefordert.'}}catch{& $reset;$u.Status.Text=$_.Exception.Message}
  })
- $u.Source.Add_Click({$tool=$u.Tools.SelectedItem;if(!$tool){return};$question=if($en){'Open this external vendor page?'}else{'Diese externe Herstellerseite öffnen?'};if([Windows.MessageBox]::Show($w,($question+[Environment]::NewLine+$tool.Url),'TGF 5.0','YesNo','Question','No') -eq 'Yes'){Start-Process -FilePath $tool.Url -ErrorAction Stop}})
+ $u.Source.Add_Click({
+  $tool=$u.Tools.SelectedItem
+  if(-not $tool){return}
+  & $reset
+  $u.Output.Text=$tool.Url
+  $u.Status.Text=if($en){'Select the address to copy it. No browser was opened.'}else{'Adresse zum Kopieren markieren. Es wurde kein Browser geöffnet.'}
+  $null=$u.Output.Focus();$u.Output.SelectAll()
+ })
  & $reset
  if($SelfTest){try{if($u.Tools.Items.Count -ne 8 -or $u.Launch.IsEnabled){throw 'Initial state failed'};return @{Success=$true}}finally{$w.Close()}}
  $u.Tools.SelectedIndex=0

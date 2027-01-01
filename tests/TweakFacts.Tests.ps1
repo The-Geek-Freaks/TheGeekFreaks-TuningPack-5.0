@@ -12,6 +12,10 @@ if($missing.First -ne 'missing' -or $missing.Second -ne 'missing' -or $missing.D
 if((Get-TGFEvidenceFilter 'TGF-A' $r) -ne 'restored' -or (Get-TGFEvidenceFilter 'TGF-B' $r) -ne 'missing'){throw 'Nachweisfilter fehlgeschlagen'}
 $modern=$json.Replace('v1','v2').Replace('"edition"','"revision":"4349","edition"').Replace('"method"','"reason":"readback","method"')
 $verified=Import-TGFTweakEvidence $modern @('TGF-A')
+$dated=$modern.Replace('v2','v3').Replace('"method"','"testedOn":"2027-01-01","method"')
+$mixed=Import-TGFTweakEvidence $dated @('TGF-A')
+if((Get-TGFProofDescription 'TGF-A' $mixed) -notlike '*2027-01-01*' -or $mixed.Date -ne '2026-12-28'){throw 'Individual test date lost'}
+try{$null=Import-TGFTweakEvidence $dated.Replace('2027-01-01','2027-01-99') @('TGF-A');throw 'Invalid date accepted'}catch{if($_.Exception.Message -eq 'Invalid date accepted'){throw}}
 if($verified.Label -notmatch '26100.4349' -or (Get-TGFProofDescription 'TGF-A' $verified) -notmatch 'zurückgesetzt'){throw 'Full build or status lost'}
 foreach($invalid in @($modern.Replace('readback','already'),$modern.Replace('registry-roundtrip','preview'),$modern.Replace('readback','ignored'))){
  $bad=$false;try{$null=Import-TGFTweakEvidence $invalid @('TGF-A')}catch{$bad=$true};if(!$bad){throw 'Contradictory status accepted'}

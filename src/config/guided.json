@@ -11,7 +11,11 @@
     "EasyDesk",
     "EasyPrivacy",
     "EasyResume",
-    "EasyMultiDisplay"
+    "EasyMultiDisplay",
+    "EasyArchive",
+    "EasyPointer",
+    "EasyShared",
+    "EasyNavigation"
   ],
   "actions": {
     "TGF-DEB-011": {
@@ -209,6 +213,97 @@
       "commandHash": "4247DE1D1EA9CBDB22B841E188654A1B10B1BF9C82BBECC18A81D35FD2113421",
       "titleEN": "Show separate buttons on additional monitors",
       "hintEN": "Many open windows will take up more taskbar space."
+    },
+    "TGF-52-TYPES": {
+      "title": "Dateityp auf Miniaturansichten anzeigen",
+      "hint": "Ein kleines App-Symbol auf dem Vorschaubild zeigt, womit die Datei geöffnet wird.",
+      "commandHash": "41D9313169DB6721222E12CC4AC8CFDC2F0F6B4E19FDF57E0E8A74A653F34A2F",
+      "titleEN": "Show file-type icons on thumbnails",
+      "hintEN": "A small app icon on the thumbnail shows which program opens the file."
+    },
+    "TGF-EXP-008-REGISTRY-EXPLORER": {
+      "title": "Häufige Ordner im Schnellzugriff deaktivieren",
+      "hint": "Häufig besuchte Ordner erscheinen nicht mehr automatisch. Angeheftete Ordner bleiben sichtbar.",
+      "commandHash": "92903D4160C9E903E920F0F19182AF9B2593F340CD0C6FD1A1B0B3B86740CD7A",
+      "titleEN": "Disable Frequent Folders in Quick Access",
+      "hintEN": "Frequently visited folders stop appearing automatically. Pinned folders remain visible."
+    },
+    "TGF-PS-002": {
+      "title": "Werbe-ID deaktivieren",
+      "hint": "Windows-Apps können die Werbe-ID dieses Kontos nicht mehr nutzen. Werbung kann weiterhin erscheinen.",
+      "commandHash": "4D984B96AD131288F87C290E010B242CF113021D6236D7B9D27763C908430180",
+      "titleEN": "Disable Advertising ID",
+      "hintEN": "Windows apps lose access to this account’s advertising ID. You may still see ads."
+    },
+    "TGF-52-COMPRESS": {
+      "title": "Komprimierte und verschlüsselte Dateien farbig markieren",
+      "hint": "Auf NTFS-Laufwerken erscheinen einige Dateinamen farbig. TGF verändert den Dateiinhalt nicht.",
+      "commandHash": "33E20A607886A6599B4287E973B24981792B7F8D939CBA8F6C888EBB8F22D8F9",
+      "titleEN": "Color compressed and encrypted file names",
+      "hintEN": "Some names appear in color on NTFS drives. TGF leaves the file contents unchanged."
+    },
+    "TGF-DESK-STATUS": {
+      "title": "Statusleiste im Explorer anzeigen",
+      "hint": "Am unteren Fensterrand steht zum Beispiel, wie viele Dateien markiert sind.",
+      "commandHash": "01D467403A883A3F6798FE05EDE51C708379704DFBB6DB76EDE892DE726DA562",
+      "titleEN": "Show the Explorer status bar",
+      "hintEN": "The bottom of the window shows information such as the number of selected files."
+    },
+    "TGF-52-SNAP": {
+      "title": "Mauszeiger in Dialogen am Ort lassen",
+      "hint": "Beim Öffnen eines Dialogs bleibt der Zeiger dort, wo du ihn gelassen hast.",
+      "commandHash": "735B6B0AD13F87430F4A94F015773588416416044A463A2E22385A68718E8AEE",
+      "titleEN": "Keep the pointer in place in dialogs",
+      "hintEN": "Opening a dialog leaves the pointer in its previous position."
+    },
+    "TGF-MOU-010": {
+      "title": "Mauszeiger-Spuren deaktivieren",
+      "hint": "Die Spur hinter dem Mauszeiger verschwindet. Lass diese Option aus, wenn die Spur dir beim Finden hilft.",
+      "commandHash": "44305ACDE4F172B093149E134D515C377120DDFCAAAE47FE4774EB2CF7BB8B78",
+      "titleEN": "Disable Mouse Pointer Trails",
+      "hintEN": "Hides the pointer trail. Skip this if the trail helps you locate the pointer."
+    },
+    "TGF-FPS-007": {
+      "title": "Mausbeschleunigung deaktivieren",
+      "hint": "Windows beschleunigt den Zeiger bei schnellen Handbewegungen nicht mehr. Die Maus kann sich danach anders anfühlen.",
+      "commandHash": "AAE0F1DF710D8A757ABD4F596E773C3200BCF5B5FAF05F74DB74C3C2E9E74900",
+      "titleEN": "Disable Mouse Acceleration",
+      "hintEN": "Windows stops accelerating the pointer during quick hand movements. Your mouse may feel different."
+    },
+    "TGF-52-PREVIEW": {
+      "title": "Dateivorschau im Vorschaubereich abschalten",
+      "hint": "Beim Markieren einer Datei erscheint im Vorschaubereich weniger Inhalt. Dateinamen und Miniaturbilder bleiben sichtbar.",
+      "commandHash": "CA58116EDF8CE7D931EF684CAFD1A8EB9E50755F363985B7A1576326B46A428E",
+      "titleEN": "Turn off Explorer preview handlers",
+      "hintEN": "Selecting a file reveals less content in the preview pane. Names and thumbnails stay visible."
+    },
+    "TGF-EXP-006-REGISTRY-EXPLORER": {
+      "title": "Explorer öffnet Dieser PC",
+      "hint": "Neue Explorer-Fenster zeigen zuerst deine Laufwerke unter „Dieser PC“.",
+      "commandHash": "F78F4672516A9610EC14727E9268E060C9E4EF1A6099CD24247C9ADB50705837",
+      "titleEN": "Launch Explorer to This PC",
+      "hintEN": "New Explorer windows open at This PC, showing your drives first."
+    },
+    "TGF-52-DRIVES": {
+      "title": "Leere Laufwerke sichtbar lassen",
+      "hint": "Auch ein Kartenleser ohne eingelegte Karte bleibt in der Liste der Laufwerke sichtbar.",
+      "commandHash": "B1A9E3D44EA9D819EF466A20AAC7495F3870AE46D86FE7907AF1B596C577D813",
+      "titleEN": "Show drives without media",
+      "hintEN": "Card readers stay in the list of drives even when they are empty."
+    },
+    "TGF-DESK-NAV": {
+      "title": "Alle Ordner im Navigationsbereich anzeigen",
+      "hint": "Der Ordnerbaum links zeigt zusätzliche Orte. Bei vielen Laufwerken wird die Liste länger.",
+      "commandHash": "21215BA59C4C897A48501AB1267A61BEECCE7BB7959160AB46631C23BBFDAF4F",
+      "titleEN": "Show all folders in the navigation pane",
+      "hintEN": "The folder tree on the left shows more locations. The list grows when you have many drives."
+    },
+    "TGF-EXP-007-REGISTRY-EXPLORER": {
+      "title": "Dateiverlauf im Schnellzugriff verbergen",
+      "hint": "Bereits angeheftete Dateien bleiben sichtbar. Die Liste häufig genutzter Ordner hat einen eigenen Schalter.",
+      "commandHash": "6B6737203D4ED55F4A293F33E36B43E541759D914505C44811987F97247C509F",
+      "titleEN": "Hide file history in Quick Access",
+      "hintEN": "Pinned files remain visible. Frequent folders have a separate option."
     }
   }
 }

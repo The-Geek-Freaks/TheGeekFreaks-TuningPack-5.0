@@ -7,7 +7,7 @@ $src=Join-Path $PSScriptRoot '..\src'
 $settings=Get-TGFGuideSettings
 $profiles=@(Get-TGFGuideChoices)
 $catalog=@(Get-TGFTweakCatalog)
-if($profiles.Count -ne 12 -or @($settings.actions.PSObject.Properties).Count -ne 28){throw 'Guide catalogue size'}
+if($profiles.Count -ne 16 -or @($settings.actions.PSObject.Properties).Count -ne 41){throw 'Guide catalogue size'}
 foreach($p in $profiles){foreach($id in $p.tweaks){
  $t=@($catalog|Where-Object Id -CEQ $id)
  if($t.Count -ne 1 -or !(Test-TGFGuideAction $t[0] $settings.actions.$id)){throw "Invalid action $id"}

@@ -2,22 +2,23 @@
   "id": "GamingLight",
   "name": "Gaming Light",
   "nameDE": "Gaming Light",
-  "description": "Turn on Game Mode. Disable mouse acceleration, pointer trails, transparency and tips.",
-  "descriptionDE": "Aktiviert den Spielmodus. Schaltet Mausbeschleunigung, Zeigerspuren, Transparenz und Tipps aus.",
+  "description": "Enables Game Mode, reduces tips and transparency, and turns off pointer snapping, trails and mouse acceleration.",
+  "descriptionDE": "Aktiviert den Spielmodus. Reduziert Tipps und Transparenz. Deaktiviert Zeigersprünge in Dialogen, Zeigerspuren und Mausbeschleunigung.",
   "category": "gaming",
   "riskLevel": "Safe",
   "targetAudience": "beginner",
   "estimatedTime": "< 1 min",
   "requiresReboot": false,
   "author": "TheGeekFreaks",
-  "version": "5.0.0",
+  "version": "5.0.1",
   "tweaks": [
     "TGF-FPS-001",
     "TGF-FPS-008",
     "TGF-GAM-002",
     "TGF-FPS-007",
     "TGF-MOU-010",
-    "TGF-PS-006"
+    "TGF-PS-006",
+    "TGF-52-SNAP"
   ],
   "excludedTweaks": [],
   "preApplyChecks": [

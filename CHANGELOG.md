@@ -1,5 +1,17 @@
 # Changelog
 
+## 5.0.1 · 01.01.2027
+
+- **Windows** hat einen integrierten Offline-Konfigurator mit Zielsystemwahl, Konfliktprüfung und JSON-Transfer. Der Setup-Plan prüft den gespeicherten Stand erneut. Hilfe und Beitragslinks bleiben in TGF.
+- **Linux und macOS** öffnen eigene Programmfenster. Die Eingabe und Ausgabe von Dateien läuft über Systemdialoge. Der Launcher prüft die Fensterkomponente vor dem Start.
+- **Profile** umfassen 38 Vorlagen, darunter 16 geführte Ziele mit 19 freiwilligen Fragen. Doppelte Explorer-Ziele wurden entfernt. Windows 10 unterstützt die Mauszeigeroption für Aufnahmen und die Gruppierung zusätzlicher Taskleisten.
+- **Energie** bietet einen befristeten Wachmodus, planabhängigen Leerlaufwechsel, sechs Prozessorvorlagen, eigene Werte und kontrollierte Messungen mit Rücknahme.
+- **Benchmark** vergleicht bei fehlender Hardware-GPU vier vollständige Komponenten lokal. Der optionale Profilabgleich prüft Registry-Ziele vor und nach der Messung. Ohne Hardware-GPU gibt es keine Gesamtwertung.
+- **Windows-Optionen** ergänzen 25 App-Richtlinien und 22 Optionen für Suche, Speicher, Anmeldung und Synchronisierung. Prüfbelege behalten ihr eigenes Datum.
+- **Diagnose** ergänzt Dateivergleich, Dateisperren, Startzeitverlauf, Zeitmarkierungen und Verzögerungen aus den Windows-Ereignissen 100 bis 110.
+
+[Vergleich und Testergebnisse](docs/Tuner-Vergleich.md) · [Test results in English](docs/Tuner-Vergleich.md#english)
+
 ## TGF Tuning Pack 5.0 · 01.01.2027 · main
 
 - Acht originale Alpha-Auswahlen lassen sich im Katalog prüfen. Mehrdeutige Kennungen erfordern eine Auswahl oder werden auf Wunsch übersprungen.

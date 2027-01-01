@@ -13,9 +13,11 @@
       "risk": "Safe",
       "recommendation": "Verify",
       "scope": [
-        "W11"
+        "W10",
+        "W11",
+        "LTSC"
       ],
-      "minBuild": 22000,
+      "minBuild": 17763,
       "tags": [
         "gaming",
         "capture",

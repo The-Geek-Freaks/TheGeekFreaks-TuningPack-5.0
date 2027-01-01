@@ -1,0 +1,28 @@
+{
+  "id": "LocalStyle",
+  "name": "Per-PC appearance",
+  "nameDE": "Eigenes Design pro PC",
+  "description": "Keeps the theme, personalization and Windows preferences local by default. Users can opt back into sync.",
+  "descriptionDE": "Hält Design, Personalisierung und Windows-Einstellungen standardmäßig lokal. Der Nutzer kann die Synchronisierung wieder einschalten.",
+  "category": "desktop",
+  "riskLevel": "Safe",
+  "targetAudience": "advanced",
+  "estimatedTime": "< 1 min",
+  "requiresReboot": false,
+  "author": "TheGeekFreaks",
+  "version": "5.0.1",
+  "tweaks": [
+    "TGF-50-PREF-THEME",
+    "TGF-50-PREF-PERSONAL",
+    "TGF-50-PREF-SYSTEMSYNC"
+  ],
+  "excludedTweaks": [],
+  "preApplyChecks": [
+    "isAdmin"
+  ],
+  "postApplyActions": [],
+  "tags": [
+    "policy",
+    "desktop"
+  ]
+}

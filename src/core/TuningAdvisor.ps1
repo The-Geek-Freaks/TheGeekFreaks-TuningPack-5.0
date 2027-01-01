@@ -4,6 +4,11 @@ $script:TGFAdvisorRolePath=Join-Path $env:LOCALAPPDATA 'TGF5\advisor-roles.json'
 function Get-TGFUseConflicts {
  param([string[]]$TweakIds=@(),[string[]]$Roles=@())
  $rules=@(
+  @{Ids=@('TGF-50-APP-CAMERA','TGF-50-APP-MIC');Roles=@('Studio','Streaming','Remote','Gaming');Message='Beschränkter Kamera- oder Mikrofonzugriff kann Anrufe und Aufnahmen verhindern.'},
+  @{Ids=@('TGF-50-APP-SPACE','TGF-50-APP-MOTION','TGF-50-APP-GAZE');Roles=@('VR');Message='Die App-Richtlinie kann Raum-, Bewegungs- oder Blickdaten für VR sperren.'},
+  @{Ids=@('TGF-50-APP-CAPTURE','TGF-50-APP-BORDER');Roles=@('Streaming','Remote','Studio');Message='Die Aufnahme kann einen sichtbaren Rahmen erhalten oder von Windows abgelehnt werden.'},
+  @{Ids=@('TGF-50-APP-TRUSTED','TGF-50-APP-RADIOS');Roles=@('Bluetooth','VR');Message='Prüfe, ob die Zubehör-App auf das Gerät oder die Funksteuerung angewiesen ist.'},
+  @{Ids=@('TGF-50-APP-BACKGROUND','TGF-50-APP-MESSAGES','TGF-50-APP-MAIL');Roles=@('Remote');Message='Nachrichten oder E-Mails können in betroffenen Apps verspätet eintreffen oder fehlen.'},
   @{Ids=@('TGF-FPS-002','TGF-GAM-001','TGF-GAM-012','TGF-GPU-011','TGF-OVL-009','TGF-PWR-GAMEDVR-001','TGF-PWR-GAMEBAR-001');Roles=@('Streaming');Message='Die Windows-Spielaufnahme oder Game Bar kann für Clips und Streaming fehlen.'},
   @{Ids=@('TGF-HCS-002','TGF-KERN-003','TGF-LATE-008','TGF-MIT-002','TGF-TMR-012');Roles=@('VM');Message='Eine Abschaltung des Hypervisors kann WSL, Sandbox oder virtuelle Maschinen beeinträchtigen.'},
   @{Ids=@('TGF-FPS-024','TGF-KHV-003','TGF-LEG-021','TGF-SVC-007-SERVICES-ADVANCED');Roles=@('Bluetooth','Studio','VR');Message='Bluetooth-Geräte und drahtlose Audiogeräte können ausfallen.'},

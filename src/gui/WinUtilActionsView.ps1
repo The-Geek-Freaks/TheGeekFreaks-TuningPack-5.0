@@ -274,13 +274,13 @@ function Show-TGFWinUtilActions {
    $s.Prompt=$true
    try{
     & $s.Buttons
-    $answer=[Windows.MessageBox]::Show($w,$question,(ConvertTo-TGFActionText 'TGF 5.0 · Auswahl bestätigen'),'YesNo','Warning','No')
+    $answer=[Windows.MessageBox]::Show($w,$question,(ConvertTo-TGFActionText 'TGF 5.0.1 · Auswahl bestätigen'),'YesNo','Warning','No')
     if($answer -eq 'Yes' -and ($action -eq 'Undo' -or $extended -or $classic) -and $s.Ticket.ImplicitToken){
      $prompt=if($extended){ConvertTo-TGFActionText 'Verbindung jetzt trennen und alle Adapter neu einrichten? Ein Neustart ist erforderlich. Das Inventar ist keine vollständige Sicherung.'}
      elseif($classic){ConvertTo-TGFActionText 'Löschrecht für Administratoren auf NSI 26 kurzzeitig ergänzen und TCP/IP jetzt zurücksetzen? Die Verbindung kann abbrechen. Ein Neustart ist erforderlich.'}
      elseif($s.Binding){ConvertTo-TGFActionText 'Wiederbereitstellung trotz möglicher Auswirkungen auf bisherige Abwahlen bestätigen?'}
      else{(ConvertTo-TGFActionText 'Auch die folgenden von Windows mitaktivierten Komponenten deaktivieren?')+[Environment]::NewLine+$s.Ticket.ImplicitNames}
-     $answer=[Windows.MessageBox]::Show($w,$prompt,(ConvertTo-TGFActionText 'TGF 5.0 · Auswahl bestätigen'),'YesNo','Warning','No')
+     $answer=[Windows.MessageBox]::Show($w,$prompt,(ConvertTo-TGFActionText 'TGF 5.0.1 · Auswahl bestätigen'),'YesNo','Warning','No')
      if($answer -eq 'Yes'){$implicit=$s.Ticket.ImplicitToken}
     }
    }finally{$s.Prompt=$false;& $s.Buttons}
@@ -377,7 +377,7 @@ function Show-TGFWinUtilActions {
  $u.Reinstall.Add_Click({
   if($s.Worker -or $s.Prompt -or $s.Entry.Group -cne 'Appx' -or $s.Entry.StoreId -cnotmatch '\A[A-Z0-9]{12,16}\z'){return}
   try{
-   Start-Process -FilePath ('https://apps.microsoft.com/detail/'+$s.Entry.StoreId) -ErrorAction Stop
+   Start-Process -FilePath ('ms-windows-store://pdp/?ProductId='+$s.Entry.StoreId) -ErrorAction Stop
    $u.Status.Text=ConvertTo-TGFActionText 'Store-Seite geöffnet. Installation, Verfügbarkeit und Lizenz im Store prüfen.'
   }catch{$u.Status.Text=$_.Exception.Message}
  }.GetNewClosure())

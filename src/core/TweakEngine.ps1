@@ -440,6 +440,7 @@ function Get-TGFCachedOSInfo {
             Build = $build
             Revision = (Get-ItemProperty -LiteralPath 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion' -Name UBR -ErrorAction SilentlyContinue).UBR
             EditionID = (Get-ItemProperty -LiteralPath 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion' -Name EditionID -ErrorAction SilentlyContinue).EditionID
+            OperatingSystemSKU = $os.OperatingSystemSKU
             Caption = $os.Caption
             IsW10 = $build -ge 17763 -and $build -lt 22000
             IsW11 = $build -ge 22000
@@ -493,6 +494,7 @@ class TGFTweak {
     [string[]]$Tags
     [string[]]$Scope  # W10, W11, LTSC
     [int]$MinBuild
+    [int]$MinWindows11Build
     [int]$MaxBuild
     [int]$MinRevision
     [int[]]$RevisionBuilds
@@ -518,9 +520,15 @@ class TGFTweak {
         $os = Get-TGFCachedOSInfo
         
         if ($this.MinBuild -gt 0 -and $os.Build -lt $this.MinBuild) { return $false }
+        if ($os.IsW11 -and $this.MinWindows11Build -gt 0 -and $os.Build -lt $this.MinWindows11Build) { return $false }
         if ($this.MinRevision -gt 0 -and $os.Build -in $this.RevisionBuilds -and [int]$os.Revision -lt $this.MinRevision) { return $false }
         if ($this.MaxBuild -gt 0 -and $os.Build -gt $this.MaxBuild) { return $false }
-        if ($this.Editions.Count -gt 0 -and $os.EditionID -notin $this.Editions) { return $false }
+        if ($this.Editions.Count -gt 0 -and $os.EditionID -notin $this.Editions) {
+            # PRODUCT_ENTERPRISE_S_EVALUATION (0x81) exposes LTSC policy templates.
+            # Keep the actual edition for display, licensing and non-policy features.
+            if (-not ($this.PolicyTemplate -and $os.IsLTSC -and $os.EditionID -eq 'EnterpriseSEval' -and
+                      $os.OperatingSystemSKU -eq 129 -and $this.Editions -contains 'EnterpriseS')) { return $false }
+        }
         if ($this.Scope -contains "W10" -and $os.IsW10) { return $true }
         if ($this.Scope -contains "W11" -and $os.IsW11) { return $true }
         if ($this.Scope -contains "LTSC" -and $os.IsLTSC) { return $true }
@@ -909,6 +917,7 @@ function Get-TGFTweakCatalog {
                     Tags = $item.tags
                     Scope = $item.scope
                     MinBuild = $item.minBuild
+                    MinWindows11Build = $item.minWindows11Build
                     MaxBuild = $item.maxBuild
                     MinRevision = $item.minRevision
                     RevisionBuilds = $item.revisionBuilds

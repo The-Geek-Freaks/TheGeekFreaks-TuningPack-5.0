@@ -2,12 +2,12 @@
 
 <#
 .SYNOPSIS
-    TGF Tuning Pack 5.0 - WPF GUI
+    TGF Tuning Pack 5.0.1 - WPF GUI
 .DESCRIPTION
-    Modern WPF-based graphical user interface for TGF Tuning Pack 5.0
+    Modern WPF-based graphical user interface for TGF Tuning Pack 5.0.1
 .NOTES
     Author: TheGeekFreaks Team - Alex
-    Version: 5.0.0
+    Version: 5.0.1
 #>
 
 param(
@@ -178,7 +178,7 @@ function Show-ModeSelectionDialog {
     
     $strings = if ($Lang -eq "de") {
         @{
-            Title = "TheGeekFreaks Tuning Pack 5.0"
+            Title = "TheGeekFreaks Tuning Pack 5.0.1"
             Welcome = "Willkommen!"
             Question = "Wie möchtest du starten?"
             BeginnerTitle = "Einsteiger-Modus"
@@ -192,7 +192,7 @@ function Show-ModeSelectionDialog {
         }
     } else {
         @{
-            Title = "TheGeekFreaks Tuning Pack 5.0"
+            Title = "TheGeekFreaks Tuning Pack 5.0.1"
             Welcome = "Welcome!"
             Question = "How would you like to start?"
             BeginnerTitle = "Beginner Mode"
@@ -476,7 +476,7 @@ function Show-SetupWizardGUI {
                 </LinearGradientBrush>
             </Border.Background>
             <StackPanel>
-                <TextBlock Text="🥋 TGF TUNING PACK 5.0" Foreground="White" FontSize="24" FontWeight="Bold"/>
+                <TextBlock Text="🥋 TGF TUNING PACK 5.0.1" Foreground="White" FontSize="24" FontWeight="Bold"/>
                 <TextBlock Text="$modeQuestion" Foreground="#e0e0e0" FontSize="14" Margin="0,8,0,0"/>
             </StackPanel>
         </Border>
@@ -864,7 +864,7 @@ function Confirm-TGFNoRestore {
     }else{
         'Windows konnte keinen neuen Wiederherstellungspunkt bestätigen. Die geprüfte Auswahl nur mit den Einzelsicherungen anwenden?'
     }
-    return [Windows.MessageBox]::Show(($question+[Environment]::NewLine+[Environment]::NewLine+$Message),'TGF 5.0','YesNo','Warning','No') -eq 'Yes'
+    return [Windows.MessageBox]::Show(($question+[Environment]::NewLine+[Environment]::NewLine+$Message),'TGF 5.0.1','YesNo','Warning','No') -eq 'Yes'
 }
 
 function Start-TGFGui {
@@ -1921,7 +1921,7 @@ function Start-TGFGui {
                 $en=$script:CurrentLang -eq 'en'
                 $controls['StatusText'].Text=if($en){'Verified new copy in '+$r.Path}else{'Neue Kopie geprüft in '+$r.Path}
                 $prompt=if($en){"The verified copy is ready. This window and your original copy remain unchanged. Open the new folder?"}else{"Die geprüfte Kopie ist bereit. Dieses Fenster und der bisherige Ordner bleiben erhalten. Neuen Ordner öffnen?"}
-                if([Windows.MessageBox]::Show($Window,($prompt+[Environment]::NewLine+$r.Executable),'TGF 5.0','YesNo','Question','No') -eq 'Yes'){
+                if([Windows.MessageBox]::Show($Window,($prompt+[Environment]::NewLine+$r.Executable),'TGF 5.0.1','YesNo','Question','No') -eq 'Yes'){
                     Start-Process -FilePath "$env:WINDIR\explorer.exe" -ArgumentList ('"'+$r.Path+'"') -WindowStyle Normal
                 }
                 return
@@ -1929,11 +1929,11 @@ function Start-TGFGui {
             $en=$script:CurrentLang -eq 'en'
             $state=switch($r.Status){'same' {if($en){'The Windows source matches this release.'}else{'Der Windows-Quellstand entspricht diesem Release.'}} 'different' {if($en){'The Windows source differs; the newer build is unknown.'}else{'Der Windows-Quellstand ist unterschiedlich; welcher Build neuer ist, ist unbekannt.'}} default {if($en){'Local build identity is unavailable.'}else{'Die lokale Build-Kennung fehlt.'}}}
             $question=$state+"`n`n"+$(if($en){'Download, verify and unpack this ZIP in a new folder? Nothing will run automatically.'}else{'Release-ZIP herunterladen, prüfen und in einem neuen Ordner entpacken? Es wird nichts automatisch gestartet.'})
-            if([Windows.MessageBox]::Show($Window,$question,'TGF 5.0','YesNo','Question','No') -eq 'Yes'){
+            if([Windows.MessageBox]::Show($Window,$question,'TGF 5.0.1','YesNo','Question','No') -eq 'Yes'){
                 Add-Type -AssemblyName System.Windows.Forms
                 $dialog=[Windows.Forms.FolderBrowserDialog]::new()
                 try {
-                    $dialog.Description=if($en){'Choose a parent folder for a new copy of 5.0'}else{'Zielordner für eine neue Kopie von 5.0 wählen'}
+                    $dialog.Description=if($en){'Choose a parent folder for a new copy of 5.0.1'}else{'Zielordner für eine neue Kopie von 5.0.1 wählen'}
                     if($dialog.ShowDialog() -eq 'OK'){$updateState.Info=$r;$updateState.NextDirectory=$dialog.SelectedPath}else{$controls['StatusText'].Text=if($en){'Canceled.'}else{'Abgebrochen.'}}
                 } finally { $dialog.Dispose() }
             }else{$controls['StatusText'].Text=$state}
@@ -2208,23 +2208,55 @@ function Start-TGFGui {
         }
     })
     
+    function Show-TGFLocalInformation([string]$Body,[switch]$Document){
+        $english=$script:CurrentLang -eq 'en'
+        $title=if($Document){if($english){'Plugin documentation'}else{'Plugin-Dokumentation'}}else{if($english){'Copy link'}else{'Link kopieren'}}
+        $dialog=[Windows.Window]::new()
+        $dialog.Title=$title;$dialog.Width=if($Document){870}else{645};$dialog.Height=if($Document){680}else{188}
+        $dialog.MinHeight=175;$dialog.MinWidth=420;$dialog.Background='#16141D'
+        $dialog.WindowStartupLocation='CenterOwner'
+        if($Window -and $Window.IsLoaded){$dialog.Owner=$Window}
+        $dock=[Windows.Controls.DockPanel]::new();$dock.Margin='18'
+        $buttons=[Windows.Controls.WrapPanel]::new();$buttons.Margin='0,10,0,0'
+        [Windows.Controls.DockPanel]::SetDock($buttons,'Bottom')
+        $null=$dock.Children.Add($buttons)
+        $box=[Windows.Controls.TextBox]::new()
+        $box.Text=$Body;$box.IsReadOnly=$true;$box.TextWrapping='Wrap';$box.VerticalScrollBarVisibility='Auto'
+        $box.Background='#282435';$box.Foreground='#FAF8FF';$box.Padding='10';$box.FontSize=14
+        $null=$dock.Children.Add($box)
+        $copy=[Windows.Controls.Button]::new()
+        $copy.Content=if($english){'Copy'}else{'Kopieren'}
+        $close=[Windows.Controls.Button]::new()
+        $close.Content=if($english){'Close'}else{'Schließen'}
+        foreach($button in $copy,$close){
+            $button.Padding='14,7';$button.Margin='0,0,8,0'
+            $null=$buttons.Children.Add($button)
+        }
+        $copy.Add_Click({
+            try{[Windows.Clipboard]::SetText($box.Text);$copy.Content=if($english){'Copied'}else{'Kopiert'}}
+            catch{$null=$box.Focus();$box.SelectAll()}
+        })
+        $close.Add_Click({$dialog.Close()})
+        $dialog.Content=$dock
+        $null=$dialog.ShowDialog()
+    }
     # About links
-    $controls['BtnWebsite'].Add_Click({ Start-Process "https://thegeekfreaks.de" })
-    $controls['BtnGitHub'].Add_Click({ Start-Process "https://github.com/The-Geek-Freaks/TheGeekFreaks-TuningPack-5.0" })
-    $controls['BtnDiscord'].Add_Click({ Start-Process "https://discord.gg/thegeekfreaks" })
-    $controls['BtnBugReport'].Add_Click({ Start-Process "https://github.com/The-Geek-Freaks/TheGeekFreaks-TuningPack-5.0/issues/new" })
-    $controls['BtnDonate'].Add_Click({ Start-Process "https://paypal.me/thegeekfreaks" })
+    $controls['BtnWebsite'].Add_Click({ Show-TGFLocalInformation "https://thegeekfreaks.de" })
+    $controls['BtnGitHub'].Add_Click({ Show-TGFLocalInformation "https://github.com/The-Geek-Freaks/TheGeekFreaks-TuningPack-5.0" })
+    $controls['BtnDiscord'].Add_Click({ Show-TGFLocalInformation "https://discord.gg/thegeekfreaks" })
+    $controls['BtnBugReport'].Add_Click({ Show-TGFLocalInformation "https://github.com/The-Geek-Freaks/TheGeekFreaks-TuningPack-5.0/issues/new" })
+    $controls['BtnDonate'].Add_Click({ Show-TGFLocalInformation "https://paypal.me/thegeekfreaks" })
     
     # Footer quick buttons
     if ($controls['BtnFooterBugReport']) {
-        $controls['BtnFooterBugReport'].Add_Click({ Start-Process "https://github.com/The-Geek-Freaks/TheGeekFreaks-TuningPack-5.0/issues/new" })
+        $controls['BtnFooterBugReport'].Add_Click({ Show-TGFLocalInformation "https://github.com/The-Geek-Freaks/TheGeekFreaks-TuningPack-5.0/issues/new" })
     }
     if ($controls['BtnFooterDonate']) {
-        $controls['BtnFooterDonate'].Add_Click({ Start-Process "https://paypal.me/thegeekfreaks" })
+        $controls['BtnFooterDonate'].Add_Click({ Show-TGFLocalInformation "https://paypal.me/thegeekfreaks" })
     }
     
     # News Tab buttons
-    $controls['BtnOpenDiscord'].Add_Click({ Start-Process "https://discord.com/channels/397127284114325504/662755762862424084" })
+    $controls['BtnOpenDiscord'].Add_Click({ Show-TGFLocalInformation "https://discord.com/channels/397127284114325504/662755762862424084" })
     # Keep one worker per window. Changing tabs does not start another download.
     $newsState=@{Worker=$null;Handle=$null;Buffer=$null;Language=''}
     $newsTimer=[Windows.Threading.DispatcherTimer]::new()
@@ -2250,12 +2282,12 @@ function Start-TGFGui {
             if($item.Link){
                 $read=[Windows.Controls.Button]::new()
                 $read.Tag=$item.Link;$read.HorizontalAlignment='Left'
-                $read.Content=if($en){'Read on thegeekfreaks.de'}else{'Auf thegeekfreaks.de lesen'}
+                $read.Content=if($en){'Show article link'}else{'Beitragslink anzeigen'}
                 $read.Add_Click({
                     try{
                         $uri=[uri]$this.Tag
                         if($uri.Scheme -cne 'https' -or !$uri.IsDefaultPort -or $uri.UserInfo -or $uri.Host -notin 'thegeekfreaks.de','www.thegeekfreaks.de'){throw 'Invalid article URL.'}
-                        Start-Process -FilePath $uri.AbsoluteUri -ErrorAction Stop
+                        Show-TGFLocalInformation $uri.AbsoluteUri
                     } catch { $controls['StatusText'].Text=$_.Exception.Message }
                 })
                 $null=$panel.Children.Add($read)
@@ -2700,11 +2732,11 @@ function Start-TGFGui {
         $controls['HelpBtn'].Add_Click({
             $isDE = $script:Settings.language -eq "de"
             
-            $helpTitle = if ($isDE) { "❓ TGF Tuning Pack 5.0 - Hilfe" } else { "❓ TGF Tuning Pack 5.0 - Help" }
+            $helpTitle = if ($isDE) { "❓ TGF Tuning Pack 5.0.1 - Hilfe" } else { "❓ TGF Tuning Pack 5.0.1 - Help" }
             $helpContent = if ($isDE) {
 @"
 ═══════════════════════════════════════════════════════════════
-  TGF TUNING PACK 5.0 - FUNKTIONSÜBERSICHT
+  TGF TUNING PACK 5.0.1 - FUNKTIONSÜBERSICHT
 ═══════════════════════════════════════════════════════════════
 
 📊 DASHBOARD
@@ -2770,7 +2802,7 @@ function Start-TGFGui {
             } else {
 @"
 ═══════════════════════════════════════════════════════════════
-  TGF TUNING PACK 5.0 - FUNCTION OVERVIEW
+  TGF TUNING PACK 5.0.1 - FUNCTION OVERVIEW
 ═══════════════════════════════════════════════════════════════
 
 📊 DASHBOARD
@@ -3366,7 +3398,7 @@ function Start-TGFGui {
         $docPath = Join-Path $script:ModuleRoot "docs\PLUGIN_GUIDE.md"
         
         $docContent = @'
-# [+] TGF TUNING PACK 5.0 - PLUGIN DEVELOPER GUIDE
+# [+] TGF TUNING PACK 5.0.1 - PLUGIN DEVELOPER GUIDE
 ## 🇬🇧 ENGLISH | 🇩🇪 DEUTSCH
 
 ---
@@ -3700,12 +3732,12 @@ Das Manifest sagt TGF5 alles über dein Plugin:
 
 ---
 
-*© 2026 TheGeekFreaks - TGF Tuning Pack 5.0*
+*© 2026 TheGeekFreaks - TGF Tuning Pack 5.0.1*
 '@
         
         # Save and open
         if (Test-Path -LiteralPath $docPath -PathType Leaf) {
-            Start-Process $docPath
+            Show-TGFLocalInformation ([IO.File]::ReadAllText($docPath)) -Document
             $controls['StatusText'].Text = "Plugin-Dokumentation geöffnet"
         } else { $controls['StatusText'].Text = "Plugin-Dokumentation nicht gefunden: $docPath" }
     })
@@ -4031,7 +4063,7 @@ Das Manifest sagt TGF5 alles über dein Plugin:
                     RAM = [math]::Round((Get-CimInstance Win32_ComputerSystem).TotalPhysicalMemory / 1GB, 1)
                     CPU = (Get-CimInstance Win32_Processor).Name
                     GPU = (Get-CimInstance Win32_VideoController | Select-Object -First 1).Name
-                    TGFVersion = "5.0.0"
+                    TGFVersion = "5.0.1"
                     PowerShell = $PSVersionTable.PSVersion.ToString()
                     Admin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
                 }
@@ -4540,7 +4572,7 @@ Das Manifest sagt TGF5 alles über dein Plugin:
             if(-not (Get-Command Compare-TGFBenchmarks -ErrorAction SilentlyContinue)){. (Join-Path $script:ModuleRoot 'core\BenchmarkEngine.ps1')}
             $comparison=Compare-TGFBenchmarks
             if(-not $comparison.Success){throw $comparison.Message}
-            $shareText="TGF 5.0 benchmark · $($comparison.Before.TotalScore) → $($comparison.After.TotalScore) · $($comparison.PercentChange.Total)%"
+            $shareText="TGF 5.0.1 benchmark · $($comparison.Before.TotalScore) → $($comparison.After.TotalScore) · $($comparison.PercentChange.Total)%"
             Set-Clipboard -Value $shareText
             $controls['StatusText'].Text=if($script:CurrentLang -eq 'en'){'Comparison copied. No hardware details included.'}else{'Vergleich kopiert. Keine Hardwaredaten enthalten.'}
         }catch{$controls['StatusText'].Text=$_.Exception.Message}

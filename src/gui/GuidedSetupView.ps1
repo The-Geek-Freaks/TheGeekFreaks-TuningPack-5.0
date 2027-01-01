@@ -113,11 +113,11 @@ function Show-TGFGuidedSetup {
                 $question=$questions[$s.QuestionIndex];$u.QuestionText.Text=$question.Text
                 $answer=if($s.Answers.ContainsKey($question.Id)){$s.Answers[$question.Id]}else{'Skip'}
                 $u.QuestionAnswers.SelectedIndex=switch($answer){'Yes'{0} 'No'{1} default{2}}
-                $u.Next.Content=if($s.QuestionIndex -eq 14){(Get-TGFGuideLanguageText 'Ergebnis ansehen →')}else{(Get-TGFGuideLanguageText 'Nächste Frage →')}
+                $u.Next.Content=if($s.QuestionIndex -eq ($questions.Count-1)){(Get-TGFGuideLanguageText 'Ergebnis ansehen →')}else{(Get-TGFGuideLanguageText 'Nächste Frage →')}
                 $u.Status.Text=(Get-TGFGuideLanguageText 'Du kannst mit Zurück jede Antwort ändern.')
             }
             'QuestionResults' {
-                $num=15;$u.TitleText.Text=(Get-TGFGuideLanguageText 'Deine passenden Ziele')
+                $num=$questions.Count;$u.TitleText.Text=(Get-TGFGuideLanguageText 'Deine passenden Ziele')
                 $u.Intro.Text=(Get-TGFGuideLanguageText 'Die Vorschläge beruhen nur auf deinen Antworten; sie sind keine Messung deines PCs.')
                 . $questionLogic
                 $s.QuestionOutcome=Get-TGFGuideQuestionRecommendations -Answers $s.Answers -Profiles $profiles
@@ -126,7 +126,7 @@ function Show-TGFGuidedSetup {
                 $u.QuestionSafety.Visibility=if($s.QuestionOutcome.Route -eq 'Problem'){'Visible'}else{'Collapsed'}
                 $u.QuestionOther.Visibility=if($s.QuestionOutcome.Route -eq 'Problem'){'Collapsed'}else{'Visible'}
                 $u.Next.Content=(Get-TGFGuideLanguageText 'Ziel prüfen →')
-                $u.Status.Text=((Get-TGFGuideLanguageText '{0} von 15 Fragen beantwortet. Noch nichts geändert.') -f $s.QuestionOutcome.Answered)
+                $u.Status.Text=((Get-TGFGuideLanguageText '{0} von {1} Fragen beantwortet. Noch nichts geändert.') -f $s.QuestionOutcome.Answered,$questions.Count)
             }
             'Goals' {
                 $num=2;$s.Session='';$u.TitleText.Text=(Get-TGFGuideLanguageText 'Was möchtest du verbessern?')
@@ -190,8 +190,8 @@ function Show-TGFGuidedSetup {
                 $u.Status.Text=if($s.Finished){(Get-TGFGuideLanguageText 'Einige Änderungen werden erst nach dem erneuten Anmelden sichtbar. TGF startet den PC nicht neu.')}else{(Get-TGFGuideLanguageText 'Prüfe bei Bedarf im Tweak-Katalog den Bereich Rücknahme.')}
             }
         }
-        $u.Progress.Maximum=if($page -in 'Questions','QuestionResults'){15}else{5}
-        $u.Step.Text=if($page -eq 'Problem'){(Get-TGFGuideLanguageText 'NUR PRÜFEN')}elseif($page -eq 'Questions'){((Get-TGFGuideLanguageText 'FRAGE {0} VON 15') -f $num)}elseif($page -eq 'QuestionResults'){(Get-TGFGuideLanguageText 'FRAGEN · ERGEBNIS')}else{((Get-TGFGuideLanguageText 'SCHRITT {0} VON 5') -f $num)}
+        $u.Progress.Maximum=if($page -in 'Questions','QuestionResults'){$questions.Count}else{5}
+        $u.Step.Text=if($page -eq 'Problem'){(Get-TGFGuideLanguageText 'NUR PRÜFEN')}elseif($page -eq 'Questions'){((Get-TGFGuideLanguageText 'FRAGE {0} VON {1}') -f $num,$questions.Count)}elseif($page -eq 'QuestionResults'){(Get-TGFGuideLanguageText 'FRAGEN · ERGEBNIS')}else{((Get-TGFGuideLanguageText 'SCHRITT {0} VON 5') -f $num)}
         $u.Progress.Value=$num
         & $s.Refresh
     }.GetNewClosure()
@@ -312,7 +312,7 @@ function Show-TGFGuidedSetup {
         switch($s.Page){
             'Goals' {& $s.Show 'Start'}
             'Questions' {$s.Answers[$questions[$s.QuestionIndex].Id]=[string]$u.QuestionAnswers.SelectedItem.Tag;if($s.QuestionIndex -gt 0){$s.QuestionIndex--;& $s.Show 'Questions'}else{& $s.Show 'Start'}}
-            'QuestionResults' {$s.QuestionIndex=14;& $s.Show 'Questions'}
+            'QuestionResults' {$s.QuestionIndex=$questions.Count-1;& $s.Show 'Questions'}
             'Problem' {& $s.Show $s.ProblemReturn}
             'NetworkHelp' {& $s.Show $s.NetworkReturn}
             'HistoryPage' {& $s.Show 'Start'}
@@ -327,7 +327,7 @@ function Show-TGFGuidedSetup {
         switch($s.Page){
             'Questions' {
                 $s.Answers[$questions[$s.QuestionIndex].Id]=[string]$u.QuestionAnswers.SelectedItem.Tag
-                if($s.QuestionIndex -lt 14){$s.QuestionIndex++;& $s.Show 'Questions'}else{& $s.Show 'QuestionResults'}
+                if($s.QuestionIndex -lt ($questions.Count-1)){$s.QuestionIndex++;& $s.Show 'Questions'}else{& $s.Show 'QuestionResults'}
             }
             'QuestionResults' {if($u.QuestionList.SelectedItem){$s.Profile=$u.QuestionList.SelectedItem.Id;$s.Session='';$s.GoalsReturn='QuestionResults';& $s.Run 'Preview'}}
             'Goals' {if($u.GoalList.SelectedItem){$s.Profile=$u.GoalList.SelectedItem.id;$s.Session='';& $s.Run 'Preview'}}
@@ -381,31 +381,31 @@ function Show-TGFGuidedSetup {
             $u.Back.RaiseEvent([Windows.RoutedEventArgs]::new($click))
             if($s.Page -ne 'Start'){throw 'Netzwerk-Rückweg fehlerhaft'}
             $u.QuestionStart.RaiseEvent([Windows.RoutedEventArgs]::new($click))
-            if($s.Page -ne 'Questions' -or $s.QuestionIndex -ne 0 -or $questions.Count -ne 15){throw 'Frageneinstieg fehlerhaft'}
+            if($s.Page -ne 'Questions' -or $s.QuestionIndex -ne 0 -or $questions.Count -ne 19){throw 'Frageneinstieg fehlerhaft'}
             $u.QuestionAnswers.SelectedIndex=1;$u.Next.RaiseEvent([Windows.RoutedEventArgs]::new($click))
             $u.QuestionAnswers.SelectedIndex=0;$u.Next.RaiseEvent([Windows.RoutedEventArgs]::new($click))
             $u.Back.RaiseEvent([Windows.RoutedEventArgs]::new($click))
             if($s.QuestionIndex -ne 1 -or $u.QuestionAnswers.SelectedIndex -ne 0){throw 'Frage zurück oder gespeicherte Antwort fehlerhaft'}
             $u.Next.RaiseEvent([Windows.RoutedEventArgs]::new($click))
-            for($i=2;$i -lt 15;$i++){$u.Next.RaiseEvent([Windows.RoutedEventArgs]::new($click))}
+            for($i=2;$i -lt $questions.Count;$i++){$u.Next.RaiseEvent([Windows.RoutedEventArgs]::new($click))}
             if($s.Page -ne 'QuestionResults' -or $u.QuestionList.Items.Count -ne 1 -or $u.Next.IsEnabled){throw 'Frageergebnis oder Auswahlpflicht fehlerhaft'}
             $u.QuestionList.SelectedIndex=0
             if(!$u.Next.IsEnabled -or $u.QuestionList.SelectedItem.Id -ne 'EasyEveryday'){throw 'Empfehlungsauswahl fehlerhaft'}
-            $s.Answers=@{stability='Yes'};$s.QuestionIndex=14;& $s.Show 'Questions'
+            $s.Answers=@{stability='Yes'};$s.QuestionIndex=$questions.Count-1;& $s.Show 'Questions'
             $u.Next.RaiseEvent([Windows.RoutedEventArgs]::new($click))
             if($s.Page -ne 'QuestionResults' -or $u.QuestionSafety.Visibility -ne 'Visible' -or $u.Next.IsEnabled){throw 'Sicherheitsweg der Fragen fehlerhaft'}
             $u.QuestionSafety.RaiseEvent([Windows.RoutedEventArgs]::new($click))
             if($s.Page -ne 'Problem'){throw 'Stabilitätsweg nicht geöffnet'}
             $u.Back.RaiseEvent([Windows.RoutedEventArgs]::new($click))
             if($s.Page -ne 'QuestionResults'){throw 'Rückweg zum Frageergebnis fehlerhaft'}
-            $s.Answers=@{};$s.QuestionIndex=14;& $s.Show 'Questions'
+            $s.Answers=@{};$s.QuestionIndex=$questions.Count-1;& $s.Show 'Questions'
             $u.Next.RaiseEvent([Windows.RoutedEventArgs]::new($click))
             if($u.QuestionList.Items.Count -ne 0 -or $u.Next.IsEnabled){throw 'Übersprungene Fragen ergaben falsche Auswahl'}
             $u.QuestionOther.RaiseEvent([Windows.RoutedEventArgs]::new($click))
             if($s.Page -ne 'Goals'){throw 'Weg zur offenen Zielauswahl fehlerhaft'}
             & $s.Show 'Start'
             $u.Stable.RaiseEvent([Windows.RoutedEventArgs]::new($click))
-            if($s.Page -ne 'Goals' -or $u.Next.IsEnabled -or $u.GoalList.Items.Count -ne 12){throw 'Zielauswahl fehlerhaft'}
+            if($s.Page -ne 'Goals' -or $u.Next.IsEnabled -or $u.GoalList.Items.Count -ne $profiles.Count -or $profiles.Count -ne 16){throw 'Zielauswahl fehlerhaft'}
             $u.GoalFilter.SelectedIndex=2
             if($u.GoalList.Items.Count -ne 3){throw 'Filter fehlerhaft'}
             $s.Preview=@{Name='Test';Rows=@(@{Id='A';Title='Test';Ready=$true;Hint='Test'},@{Id='B';Title='Nein';Ready=$false;Why='Nicht bereit'})}

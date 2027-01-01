@@ -15,7 +15,7 @@ function Show-TGFSetupPlan {
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="TGF · Setup-Plan" Width="1120" Height="780" MinWidth="820" MinHeight="560" Background="#131218" Foreground="#F6F5FB" FontFamily="Segoe UI" FontSize="14" WindowStartupLocation="CenterOwner">
 <Window.Resources><Style TargetType="Button"><Setter Property="Background" Value="#49366D"/><Setter Property="Foreground" Value="White"/><Setter Property="Padding" Value="13,8"/><Setter Property="Margin" Value="0,0,9,8"/></Style><Style TargetType="TextBlock"><Setter Property="Foreground" Value="#F6F5FB"/><Setter Property="TextWrapping" Value="Wrap"/></Style></Window.Resources>
 <Grid Margin="24"><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-<StackPanel><TextBlock Text="TGF 5.0    /    WINDOWS-SETUP" FontSize="11" Foreground="#FF893E" FontWeight="ExtraBold" Margin="0,0,0,3"/><TextBlock Text="Setup-Plan" FontSize="25" FontWeight="Bold" Margin="0,5,0,7"/><TextBlock Text="Plan im Konfigurator erstellen und hier prüfen. Die Vorschau führt keine Änderungen aus." Foreground="#C5C3D7" Margin="0,0,0,14"/></StackPanel>
+<StackPanel><TextBlock Text="TGF 5.0.1    /    WINDOWS-SETUP" FontSize="11" Foreground="#FF893E" FontWeight="ExtraBold" Margin="0,0,0,3"/><TextBlock Text="Setup-Plan" FontSize="25" FontWeight="Bold" Margin="0,5,0,7"/><TextBlock Text="Plan im Konfigurator erstellen und hier prüfen. Die Vorschau führt keine Änderungen aus." Foreground="#C5C3D7" Margin="0,0,0,14"/></StackPanel>
 <WrapPanel Grid.Row="1"><Button x:Name="Builder" Content="Konfigurator öffnen"/><Button x:Name="Open" Content="Plan öffnen"/><Button x:Name="Preview" Content="Vorschau" IsEnabled="False"/><Button x:Name="Apply" Content="Anwenden" IsEnabled="False" Background="#7446B8"/><Button x:Name="Cancel" Content="Nach Schritt abbrechen" IsEnabled="False"/><Button x:Name="Export" Content="Bericht speichern" IsEnabled="False"/></WrapPanel>
 <Border Grid.Row="2" Background="#262432" CornerRadius="8" Padding="12" Margin="0,2,0,10"><TextBlock x:Name="PlanLabel" Text="Noch kein Setup-Plan ausgewählt." Foreground="#D9D2E9"/></Border>
 <DataGrid Grid.Row="3" x:Name="Rows" AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False" HeadersVisibility="Column" Background="#201F29" Foreground="White" RowBackground="#262530" AlternatingRowBackground="#262530">
@@ -39,15 +39,17 @@ function Show-TGFSetupPlan {
  }.GetNewClosure()
  $ui.Builder.Add_Click({
   if($state.Worker){return}
-  $file=Join-Path $root 'config-builder.html'
   try {
-   if(-not (Test-Path -LiteralPath $file -PathType Leaf)){throw 'config-builder.html fehlt im Programmordner.'}
-   $item=Get-Item -LiteralPath $file -ErrorAction Stop
-   if($item.Attributes -band [IO.FileAttributes]::ReparsePoint){throw 'Der Konfigurator darf kein verknüpfter Pfad sein.'}
-   Start-Process -FilePath $item.FullName -ErrorAction Stop
-   $ui.Status.Text='Lokaler Konfigurator geöffnet.'
+   . (Join-Path $PSScriptRoot 'ConfiguratorView.ps1')
+   $selectedPath=Show-TGFConfigurator -Owner $w -ReturnPlan
+   if(-not $selectedPath){return}
+   $file=Get-Item -LiteralPath $selectedPath -ErrorAction Stop
+   $state.Path=$file.FullName;$state.Hash=$null;$state.Report=$null;$ui.Rows.ItemsSource=$null
+   $ui.Apply.IsEnabled=$ui.Export.IsEnabled=$false
+   $ui.PlanLabel.Text="$($file.Name) · $($file.Length) Bytes"
+   & $start $false
   }catch{$ui.Status.Text="Konfigurator konnte nicht geöffnet werden. $($_.Exception.Message)"}
- }.GetNewClosure())
+ })
  $ui.Open.Add_Click({
   if($state.Worker){return}
   $dialog=[Microsoft.Win32.OpenFileDialog]::new();$dialog.Filter='TGF Setup-Plan (*.json)|*.json'
@@ -101,7 +103,20 @@ function Show-TGFSetupPlan {
    if($state.Worker.HadErrors){throw $state.Worker.Streams.Error[0]}
    $result=$output | Select-Object -Last 1
    if($null -eq $result -or $result.Success -isnot [bool] -or $result.Message -isnot [string] -or $null -eq $result.Rows){throw 'Ungültiges Ergebnis vom Setup-Plan.'}
-   $state.Report=$result;$ui.Rows.ItemsSource=@($result.Rows);$ui.Export.IsEnabled=$true
+   $state.Report=$result
+   $english=('TgfLanguage' -as [type]) -and [TgfLanguage]::English
+   $statusNames=if($english){
+     @{Already='Already set';Planned='Planned';Blocked='Blocked';Done='Done';Failed='Failed';Skipped='Skipped'}
+   }else{
+     @{Already='Bereits gesetzt';Planned='Geplant';Blocked='Gesperrt';Done='Erledigt';Failed='Fehler';Skipped='Übersprungen'}
+   }
+   $ui.Rows.ItemsSource=@(foreach($row in $result.Rows){
+     $label=if($statusNames.ContainsKey($row.Status)){$statusNames[$row.Status]}else{$row.Status}
+     $message=if($english){[TgfLanguage]::Text([string]$row.Message)}else{$row.Message}
+     $kind=if($english -and $row.Kind -eq 'Rolle'){'Role'}elseif(!$english -and $row.Kind -eq 'Feature'){'Funktion'}else{$row.Kind}
+     [pscustomobject]@{Kind=$kind;Id=$row.Id;Status=$label;Message=$message}
+   })
+   $ui.Export.IsEnabled=$true
    if(-not $state.Applying -and (Test-TGFSetupPlanViewPreview -Result $result -Cancelled ([bool]$state.Sync.CancelRequested))){
     $state.Hash=$result.Hash;$ui.Apply.IsEnabled=$true
    }else{$state.Hash=$null;$ui.Apply.IsEnabled=$false}

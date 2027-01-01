@@ -355,18 +355,11 @@ internal sealed partial class AppShell
 
         panel.Children.Add(section(L("DATEIEN & HILFE","FILES & HELP")));
         var links=new WrapPanel();
-        var builder=action(L("Offline-Konfigurator im Browser öffnen","Open offline configurator in the browser"),
-            L("Öffnet die lokale Datei config-builder.html im Standardbrowser. Es werden keine Daten übertragen.","Opens the local file config-builder.html in the default browser. No data is sent."),normal);
-        builder.Click+=delegate {
-            try {
-                string file=Path.Combine(root,"config-builder.html");
-                if(!File.Exists(file) || (File.GetAttributes(file)&FileAttributes.ReparsePoint)!=0)
-                    throw new InvalidDataException(L("Lokaler Konfigurator fehlt.","Local configurator is missing."));
-                Process.Start(new ProcessStartInfo(file) { UseShellExecute=true });
-            } catch(Exception ex) { ShowError(ex); }
-        };
+        var builder=action(L("Offline-Konfigurator","Offline configurator"),
+            L("Plan direkt in TGF erstellen und prüfen.","Create and review a plan inside TGF."),normal);
+        builder.Click+=delegate { Open(tools.Single(t=>t.id=="Configurator")); };
         links.Children.Add(builder);
-        var guide=action(L("Anleitung öffnen","Open guide"),L("Öffnet die README im Editor","Opens the README in the editor"),normal);
+        var guide=action(L("Anleitung öffnen","Open guide"),L("Hilfe direkt in TGF lesen","Read help inside TGF"),normal);
         guide.Click+=delegate { OpenGuide(); };
         links.Children.Add(guide);
         var folder=action(L("Ordner mit Einstellungen und Sicherungen","Folder with settings and backups"),
@@ -383,14 +376,35 @@ internal sealed partial class AppShell
 
         panel.Children.Add(section(L("ÜBER","ABOUT")));
         string print=TGF.NativeEngine.Fingerprint ?? "";
-        panel.Children.Add(Label("TGF Tuning Pack 5.0   ·   Rust "+TGF.NativeEngine.Version+"   ·   "+(print.Length>12 ? print.Substring(0,12) : print)+"   ·   "+
+        panel.Children.Add(Label("TGF Tuning Pack 5.0.1   ·   Rust "+TGF.NativeEngine.Version+"   ·   "+(print.Length>12 ? print.Substring(0,12) : print)+"   ·   "+
             (IsElevated() ? L("mit Administratorrechten gestartet","started with administrator rights") : L("ohne Administratorrechte gestartet","started without administrator rights")),12,"#CDCBD8",false));
         return new ScrollViewer { Content=panel, VerticalScrollBarVisibility=ScrollBarVisibility.Auto, HorizontalScrollBarVisibility=ScrollBarVisibility.Disabled, Focusable=false };
     }
 
     void OpenGuide()
     {
-        try { Process.Start(new ProcessStartInfo(Path.Combine(Environment.SystemDirectory,"notepad.exe"),"\"" + Path.Combine(root,"README.md")+"\"") { UseShellExecute=false }); }
+        try {
+            string path=Path.Combine(root,TgfLanguage.English ? "README.en.md" : @"docs\Handbuch.md");
+            string title=L("Anleitung","Guide");
+            var file=new FileInfo(path);
+            if(!file.Exists || file.Length>2*1024*1024 || (file.Attributes&FileAttributes.ReparsePoint)!=0)
+                throw new InvalidDataException(L("Lokale Anleitung fehlt.","Local guide is missing."));
+            var lines=File.ReadAllLines(path).Where(x=>!x.TrimStart().StartsWith("<") && !x.TrimStart().StartsWith("!["));
+            string text=System.Text.RegularExpressions.Regex.Replace(String.Join("\n",lines),@"\[([^\]\n]+)\]\([^)]+\)","$1");
+            var area=new DockPanel { Margin=new Thickness(22) };
+            var heading=Label(title,24,"#F7F5FF",true);
+            DockPanel.SetDock(heading,Dock.Top);
+            area.Children.Add(heading);
+            var copy=new TextBox { Text=text.Replace("**","").Replace("&#124;","|"), IsReadOnly=true,
+                Background=Color("#211D2C"), Foreground=Color("#F2F1FA"), BorderThickness=new Thickness(0),
+                Padding=new Thickness(16), Margin=new Thickness(0,12,0,0), TextWrapping=TextWrapping.Wrap,
+                FontFamily=new FontFamily("Segoe UI"), FontSize=15, VerticalScrollBarVisibility=ScrollBarVisibility.Auto };
+            System.Windows.Automation.AutomationProperties.SetName(copy,title);
+            area.Children.Add(copy);
+            var guide=new Window { Owner=home, Title=title, Width=900, Height=720, MinWidth=560, MinHeight=400,
+                Background=Color("#131218"), WindowStartupLocation=WindowStartupLocation.CenterOwner, Content=area };
+            TgfToolHost.Show(guide);
+        }
         catch(Exception e) { ShowError(e); }
     }
 

@@ -19,6 +19,10 @@ Weitere 21 Optionen sind Einstellungen des Benutzerkontos. Ihre Registry-Abbildu
 
 **Systembenchmark.** Ein einzelner Durchlauf dient zur Orientierung. Für einen Vergleich sind drei oder fünf Durchläufe und derselbe Aufwärmmodus sinnvoll. Ein optionaler Aufwärmlauf zählt nicht für die Wertung. Auf identische Hintergrundprogramme, Stromversorgung, Temperatur und Spielsituation achten. Im Idealfall eine Änderung einzeln prüfen und nach dem Zurücksetzen eine zusätzliche Kontrollmessung durchführen.
 
+**Ohne GPU messen.** Wenn auf beiden Seiten nur die GPU fehlt und alle Stichproben der übrigen vier Komponenten gültig sind, kann die Windows-Oberfläche die Einzelwerte lokal vergleichen. Weder GPU-Punkte noch Gesamtsumme werden ergänzt. Ein unvollständiges Systemergebnis bleibt von der Gesamtwertung ausgeschlossen.
+
+**Profilzustand lokal prüfen.** Die Option vergleicht vor und nach der Messreihe eindeutig lesbare Registry-Ziele aus dem TGF-Journal. Nur unveränderte Treffer werden übernommen. Als passend erscheinen Vorlagen, deren vollständige ID-Liste abgedeckt ist. Bei unbekanntem Zustand entfällt die Zuordnung. Dienste, manuelle Schritte und Änderungen anderer Programme sind dadurch nicht vollständig erfasst. Der normale Messdatenexport lässt diese Liste weg.
+
 | Bereich | Messung | Grenzen |
 | --- | --- | --- |
 | CPU | Primzahl- und Matrixarbeit, ein Thread und konfigurierbare Parallelität | PowerShell und die Verteilung der Threads beeinflussen das Ergebnis |
@@ -54,7 +58,11 @@ Der dreiteilige Dateivergleich prüft die zeitliche Reihenfolge und die gemeldet
 
 ## Zusätzliche Messungen
 
-**Wirksamkeitstest.** Im Netzbetrieb einen der drei Werte für minimalen oder maximalen Prozessorzustand oder [Prozessorboost](https://learn.microsoft.com/en-us/windows-hardware/customize/power-settings/options-for-perf-state-engine-perfboostmode) wählen. Windows liefert den [AC-Wert des Energieplans](https://learn.microsoft.com/en-us/windows/win32/api/powrprof/nf-powrprof-powerreadacvalueindex). Je drei CPU-Messungen erfassen Ausgangszustand A, gewählten Wert B und wiederhergestellten Zustand A2. Die Änderung bezieht sich auf den Mittelwert der beiden A-Mediane. Bei mehr als 5 % Abweichung zwischen A und A2 oder überlappenden Messbereichen ist keine klare Empfehlung möglich. Bei Unterbrechung im selben Fenster die offene Sicherung wiederherstellen. Der ursprüngliche Plan muss aktiv sein. Externe Änderungen werden nicht ungefragt überschrieben.
+**Wirksamkeitstest.** Wähle eine der sechs CPU-Vorlagen oder eigene Werte für die gewählte Stromquelle. TGF liest Prozessorgrenzen, [Boost](https://learn.microsoft.com/windows-hardware/customize/power-settings/options-for-perf-state-engine-perfboostmode), [Kernminimum](https://learn.microsoft.com/windows-hardware/customize/power-settings/options-for-core-parking-cpmincores) und [Energiesparpräferenz](https://learn.microsoft.com/windows-hardware/customize/power-settings/options-for-perf-state-engine-perfenergypreference). Auf jeder Seite der Änderung und in der Testphase selbst werden drei, fünf oder sieben CPU-Läufe ausgewertet. Das Aufwärmen pro Phase zählt nicht mit. Die Einzelwerttests im Netzbetrieb nutzen weiterhin je drei Messungen.
+
+Für den Vergleich dient das Mittel der beiden Mediane aus Ausgangszustand A und Kontrolllauf A2 als Referenz. TGF zeigt die prozentuale Differenz des B-Medians, die absolute Differenz zwischen A und A2 relativ zur Referenz und die höchste relative Spannweite je Phase. Die Einordnung bleibt offen bei mehr als 5 % Kontrolldrift, mehr als 10 % Streuung, weniger als 2 % Abstand oder überlappenden Bereichen. Die Grenzen sind Orientierungshilfen. CPU-Punkte ergeben keine Messung von Bildrate, Stromverbrauch oder Geräuschpegel.
+
+Nach einem Abbruch hat die Rücknahme Vorrang. Bei einem fremden Eingriff lässt TGF die betroffenen Werte in Ruhe und behält die Sicherung. Stelle bei einem zwischenzeitlichen Planwechsel zunächst den ursprünglichen Plan ein.
 
 **3D-Rendering.** Der gesonderte Direct3D-11-Test rendert eine animierte Szene mit 1.920 × 1.080 Pixeln. Sieben GPU-Zeitmessungen umfassen je 16 Bilder. Die Vorschau stammt aus der gerenderten Szene. Die errechnete Bildrate gilt ausschließlich für diesen Arbeitsumfang. Für echte Spielewerte eine Aufzeichnung importieren.
 
@@ -130,7 +138,7 @@ Zwölf Richtlinien berücksichtigen Build und Edition. Die fünf Optionen für d
 | TGF-52-CORNER | Desktop-Schaltfläche am rechten Rand abschalten | Konto, ab Build 22000 | Benutzereinstellung |
 | TGF-52-SCREENS | Taskleiste auf allen Bildschirmen anzeigen | Konto, ab Build 17763 | Benutzereinstellung |
 | TGF-52-SCREENAPPS | Fensterschaltflächen nach Bildschirm trennen | Konto, ab Build 17763 | Benutzereinstellung |
-| TGF-52-SCREENTEXT | Fenster auf Zusatzmonitoren nicht gruppieren | Konto, ab Build 22631 | Benutzereinstellung |
+| TGF-52-SCREENTEXT | Fenster auf Zusatzmonitoren nicht gruppieren | Konto, Windows 10 oder Windows 11 ab Build 22631 | Benutzereinstellung |
 | TGF-52-VTASK | Taskleiste auf aktuellen virtuellen Desktop begrenzen | Konto, ab Build 17763 | Benutzereinstellung |
 | TGF-52-VALT | Alt+Tab auf aktuellen virtuellen Desktop begrenzen | Konto, ab Build 17763 | Benutzereinstellung |
 | TGF-52-SCROLL | Horizontal drei Zeichen pro Schritt scrollen | Konto, ab Build 17763 | Benutzereinstellung |

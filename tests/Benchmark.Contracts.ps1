@@ -13,6 +13,12 @@ function Test-RAMBenchmark { param($ProgressCallback) @{ Score=300 } }
 function Test-LatencyBenchmark { param($ProgressCallback) @{ Score=400 } }
 function Set-Content { param($Path,$Encoding,[Parameter(ValueFromPipeline)]$Value) process {} }
 $full = Start-TGFBenchmark
+$script:verifiedIds=@()
+function Get-TGFMeasuredProfile {@{Known=$true;Ids=@($script:verifiedIds);Profiles=@();OtherCount=0}}
+$localBefore=Start-TGFBenchmark -Type Before -SkipGPU -CaptureProfile -Runs 3
+$script:verifiedIds=@('TGF-DEB-011')
+$localAfter=Start-TGFBenchmark -Type After -SkipGPU -CaptureProfile -Runs 3
+if((-not (Test-TGFLocalComponentRun $localAfter)) -or (Test-TGFCompleteBenchmark $localAfter)){throw 'Invalid four-component result'}
 if ($full.TotalScore -ne 763.19 -or $full.Incomplete -or $full.SchemaVersion -ne 5) { throw 'Complete benchmark result is incorrect' }
 function Test-GPUBenchmark { param($ProgressCallback,$CancelState) @{ Score=$null; Available=$false; Error='unavailable' } }
 $partial = Start-TGFBenchmark
@@ -114,4 +120,20 @@ function Invoke-TGFBenchmarkSingle {
 }
 $warm = Start-TGFBenchmark -Runs 3 -Warmup
 if ($script:counter -ne 4 -or $warm.Scores.CPU -ne 30 -or -not $warm.Warmup -or $warm.Statistics.CPU.RawSamples.Count -ne 3) { throw 'Warm-up was included in measurements or raw samples are missing' }
+$script:mockBefore=$localBefore;$script:mockAfter=$localAfter
+if((Compare-TGFBenchmarks).Success){throw 'Local-only data entered total comparison'}
+$partialReport=Compare-TGFBenchmarks -LocalComponents
+if(!$partialReport.Success -or !$partialReport.Partial -or $null -ne $partialReport.Improvements.Total -or
+    $null -ne $partialReport.PercentChange.GPU -or $partialReport.Improvements.CPU -ne 0 -or
+    ($partialReport.ProfileChanges.Added -join ',') -cne 'TGF-DEB-011'){throw 'Local comparison, total isolation or profile change failed'}
+$redacted=ConvertTo-TGFPublicBenchmark $localAfter|ConvertTo-Json -Depth 10
+if($redacted -match 'TGF-DEB-011|MeasuredProfile|AppliedTweaks'){throw 'Private profile leaked'}
+$script:mockAfter.Statistics.Disk.Samples[1]=0
+if((Compare-TGFBenchmarks -LocalComponents).Success){throw 'Invalid disk sample accepted'}
+$script:mockAfter.Statistics.Disk.Samples[1]=$script:mockAfter.Scores.Disk
+$script:mockAfter.Scores.GPU=120
+if((Compare-TGFBenchmarks -LocalComponents).Success){throw 'Unvalidated GPU accepted'}
+$script:mockAfter.Scores.GPU=$null
+$script:mockAfter.ComparisonConfig.CpuWorkers++
+if((Compare-TGFBenchmarks -LocalComponents).Success){throw 'Unequal worker counts accepted in component mode'}
 'Benchmark contract tests passed'

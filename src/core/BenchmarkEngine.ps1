@@ -2,13 +2,13 @@
 
 <#
 .SYNOPSIS
-    TGF Tuning Pack 5.0 - Benchmark Engine
+    TGF Tuning Pack 5.0.1 - Benchmark Engine
 .DESCRIPTION
     Comprehensive system benchmark with CPU, GPU, Disk, RAM, and Latency tests.
     Supports before/after comparison and leaderboard upload.
 .NOTES
     Author: TheGeekFreaks Team
-    Version: 5.0.0
+    Version: 5.0.1
 #>
 
 $script:ModuleRoot = Split-Path -Parent $PSScriptRoot
@@ -802,22 +802,7 @@ function Invoke-TGFBenchmarkSingle {
     }
     $totalScore = if($missing.Count){$null}else{[Math]::Round((@($scores.Values) | Measure-Object -Sum).Sum, 2)}
 
-    # Get applied tweaks if this is an "After" benchmark
-    $appliedTweaks = @()
-    if ($Type -eq "After") {
-        $journalPath = Join-Path $env:LOCALAPPDATA "TGF5\journal-v51.jsonl"
-        if (Test-Path $journalPath) {
-            $active = @{}
-            foreach ($line in Get-Content -LiteralPath $journalPath -Encoding UTF8) {
-                try { $item = $line | ConvertFrom-Json -ErrorAction Stop } catch { continue }
-                if (-not $item.Success -or -not $item.TweakId) { continue }
-                if ($item.Action -eq 'Apply') { $active[$item.TweakId] = $true }
-                if ($item.Action -eq 'Undo') { $active.Remove($item.TweakId) }
-            }
-            $appliedTweaks = @($active.Keys)
-        }
-    }
-    
+    # Profile state is checked before and after the entire series.
     # Create result object
     $result = @{
         Id = [Guid]::NewGuid().ToString()
@@ -850,7 +835,7 @@ function Invoke-TGFBenchmarkSingle {
         SchemaVersion = 5
         Incomplete = ($missing.Count -gt 0)
         MissingComponents = $missing
-        AppliedTweaks = $appliedTweaks
+        AppliedTweaks = @()
         ProfileName = ""
     }
     
@@ -869,6 +854,72 @@ function Invoke-TGFBenchmarkSingle {
 }
 
 
+function Test-TGFLocalComponentRun {
+    param($Result)
+    if(-not $Result -or $Result.SchemaVersion -ne 5 -or $Result.Incomplete -isnot [bool] -or -not $Result.Incomplete -or
+       $null -ne $Result.TotalScore -or $null -ne $Result.Scores.GPU -or @($Result.MissingComponents).Count -ne 1 -or
+       $Result.MissingComponents[0] -ne 'GPU' -or $Result.RunCount -notin 1,3,5 -or $Result.RunCount -ne $Result.ComparisonConfig.Runs -or
+       $Result.Statistics.GPU.ValidRuns -ne 0 -or $Result.Details.GPU.Available -ne $false){return $false}
+    if($Result.ComparisonConfig.SkipGPU -ne $true -and (Test-TGFHardwareGpuIdentity $Result.SystemInfo.GPU)){return $false}
+    foreach($part in 'CPU','Disk','RAM','Latency'){
+        $score=Get-TGFValidatedBenchmarkComponentScore $Result $part
+        $stats=$Result.Statistics.$part
+        if($null -eq $score -or $stats.ValidRuns -ne $Result.RunCount -or $stats.RequestedRuns -ne $Result.RunCount -or
+           $stats.Samples -isnot [array] -or $stats.Samples.Count -ne $Result.RunCount){return $false}
+        foreach($sample in $stats.Samples){
+            if(-not (Test-TGFBenchmarkScore $sample) -or $sample -gt 1000){return $false}
+        }
+        $sorted=@($stats.Samples|Sort-Object)
+        if($sorted[($sorted.Count-1)/2] -ne $score -or $stats.Median -ne $score -or
+           $sorted[0] -ne $stats.Min -or $sorted[-1] -ne $stats.Max){return $false}
+    }
+    return $true
+}
+function Get-TGFMeasuredProfile {
+    # Never run free-form probes. Only already journalled, readable registry targets are included.
+    $reader=[PowerShell]::Create()
+    try{
+        $null=$reader.AddScript({
+            param($root)
+            $ErrorActionPreference='Stop'
+            . (Join-Path $root 'core\TweakEngine.ps1') -ReadOnly
+            $ids=@(Get-TGFAppliedTweaks)
+            $checked=@{}
+            if($ids.Count){
+                $catalog=@(Get-TGFTweakCatalog)
+                foreach($item in $catalog){
+                    if($item.Id -notin $ids -or $item.Quality.Blocked){continue}
+                    $plan=@(Get-TGFRegistryPlan $item.ApplyCommand)
+                    if($plan.Count -and (Test-TGFRegistryPlan $plan)){$checked[$item.Id]=$true}
+                }
+            }
+            $matchesList=@(if($checked.Count){
+                foreach($file in Get-ChildItem (Join-Path $root 'profiles') -File -Filter '*.json'){
+                    $preset=Get-TGFProfileDefinition $file.BaseName
+                    if($preset.tweaks.Count -and -not @($preset.tweaks|Where-Object {-not $checked.ContainsKey($_)}).Count){$file.BaseName}
+                }
+            })
+            @{Known=$true;Ids=@($checked.Keys|Sort-Object);Profiles=@($matchesList|Sort-Object);OtherCount=$ids.Count-$checked.Count}
+        }).AddArgument($script:ModuleRoot)
+        $items=$reader.Invoke()
+        if($reader.HadErrors -or -not $items.Count -or -not $items[-1].Known){return @{Known=$false}}
+        return $items[-1]
+    }catch{return @{Known=$false}}
+    finally{$reader.Dispose()}
+}
+function Compare-TGFMeasuredProfiles {
+    param($Before,$After)
+    foreach($snapshot in $Before,$After){
+        if(-not $snapshot -or $snapshot.Known -ne $true -or $snapshot.Ids -isnot [array] -or $snapshot.Profiles -isnot [array]){
+            return @{Known=$false}
+        }
+        if(@($snapshot.Ids|Where-Object {$_ -notmatch '^TGF-[A-Za-z0-9_-]{1,120}$'}).Count -or
+           @($snapshot.Profiles|Where-Object {$_ -notmatch '^[A-Za-z0-9_-]{1,60}$'}).Count){return @{Known=$false}}
+    }
+    return @{Known=$true;Added=@($After.Ids|Where-Object {$_ -notin $Before.Ids});Removed=@($Before.Ids|Where-Object {$_ -notin $After.Ids})
+             Profiles=@($After.Profiles);OtherCount=$Before.OtherCount+$After.OtherCount}
+}
+
 function Start-TGFBenchmark {
     [CmdletBinding()]
     param(
@@ -878,10 +929,12 @@ function Start-TGFBenchmark {
         [switch]$Warmup,
         [ValidateRange(1,64)][int]$CpuWorkers = [Math]::Min(8, [Environment]::ProcessorCount),
         [scriptblock]$ProgressCallback,
-        [hashtable]$CancelState
+        [hashtable]$CancelState,
+        [switch]$CaptureProfile
     )
     if ($CpuWorkers -gt [Environment]::ProcessorCount) { throw 'CpuWorkers exceeds the available logical processors.' }
     if ($Warmup -and $Runs -eq 1) { throw 'Warmup requires 3 or 5 measured runs.' }
+    if($CaptureProfile){$profileBefore=Get-TGFMeasuredProfile}
     $systemInfoData = Get-TGFBenchmarkSystemInfo
     if ($Warmup) {
         if ($ProgressCallback) { & $ProgressCallback -Phase 'Warm-up (not scored)' -Percent 0 }
@@ -911,6 +964,14 @@ function Start-TGFBenchmark {
         GpuDriver = $driver
         CpuLoadPercent = $systemInfoData.CpuLoadPercent
         CpuLoadDescription = 'Processor load snapshot before benchmark, not an idle measurement'
+    }
+    if($CaptureProfile){
+        $profileAfter=Get-TGFMeasuredProfile
+        $pair=Compare-TGFMeasuredProfiles $profileBefore $profileAfter
+        if($pair.Known -and !$pair.Added.Count -and !$pair.Removed.Count){
+            $result.MeasuredProfile=$profileAfter
+            $result.AppliedTweaks=@($profileAfter.Ids)
+        }else{$result.MeasuredProfile=@{Known=$false}}
     }
     $result.Statistics = @{}
     $result.Scores = @{}
@@ -974,8 +1035,9 @@ function Compare-TGFBenchmarks {
         Compare before and after benchmark results
     #>
     
+    param([switch]$LocalComponents)
     $resultsPath = $script:BenchmarkConfig.ResultsPath
-    
+
     $beforeFiles = Get-ChildItem $resultsPath -Filter "benchmark_before_*.json" | Sort-Object LastWriteTime -Descending
     $afterFiles = Get-ChildItem $resultsPath -Filter "benchmark_after_*.json" | Sort-Object LastWriteTime -Descending
     
@@ -996,9 +1058,13 @@ function Compare-TGFBenchmarks {
     if (-not $before.ComparisonConfig -or -not $after.ComparisonConfig) { return @{ Success = $false; Message = 'Comparison configuration missing.' } }
     foreach ($key in @('MachineKey','VolumeKey','CPU','GPU','RAM','OSBuild','Architecture','LogicalProcessors','CpuWorkers','TestVolume','Runs','Warmup','SkipGPU','Method','Scoring')) {
         $a = $before.ComparisonConfig.$key; $b = $after.ComparisonConfig.$key
+        if($key -eq "GPU" -and $LocalComponents -and $before.ComparisonConfig.SkipGPU -eq $true -and $null -eq $a -and $null -eq $b){continue}
         if ($null -eq $a -or $null -eq $b -or [string]$a -cne [string]$b) { return @{ Success = $false; Message = "Benchmark configuration differs: $key" } }
     }
-    if (!(Test-TGFCompleteBenchmark $before) -or !(Test-TGFCompleteBenchmark $after)) { return @{ Success = $false; Message = "Incomplete or invalid benchmark results cannot be compared." } }
+    $partial=$LocalComponents -and (Test-TGFLocalComponentRun $before) -and (Test-TGFLocalComponentRun $after)
+    if (-not $partial -and (!(Test-TGFCompleteBenchmark $before) -or !(Test-TGFCompleteBenchmark $after))) {
+        return @{ Success = $false; Message = "Incomplete or invalid benchmark results cannot be compared." }
+    }
     $warnings = @()
     if (-not $before.SystemContext -or -not $after.SystemContext) { $warnings += 'System context unavailable for one or both measurements.' }
     else {
@@ -1022,25 +1088,23 @@ function Compare-TGFBenchmarks {
         RangeInterpretation = $rangeInterpretation
         Before = $before
         After = $after
-        Improvements = @{
-            CPU = $after.Scores.CPU - $before.Scores.CPU
-            GPU = $after.Scores.GPU - $before.Scores.GPU
-            Disk = $after.Scores.Disk - $before.Scores.Disk
-            RAM = $after.Scores.RAM - $before.Scores.RAM
-            Latency = $after.Scores.Latency - $before.Scores.Latency
-            Total = $after.TotalScore - $before.TotalScore
-        }
-        PercentChange = @{
-            CPU = if ($before.Scores.CPU -gt 0) { [Math]::Round((($after.Scores.CPU - $before.Scores.CPU) / $before.Scores.CPU) * 100, 1) } else { 0 }
-            GPU = if ($before.Scores.GPU -gt 0) { [Math]::Round((($after.Scores.GPU - $before.Scores.GPU) / $before.Scores.GPU) * 100, 1) } else { 0 }
-            Disk = if ($before.Scores.Disk -gt 0) { [Math]::Round((($after.Scores.Disk - $before.Scores.Disk) / $before.Scores.Disk) * 100, 1) } else { 0 }
-            RAM = if ($before.Scores.RAM -gt 0) { [Math]::Round((($after.Scores.RAM - $before.Scores.RAM) / $before.Scores.RAM) * 100, 1) } else { 0 }
-            Latency = if ($before.Scores.Latency -gt 0) { [Math]::Round((($after.Scores.Latency - $before.Scores.Latency) / $before.Scores.Latency) * 100, 1) } else { 0 }
-            Total = if ($before.TotalScore -gt 0) { [Math]::Round((($after.TotalScore - $before.TotalScore) / $before.TotalScore) * 100, 1) } else { 0 }
-        }
+        Partial = $partial
+        ProfileChanges = Compare-TGFMeasuredProfiles $before.MeasuredProfile $after.MeasuredProfile
+        Improvements = @{}
+        PercentChange = @{}
         Success = $true
     }
-    
+    foreach($part in 'CPU','GPU','Disk','RAM','Latency','Total'){
+        if($partial -and $part -in 'GPU','Total'){
+            $comparison.Improvements[$part]=$null
+            $comparison.PercentChange[$part]=$null
+            continue
+        }
+        $a=if($part -eq 'Total'){$before.TotalScore}else{$before.Scores.$part}
+        $b=if($part -eq 'Total'){$after.TotalScore}else{$after.Scores.$part}
+        $comparison.Improvements[$part]=$b-$a
+        $comparison.PercentChange[$part]=[Math]::Round(100.0*($b-$a)/$a,1)
+    }
     return $comparison
 }
 
@@ -1219,7 +1283,7 @@ function Submit-TGFBenchmark {
         afterScore = $existingScores.afterScore
         appliedTweaks = if ($ShareTweaks) { $BenchmarkResult.AppliedTweaks } else { @() }
         shareTweaks = $ShareTweaks.IsPresent
-        version = "5.0.0"
+        version = "5.0.1"
     }
     
     try {

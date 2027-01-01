@@ -1,5 +1,5 @@
 ﻿#Requires -Version 5.1
-# One explicitly chosen power setting. No free-form script or imported command can become a trial.
+# Legacy single-value trials and bounded processor profiles share one recovery slot.
 $script:TrialSettings = [ordered]@{
     Minimum = @{ Name='Minimaler Prozessorzustand (%)'; Guid='893dee8e-2bef-41e0-89c6-b55d0929964c'; Choices=@(5,25,50,100); Max=100 }
     Maximum = @{ Name='Maximaler Prozessorzustand (%)'; Guid='bc5038f7-23e0-4960-96da-33abaf5935ec'; Choices=@(80,90,99,100); Max=100 }
@@ -7,6 +7,7 @@ $script:TrialSettings = [ordered]@{
 }
 $script:TrialGroup = '54533251-82be-4824-96c1-47b60b740d00'
 $script:TrialFile = Join-Path $env:LOCALAPPDATA 'TGF5\experiments\pending-v1.json'
+. (Join-Path $PSScriptRoot 'ProcessorProfiles.ps1')
 function Get-TGFTrialState {
     param([ValidateSet('Minimum','Maximum','Boost')][string]$Setting)
     if (-not ('TGF.PowerReading' -as [type])) {
@@ -58,7 +59,7 @@ function Set-TGFTrialValue {
 function Save-TGFTrialState {
     param($Trial)
     $null=New-Item -ItemType Directory -Force -Path (Split-Path -Parent $script:TrialFile) -ErrorAction Stop
-    $bytes=[Text.Encoding]::UTF8.GetBytes(($Trial | ConvertTo-Json -Compress))
+    $bytes=[Text.Encoding]::UTF8.GetBytes(($Trial | ConvertTo-Json -Depth 6 -Compress))
     $stream=[IO.File]::Open($script:TrialFile,[IO.FileMode]::CreateNew,[IO.FileAccess]::Write,[IO.FileShare]::None)
     try { $stream.Write($bytes,0,$bytes.Length);$stream.Flush($true) } finally { $stream.Dispose() }
 }
@@ -67,7 +68,8 @@ function Restore-TGFTrial {
     Invoke-TGFSerialized {
         if (-not (Test-Path -LiteralPath $script:TrialFile -PathType Leaf)) { throw 'Keine offene Testsicherung vorhanden.' }
         $record = Get-Content -LiteralPath $script:TrialFile -Raw -Encoding UTF8 -ErrorAction Stop | ConvertFrom-Json -ErrorAction Stop
-        Set-TGFTrialValue $record -Restore
+        if($record.Version -eq 2){Set-TGFProcessorRecord $record -Restore}
+        else{Set-TGFTrialValue $record -Restore}
         Remove-Item -LiteralPath $script:TrialFile -ErrorAction Stop
     }
 }
@@ -92,11 +94,21 @@ function Compare-TGFTrialPhases {
     if ($base -le 0) { throw 'Ungültige Referenz.' }
     $delta = 100.0*($B.Median-$base)/$base
     $drift = 100.0*[math]::Abs($A.Median-$Control.Median)/$base
+    $spread=0.0
+    foreach($part in $A,$B,$Control){
+        foreach($value in $part.Min,$part.Median,$part.Max){
+            if($value -le 0 -or [double]::IsInfinity($value) -or [double]::IsNaN($value)){throw 'Ungültige Referenz.'}
+        }
+        if($part.Min -gt $part.Median -or $part.Max -lt $part.Median){throw 'Ungültige Referenz.'}
+        $spread=[math]::Max([double]$spread,100.0*($part.Max-$part.Min)/$part.Median)
+    }
     $state = if ($drift -gt 5) { 'Ausgangsmessungen weichen ab. Keine belastbare Aussage.' }
+        elseif ($spread -gt 10) { 'Starke Streuung innerhalb einer Phase. Bitte erneut messen.' }
+        elseif ([math]::Abs($delta) -lt 2) { 'Abstand unter 2 %. Kein eindeutiger Vorteil.' }
         elseif ($B.Min -gt [math]::Max([double]$A.Max,[double]$Control.Max)) { 'Im CPU-Test schneller. Vor einer dauerhaften Änderung wiederholen.' }
         elseif ($B.Max -lt [math]::Min([double]$A.Min,[double]$Control.Min)) { 'Im CPU-Test langsamer. Ausgangswert beibehalten.' }
         else { 'Messbereiche überlappen. Kein eindeutiger Vorteil.' }
-    @{ A=$A; B=$B; Control=$Control; Delta=[math]::Round($delta,2); Drift=[math]::Round($drift,2); Interpretation=$state }
+    @{ A=$A; B=$B; Control=$Control; Delta=[math]::Round($delta,2); Drift=[math]::Round($drift,2); Spread=[math]::Round($spread,2); Interpretation=$state }
 }
 function Start-TGFTrial {
     [CmdletBinding()]

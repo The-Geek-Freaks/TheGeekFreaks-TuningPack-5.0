@@ -13,7 +13,7 @@ function New-TGFComparisonShareCard {
  Add-Type -AssemblyName PresentationFramework,PresentationCore,WindowsBase
  $panel=[Windows.Controls.Border]::new();$panel.Width=960;$panel.Height=540;$panel.Background=[Windows.Media.BrushConverter]::new().ConvertFromString('#131218');$panel.Padding='48'
  $stack=[Windows.Controls.StackPanel]::new();$panel.Child=$stack
- $head=[Windows.Controls.TextBlock]::new();$head.Text='THE GEEK FREAKS  /  TGF 5.0';$head.Foreground=[Windows.Media.Brushes]::IndianRed;$head.FontSize=22;$head.FontWeight='Bold';[void]$stack.Children.Add($head)
+ $head=[Windows.Controls.TextBlock]::new();$head.Text='THE GEEK FREAKS  /  TGF 5.0.1';$head.Foreground=[Windows.Media.Brushes]::IndianRed;$head.FontSize=22;$head.FontWeight='Bold';[void]$stack.Children.Add($head)
  $title=[Windows.Controls.TextBlock]::new();$title.Text=if($Language -eq 'en'){'BENCHMARK COMPARISON'}else{'BENCHMARKVERGLEICH'};$title.Foreground=[Windows.Media.Brushes]::White;$title.FontSize=40;$title.Margin='0,40,0,0';[void]$stack.Children.Add($title)
  $scores=[Windows.Controls.TextBlock]::new();$scores.Text=('{0:N1}  →  {1:N1}   ·   {2:+0.00;-0.00;0.00}%' -f $before,$after,$change);$scores.Foreground=[Windows.Media.Brushes]::White;$scores.FontSize=48;$scores.Margin='0,38,0,0';[void]$stack.Children.Add($scores)
  $note=[Windows.Controls.TextBlock]::new();$note.Text=if($Language -eq 'en'){'Before and after · Comparison is not proof of causation.'}else{'Vorher und nachher · Der Vergleich belegt keine Ursache.'};$note.Foreground=[Windows.Media.Brushes]::LightGray;$note.FontSize=18;$note.Margin='0,35,0,0';[void]$stack.Children.Add($note)

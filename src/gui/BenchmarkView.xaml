@@ -24,7 +24,7 @@
         <DockPanel Margin="0,0,0,16">
             <Button x:Name="Export" DockPanel.Dock="Right" VerticalAlignment="Center" Content="Ergebnis exportieren" IsEnabled="False"/>
             <StackPanel>
-                <TextBlock Text="TGF 5.0    /    MESSEN" FontSize="11" Foreground="#FF893E" FontWeight="ExtraBold" Margin="0,0,0,3"/>
+                <TextBlock Text="TGF 5.0.1    /    MESSEN" FontSize="11" Foreground="#FF893E" FontWeight="ExtraBold" Margin="0,0,0,3"/>
                 <TextBlock Text="Systembenchmark" FontSize="26" FontWeight="Bold"/>
             </StackPanel>
         </DockPanel>
@@ -40,6 +40,8 @@
                             <TextBlock Text="CPU-Threads" VerticalAlignment="Center" Margin="0,0,8,0"/>
                             <ComboBox x:Name="Workers" AutomationProperties.Name="Parallele CPU-Threads" Margin="0,0,22,0"/>
                             <CheckBox x:Name="Warmup" Content="Aufwärmlauf ohne Wertung" Foreground="White" VerticalAlignment="Center" VerticalContentAlignment="Center"/>
+                            <CheckBox x:Name="SkipGPU" Content="Ohne GPU messen" Margin="15,4,0,4" Foreground="White" VerticalAlignment="Center" ToolTip="Lokaler Vergleich der übrigen vier Bereiche. Keine Gesamtwertung."/>
+                            <CheckBox x:Name="CaptureProfile" Content="Profilzustand lokal prüfen" Margin="15,4,0,4" Foreground="White" VerticalAlignment="Center" ToolTip="Prüft vor und nach der Messreihe Registry-Werte aus dem TGF-Journal. Diese Liste bleibt im lokalen Messverlauf."/>
                         </WrapPanel>
                         <TextBlock x:Name="Method" Style="{StaticResource Hint}" Margin="0,12,0,0" Text="Schließe andere rechenintensive Programme. Nutze für die zweite Messung dieselbe Konfiguration."/>
                         <WrapPanel Margin="0,14,0,0">

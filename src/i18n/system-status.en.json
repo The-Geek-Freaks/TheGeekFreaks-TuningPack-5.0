@@ -244,7 +244,7 @@
   "Windows Diagnostics-Performance, Ereignis 101. Nur gemeldete Verzögerungen.": "Windows Diagnostics-Performance, event 101. Only reported delays.",
   "Ungültiger Autostartname.": "Invalid startup entry name.",
   "Autostarteintrag hat sich geändert oder ist kein REG_SZ.": "The startup entry changed or is not REG_SZ.",
-  "TGF 5.0: vom Benutzer bestätigter verzögerter Autostart": "TGF 5.0: delayed startup confirmed by the user",
+  "TGF 5.0.1: vom Benutzer bestätigter verzögerter Autostart": "TGF 5.0.1: delayed startup confirmed by the user",
   "Eintrag wurde zwischenzeitlich geändert.": "The entry has changed.",
   "Verzögerter Autostart eingerichtet. Sicherung für Rücknahme aufbewahren.": "Delayed startup configured. Keep the backup for undo.",
   "Der ursprüngliche Name wird inzwischen anders verwendet.": "The original name is now used by something else.",

@@ -5,9 +5,9 @@ function Show-TGFInputPrecision {
  $core=Join-Path (Split-Path -Parent $PSScriptRoot) 'core\InputPrecision.ps1'
  . $core
  $xml=@"
-<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="TGF 5.0 · Eingabe und Anzeige" Width="950" Height="680" MinWidth="760" MinHeight="480" Background="#131218" Foreground="White" FontFamily="Segoe UI" FontSize="14" WindowStartupLocation="CenterOwner">
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="TGF 5.0.1 · Eingabe und Anzeige" Width="950" Height="680" MinWidth="760" MinHeight="480" Background="#131218" Foreground="White" FontFamily="Segoe UI" FontSize="14" WindowStartupLocation="CenterOwner">
 <Grid Margin="24"><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-<StackPanel><TextBlock Text="TGF 5.0    /    GAMING &amp; GERÄTE" FontSize="11" Foreground="#FF893E" FontWeight="ExtraBold" Margin="0,0,0,3"/><TextBlock Text="Präzise Werte" FontSize="25" FontWeight="Bold" Margin="0,4,0,6"/><TextBlock Text="Windows-Werte einlesen und einzeln ändern." Foreground="#C5C4D8" Margin="0,0,0,14"/></StackPanel>
+<StackPanel><TextBlock Text="TGF 5.0.1    /    GAMING &amp; GERÄTE" FontSize="11" Foreground="#FF893E" FontWeight="ExtraBold" Margin="0,0,0,3"/><TextBlock Text="Präzise Werte" FontSize="25" FontWeight="Bold" Margin="0,4,0,6"/><TextBlock Text="Windows-Werte einlesen und einzeln ändern." Foreground="#C5C4D8" Margin="0,0,0,14"/></StackPanel>
 <Grid Grid.Row="1"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
 <ListBox x:Name="Options" DisplayMemberPath="Title" Background="#262530" Foreground="White" BorderBrush="#3B3848"/>
 <Border Grid.Column="1" Background="#262530" CornerRadius="8" Padding="18" Margin="14,0,0,0"><StackPanel>

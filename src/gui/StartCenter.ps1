@@ -93,6 +93,10 @@ function Show-TGFStartCenter {
         FileStudio='Dateien & Medien'; Precision='Präzise Eingabe'; Workstation='Workstation'; LowLatencyPro='Low-Latency Pro'
         DebloatPro='Debloat Pro'; PrivacyHardcore='Privacy Hardcore'; Ultimate='Ultimate'
     }
+    foreach($code in 'StorageKeep','TravelDesk','SearchDesk','LocalStyle','SensorChoice','ContactChoice','QuietSharing'){
+        $def=Get-Content -LiteralPath (Join-Path $src "profiles\$code.json") -Raw -Encoding UTF8|ConvertFrom-Json
+        $labels[$code]=if($inEnglish){$def.name}else{$def.nameDE}
+    }
     $guideInfo=Get-Content -LiteralPath (Join-Path $src 'config\guided.json') -Raw -Encoding UTF8|ConvertFrom-Json
     foreach($code in $guideInfo.profiles){
         if($code -cnotmatch '^Easy[A-Za-z]{2,40}$' -or $labels.Contains($code)){throw 'Ungültiges Einsteigerprofil.'}
@@ -204,7 +208,15 @@ function Show-TGFStartCenter {
             }
             'windows50' {
                 $view.ProfileInfo.Text='Windows, Edge und Brave. Diese Richtlinien wirken geräteweit. Vorhandene IT-Vorgaben und unterstützte Versionen zuerst prüfen.'
-                $state.Items | Where-Object Id -like 'TGF-50-*'
+                $state.Items | Where-Object Id -match '^TGF-50-(WINDOWS|BROWSER)-'
+            }
+            'permissions50' {
+                $view.ProfileInfo.Text='Windows-Apps und ihre Berechtigungen. Die Richtlinien gelten für alle Konten. Prüfe benötigte Geräte, Anrufe und Aufnahmen vor der Auswahl.'
+                $state.Items | Where-Object Id -like 'TGF-50-APP-*'
+            }
+            'preferences50' {
+                $view.ProfileInfo.Text='Speicheroptimierung, Suche, PC-Synchronisierung und Anmeldung. Die Edition und der Windows-Build bestimmen, welche Richtlinien verfügbar sind.'
+                $state.Items | Where-Object Id -like 'TGF-50-PREF-*'
             }
             'research' {
                 $view.ProfileInfo.Text='Geprüfte Windows-Richtlinien und Anleitungen. Quelle, Versionsgrenzen und Nebenwirkungen vor jeder Änderung lesen.'
@@ -367,6 +379,11 @@ function Show-TGFStartCenter {
                 if($state.Filtered.Count -ne 9){throw 'Neue Einzeloptionen fehlen.'}
                 $view.Profiles.SelectedIndex = 5
                 if($view.Profiles.SelectedItem.Tag -ne 'windows50' -or $state.Filtered.Count -ne 12){throw 'Windows- und Browseroptionen fehlen.'}
+                foreach($filter in 'permissions50','preferences50','StorageKeep','EasyArchive'){
+                    $view.Profiles.SelectedItem=@($view.Profiles.Items|Where-Object Tag -eq $filter)[0]
+                    $expected=@{permissions50=25;preferences50=22;StorageKeep=3;EasyArchive=4}[$filter]
+                    if($view.Profiles.SelectedItem.Tag -ne $filter -or $state.Filtered.Count -ne $expected){throw "Missing catalog selection $filter"}
+                }
                 $state.Tests = $true
                 $window.Close()
             }
@@ -586,6 +603,8 @@ function Show-TGFStartCenter {
     $labels['play'] = 'Gaming & Grafik'
     $labels['extras'] = 'Neue Einzeloptionen'
     $labels['windows50'] = 'Windows & Browser'
+    $labels['permissions50'] = 'App-Berechtigungen'
+    $labels['preferences50'] = 'Speicher, Suche & Sync'
     $labels['research'] = 'Windows-Fundstücke'
     $labels['blocked'] = 'Gesperrte Aktionen'
     $labels['aliases'] = 'Weitere Kennungen'
@@ -593,7 +612,8 @@ function Show-TGFStartCenter {
     $labels['all'] = 'Gesamter Katalog'
     $labels['chosen'] = 'Meine Auswahl'
     $labels['history'] = 'Rücknahme'
-    $order = @('all','new','play','research','extras','windows50','available','chosen','history') + @($labels.Keys | Where-Object { $_ -notin 'all','new','play','research','extras','windows50','available','chosen','history','blocked','aliases' }) + @('blocked','aliases')
+    $sections = @('all','new','play','research','extras','windows50','permissions50','preferences50','available','chosen','history')
+    $order = $sections + @($labels.Keys | Where-Object { $_ -notin $sections -and $_ -notin 'blocked','aliases' }) + @('blocked','aliases')
     foreach ($key in $order) {
         $item = [Windows.Controls.ListBoxItem]::new()
         $item.Tag = $key

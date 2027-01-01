@@ -64,9 +64,9 @@ Der alte Katalogbefehl bleibt gesperrt. Die neuen Varianten laufen außerhalb vo
 
 ## Schnellstart
 
-1. **TGF-Tuning-Pack-5.0.exe** in einem beschreibbaren Ordner öffnen. Das Programm entpackt sich daneben, prüft alle enthaltenen Dateien und startet die Übersicht. Bei einem Konflikt bleiben die vorhandenen Dateien erhalten. In diesem Fall einen frischen Ordner wählen.
+1. **TGF-Tuning-Pack-5.0.1.exe** in einem beschreibbaren Ordner öffnen. Das Programm entpackt sich daneben, prüft alle enthaltenen Dateien und startet die Übersicht. Bei einem Konflikt bleiben die vorhandenen Dateien erhalten. In diesem Fall einen frischen Ordner wählen.
 2. Alternativ das ZIP vollständig entpacken und im Ordner `TGF-Tuning-Pack-5.0` die `TGF5.exe` öffnen. EXE und Unterordner gehören zusammen.
-3. **Systemcheck** zeigt den aktuellen Zustand. Mit **Strg+F** in den 56 Hauptkarten suchen, etwa nach „Ping“, „NVENC“, „OBS“ oder „Ruckler“. **Esc** leert die Suche. Mehrere Wörter grenzen die Auswahl ein. Mit einem Klick auf den Stern, **Strg+D** auf einer fokussierten Kachel oder per Rechtsklick speicherst du einen Favoriten. Der Filter **Ohne Adminrechte** zeigt nur Werkzeuge, die ohne Erhöhung starten können. Ein Werkzeug öffnet sich im Hauptfenster; **← Übersicht** oder **Alt+Pfeil links** führt zurück. Werkzeuge mit Administratorrechten erscheinen nach der Windows-Abfrage an derselben Stelle. Das Zahnrad öffnet die Einstellungen mit Sprache und Fensteransicht. Dort lässt sich auch die frühere Ansicht mit eigenen Fenstern wählen und der Offline-Konfigurator im Browser öffnen. Das Eingabelabor behält sein eigenes Fenster, weil Windows Maus-Rohdaten an ein Fenster bindet.
+3. **Systemcheck** zeigt den aktuellen Zustand. Mit **Strg+F** in den 58 Hauptkarten suchen, etwa nach „Ping“, „NVENC“, „OBS“ oder „Ruckler“. **Esc** leert die Suche. Mehrere Wörter grenzen die Auswahl ein. Mit einem Klick auf den Stern, **Strg+D** auf einer fokussierten Kachel oder per Rechtsklick speicherst du einen Favoriten. Der Filter **Ohne Adminrechte** zeigt nur Werkzeuge, die ohne Erhöhung starten können. Ein Werkzeug öffnet sich im Hauptfenster; **← Übersicht** oder **Alt+Pfeil links** führt zurück. Werkzeuge mit Administratorrechten erscheinen nach der Windows-Abfrage an derselben Stelle. Das Zahnrad öffnet die Einstellungen mit Sprache und Fensteransicht. Dort lässt sich auch die frühere Ansicht mit eigenen Fenstern wählen und der Offline-Konfigurator im Browser öffnen. Das Eingabelabor behält sein eigenes Fenster, weil Windows Maus-Rohdaten an ein Fenster bindet.
 4. Bei einem instabilen PC zuerst **System & Netz → Stabilitätscheck** öffnen und auf **Ereignisse lesen** klicken. **Spielanalyse** und **Cyberpunk 2077** können vorhandene Dateien auswerten, ohne ein Spiel zu starten. Lasttests und Prozessoptionen auf einem instabilen System auslassen.
 
 Das Pack braucht Windows 10 x64 ab Build 17763 oder Windows 11 x64, Windows PowerShell 5.1 und .NET Framework 4.7.2 oder neuer. Einzelne Funktionen benötigen eine neuere Windows-Version oder passende Hardware. Der Start lädt keine zusätzlichen Pakete herunter. Der Standardbuild ist unsigniert. Das Paketskript kann alle vier EXE-Dateien mit Authenticode und Zeitstempel signieren. Ein lokales Testzertifikat belegt keine öffentlich geprüfte Herausgeberidentität. Wenn in allen fünf PowerShell-Bereichen keine Richtlinie gesetzt ist, nutzt TGF5.exe für den eigenen Prozess RemoteSigned. Explizite Richtlinien bleiben erhalten. Bei einer Sperre Herkunft und lokale Richtlinie prüfen.
@@ -81,7 +81,7 @@ Wähle auf der Startseite **Einfach starten**. Im entpackten Ordner führt ein D
 4. Überprüfe die Zusammenfassung. Bis zur Bestätigung und dem Klick auf **Jetzt anwenden** kannst du einfach schließen. Eine Rückfrage von Windows muss mit demselben Konto bestätigt werden. Hat sich ein Wert seit der Vorschau geändert, prüfe die Auswahl erneut.
 5. TGF liest die geänderten Werte zurück. Unter **Eine Änderung rückgängig machen** kannst du einen früheren Durchgang auswählen und einzelne Einstellungen wiederherstellen. Bewahre die Sicherungen unter `%LOCALAPPDATA%\TGF5` auf. Einige Änderungen werden erst nach dem erneuten Anmelden sichtbar.
 
-Die zwölf Einsteigerprofile sind Teil der 27 mitgelieferten Profile. Sie verwenden 28 verschiedene Einstellungen für das aktuelle Konto. Mehrere Profile teilen sich Einstellungen.
+Die 16 Einsteigerprofile sind Teil der 38 mitgelieferten Profile. Sie verwenden 41 verschiedene Einstellungen für das aktuelle Konto. Mehrere Profile teilen sich Einstellungen.
 
 | Ziel | Einsteigerprofil | Enthaltene Schritte |
 | --- | --- | ---: |
@@ -89,14 +89,18 @@ Die zwölf Einsteigerprofile sind Teil der 27 mitgelieferten Profile. Sie verwen
 | Ich nutze Discord oder Teams beim Spielen. | **Gaming mit Sprachchat** (`EasyGaming`) | 4 |
 | Ich möchte während einer Aufnahme weniger Störungen. | **Aufnehmen und streamen** (`EasyClips`) | 4 |
 | Ich möchte beim Telefonieren den Rest weiter hören. | **Videokonferenzen** (`EasyCalls`) | 3 |
-| Ich ziehe und kopiere oft Dateien und Ordner. | **Dateien sicher sortieren** (`EasyFiles`) | 4 |
+| Ich ziehe und kopiere oft Dateien und Ordner. | **Dateien sicher sortieren** (`EasyFiles`) | 5 |
 | Ich verschiebe manchmal aus Versehen Dateien. | **Weniger Fehlklicks** (`EasyClicks`) | 3 |
-| Ich teile meinen Bildschirm bei der Arbeit. | **Bildschirm teilen** (`EasyPresent`) | 4 |
+| Ich teile meinen Bildschirm bei der Arbeit. | **Bildschirm teilen** (`EasyPresent`) | 5 |
 | Ich möchte weniger Bewegung auf dem Bildschirm. | **Ruhiger Laptop** (`EasyLaptop`) | 3 |
 | Ich trenne Arbeit und Privates mit virtuellen Desktops. | **Mehrere Desktops** (`EasyDesk`) | 3 |
-| Ich möchte weniger Werbung und Vorschläge. | **Weniger Empfehlungen** (`EasyPrivacy`) | 4 |
+| Ich möchte weniger Werbung und Vorschläge. | **Weniger Empfehlungen** (`EasyPrivacy`) | 5 |
 | Ich öffne oft dieselben Ordner nach der Anmeldung. | **Arbeit fortsetzen** (`EasyResume`) | 4 |
 | Ich nutze einen zweiten Monitor. | **Zwei Bildschirme** (`EasyMultiDisplay`) | 3 |
+| Ich sortiere Fotos, Archive und Projektdateien. | **Archiv und Medien** (`EasyArchive`) | 4 |
+| Ich verliere in tiefen Ordnern leicht die Übersicht. | **Ordner und Laufwerke** (`EasyNavigation`) | 5 |
+| Ich möchte eine gleichmäßige Mausbewegung. | **Maus ohne Sprünge** (`EasyPointer`) | 3 |
+| Ich zeige anderen regelmäßig meinen Explorer. | **Weniger Dateivorschauen** (`EasyShared`) | 3 |
 
 ## Rust und die neue Oberfläche
 
@@ -104,9 +108,9 @@ Die Übersicht zeigt Messwerte des aktuellen PCs. Der CPU-Verlauf entsteht aus a
 
 Die mitgelieferte `src/core/TGF5.Native.dll` übernimmt Registry-Zugriffe, Hardwaremesswerte, die Framezeitstatistik und unter Windows 10 die HTTPS-Abfrage für DNS.SB. Der Start prüft die DLL gegen die im Build hinterlegte Prüfsumme. Ein abweichender Kern wird nicht geladen. Zum lokalen Prüfen in der entpackten Ausgabe genügt `TGF5.exe -NativeStatus`. Der Befehl gibt JSON aus und ändert keine Einstellungen. Eine separate Rust-Installation wird zum Benutzen nicht benötigt.
 
-Der [Offline-Konfigurator](../config-builder.html) kann eine Auswahl als Text übertragen. Unter **Auswahl als Text übertragen** lässt sich JSON einfügen, prüfen und wieder kopieren. Der Text enthält die ausgewählten Kennungen. Er landet weder in einer URL noch auf einem TGF-Server.
+Öffne **Konfigurator** in den Schnellaktionen. Im Programm kannst du über **JSON als Text** eine Auswahl prüfen, einfügen oder kopieren. Der Text enthält den Namen und die gewählten Kennungen. **Speichern und prüfen** übergibt die lokale Datei an den Setup-Plan. Änderungen benötigen eine erfolgreiche Vorschau und deine Bestätigung.
 
-## Neu in diesem Build
+## Werkzeuge und Bedienung
 
 ### WinUtil-Aktionen
 
@@ -122,7 +126,7 @@ Die [Gegenüberstellung mit WinUtil](WinUtil-Vergleich.md) zeigt den Stand der U
 
 | Werkzeug | So verwendest du es |
 | --- | --- |
-| **Konfigurator öffnen** | [Den lokalen Editor öffnen](../config-builder.html), nach Name oder Kennung filtern, Auswahl kontrollieren und JSON speichern. 1.694 Katalogeinträge sind durchsuchbar. Statisch erkennbare Registry-Optionen können für Setup-Pläne freigegeben sein. Profile übernehmen nur geeignete Einträge. |
+| **Offline-Konfigurator** | Durchsuche 1.741 Katalogeinträge, prüfe die Zielversion und wähle aus 619 für den Editor freigegebenen Registry-Aktionen. Die endgültige Prüfung findet auf dem Ziel-PC statt. |
 | **Windows-Setup → Setup-Plan** | JSON öffnen, Vorschau lesen, Konflikte lösen und erst dann bestätigen. Der Plan kann Tweaks, Programme, Windows-Features, App-Entfernungen und eine Update-Vorgabe kombinieren. Die Vorschau bindet die Freigabe an den Dateiinhalt. |
 | **Windows-Setup → Windows-ISO** | Offizielle ISO und neuen Dateinamen wählen, Editionen lesen, Index wählen, Voraussetzungen prüfen und erstellen. Optional signierte INF-Treiber, zugelassene AppX-Pakete zur Entfernung oder einen TGF-Plan angeben. Der Plan liegt als Datei auf der ISO und startet nie von selbst. Mit dem passenden Paket-ZIP und einem Plan kann der Medienbau beides ins Abbild legen. Nach der Installation öffnet `C:\ProgramData\TGF5\Setup\TGF-Plan-oeffnen.cmd` die Vorschau. Die optionale Antwortdatei übernimmt Sprache, Tastatur, Region, Zeitzone und auf Wunsch die exportierte Pro-Edition. Sie enthält weder Passwörter noch Partitionierungsbefehle. |
 | **Windows-Setup → Windows-Features** | 16 Windows-Komponenten prüfen und gezielt aktivieren. Für NFS zuerst die übergeordneten Clientkomponenten auswählen. Authentifizierung und Benutzerzuordnung bleiben unverändert. **OpenSSH prüfen** zeigt den Status von Client und Server. Über **Windows-Optionen öffnen** lassen sich weitere Komponenten in Windows verwalten. Windows kann Installationsquellen und einen Neustart verlangen. TGF startet den PC dabei nicht neu. Die automatische Rücknahme ist auf geeignete Einzelkomponenten beschränkt. |
@@ -185,6 +189,16 @@ Die separaten Sicherungen der neuen Module liegen unter `%LOCALAPPDATA%\TGF5` in
 **Tweaks & Profile → Windows-Fundstücke** zeigt 13 zusätzliche gesicherte Benutzerrichtlinien und zwei geführte Einstellungen. Die Quelle lässt sich aus dem Detailfeld kopieren. In **System & Netz → Desktop & Eingabe** stehen 16 separate Schalter für Zeiger, Menüs und Oberflächeneffekte zur Verfügung. Die Rücknahme erfolgt dort direkt pro Schalter.
 
 Der [Quellencheck](Quellencheck.md) erklärt die Windows-Grenzen, die Sperren für irreführende Timer- und Multimedia-Tweaks sowie die Einordnung von Netzwerk- und OBS-Messwerten. Im **Gaming-Center** lässt sich bei bestätigtem VRR ein FPS-Vorschlag mit wählbarer Reserve berechnen. Die Berechnung setzt keine Treiber- oder Spieleinstellungen.
+
+## CPU, Energie und Dateien
+
+- **Messen → Wirksamkeitstest** prüft sechs Profile, frei gewählte Werte oder eine einzelne CPU-Einstellung. Wähle Netz- oder Akkubetrieb und prüfe die Werte. Die Messung läuft nur bei passender Stromquelle. **Werte übernehmen** speichert den Zustand bis zur manuellen Rücknahme. Bei einer offenen Sicherung zuerst den ursprünglichen Energieplan wählen und **Sicherung zurückspielen** nutzen.
+- **System & Netz → Energie & Akku** hält den PC für 1 bis 1.440 Minuten wach. Der Bildschirm kann eingeschaltet bleiben. Bei zwei vorhandenen Energieplänen kannst du für die Dauer der Sitzung zwischen Aktivität und Leerlauf oder Netz und Akku wechseln.
+- **Start & Anmeldung** zeigt 3, 5 oder 10 Starts pro Zeitraum. Markiere vor einer Änderung den Zeitpunkt und prüfe nach weiteren normalen Starts die Veränderung des Medians. Eine negative Differenz bedeutet eine kürzere Startzeit.
+- **Windows-Setup → Dateien prüfen** vergleicht Inhalte lokal. Bei Duplikaten, großen Dateien und Dateitypen beziehen sich die Angaben auf die logische Größe. Der Export enthält lokale Dateipfade. Über **Sperre prüfen** siehst du die von Windows gemeldeten Prozesse.
+- **Tweaks & Profile → App-Berechtigungen** und **Speicher, Suche & Sync** enthalten geräteweite Richtlinien. Prüfe die Beschreibung und aktiviere nur die für deinen Einsatz passenden Optionen.
+
+[Vergleich mit anderen Tunern und Testgrenzen](Tuner-Vergleich.md)
 
 ## Wo finde ich was?
 
@@ -251,25 +265,32 @@ Das separate **TCP- und UDP-Labor** bietet 14 globale Einstellungen, darunter Em
 
 ## Weitere Profile
 
-Die zwölf [Einsteigerprofile](#zum-ersten-mal-dabei) sind oben beschrieben. Die folgenden 15 Profile stehen im Katalog zur Verfügung.
+Die 16 [Einsteigerprofile](#zum-ersten-mal-dabei) sind oben beschrieben. Die folgenden 22 Profile stehen im Katalog zur Verfügung.
 
 | Profil | Enthaltene Änderungen |
 | --- | --- |
 | Sanfter Boost | 5 Einstellungen für Animationen, Transparenz und personalisierte Vorschläge |
-| Gaming & Sprachchat | Spielmodus, Lautstärke bei Anrufen, Hinweistöne und Tipps der Game Bar |
-| Gaming & Clips | Windows 11, Spielmodus, Mauszeiger bei Xbox-Aufnahmen, App-Abzeichen und Hinweistöne |
-| Gaming Light | 6 Einstellungen für Spielmodus, Maus, Transparenz und Tipps |
+| Gaming & Sprachchat | Spielmodus, Lautstärke bei Anrufen, Hinweistöne, App-Abzeichen und Tipps der Game Bar |
+| Gaming & Clips | Spielmodus, Mauszeiger bei Xbox-Aufnahmen, Game-Bar-Tipps, App-Abzeichen und Hinweistöne |
+| Gaming Light | 7 Einstellungen für Spielmodus, Maus, Transparenz und Tipps |
 | Privacy Light | 5 Einstellungen für Werbung, Inhalte und Explorer-Hinweise |
 | Audio Production | 3 Einstellungen für automatische Lautstärkeabsenkung, Benachrichtigungs- und Navigationsklänge |
 | Studio & Monitore | 6 Einstellungen für mehrere Taskleisten, virtuelle Desktops und den Mauszeiger |
-| Streaming & Präsentation | 8 Einstellungen für Hinweise, zuletzt verwendete Inhalte und die Lautstärke bei Anrufen. Die Aufnahme bleibt verfügbar. |
-| Dateien & Medien | 6 Einstellungen für Dateiendungen, Kartenleser, Dateitypen und Kopierkonflikte |
+| Streaming & Präsentation | 9 Einstellungen für Hinweise, zuletzt verwendete Inhalte und die Lautstärke bei Anrufen. Die Aufnahme bleibt verfügbar. |
+| Dateien & Medien | 7 Einstellungen für Dateiendungen, Kartenleser, Dateitypen und Kopierkonflikte |
 | Präzise Eingabe | 5 Einstellungen für Ziehschwelle, Zeigerposition und Mausbeschleunigung |
-| Low-Latency Pro | 9 Einstellungen einschließlich Tastenwiederholung und Windows-Spielaufnahme |
+| Low-Latency Pro | 10 Einstellungen einschließlich Tastenwiederholung und Windows-Spielaufnahme |
 | Debloat Pro | 10 Einstellungen für beworbene Inhalte und automatische App-Installationen. Installierte Apps bleiben erhalten. |
-| Workstation | 9 Einstellungen für Dateiendungen, Explorer-Pfade, Navigation und Vorschläge |
+| Workstation | 10 Einstellungen für Dateiendungen, Explorer-Pfade, Navigation und Vorschläge |
 | Privacy Hardcore | 11 Einstellungen einschließlich Aktivitätsverlauf und Richtlinien für Diagnosedaten |
 | Ultimate | 29 Einstellungen für Gaming, Desktop, Apps und Ultimate Performance. Erhöht den Stromverbrauch. |
+| Kontakte und Nachrichten | Beschränkt Standardzugriffe auf Adressbuch, Anrufverlauf, Nachrichten und E-Mail. Kommunikations-Apps können Funktionen verlieren. |
+| Eigenes Design pro PC | Hält Design, Personalisierung und Windows-Einstellungen standardmäßig lokal. Der Nutzer kann die Synchronisierung wieder einschalten. |
+| Bildschirm und Anmeldung | Verbirgt Kontodetails bei der Anmeldung und App-Hinweise am Sperrbildschirm für alle Konten. Blendet für dieses Konto letzte Dateien und häufige Ordner im Explorer aus. |
+| Suche ohne Extras | Blendet Suchhighlights aus und nimmt Wechseldatenträger vom Index aus. Die Suche dort kann länger dauern. |
+| Sensoren und Apps | Beschränkt den Standardzugriff auf Bewegungsdaten, Hintergrund-Raumerkennung und Sprachaktivierung bei Sperre. Vor der Nutzung von VR einzeln prüfen. |
+| Dateien lokal behalten | Schützt Downloads, Papierkorb und lokale Cloudkopien vor der Speicheroptimierung. Belegt unter Umständen mehr Speicherplatz. |
+| Unterwegs arbeiten | Pausiert die Einstellungssynchronisierung bei getakteten Verbindungen und verbirgt Kontodetails und App-Hinweise am Sperrbildschirm. |
 
 Die Profile sind bewusst kleiner als die früheren Sammellisten. Einzelne App-Entfernungen, experimentelle und gerätespezifische Eingriffe bleiben separate Entscheidungen. Die Kompatibilitätsprüfung erkennt bekannte Konflikte und kann weitere Konflikte übersehen. Es gibt keine Garantie für höhere Bildraten oder geringere Latenz.
 
@@ -277,7 +298,7 @@ Die Profile sind bewusst kleiner als die früheren Sammellisten. Einzelne App-En
 
 **Bereit** (CLI **Planned**) kennzeichnet eine vorgesehene Änderung. **Bereits gesetzt** (CLI **Already set**) bedeutet, dass die geprüften Registry-Werte bereits passen. **Conflict** oder **OS** markieren Einträge, die der Profilstart überspringt. **Manual** steht für eine Anleitung. In der GUI sind solche Einträge mit **[Info]** markiert.
 
-Der Katalog enthält 1.694 eindeutige Kennungen. Gleichwertige Kennungen sind unter **Weitere Kennungen** zusammengefasst. Unzuverlässige oder ungeeignete Altaktionen sind für die Anwendung gesperrt. Die Angaben zur Qualität zeigen auch, bei welchen Optionen der Nutzen ungeklärt ist. Die Gruppen können sich überschneiden. Weitere Einträge sind Anleitungen, etwa für geräteabhängige Einstellungen. Bei statisch erkannten Registry-Einträgen sichert die Engine vor dem Schreiben die betroffenen Werte mit Typ und ursprünglichem Vorhandensein. Eine erneute Anwendung überschreibt diese Sicherung nicht. Für unterstützte Diensteinstellungen sichert die Engine Starttyp, verzögerten Start und Laufzustand. Einträge mit demselben Dienst dürfen sich die Sicherung nicht gegenseitig überschreiben. Unterstützte Energieplanbefehle sichern die betroffenen Netz- und Akkustromwerte im aktiven Schema. Weitere Kennungen betreffen einzeln erkannte geplante Aufgaben. Die Rücknahme prüft deren Definition. Ein bereits erreichtes Ziel ist kein Beleg für eine Änderung. Der Profi-Modus blendet experimentelle Eingriffe standardmäßig aus. Der frühere Sammelschalter öffnet die Prüfliste.
+Der Katalog enthält 1.741 eindeutige Kennungen. Gleichwertige Kennungen sind unter **Weitere Kennungen** zusammengefasst. Unzuverlässige oder ungeeignete Altaktionen sind für die Anwendung gesperrt. Die Angaben zur Qualität zeigen auch, bei welchen Optionen der Nutzen ungeklärt ist. Die Gruppen können sich überschneiden. Weitere Einträge sind Anleitungen, etwa für geräteabhängige Einstellungen. Bei statisch erkannten Registry-Einträgen sichert die Engine vor dem Schreiben die betroffenen Werte mit Typ und ursprünglichem Vorhandensein. Eine erneute Anwendung überschreibt diese Sicherung nicht. Für unterstützte Diensteinstellungen sichert die Engine Starttyp, verzögerten Start und Laufzustand. Einträge mit demselben Dienst dürfen sich die Sicherung nicht gegenseitig überschreiben. Unterstützte Energieplanbefehle sichern die betroffenen Netz- und Akkustromwerte im aktiven Schema. Weitere Kennungen betreffen einzeln erkannte geplante Aufgaben. Die Rücknahme prüft deren Definition. Ein bereits erreichtes Ziel ist kein Beleg für eine Änderung. Der Profi-Modus blendet experimentelle Eingriffe standardmäßig aus. Der frühere Sammelschalter öffnet die Prüfliste.
 
 ## Systemcheck
 
@@ -369,7 +390,7 @@ Grundlagen sind das lokale Pack 1, [Tuning Pack 3.2](https://github.com/The-Geek
 
 ## Vom alten Tuning Pack zu 5.0
 
-- **Einfach starten** bietet die kurze Zielauswahl und optional 15 Fragen. Du kannst Antworten überspringen, zurückgehen und die Begründung lesen. Bei instabilem Windows hat die Diagnose Vorrang. Der frühere PowerShell-Aufruf mit `-Mode Beginner` öffnet diesen geführten Weg.
+- **Einfach starten** bietet die kurze Zielauswahl und optional 19 Fragen. Du kannst Antworten überspringen, zurückgehen und die Begründung lesen. Bei instabilem Windows hat die Diagnose Vorrang. Der frühere PowerShell-Aufruf mit `-Mode Beginner` öffnet diesen geführten Weg.
 - **Messen → DPC & Interrupts** liest Windows-Zähler. Raten und CPU-Anteile messen keine einzelnen Treiberlaufzeiten. Für einzelne Ereignisse ist eine gesonderte Aufzeichnung nötig.
 - **Profi-Werkzeuge → Plugins** bietet lokale Checklisten für Gaming, Netzwerk und Streaming. Diese führen keine Skripte oder Änderungen aus.
 - **Toplisten & Profile** hebt die ersten drei Plätze bei System-, CPU- und DNS-Wertungen hervor. Die Profilgalerie wird nach Zeit geordnet.

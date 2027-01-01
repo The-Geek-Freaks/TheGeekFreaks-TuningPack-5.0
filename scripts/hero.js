@@ -52,7 +52,9 @@ async ({font, logo, scene, frames, share}) => {
   c.save();c.transform(1,0,-.074,1,16,0);
   type('TUNING',-3,228,188,paint(0,84,0,236,[[0,'#ffffff'],[1,'#ded0ff']]),950,-8);
   const end=type('PACK',10,384,192,'#ffffff',950,-8);
-  type('5.0',end+36,384,185,paint(0,235,0,397,[[0,'#ffc177'],[.65,'#ff852c'],[1,'#ff5b16']]),950,-10);
+  c.save();c.translate(end+70,0);
+  type('5',0,384,198,paint(0,235,0,397,[[0,'#ffc177'],[.65,'#ff852c'],[1,'#ff5b16']]),950,-10);
+  c.restore();
   c.restore();
   const labels=['Windows','Linux','macOS'];
   let x=2;
@@ -78,12 +80,12 @@ async ({font, logo, scene, frames, share}) => {
       ['WAS BRINGT', 'DEIN TWEAK?', 'Miss den Unterschied auf deinem Rechner.'],
       ['WELCHER DNS', 'IST SCHNELLER?', 'Vergleiche Antwortzeiten und Ausfälle.'],
       ['WO RUCKELT', 'DEIN SPIEL?', 'Vergleiche zwei Framezeitdateien.'],
-      ['TUNING', 'PACK 5.0', 'Jetzt herunterladen']
+      ['TUNING', 'PACK 5', 'Jetzt herunterladen']
     ] : [
       ['DID THAT', 'TWEAK HELP?', 'Measure the difference on your machine.'],
       ['WHICH DNS', 'IS FASTER?', 'Compare response times and failures.'],
       ['WHERE DOES', 'IT STUTTER?', 'Compare two frame time captures.'],
-      ['TUNING', 'PACK 5.0', 'Download now']
+      ['TUNING', 'PACK 5', 'Download now']
     ];
     const sheet=document.createElement('canvas');
     sheet.width=1080;sheet.height=1920;
@@ -100,7 +102,7 @@ async ({font, logo, scene, frames, share}) => {
     g.fillStyle=fade;g.fillRect(0,Math.floor(top),1080,Math.ceil(base-top)+2);
     g.drawImage(mark,73,109,346,346*mark.height/mark.width);
     g.textAlign='right';g.font='870 37px TGF';g.letterSpacing='2px';g.fillStyle='#ff9d59';
-    g.fillText('TUNING PACK 5.0',989,158);
+    g.fillText('TUNING PACK 5',989,158);
     g.textAlign='center';g.letterSpacing='0px';
     g.font='800 44px TGF';g.fillStyle='#ffffff';
     g.fillText('Windows   ·   Linux   ·   macOS',519,1457);

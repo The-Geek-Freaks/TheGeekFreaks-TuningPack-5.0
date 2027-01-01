@@ -1,0 +1,31 @@
+{
+  "id": "EasyPointer",
+  "name": "Steady pointer",
+  "nameDE": "Maus ohne Sprünge",
+  "description": "Turns off pointer acceleration and trails. Dialogs leave the pointer where it is.",
+  "descriptionDE": "Entfernt die Zeigerbeschleunigung und Zeigerspuren. Dialoge ziehen die Maus nicht an eine Schaltfläche.",
+  "goalDE": "Ich möchte eine gleichmäßige Mausbewegung.",
+  "goal": "I want predictable pointer movement.",
+  "category": "guided",
+  "riskLevel": "Safe",
+  "targetAudience": "beginner",
+  "guided": true,
+  "estimatedTime": "< 1 min",
+  "requiresReboot": false,
+  "author": "TheGeekFreaks",
+  "version": "5.0.1",
+  "tweaks": [
+    "TGF-52-SNAP",
+    "TGF-MOU-010",
+    "TGF-FPS-007"
+  ],
+  "excludedTweaks": [],
+  "preApplyChecks": [
+    "isAdmin"
+  ],
+  "postApplyActions": [],
+  "tags": [
+    "guided",
+    "beginner"
+  ]
+}

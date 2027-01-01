@@ -12,12 +12,12 @@ try{
  Add-Type -AssemblyName System.IO.Compression,System.IO.Compression.FileSystem
  $local=Join-Path $bundleParent 'local';[void][IO.Directory]::CreateDirectory($local)
  foreach($folder in 'src/core','src/catalog','src/config','src/gui','src/profiles','src/i18n','doc') {[void][IO.Directory]::CreateDirectory((Join-Path $local $folder))}
- $files=@('TGF5.exe','src/launcher.ps1','src/core/TweakEngine.ps1','src/core/SetupPlan.ps1','src/gui/SetupPlanView.ps1','src/modules.json','src/core/TGF5.Native.dll','src/gui/Shell.xaml','config-builder.html')
+ $files=@('TGF5.exe','src/launcher.ps1','src/core/TweakEngine.ps1','src/core/SetupPlan.ps1','src/gui/SetupPlanView.ps1','src/modules.json','src/core/TGF5.Native.dll','src/gui/Shell.xaml','src/core/Configurator.ps1','src/gui/ConfiguratorView.ps1')
  $files+=@(0..199|ForEach-Object {'doc/fill'+$_+'.txt'})
  foreach($f in $files){[IO.File]::WriteAllText((Join-Path $local $f),'fixture')}
  $zipFile=Join-Path $bundleParent 'fixture.zip'
  $zip=[IO.Compression.ZipFile]::Open($zipFile,[IO.Compression.ZipArchiveMode]::Create)
- try {foreach($f in $files){[void][IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip,(Join-Path $local $f),('TGF-Tuning-Pack-5.0/'+$f))}}finally{$zip.Dispose()}
+ try {foreach($f in $files){[void][IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip,(Join-Path $local $f),('TGF-Tuning-Pack-5.0.1/'+$f))}}finally{$zip.Dispose()}
  $r=Test-TGFMediaBundle -BundleZip $zipFile -SourceRoot $local
  if(-not $r.Success -or $r.Count -ne $files.Count){throw 'Valid bundle refused'}
  $mount=Join-Path $bundleParent 'offline';[void][IO.Directory]::CreateDirectory($mount)

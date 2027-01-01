@@ -3,7 +3,7 @@ function Show-TGFCommunityStats {
  param($Owner,[switch]$SelfTest,[string]$Language='')
  Add-Type -AssemblyName PresentationFramework,PresentationCore,WindowsBase
  $core=Join-Path (Split-Path -Parent $PSScriptRoot) 'core'
- $w=[Windows.Window]::new();$w.Title='TGF 5.0 · Community';$w.Width=820;$w.Height=600;$w.MinWidth=600;$w.MinHeight=450;$w.WindowStartupLocation='CenterOwner';if($Owner){$w.Owner=$Owner}
+ $w=[Windows.Window]::new();$w.Title='TGF 5.0.1 · Community';$w.Width=820;$w.Height=600;$w.MinWidth=600;$w.MinHeight=450;$w.WindowStartupLocation='CenterOwner';if($Owner){$w.Owner=$Owner}
  $w.Background='#17161F';$w.Foreground='White';$w.FontFamily='Segoe UI';$w.FontSize=14
  $grid=[Windows.Controls.Grid]::new();$grid.Margin='18';$w.Content=$grid
  foreach($height in 'Auto','Auto','*','Auto'){$row=[Windows.Controls.RowDefinition]::new();$row.Height=[Windows.GridLengthConverter]::new().ConvertFromString($height);$grid.RowDefinitions.Add($row)}

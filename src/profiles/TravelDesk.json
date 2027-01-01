@@ -1,0 +1,28 @@
+{
+  "id": "TravelDesk",
+  "name": "Working on the go",
+  "nameDE": "Unterwegs arbeiten",
+  "description": "Pauses settings sync on metered networks and hides sign-in details and lock screen app notifications.",
+  "descriptionDE": "Pausiert die Einstellungssynchronisierung bei getakteten Verbindungen und verbirgt Kontodetails und App-Hinweise am Sperrbildschirm.",
+  "category": "privacy",
+  "riskLevel": "Safe",
+  "targetAudience": "advanced",
+  "estimatedTime": "< 1 min",
+  "requiresReboot": false,
+  "author": "TheGeekFreaks",
+  "version": "5.0.1",
+  "tweaks": [
+    "TGF-50-PREF-METERED",
+    "TGF-50-PREF-SIGNIN",
+    "TGF-50-PREF-LOCKNOTICES"
+  ],
+  "excludedTweaks": [],
+  "preApplyChecks": [
+    "isAdmin"
+  ],
+  "postApplyActions": [],
+  "tags": [
+    "policy",
+    "privacy"
+  ]
+}

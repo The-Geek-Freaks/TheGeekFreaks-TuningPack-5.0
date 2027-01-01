@@ -2,7 +2,7 @@
 
 <#
 .SYNOPSIS
-    TGF Tuning Pack 5.0 - GUI Performance Optimizations
+    TGF Tuning Pack 5.0.1 - GUI Performance Optimizations
 .DESCRIPTION
     Ultra Instinct/Kung Fu performance optimizations for WPF GUI.
 .NOTES

@@ -24,7 +24,7 @@ function Invoke-TGFOnlineTransport {
  if($uri.Scheme -cne 'https' -or $uri.UserInfo -or $uri.Fragment){throw 'Ungültiges Online-Ziel.'}
  $request=[Net.HttpWebRequest]::Create($uri);$request.Method=$Method;$request.AllowAutoRedirect=$false
  $request.Timeout=15000;$request.ReadWriteTimeout=15000;$request.Accept='application/json'
- $request.UserAgent='TGF-Tuning-Pack/5.0'
+ $request.UserAgent='TGF-Tuning-Pack/5.0.1'
  $request.CachePolicy=[Net.Cache.RequestCachePolicy]::new([Net.Cache.RequestCacheLevel]::NoCacheNoStore)
  $response=$null
  if($Method -eq 'POST'){

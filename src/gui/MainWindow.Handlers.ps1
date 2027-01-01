@@ -2,7 +2,7 @@
 
 <#
 .SYNOPSIS
-    TGF Tuning Pack 5.0 - GUI Event Handlers
+    TGF Tuning Pack 5.0.1 - GUI Event Handlers
 .DESCRIPTION
     Modular event handlers for Tools, Hardcore, and Profile tabs.
 .NOTES

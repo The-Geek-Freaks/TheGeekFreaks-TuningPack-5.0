@@ -41,7 +41,7 @@ function Show-TGFBenchmarkView {
     if ($Owner) { $benchWindow.Owner = $Owner }
     $benchWindow.MaxHeight = [Windows.SystemParameters]::WorkArea.Height
     $ui = @{}
-    foreach ($name in 'Export','Settings','Runs','Workers','Warmup','Method','Before','After','Compare','Cancel','History','Heading','RawHeading','Summary','Scores','Legend','Context','Notes','Progress','Status') {
+    foreach ($name in 'Export','Settings','Runs','Workers','Warmup','SkipGPU','CaptureProfile','Method','Before','After','Compare','Cancel','History','Heading','RawHeading','Summary','Scores','Legend','Context','Notes','Progress','Status') {
         $ui[$name] = $benchWindow.FindName($name)
         if (-not $ui[$name]) { throw "Missing $name" }
     }
@@ -69,7 +69,7 @@ function Show-TGFBenchmarkView {
 
     function Present-TGFTestResult {
         param($Measurement,$Comparison)
-        if ($Measurement.SchemaVersion -ne 5) { throw 'Andere Messversion. Bitte mit TGF 5.0 neu messen.' }
+        if ($Measurement.SchemaVersion -ne 5) { throw 'Andere Messversion. Bitte mit TGF 5.0.1 neu messen.' }
         $session.Result = $Measurement
         $hub.IsEnabled=$true
         if ($Measurement.RunCount -in 1,3,5) { $ui.Runs.SelectedIndex = @(1,3,5).IndexOf([int]$Measurement.RunCount) }
@@ -77,6 +77,8 @@ function Show-TGFBenchmarkView {
             $ui.Workers.SelectedIndex = [int]$Measurement.ComparisonConfig.CpuWorkers - 1
         }
         $ui.Warmup.IsChecked = ($ui.Warmup.IsEnabled -and [bool]$Measurement.Warmup)
+        $ui.SkipGPU.IsChecked = [bool]$Measurement.ComparisonConfig.SkipGPU
+        $ui.CaptureProfile.IsChecked = $null -ne $Measurement.MeasuredProfile
         $session.Reference = $Comparison.Before
         $ui.Export.IsEnabled = $true
         $warnings = @()
@@ -86,6 +88,11 @@ function Show-TGFBenchmarkView {
         $label = switch ($Measurement.Type) { 'Before' {'Vorher'} 'After' {'Nachher'} default {'Messung'} }
         $complete=Test-TGFCompleteBenchmark $Measurement
         $ui.Heading.Text = if (!$complete) { "$label · Unvollständige oder ungültige Messung" } else { '{0} · {1:N2} / 5.000 Punkte' -f $label,$Measurement.TotalScore }
+        $components=Test-TGFLocalComponentRun $Measurement
+        $english=('TgfLanguage' -as [type]) -and [TgfLanguage]::English
+        if($components){
+            $ui.Heading.Text=if($english){'Four components · No GPU or total score'}else{'Vier Bereiche · Keine GPU- oder Gesamtwertung'}
+        }
         $ui.Summary.Text = "$($Measurement.Timestamp)    ·    $($Measurement.RunCount) gewertet    ·    $($Measurement.ComparisonConfig.CpuWorkers) CPU-Threads"
         if ($Measurement.Warmup) { $ui.Summary.Text += '    ·    mit Aufwärmlauf' }
         $items = @(foreach ($key in $labels.Keys) {
@@ -107,7 +114,7 @@ function Show-TGFBenchmarkView {
             if ($null -eq $score) {
                 $raw = 'Nicht verfügbar'
                 $tip = [string]$detail.Error
-                $warnings += "$($labels[$key]) fehlt. $tip"
+                if(!$components -or $key -ne 'GPU'){$warnings += "$($labels[$key]) fehlt. $tip"}
             } elseif ($Comparison) {
                 $reference = [double]$Comparison.Before.Scores.$key
                 $raw = '{0:+0.00;-0.00;0.00} Punkte' -f $Comparison.Improvements.$key
@@ -128,7 +135,9 @@ function Show-TGFBenchmarkView {
         if ($Measurement.SystemContext.PowerPlan -match '\((.+)\)') { $ui.Context.Text += [Environment]::NewLine + "Energieplan · $($Matches[1])" }
         if ($null -ne $Measurement.SystemContext.CpuLoadPercent) { $ui.Context.Text += "    ·    CPU-Last vor Start $($Measurement.SystemContext.CpuLoadPercent) %" }
         if ($Comparison) {
-            $ui.Heading.Text = 'Nachher gegenüber vorher   {0:+0.00;-0.00;0.00} %' -f $Comparison.PercentChange.Total
+            if($Comparison.Partial){
+                $ui.Heading.Text=if($english){'Before and after · Component scores only'}else{'Vorher und nachher · Nur Einzelwerte'}
+            }else{$ui.Heading.Text = 'Nachher gegenüber vorher   {0:+0.00;-0.00;0.00} %' -f $Comparison.PercentChange.Total}
             $ui.Legend.Text = "Violett = nachher · Grün = vorher · Bereiche mit überlappenden Messreihen erlauben keine eindeutige Aussage."
             foreach ($warning in $Comparison.Warnings) {
                 $warnings += switch -Regex ($warning) {
@@ -141,6 +150,21 @@ function Show-TGFBenchmarkView {
             if ($Measurement.RunCount -eq 1) { $warnings += 'Einzellauf ohne Streuungsangabe. Für einen Vergleich drei oder fünf Läufe wählen.' }
         } else {
             $ui.Legend.Text = 'Spannweite = (Maximum − Minimum) / Median der Punkte. Der Messwert stammt aus dem mittleren Wertungslauf des jeweiligen Bereichs.'
+        }
+        $ui.Context.ToolTip=$null
+        if($Measurement.MeasuredProfile -or $Comparison.Before.MeasuredProfile){
+            $change=$Comparison.ProfileChanges
+            if($Comparison -and $change.Known){
+                $summary=if($english){"Verified registry changes · +$($change.Added.Count) / −$($change.Removed.Count)"}else{"Geprüfte Registry-Änderungen · +$($change.Added.Count) / −$($change.Removed.Count)"}
+                $ui.Context.ToolTip=@(foreach($id in $change.Added){"+ $id"};foreach($id in $change.Removed){"− $id"}) -join [Environment]::NewLine
+            }elseif(!$Comparison -and $Measurement.MeasuredProfile.Known){
+                $summary=if($english){"Verified registry entries · $($Measurement.MeasuredProfile.Ids.Count)"}else{"Geprüfte Registry-Einträge · $($Measurement.MeasuredProfile.Ids.Count)"}
+                $ui.Context.ToolTip=@($Measurement.MeasuredProfile.Ids) -join [Environment]::NewLine
+            }else{$summary=if($english){'Profile state missing or changed during testing.'}else{'Profilzustand fehlt oder hat sich während der Messung verändert.'}}
+            if($Measurement.MeasuredProfile.Known -and $Measurement.MeasuredProfile.Profiles.Count){
+                $summary+=$(if($english){'   ·   Matching presets   '}else{'   ·   Passende Profile   '})+($Measurement.MeasuredProfile.Profiles -join ', ')
+            }
+            $ui.Context.Text+=[Environment]::NewLine+$summary
         }
         $ui.Notes.Text = $warnings -join '  '
     }
@@ -175,12 +199,12 @@ function Show-TGFBenchmarkView {
         $session.Sync = [hashtable]::Synchronized(@{ Phase='Messung startet…'; Percent=0; CancelRequested=$false })
         $session.Worker = [PowerShell]::Create()
         $null = $session.Worker.AddScript({
-            param($engine,$kind,$n,$workers,$warm,$sync)
+            param($engine,$kind,$n,$workers,$warm,$sync,$skipGPU,$profileCheck)
             $ErrorActionPreference='Stop'
             . $engine
             $progress = { param($Phase,$Percent) $sync.Phase=$Phase; $sync.Percent=$Percent }
-            $sync.Result=Start-TGFBenchmark -Type $kind -Runs $n -CpuWorkers $workers -Warmup:$warm -ProgressCallback $progress -CancelState $sync
-        }).AddArgument($engine).AddArgument($Kind).AddArgument($n).AddArgument($workers).AddArgument($warm).AddArgument($session.Sync)
+            $sync.Result=Start-TGFBenchmark -Type $kind -Runs $n -CpuWorkers $workers -Warmup:$warm -ProgressCallback $progress -CancelState $sync -SkipGPU:$skipGPU -CaptureProfile:$profileCheck
+        }).AddArgument($engine).AddArgument($Kind).AddArgument($n).AddArgument($workers).AddArgument($warm).AddArgument($session.Sync).AddArgument([bool]$ui.SkipGPU.IsChecked).AddArgument([bool]$ui.CaptureProfile.IsChecked)
         $session.Handle=$session.Worker.BeginInvoke()
         foreach ($key in 'Before','After','Compare','Settings','History','Export') { $ui[$key].IsEnabled=$false };$hub.IsEnabled=$false
         $ui.Cancel.IsEnabled=$true
@@ -224,7 +248,7 @@ function Show-TGFBenchmarkView {
     $ui.Compare.Add_Click({
         try {
             . $engine
-            $comparison=Compare-TGFBenchmarks
+            $comparison=Compare-TGFBenchmarks -LocalComponents
             if (-not $comparison.Success) { throw $comparison.Message }
             Present-TGFTestResult $comparison.After $comparison
             $ui.Status.Text='Vergleich der letzten Vorher- und Nachher-Messung. Gleiche Testbedingungen selbst prüfen.'

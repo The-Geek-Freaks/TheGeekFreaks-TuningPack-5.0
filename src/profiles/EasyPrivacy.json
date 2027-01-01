@@ -2,8 +2,8 @@
   "id": "EasyPrivacy",
   "name": "Fewer recommendations",
   "nameDE": "Weniger Empfehlungen",
-  "description": "Reduce tailored experiences and suggestions in Start and Explorer.",
-  "descriptionDE": "Reduziert personalisierte Empfehlungen, Startvorschläge und App-Hinweise.",
+  "description": "Reduces recommendations and Windows tips and disables the advertising ID for this account.",
+  "descriptionDE": "Reduziert Empfehlungen und Windows-Tipps und deaktiviert die Werbe-ID für dieses Konto.",
   "goalDE": "Ich möchte weniger Werbung und Vorschläge.",
   "category": "guided",
   "riskLevel": "Safe",
@@ -12,12 +12,13 @@
   "estimatedTime": "< 1 min",
   "requiresReboot": false,
   "author": "TheGeekFreaks",
-  "version": "5.0.0",
+  "version": "5.0.1",
   "tweaks": [
     "TGF-FPS-077",
     "TGF-PS-006",
     "TGF-DESK-CLOUD",
-    "TGF-CDM-008"
+    "TGF-CDM-008",
+    "TGF-PS-002"
   ],
   "excludedTweaks": [],
   "preApplyChecks": [

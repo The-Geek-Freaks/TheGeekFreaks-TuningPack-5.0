@@ -2,6 +2,27 @@
 $script:TGFPowerLabRoot = Join-Path $env:LOCALAPPDATA 'TGF5\powerlab'
 $script:TGFPowerLabSessionPath = Join-Path $script:TGFPowerLabRoot 'plan-session.json'
 
+function Initialize-TGFPowerSession {
+    if(-not ('TGF.PowerSession' -as [type])){
+        Add-Type -Path (Join-Path $PSScriptRoot 'PowerSession.cs') -ErrorAction Stop
+    }
+}
+function Start-TGFPowerRequest {
+    param([Parameter(Mandatory)][ValidateRange(1,1440)][int]$Minutes,[switch]$Display)
+    Initialize-TGFPowerSession
+    return [TGF.PowerSession]::new(60*$Minutes,[bool]$Display)
+}
+function Resolve-TGFPowerLabChoice {
+    param($Session,[string]$LineStatus,[double]$IdleSeconds)
+    if($Session.Mode -eq 'Idle') {
+        if($IdleSeconds -lt 0 -or [double]::IsNaN($IdleSeconds) -or [double]::IsInfinity($IdleSeconds)){throw 'Ungültige Leerlaufzeit.'}
+        if($IdleSeconds -ge $Session.IdleMinutes*60){return 'Offline'}
+        return 'Online'
+    }
+    if($LineStatus -in @('Online','Offline')){return $LineStatus}
+    return $null
+}
+
 function Test-TGFPowerLabAdmin {
     $principal=New-Object Security.Principal.WindowsPrincipal([Security.Principal.WindowsIdentity]::GetCurrent())
     $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
@@ -113,15 +134,19 @@ function Write-TGFPowerLabSession {
     } finally {if(Test-Path -LiteralPath $temp){Remove-Item -LiteralPath $temp -Force -ErrorAction SilentlyContinue}}
 }
 function Start-TGFPowerLabPlanSession {
-    param([Parameter(Mandatory)][string]$AcGuid,[Parameter(Mandatory)][string]$DcGuid)
+    param([Parameter(Mandatory)][string]$AcGuid,[Parameter(Mandatory)][string]$DcGuid,
+          [ValidateSet('Battery','Idle')][string]$Mode='Battery',[ValidateRange(1,120)][int]$IdleMinutes=5)
     if(-not (Test-TGFPowerLabAdmin)){throw 'Administratorrechte erforderlich.'}
     if(Test-Path -LiteralPath $script:TGFPowerLabSessionPath){throw 'Vorherige Sitzung muss zuerst wiederhergestellt werden.'}
-    $batteries=@(Get-CimInstance Win32_Battery -ErrorAction Stop);if(-not $batteries.Count){throw 'Kein Notebook-Akku erkannt.'}
+    if($Mode -eq 'Battery'){
+        $batteries=@(Get-CimInstance Win32_Battery -ErrorAction Stop);if(-not $batteries.Count){throw 'Kein Notebook-Akku erkannt.'}
+    }
+    if($AcGuid -eq $DcGuid){throw 'Bitte zwei unterschiedliche Energiepläne wählen.'}
     $plans=@(Get-TGFPowerLabPlans | ForEach-Object {$_.Guid});$acGuid=$acGuid.ToLowerInvariant();$dcGuid=$dcGuid.ToLowerInvariant()
     if($plans -notcontains $acGuid -or $plans -notcontains $dcGuid){throw 'Eines der Energieschemata ist nicht vorhanden.'}
     $original=Get-TGFPowerLabActiveScheme
     New-Item -ItemType Directory -Path $script:TGFPowerLabRoot -Force | Out-Null
-    $session=@{Version=1;Original=$original;Ac=$acGuid;Dc=$dcGuid;PreviousManaged=$original;Intended=$original;Started=(Get-Date).ToString('o')}
+    $session=@{Version=1;Mode=$Mode;IdleMinutes=$IdleMinutes;Original=$original;Ac=$acGuid;Dc=$dcGuid;PreviousManaged=$original;Intended=$original;Started=(Get-Date).ToString('o')}
     Write-TGFPowerLabSession -Session $session -Create
     return $session
 }
@@ -129,13 +154,16 @@ function Update-TGFPowerLabPlanSession {
     param([Parameter(Mandatory)]$Session,[Parameter(Mandatory)][ValidateSet('Online','Offline')][string]$LineStatus)
     if(-not (Test-TGFPowerLabAdmin)){throw 'Administratorrechte erforderlich.'}
     $current=Get-TGFPowerLabActiveScheme
-    if($current -notin @($Session.Original,$Session.PreviousManaged,$Session.Intended)){throw 'Energieschema wurde extern geändert; automatische Umschaltung angehalten.'}
+    if($current -ne $Session.Intended){throw 'Energieschema wurde extern geändert; automatische Umschaltung angehalten.'}
     $wanted=if($LineStatus -eq 'Online'){$Session.Ac}else{$Session.Dc}
     if($current -eq $wanted){return @{Success=$true;Guid=$current;Changed=$false}}
     $Session.PreviousManaged=$current;$Session.Intended=$wanted
     Write-TGFPowerLabSession -Session $Session
+    if((Get-TGFPowerLabActiveScheme) -ne $current){throw 'Energieschema wurde extern geändert; automatische Umschaltung angehalten.'}
     $r=Invoke-TGFPowerLabCommand @('/setactive',$wanted);if(-not $r.Success){throw $r.Output}
     $after=Get-TGFPowerLabActiveScheme;if($after -ne $wanted){throw 'Neues Energieschema konnte nicht bestätigt werden.'}
+    $Session.PreviousManaged=$after
+    Write-TGFPowerLabSession -Session $Session
     return @{Success=$true;Guid=$after;Changed=$true}
 }
 function Stop-TGFPowerLabPlanSession {
@@ -145,7 +173,10 @@ function Stop-TGFPowerLabPlanSession {
     if($Session.Version -ne 1 -or $Session.Original -notmatch '^(?i)[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$'){throw 'Sitzungssicherung ungültig.'}
     $current=Get-TGFPowerLabActiveScheme
     if($current -notin @($Session.Original,$Session.PreviousManaged,$Session.Intended)){throw 'Energieschema extern geändert. Sicherung bleibt erhalten; bitte manuell prüfen.'}
-    if($current -ne $Session.Original){$r=Invoke-TGFPowerLabCommand @('/setactive',$Session.Original);if(-not $r.Success){throw $r.Output}}
+    if($current -ne $Session.Original){
+        if((Get-TGFPowerLabActiveScheme) -ne $current){throw 'Energieschema wurde extern geändert; automatische Umschaltung angehalten.'}
+        $r=Invoke-TGFPowerLabCommand @('/setactive',$Session.Original);if(-not $r.Success){throw $r.Output}
+    }
     if((Get-TGFPowerLabActiveScheme) -ne $Session.Original){throw 'Wiederherstellung nicht bestätigt.'}
     Remove-Item -LiteralPath $script:TGFPowerLabSessionPath -ErrorAction Stop
     return @{Success=$true;Original=$Session.Original}

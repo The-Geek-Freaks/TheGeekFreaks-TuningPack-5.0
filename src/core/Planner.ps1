@@ -105,7 +105,8 @@ function Get-TGFPlanRows {
         } catch { $state = 'Unavailable'; $detail += $_.Exception.Message }
         if (-not $tweak.IsApplicable()) {
             $state = 'OS'
-            if ($tweak.MinBuild) { $detail += if($de){"Ab Windows-Build $($tweak.MinBuild)"}else{"Requires Windows build $($tweak.MinBuild) or later"} }
+            if ($tweak.MinWindows11Build) { $detail += "Windows 10 ≥ $($tweak.MinBuild) · Windows 11 ≥ $($tweak.MinWindows11Build)" }
+            elseif ($tweak.MinBuild) { $detail += if($de){"Ab Windows-Build $($tweak.MinBuild)"}else{"Requires Windows build $($tweak.MinBuild) or later"} }
             if ($tweak.MinRevision) { $detail += if($de){"Ab Revision $($tweak.MinRevision) auf den Builds $($tweak.RevisionBuilds -join ', ')"}else{"Requires revision $($tweak.MinRevision) or later on builds $($tweak.RevisionBuilds -join ', ')"} }
             if ($tweak.Editions) { $detail += $(if($de){'Editionen: '}else{'Editions: '}) + ($tweak.Editions -join ', ') }
         }
@@ -224,7 +225,7 @@ function Invoke-TGFReviewedSelection {
     if ($failures.Count) { $result += [Environment]::NewLine + ($failures -join [Environment]::NewLine) }
     if ($cleanupWarnings.Count) { $result += [Environment]::NewLine + ($cleanupWarnings -join [Environment]::NewLine) }
     $actionLabel=if($english){if($Undo){'Undo'}else{'Apply'}}else{$action}
-    [Windows.MessageBox]::Show($result, "TGF 5.0 · $actionLabel", 'OK', $(if ($failures.Count -or $cleanupWarnings.Count) { 'Warning' } else { 'Information' })) | Out-Null
+    [Windows.MessageBox]::Show($result, "TGF 5.0.1 · $actionLabel", 'OK', $(if ($failures.Count -or $cleanupWarnings.Count) { 'Warning' } else { 'Information' })) | Out-Null
     if ($failures.Count) { return 3 }
     return 0
 }
@@ -235,7 +236,7 @@ function Confirm-TGFPlan {
     $review = New-Object Windows.Window
     $english = (('TgfLanguage' -as [type]) -and [TgfLanguage]::English)
     $actionLabel = if($english){if($Undo){'Undo'}else{'Apply'}}else{$Action}
-    $review.Title = "TGF 5.0 · $actionLabel"
+    $review.Title = "TGF 5.0.1 · $actionLabel"
     $review.Width = 740
     $review.Height = 520
     $review.WindowStartupLocation = 'CenterScreen'

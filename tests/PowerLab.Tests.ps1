@@ -13,11 +13,23 @@ function Invoke-TGFPowerLabCommand {param([string[]]$Arguments) $script:journal+
 function Remove-Item {param($LiteralPath,$ErrorAction) $script:backupExists=$false}
 $session=Start-TGFPowerLabPlanSession -AcGuid $script:ac -DcGuid $script:dc
 $step=Update-TGFPowerLabPlanSession -Session $session -LineStatus Online
-if(-not $step.Changed -or $script:active -ne $script:ac -or $script:journal[-2] -ne ('save:'+$script:ac)){throw 'AC switch or pre-write backup failed'}
+if(-not $step.Changed -or $script:active -ne $script:ac -or ($script:journal[-3..-1] -join ',') -ne "save:$script:ac,/setactive $script:ac,save:$script:ac"){throw 'AC switch or pre-write/verified backup failed'}
 $step=Update-TGFPowerLabPlanSession -Session $session -LineStatus Offline
 if($script:active -ne $script:dc){throw 'DC switch failed'}
 Stop-TGFPowerLabPlanSession -Session $session | Out-Null
 if($script:active -ne $script:original -or $script:backupExists){throw 'Plan restore failed'}
+$idleSession=Start-TGFPowerLabPlanSession $script:ac $script:dc Idle 2
+if((Resolve-TGFPowerLabChoice $idleSession Unknown 119.99) -ne 'Online' -or
+   (Resolve-TGFPowerLabChoice $idleSession Online 120) -ne 'Offline' -or
+   (Resolve-TGFPowerLabChoice $session Unknown 1000)){throw 'Unexpected idle or power decision'}
+$null=Update-TGFPowerLabPlanSession $idleSession Online
+$null=Update-TGFPowerLabPlanSession $idleSession Offline
+$script:active=$script:ac
+try{$null=Update-TGFPowerLabPlanSession $idleSession Offline;throw 'Previous plan hijacked'}catch{if($_.Exception.Message -notlike '*extern*'){throw}}
+try{$null=Stop-TGFPowerLabPlanSession $idleSession;throw 'Previous plan overwritten'}catch{if($_.Exception.Message -notlike '*extern*'){throw}}
+if($script:active -ne $script:ac -or -not $script:backupExists){throw 'Lost an external plan or backup'}
+$script:active=$script:dc
+$null=Stop-TGFPowerLabPlanSession $idleSession
 $session=Start-TGFPowerLabPlanSession -AcGuid $script:ac -DcGuid $script:dc
 $script:active='44444444-4444-4444-4444-444444444444'
 try {Stop-TGFPowerLabPlanSession -Session $session; throw 'External change overwritten'} catch {if($_.Exception.Message -eq 'External change overwritten'){throw}}

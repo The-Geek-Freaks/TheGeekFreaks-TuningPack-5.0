@@ -2,15 +2,15 @@
   "id": "Workstation",
   "name": "Workstation",
   "nameDE": "Workstation",
-  "description": "Show file extensions, full paths and the status bar. Use the general folder template and reduce suggestions.",
-  "descriptionDE": "Zeigt Dateiendungen, vollständige Pfade und Statusleiste. Nutzt die allgemeine Ordnervorlage und reduziert Vorschläge.",
+  "description": "Shows extensions, full paths, folder conflicts and the status bar. Uses the general folder template and reduces suggestions.",
+  "descriptionDE": "Zeigt Dateiendungen, vollständige Pfade, Ordnerkonflikte und Statusleiste. Nutzt die allgemeine Ordnervorlage und reduziert Vorschläge.",
   "category": "work",
   "riskLevel": "Fast",
   "targetAudience": "intermediate",
   "estimatedTime": "< 1 min",
   "requiresReboot": false,
   "author": "TheGeekFreaks",
-  "version": "5.0.0",
+  "version": "5.0.1",
   "tweaks": [
     "TGF-EXP-001-REGISTRY-EXPLORER",
     "TGF-EXP-006-REGISTRY-EXPLORER",
@@ -20,7 +20,8 @@
     "TGF-DESK-CLOUD",
     "TGF-EXE-021",
     "TGF-PS-002",
-    "TGF-PS-005"
+    "TGF-PS-005",
+    "TGF-52-MERGE"
   ],
   "excludedTweaks": [],
   "preApplyChecks": [

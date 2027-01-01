@@ -24,17 +24,22 @@ function Invoke-TGFCompressionBenchmark {
     } finally { $packed.Dispose() }
 }
 function Get-TGFBenchPlusBootEvents {
-    param([ValidateRange(1,100)][int]$Count=10)
+    param([ValidateRange(1,100)][int]$Count=10,[switch]$Summary)
     . (Join-Path $PSScriptRoot 'SessionStartup.ps1')
     try {
-        @(Get-WinEvent -FilterHashtable @{LogName='Microsoft-Windows-Diagnostics-Performance/Operational';Id=100} -MaxEvents $Count -ErrorAction Stop | ForEach-Object {
-            $boot = ConvertFrom-TGFStartupEvent $_
+        $boots=@(Get-WinEvent -FilterHashtable @{LogName='Microsoft-Windows-Diagnostics-Performance/Operational';Id=100} -MaxEvents $Count -ErrorAction Stop | ForEach-Object {ConvertFrom-TGFStartupEvent $_})
+        if($Summary){
+            $stats=Get-TGFStartupStatistics -Events $boots
+            $stats | Select-Object Count,AfterInstall,MedianMs,P95Ms,MainMedianMs,PostMedianMs,ExplorerMedianMs,BeforeCount,AfterCount,BeforeMedianMs,AfterMedianMs,DeltaMs,DeltaPercent
+        }
+        foreach($boot in $boots){
             [pscustomobject]@{
                 Timestamp=$boot.Time; BootSeconds=if ($null -ne $boot.DurationMs) { [math]::Round($boot.DurationMs/1000,2) };
-                ExplorerMs=$boot.ExplorerMs; MainPathMs=$boot.MainPathMs
+                ExplorerMs=$boot.ExplorerMs; MainPathMs=$boot.MainPathMs; PostBootMs=$boot.PostBootMs
+                StartupApps=$boot.StartupApps; AfterInstall=$boot.AfterInstall
                 Method='Windows Diagnostics-Performance, Ereignis 100'
             }
-        })
+        }
     } catch { throw 'Keine lesbaren Windows-Startmessungen (Ereignis 100). Protokoll und Berechtigungen prüfen.' }
 }
 function Get-TGFVideoTools {

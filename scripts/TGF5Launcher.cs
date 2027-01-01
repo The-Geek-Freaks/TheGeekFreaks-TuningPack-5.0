@@ -7,9 +7,9 @@ using System.Security.Principal;
 using System.Text.RegularExpressions;
 
 [assembly: AssemblyTitle("TheGeekFreaks Tuning Pack")]
-[assembly: AssemblyProduct("TGF Tuning Pack 5.0")]
-[assembly: AssemblyVersion("5.0.0.0")]
-[assembly: AssemblyFileVersion("5.0.0.0")]
+[assembly: AssemblyProduct("TGF Tuning Pack 5.0.1")]
+[assembly: AssemblyVersion("5.0.1.0")]
+[assembly: AssemblyFileVersion("5.0.1.0")]
 
 internal static class Launcher
 {
@@ -203,7 +203,7 @@ internal static class Launcher
         {
             Console.Error.WriteLine(ex.ToString());
             if (args.Length == 0 || (args.Length > 0 && Regex.IsMatch(args[0],@"^-(Tool|BeginnerMode|Guide|Hub|SharedProfile|OpenPlan|WinUtilAction|ReviewTweak)$",RegexOptions.IgnoreCase)))
-                System.Windows.MessageBox.Show(ex.Message, "TGF Tuning Pack 5.0");
+                System.Windows.MessageBox.Show(ex.Message, "TGF Tuning Pack 5.0.1");
             return 1;
         }
     }

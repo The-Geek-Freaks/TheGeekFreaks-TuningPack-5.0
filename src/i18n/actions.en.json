@@ -12,7 +12,7 @@
   "Ersetzt das Konsolenprofil von PowerShell 7 nach einer Sicherung. Der feste CTT-Stand lädt beim Start keine Profilupdates. Die manuellen CTT-Befehle winutil und winutildev können Code aus dem Internet laden und ausführen.": "Replaces the PowerShell 7 console profile after creating a backup. The pinned CTT version does not download profile updates at startup. The manual CTT commands winutil and winutildev can download and execute code from the internet.",
   "Alle Energiepläne werden zurückgesetzt. Eigene Pläne werden vorher exportiert. Bei identischen GUIDs bleibt eine manuelle Wiederherstellung nötig.": "All power plans will be reset. Custom plans are exported first. If GUIDs conflict, manual restoration is required.",
   "Entfernt temporäre Daten und alte Komponenten. Danach lassen sich die aktuell installierten Updates nicht mehr einzeln deinstallieren. Dieser Schritt ist endgültig.": "Removes temporary data and old components. Currently installed updates can no longer be individually uninstalled afterwards. This step is permanent.",
-  "TGF 5.0 · Auswahl bestätigen": "TGF 5.0 · Confirm selection",
+  "TGF 5.0.1 · Auswahl bestätigen": "TGF 5.0.1 · Confirm selection",
   "Über WinGet neu installieren": "Reinstall using WinGet",
   "OneSyncSvc-Vorlage für künftige Benutzerinstanzen deaktivieren": "Disable the OneSyncSvc template for future user instances",
   "Per Richtlinie für alle Konten deaktivieren": "Disable for all accounts using a policy",

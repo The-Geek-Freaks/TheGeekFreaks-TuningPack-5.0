@@ -1,0 +1,33 @@
+{
+  "id": "EasyNavigation",
+  "name": "Folders and drives",
+  "nameDE": "Ordner und Laufwerke",
+  "description": "Explorer starts at This PC, shows drives and expands the folder tree to the current path.",
+  "descriptionDE": "Der Explorer startet bei „Dieser PC“, zeigt Laufwerke und öffnet den Ordnerbaum bis zum aktuellen Pfad.",
+  "goalDE": "Ich verliere in tiefen Ordnern leicht die Übersicht.",
+  "goal": "I find it hard to keep track of nested folders.",
+  "category": "guided",
+  "riskLevel": "Safe",
+  "targetAudience": "beginner",
+  "guided": true,
+  "estimatedTime": "< 1 min",
+  "requiresReboot": false,
+  "author": "TheGeekFreaks",
+  "version": "5.0.1",
+  "tweaks": [
+    "TGF-EXP-006-REGISTRY-EXPLORER",
+    "TGF-52-DRIVES",
+    "TGF-DESK-NAV",
+    "TGF-EXP-020",
+    "TGF-DESK-STATUS"
+  ],
+  "excludedTweaks": [],
+  "preApplyChecks": [
+    "isAdmin"
+  ],
+  "postApplyActions": [],
+  "tags": [
+    "guided",
+    "beginner"
+  ]
+}

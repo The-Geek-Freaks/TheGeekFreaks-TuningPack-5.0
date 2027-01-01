@@ -2,9 +2,9 @@
 
 <#
 .SYNOPSIS
-    TGF Tuning Pack 5.0 - Main Launcher
+    TGF Tuning Pack 5.0.1 - Main Launcher
 .DESCRIPTION
-    Launches the TGF Tuning Pack 5.0 application with GUI or CLI mode.
+    Launches the TGF Tuning Pack 5.0.1 application with GUI or CLI mode.
 .PARAMETER Mode
     Launch mode: GUI (default) or CLI
 .PARAMETER Language
@@ -19,7 +19,7 @@
     .\launcher.ps1 -Language de
 .NOTES
     Author: TheGeekFreaks Team
-    Version: 5.0.0
+    Version: 5.0.1
 #>
 
 param(
@@ -79,7 +79,7 @@ if ($Mode -eq 'Beginner') {
 
 # Script root
 $script:TGFRoot = $PSScriptRoot
-$script:Version = "5.0.0"
+$script:Version = "5.0.1"
 
 if($BeginnerMode -and $Mode -eq 'GUI' -and !@($PSBoundParameters.Keys | Where-Object {$_ -notin 'Mode','Language','BeginnerMode','SkipDisclaimer'}).Count){
     $app=Join-Path (Split-Path -Parent $TGFRoot) 'TGF5.exe'
@@ -176,7 +176,7 @@ if ($SelfTest -or $Inspect -or -not $PSBoundParameters.Count) {
     } catch {
         if (-not $SelfTest) {
             Add-Type -AssemblyName PresentationFramework
-            [Windows.MessageBox]::Show($_.Exception.Message, 'TGF 5.0', 'OK', 'Error') | Out-Null
+            [Windows.MessageBox]::Show($_.Exception.Message, 'TGF 5.0.1', 'OK', 'Error') | Out-Null
         }
         [Console]::Error.WriteLine($_.Exception.Message)
         exit 1
@@ -223,7 +223,7 @@ if ($Selection -or $UndoSelection) {
         exit $code
     } catch {
         Add-Type -AssemblyName PresentationFramework
-        [Windows.MessageBox]::Show($_.Exception.Message, 'TGF 5.0', 'OK', 'Error') | Out-Null
+        [Windows.MessageBox]::Show($_.Exception.Message, 'TGF 5.0.1', 'OK', 'Error') | Out-Null
         exit 1
     }
 }
@@ -383,7 +383,7 @@ function Test-SystemRequirements {
 function Show-CLIMenu {
     while ($true) {
         Write-Host "`n╔════════════════════════════════════════════════════════════╗" -ForegroundColor Cyan
-        Write-Host "║                    TGF TUNING PACK 5.0                      ║" -ForegroundColor Cyan
+        Write-Host "║                    TGF TUNING PACK 5.0.1                      ║" -ForegroundColor Cyan
         Write-Host "║                      MAIN MENU                              ║" -ForegroundColor Cyan
         Write-Host "╠════════════════════════════════════════════════════════════╣" -ForegroundColor Cyan
         Write-Host "║  [1] 🧙 Setup Wizard (6 Questions + Auto-Optimization)    ║" -ForegroundColor Green
@@ -1278,7 +1278,7 @@ catch {
     }
     $crashLog = Join-Path $logPath "crash_$(Get-Date -Format 'yyyyMMdd_HHmmss').log"
     @"
-TGF Tuning Pack 5.0 - Crash Report
+TGF Tuning Pack 5.0.1 - Crash Report
 ===================================
 Time: $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')
 Error: $errorMsg

@@ -1,36 +1,81 @@
 ﻿#Requires -Version 5.1
-# Builder and catalog checks only. This does not start games, applications or system actions.
-param([string]$HtmlPath)
+# Native editor, local metadata and plan contracts. No system changes or application launches.
 $ErrorActionPreference='Stop'
-$root=Split-Path -Parent $PSScriptRoot
-$builder=Join-Path $root 'scripts\BuildConfigurator.ps1'
-$template=Get-Content (Join-Path $root 'scripts\Configurator.html') -Raw -Encoding UTF8
-if(([regex]::Matches($template,'__TGF_CATALOG_JSON__')).Count -ne 1){throw 'Catalog marker'}
-if($template -match 'https?://[^" ]+\.(js|css)' -or $template -match '(?i)\beval\(' -or $template -match 'innerHTML'){throw 'Remote scripts or unsafe insertion'}
-foreach($id in 'onlySelected','resetFilters','transferText','showText','copyText','loadText','available','search','count','selectedCount','export','file','clear','picked','messages','rows','tabs'){
- if($template -notmatch ('id="'+[regex]::Escape($id)+'"')){throw "Missing control $id"}
-}
-if($template -notmatch 'Inhalt prüfen und auswählen' -or $template -notmatch 'conflictsFor\(next,state.updates\)' -or $template -notmatch 'Geführtes Einsteigerprofil' -or $template -notmatch 'appPresets'){throw 'Preset preview or conflict guard missing'}
-if($template -notmatch 'tgf-setup-v1' -or $template -notmatch 'navigator\.clipboard' -or $template -notmatch 'applyPlan\(JSON\.parse\(raw\)\)'){throw 'Text transfer contract missing'}
+$root=Split-Path $PSScriptRoot -Parent
 . (Join-Path $root 'src\core\TweakEngine.ps1') -ReadOnly
 . (Join-Path $root 'src\core\SetupPlan.ps1')
-if(-not $HtmlPath){$HtmlPath=Join-Path $root 'config-builder.html'}
-$html=[IO.File]::ReadAllText($HtmlPath,[Text.UTF8Encoding]::new($false,$true))
-$m=[regex]::Match($html,'(?s)<script type="application/json" id="catalog">(.*?)</script>')
-if(-not $m.Success){throw 'Embedded catalog missing'}
-$data=$m.Groups[1].Value|ConvertFrom-Json
+. (Join-Path $root 'src\core\Configurator.ps1')
+. (Join-Path $root 'src\gui\ConfiguratorView.ps1')
+if(-not (Show-TGFConfigurator -SelfTest).Success){throw 'Native configurator markup failed'}
+foreach($path in 'src/gui/ConfiguratorView.ps1','src/gui/SetupPlanView.ps1','scripts/ToolHost.cs','scripts/AppShell.cs'){
+ $view=Get-Content (Join-Path $root $path) -Raw -Encoding UTF8
+ if($view -match 'config-builder[.]html|Start-Process.*https?://|Open offline configurator in the browser'){throw "External editor or browser launch $path"}
+}
+$data=Get-TGFConfiguratorCatalog
 $actual=@(Get-TGFTweakCatalog)
 if($data.tweaks.Count -ne $actual.Count){throw 'Catalog count mismatch'}
 $map=@{};foreach($t in $actual){$map[$t.Id]=$t}
 foreach($entry in $data.tweaks){
  if(-not $map.ContainsKey($entry.id)){throw 'Unknown tweak'}
  $t=$map[$entry.id]
+ if($entry.en.name -cne $t.Name -or !$entry.en.description -or !$entry.en.reason -or !$entry.en.undo -or (!$entry.selectable -and !$entry.en.omission)){throw "Missing English option $($entry.id)"}
+ foreach($key in 'editions','scope','revisionBuilds'){
+  if($entry.$key -isnot [array] -or $entry.$key -contains $null -or ($entry.$key -join ',') -cne ($t.$key -join ',')){throw "Inconsistent target filter $key $($entry.id)"}
+ }
+ if($entry.minWindows11Build -ne $t.MinWindows11Build){throw "Missing Windows 11 minimum $($entry.id)"}
  if($entry.targets -isnot [array]){throw 'Target list must remain an array, even for one value'}
  if($entry.selectable -ne [bool](Test-TGFSetupTweak -Tweak $t)){throw "Policy mismatch $($entry.id)"}
- if($entry.PSObject.Properties.Name -contains 'ApplyCommand' -or $entry.PSObject.Properties.Name -contains 'UndoCommand'){throw 'Raw commands leaked'}
+ if($entry.Contains('applyCommand') -or $entry.Contains('undoCommand')){throw 'Raw commands leaked'}
 }
 $apps=Get-TGFQueueCatalog
+if($data.profiles.Count -ne 38 -or @($data.profiles|Where-Object guided).Count -ne 16){throw 'Missing editor presets'}
+foreach($p in $data.profiles){
+ $definition=Get-TGFProfileDefinition $p.id
+ if(($p.tweaks -join ',') -cne ($definition.tweaks -join ',') -or $p.en.name -cne $definition.name -or !$p.en.description){throw "Wrong profile $($p.id)"}
+}
+foreach($p in $data.appPresets){if(!$p.en.name -or !$p.en.description){throw "Missing English app preset $($p.id)"}}
 if($data.apps.Count -ne $apps.Count -or @($data.apps|Where-Object source -eq 'msstore').Count -ne 2){throw 'Package catalog mismatch'}
 foreach($a in $data.apps){if(!$apps.ContainsKey($a.id) -or $a.source -cne $apps[$a.id].Source){throw "Wrong package source $($a.id)"}}
 if(@($data.apps).Count -lt 50 -or @($data.features).Count -lt 1 -or @($data.appx).Count -lt 1 -or @($data.updates).Count -lt 1){throw 'Components missing'}
-'PASS catalog parity, shared eligibility, no commands, all components, offline template'
+$de=New-TGFEditorIndex $data
+$en=New-TGFEditorIndex $data -English
+if($en.profiles['EasyArchive'].Title -cne 'Archives and media' -or $de.profiles['EasyArchive'].Title -cne 'Archiv und Medien'){throw 'Preset language mismatch'}
+if($de.tweaks.Count -ne 1741 -or @($de.tweaks.Values|Where-Object {$_.Data.selectable}).Count -ne 619){throw 'Unexpected selectable catalog'}
+$homeTarget=@{Build=19045;Edition='Core'}
+$pro=@{Build=26100;Edition='Professional'}
+if(-not (Test-TGFEditorTarget $de.tweaks['TGF-52-TYPES'].Data $homeTarget) -or
+   (Test-TGFEditorTarget $de.tweaks['TGF-50-APP-CAMERA'].Data $homeTarget) -or
+   -not (Test-TGFEditorTarget $de.tweaks['TGF-50-APP-CAMERA'].Data $pro)){throw 'Windows target selection failed'}
+$pick=New-TGFEditorSelection
+foreach($id in $de.profiles['EasyArchive'].Data.tweaks){$pick.tweaks[$id]=$true}
+foreach($id in $de.appPresets['Base'].Data.packages){$pick.packages[$id]=$true}
+$pick.updates['WUFeature30']=$true
+$pick.features['NetFx3']=$true
+$pick.removeApps['Microsoft.BingNews']=$true
+$json=ConvertTo-TGFEditorJson 'Test' $de $pick $homeTarget
+if($json -cne (ConvertTo-TGFEditorJson 'Test' $en $pick $homeTarget -English)){throw 'Plan differs between languages'}
+$parsed=Read-TGFEditorSelection $json $en $homeTarget
+if((ConvertTo-TGFEditorJson $parsed.Name $en $parsed.Selection $homeTarget) -cne $json){throw 'Plan lost a choice'}
+function Assert-Rejected([scriptblock]$action){
+ try{$null=& $action}catch{return}
+ throw 'Invalid plan accepted'
+}
+$pick.tweaks['TGF-50-APP-CAMERA']=$true
+Assert-Rejected {ConvertTo-TGFEditorJson 'Test' $en $pick $homeTarget}
+$null=ConvertTo-TGFEditorJson 'Test' $en $pick $pro
+$pick.tweaks['TGF-EXP-001-EXPLORER-SHELL']=$true
+$pick.tweaks['TGF-EXP-008-REGISTRY-EXPLORER']=$true
+Assert-Rejected {ConvertTo-TGFEditorJson 'Test' $de $pick $pro}
+foreach($invalid in $json.Replace('TGF-52-TYPES','unknown'),$json.Replace('TGF-52-TYPES','TGF-52-COMPRESS'),$json.Replace('TGF-52-TYPES','TGF-PLAY-CURSOR-NOT-FOUND'),$json.Replace('TGF-52-TYPES','TGF-FPS-005'),$json.Replace('"format"','"command"')){
+ Assert-Rejected {Read-TGFEditorSelection $invalid $de $homeTarget}
+}
+foreach($p in $data.profiles){
+ $owners=@{}
+ foreach($id in $p.tweaks){
+  foreach($target in @(Get-TGFTweakTargets $map[$id])){
+   if($owners.ContainsKey($target)){throw "Profile $($p.id) repeats a target in $id and $($owners[$target])"}
+   $owners[$target]=$id
+  }
+ }
+}
+'PASS native editor, EN/DE transfer, all components, platform checks, target conflicts, command-free output and profile uniqueness'
