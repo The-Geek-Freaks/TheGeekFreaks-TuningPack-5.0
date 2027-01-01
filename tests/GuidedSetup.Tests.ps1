@@ -75,4 +75,4 @@ foreach($tool in 'Network','DNS'){
 $bad=$false;try{$null=Get-TGFGuideToolLaunch -Tool 'Benchmark' -Launcher 'C:\Fake\TGF5.exe'}catch{$bad=$true};if(!$bad){throw 'Unexpected load test available from guide'}
 $bad=$false;try{$null=Get-TGFGuideToolLaunch -Tool 'DNS' -Launcher 'C:\Fake\other.exe'}catch{$bad=$true};if(!$bad){throw 'Unknown executable accepted'}
 if(!(Show-TGFGuidedSetup -SelfTest).Success){throw 'Guided WPF selftest'}
-'PASS 12 profiles, 28 rules, action integrity, consent, account, digest, rollback, undo, history and WPF'
+"PASS $($profiles.Count) profiles, $(@($settings.actions.PSObject.Properties).Count) rules, action integrity, consent, account, digest, rollback, undo, history and WPF"
