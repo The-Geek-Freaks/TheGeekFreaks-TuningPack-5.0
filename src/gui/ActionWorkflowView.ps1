@@ -17,7 +17,7 @@ function Show-TGFActionWorkflow {
 <Grid Margin="22"><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
 <StackPanel Margin="0,0,0,15"><TextBlock x:Name="Title" FontSize="25" FontWeight="Bold"/><TextBlock x:Name="Help" TextWrapping="Wrap" Foreground="#CCC6DD" Margin="0,5,0,0"/></StackPanel>
 <WrapPanel Grid.Row="1">
- <Button x:Name="Load"/><ComboBox x:Name="Preset" Width="154" SelectedIndex="0"><ComboBoxItem>Standard</ComboBoxItem><ComboBoxItem>Minimal</ComboBoxItem><ComboBoxItem>Advanced</ComboBoxItem><ComboBoxItem>AppxDefault</ComboBoxItem></ComboBox>
+ <Button x:Name="Load"/><ComboBox x:Name="Preset" Width="190" SelectedIndex="0"><ComboBoxItem Tag="FileWork"/><ComboBoxItem Tag="QuietDesktop"/><ComboBoxItem Tag="LocalAI"/><ComboBoxItem>Standard</ComboBoxItem><ComboBoxItem>Minimal</ComboBoxItem><ComboBoxItem>Advanced</ComboBoxItem><ComboBoxItem>AppxDefault</ComboBoxItem></ComboBox>
  <Button x:Name="Use"/><Button x:Name="Save"/><Button x:Name="New"/>
 </WrapPanel>
 <Grid Grid.Row="2" Margin="0,8,0,12"><Grid.ColumnDefinitions><ColumnDefinition Width="5*"/><ColumnDefinition Width="4*"/></Grid.ColumnDefinitions>
@@ -31,7 +31,7 @@ function Show-TGFActionWorkflow {
 </DockPanel>
 <Border Grid.Column="1" Padding="16" Background="#211E2B" CornerRadius="12" BorderBrush="#413C52" BorderThickness="1">
  <DockPanel><TextBlock x:Name="Heading" DockPanel.Dock="Top" TextWrapping="Wrap" Foreground="#F7F1FF" FontSize="19" FontWeight="SemiBold" Margin="0,0,0,8"/>
- <WrapPanel DockPanel.Dock="Bottom"><Button x:Name="Review" Background="#6637E7"/><Button x:Name="Remove"/></WrapPanel>
+ <WrapPanel DockPanel.Dock="Bottom"><Button x:Name="Review" Background="#6637E7"/><Button x:Name="Remove"/><Button x:Name="MoveUp" Content="↑"/><Button x:Name="MoveDown" Content="↓"/></WrapPanel>
  <ScrollViewer VerticalScrollBarVisibility="Auto"><TextBlock x:Name="Detail" TextWrapping="Wrap" Foreground="#D9D3E5" Margin="0,0,0,12"/></ScrollViewer></DockPanel>
 </Border>
 </Grid>
@@ -42,7 +42,7 @@ function Show-TGFActionWorkflow {
  $reader=[Xml.XmlReader]::Create([IO.StringReader]::new($markup));try{$w=[Windows.Markup.XamlReader]::Load($reader)}finally{$reader.Dispose()}
  if($Owner){$w.Owner=$Owner}
  $w.MaxWidth=[Windows.SystemParameters]::WorkArea.Width;$w.MaxHeight=[Windows.SystemParameters]::WorkArea.Height
- $u=@{};foreach($n in 'Title','Help','Load','Preset','Use','Save','New','Steps','ListLabel','Heading','Detail','Review','Remove','Available','Add','Feedback'){$u[$n]=$w.FindName($n);if(!$u[$n]){throw $n}}
+ $u=@{};foreach($n in 'Title','Help','Load','Preset','Use','Save','New','Steps','ListLabel','Heading','Detail','Review','Remove','MoveUp','MoveDown','Available','Add','Feedback'){$u[$n]=$w.FindName($n);if(!$u[$n]){throw $n}}
  $u.Title.Text=& $lang 'Windows-Abläufe' 'Windows workflows'
  $w.Title='TGF 5.0.2 · '+$u.Title.Text
  $u.Help.Text=& $lang 'Lade eine Auswahl oder stelle einen eigenen Ablauf zusammen. Prüfe jeden Schritt vor der Ausführung. Beim Öffnen und Speichern wird nichts angewendet.' 'Open a selection or build your own workflow. Review each step before running it. Opening and saving never applies changes.'
@@ -52,6 +52,24 @@ function Show-TGFActionWorkflow {
  $u.Save.Content=& $lang 'Ablauf speichern' 'Save workflow'
  $u.Review.Content=& $lang 'Schritt prüfen' 'Review step'
  $u.Add.Content=& $lang 'Schritt hinzufügen' 'Add step'
+ $presets=@{}
+ foreach($i in 0..2){
+  $option=$u.Preset.Items[$i]
+  $d=New-TGFLocalWorkflow -Preset $option.Tag -English:$en
+  $presets[$option.Tag]=$d
+  $option.Content=$d.name
+ }
+ $aiTitles=@{
+  'notepad'=(& $lang 'Editor · KI-Funktionen' 'Notepad · AI features')
+  'paint-cocreator'='Paint · Cocreator'
+  'paint-fill'=(& $lang 'Paint · Generatives Füllen' 'Paint · Generative fill')
+  'paint-image'=(& $lang 'Paint · Bildersteller' 'Paint · Image Creator')
+  'edge-local-ai'=(& $lang 'Edge · Lokales KI-Modell' 'Edge · Local AI model')
+  'fabric'=(& $lang 'Windows · KI-Dienst' 'Windows · AI service')
+ }
+ $u.MoveUp.ToolTip=& $lang 'Schritt nach oben' 'Move step up'
+ $u.MoveDown.ToolTip=& $lang 'Schritt nach unten' 'Move step down'
+ foreach($b in $u.MoveUp,$u.MoveDown){[Windows.Automation.AutomationProperties]::SetName($b,$b.ToolTip)}
  $u.Remove.Content=& $lang 'Herausnehmen' 'Remove step'
  [Windows.Automation.AutomationProperties]::SetName($u.Preset,$u.Use.Content)
  [Windows.Automation.AutomationProperties]::SetName($u.Available,$u.Add.Content)
@@ -59,19 +77,41 @@ function Show-TGFActionWorkflow {
  $u.Available.ItemsSource=@($actions|ForEach-Object {[pscustomobject]@{Label=(& $tr $_.Title);Key=$_.Key}}|Sort-Object Label)
  $u.Available.SelectedIndex=0
  $status=@{Ready=(& $lang 'Offen' 'Ready');Preview=(& $lang 'Geprüft' 'Reviewed');Apply=(& $lang 'Ausgeführt' 'Applied');Undo=(& $lang 'Zurückgenommen' 'Undone');Failed=(& $lang 'Prüfen' 'Check');Reboot=(& $lang 'Neustart' 'Restart')}
+ $allowMove={
+  $i=$u.Steps.SelectedIndex
+  $first=[int]($null -ne $state.Plan.setup)
+  $u.MoveUp.IsEnabled=($i -gt $first)
+  $u.MoveDown.IsEnabled=($i -ge $first -and $i+1 -lt $state.Rows.Count)
+ }.GetNewClosure()
  $draw={
   param([int]$index=0)
   $u.ListLabel.Text=$state.Plan.name+'  ·  '+$state.Rows.Count+' '+(& $lang 'Schritte' 'steps')
   $u.Steps.ItemsSource=@(foreach($r in $state.Rows){
    $label=if($r.Key -ceq 'Setup'){& $lang 'Setup-Plan' 'Setup plan'}else{& $tr $r.Title}
+   if($r.Key -ceq 'WPFTweaksWindowsAI' -and $r.Option -and $aiTitles[$r.Option]){$label=$aiTitles[$r.Option]}
+   elseif($r.Option -in 'Ein','Aus'){$label+=' · '+(& $tr $r.Option)}
    [pscustomobject]@{Label=$label;Result=$status[$r.State];Row=$r}
   })
+  & $allowMove
   $u.Save.IsEnabled=$state.Rows.Count -gt 0
   $u.Review.IsEnabled=$u.Save.IsEnabled;$u.Remove.IsEnabled=$u.Save.IsEnabled
   if($state.Rows.Count){$u.Steps.SelectedIndex=[Math]::Max(0,[Math]::Min($state.Rows.Count-1,$index));$u.Steps.ScrollIntoView($u.Steps.SelectedItem)}
   else{$u.Heading.Text=& $lang 'Dein erster Schritt' 'Your first step';$u.Detail.Text=& $lang 'Wähle unten eine Aktion oder lade oben eine Vorlage.' 'Choose an action below or load a preset above.'}
  }.GetNewClosure()
+ $move={
+  param([int]$direction)
+  $idx=$u.Steps.SelectedIndex
+  $n=$idx-[int]($null -ne $state.Plan.setup)
+  $other=$n+$direction
+  if($n -lt 0 -or $other -lt 0 -or $other -ge $state.Plan.actions.Count){return}
+  $state.Plan.actions[$n],$state.Plan.actions[$other]=$state.Plan.actions[$other],$state.Plan.actions[$n]
+  $state.Rows[$idx],$state.Rows[$idx+$direction]=$state.Rows[$idx+$direction],$state.Rows[$idx]
+  & $draw ($idx+$direction)
+ }.GetNewClosure()
+ $u.MoveUp.Add_Click({& $move -1}.GetNewClosure())
+ $u.MoveDown.Add_Click({& $move 1}.GetNewClosure())
  $u.Steps.Add_SelectionChanged({
+  & $allowMove
   $sel=$u.Steps.SelectedItem;if(!$sel){return}
   $r=$sel.Row;$u.Heading.Text=$sel.Label
   if($r.Key -ceq 'Setup'){
@@ -104,7 +144,15 @@ function Show-TGFActionWorkflow {
  $u.New.Add_Click({if(& $replace){& $empty}}.GetNewClosure())
  $u.Use.Add_Click({try{
   if(!(& $replace)){return}
-  $key=$u.Preset.SelectedItem.Content
+  $preset=$u.Preset.SelectedItem
+  if($preset.Tag -and $presets[$preset.Tag]){
+   & $use (ConvertTo-Json -InputObject $presets[$preset.Tag] -Depth 6 -Compress)
+   if($preset.Tag -eq 'LocalAI'){
+    $u.Feedback.Text=& $lang 'Jede Funktion einzeln prüfen. Das CoreAI-Systempaket bleibt erhalten. Der letzte Schritt ändert den Starttyp des KI-Dienstes.' 'Review each feature separately. The CoreAI system package stays installed. The last step changes the AI service startup type.'
+   }
+   return
+  }
+  $key=$preset.Content
   & $use (ConvertTo-Json -InputObject @(Get-TGFWinUtilPreset $key) -Compress)
   $state.Plan.name=$key;& $draw
  }catch{$u.Feedback.Text=$_.Exception.Message}}.GetNewClosure())
@@ -132,8 +180,11 @@ function Show-TGFActionWorkflow {
  $u.Remove.Add_Click({
   $sel=$u.Steps.SelectedItem;if(!$sel){return}
   $idx=$u.Steps.SelectedIndex
-  if($sel.Row.Key -ceq 'Setup'){$state.Plan.setup=$null}else{$state.Plan.actions=@($state.Plan.actions|Where-Object key -CNE $sel.Row.Key)}
-  $state.Rows=@($state.Rows|Where-Object Key -CNE $sel.Row.Key)
+  if($sel.Row.Key -ceq 'Setup'){$state.Plan.setup=$null}else{
+   $n=$idx-[int]($null -ne $state.Plan.setup)
+   $state.Plan.actions=@(for($j=0;$j -lt $state.Plan.actions.Count;$j++){if($j -ne $n){$state.Plan.actions[$j]}})
+  }
+  $state.Rows=@(for($j=0;$j -lt $state.Rows.Count;$j++){if($j -ne $idx){$state.Rows[$j]}})
   $u.Feedback.Text=& $lang 'Eintrag aus der Liste genommen. Der Windows-Zustand bleibt unverändert.' 'Removed from the list. Windows settings remain unchanged.'
   & $draw $idx
  }.GetNewClosure())
@@ -148,10 +199,11 @@ function Show-TGFActionWorkflow {
     $temp=$file
     Show-TGFSetupPlan -Owner $w -PlanPath $temp -Outcome $outcome
    }else{
-    Show-TGFWinUtilActions -Owner $w -ActionKey $r.Key -InitialOption $r.Option -Outcome $outcome
+    $locked=@($state.Rows|Where-Object Key -ceq $r.Key).Count -gt 1
+    Show-TGFWinUtilActions -Owner $w -ActionKey $r.Key -InitialOption $r.Option -Outcome $outcome -LockOption:$locked
     if($outcome.Selection){
      $r.Option=$outcome.Selection
-     ($state.Plan.actions|Where-Object key -CEQ $r.Key).option=$r.Option
+     $state.Plan.actions[$idx-[int]($null -ne $state.Plan.setup)].option=$r.Option
     }
    }
    if($outcome.Action -in 'Apply','Preview','Undo'){
@@ -175,6 +227,13 @@ function Show-TGFActionWorkflow {
    if($state.Rows.Count -ne 1 -or !$u.Save.IsEnabled){throw 'Workflow selection failed.'}
    $u.Remove.RaiseEvent([Windows.RoutedEventArgs]::new([Windows.Controls.Button]::ClickEvent))
    if($state.Rows.Count -or $u.Save.IsEnabled){throw 'Workflow removal failed.'}
+   $u.Preset.SelectedIndex=2
+   $u.Use.RaiseEvent([Windows.RoutedEventArgs]::new([Windows.Controls.Button]::ClickEvent))
+   if($state.Rows.Count -ne 6 -or $state.Rows[0].Option -cne 'notepad' -or $u.MoveUp.IsEnabled){throw ('AI preset failed. '+$u.Feedback.Text)}
+   $u.MoveDown.RaiseEvent([Windows.RoutedEventArgs]::new([Windows.Controls.Button]::ClickEvent))
+   if($u.Steps.SelectedIndex -ne 1 -or $state.Rows[1].Option -cne 'notepad' -or $state.Plan.actions[1].option -cne 'notepad'){throw 'Move failed'}
+   $u.Remove.RaiseEvent([Windows.RoutedEventArgs]::new([Windows.Controls.Button]::ClickEvent))
+   if($state.Rows.Count -ne 5 -or $state.Plan.actions.Count -ne 5 -or 'notepad' -cin $state.Plan.actions.option){throw 'Wrong AI step removed'}
    return @{Success=$true}
   }finally{$w.Close()}
  }

@@ -44,6 +44,14 @@
        <TextBlock x:Name="OptionLabel" Text="Auswahl" Margin="0,0,0,5" Foreground="#B5C4E0"/>
        <ComboBox x:Name="Option" DisplayMemberPath="Label" AutomationProperties.Name="Option wählen"/>
        <Button x:Name="ChooseFile" HorizontalAlignment="Left" Content="Vorhandene O&amp;O-Datei auswählen"/>
+       <StackPanel x:Name="StorePanel" Visibility="Collapsed" Margin="0,6,0,6">
+        <Button x:Name="InboxInstall" HorizontalAlignment="Left" Background="#335445" Visibility="Collapsed"/>
+        <Button x:Name="StoreInstall" HorizontalAlignment="Left" Background="#6842B4" Content="Im aktuellen Konto neu installieren"/>
+        <CheckBox x:Name="AcceptStoreSource" Margin="3,4,0,4" Foreground="#E8DFFD" IsChecked="False">
+         <TextBlock TextWrapping="Wrap" Text="Ich akzeptiere die Quellenbedingungen des Microsoft Store und die Übermittlung meiner Region."/>
+        </CheckBox>
+        <TextBox Text="https://aka.ms/microsoft-store-terms-of-transaction" IsReadOnly="True" Foreground="#CEB9FA" Background="Transparent" BorderThickness="0" TextWrapping="Wrap" Padding="0,1" FontSize="13"/>
+       </StackPanel>
        <Button x:Name="Reinstall" HorizontalAlignment="Left" Visibility="Collapsed" Content="Im Microsoft Store ansehen" ToolTip="Neuinstallation prüfen. Frühere App-Daten lassen sich damit nicht zurückholen."/>
        <CheckBox x:Name="Rebuild" Visibility="Collapsed" Foreground="#FACB8C" Margin="0,6,0,9" Content="Erweitert · Netzwerkadapter neu einrichten" ToolTip="Trennt die Verbindung und erfordert einen Neustart. Nur direkt am PC ausführen."/>
        <Button x:Name="WidgetSettings" HorizontalAlignment="Left" Visibility="Collapsed" Content="Taskleiste öffnen" ToolTip="Widgets für das aktuelle Konto ein- oder ausblenden"/>

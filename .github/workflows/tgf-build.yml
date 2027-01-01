@@ -105,6 +105,7 @@ jobs:
             'tests/TrialReports.Tests.ps1',
             'tests/MemoryTargets.Tests.ps1',
             'tests/FirmwareFacts.Tests.ps1',
+            'tests/StoreReinstall.Tests.ps1',
             'tests/Benchmark.Contracts.ps1',
             'tests/SessionStartup.Tests.ps1',
             'tests/Configurator.Tests.ps1',
@@ -159,6 +160,7 @@ jobs:
             'src/core/ProcessBoost.cs'='src/core/ProcessBoost.cs'
             'src/gui/ProcessBoostView.ps1'='src/gui/ProcessBoostView.ps1'
             'src/core/TrialReports.ps1'='src/core/TrialReports.ps1'
+            'src/core/StoreReinstall.ps1'='src/core/StoreReinstall.ps1'
             'src/gui/TrialReportsView.ps1'='src/gui/TrialReportsView.ps1'
             'docs/dashboard-502.png'='docs/dashboard-502.png'
             'docs/dashboard-502-en.png'='docs/dashboard-502-en.png'

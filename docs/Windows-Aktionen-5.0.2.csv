@@ -1,0 +1,317 @@
+﻿Kennung,Variante,Rücknahmetyp,Windows 10 Pro,Windows 11 Pro,Windows 11 LTSC Eval
+WPFTweaksActivity,Standard,Undo,Restored,Restored,Restored
+WPFTweaksRevertStartMenu,Standard,Undo,Restored,Restored,Restored
+WPFTweaksDisableStoreSearch,Nur Schreiben sperren,Undo,Preview,Preview,Unavailable
+WPFTweaksDisableStoreSearch,Kataloge lesen und schreiben sperren,Undo,Preview,Preview,Unavailable
+WPFTweaksBraveDebloat,Standard,Undo,Restored,Restored,Restored
+WPFTweaksEdgeDebloat,Standard,Undo,Restored,Restored,Restored
+WPFTweaksUTC,Standard,Undo,Restored,Restored,Restored
+WPFTweaksRemoveHomeAndGallery,Standard,Undo,Restored,Restored,Restored
+WPFTweaksDisplay,Standard,Undo,Restored,Restored,Restored
+WPFTweaksWPBT,Standard,Undo,Restored,Restored,Restored
+WPFTweaksDisableNotifications,Standard,Undo,Restored,Restored,Restored
+WPFTweaksRightClickMenu,Standard,Undo,Restored,Restored,Restored
+WPFTweaksDisableExplorerAutoDiscovery,Standard,Undo,Preview,Preview,Preview
+WPFToggleDetailedBSoD,Ein,Undo,Restored,Restored,Restored
+WPFToggleDetailedBSoD,Aus,Undo,Restored,Restored,Restored
+WPFToggleDarkMode,Ein,Undo,Restored,Restored,Restored
+WPFToggleDarkMode,Aus,Undo,Restored,Already,Already
+WPFToggleShowExt,Ein,Undo,Restored,Restored,Restored
+WPFToggleShowExt,Aus,Undo,Already,Already,Already
+WPFToggleHiddenFiles,Ein,Undo,Restored,Restored,Restored
+WPFToggleHiddenFiles,Aus,Undo,Restored,Restored,Restored
+WPFToggleVerboseLogon,Ein,Undo,Restored,Restored,Restored
+WPFToggleVerboseLogon,Aus,Undo,Restored,Restored,Restored
+WPFToggleNewOutlook,Ein,Undo,Restored,Restored,Restored
+WPFToggleNewOutlook,Aus,Undo,Restored,Restored,Restored
+WPFMultiplaneOverlay,Enabled,Undo,Already,Already,Already
+WPFMultiplaneOverlay,Disabled (Compatibility),Undo,Restored,Restored,Restored
+WPFMultiplaneOverlay,Fully Disabled,Undo,Restored,Restored,Restored
+WPFToggleMouseAcceleration,Ein,Undo,Already,Already,Already
+WPFToggleMouseAcceleration,Aus,Undo,Restored,Restored,Restored
+WPFToggleNumLock,Ein,Undo,Restored,Restored,Restored
+WPFToggleNumLock,Aus,Undo,Restored,Restored,Restored
+WPFToggleWindowSnapping,Ein,Undo,Already,Already,Already
+WPFToggleWindowSnapping,Aus,Undo,Restored,Restored,Restored
+WPFToggleStandbyFix,Ein,Undo,Restored,Restored,Restored
+WPFToggleStandbyFix,Aus,Undo,Restored,Restored,Restored
+WPFToggleS3Sleep,Ein,Undo,Restored,Restored,Restored
+WPFToggleS3Sleep,Aus,Undo,Already,Already,Already
+WPFToggleHideSettingsHome,Ein,Undo,Restored,Restored,Restored
+WPFToggleHideSettingsHome,Aus,Undo,Restored,Restored,Restored
+WPFToggleBingSearch,Ein,Undo,Restored,Restored,Restored
+WPFToggleBingSearch,Aus,Undo,Restored,Restored,Restored
+WPFToggleLoginBlur,Ein,Undo,Restored,Restored,Restored
+WPFToggleLoginBlur,Aus,Undo,Restored,Restored,Restored
+WPFToggleStartMenuRecommendations,Ein,Undo,Restored,Restored,Restored
+WPFToggleStartMenuRecommendations,Aus,Undo,Restored,Restored,Restored
+WPFToggleStickyKeys,Ein,Undo,Restored,Restored,Restored
+WPFToggleStickyKeys,Aus,Undo,Restored,Restored,Restored
+WPFToggleTaskbarAlignment,Ein,Undo,Restored,Restored,Restored
+WPFToggleTaskbarAlignment,Aus,Undo,Restored,Restored,Restored
+WPFToggleTaskbarSearch,Ein,Undo,Restored,Restored,Restored
+WPFToggleTaskbarSearch,Aus,Undo,Restored,Restored,Restored
+WPFToggleTaskView,Ein,Undo,Restored,Restored,Restored
+WPFToggleTaskView,Aus,Undo,Restored,Restored,Restored
+WPFTweaksRazerBlock,Nur Schreibschutz,Undo,Preview,Preview,Preview
+WPFTweaksRazerBlock,Herstellerdateien sichern,Undo,Preview,Preview,Preview
+WPFTweaksRazerBlock,Gesamten Herstellerordner sichern,Undo,Preview,Preview,Preview
+WPFTweaksLogiBlock,Nur Schreibschutz,Undo,Preview,Preview,Preview
+WPFTweaksLogiBlock,Herstellerdateien sichern,Undo,Preview,Preview,Preview
+WPFTweaksLogiBlock,Gesamten Herstellerordner sichern,Undo,Preview,Preview,Preview
+WPFTweaksServices,Standard,Undo,Preview,Preview,Preview
+WPFTweaksLocation,Standard,Undo,Preview,Preview,Preview
+WPFTweaksTelemetry,Standard,Undo,Unavailable,Unavailable,Unavailable
+WPFTweaksTelemetry,Nur mein Konto,Undo,Preview,Preview,Preview
+WPFTweaksDisableSearchIndexing,Standard,Undo,Preview,Preview,Preview
+WPFTweaksSvcHostSplitting,Standard,Undo,Preview,Preview,Preview
+WPFTweaksHiber,Standard,Undo,Unavailable,Unavailable,Unavailable
+WPFTweaksReservedStorage,Standard,Undo,Preview,Preview,Preview
+WPFTweaksRestorePoint,Nur Punkt erstellen,OneTime,Preview,Preview,Preview
+WPFTweaksRestorePoint,Computerschutz aktivieren und Punkt erstellen,OneTime,Preview,Preview,Preview
+WPFTweaksDiskCleanup,Windows-Dialog,Open,Preview,Preview,Preview
+WPFTweaksDiskCleanup,Datenträgerbereinigung automatisch,Irreversible,Preview,Preview,Preview
+WPFTweaksDiskCleanup,Komponentenspeicher bereinigen,Irreversible,Preview,Preview,Preview
+WPFTweaksDiskCleanup,Bereinigung mit ResetBase,Irreversible,Preview,Preview,Preview
+WPFTweaksDeleteTempFiles,Quarantäne,Undo,Preview,Preview,Unavailable
+WPFTweaksDeleteTempFiles,Benutzer-Temp endgültig leeren,Irreversible,Preview,Preview,Preview
+WPFTweaksDeleteTempFiles,Windows-Temp endgültig leeren,Irreversible,Preview,Preview,Preview
+WPFTweaksDeleteTempFiles,Beide Temp-Ordner endgültig leeren,Irreversible,Preview,Preview,Preview
+WPFTweaksIPv46,Standard,Undo,Restored,Restored,Restored
+WPFTweaksDisableIPv6,Komponenten,Undo,Restored,Restored,Restored
+WPFTweaksDisableIPv6,Aktiver Adapter,Undo,Restored,Restored,Restored
+WPFTweaksDisableIPv6,Alle Adapter,Undo,Restored,Restored,Restored
+WPFTweaksTeredo,Komponenten,Undo,Restored,Restored,Restored
+WPFTweaksTeredo,Komponenten und netsh,Undo,Restored,Restored,Restored
+WPFchangedns,Default,Undo,Restored,Restored,Restored
+WPFchangedns,DHCP,Undo,Restored,Restored,Restored
+WPFchangedns,Fastest,Undo,Restored,Restored,Restored
+WPFchangedns,Google,Undo,Restored,Restored,Restored
+WPFchangedns,Cloudflare,Undo,Restored,Restored,Restored
+WPFchangedns,Cloudflare_Malware,Undo,Restored,Restored,Restored
+WPFchangedns,Cloudflare_Malware_Adult,Undo,Restored,Restored,Restored
+WPFchangedns,Open_DNS,Undo,Restored,Restored,Restored
+WPFchangedns,Quad9,Undo,Restored,Restored,Restored
+WPFchangedns,AdGuard_Ads_Trackers,Undo,Restored,Restored,Restored
+WPFchangedns,AdGuard_Ads_Trackers_Malware_Adult,Undo,Restored,Restored,Restored
+WPFAddUltPerf,Standard,Undo,Preview,Preview,Preview
+WPFRemoveUltPerf,Nur TGF-Ultimate,Manual,Unavailable,Preview,Preview
+WPFRemoveUltPerf,Alle Windows-Pläne zurücksetzen,Undo,Preview,Preview,Preview
+WPFPanelComputer,Standard,Open,Preview,Preview,Preview
+WPFPanelControl,Standard,Open,Preview,Preview,Preview
+WPFPanelMouse,Standard,Open,Preview,Preview,Preview
+WPFPanelNetwork,Standard,Open,Preview,Preview,Preview
+WPFPanelPower,Standard,Open,Preview,Preview,Preview
+WPFPanelPrinter,Standard,Open,Preview,Preview,Preview
+WPFPanelPrograms,Standard,Open,Preview,Preview,Preview
+WPFPanelRegion,Standard,Open,Preview,Preview,Preview
+WPFPanelSecurity,Standard,Open,Preview,Preview,Preview
+WPFPanelSound,Standard,Open,Preview,Preview,Preview
+WPFPanelSystem,Standard,Open,Preview,Preview,Preview
+WPFPanelTimedate,Standard,Open,Preview,Preview,Preview
+WPFPanelFirewall,Standard,Open,Preview,Preview,Preview
+WPFPanelRestore,Standard,Open,Preview,Preview,Preview
+WPFPanelAutologin,Standard,Open,Preview,Preview,Preview
+WPFFeatureInstall,NetFx3,Undo,Preview,Preview,Preview
+WPFFeatureInstall,NetFx4-AdvSrvs,Undo,Unavailable,Unavailable,Unavailable
+WPFFeatureInstall,Microsoft-Hyper-V-All,Undo,Preview,Preview,Preview
+WPFFeatureInstall,HypervisorPlatform,Undo,Preview,Preview,Preview
+WPFFeatureInstall,Microsoft-Hyper-V-Tools-All,Undo,Preview,Preview,RestoredOffline
+WPFFeatureInstall,VirtualMachinePlatform,Undo,Preview,Preview,Preview
+WPFFeatureInstall,Microsoft-Windows-Subsystem-Linux,Undo,Preview,Preview,Preview
+WPFFeatureInstall,Containers-DisposableClientVM,Undo,Preview,Preview,Preview
+WPFFeatureInstall,MediaPlayback,Undo,Unavailable,Unavailable,Unavailable
+WPFFeatureInstall,WindowsMediaPlayer,Undo,Unavailable,Unavailable,Unavailable
+WPFFeatureInstall,LegacyComponents,Undo,Preview,Preview,Preview
+WPFFeatureInstall,DirectPlay,Undo,Restored,Preview,Preview
+WPFFeatureInstall,Printing-PrintToPDFServices-Features,Undo,Unavailable,Unavailable,Unavailable
+WPFFeaturenfs,Client,Undo,Preview,Preview,Preview
+WPFFeaturenfs,Client und Verwaltung,Undo,Preview,Restored,Preview
+WPFFeaturenfs,NFS-Konfiguration anzeigen,ReadOnly,Unavailable,Read,Unavailable
+WPFFeaturenfs,NFS-Dateimodus 755 ohne Rechteausweitung,Manual,Unavailable,Already,Unavailable
+WPFFeaturenfs,NFS-Clientdienst neu starten,Manual,Unavailable,Restarted,Unavailable
+WPFFeatureRegBackup,Aktivieren,Undo,Preview,Preview,Preview
+WPFFeatureRegBackup,Sicherung starten,OneTime,Preview,Preview,Preview
+WPFFeatureEnableLegacyRecovery,Standard,Undo,Preview,Preview,Preview
+WPFFeatureDisableLegacyRecovery,Standard,Undo,Preview,Preview,Preview
+WPFWinUtilSSHServer,Status,ReadOnly,Preview,Preview,Preview
+WPFWinUtilSSHServer,Installieren,Manual,Preview,Preview,Preview
+WPFWinUtilSSHServer,Dienst starten,Manual,Preview,Preview,Preview
+WPFWinUtilSSHServer,Dienst stoppen,Manual,Preview,Preview,Preview
+WPFFixesNTPPool,Status,ReadOnly,Preview,Preview,Preview
+WPFFixesNTPPool,Zeitdienst starten,Manual,Preview,Preview,Preview
+WPFFixesNTPPool,Synchronisieren,Manual,Preview,Preview,Preview
+WPFFixesNTPPool,NTP-Pool konfigurieren,Undo,Preview,Preview,Preview
+WPFFixesUpdate,Einstellungen,Open,Preview,Preview,Preview
+WPFFixesUpdate,Dienste neu starten,Manual,Preview,Preview,Preview
+WPFFixesUpdate,Download-Cache zurücksetzen,Manual,Preview,Preview,Preview
+WPFFixesUpdate,Update-Datastore zurücksetzen,Manual,Preview,Preview,Preview
+WPFFixesUpdate,Update-Signaturcache zurücksetzen,Manual,Preview,Unavailable,Unavailable
+WPFFixesUpdate,Alte BITS-Warteschlange sichern,Manual,Preview,Preview,Preview
+WPFFixesUpdate,Altes Update-Protokoll sichern,Manual,Preview,Preview,Preview
+WPFFixesUpdate,WSUS-Clientkennungen zurücksetzen,Undo,Preview,Preview,Preview
+WPFFixesUpdate,Update-Suche starten,Manual,Preview,Preview,Preview
+WPFFixesUpdate,Update-Komponenten registrieren,Manual,Preview,Preview,Preview
+WPFFixesUpdate,Eigene BITS-Aufträge abbrechen,Manual,Preview,Preview,Preview
+WPFFixesUpdate,Lokalen Updatekatalog prüfen,ReadOnly,Preview,Preview,Preview
+WPFFixesUpdate,WinHTTP-Proxy anzeigen,ReadOnly,Preview,Preview,Preview
+WPFFixesUpdate,Update-Verlauf prüfen,ReadOnly,Preview,Preview,Preview
+WPFFixesUpdate,Update-Neustartstatus prüfen,ReadOnly,Preview,Preview,Preview
+WPFFixesUpdate,Download-Cache reparieren und Updates suchen,Manual,Preview,Preview,Preview
+WPFFixesNetwork,Einstellungen,Open,Preview,Preview,Preview
+WPFFixesNetwork,DNS-Cache leeren,Manual,Preview,Preview,Preview
+WPFFixesNetwork,Winsock zurücksetzen,Manual,Preview,Preview,Preview
+WPFFixesNetwork,TCP/IP zurücksetzen,Manual,Preview,Preview,Preview
+WPFFixesNetwork,Winsock und TCP/IP zurücksetzen,Manual,Preview,Preview,Preview
+WPFFixesWinget,Diagnose,ReadOnly,Preview,Preview,Preview
+WPFFixesWinget,Reparieren,Manual,Preview,Preview,Preview
+WPFFixesWinget,App Installer installieren oder aktualisieren,Manual,Unavailable,Preview,Preview
+WPFPanelDISM,CheckHealth,ReadOnly,Preview,Preview,Preview
+WPFPanelDISM,ScanHealth,ReadOnly,Preview,Preview,Preview
+WPFPanelDISM,RestoreHealth,Manual,Preview,Preview,Preview
+WPFPanelDISM,VerifyOnly,ReadOnly,Preview,Preview,Preview
+WPFPanelDISM,ScanNow,Manual,Preview,Preview,Preview
+WPFWinUtilInstallPSProfile,Windows PowerShell,Undo,Restored,Restored,Restored
+WPFWinUtilInstallPSProfile,PowerShell 7,Undo,Restored,Restored,Restored
+WPFWinUtilInstallPSProfile,CTT Offline (PowerShell 7),Undo,Restored,Restored,Restored
+WPFWinUtilInstallPSProfile,CTT Lokal (PowerShell 7),Undo,Restored,Restored,Restored
+WPFWinUtilUninstallPSProfile,Windows PowerShell,OneTime,UndoStep,UndoStep,UndoStep
+WPFWinUtilUninstallPSProfile,PowerShell 7,OneTime,UndoStep,UndoStep,UndoStep
+WPFWinUtilUninstallPSProfile,CTT Offline (PowerShell 7),OneTime,UndoStep,UndoStep,UndoStep
+WPFWinUtilUninstallPSProfile,CTT Lokal (PowerShell 7),OneTime,UndoStep,UndoStep,UndoStep
+WPFTweaksWidget,current,Manual,Unavailable,Preview,Unavailable
+WPFTweaksWidget,allusers,Manual,Unavailable,Preview,Unavailable
+WPFTweaksWidget,policy,Undo,Unavailable,Protected,Restored
+WPFTweaksWindowsAI,copilot,Undo,Unavailable,Unavailable,Unavailable
+WPFTweaksWindowsAI,copilot-allusers,Manual,Unavailable,Unavailable,Unavailable
+WPFTweaksWindowsAI,notepad,Undo,Unavailable,Restored,Restored
+WPFTweaksWindowsAI,recall,Undo,Unavailable,Unavailable,Unavailable
+WPFTweaksWindowsAI,fabric,Undo,Unavailable,Restored,Preview
+WPFTweaksWindowsAI,ai-page,Undo,Restored,Restored,Restored
+WPFTweaksWindowsAI,office-allusers,Manual,Unavailable,Unavailable,Unavailable
+WPFTweaksWindowsAI,coreai,ReadOnly,Unavailable,Unavailable,Unavailable
+WPFTweaksWindowsAI,paint-cocreator,Undo,Unavailable,Restored,Unavailable
+WPFTweaksWindowsAI,paint-fill,Undo,Unavailable,Restored,Unavailable
+WPFTweaksWindowsAI,paint-image,Undo,Unavailable,Restored,Unavailable
+WPFTweaksWindowsAI,copilot-provisioned,Undo,Unavailable,Unavailable,Unavailable
+WPFTweaksWindowsAI,office-provisioned,Undo,Unavailable,Unavailable,Unavailable
+WPFTweaksWindowsAI,edge-local-ai,Undo,Unavailable,Restored,Restored
+WPFTweaksWindowsAI,coreai-off,Undo,Unavailable,Protected,Unavailable
+WPFTweaksRemoveEdge,WinGet,Manual,Unavailable,Preview,Unavailable
+WPFTweaksRemoveEdge,Registrierte Deinstallation,Manual,Unavailable,Unavailable,Unavailable
+WPFTweaksRemoveEdge,reinstall,Manual,Unavailable,Unavailable,Unavailable
+WPFTweaksRemoveOneDrive,uninstall,Manual,Preview,Preview,Unavailable
+WPFTweaksRemoveOneDrive,policy,Undo,Restored,Restored,Restored
+WPFTweaksRemoveOneDrive,reinstall,Manual,Unavailable,Unavailable,Unavailable
+WPFTweaksRemoveOneDrive,onesync,Undo,Restored,Restored,Restored
+WPFOOSUbutton,download,External,Preview,Preview,Preview
+WPFTweaksDisableWarningForUnsignedRdp,Aktuelle Warnung,Undo,Preview,Preview,Preview
+WPFTweaksDisableWarningForUnsignedRdp,Klassischer Dialog,Undo,Preview,Preview,Preview
+WPFTweaksDisableWarningForUnsignedRdp,Erstwarnung wieder anzeigen,Undo,Preview,Preview,Preview
+WPFTweaksDisableBitLocker,Standard,Open,Preview,Preview,Preview
+WPFTweaksBlockAdobeNet,Acrobat 64-Bit,Undo,Unavailable,Unavailable,Unavailable
+WPFTweaksBlockAdobeNet,Acrobat 32-Bit,Undo,Unavailable,Unavailable,Unavailable
+WPFTweaksBlockAdobeNet,Reader 32-Bit,Undo,Unavailable,Unavailable,Unavailable
+WPFTweaksBlockAdobeNet,Adobe-Statistik per hosts,Undo,Preview,Preview,Preview
+WPFAppxMicrosoft_WindowsFeedbackHub,Aktuelles Konto,Undo,Restored,Restored,Unavailable
+WPFAppxMicrosoft_WindowsFeedbackHub,Alle Konten,Manual,Preview,Preview,Unavailable
+WPFAppxMicrosoft_WindowsFeedbackHub,Bereitstellung,Undo,Restored,Restored,Unavailable
+WPFAppxMicrosoft_GetHelp,Aktuelles Konto,Undo,Restored,Restored,Unavailable
+WPFAppxMicrosoft_GetHelp,Alle Konten,Manual,Preview,Preview,Unavailable
+WPFAppxMicrosoft_GetHelp,Bereitstellung,Undo,Restored,Restored,Unavailable
+WPFAppxMicrosoft_OutlookForWindows,Aktuelles Konto,Undo,Unavailable,Restored,Restored
+WPFAppxMicrosoft_OutlookForWindows,Alle Konten,Manual,Unavailable,Preview,Preview
+WPFAppxMicrosoft_OutlookForWindows,Bereitstellung,Undo,Unavailable,Restored,Restored
+WPFAppxMSTeams,Aktuelles Konto,Undo,Unavailable,Restored,Unavailable
+WPFAppxMSTeams,Alle Konten,Manual,Unavailable,Preview,Unavailable
+WPFAppxMSTeams,Bereitstellung,Undo,Unavailable,Restored,Unavailable
+WPFAppxClipchamp_Clipchamp,Aktuelles Konto,Undo,Unavailable,Restored,Unavailable
+WPFAppxClipchamp_Clipchamp,Alle Konten,Manual,Unavailable,Preview,Unavailable
+WPFAppxClipchamp_Clipchamp,Bereitstellung,Undo,Unavailable,Restored,Unavailable
+WPFAppxMicrosoft_MicrosoftOfficeHub,Aktuelles Konto,Undo,Restored,Restored,Unavailable
+WPFAppxMicrosoft_MicrosoftOfficeHub,Alle Konten,Manual,Unavailable,Unavailable,Unavailable
+WPFAppxMicrosoft_MicrosoftOfficeHub,Bereitstellung,Undo,Restored,Restored,Unavailable
+WPFAppxMicrosoft_ZuneMusic,Aktuelles Konto,Undo,Restored,Restored,Unavailable
+WPFAppxMicrosoft_ZuneMusic,Alle Konten,Manual,Preview,Preview,Unavailable
+WPFAppxMicrosoft_ZuneMusic,Bereitstellung,Undo,Restored,Restored,Unavailable
+WPFAppxMicrosoft_BingSearch,Aktuelles Konto,Undo,Unavailable,Restored,Unavailable
+WPFAppxMicrosoft_BingSearch,Alle Konten,Manual,Unavailable,Preview,Unavailable
+WPFAppxMicrosoft_BingSearch,Bereitstellung,Undo,Unavailable,Restored,Unavailable
+WPFAppxMicrosoftCorporationII_QuickAssist,Aktuelles Konto,Undo,Unavailable,Restored,Unavailable
+WPFAppxMicrosoftCorporationII_QuickAssist,Alle Konten,Manual,Unavailable,Preview,Unavailable
+WPFAppxMicrosoftCorporationII_QuickAssist,Bereitstellung,Undo,Unavailable,Restored,Unavailable
+WPFAppxMicrosoft_WindowsDevHome,Aktuelles Konto,Undo,Unavailable,Restored,Restored
+WPFAppxMicrosoft_WindowsDevHome,Alle Konten,Manual,Unavailable,Preview,Preview
+WPFAppxMicrosoft_WindowsDevHome,Bereitstellung,Undo,Unavailable,Restored,Restored
+WPFAppxMicrosoft_WindowsCrossDevice,Aktuelles Konto,Undo,Unavailable,Restored,Restored
+WPFAppxMicrosoft_WindowsCrossDevice,Alle Konten,Manual,Unavailable,Preview,Preview
+WPFAppxMicrosoft_WindowsCrossDevice,Bereitstellung,Undo,Unavailable,Restored,Restored
+WPFAppxMicrosoft_Todos,Aktuelles Konto,Undo,Unavailable,Restored,Unavailable
+WPFAppxMicrosoft_Todos,Alle Konten,Manual,Unavailable,Preview,Unavailable
+WPFAppxMicrosoft_Todos,Bereitstellung,Undo,Unavailable,Restored,Unavailable
+WPFAppxMicrosoft_PowerAutomateDesktop,Aktuelles Konto,Undo,Unavailable,Restored,Unavailable
+WPFAppxMicrosoft_PowerAutomateDesktop,Alle Konten,Manual,Unavailable,Preview,Unavailable
+WPFAppxMicrosoft_PowerAutomateDesktop,Bereitstellung,Undo,Unavailable,Restored,Unavailable
+WPFAppxMicrosoft_YourPhone,Aktuelles Konto,Undo,Restored,Restored,Unavailable
+WPFAppxMicrosoft_YourPhone,Alle Konten,Manual,Preview,Preview,Unavailable
+WPFAppxMicrosoft_YourPhone,Bereitstellung,Undo,Restored,Restored,Unavailable
+WPFAppxMicrosoft_MicrosoftStickyNotes,Aktuelles Konto,Undo,Restored,Restored,Unavailable
+WPFAppxMicrosoft_MicrosoftStickyNotes,Alle Konten,Manual,Preview,Preview,Unavailable
+WPFAppxMicrosoft_MicrosoftStickyNotes,Bereitstellung,Undo,Restored,Restored,Unavailable
+WPFAppxMicrosoft_WindowsSoundRecorder,Aktuelles Konto,Undo,Restored,Restored,Unavailable
+WPFAppxMicrosoft_WindowsSoundRecorder,Alle Konten,Manual,Preview,Preview,Unavailable
+WPFAppxMicrosoft_WindowsSoundRecorder,Bereitstellung,Undo,Unavailable,Restored,Unavailable
+WPFAppxMicrosoft_WindowsAlarms,Aktuelles Konto,Undo,Restored,Restored,Unavailable
+WPFAppxMicrosoft_WindowsAlarms,Alle Konten,Manual,Preview,Preview,Unavailable
+WPFAppxMicrosoft_WindowsAlarms,Bereitstellung,Undo,Restored,Restored,Unavailable
+WPFAppxMicrosoft_Paint,Aktuelles Konto,Undo,Unavailable,Restored,Unavailable
+WPFAppxMicrosoft_Paint,Alle Konten,Manual,Unavailable,Preview,Unavailable
+WPFAppxMicrosoft_Paint,Bereitstellung,Undo,Unavailable,Restored,Unavailable
+WPFAppxMicrosoft_WindowsNotepad,Aktuelles Konto,Undo,Unavailable,Restored,Unavailable
+WPFAppxMicrosoft_WindowsNotepad,Alle Konten,Manual,Unavailable,Preview,Unavailable
+WPFAppxMicrosoft_WindowsNotepad,Bereitstellung,Undo,Unavailable,Restored,Unavailable
+WPFAppxMicrosoft_ScreenSketch,Aktuelles Konto,Undo,Restored,Restored,Unavailable
+WPFAppxMicrosoft_ScreenSketch,Alle Konten,Manual,Preview,Preview,Unavailable
+WPFAppxMicrosoft_ScreenSketch,Bereitstellung,Undo,Restored,Restored,Unavailable
+WPFAppxMicrosoft_Copilot,Aktuelles Konto,Undo,Unavailable,Unavailable,Unavailable
+WPFAppxMicrosoft_Copilot,Alle Konten,Manual,Unavailable,Unavailable,Unavailable
+WPFAppxMicrosoft_Copilot,Bereitstellung,Undo,Unavailable,Unavailable,Unavailable
+WPFAppxMicrosoft_WindowsCalculator,Aktuelles Konto,Undo,Restored,Restored,Unavailable
+WPFAppxMicrosoft_WindowsCalculator,Alle Konten,Manual,Preview,Preview,Unavailable
+WPFAppxMicrosoft_WindowsCalculator,Bereitstellung,Undo,Restored,Restored,Unavailable
+WPFAppxMicrosoft_WindowsCamera,Aktuelles Konto,Undo,Restored,Restored,Unavailable
+WPFAppxMicrosoft_WindowsCamera,Alle Konten,Manual,Preview,Preview,Unavailable
+WPFAppxMicrosoft_WindowsCamera,Bereitstellung,Undo,Restored,Restored,Unavailable
+WPFAppxMicrosoft_WindowsPhotos,Aktuelles Konto,Undo,Restored,Restored,Unavailable
+WPFAppxMicrosoft_WindowsPhotos,Alle Konten,Manual,Preview,Preview,Unavailable
+WPFAppxMicrosoft_WindowsPhotos,Bereitstellung,Undo,Restored,Restored,Unavailable
+WPFAppxMicrosoft_BingNews,Aktuelles Konto,Undo,Unavailable,Restored,Unavailable
+WPFAppxMicrosoft_BingNews,Alle Konten,Manual,Unavailable,Preview,Unavailable
+WPFAppxMicrosoft_BingNews,Bereitstellung,Undo,Unavailable,Restored,Unavailable
+WPFAppxMicrosoft_BingWeather,Aktuelles Konto,Undo,Restored,Restored,Unavailable
+WPFAppxMicrosoft_BingWeather,Alle Konten,Manual,Preview,Preview,Unavailable
+WPFAppxMicrosoft_BingWeather,Bereitstellung,Undo,Restored,Restored,Unavailable
+WPFAppxMicrosoft_GamingApp,Aktuelles Konto,Undo,Unavailable,Restored,Unavailable
+WPFAppxMicrosoft_GamingApp,Alle Konten,Manual,Unavailable,Preview,Unavailable
+WPFAppxMicrosoft_GamingApp,Bereitstellung,Undo,Unavailable,Restored,Unavailable
+WPFAppxMicrosoft_XboxGamingOverlay,Aktuelles Konto,Undo,Restored,Restored,Unavailable
+WPFAppxMicrosoft_XboxGamingOverlay,Alle Konten,Manual,Preview,Preview,Unavailable
+WPFAppxMicrosoft_XboxGamingOverlay,Bereitstellung,Undo,Restored,Restored,Unavailable
+WPFAppxMicrosoft_XboxIdentityProvider,Aktuelles Konto,Undo,Restored,Restored,Unavailable
+WPFAppxMicrosoft_XboxIdentityProvider,Alle Konten,Manual,Preview,Preview,Unavailable
+WPFAppxMicrosoft_XboxIdentityProvider,Bereitstellung,Undo,Unavailable,Restored,Unavailable
+WPFAppxMicrosoft_XboxSpeechToTextOverlay,Aktuelles Konto,Undo,Restored,Restored,Unavailable
+WPFAppxMicrosoft_XboxSpeechToTextOverlay,Alle Konten,Manual,Preview,Preview,Unavailable
+WPFAppxMicrosoft_XboxSpeechToTextOverlay,Bereitstellung,Undo,Unavailable,Restored,Unavailable
+WPFAppxMicrosoft_Xbox_TCUI,Aktuelles Konto,Undo,Restored,Restored,Unavailable
+WPFAppxMicrosoft_Xbox_TCUI,Alle Konten,Manual,Preview,Preview,Unavailable
+WPFAppxMicrosoft_Xbox_TCUI,Bereitstellung,Undo,Restored,Restored,Unavailable
+WPFAppxMicrosoft_StartExperiencesApp,Aktuelles Konto,Undo,Unavailable,RestoredInbox,Unavailable
+WPFAppxMicrosoft_StartExperiencesApp,Alle Konten,Manual,Unavailable,Preview,Unavailable
+WPFAppxMicrosoft_StartExperiencesApp,Bereitstellung,Undo,Unavailable,Unavailable,Unavailable
+WPFAppxMicrosoft_MicrosoftSolitaireCollection,Aktuelles Konto,Undo,Restored,Restored,Unavailable
+WPFAppxMicrosoft_MicrosoftSolitaireCollection,Alle Konten,Manual,Preview,Preview,Unavailable
+WPFAppxMicrosoft_MicrosoftSolitaireCollection,Bereitstellung,Undo,Restored,Restored,Unavailable
+WPFAppxMicrosoft_ZuneVideo,Aktuelles Konto,Undo,Restored,Unavailable,Unavailable
+WPFAppxMicrosoft_ZuneVideo,Alle Konten,Manual,Preview,Unavailable,Unavailable
+WPFAppxMicrosoft_ZuneVideo,Bereitstellung,Undo,Restored,Unavailable,Unavailable

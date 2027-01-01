@@ -1,5 +1,15 @@
 # Changelog
 
+## 5.0.2 · 01.01.2027
+
+- **Updates im Programm.** Windows, Linux und macOS prüfen neue stabile GitHub-Releases. Du bestätigst die Installation in der App. Der Updater prüft die signierte Dateiliste und die Prüfsumme des passenden Pakets. Nutzer von 5.0 oder 5.0.1 laden einmal die neue Ausgabe.
+- **Windows einrichten.** 42 Profile, 245 WinGet-Pakete und 222 Zuordnungen zu Chocolatey. Der integrierte Offline-Konfigurator bietet 653 Registry-Aktionen an. Sieben Ablaufvorlagen kombinieren einzeln prüfbare Schritte. Eigene Abläufe können mit einem Setup-Plan beginnen.
+- **Mehr Kontrolle.** 61 Desktop-Einstellungen, 34 Browser-Richtlinien und ein Leser für Datenschutzprofile. Hardware prüfen zeigt BIOS, UEFI, TPM und Sensordaten. Die RAM-Schalter sichern den ursprünglichen Zustand. Der dynamische Priority Boost gilt für ein einzeln ausgewähltes Programm.
+- **CPU vergleichen.** Bis zu 24 Messberichte lassen sich gemeinsam öffnen. TGF berechnet die Mediane aus den Einzelwerten und zeigt die Streuung sowie den Abstand der beiden Kontrollwerte.
+- **Netzwerk.** 36 UDP-Profile, 17 HTTPS-Ziele und 13 TLS-Ziele. Bei der automatischen DNS-Auswahl zählen Haupt- und Ersatzserver. Adapterbündelung ist auf unterstützte Server und geeignete Netzwerkanschlüsse beschränkt.
+- **Rücknahme.** Windows kann gleichzeitig unterschiedliche Versionen einer App für mehrere Konten führen. Die Rücknahme prüft das ursprüngliche Bundle, die registrierten Pakete und die Bereitstellung. Für 31 App-Einträge steht bei fehlender Registrierung die Neuinstallation per Microsoft Store zur Verfügung. Persönliche App-Daten gehören nicht zur Paketsicherung.
+- **Programmfenster.** Übersicht, Schnellaktionen, schmale Fenster und Sprachwechsel wurden überarbeitet. Die Anleitungen und der Funktionsvergleich liegen auf Deutsch und Englisch vor.
+
 ## 5.0.1 · 01.01.2027
 
 - **Windows** hat einen integrierten Offline-Konfigurator mit Zielsystemwahl, Konfliktprüfung und JSON-Transfer. Der Setup-Plan prüft den gespeicherten Stand erneut. Hilfe und Beitragslinks bleiben in TGF.

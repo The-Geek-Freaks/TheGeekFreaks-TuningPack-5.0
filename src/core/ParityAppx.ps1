@@ -1,4 +1,5 @@
 ﻿#Requires -Version 5.1
+. (Join-Path $PSScriptRoot 'StoreReinstall.ps1')
 # Exact package identities from the WinUtil 26.12.13 catalog. No imported commands.
 function Get-TGFParityAppxDefinitions {
  $path=Join-Path (Split-Path -Parent $PSScriptRoot) 'config\parity-appx.json'
@@ -153,7 +154,15 @@ function Get-TGFParityAppxUndoCheck {
  if($Record.State -ceq 'pending'){return @{Available=$false;Reason='Entfernung nicht bestätigt und ursprüngliches Paket nicht vorhanden. Keine automatische Wiederherstellung; Zustand manuell prüfen.'}}
  $all=@(Get-TGFParityRegistered -Scope 'Alle Konten')
  $same=@($all|Where-Object {$_.Name -ceq $Entry.id -and -not $_.IsResourcePackage})
- if(!$same.Count){return @{Available=$false;Reason='Die ursprüngliche Paketversion ist im Inventar aller Konten nicht nachweisbar.'}}
+ if(!$same.Count){
+  if($Record.Version -eq 2){
+   $local=Get-TGFInboxBundle $Entry
+   if($local -and $local.Identities -ceq $Record.Identities -and $local.Package -ceq $Record.Package){
+    return @{Available=$true;InboxHash=$local.Digest;Reason='Signiertes Windows-Paket entspricht genau dem gesicherten Bundle und Hauptpaket.'}
+   }
+  }
+  return @{Available=$false;Reason='Die ursprüngliche Paketversion ist im Inventar aller Konten nicht nachweisbar.'}
+ }
  if($Record.Version -eq 2){
   $matchesInventory=($Record.Identities -ceq (Get-TGFParityAppxIdentities $Entry $same))
  }else{
@@ -284,6 +293,7 @@ function Invoke-TGFParityAppx {
    $undo=if($Option -ceq 'Aktuelles Konto'){Read-TGFParityAppxUndo $entry}elseif($Option -ceq 'Bereitstellung'){Read-TGFParityProvisionReceipt $entry}else{$null}
    $undoCheck=if($undo -and $Option -ceq 'Bereitstellung'){Get-TGFParityProvisionUndoCheck -Entry $entry -Record $undo}elseif($undo){Get-TGFParityAppxUndoCheck -Entry $entry -Record $undo}else{@{Available=$false;Reason='Kein bestätigter eigener Entfernungsbeleg vorhanden.'}}
    $undoToken=if($undo){$undo.Sid+'|'+$undo.Package+'|'+$undo.Registered+'|'+$undo.Identities+'|'+$undo.State+'|'+$undoCheck.Available+'|'+[bool]$undoCheck.AlreadyRegistered+'|'+[bool]$undoCheck.AlreadyRestored+'|'+$Option}else{''}
+   if($undoCheck.InboxHash){$undoToken+='|'+$undoCheck.InboxHash}
    if($Action -eq 'Undo'){
     if(!$undoCheck.Available){throw $undoCheck.Reason}
     if(!$PreviewToken -or $PreviewToken -cne $undoToken){throw 'Rücknahmevorschau ist nicht mehr aktuell.'}
@@ -328,7 +338,8 @@ function Invoke-TGFParityAppx {
      return [pscustomobject]@{Success=$true;Changed=$true;Message='Ursprüngliches Paket unverändert registriert; nur eigener Beleg abgeschlossen. App-Daten und Bereitstellung wurden nicht verändert.'}
     }
     $changed=$true
-    $null=Add-AppxPackage -RegisterByFamilyName -MainPackage $undo.Package -ErrorAction Stop
+    if($undoCheck.InboxHash){Install-TGFInboxBundle $entry $undoCheck.InboxHash}
+    else{$null=Add-AppxPackage -RegisterByFamilyName -MainPackage $undo.Package -ErrorAction Stop}
     $after=@(Get-TGFParityRegistered -Scope 'Aktuelles Konto')
     if(@($after|Where-Object {$_.PackageFullName -ceq $undo.Package}).Count -ne 1 -or ($undo.Version -eq 2 -and $undo.Identities -cne (Get-TGFParityAppxIdentities $entry $after))){throw 'Registrierung der ursprünglichen Version nicht bestätigt; Zustand vor Wiederholung prüfen.'}
     Remove-TGFParityAppxUndo $entry
@@ -343,9 +354,18 @@ function Invoke-TGFParityAppx {
      $snapshot=@(Get-TGFParityRegistered -Scope 'Alle Konten');$evidence=@(Test-TGFParityRegistered -Entry $entry -All $snapshot)
      if($plan.Targets.Count -ne 1 -or $evidence.Count -ne 1 -or ([string]$evidence[0].Version -cne (($plan.Targets[0] -split '_')[1])) -or (Get-TGFParityAppxIdentities $entry $snapshot) -cne $plan.Identities -or !(Test-TGFParityProvisionPayload $evidence[0])){$canApply=$false;$risk+=' Originalpaket auf dem Systemlaufwerk nicht eindeutig bestätigt; Entfernung gesperrt.'}
     }
+    $storeReady=($Option -ceq 'Aktuelles Konto' -and !$plan.Targets.Count -and $entry.store -cmatch '\A[A-Z0-9]{12,16}\z' -and (!$undo -or ($undo.State -ceq 'removed' -and !$undoCheck.Available)))
+    $inbox=if($Option -ceq 'Aktuelles Konto' -and ($canApply -or $storeReady)){Get-TGFInboxBundle $entry}else{$null}
+    $localUncertain=$false
+    if($canApply -and $Option -ceq 'Aktuelles Konto'){
+     # Removing a last registration can also release its payload. A removal receipt alone cannot restore it.
+     $staged=@(Get-TGFParityProvisioned|Where-Object {$_.DisplayName -ceq $entry.id -and $_.PackageName -cin $plan.Targets})
+     $localUncertain=$staged.Count -ne 1 -and !($inbox -and $inbox.Identities -ceq $plan.Identities)
+     if($localUncertain){$risk+=' Lokale Rücknahme nicht gesichert. Windows kann beim Entfernen auch die Paketdateien löschen.'}
+    }
     $implicit=if($Option -ceq 'Bereitstellung' -and $undoCheck.Available){'Bereitstellung|'+$undoToken}else{''}
     $implicitNames=if($implicit){'Wiederbereitstellung kann bestehende Benutzer betreffen; frühere Opt-outs und App-Daten sind nicht gesichert.'}else{''}
-    return [pscustomobject]@{Success=$true;Message=("Vorschau $($entry.name) · $Option · $($plan.Targets.Count) Paket(e). $names.$risk Inventar ist keine Sicherung der App-Daten. Zusätzliche Schritte aus dem Quellprofil werden ausgelassen. Rücknahme: $($undoCheck.Reason) App-Daten sind nicht gesichert.");Changed=$false;CanApply=$canApply;HasBackup=[bool]$undoCheck.Available;PreviewToken=$undoToken;ImplicitToken=$implicit;ImplicitNames=$implicitNames}
+    return [pscustomobject]@{Success=$true;Message=("Vorschau $($entry.name) · $Option · $($plan.Targets.Count) Paket(e). $names.$risk Inventar ist keine Sicherung der App-Daten. Zusätzliche Schritte aus dem Quellprofil werden ausgelassen. Rücknahme: $($undoCheck.Reason) App-Daten sind nicht gesichert.");Changed=$false;CanApply=$canApply;HasBackup=[bool]$undoCheck.Available;PreviewToken=$undoToken;ImplicitToken=$implicit;ImplicitNames=$implicitNames;StoreReady=$storeReady;LocalUncertain=$localUncertain;InboxHash=$inbox.Digest;InboxVersion=$inbox.Version}
    }
    if(!$plan.Targets.Count){return [pscustomobject]@{Success=$true;Message="Keine passende Paketinstallation für $Option vorhanden. Nichts geändert.";Changed=$false}}
    if($undo){throw 'Ein bestehender Rücknahmebeleg muss zuerst geklärt werden.'}

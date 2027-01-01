@@ -1,15 +1,26 @@
-# TGF Tuning Pack 5.0 und WinUtil 26.12.13
+# TGF Tuning Pack 5.0.2 und WinUtil 26.12.13
+
+## Was lässt sich aus einem Export weiterverwenden?
+
+**Windows-Abläufe** liest die bekannten Auswahlschlüssel. Der Test [ActionWorkflow.Tests.ps1](../tests/ActionWorkflow.Tests.ps1) prüft 136 einzeln übernommene Kennungen und die Zuordnung aller 241 Programmschlüssel aus dem gezeigten Stand. 16 Einträge gelangen direkt in den Setup-Plan. Die übrigen 120 werden zu eigenständig prüfbaren TGF-Aktionen. Das umfasst auch Diagnose- und Verwaltungsansichten. Eine importierte Auswahl gibt keinen Befehl frei.
+
+1. Wähle **Windows-Setup → Windows-Abläufe** und öffne das JSON oder eine Vorlage.
+2. Prüfe den Setup-Plan und die verbleibenden Aktionen. TGF zeigt Ziel, Risiko und Optionen pro Schritt an. Erst nach der Vorschau kannst du eine Änderung bestätigen.
+3. Speichere die Reihenfolge mit **Ablauf speichern**. Freigaben und der Durchführungsstatus bleiben außerhalb der Datei. Im **PC-Umzug** exportiert **Gesamten Ablauf speichern** die ursprüngliche Auswahl mit allen bekannten Schritten.
+4. Über **Apps & Warteschlange** verwaltest du 245 Paket-IDs mit WinGet. **Chocolatey-Pakete** bietet für 222 dieser Apps eine zweite Zuordnung. Paketverfügbarkeit, Lizenz, Version und Installationsort können sich je Quelle unterscheiden.
+
+Die Abbildung einer Quellkennung belegt den vorhandenen TGF-Bedienweg. Entscheidend für die tatsächliche Wirkung sind die Schritte und Voraussetzungen in den folgenden Tabellen.
 
 ## Funktionsvergleich
 
 Referenz ist der veröffentlichte [WinUtil-Stand 26.12.13](https://github.com/ChrisTitusTech/winutil/releases/tag/26.12.13). Die Zuordnung bezieht sich auf diesen Katalog. Sie belegt keine pauschale Gleichwertigkeit und keinen Geschwindigkeitsvorteil.
 
-| Aufgabe | TGF Tuning Pack 5.0 | Was du beachten solltest |
+| Aufgabe | TGF Tuning Pack 5.0.2 | Was du beachten solltest |
 | --- | --- | --- |
 | [Windows-ISO](https://winutil.christitus.com/guides/win11creator/) | Editionsauswahl, WIM- oder ESD-Export, Treiber, optionale AppX-Entfernung und Plandatei. | Der Plan ist eine separate Datei. Ergebnis, Startart sowie Treiber- und Paketänderungen sind für das Zielabbild einzeln zu prüfen. |
-| [Einrichtung](https://winutil.christitus.com/guides/automation/) | [Integrierter Offline-Konfigurator](../src/gui/ConfiguratorView.ps1), grafische Vorschau und Kommandozeile mit Freigabe über den Datei-Hash. | Unter 1.741 Kennungen stehen 619 kontrollierte Registry-Aktionen im Editor bereit. Die Zielprüfung kann weitere Einträge ausschließen. Fremde Skripte werden nicht aus Plänen übernommen. WinGet zeigt gegebenenfalls eigene Lizenzbedingungen an. |
+| [Einrichtung](https://winutil.christitus.com/guides/automation/) | [Integrierter Offline-Konfigurator](../src/gui/ConfiguratorView.ps1), grafische Vorschau und Kommandozeile mit Freigabe über den Datei-Hash. | Unter 1.775 Kennungen stehen 653 kontrollierte Registry-Aktionen im Editor bereit. Die Zielprüfung kann weitere Einträge ausschließen. Fremde Skripte werden nicht aus Plänen übernommen. WinGet zeigt gegebenenfalls eigene Lizenzbedingungen an. |
 | [Apps](https://github.com/ChrisTitusTech/winutil/blob/26.12.13/config/applications.json) | 241 Zuordnungen, darunter ChatGPT und WhatsApp über die Quelle msstore. Insgesamt 245 Paket-IDs mit Installations- und Aktualisierungswarteschlange sowie sieben auswählbaren App-Vorlagen. | Der Import prüft die Quelle. Die Installation hängt von WinGet, Store, Paketversion, Region und Lizenz ab. Eine installierte Version wird nicht für jedes Paket ermittelt. |
-| [Windows-Features](https://github.com/ChrisTitusTech/winutil/blob/26.12.13/config/feature.json) und Apps | 16 Komponenten, 30 optionale Apps im aktuellen Konto, Paket- und Abhängigkeitsprüfung, Inventarsicherung und Weg zurück zum Store. | Die Sicherung enthält keine privaten App-Daten. Keine Wiederherstellung aller Benutzerprofile. |
+| [Windows-Features](https://github.com/ChrisTitusTech/winutil/blob/26.12.13/config/feature.json) und Apps | 16 Komponenten, 36 optionale Apps im aktuellen Konto, Paket- und Abhängigkeitsprüfung, Inventarsicherung und Weg zurück zum Store. | Die Sicherung enthält keine privaten App-Daten. Keine Wiederherstellung aller Benutzerprofile. |
 | [Windows Update](https://winutil.christitus.com/guides/updates/) | Drei Vorgaben für die Zurückstellung von Funktionsupdates um 30, 90 oder 365 Tage sowie eine gesonderte Einstellung für Treiberupdates. Gespeicherte Werte, Richtlinien-Registry und mögliche MDM-Quellen werden getrennt dargestellt. | Eine vorhandene Richtlinie blockiert den Schreibzugriff. Die effektive Rangfolge zentraler Vorgaben kann lokal unklar bleiben. |
 | [Reparatur](https://winutil.christitus.com/guides/getting-started/) | Fünf DISM-/SFC-Schritte, zwei Zeitdienst- und zwei WinGet-Aktionen sowie die Windows-Problembehandlung. Bei Fehlern stoppt die Folge. | Ein erfolgreicher Prozessabschluss ist kein umfassender Gesundheitsnachweis. |
 | [Tweaks](https://github.com/ChrisTitusTech/winutil/blob/26.12.13/config/tweaks.json) | Steckbriefe, Zielkonflikte, Sitzungsjournal, Rücknahme und Abweichungsprüfung für statische Registry-Ziele. | Es gibt keine automatische Gleichsetzung aller WinUtil-Befehle mit einem TGF-Tweak. Nicht jeder Katalogeintrag ist ausführbar oder reversibel. |
@@ -31,15 +42,17 @@ Die Ansicht zeigt 65 gesperrte Altkennungen: 58 bieten eine prüfbare Einzelakti
 
 ## Einstieg und verfügbare Bereiche
 
-Die aktuelle Modulliste umfasst **52 registrierte Module**, darunter **51 Hauptkarten** und eine über das Gaming-Center erreichbare Ansicht. Sie enthält eigene Ansichten für Apps, Windows-Features, Dienste, Update-Richtlinien, Reparatur, Installationsmedien und Umzug. Die Anzahl zählt auch Analyse- und Anleitungsansichten. Sie besagt nicht, dass alle Einträge Aktionen ausführen.
+Die aktuelle Modulliste umfasst **64 registrierte Module**, darunter **63 Hauptkarten** und eine über das Gaming-Center erreichbare Ansicht. Sie enthält eigene Ansichten für Apps, Windows-Features, Dienste, Update-Richtlinien, Reparatur, Installationsmedien und Umzug. Die Anzahl zählt auch Analyse- und Anleitungsansichten. Sie besagt nicht, dass alle Einträge Aktionen ausführen.
 
-**Einfach starten** bündelt zwölf geführte Profile. Daneben bleiben 15 weitere TGF-Profile vorhanden. Die Vorschau zeigt die vorgesehenen Einstellungen vor ihrer Bestätigung. **Apps & Warteschlange** bietet sieben App-Vorlagen für Basis, Browser und Büro, Gaming, Kreativarbeit, Streaming und Audio, Entwicklung sowie Werkzeuge. Eine Vorlage verändert zunächst nur die Auswahl. Ohne aktuelles Inventar bleibt der Installationsstatus unbekannt.
+**Einfach starten** bündelt 16 geführte Profile. 26 weitere Profile ergänzen die Auswahl. Die Vorschau zeigt die vorgesehenen Einstellungen vor ihrer Bestätigung. **Apps & Warteschlange** bietet sieben App-Vorlagen für Basis, Browser und Büro, Gaming, Kreativarbeit, Streaming und Audio, Entwicklung sowie Werkzeuge. Eine Vorlage verändert zunächst nur die Auswahl. Ohne aktuelles Inventar bleibt der Installationsstatus unbekannt.
 
 **Dienste vergleichen** zeigt Starttyp und Abhängigkeiten für die gezielte Prüfung. **Speicher & Wiederherstellung** bietet eine Vorschau für temporäre Dateien und das Anlegen eines Wiederherstellungspunkts. Ein Wiederherstellungspunkt ist von den Windows-Einstellungen abhängig und ersetzt keine vollständige Sicherung.
 
 ## WinUtil-Presets im PC-Umzug
 
-**PC-Umzug → WinUtil-Konfiguration prüfen** liest eine exportierte Auswahl. **Preset prüfen** verwendet die [Originalgruppen aus Version 26.12.13](https://github.com/ChrisTitusTech/winutil/blob/26.12.13/config/preset.json). Der Plan wird erst über **TGF-Setupplan speichern** exportiert. Es wird dabei nichts angewendet.
+Die Tabelle beschreibt den **reinen Setup-Plan**. Mit **Gesamten Ablauf speichern** bleiben die einzeln zu prüfenden Windows-Aktionen zusätzlich erhalten.
+
+**PC-Umzug → Auswahl importieren** liest eine exportierte Auswahl. **Preset prüfen** verwendet die [Originalgruppen aus Version 26.12.13](https://github.com/ChrisTitusTech/winutil/blob/26.12.13/config/preset.json). Der Plan wird erst über **TGF-Setupplan speichern** exportiert. Es wird dabei nichts angewendet.
 
 | WinUtil-Preset | Einträge | Vollständig zugeordnet | Teilziele oder optionale Apps |
 | --- | ---: | ---: | --- |
@@ -52,9 +65,9 @@ Die übrigen Schlüssel bleiben mit ihrem Prüfstatus sichtbar. Bei teilweisen R
 
 Die WinUtil-Zuordnung ist ein Abgleich für den genannten Release. Die Prüfung umfasst keine unbekannten WinUtil-Skripte. Die Zielversion, Rechte, Abhängigkeiten und Konflikte bleiben vor einer Anwendung in TGF zu prüfen.
 
-## Einzelaktionen in TGF 5.0
+## Einzelaktionen in TGF 5.0.2
 
-Öffne **Windows-Setup → WinUtil-Aktionen**, suche nach dem Namen oder der Originalkennung und wähle eine Option. Mit **Vorschau prüfen** siehst du die verfügbaren Angaben zum Ziel. Ein weiterer Klick und die Bestätigung sind für den Start erforderlich. Die Freigabe ist an das Windows-Konto, die Auswahl und das Prüfergebnis gebunden. Nach einer Änderung erst erneut prüfen, dann gegebenenfalls **Zurücknehmen** wählen. Hat die Aktion mehrere Varianten, wähle dafür die ursprünglich verwendete Variante.
+Öffne **Windows-Setup → Windows-Aktionen**, suche nach dem Namen oder der Originalkennung und wähle eine Option. Mit **Vorschau prüfen** siehst du die verfügbaren Angaben zum Ziel. Ein weiterer Klick und die Bestätigung sind für den Start erforderlich. Die Freigabe ist an das Windows-Konto, die Auswahl und das Prüfergebnis gebunden. Nach einer Änderung erst erneut prüfen, dann gegebenenfalls **Zurücknehmen** wählen. Hat die Aktion mehrere Varianten, wähle dafür die ursprünglich verwendete Variante.
 
 Aus **PC-Umzug** gelangst du mit **Einzelaktion prüfen** direkt zum passenden Eintrag. Der Bereichsfilter der Einzelaktionen umfasst nur die dort verfügbaren Teile einer Vorlage. Die übrigen Einträge übernimmt der Setup-Plan. Unter Windows muss das bestätigende Konto die gewünschten Benutzereinstellungen besitzen. Bei einem Kontowechsel durch die Rechteabfrage gelten HKCU und die Sicherungen für das erhöhte Konto.
 
@@ -74,7 +87,7 @@ Die 120 Aktionen ergeben 316 auswählbare Varianten einschließlich der Kontoopt
 
 ## Die 20 zuvor abweichenden Funktionen
 
-Im Auswahlfeld unter **Windows-Setup → WinUtil-Aktionen** zeigt **WinUtil-Vergleich (20)** genau diese Einträge. Jeder Eintrag erklärt direkt im Fenster, welche Wirkung er hat. Die Vorschau allein führt keine Aktion aus. Eine Variante mit größerer Reichweite muss ausdrücklich ausgewählt werden.
+Im Auswahlfeld unter **Windows-Setup → Windows-Aktionen** zeigt **Hinweise zur Umsetzung (20)** genau diese Einträge. Jeder Eintrag erklärt direkt im Fenster, welche Wirkung er hat. Die Vorschau allein führt keine Aktion aus. Eine Variante mit größerer Reichweite muss ausdrücklich ausgewählt werden.
 
 | Bereich | So verwendest du die neuen Varianten |
 | --- | --- |
@@ -137,7 +150,29 @@ Die drei NFS-Clientkomponenten können über die Windows-Features eingerichtet w
 - Eine Suche konnte bereits ausgewählte Pakete verbergen. „Nur Auswahl“ und die vollständige, scrollbar dargestellte Auftragsliste machen die Auswahl vor dem Start sichtbar.
 - Windows Terminal akzeptiert Kommentare und abschließende Kommas. Das Umschreiben des gesamten Dokuments könnte Profile oder Formatierung verändern. TGF bearbeitet ausschließlich den ausgewählten globalen Schlüssel, verweigert mehrdeutige Einträge und bewahrt fremde Änderungen an anderen Feldern.
 
-## Ergebnisse aus dem Windows-Labor
+## Windows-Prüfung für 5.0.2
+
+Die [Prüfmatrix mit allen 316 Varianten](Windows-Aktionen-5.0.2.csv) enthält den letzten Befund pro Windows-Ausgabe aus dem Gesamtlauf und gezielten Nachtests. 143 verschiedene Varianten wurden auf mindestens einem System angewendet und mit bestätigtem Ausgangszustand zurückgenommen, 69 davon auf allen drei. Diese Zahlen betreffen die Windows-Aktionen. Der Tweak-Katalog hat eine eigene Zählung.
+
+| Windows | Geändert und zurückgenommen | Bereits gesetzt | Nur Vorschau | Voraussetzungen fehlten | Gesonderte Befunde |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 10 Pro | 106 | 5 | 117 | 84 | 4 |
+| 11 Pro | 138 | 7 | 134 | 28 | 9 |
+| 11 LTSC Eval | 78 | 6 | 100 | 127 | 5 |
+
+Die Matrix verwendet englische Statuswerte. **Restored** bedeutet Änderung und geprüfte Rücknahme, **Already** den schon vorhandenen Zielwert, **Preview** nur die Vorschau und **Unavailable** eine fehlende Voraussetzung oder ein ungeeignetes Ziel. Die Spalte „Rücknahmetyp“ beschreibt die allgemeine Funktion. Über die tatsächlich verfügbare Rücknahme entscheiden der Gerätestand und der Beleg für die einzelne Aktion.
+
+- **UndoStep** kennzeichnet die vier Schritte, die selbst ein PowerShell-Profil wieder entfernen. Windows PowerShell, PowerShell 7 und beide CTT-Varianten wurden einzeln geprüft.
+- **Protected** bedeutet, dass Windows 11 Pro 26100.9711 die Widget-Richtlinie beziehungsweise den CoreAI-Paketstatus abgelehnt hat. Der vorherige Zustand blieb erhalten. Der Starttyp von WSAIFabricSvc ließ sich ändern und wiederherstellen. Der Ablauf **KI einschränken** prüft sechs getrennte Ziele. Er entfernt das geschützte Systempaket nicht.
+- **RestoredInbox** gilt für die Start Experiences App auf Windows 11 Pro. Nach der Entfernung war das ursprüngliche Bundle 2021.398.10.0 nicht mehr im lokalen Inventar. Das von Windows mitgelieferte, signierte Bundle 2021.380.0.0 wurde separat installiert. Dieses Bundle und sein Hauptpaket ließen sich anschließend exakt entfernen und wiederherstellen. Eine Neuinstallation stellt keine persönlichen App-Daten wieder her.
+- **RestoredOffline** gilt für die Hyper-V-Verwaltung unter LTSC. Nach dem Neustart bestätigte DISM an einer separaten Kopie den Ausgangszustand beider ausgewählten Komponenten und aller erfassten Abhängigkeiten. Die abschließende Quittierung im alten Gast blieb offen.
+- **Read** und **Restarted** stehen für eine Abfrage und einen geprüften Dienstneustart.
+
+Die Gesamtläufe begannen unter Windows 10 Pro 19045.3803, Windows 11 Pro 26100.9711 und Windows 11 LTSC Evaluation 26100.1742. Einige Nachtests fanden nach Windows-Updates oder in einer frischen Instanz derselben Edition statt. Die [Testskripte für Aktionen](../tests/WindowsActions.VM.ps1), die [Paketprüfung](../tests/AppxRoundtrip.VM.ps1) und der [DNS-Test](../tests/DnsRoundtrip.VM.ps1) sind für isolierte Testgäste vorgesehen.
+
+Im NFS-Test unter Windows 11 Pro wurden Client und Verwaltung installiert, Konfiguration und Dateimodus 755 gelesen sowie Client und Treiber neu gestartet. Der Dateimodus entsprach schon dem Ziel. Nach dem von Windows angeforderten Neustart war noch eine Komponente aktiv. Beim Fortsetzen der Rücknahme wurden alle drei Komponenten als deaktiviert bestätigt und die Sicherung abgeschlossen.
+
+## Ergebnisse aus früheren Windows-Läufen
 
 Bei der ersten LTSC-Prüfung einer früheren 5.0-Fassung gab es vier fehlgeschlagene Schreibversuche für Widgets und Nachrichten. Die Sperre gilt für alle sechs betroffenen Katalogvarianten einschließlich kombinierter Aktionen. Die Katalogansicht verweist auf die [Windows-Taskleisteneinstellungen](https://support.microsoft.com/en-gb/windows/experience/stay-up-to-date-with-news-and-interests).
 
@@ -146,12 +181,14 @@ Die damalige Wiederholung prüfte die zu diesem Zeitpunkt 362 für Setup-Pläne 
 Im **Nutzungsberater** lassen sich relevante Rollen speichern und vor Anwendung eines Plans prüfen. Der **PC-Umzug** trennt konservativ übertragbare Explorer-Einstellungen von hardware- und systemgebundenen Einträgen. Der **Systemvergleich** macht spätere Änderungen sichtbar. Der **Stabilitätscheck** ordnet Ereignisse und Journal zeitlich zu. Zeitliche Nähe allein belegt keine Ursache.
 
 
+## Prüfstand nach den ergänzenden Tests vom 1. Januar 2027
+
 Die erweiterten Prüfläufe erfassen jeden Katalogeintrag mit seinem Prüfgrund. In den Steckbriefen lassen sich Windows 10 Pro, Windows 11 Pro und Windows 11 Enterprise LTSC Evaluation vergleichen. Die Statuszeile „Nur Vorschau“ belegt keine tatsächliche Änderung. Eine erfolgreiche Rücknahme bezieht sich auf den geprüften Zustand der Werte, Dienste, Aufgaben oder Energieoptionen. Der aktive Energieplan wird zurückgestellt. Ein für die erneute Verwendung angelegtes Schema kann erhalten bleiben.
 
 | Geprüfter Gast | Kennungen mit bestätigter Änderung und Rücknahme | Übrige Kennungen |
 | --- | ---: | ---: |
-| [Windows 10 Pro 19045.3803](../src/config/vm-evidence-10pro.json) | 694 | 1.000 |
-| [Windows 11 Pro 26100.4349](../src/config/vm-evidence-11pro.json) | 719 | 975 |
-| [Windows 11 Enterprise LTSC Evaluation 26100.1742](../src/config/vm-evidence-ltsc.json) | 687 | 1.007 |
+| [Windows 10 Pro 19045.3803](../src/config/vm-evidence-10pro.json) | 829 | 946 |
+| [Windows 11 Pro 26100.4349 und 26100.9711](../src/config/vm-evidence-11pro.json) | 858 | 917 |
+| [Windows 11 Enterprise LTSC Evaluation 26100.1742](../src/config/vm-evidence-ltsc.json) | 867 | 908 |
 
-Insgesamt sind 758 verschiedene Kennungen auf mindestens einem Gast praktisch mit Rücknahme bestätigt. 627 davon auf allen drei. Mehrere Kennungen können dieselbe Einstellung betreffen. Die übrigen Fälle enthalten unter anderem Anleitungen, Vorschauen, bereits gesetzte Werte und fehlende Geräte. Die Zahlen beziehen sich auf den korrigierten Stand nach gezielten Wiederholungen.
+Insgesamt sind 897 verschiedene Kennungen auf mindestens einem Gast mit Rücknahme bestätigt, davon 796 auf allen drei. Diese Tabelle kombiniert die Messungen vom 28. Dezember mit den nachgeprüften Einträgen vom 1. Januar. Bei schon gesetzten Zielwerten bezeichnen „registry-seeded“ und „memory-seeded“ einen eigens vorbereiteten Ausgangszustand mit anschließender Wiederherstellung des Originals. Mehrere Kennungen können dieselbe Einstellung betreffen. Die übrigen Fälle enthalten unter anderem Anleitungen, Vorschauen, bereits gesetzte Werte und fehlende Geräte. Die Zahlen beziehen sich auf den korrigierten Stand nach gezielten Wiederholungen.

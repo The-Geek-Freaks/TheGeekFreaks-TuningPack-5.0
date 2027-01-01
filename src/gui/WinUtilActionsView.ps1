@@ -2,6 +2,10 @@
 function ConvertTo-TGFActionText {
  param([string]$Text)
  if(-not ('TgfLanguage' -as [type]) -or -not [TgfLanguage]::English){return $Text}
+ if($Text.StartsWith('Windows hat den CoreAI-Status abgelehnt.')){
+  $lines=$Text -split '\r?\n',2
+  return [TgfLanguage]::Text($lines[0])+[Environment]::NewLine+$lines[1]
+ }
  if($Text -match '^Aktiver Energieplan: ([a-fA-F0-9-]+)\. (Für den älteren TGF-Plan fehlt der ursprüngliche Prüfwert\. Kein Plan wird gelöscht\. Den zuvor aktiven Plan über Windows-Energieoptionen auswählen und den TGF-Plan dort nach eigener Prüfung verwalten\.)$'){
   return 'Active power plan: '+$Matches[1]+'. '+[TgfLanguage]::Text($Matches[2])
  }
@@ -120,7 +124,7 @@ function Get-TGFWinUtilAiWarning {
  }
 }
 function Show-TGFWinUtilActions {
- param($Owner,[switch]$SelfTest,[string]$ActionKey='',[string]$InitialOption='',[hashtable]$Outcome)
+ param($Owner,[switch]$SelfTest,[string]$ActionKey='',[string]$InitialOption='',[hashtable]$Outcome,[switch]$LockOption)
  $ErrorActionPreference='Stop'
  Add-Type -AssemblyName PresentationFramework,PresentationCore,WindowsBase
  $core=Join-Path (Split-Path -Parent $PSScriptRoot) 'core'
@@ -137,9 +141,13 @@ function Show-TGFWinUtilActions {
  $w.MinHeight=[Math]::Min($w.MinHeight,$area.Height);$w.MinWidth=[Math]::Min($w.MinWidth,$area.Width)
  $w.MaxHeight=$area.Height;$w.MaxWidth=$area.Width
  $u=@{}
- foreach($n in 'Count','Navigation','Search','Group','Choices','Scope','Heading','Info','OptionLabel','Option','ChooseFile','Reinstall','NetworkRecovery','WidgetSettings','Rebuild','Warning','Result','Code','Preview','Apply','Undo','Explorer','Refresh','RestartExplorer','Status','Busy'){
+ foreach($n in 'Count','Navigation','Search','Group','Choices','Scope','Heading','Info','OptionLabel','Option','ChooseFile','Reinstall','StorePanel','StoreInstall','InboxInstall','AcceptStoreSource','NetworkRecovery','WidgetSettings','Rebuild','Warning','Result','Code','Preview','Apply','Undo','Explorer','Refresh','RestartExplorer','Status','Busy'){
   $u[$n]=$w.FindName($n);if(!$u[$n]){throw "Fehlendes Steuerelement $n"}
  }
+ $u.StoreInstall.Content=ConvertTo-TGFActionText 'Im aktuellen Konto neu installieren'
+ $u.AcceptStoreSource.Content.Text=ConvertTo-TGFActionText 'Ich akzeptiere die Quellenbedingungen des Microsoft Store und die Übermittlung meiner Region.'
+ $u.WidgetSettings.Content=ConvertTo-TGFActionText 'Taskleiste öffnen'
+ $u.WidgetSettings.ToolTip=ConvertTo-TGFActionText 'Widgets für das aktuelle Konto ein- oder ausblenden'
  $s=@{Entry=$null;Option='';Worker=$null;Ticket=$null;Pending='';Prompt=$false;InSelection=$false}
  $timer=[Windows.Threading.DispatcherTimer]::new()
  $timer.Interval=[timespan]::FromMilliseconds(160)
@@ -168,10 +176,16 @@ function Show-TGFWinUtilActions {
   $s.Binding=& $appBinding $s.Entry.Group $s.Entry.Key $s.Option
   $u.Navigation.IsHitTestVisible=!$busy
   $u.Search.IsReadOnly=$busy
-  $u.Group.IsEnabled=!$busy
-  $u.Choices.IsEnabled=!$busy
-  $u.Option.IsEnabled=!$busy;$u.ChooseFile.IsEnabled=!$busy
+  $u.Group.IsEnabled=$u.Search.IsEnabled=(!$busy -and !$LockOption)
+  $u.Choices.IsEnabled=(!$busy -and !$LockOption)
+  $u.Option.IsEnabled=(!$busy -and !$LockOption);$u.ChooseFile.IsEnabled=!$busy
   $u.Reinstall.IsEnabled=(!$busy -and $selected)
+  $storeReady=$ready -and $s.Ticket.StoreReady -and $s.Entry.Group -ceq 'Appx' -and $s.Option -ceq 'Aktuelles Konto'
+  $u.StorePanel.Visibility=if($storeReady){'Visible'}else{'Collapsed'}
+  $u.StoreInstall.IsEnabled=$u.AcceptStoreSource.IsEnabled=[bool]$storeReady
+  $u.InboxInstall.IsEnabled=$storeReady -and $s.Ticket.InboxHash -cmatch '\A[0-9A-F]{64}\z'
+  $u.InboxInstall.Visibility=if($u.InboxInstall.IsEnabled){'Visible'}else{'Collapsed'}
+  if($u.InboxInstall.IsEnabled){$u.InboxInstall.Content=(ConvertTo-TGFActionText 'Aus Windows installieren')+' · '+$s.Ticket.InboxVersion}
   $u.WidgetSettings.IsEnabled=(!$busy -and $selected)
   $u.WidgetSettings.Visibility=if($s.Entry.Key -ceq 'WPFTweaksWidget'){'Visible'}else{'Collapsed'}
   $u.NetworkRecovery.IsEnabled=(!$busy -and $selected)
@@ -190,6 +204,7 @@ function Show-TGFWinUtilActions {
   if($aiWarning){$u.Warning.Text=(ConvertTo-TGFActionText $aiWarning)+[Environment]::NewLine+$u.Warning.Text}
  }.GetNewClosure()
  $s.Reset={
+  $u.AcceptStoreSource.IsChecked=$false
   $s.Ticket=$null
   $u.NetworkRecovery.Visibility='Collapsed'
   if(!$s.KeepMode){$u.Rebuild.IsChecked=$false}
@@ -240,7 +255,29 @@ function Show-TGFWinUtilActions {
   $extended=$u.Rebuild.Visibility -eq 'Visible' -and [bool]$u.Rebuild.IsChecked
   $classic=$u.Rebuild.Visibility -eq 'Visible' -and !$extended
   $stamp='';$implicit=''
-  if($action -ne 'Preview'){
+  if($action -cin 'StoreInstall','InboxInstall'){
+   $offline=$action -ceq 'InboxInstall'
+   if(!$u[$action].IsEnabled -or !$s.Ticket.StoreReady -or $item.Group -cne 'Appx' -or
+      $item.StoreId -cnotmatch '\A[A-Z0-9]{12,16}\z' -or $s.Option -cne 'Aktuelles Konto'){return}
+   $stamp=$item.StoreId
+   $implicit=if($offline){$s.Ticket.InboxHash}elseif($u.AcceptStoreSource.IsChecked){'source'}else{''}
+   $lines=@(
+    (ConvertTo-TGFActionText $item.Title)+' · '+$stamp
+    if($offline){
+     (ConvertTo-TGFActionText 'Signiertes Paket aus Windows installieren? Diese Version kann älter sein. Persönliche App-Daten werden nicht wiederhergestellt.')
+     'Windows · '+$s.Ticket.InboxVersion
+    }else{
+     (ConvertTo-TGFActionText 'Aktuelle Store-Version über WinGet installieren? Die ursprüngliche Fassung und persönliche App-Daten werden nicht wiederhergestellt.')
+     $(if($implicit){ConvertTo-TGFActionText 'Mit Zustimmung zu den Quellenbedingungen und Übermittlung der Region.'}else{ConvertTo-TGFActionText 'Neue Bedingungen werden nicht automatisch bestätigt.'})
+    }
+   )
+   $s.Prompt=$true
+   try{
+    & $s.Buttons
+    $answer=[Windows.MessageBox]::Show($w,($lines -join ([Environment]::NewLine+[Environment]::NewLine)),$(if($offline){'TGF · Windows'}else{'TGF · Microsoft Store'}),'YesNo','Question','No')
+   }finally{$s.Prompt=$false;$u.AcceptStoreSource.IsChecked=$false;& $s.Buttons}
+   if($answer -ne 'Yes' -or $s.Entry.Key -cne $item.Key -or !$s.Ticket.StoreReady){return}
+  }elseif($action -ne 'Preview'){
    if(!$u[$action].IsEnabled -or !$s.Ticket){return}
    $stamp=$s.Ticket.Stamp
    $what=switch($action){'Apply'{'Ausführen'}'Undo'{'Gesicherten Zustand wiederherstellen'}'Refresh'{'Windows über Änderungen informieren'}'RestartExplorer'{'Explorer neu starten und alle Explorer-Fenster dieser Sitzung schließen'}}
@@ -302,6 +339,16 @@ function Show-TGFWinUtilActions {
      $ErrorActionPreference='Stop'
      . (Join-Path $base 'TweakEngine.ps1') -ReadOnly:($mode -eq 'Preview') 6>$null 3>$null
      . (Join-Path $base 'WinUtilActions.ps1')
+     if($mode -cin 'StoreInstall','InboxInstall'){
+      . (Join-Path $base 'ParityAppx.ps1')
+      . (Join-Path $base 'ParitySoftware.ps1')
+      . (Join-Path $base 'StoreReinstall.ps1')
+      if($mode -ceq 'InboxInstall'){
+       if($approval -cnotmatch '\A[0-9A-F]{64}\z'){throw 'Ungültige Paketprüfung.'}
+       return Install-TGFParityStoreApp -Key $id -ExpectedId $token -Confirmed -InboxHash $approval
+      }
+      return Install-TGFParityStoreApp -Key $id -ExpectedId $token -Confirmed -AcceptSourceTerms:($approval -ceq 'source')
+     }
      Invoke-TGFWinUtilAction -Key $id -Action $mode -Option $choice -Stamp $token -ImplicitApproval $approval -RebuildAdapters:$rebuild -Confirmed:($mode -ne 'Preview')
     }
     if(!$appx){return & $invokeAction $base $id $mode $choice $token $approval $rebuild}
@@ -344,7 +391,7 @@ function Show-TGFWinUtilActions {
    if($r.RecoveryText){$u.Result.Text+=[Environment]::NewLine+[Environment]::NewLine+(ConvertTo-TGFActionText $r.RecoveryText)}
    $u.Result.ScrollToHome()
    if($s.Pending -eq 'Preview'){$s.Ticket=$r}
-   if($null -ne $Outcome -and $s.Entry.Key -ceq $ActionKey){
+   if($null -ne $Outcome -and $s.Entry.Key -ceq $ActionKey -and $s.Pending -cnotin 'StoreInstall','InboxInstall'){
     $Outcome.Action=$s.Pending
     $Outcome.Success=[bool]$r.Success
     $Outcome.Detail=[string]$r.Message
@@ -404,7 +451,7 @@ function Show-TGFWinUtilActions {
    $u.Option.ItemsSource=@($u.Option.ItemsSource[0],$row);$u.Option.SelectedIndex=1
   }
  }.GetNewClosure())
- foreach($n in 'Preview','Apply','Undo','Refresh','RestartExplorer'){
+ foreach($n in 'Preview','Apply','Undo','Refresh','RestartExplorer','StoreInstall','InboxInstall'){
   $u[$n].Tag=$n;$u[$n].Add_Click({param($sender,$eventArgs) & $s.Run $sender.Tag}.GetNewClosure())
  }
  $w.Add_Closing({param($sender,$eventArgs)if($s.Worker){$eventArgs.Cancel=$true;$u.Status.Text=ConvertTo-TGFActionText 'Bitte den laufenden Vorgang zuerst abschließen lassen.'}}.GetNewClosure())

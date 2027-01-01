@@ -90,7 +90,17 @@ function Invoke-TGFCoreAiControl {
     if($receipt -or $state.Disabled){throw 'Bereits deaktiviert oder eigener Beleg vorhanden; nichts geändert.'}
     Save-TGFCoreAiReceipt $state;$receipt=Get-TGFCoreAiReceipt
     $fresh=Get-TGFCoreAiState;if($fresh.FullName -cne $state.FullName -or $fresh.Disabled){throw 'Paket oder Status vor dem Schreiben geändert; Beleg bleibt erhalten.'}
-    $r.Changed=$true;Set-TGFCoreAiDisabled -FullName $state.FullName -Disabled $true
+    $r.Changed=$true
+    try{Set-TGFCoreAiDisabled -FullName $state.FullName -Disabled $true}
+    catch{
+     $failure=$_.Exception.GetBaseException()
+     $actual=Get-TGFCoreAiState
+     if($actual.FullName -cne $state.FullName -or $actual.Disabled){throw}
+     $r.HasBackup=$true
+     $r|Add-Member -NotePropertyName OriginConfirmed -NotePropertyValue $true
+     $r.Message='Windows hat den CoreAI-Status abgelehnt. Das Paket ist unverändert. Prüfe den Beleg mit „Zurücknehmen“. Unter „Windows-Abläufe“ kannst du mit „KI einschränken“ sechs Funktionen getrennt steuern.'+[Environment]::NewLine+('0x{0:X8} · ' -f $failure.HResult)+$failure.Message
+     return
+    }
     $after=Get-TGFCoreAiState;if($after.FullName -cne $state.FullName -or !$after.Disabled){throw 'Windows hat Deaktivierung nicht bestätigt; Beleg bleibt erhalten.'}
     $r.Success=$true;$r.HasBackup=$true;$r.Message='CoreAI-Disabled-Status wurde zurückgelesen. Auswirkungen auf einzelne Funktionen sind nicht geprüft.'
    }else{

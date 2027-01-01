@@ -44,6 +44,20 @@ foreach($bad in @($raw.Replace($choice.Options[1],'untrusted.exe'),$raw.Replace(
  $denied=$false;try{$null=ConvertFrom-TGFActionWorkflow $bad $actions $catalog}catch{$denied=$true}
  if(!$denied){throw ('Invalid data accepted '+$bad)}
 }
+foreach($preset in 'LocalAI','FileWork','QuietDesktop'){
+ $doc=New-TGFLocalWorkflow $preset
+ $round=ConvertFrom-TGFActionWorkflow (ConvertTo-TGFActionWorkflow $doc $actions) $actions
+ if($round.actions.Count -ne $doc.actions.Count -or ($round.actions.option -join ',') -cne ($doc.actions.option -join ',')){throw "Lost preset steps $preset"}
+ if($preset -ceq 'LocalAI'){
+  if($round.actions.Count -ne 6 -or @($round.actions.option|Sort-Object -Unique).Count -ne 6){throw 'Missing individual AI controls'}
+  foreach($badOption in 'notepad','coreai-off','copilot-allusers',''){
+   $round.actions[1].option=$badOption
+   $rejected=$false
+   try{$null=ConvertTo-TGFActionWorkflow $round $actions}catch{$rejected=$true}
+   if(!$rejected){throw 'Unrelated or duplicate AI controls accepted'}
+  }
+ }
+}
 . (Join-Path $root 'gui\ActionWorkflowView.ps1')
 if(!(Show-TGFActionWorkflow -SelfTest).Success){throw 'WPF failed'}
 'PASS 136 single imports, native profiles, options, rejects and offline WPF'

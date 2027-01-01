@@ -1,10 +1,10 @@
-# TGF 5.0 · Paket- und Energieprofiltests
+# TGF 5.0.2 · Paket- und Energieprofiltests
 
 Die beiden manuellen Workflows verwenden kurzlebige GitHub-VMs. Die Tests verändern Programme und Energieeinstellungen der Testmaschine. Sie sind nicht zum Start auf dem eigenen Desktop gedacht.
 
 ## Paketverwaltung
 
-Unter **Actions → TGF 5.0 native package lifecycles** die Plattform wählen. Das Feld **only** nimmt bei Bedarf einzelne Katalog-IDs wie `tree,tmux` auf. Ohne Einschränkung prüft der Lauf alle 32 Einträge. Die JSON-Dateien der Jobs nennen für jedes Paket die gelesenen Versionen und das Ergebnis. Ein fehlgeschlagener Eintrag lässt den Job fehlschlagen, die übrigen Fälle laufen weiter.
+Unter **Actions → TGF 5.0.2 native package lifecycles** die Plattform wählen. Das Feld **only** nimmt bei Bedarf einzelne Katalog-IDs wie `tree,tmux` auf. Ohne Einschränkung prüft der Lauf alle 32 Einträge. Die JSON-Dateien der Jobs nennen für jedes Paket die gelesenen Versionen und das Ergebnis. Ein fehlgeschlagener Eintrag lässt den Job fehlschlagen, die übrigen Fälle laufen weiter.
 
 - **Ubuntu** · Jede Katalog-ID erhält im jeweiligen VM-Gast ein frisches Container-Dateisystem. Der Test installiert das Paket mit der echten TGF-Paketverwaltung, stellt die verfügbaren signierten APT-Quellen auf neuere Versionen um und ruft die TGF-Aktualisierung auf. `dpkg --compare-versions` muss die neue Version als größer erkennen. Nach der Entfernung darf kein installierter Paketstatus bleiben. Das Feld **base** wählt mit **auto** für ImageMagick und Neovim zwei Stände von Ubuntu 26.04, um einen Konflikt mit Bibliotheken beim Distributionswechsel zu vermeiden.
 - **macOS** · Die Testumgebung prüft das Manifest und die SHA-256-Prüfsumme älterer Homebrew-Binärdateien. Für SL 5.01 verwendet sie den historischen Quellcode mit der [damaligen Prüfsumme](https://github.com/Homebrew/homebrew-core/blob/17492816cc/Formula/sl.rb). TGF muss auf eine höhere Formelversion oder Paketrevision aktualisieren, das Paket entfernen und anschließend eine frische Installation und Entfernung verifizieren. Ein neu gebautes Archiv derselben Version genügt nicht.
@@ -13,12 +13,18 @@ Unter **Actions → TGF 5.0 native package lifecycles** die Plattform wählen. D
 
 ## Energie und Einstellungen
 
-**TGF 5.0 Linux and macOS** prüft unter Linux den aktiven Dienst über D-Bus und `powerprofilesctl`. Der Test verifiziert die Vorschau bei bereits aktivem Profil, wechselt von Energiesparen zu Ausgewogen, nimmt die Änderung zurück und stellt das vor dem Test aktive Profil wieder her. Ein virtueller Platzhaltertreiber erlaubt keine Aussage über Stromverbrauch, Lüfter oder CPU-Takt echter Geräte.
+**TGF 5.0.2 Linux and macOS** prüft unter Linux den aktiven Dienst über D-Bus und `powerprofilesctl`. Der Test verifiziert die Vorschau bei bereits aktivem Profil, wechselt von Energiesparen zu Ausgewogen, nimmt die Änderung zurück und stellt das vor dem Test aktive Profil wieder her. Ein virtueller Platzhaltertreiber erlaubt keine Aussage über Stromverbrauch, Lüfter oder CPU-Takt echter Geräte.
 
 Bei Desktop-Einstellungen liest der Test die Werte nach Anwendung und Rücknahme aus. Das prüft gespeicherte Einstellungen. Sichtbare Effekte können vom Programm, der Systemversion und einer erneuten Anmeldung abhängen.
 
 
-## Geprüfte Versionswechsel
+## Versionswechsel für 5.0.2
+
+In der [Tabelle mit 128 Pakettests](versions-5.0.2.csv) stehen je Betriebssystem, Architektur und Paket die Ausgangsversion und die nach der Aktualisierung gelesene Version. Der Link in jeder Zeile führt zum zugehörigen GitHub-Job. 32 Pakete wurden auf allen vier Plattformen installiert, auf eine andere Version gebracht und wieder entfernt. Bei den Intel-Macs stammen alle 32 Zielversionen aus dem oben genannten archivierten Homebrew-Katalog. Die Versionspaare sind reproduzierbare Testfälle, keine Empfehlung für die derzeit aktuellste Software.
+
+[All 128 installation, upgrade and removal tests](versions-5.0.2.csv) include a direct link to the corresponding GitHub Actions job. Intel macOS uses the pinned Homebrew catalog described above.
+
+## Frühere Versionswechsel mit 5.0
 
 Die [Tabelle der VM-Ergebnisse](versions-5.0.csv) zeigt je Paket und Architektur einen erfolgreichen Durchlauf mit den ausgelesenen Versionen. Die Nachweise stammen aus mehreren Läufen. Manche Jobs enthalten auch Fehlversuche anderer Pakete. Ein abgebrochener Versuch oder dieselbe Version vor und nach dem Aufruf zählt nicht als Update. Eine neue Paketrevision desselben Quellstands zählt als Paketupdate.
 

@@ -2,12 +2,12 @@
 /**
  * Plugin Name: TGF Tuning Pack 5 Release
  * Description: Ergänzt die Tuning-Pack-Seite um die aktuellen Release-Links. Deaktivieren entfernt alle Ergänzungen.
- * Version: 1.3.0
+ * Version: 1.4.0
  * Requires PHP: 8.4
  */
 if (!defined('ABSPATH')) { exit; }
 
-const TGF5_RELEASE_VERSION = '5.0.1';
+const TGF5_RELEASE_VERSION = '5.0.2';
 
 // The theme gives every upcoming project a fixed “Kommt bald” badge.
 // Replace only the named placeholder and leave other projects untouched.
@@ -50,7 +50,7 @@ function tgf5_release_render(): void {
     $base = 'https://github.com/The-Geek-Freaks/TheGeekFreaks-TuningPack-5.0/releases/';
     $groups = [
         ['Windows 10 & 11', 'x64', 'Die EXE startet direkt. Beim ZIP zuerst alles entpacken und TGF5.exe öffnen.', ['EXE · x64'=>'.exe', 'ZIP · x64'=>'.zip']],
-        ['Linux', 'tar.gz', 'Entpacke beide Dateien zusammen. Starte ./tgf5 ohne sudo. Das Fenster braucht GTK 3 und WebKitGTK 4.1.', ['x64'=>'-Linux-amd64.tar.gz', 'ARM64'=>'-Linux-arm64.tar.gz']],
+        ['Linux', 'tar.gz', 'Entpacke das ganze Archiv. Starte ./tgf5 ohne sudo. Das Fenster braucht GTK 3 und WebKitGTK 4.1.', ['x64'=>'-Linux-amd64.tar.gz', 'ARM64'=>'-Linux-arm64.tar.gz']],
         ['macOS', 'ZIP', 'Archiv entpacken und die App öffnen. Den Chip findest du unter „Über diesen Mac“.', ['Apple Silicon'=>'-macOS-arm64.zip', 'Intel'=>'-macOS-amd64.zip']],
     ];
     ?>
@@ -79,7 +79,7 @@ function tgf5_release_render(): void {
                 </section>
             <?php endforeach; ?>
             </div>
-            <p class="tgf5-release__note"><strong>Vor dem Start</strong> · Die Windows-Ausgabe ist noch nicht digital signiert. Die Mac-App ist nicht von Apple notarisiert. Prüfe Quelle und SHA-256. Sichere wichtige Daten vor Änderungen.</p>
+            <p class="tgf5-release__note"><strong>Von 5.0 oder 5.0.1 umsteigen?</strong> Lade das Pack einmal herunter. Ab 5.0.2 findest du neue Versionen unter „Updates“ direkt in der App. Der Updater prüft die signierten Release-Daten und den SHA-256-Wert. Die Windows-EXE hat noch keine Authenticode-Signatur, die Mac-App keine Apple-Notarisierung.</p>
         </section>
     </div>
     <?php

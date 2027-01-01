@@ -1,6 +1,13 @@
-# Windows-Fundstücke für TGF Tuning Pack 5.0
+# Windows-Fundstücke für TGF Tuning Pack 5.0.2
 
 Recherche vom 28. Dezember 2026. Diese Notizen erklären, welche Vorschläge im Programm gelandet sind und wie sich ihre Grenzen prüfen lassen. Den beobachteten Nutzen einer Einstellung und die technische Möglichkeit, sie zu ändern, bewertet das Pack getrennt.
+
+## Nachprüfung vom 1. Januar 2027
+
+- **Speicherkomprimierung** · Der [Praxistest von TweakTown](https://www.tweaktown.com/guides/11644/i-turned-off-memory-compression-on-my-pc-and-the-numbers-told-a-different-story/index.html) und die [Diskussion bei ElevenForum](https://www.elevenforum.com/t/enable-or-disable-memory-compression-in-windows-10-and-windows-11.3555/) zeigen, warum Messungen und der individuelle Ausgangszustand zählen. TGF nutzt die dokumentierten [MMAgent-Schalter](https://learn.microsoft.com/en-us/powershell/module/mmagent/enable-mmagent) und prüft das [Ergebnis](https://learn.microsoft.com/en-us/powershell/module/mmagent/get-mmagent). In der Windows-10-VM war die erste Rückmeldung teilweise veraltet.
+- **Widgets** · Microsoft beschreibt [AllowNewsAndInterests](https://learn.microsoft.com/windows/client-management/mdm/policy-csp-newsandinterests) als Geräterichtlinie. Ein [Praxisbericht zu Zugriffsfehlern](https://github.com/meetrevision/playbook/issues/243) passt zu unserem Test auf Windows 11 Pro 26100.9711. TGF prüft, ob der Ausgangszustand erhalten blieb. Die Zugriffsrechte des Registry-Schlüssels bleiben unangetastet.
+- **App-Wiederherstellung** · Windows kann [nicht mehr referenzierte Pakete entfernen](https://learn.microsoft.com/en-gb/windows/msix/package/package-lifetime). Die App-Auswahl unterscheidet deshalb die Registrierung der exakten Version von einer Neuinstallation. Ein [vertrauenswürdiger Signaturtyp](https://learn.microsoft.com/en-us/uwp/api/windows.applicationmodel.packagesignaturekind) ersetzt die Prüfung von Paketkennung und Herausgeber nicht.
+- **UEFI und Grafikkarte** · [GetFirmwareType](https://learn.microsoft.com/en-us/windows/win32/api/winbase/nf-winbase-getfirmwaretype) liefert den aktuellen Bootmodus. Bei [Resizable BAR](https://learn.microsoft.com/en-us/windows-hardware/drivers/display/resizable-bar-support) reicht der Name der Grafikkarte als Nachweis nicht aus.
 
 ## Wo anfangen?
 

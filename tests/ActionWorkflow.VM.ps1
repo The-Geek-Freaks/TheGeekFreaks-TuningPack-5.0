@@ -53,7 +53,35 @@ $global:TgfWorkflowClock.Add_Tick({
     $step=$w.FindName('Steps').SelectedItem.Row
     if($step.Option -cne 'Aus' -or $step.State -ne 'Preview'){throw ('Review state missing '+$w.FindName('Feedback').Text)}
     Click-TestButton $w 'Remove'
-    $w.FindName('Preset').SelectedIndex=1;Click-TestButton $w 'Use'
+    $w.FindName('Preset').SelectedItem=@($w.FindName('Preset').Items|Where-Object Tag -ceq 'LocalAI')[0]
+    Click-TestButton $w 'Use'
+    if($w.FindName('Steps').Items.Count -ne 6){throw 'Six independent AI settings missing'}
+    Click-TestButton $w 'MoveDown'
+    if($w.FindName('Steps').SelectedIndex -ne 1 -or $w.FindName('Steps').SelectedItem.Row.Option -cne 'notepad'){throw 'Moved the wrong AI option'}
+    $global:TgfWorkflowTest.phase='ai'
+    $global:TgfAiDialog=[Windows.Threading.DispatcherTimer]::new()
+    $global:TgfAiDialog.Interval=[TimeSpan]::FromMilliseconds(300)
+    $global:TgfAiDialog.Add_Tick({
+        $dialog=@($global:TgfWorkflowApp.Windows|Where-Object {$_.FindName('Choices')})[0]
+        if(!$dialog){return}
+        try{
+            if($dialog.FindName('Option').SelectedItem.Id -cne 'notepad' -or $dialog.FindName('Option').IsEnabled -or
+                $dialog.FindName('Choices').IsEnabled -or $dialog.FindName('Apply').IsEnabled){
+                throw 'Unreviewed AI action or wrong selected target'
+            }
+            $global:TgfWorkflowTest.phase='confirmedAI'
+        }catch{$global:TgfWorkflowTest.error=$_.Exception.Message}
+        finally{$global:TgfAiDialog.Stop();$dialog.Close()}
+    })
+    $global:TgfAiDialog.Start()
+    try{Click-TestButton $w 'Review'}finally{$global:TgfAiDialog.Stop()}
+    if($global:TgfWorkflowTest.phase -ne 'confirmedAI'){throw ('Missing AI option '+$global:TgfWorkflowTest.error)}
+    for($i=0;$i -lt 6;$i++){
+        Click-TestButton $w 'Remove'
+        if($w.FindName('Steps').Items.Count -ne (5-$i)){throw 'Unrelated steps removed'}
+    }
+    $w.FindName('Preset').SelectedItem=@($w.FindName('Preset').Items|Where-Object Content -ceq 'Minimal')[0]
+    Click-TestButton $w 'Use'
     if($w.FindName('Steps').Items.Count -ne 4){throw ('Preset steps missing '+$w.FindName('Feedback').Text)}
     $global:TgfWorkflowTest.phase='ok';$global:TgfWorkflowClock.Stop();$w.Close()
    }
@@ -64,4 +92,4 @@ $global:TgfWorkflowClock.Start()
 # Mirror AppShell.InvokeModule's single tool runspace and root dot-sourcing.
 try{. (Join-Path $root 'src\gui\OpenModule.ps1') -Tool ActionWorkflow}finally{$global:TgfWorkflowClock.Stop();$global:TgfWorkflowApp.Shutdown()}
 if($global:TgfWorkflowTest.error -or $global:TgfWorkflowTest.phase -ne 'ok'){throw ('UI test failed: '+$global:TgfWorkflowTest.error)}
-"PASS $Language real workflow dialog, selection, nested review, preview only, option transfer, preset"
+"PASS $Language real workflow dialog, selection, nested review, preview only, option transfer, preset and six independent AI steps"

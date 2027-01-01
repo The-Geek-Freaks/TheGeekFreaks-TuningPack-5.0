@@ -154,9 +154,12 @@ function Invoke-TGFWinUtilAction {
   }else{$preview=Invoke-TGFParityHandler $entry.Group $Key Preview $Option}
   $current=Get-TGFParityStamp $entry $Option $preview
   $recovery=Get-TGFWinUtilRecoveryInfo $entry $Option
+  if($preview.LocalUncertain){
+   $recovery=[pscustomobject]@{Kind='Manual';Text='Lokale Rücknahme nicht gesichert. Windows kann beim Entfernen auch die Paketdateien löschen.'}
+  }
   $applyAllowed=$preview.Success -and $preview.CanApply -ne $false -and ($Key -ne 'WPFTweaksDeleteTempFiles' -or !!$preview.PreviewToken)
   if($Action -eq 'Preview'){
-    return [pscustomobject]@{Success=$preview.Success;Message=$preview.Message;Changed=$false;Stamp=$current;Key=$Key;Option=$Option;CanApply=$applyAllowed;HasBackup=$preview.HasBackup;RecoveryKind=$recovery.Kind;RecoveryText=$recovery.Text;ImplicitToken=$preview.ImplicitToken;ImplicitNames=$preview.ImplicitNames;RebuildAdapters=[bool]$RebuildAdapters;Reconnected=[bool]$preview.Reconnected;RestartPending=[bool]$preview.RestartPending}
+    return [pscustomobject]@{Success=$preview.Success;Message=$preview.Message;Changed=$false;Stamp=$current;Key=$Key;Option=$Option;CanApply=$applyAllowed;HasBackup=$preview.HasBackup;RecoveryKind=$recovery.Kind;RecoveryText=$recovery.Text;StoreReady=[bool]$preview.StoreReady;InboxHash=$preview.InboxHash;InboxVersion=$preview.InboxVersion;ImplicitToken=$preview.ImplicitToken;ImplicitNames=$preview.ImplicitNames;RebuildAdapters=[bool]$RebuildAdapters;Reconnected=[bool]$preview.Reconnected;RestartPending=[bool]$preview.RestartPending}
   }
   if($current -cne $Stamp){throw 'Die Vorschau passt nicht mehr zur Auswahl oder zum System. Bitte erneut prüfen.'}
   if($Action -eq 'Apply' -and !$applyAllowed){throw $preview.Message}

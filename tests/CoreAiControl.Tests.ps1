@@ -17,7 +17,7 @@ if($a.Success -or $script:writes){throw 'Confirmation bypass'}
 $script:foreign=$true;$a=Invoke-TGFCoreAiControl Apply -Confirmed
 if($a.Success -or $script:writes -or $script:receipt){throw 'Foreign status bypass'}
 $script:foreign=$false;$script:denied=$true;$a=Invoke-TGFCoreAiControl Apply -Confirmed
-if($a.Success -or !$a.Changed -or !$script:receipt -or $a.Message -notmatch 'denied'){throw 'OS rejection hidden or receipt lost'}
+if($a.Success -or !$a.Changed -or !$a.HasBackup -or !$a.OriginConfirmed -or !$script:receipt -or $a.Message -notmatch 'denied'){throw 'OS rejection hidden or receipt lost'}
 $script:denied=$false;$u=Invoke-TGFCoreAiControl Undo -Confirmed
 if(!$u.Success -or $script:receipt -or $script:disabled){throw 'Recovery after rejected apply failed'}
 $a=Invoke-TGFCoreAiControl Apply -Confirmed

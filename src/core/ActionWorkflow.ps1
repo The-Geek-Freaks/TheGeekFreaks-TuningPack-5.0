@@ -1,6 +1,31 @@
 ﻿#Requires -Version 5.1
 # A workflow contains local keys and choices only. Never accept a command,
 # executable path, URL, preview token or completion state from a saved workflow.
+# TGF selections contain no code, approvals or completed steps.
+function New-TGFLocalWorkflow {
+ [CmdletBinding()]param([ValidateSet('LocalAI','FileWork','QuietDesktop')][string]$Preset,[switch]$English)
+ $list=switch($Preset){
+  'LocalAI' {
+   $name=if($English){'Limit AI features'}else{'KI einschränken'}
+   foreach($choice in 'notepad','paint-cocreator','paint-fill','paint-image','edge-local-ai','fabric'){
+    [pscustomobject]@{key='WPFTweaksWindowsAI';option=$choice}
+   }
+  }
+  'FileWork' {
+   $name=if($English){'Files and windows'}else{'Dateien und Fenster'}
+   foreach($key in 'WPFToggleShowExt','WPFToggleHiddenFiles','WPFToggleWindowSnapping'){
+    [pscustomobject]@{key=$key;option='Ein'}
+   }
+  }
+  'QuietDesktop' {
+   $name=if($English){'Quiet desktop'}else{'Ruhiger Desktop'}
+   foreach($key in 'WPFToggleTaskbarSearch','WPFToggleTaskView','WPFToggleStartMenuRecommendations','WPFToggleBingSearch'){
+    [pscustomobject]@{key=$key;option='Aus'}
+   }
+  }
+ }
+ [pscustomobject][ordered]@{format='tgf-windows-workflow-v1';name=$name;setup=$null;actions=@($list)}
+}
 function ConvertFrom-TGFActionWorkflow {
  [CmdletBinding()]param([Parameter(Mandatory)][string]$Text,[array]$Actions,[array]$Catalog)
  if($Text.Length -gt 1MB -or [string]::IsNullOrWhiteSpace($Text)){throw 'Invalid workflow length.'}
@@ -14,7 +39,7 @@ function ConvertFrom-TGFActionWorkflow {
  if($d -is [pscustomobject] -and $d.format -ceq 'tgf-windows-workflow-v1'){
   if(@($d.PSObject.Properties).Count -ne 4 -or @($d.PSObject.Properties.Name|Where-Object {$_ -cnotin 'format','name','setup','actions'}).Count -or
       $d.name -isnot [string] -or $d.name.Length -gt 120 -or [string]::IsNullOrWhiteSpace($d.name) -or $d.name -match '[\p{Cc}\p{Cf}]' -or
-      $d.actions -isnot [array] -or $d.actions.Count -gt $options.Count){throw 'Invalid TGF workflow.'}
+      $d.actions -isnot [array] -or $d.actions.Count -gt ($options.Count+5)){throw 'Invalid TGF workflow.'}
   $name=$d.name
   if($null -ne $d.setup){$setup=ConvertFrom-TGFSetupDocument ($d.setup|ConvertTo-Json -Depth 6 -Compress)}
   foreach($step in $d.actions){
@@ -44,10 +69,16 @@ function ConvertFrom-TGFActionWorkflow {
  }
  if(!$items.Count -and !$setup){throw 'Empty workflow.'}
  $seen=@{}
+ $ai=@($items|Where-Object key -ceq 'WPFTweaksWindowsAI')
  foreach($step in $items){
-  if(!$options.ContainsKey($step.key) -or $step.key -cne $options[$step.key].Key -or $seen.ContainsKey($step.key) -or
+  $scope=$step.key
+  if($scope -ceq 'WPFTweaksWindowsAI' -and $ai.Count -gt 1){
+   if($step.option -cnotin 'notepad','paint-cocreator','paint-fill','paint-image','edge-local-ai','fabric'){throw 'Only independent AI controls can share an action.'}
+   $scope+='/'+$step.option
+  }
+  if(!$options.ContainsKey($step.key) -or $step.key -cne $options[$step.key].Key -or $seen.ContainsKey($scope) -or
     ($step.option -and $step.option -cnotin @($options[$step.key].Options))){throw 'Unknown, duplicate or invalid action.'}
-  $seen[$step.key]=$true
+  $seen[$scope]=$true
  }
  return [pscustomobject][ordered]@{format='tgf-windows-workflow-v1';name=$name;setup=$setup;actions=@($items.ToArray())}
 }
