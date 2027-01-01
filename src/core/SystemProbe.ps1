@@ -373,6 +373,10 @@ function Get-SmartTweakProfile {
         $reasonsDE += 'Anti-Cheat erkannt. Kompatibilitätsprüfung beachten; sie garantiert keine Freigabe durch den Spielehersteller.'
         $reasons += 'Anti-cheat detected. Review compatibility; this does not guarantee approval by the game vendor.'
     }
+    if ($Probe.CPU.Name) { $reasonsDE += ('CPU: {0}. Keine automatische Takt- oder Treiberänderung.' -f $Probe.CPU.Name); $reasons += ('CPU: {0}. No automatic clock or driver changes.' -f $Probe.CPU.Name) }
+    if ($Probe.GPU.Name) { $reasonsDE += ('GPU: {0}. Grafikeinstellungen einzeln prüfen.' -f $Probe.GPU.Name); $reasons += ('GPU: {0}. Review graphics settings individually.' -f $Probe.GPU.Name) }
+    if ($Probe.RAM.TotalGB) { $reasonsDE += ('Arbeitsspeicher: {0} GB. Keine automatische Änderung an Auslagerungsdatei oder Speichertakt.' -f $Probe.RAM.TotalGB); $reasons += ('Memory: {0} GB. No automatic paging file or memory clock changes.' -f $Probe.RAM.TotalGB) }
+    if ($Probe.Storage.SystemDiskType) { $reasonsDE += ('Systemlaufwerk: {0}. Keine automatische Laufwerksoptimierung.' -f $Probe.Storage.SystemDiskType); $reasons += ('System drive: {0}. No automatic drive optimization.' -f $Probe.Storage.SystemDiskType) }
     if ($Probe.CPU.Vendor -or $Probe.GPU.Vendor -or $Probe.Storage.SystemDiskType -or $Probe.RAM.TotalGB) {
         $reasonsDE += 'Hardwaredaten erkannt; sie lösen keine automatischen Treiber-, Takt-, Speicher- oder Dienständerungen aus.'
         $reasons += 'Hardware information detected; it does not trigger automatic driver, clock, memory or service changes.'
@@ -395,8 +399,8 @@ function Get-SmartTweakProfile {
         }
     })
     if ($networkAdvice.Count) {
-        $reasonsDE += 'Schnelle Verbindung erkannt. Netzwerk und Adapter separat prüfen.'
-        $reasons += 'Fast network link detected: review Network & Adapter separately; no network tuning is applied.'
+        $reasonsDE += 'Schnelle Verbindung erkannt. Adapteränderungen erfordern eine eigene Freigabe.'
+        $reasons += 'Fast network link detected. Adapter changes require separate approval.'
     }
     return @{
         ProfileType = $data.id; Categories = @(); Tweaks = @($data.tweaks | Select-Object -Unique)
@@ -406,11 +410,12 @@ function Get-SmartTweakProfile {
 
 function Invoke-TGFSmartOptimization {
     [CmdletBinding()]
-    param([switch]$DryRun, [scriptblock]$ProgressCallback, [string[]]$ApprovedIds)
+    param([switch]$DryRun, [scriptblock]$ProgressCallback, [string[]]$ApprovedIds, [switch]$AllowWithoutRestorePoint, [string]$ApprovedNetwork='')
     $result = @{
         Success = $false; Probe = $null; Profile = $null; AppliedTweaks = @()
         SkippedTweaks = @(); Errors = @(); BackupPath = $null
         StartTime = Get-Date; EndTime = $null; DryRun = $DryRun.IsPresent
+        NeedsRestoreConsent = $false; RestoreMessage = $null; RestorePoint = $null
     }
     try {
         if (-not (Get-Command Get-TGFTweakCatalog -ErrorAction SilentlyContinue)) {
@@ -435,6 +440,30 @@ function Invoke-TGFSmartOptimization {
             if($item.Id -in $eligible){$result.Labels[$item.Id]=@{DE=$item.NameDE;EN=$item.Name}}
         }
         if(-not $DryRun -and (!$ApprovedIds -or (($eligible -join '|') -cne ($ApprovedIds -join '|')))){throw 'The approved plan is missing or changed. Review the preview again.'}
+        if ($ApprovedNetwork -and !$DryRun) {
+            if(!(Get-Command Get-TGFSmartNicProposal -ErrorAction SilentlyContinue)){. (Join-Path $script:ProbeRoot 'AdvancedTools.ps1')}
+            $network=Get-TGFSmartNicProposal $result.Profile.NetworkAdvice
+            if(!$network -or $ApprovedNetwork -cne $network.Stamp){throw 'The network plan changed. Review it again.'}
+        }
+        if (-not $DryRun -and -not $AllowWithoutRestorePoint) {
+            try {
+                if (-not (Get-Command New-TGFUserRestorePoint -ErrorAction SilentlyContinue)) {
+                    . (Join-Path $script:ProbeRoot 'WindowsMaintenance.ps1')
+                }
+                $restore = New-TGFUserRestorePoint -Confirmed
+                if (-not $restore.Success) { throw [string]$restore.Message }
+                $result.RestorePoint = $restore.Point
+                $result.RestoreMessage = [string]$restore.Message
+            } catch {
+                $result.NeedsRestoreConsent = $true
+                $result.RestoreMessage = $_.Exception.Message
+                $result.Errors += ('Wiederherstellungspunkt nicht bestätigt / Restore point not confirmed: ' + $result.RestoreMessage)
+                return $result
+            }
+        }
+        if (-not $DryRun -and $AllowWithoutRestorePoint) {
+            $result.RestoreMessage = 'Ohne bestätigten Wiederherstellungspunkt ausdrücklich fortgesetzt / Explicitly continued without a confirmed restore point.'
+        }
         $total = $result.Profile.Tweaks.Count
         $index = 0
         $TGFChangeSession = [guid]::NewGuid().ToString('N')
@@ -464,11 +493,23 @@ function Invoke-TGFSmartOptimization {
                 $result.Errors += "Tweak $id failed: $($outcome.Error) $($outcome.Reason)"
             }
         }
+        if($ApprovedNetwork -and !$DryRun -and !$result.Errors.Count -and $result.AppliedTweaks.Count -gt 0){
+            if($ProgressCallback){& $ProgressCallback -Phase 'Network' -Percent 100 -Detail $network.Name}
+            $result.Network=Invoke-TGFHardcoreNICTuning -AdapterName $network.Name -ExpectedStamp $ApprovedNetwork
+            $result.BackupPath=$result.Network.BackupPath
+            if(!$result.Network.Success){
+                $result.Errors+=@($result.Network.Errors)
+                if(!$result.Errors.Count){$result.Errors+='Adapter change not confirmed.'}
+            }
+        }
         $result.Success = ($result.Errors.Count -eq 0 -and $result.AppliedTweaks.Count -gt 0)
         if (-not $result.AppliedTweaks.Count) { $result.Errors += 'No matching tweaks' }
     } catch {
         $result.Errors += "Optimization failed: $($_.Exception.Message)"
     } finally { $result.EndTime = Get-Date }
+    if(!$DryRun -and $TGFChangeSession -and !$script:TGFReadOnly -and (Get-Command Write-TGFActivity -ErrorAction SilentlyContinue)){
+        Write-TGFActivity -Type SmartOpt -Id 'Smart' -Action Apply -Success $result.Success -Count $result.AppliedTweaks.Count -SessionId $TGFChangeSession -Message $result.RestoreMessage
+    }
     return $result
 }
 # Export functions (only when loaded as module)

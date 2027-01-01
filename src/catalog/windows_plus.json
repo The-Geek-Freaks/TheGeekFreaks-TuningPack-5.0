@@ -27,16 +27,16 @@
       "undoCommand": "Invoke-TGFRegistryChange -Id TGF-PLUS-LASTCLICK -Plan @(Get-TGFRegistryPlan $Tweak.ApplyCommand) -Undo",
       "probeCommand": "(Get-ItemProperty -LiteralPath 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'LastActiveClick' -ErrorAction SilentlyContinue).'LastActiveClick' -eq 1",
       "confidence": "Medium",
-      "why": "Letztes Fenster per Taskleistensymbol öffnen",
+      "why": "Open the last window using its taskbar icon",
       "whyDE": "Letztes Fenster per Taskleistensymbol öffnen",
       "beginnerSafe": false,
       "notesDE": "Windows-Explorer gegebenenfalls neu starten."
     },
     {
       "id": "TGF-PLUS-PREVIEW",
-      "name": "Taskleisten-Vorschau nach 500 ms anzeigen",
+      "name": "Show taskbar preview after 500 ms",
       "nameDE": "Taskleisten-Vorschau nach 500 ms anzeigen",
-      "description": "Taskleisten-Vorschau nach 500 ms anzeigen",
+      "description": "Show taskbar preview after 500 ms",
       "descriptionDE": "Taskleisten-Vorschau nach 500 ms anzeigen",
       "category": "taskbar",
       "risk": "Safe",
@@ -56,7 +56,7 @@
       "undoCommand": "Invoke-TGFRegistryChange -Id TGF-PLUS-PREVIEW -Plan @(Get-TGFRegistryPlan $Tweak.ApplyCommand) -Undo",
       "probeCommand": "(Get-ItemProperty -LiteralPath 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'ExtendedUIHoverTime' -ErrorAction SilentlyContinue).'ExtendedUIHoverTime' -eq 500",
       "confidence": "Medium",
-      "why": "Taskleisten-Vorschau nach 500 ms anzeigen",
+      "why": "Show taskbar preview after 500 ms",
       "whyDE": "Taskleisten-Vorschau nach 500 ms anzeigen",
       "beginnerSafe": false,
       "notesDE": "Windows-Explorer gegebenenfalls neu starten."

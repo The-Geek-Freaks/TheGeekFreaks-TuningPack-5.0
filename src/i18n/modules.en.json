@@ -110,5 +110,13 @@
   "Lokale Messberichte": "Local benchmark reports",
   "Exportierte JSON-Messberichte auf diesem PC öffnen und Gerätegruppen vergleichen.": "Open exported JSON benchmark reports on this PC and compare device groups.",
   "Defender-Status": "Defender status",
-  "Schutzstatus, Signaturen und lokale Prozesslast lesend prüfen.": "Review protection status, signatures and local process load without changing settings."
+  "Schutzstatus, Signaturen und lokale Prozesslast lesend prüfen.": "Review protection status, signatures and local process load without changing settings.",
+  "Änderungsjournal": "Activity history",
+  "Tweaks, Profile und Adapteränderungen nach Typ, Zeitpunkt und Ergebnis durchsuchen.": "Find tweaks, profiles and adapter changes by type, time and result.",
+  "Zusatzwerkzeuge": "Companion tools",
+  "Acht externe Werkzeuge finden, ihre Dateien prüfen und bewusst starten.": "Locate eight third-party tools, check their files and choose what to launch.",
+  "Hyper-V und Netzwerkverbund": "Hyper-V and NIC teaming",
+  "Voraussetzungen und Adapter prüfen, Hyper-V nach Freigabe einrichten oder zurücknehmen.": "Check prerequisites and adapters, then confirm Hyper-V setup or recovery.",
+  "Community-Statistik": "Community statistics",
+  "Öffentliche Ranglisten nach Zeitraum auswerten und verfügbare Messwerte vergleichen.": "Summarize public leaderboards by time period and compare available results."
 }

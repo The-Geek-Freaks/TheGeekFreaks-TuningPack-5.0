@@ -8,6 +8,13 @@ $root=Join-Path $PSScriptRoot '..\src'
 foreach($language in 'de','en'){
  if(!(Show-TGFOnboardingTour -Language $language -SelfTest).Success){throw "Tour navigation failed $language"}
 }
+$main=[Windows.Controls.TabControl]::new();$sub=[Windows.Controls.TabControl]::new();$tabs=@{}
+foreach($name in 'TabDashboard','TabTweaks','TabTools','TabBenchmark'){$tabs[$name]=[Windows.Controls.TabItem]::new();$tabs[$name].Header=$name;[void]$main.Items.Add($tabs[$name])}
+foreach($name in 'TabApps','TabNIC'){$tabs[$name]=[Windows.Controls.TabItem]::new();$tabs[$name].Header=$name;[void]$sub.Items.Add($tabs[$name])}
+$tabs.TabTools.Content=$sub;$tabs.MainTabControl=$main;$tabs.ToolsSubTabs=$sub;$main.SelectedItem=$tabs.TabTools;$sub.SelectedItem=$tabs.TabNIC
+$check=Show-TGFOnboardingTour -Controls $tabs -Language en -SelfTest
+if(!$check.Success -or $main.SelectedItem -ne $tabs.TabTools -or $sub.SelectedItem -ne $tabs.TabNIC){throw 'Tour did not restore selected tabs'}
+foreach($name in 'TabDashboard','TabTweaks','TabTools','TabBenchmark','TabApps','TabNIC'){if($tabs[$name].Header -cne $name){throw "Tour did not restore header $name"}}
 foreach($lang in 'de','en') {if(@(Get-TGFOnboardingSteps -Language $lang).Count -ne 6){throw 'Tour step count'}}
 if(!(Test-TGFOnboardingAutoStart -MarkerExists $false -SkipModeSelection $false -BeginnerMode $false)){throw 'First start not offered'}
 foreach($args in @(@($true,$false,$false),@($false,$true,$false),@($false,$false,$true))){if(Test-TGFOnboardingAutoStart -MarkerExists $args[0] -SkipModeSelection $args[1] -BeginnerMode $args[2]){throw 'Tour unexpectedly starts'}}

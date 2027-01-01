@@ -1,5 +1,12 @@
 # Changelog
 
+## TGF Tuning Pack 5.0 · 01.01.2027 · main
+
+- Acht originale Alpha-Auswahlen lassen sich im Katalog prüfen. Mehrdeutige Kennungen erfordern eine Auswahl oder werden auf Wunsch übersprungen.
+- Direktmodus, geführte Tour, Änderungsjournal und Community-Statistik sind über die Oberfläche erreichbar. Der Assistent für Hyper-V führt durch die Installation und Rücknahme der eigenen Komponenten.
+- Smart-Optimierung prüft Wiederherstellungspunkt und freigegebene Ziele. Änderungen an schnellen Ethernet-Adaptern benötigen eine separate Freigabe. Die Adapter-Rücknahme prüft den zuletzt geschriebenen Wert.
+- Acht Zusatzwerkzeuge lassen sich lokal suchen und prüfen. Der News-Reiter verwendet die TGF-Website mit lokalem Rückfall. Die englischen Katalogtexte und Screenshots wurden aktualisiert.
+
 ## TGF Tuning Pack 5.0 · 31.12.2026
 
 - Werkzeuge öffnen sich im Hauptfenster. **← Übersicht** oder Alt+Pfeil links führt zurück. Werkzeuge mit Administratorrechten erscheinen nach der Windows-Abfrage an derselben Stelle. Ist das Fenster kleiner als das Mindestmaß eines Werkzeugs, lässt sich der Inhalt rollen. Das Eingabelabor behält sein eigenes Fenster.

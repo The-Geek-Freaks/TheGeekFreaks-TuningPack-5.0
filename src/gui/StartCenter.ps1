@@ -18,7 +18,7 @@ function Read-TGFSelectionProfile {
 }
 
 function Open-TGFLocalSelectionProfile {
-    param([string]$Json,[hashtable]$Index,$Owner,[switch]$English,[switch]$SelfTest)
+    param([string]$Json,[hashtable]$Index,$Owner,[switch]$English,[switch]$SelfTest,[switch]$PreferOriginal)
     # Keep online imports on the strict, data-only reader. Only an explicit
     # local file selection can offer the migration dialog and save a copy.
     $data=ConvertFrom-Json -InputObject $Json -ErrorAction Stop
@@ -37,7 +37,7 @@ function Open-TGFLocalSelectionProfile {
     $preview=Import-TGFProfile -JsonString $Json -Preview
     if (!$preview.Success) { throw $preview.Error }
     if ($preview.Plan.NeedsReview) {
-        $selection=Show-TGFProfileMigration -Plan $preview.Plan -Owner $Owner -English:$English -SelfTest:$SelfTest
+        $selection=Show-TGFProfileMigration -Plan $preview.Plan -Owner $Owner -English:$English -SelfTest:$SelfTest -PreferOriginal:$PreferOriginal
         if (!$selection) { return }
         $copy=Import-TGFProfile -JsonString $Json @selection
         if (!$copy.Success) { throw $copy.Error }
@@ -55,6 +55,10 @@ function Get-TGFEntryReviewId {
     }
 }
 
+function Test-TGFDirectSingleRow {
+ param($Row)
+ return [bool]($Row -and $Row.Kind -eq 'Registry' -and [string]$Row.Risk -eq 'Safe' -and $Row.Tweak -and $Row.Tweak.BeginnerSafe -eq $true -and $Row.Tweak.Quality -and $Row.Tweak.Quality.Blocked -eq $false -and ($Row.CanApply -xor $Row.CanUndo))
+}
 function Show-TGFStartCenter {
     [CmdletBinding()]
     param($Owner, [switch]$SelfTest,[ValidatePattern("^[a-f0-9]{32}$")][string]$SharedProfile)
@@ -67,7 +71,7 @@ function Show-TGFStartCenter {
     $window.MaxHeight = [Windows.SystemParameters]::WorkArea.Height
     $window.MaxWidth = [Windows.SystemParameters]::WorkArea.Width
     $view = @{}
-    foreach ($name in 'OpenTools','LastSession','Import','SaveChoice','FrameTimes','Benchmark','Diagnostics','OpenSettings','ReviewLegacy','Reload','Profiles','Search','Hint','Summary','SystemName','Hardware','ProfileInfo','Count','Entries','Code','Title','Description','Kind','Detail','Notice','ChooseProfile','Toggle','SingleApply','SingleUndo','Clear','Foot','Review','Logo') {
+    foreach ($name in 'DirectMode','OpenTools','LastSession','Import','SaveChoice','FrameTimes','Benchmark','Diagnostics','OpenSettings','ReviewLegacy','Reload','Profiles','Search','Hint','Summary','SystemName','Hardware','ProfileInfo','Count','Entries','Code','Title','Description','Kind','Detail','Notice','ChooseProfile','Toggle','SingleApply','SingleUndo','Clear','Foot','Review','Logo') {
         $view[$name] = $window.FindName($name)
         if (-not $view[$name]) { throw "Missing control $name" }
     }
@@ -78,6 +82,9 @@ function Show-TGFStartCenter {
     })
     $inEnglish=(('TgfLanguage' -as [type]) -and [TgfLanguage]::English)
     if($inEnglish){$view.SingleApply.Content='Apply individually …';$view.SingleUndo.Content='Undo individually …'}
+    $directColumn=@($view.Entries.Columns|Where-Object Header -eq 'Direkt')[0]
+    if(-not $directColumn){throw 'Direktmodus-Spalte fehlt.'}
+    if($inEnglish){$view.DirectMode.Content='Direct mode';$view.DirectMode.ToolTip='Each switch opens individual review and confirmation.';$directColumn.Header='Direct'}
     $state.Language=if($inEnglish){'en'}else{'de'}
     $labels = [ordered]@{
         GamingLight='Gaming Light'; GameVoice='Gaming & Sprachchat'; GameClips='Gaming & Clips'
@@ -265,7 +272,7 @@ function Show-TGFStartCenter {
     }
     function Start-TGFScan {
         if ($state.Worker) { return }
-        foreach ($key in 'Reload','Import','SaveChoice','Review','Toggle','SingleApply','SingleUndo','ChooseProfile','Clear','Search','Profiles','Entries') { $view[$key].IsEnabled = $false }
+        foreach ($key in 'DirectMode','Reload','Import','SaveChoice','Review','Toggle','SingleApply','SingleUndo','ChooseProfile','Clear','Search','Profiles','Entries') { $view[$key].IsEnabled = $false }
         $view.Summary.Text = 'Prüfe Windows…'
         $state.Worker = [PowerShell]::Create()
         $null = $state.Worker.AddScript({
@@ -293,10 +300,17 @@ function Show-TGFStartCenter {
             $info = $state.Result.Info
             $state.Items = @($state.Result.Rows)
             if (-not $state.Items.Count) { throw 'Keine Katalogdaten erhalten.' }
+            $savedIds=if($state.PreserveDirect){@($state.Pick.Keys)}else{@()};$savedUndo=[bool]$state.Undo
             $state.Pick.Clear()
             $state.Undo = $false
             $state.Index = @{}
-            foreach ($row in $state.Items) { $state.Index[$row.Id] = $row }
+            foreach ($row in $state.Items) {
+                $row | Add-Member -NotePropertyName DirectAllowed -NotePropertyValue (Test-TGFDirectSingleRow $row) -Force
+                $row | Add-Member -NotePropertyName DirectValue -NotePropertyValue $(if($row.CanUndo){$true}elseif($row.CanApply){$false}else{$null}) -Force
+                $state.Index[$row.Id] = $row
+            }
+            foreach($id in $savedIds){$row=$state.Index[$id];if($row -and (($savedUndo -and $row.CanUndo) -or (-not $savedUndo -and $row.CanApply))){$state.Pick[$id]=$row;$row.Mark='✓';$state.Undo=$savedUndo}}
+            $state.PreserveDirect=$false
             $view.SystemName.Text = "$($info.OSName) · Build $($info.OSBuild)"
             $view.Hardware.Text = "$($info.CPU)  ·  $($info.GPU)  ·  $($info.RAM) GB RAM"
             $view.Hardware.ToolTip = $view.Hardware.Text
@@ -330,6 +344,7 @@ function Show-TGFStartCenter {
             if (-not $state.Result.Checked) { $view.Foot.Text = 'Kompatibilitätsprüfung fehlgeschlagen. Keine Änderungen verfügbar.' }
             if ($SelfTest) {
                 $view.Reload.IsEnabled = $true
+            $view.DirectMode.IsEnabled = $true
                 $view.Profiles.SelectedIndex = 0
                 $view.Search.Text = 'TGF-MOU-002'
                 if ($state.Filtered.Count -ne 1 -or $view.Entries.SelectedItem.Id -ne 'TGF-MOU-002') { throw 'Katalogsuche fehlgeschlagen.' }
@@ -364,6 +379,7 @@ function Show-TGFStartCenter {
             $state.Worker.Dispose()
             $state.Worker = $null
             $view.Reload.IsEnabled = $true
+            $view.DirectMode.IsEnabled = $true
         }
     })
     $view.Search.Add_TextChanged({ Update-TGFEntries })
@@ -423,32 +439,56 @@ function Show-TGFStartCenter {
             } catch { $template='Speichern fehlgeschlagen: {0}';$view.Foot.Text = ($(if($inEnglish){[TgfLanguage]::Text($template)}else{$template}) -f $_) }
         }
     })
-    $view.Import.Add_Click({
-        $dialog = [Microsoft.Win32.OpenFileDialog]::new()
-        $dialog.Filter='TGF-Profil (*.json)|*.json'
-        if ($dialog.ShowDialog($window)) {
-            try {
-                $file = Get-Item -LiteralPath $dialog.FileName -ErrorAction Stop
-                if ($file.Length -gt 1MB) { throw 'Profildatei ist größer als 1 MiB.' }
-                $profile = Open-TGFLocalSelectionProfile -Json (Get-Content -LiteralPath $file.FullName -Raw -Encoding UTF8 -ErrorAction Stop) -Index $state.Index -Owner $window -English:$inEnglish
-                if (!$profile) { return }
-                if ($state.Pick.Count -and [Windows.MessageBox]::Show($(if($inEnglish){"Clear your selection and review the profile '$($profile.name)'?"}else{"Auswahl leeren und Profil '$($profile.name)' ansehen?"}),$(if($inEnglish){'TGF profile'}else{'TGF-Profil'}),'YesNo','Question','No') -ne 'Yes') { return }
-                Clear-TGFMarks
-                $state.Profiles['imported'] = $profile
-                if (-not $state.ImportedItem) {
-                    $state.ImportedItem = [Windows.Controls.ListBoxItem]::new()
-                    $state.ImportedItem.Tag='imported'
-                    $null = $view.Profiles.Items.Add($state.ImportedItem)
-                }
-                $state.ImportedItem.Content = if ($inEnglish) { 'Opened profile' } else { 'Geöffnetes Profil' }
-                $state.ImportedItem.ToolTip = $profile.name
-                $view.Profiles.SelectedItem=$state.ImportedItem
-                $view.Profiles.ScrollIntoView($state.ImportedItem)
-                $view.Search.Clear()
-                Update-TGFEntries
-            } catch { $template='Öffnen fehlgeschlagen: {0}';$view.Foot.Text=($(if($inEnglish){[TgfLanguage]::Text($template)}else{$template}) -f $_) }
+    function Show-TGFLocalSelection {
+        param([string]$Raw,[switch]$Original)
+        if(!$state.Index.Count -or $state.Worker -or $state.Child){throw $(if($inEnglish){'Please finish the current review first.'}else{'Zuerst die aktuelle Prüfung abschließen.'})}
+        $profile=Open-TGFLocalSelectionProfile -Json $Raw -Index $state.Index -Owner $window -English:$inEnglish -PreferOriginal:$Original
+        if (!$profile) { return }
+        if ($state.Pick.Count -and [Windows.MessageBox]::Show($(if($inEnglish){"Clear your selection and review the profile '$($profile.name)'?"}else{"Auswahl leeren und Profil '$($profile.name)' ansehen?"}),$(if($inEnglish){'TGF profile'}else{'TGF-Profil'}),'YesNo','Question','No') -ne 'Yes') { return }
+        Clear-TGFMarks
+        $state.Profiles['imported'] = $profile
+        if (-not $state.ImportedItem) {
+            $state.ImportedItem = [Windows.Controls.ListBoxItem]::new()
+            $state.ImportedItem.Tag='imported'
+            $null = $view.Profiles.Items.Add($state.ImportedItem)
         }
+        $state.ImportedItem.Content = if ($inEnglish) { 'Opened profile' } else { 'Geöffnetes Profil' }
+        $state.ImportedItem.ToolTip = $profile.name
+        $view.Profiles.SelectedItem=$state.ImportedItem
+        $view.Profiles.ScrollIntoView($state.ImportedItem)
+        $view.Search.Clear()
+        Update-TGFEntries
+    }
+    $view.Import.Add_Click({
+        $dialog=[Microsoft.Win32.OpenFileDialog]::new()
+        $dialog.Filter='TGF (*.json)|*.json'
+        if(!$dialog.ShowDialog($window)){return}
+        try{
+            $file=Get-Item -LiteralPath $dialog.FileName -ErrorAction Stop
+            if ($file.Length -gt 1MB) {throw 'Profile exceeds 1 MiB.'}
+            Show-TGFLocalSelection -Raw (Get-Content -LiteralPath $file.FullName -Raw -Encoding UTF8 -ErrorAction Stop)
+        }catch{$view.Foot.Text=$_.Exception.Message}
     })
+    $alphaButton=$window.FindName('AlphaProfiles')
+    $alphaButton.Content=if($inEnglish){'Original alpha presets…'}else{'Originale Alpha-Profile …'}
+    $alphaButton.ToolTip=if($inEnglish){'Review the original selections from 5.0.3 before saving a copy.'}else{'Die ursprüngliche Auswahl aus 5.0.3 vor dem Speichern der Kopie prüfen.'}
+    $alphaMenu=[Windows.Controls.ContextMenu]::new()
+    $alphaMenu.PlacementTarget=$alphaButton
+    $alphaMenu.Placement='Right'
+    $alphaButton.ContextMenu=$alphaMenu
+    $archive=Get-Content -LiteralPath (Join-Path $src 'config\alpha-5.0.3-profiles.json') -Raw -Encoding UTF8 | ConvertFrom-Json
+    foreach($preset in $archive){
+        $option=[Windows.Controls.MenuItem]::new()
+        $option.Header="$($preset.name)    ·    $($preset.tweaks.Count)"
+        $option.Tag=ConvertTo-Json -InputObject $preset -Depth 4 -Compress
+        $option.Add_Click({
+            try{ Show-TGFLocalSelection -Raw $this.Tag -Original }
+            catch{$view.Foot.Text=$_.Exception.Message}
+        })
+        $null=$alphaMenu.Items.Add($option)
+    }
+    $alphaButton.Add_Click({if(!$state.Worker -and !$state.Child){$alphaMenu.IsOpen=$true}})
+    if($SelfTest -and $alphaMenu.Items.Count -ne 8){throw 'Original alpha menu incomplete'}
     $view.ReviewLegacy.Add_Click({
         $row=$view.Entries.SelectedItem
         $reviewId=Get-TGFEntryReviewId $row
@@ -506,6 +546,21 @@ function Show-TGFStartCenter {
             $childTimer.Start()
         } catch { $view.Foot.Text = $_.Exception.Message }
     }
+    $view.DirectMode.Add_Checked({if(-not $state.Child -and -not $state.Worker){$directColumn.Visibility='Visible'}})
+    $view.DirectMode.Add_Unchecked({$directColumn.Visibility='Collapsed'})
+    $view.Entries.AddHandler([Windows.Controls.Primitives.ButtonBase]::ClickEvent,[Windows.RoutedEventHandler]{
+        param($sender,$eventArgs)
+        $box=$eventArgs.OriginalSource
+        if($box -isnot [Windows.Controls.CheckBox] -or $box.Tag -ne 'DirectAction'){return}
+        $row=$box.DataContext
+        if($row){$box.SetCurrentValue([Windows.Controls.Primitives.ToggleButton]::IsCheckedProperty,[bool]$row.CanUndo)}
+        $eventArgs.Handled=$true
+        if(-not $view.DirectMode.IsChecked -or $state.Worker -or $state.Child -or -not (Test-TGFDirectSingleRow $row)){return}
+        $state.DirectPending=$true
+        & $startReview @([string]$row.Id) ([bool]$row.CanUndo) $true
+        if($state.Child){foreach($key in 'DirectMode','Entries','Profiles','Search','Toggle','ChooseProfile','Clear'){$view[$key].IsEnabled=$false}}
+        if(-not $state.Child){$state.DirectPending=$false;$state.PreserveDirect=$true;Start-TGFScan}
+    })
     $view.Review.Add_Click({& $startReview @($state.Pick.Keys) ([bool]$state.Undo) $false})
     $view.SingleApply.Add_Click({$row=$view.Entries.SelectedItem;if($row -and $row.CanApply){& $startReview @([string]$row.Id) $false $true}})
     $view.SingleUndo.Add_Click({$row=$view.Entries.SelectedItem;if($row -and $row.CanUndo){& $startReview @([string]$row.Id) $true $true}})
@@ -518,6 +573,7 @@ function Show-TGFStartCenter {
         $state.Child.Dispose()
         $state.Child = $null
         $view.Reload.IsEnabled = $true
+        if($state.DirectPending){$state.DirectPending=$false;$state.PreserveDirect=$true;Start-TGFScan;return}
         if (($code -eq 0 -or $code -eq 3) -and $state.SingleReview) { Update-TGFSelectionInfo; $view.Foot.Text=if($inEnglish){'Individual action finished. Reload to refresh status; your selection remains.'}else{'Einzelaktion beendet. Status bei Bedarf neu laden; die Auswahl bleibt erhalten.'} }
         elseif ($code -eq 0 -or $code -eq 3) { Start-TGFScan }
         else { Update-TGFSelectionInfo; $view.Foot.Text = 'Vorgang abgebrochen oder nicht verfügbar.' }

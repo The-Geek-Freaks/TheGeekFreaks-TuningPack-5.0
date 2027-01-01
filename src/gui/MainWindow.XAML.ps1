@@ -405,6 +405,10 @@ $XAML = @"
                 </StackPanel>
                 
                 <!-- Right Controls -->
+                <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+                    <Button x:Name="BtnCrumbHome" Content="TGF" FontWeight="SemiBold" Padding="8,4" Background="Transparent" BorderThickness="0" Foreground="$($script:theme.TextPrimary)"/>
+                    <TextBlock x:Name="LocationPath" Foreground="$($script:theme.TextSecondary)" TextTrimming="CharacterEllipsis" MaxWidth="300" VerticalAlignment="Center"/>
+                </StackPanel>
                 <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
                     <!-- Language selector removed - set in startup dialog -->
                     <ComboBox x:Name="LanguageSelector" Width="130" Margin="0,0,12,0" SelectedIndex="0" Visibility="Collapsed">
@@ -433,6 +437,8 @@ $XAML = @"
                             <RowDefinition Height="*"/>
                         </Grid.RowDefinitions>
                         <StackPanel Grid.Row="0" HorizontalAlignment="Right" VerticalAlignment="Top" Orientation="Horizontal" Margin="0,0,6,0" Panel.ZIndex="2">
+                            <Button x:Name="BtnDashboardHistory" Content="Journal" Padding="10,6" Margin="0,0,6,0"/>
+                            <Button x:Name="BtnDashboardStats" Content="Community" Padding="10,6" Margin="0,0,6,0"/>
                             <Button x:Name="BtnDashboardAwards" Content="Auszeichnungen" Padding="10,6"/>
                             <Button x:Name="BtnDashboardShare" Content="Vergleich kopieren" Padding="10,6" Margin="6,0,0,0"/>
                             <Button x:Name="BtnDashboardTour" Content="Tour" Padding="12,6" Margin="6,0,0,0"/>
@@ -1593,6 +1599,7 @@ $XAML = @"
                             <StackPanel Grid.Column="0" Orientation="Horizontal">
                                 <Button x:Name="BtnNICLatencyTest" Content="📶 Latenz" Padding="12,6" Margin="0,0,8,0" FontSize="12"/>
                                 <Button x:Name="BtnNICBonding" Content="🔗 Bonding" Padding="12,6" Background="#4338CA" Foreground="White" Margin="0,0,8,0" FontSize="12" ToolTip="Link Aggregation / Teaming"/>
+                                <Button x:Name="BtnTeamSetup" Content="Hyper-V / SET" Padding="10,6" Margin="0,0,8,0" FontSize="12"/>
                                 <Button x:Name="BtnNICReport" Content="📄 Report" Padding="12,6" Margin="0,0,8,0" FontSize="12"/>
                             </StackPanel>
                             <StackPanel Grid.Column="1" Orientation="Horizontal">

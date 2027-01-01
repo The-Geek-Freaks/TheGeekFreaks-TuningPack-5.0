@@ -10,6 +10,7 @@
 
 # ═══════════════════════════════════════════════════════════════════════════════
 # SCHEDULED TASK MANAGER
+. (Join-Path $PSScriptRoot 'TGFAdapterState.ps1')
 # ═══════════════════════════════════════════════════════════════════════════════
 
 function Get-TGFScheduledTasks {
@@ -905,7 +906,8 @@ function Invoke-TGFAutoTune {
             $confirmed=Get-TGFRequiredPhysicalAdapter
             if ($confirmed.InterfaceGuid -ne $activeNIC.InterfaceGuid) {throw 'Standardadapter seit der Sicherung geändert.'}
         }
-        $tuningResult = Invoke-TGFUltraNICTuning -AdapterName $activeNIC.Name -DryRun:$DryRun -Aggressive:$Aggressive -ExpectedGuid $activeNIC.InterfaceGuid
+        $tuningResult = Invoke-TGFUltraNICTuning -AdapterName $activeNIC.Name -DryRun:$DryRun -Aggressive:$Aggressive -ExpectedGuid $activeNIC.InterfaceGuid -BackupPath $result.BackupPath
+        if ($tuningResult.BackupPath) { $result.BackupPath=$tuningResult.BackupPath }
         
         if ($tuningResult) {
             $result.Changes = $tuningResult.Changes
@@ -969,111 +971,28 @@ function Get-TGFNICProperties {
 }
 
 function Invoke-TGFUltraNICTuning {
-    <#
-    .SYNOPSIS
-        Apply Ultra Instinct NIC tuning based on vendor detection
-    #>
     [CmdletBinding()]
-    param(
-        [string]$AdapterName,
-        [switch]$DryRun,
-        [switch]$Aggressive,
-        [string]$ExpectedGuid
-    )
-    
-    # VPN adapters to exclude (tuning can break VPN connectivity)
-    $vpnPattern = 'NordLynx|Tailscale|WireGuard|OpenVPN|ProtonVPN|ExpressVPN|Mullvad|Surfshark|CyberGhost|TAP-Windows|Wintun|Hamachi|Radmin|ZeroTier'
-    
-    $adapters = if ($AdapterName) {
-        Get-NetAdapter -Physical -EA Stop | Where-Object { $_.Name -eq $AdapterName -and $_.Status -eq 'Up' -and $_.Name -notmatch $vpnPattern -and $_.InterfaceDescription -notmatch $vpnPattern }
-    } else {
-        Get-TGFPrimaryPhysicalAdapter
+    param([string]$AdapterName,[switch]$DryRun,[switch]$Aggressive,[string]$ExpectedGuid,[string]$BackupPath)
+    $adapter=Get-TGFRequiredPhysicalAdapter
+    if(($AdapterName -and $adapter.Name -ne $AdapterName) -or ($ExpectedGuid -and [guid]$adapter.InterfaceGuid -ne [guid]$ExpectedGuid)){
+        throw 'Selected adapter changed.'
     }
-    
-    if($ExpectedGuid -and (@($adapters).Count -ne 1 -or [guid]$adapters.InterfaceGuid -ne [guid]$ExpectedGuid)){
-        throw 'Der Adapter wurde seit der Sicherung gewechselt.'
+    $vendor=Get-TGFNICVendor -Adapter $adapter
+    $vendorProfile=$script:NICVendorProfiles[$vendor]
+    $settings=if($vendorProfile){$vendorProfile.OptimalSettings.Clone()}else{@{'*FlowControl'=0;'*RSS'=1;'*EEE'=0}}
+    # Only use RSC properties exposed by this driver. Do not disable QoS
+    # globally or discard policies belonging to other applications.
+    if($Aggressive){$settings['*RscIPv4']=0;$settings['*RscIPv6']=0}
+    $plan=@(Get-TGFNicPlan -Adapter $adapter -Settings $settings)
+    $result=[pscustomobject]@{Adapter=$adapter.Name;Vendor=$vendor;Changes=@();Errors=@();BackupPath=$BackupPath}
+    if(!$DryRun){
+        $run=Invoke-TGFNicChanges -Adapter $adapter -Plan $plan -BackupPath $BackupPath
+        $result.BackupPath=$run.BackupPath
+        $result.Errors=@($run.Errors)
+        $plan=$run.Changes
     }
-    $results = @()
-
-    foreach ($adapter in $adapters) {
-        $vendor = Get-TGFNICVendor -Adapter $adapter
-        $vendorProfile = $script:NICVendorProfiles[$vendor]
-        
-        $adapterResult = [PSCustomObject]@{
-            Adapter = $adapter.Name
-            Vendor = $vendor
-            Changes = @()
-            Errors = @()
-        }
-        
-        if (-not $vendorProfile) {
-            $vendorProfile = @{
-                OptimalSettings = @{
-                    "*FlowControl" = 0
-                    "*InterruptModeration" = 0
-                    "*RSS" = 1
-                    "WakeOnMagicPacket" = 0
-                    "*EEE" = 0
-                }
-            }
-        }
-        
-        # Restrict writes to options the driver actually exposes. Do not bounce the link for each property.
-        $properties = @(Get-NetAdapterAdvancedProperty -Name $adapter.Name -ErrorAction Stop)
-        foreach ($setting in $vendorProfile.OptimalSettings.GetEnumerator()) {
-            $keyword = $setting.Key
-            if ($keyword -eq "*InterruptModeration" -or $keyword -match "WakeOn|WakeUp|Wol") { continue }
-            $value = $setting.Value
-            $prop = $properties | Where-Object { $_.RegistryKeyword -eq $keyword } | Select-Object -First 1
-            if (-not $prop -or $prop.RegistryValue -contains [string]$value) { continue }
-            if ($DryRun) {
-                $adapterResult.Changes += "[DRY-RUN] $keyword = $value"
-                continue
-            }
-            try {
-                Set-NetAdapterAdvancedProperty -Name $adapter.Name -RegistryKeyword $keyword -RegistryValue $value -NoRestart -ErrorAction Stop
-                $adapterResult.Changes += "Set $keyword = $value"
-            } catch { $adapterResult.Errors += "$keyword - $($_.Exception.Message)" }
-        }
-
-        if ($Aggressive) {
-            if ($DryRun) {
-                $adapterResult.Changes += '[DRY-RUN] Disable RSC and QoS'
-            } else {
-                try {
-                    Disable-NetAdapterRsc -Name $adapter.Name -NoRestart -ErrorAction Stop
-                    $adapterResult.Changes += 'Disabled RSC'
-                    Disable-NetAdapterQos -Name $adapter.Name -ErrorAction Stop
-                    $adapterResult.Changes += 'Disabled QoS'
-                } catch { $adapterResult.Errors += $_.Exception.Message }
-            }
-        }
-
-        # Per-adapter TCP settings. Application sockets may override them.
-        if ($DryRun) { $adapterResult.Changes += "[DRY-RUN] TCP acknowledgement settings" } else {
-            try {
-                # Disable Nagle's algorithm via registry for this adapter
-                $adapterGuid = (Get-NetAdapter -Name $adapter.Name).InterfaceGuid
-                $tcpipPath = "HKLM:\SYSTEM\CurrentControlSet\Services\Tcpip\Parameters\Interfaces\$adapterGuid"
-                if (Test-Path $tcpipPath) {
-                    Set-ItemProperty -Path $tcpipPath -Name "TcpAckFrequency" -Value 1 -Type DWord -EA Stop
-                    Set-ItemProperty -Path $tcpipPath -Name "TCPNoDelay" -Value 1 -Type DWord -EA Stop
-                    Set-ItemProperty -Path $tcpipPath -Name "TcpDelAckTicks" -Value 0 -Type DWord -EA Stop
-                    $adapterResult.Changes += "TCP confirmation settings updated"
-                }
-            } catch {
-                $adapterResult.Errors += "Nagle: $($_.Exception.Message)"
-            }
-        }
-        
-        $results += $adapterResult
-    }
-    
-    if (-not $results.Count) { throw 'No eligible physical network adapter.' }
-    if (-not $DryRun) {
-        Write-TGFLog -Message "NIC tuning: $($results.Count) adapter(s), $(@($results.Errors).Count) errors" -Level Info
-    }
-    return $results
+    $result.Changes=@(foreach($row in $plan){"$($row.Key)   $($row.Before) → $($row.After)"})
+    return $result
 }
 
 function Get-TGFNICTuningReport {
@@ -1137,17 +1056,15 @@ function Backup-TGFNICSettings {
     
     foreach ($adapter in $adapters) {
         $props = Get-NetAdapterAdvancedProperty -Name $adapter.Name -EA Stop
-        $tcpipPath = "HKLM:\SYSTEM\CurrentControlSet\Services\Tcpip\Parameters\Interfaces\$($adapter.InterfaceGuid)"
-        
-        $tcpipSettings = @{}
-        if (Test-Path $tcpipPath) {
-            $regProps = Get-ItemProperty -LiteralPath $tcpipPath -ErrorAction Stop
-            foreach ($name in 'TcpAckFrequency','TCPNoDelay','TcpDelAckTicks') {
-                if ($null -ne $regProps.$name) { $tcpipSettings[$name] = $regProps.$name }
-            }
+        $tcpipSettings=@{}
+        $tcpipTypes=@{}
+        foreach($name in 'TcpAckFrequency','TCPNoDelay','TcpDelAckTicks'){
+            $state=Get-TGFNicTcpState $adapter.InterfaceGuid $name
+            $tcpipTypes[$name]=if($state.Exists){'DWord'}else{'absent'}
+            if($state.Exists){$tcpipSettings[$name]=$state.Value}
         }
-        
         $adapterBackup = @{
+            TcpIpTypes = $tcpipTypes
             Name = $adapter.Name
             InterfaceGuid = $adapter.InterfaceGuid
             InterfaceDescription = $adapter.InterfaceDescription
@@ -1183,78 +1100,6 @@ function Backup-TGFNICSettings {
     }
 }
 
-function Restore-TGFNICSettings {
-    <#
-    .SYNOPSIS
-        Restore NIC settings from a backup file
-    #>
-    [CmdletBinding()]
-    param(
-        [Parameter(Mandatory)]
-        [string]$BackupPath,
-        [switch]$DryRun
-    )
-    
-    if (-not (Test-Path $BackupPath)) {
-        return @{ Success = $false; Error = "Backup file not found: $BackupPath" }
-    }
-    
-    try {
-        $backup = Get-Content -LiteralPath $BackupPath -Raw -Encoding UTF8 -ErrorAction Stop | ConvertFrom-Json -ErrorAction Stop
-    } catch {
-        return @{ Success = $false; Error = "Failed to parse backup file: $($_.Exception.Message)" }
-    }
-    
-    $results = @{
-        Success = $true
-        RestoredAdapters = @()
-        Errors = @()
-    }
-    
-    foreach ($adapterBackup in $backup.Adapters) {
-        $adapter = Get-NetAdapter -Physical -ErrorAction Stop | Where-Object { $_.InterfaceGuid -eq $adapterBackup.InterfaceGuid } | Select-Object -First 1
-        if (-not $adapter) {
-            $results.Errors += "Adapter not found: $($adapterBackup.Name)"
-            continue
-        }
-        
-        $changes = @()
-        
-        foreach ($prop in $adapterBackup.Properties) {
-            if ($DryRun) {
-                $changes += "[DRY-RUN] Would restore $($prop.RegistryKeyword) = $($prop.RegistryValue)"
-            } else {
-                try {
-                    Set-NetAdapterAdvancedProperty -Name $adapter.Name -RegistryKeyword $prop.RegistryKeyword -RegistryValue $prop.RegistryValue -NoRestart -ErrorAction Stop
-                    $changes += "Restored $($prop.RegistryKeyword)"
-                } catch { $results.Errors += $_.Exception.Message }
-            }
-        }
-        
-        if ($null -ne $adapterBackup.TcpIpSettings -and -not $DryRun) {
-            $tcpipPath = "HKLM:\SYSTEM\CurrentControlSet\Services\Tcpip\Parameters\Interfaces\$($adapterBackup.InterfaceGuid)"
-            if (Test-Path $tcpipPath) {
-                try {
-                    foreach ($key in @('TcpAckFrequency', 'TCPNoDelay', 'TcpDelAckTicks')) {
-                        if ($null -ne $adapterBackup.TcpIpSettings.$key) {
-                            Set-ItemProperty -Path $tcpipPath -Name $key -Value $adapterBackup.TcpIpSettings.$key -Type DWord -ErrorAction Stop
-                        } elseif ($backup.SchemaVersion -eq 2 -and $null -ne (Get-ItemProperty -LiteralPath $tcpipPath -ErrorAction Stop).$key) {
-                            Remove-ItemProperty -LiteralPath $tcpipPath -Name $key -ErrorAction Stop
-                        }
-                    }
-                    $changes += "Restored TCP/IP settings"
-                } catch { $results.Errors += $_.Exception.Message }
-            }
-        }
-        
-        $results.RestoredAdapters += @{ Name = $adapterBackup.Name; Changes = $changes }
-    }
-    
-    $results.Success = ($results.Errors.Count -eq 0 -and $results.RestoredAdapters.Count -gt 0)
-    if (-not $DryRun) { Write-TGFLog -Message "NIC restore: $($results.Success)" -Level Info }
-    return $results
-}
-
 function Get-TGFNICBackups {
     <#
     .SYNOPSIS
@@ -1265,7 +1110,8 @@ function Get-TGFNICBackups {
     
     Get-ChildItem -Path $backupDir -Filter "NIC_Backup_*.json" | ForEach-Object {
         try {
-            $content = Get-Content $_.FullName -Raw | ConvertFrom-Json
+            $content = Get-Content $_.FullName -Raw -Encoding UTF8 | ConvertFrom-Json
+            if($content.Tracking.Restored){return}
             [PSCustomObject]@{
                 Path = $_.FullName
                 FileName = $_.Name
@@ -2093,7 +1939,8 @@ function Invoke-TGFHardcoreNICTuning {
     param(
         [string]$AdapterName,
         [switch]$DryRun,
-        [switch]$SkipSystemTweaks
+        [switch]$SkipSystemTweaks,
+        [string]$ExpectedStamp
     )
     
     $result = [PSCustomObject]@{
@@ -2108,138 +1955,22 @@ function Invoke-TGFHardcoreNICTuning {
     
     try {
         # ═══════════════════════════════════════════════════════════════
-        # Resolve one unambiguous active physical device before touching any settings.
         $adapter=Get-TGFRequiredPhysicalAdapter
         if($AdapterName -and $adapter.Name -ne $AdapterName){throw 'Der ausgewählte Adapter ist nicht die aktive physische Standardschnittstelle.'}
-        $adapters=@($adapter)
-        if(-not $DryRun){
-            $backup=Backup-TGFNICSettings -AdapterName $adapter.Name
-            if(-not $backup.Success -or -not $backup.Path){throw 'Adaptersicherung fehlgeschlagen.'}
-            $saved=Get-Content -LiteralPath $backup.Path -Raw -Encoding UTF8 -ErrorAction Stop|ConvertFrom-Json -ErrorAction Stop
-            $match=@($saved.Adapters|Where-Object {$_.Name -eq $adapter.Name -and $_.InterfaceGuid -and ([guid]$_.InterfaceGuid) -eq ([guid]$adapter.InterfaceGuid) -and @($_.Properties|Where-Object {$_.RegistryKeyword -and $null -ne $_.RegistryValue}).Count -gt 0})
-            if($saved.SchemaVersion -ne 2 -or $match.Count -ne 1){throw 'Adaptersicherung ist unvollständig.'}
-            $result.BackupPath=$backup.Path
-            $current=Get-TGFRequiredPhysicalAdapter
-            if($current.InterfaceGuid -ne $adapter.InterfaceGuid -or $current.Name -ne $adapter.Name){throw 'Adapter hat sich nach der Sicherung geändert.'}
+        $plan=@(Get-TGFNicPlan -Adapter $adapter -Settings @{} -Buffers)
+        if($ExpectedStamp -and (Get-TGFNicPlanStamp $adapter $plan) -cne $ExpectedStamp){throw 'Adapter preview changed. Review the current values again.'}
+        if(!$DryRun){
+            $run=Invoke-TGFNicChanges -Adapter $adapter -Plan $plan -Type HardcoreNIC
+            $plan=$run.Changes
+            $result.BackupPath=$run.BackupPath
+            $result.Errors=@($run.Errors)
         }
-        foreach ($adapter in $adapters) {
-            $guid=$adapter.InterfaceGuid
-            $regPath = "HKLM:\SYSTEM\CurrentControlSet\Services\Tcpip\Parameters\Interfaces\$guid"
-
-            if (-not (Test-Path $regPath)) {
-                $result.Errors += "Interface $($adapter.Name): Registry path not found"
-                continue
-            }
-            
-            # Per-interface acknowledgement interval
-            if ($DryRun) {
-                $result.InterfaceTweaks += "[DryRun] $($adapter.Name): Would set TcpAckFrequency = 1"
-            } else {
-                try {
-                    Set-ItemProperty -Path $regPath -Name 'TcpAckFrequency' -Value 1 -Type DWord -Force -ErrorAction Stop
-                    $result.InterfaceTweaks += "$($adapter.Name): Set TcpAckFrequency = 1"
-                } catch {
-                    $result.Errors += "$($adapter.Name) TcpAckFrequency: $($_.Exception.Message)"
-                }
-            }
-            
-            # TcpDelAckTicks = 0 (disable delayed ACK timer)
-            if ($DryRun) {
-                $result.InterfaceTweaks += "[DryRun] $($adapter.Name): Would set TcpDelAckTicks = 0"
-            } else {
-                try {
-                    Set-ItemProperty -Path $regPath -Name 'TcpDelAckTicks' -Value 0 -Type DWord -Force -ErrorAction Stop
-                    $result.InterfaceTweaks += "$($adapter.Name): Set TcpDelAckTicks = 0"
-                } catch {
-                    $result.Errors += "$($adapter.Name) TcpDelAckTicks: $($_.Exception.Message)"
-                }
-            }
-            
-            # TCPNoDelay = 1 (disable Nagle's algorithm)
-            if ($DryRun) {
-                $result.InterfaceTweaks += "[DryRun] $($adapter.Name): Would set TCPNoDelay = 1"
-            } else {
-                try {
-                    Set-ItemProperty -Path $regPath -Name 'TCPNoDelay' -Value 1 -Type DWord -Force -ErrorAction Stop
-                    $result.InterfaceTweaks += "$($adapter.Name): Set TCPNoDelay = 1"
-                } catch {
-                    $result.Errors += "$($adapter.Name) TCPNoDelay: $($_.Exception.Message)"
-                }
-            }
+        foreach($entry in $plan){
+            $text="$($entry.Key)   $($entry.Before) → $($entry.After)"
+            if($entry.Kind -eq 'TCP'){$result.InterfaceTweaks+=$text}else{$result.HardwareTweaks+=$text}
         }
-        
-        # ═══════════════════════════════════════════════════════════════
-        # Buffer settings reported by the selected driver
-        # ═══════════════════════════════════════════════════════════════
-        Write-Verbose "Phase 4: Applying hardware-level tweaks..."
-        
-        foreach ($adapter in $adapters) {
-            $props = Get-NetAdapterAdvancedProperty -Name $adapter.Name -EA SilentlyContinue
-            
-            # Receive Descriptors (increase buffer capacity)
-            $rxDesc = $props | Where-Object { $_.RegistryKeyword -like '*ReceiveBuffers*' -or $_.RegistryKeyword -like '*NumRxDescriptors*' }
-            if ($rxDesc) {
-                $maxVal = ($rxDesc.ValidRegistryValues | Measure-Object -Maximum).Maximum
-                if ($maxVal -and $rxDesc.RegistryValue -lt $maxVal) {
-                    if ($DryRun) {
-                        $result.HardwareTweaks += "[DryRun] $($adapter.Name): Would set Receive Descriptors = $maxVal"
-                    } else {
-                        try {
-                            Set-NetAdapterAdvancedProperty -Name $adapter.Name -RegistryKeyword $rxDesc.RegistryKeyword -RegistryValue $maxVal -NoRestart -ErrorAction Stop
-                            $result.HardwareTweaks += "$($adapter.Name): Set Receive Descriptors = $maxVal"
-                        } catch {
-                            $result.Errors += "$($adapter.Name) RxDesc: $($_.Exception.Message)"
-                        }
-                    }
-                }
-            }
-            
-            # Transmit Descriptors
-            $txDesc = $props | Where-Object { $_.RegistryKeyword -like '*TransmitBuffers*' -or $_.RegistryKeyword -like '*NumTxDescriptors*' }
-            if ($txDesc) {
-                $maxVal = ($txDesc.ValidRegistryValues | Measure-Object -Maximum).Maximum
-                if ($maxVal -and $txDesc.RegistryValue -lt $maxVal) {
-                    if ($DryRun) {
-                        $result.HardwareTweaks += "[DryRun] $($adapter.Name): Would set Transmit Descriptors = $maxVal"
-                    } else {
-                        try {
-                            Set-NetAdapterAdvancedProperty -Name $adapter.Name -RegistryKeyword $txDesc.RegistryKeyword -RegistryValue $maxVal -NoRestart -ErrorAction Stop
-                            $result.HardwareTweaks += "$($adapter.Name): Set Transmit Descriptors = $maxVal"
-                        } catch {
-                            $result.Errors += "$($adapter.Name) TxDesc: $($_.Exception.Message)"
-                        }
-                    }
-                }
-            }
-            
-        }
-        $result.Success = $result.Errors.Count -eq 0
-
-        # Write journal entries for tracking
-        if (-not $DryRun -and (Get-Command Write-TGFJournal -EA SilentlyContinue)) {
-            $totalTweaks = $result.SystemTweaks.Count + $result.TCPStackTweaks.Count + $result.InterfaceTweaks.Count + $result.HardwareTweaks.Count
-            if ($totalTweaks -gt 0) {
-                try {
-                    $journalEntry = [PSCustomObject]@{
-                        Timestamp = Get-Date
-                        TweakId = "HARDCORE-NIC-10GBE"
-                        Action = "Apply"
-                        User = $env:USERNAME
-                        Build = (Get-CimInstance Win32_OperatingSystem).BuildNumber
-                        StateBefore = @{ Tweaks = 0 }
-                        StateAfter = @{ System = $result.SystemTweaks.Count; TCP = $result.TCPStackTweaks.Count; Interface = $result.InterfaceTweaks.Count; Hardware = $result.HardwareTweaks.Count }
-                        Success = $result.Success
-                        ErrorMessage = $null
-                    }
-                    Write-TGFJournal -Entry $journalEntry
-                } catch { }
-            }
-        }
-        
-    } catch {
-        $result.Errors += $_.Exception.Message
-    }
-    
+        $result.Success=(!$result.Errors.Count)
+    } catch { $result.Errors+=$_.Exception.Message }
     return $result
 }
 

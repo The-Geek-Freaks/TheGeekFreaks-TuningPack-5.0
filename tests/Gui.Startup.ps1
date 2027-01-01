@@ -74,6 +74,16 @@ $assertions = {
     $controls['BtnPluginSearch'].RaiseEvent([Windows.RoutedEventArgs]::new([Windows.Controls.Button]::ClickEvent))
     if($controls['AvailablePluginsList'].Items.Count -ne 1 -or $controls['AvailablePluginsList'].Items[0].Tag -cne 'tgf-network-pro'){throw 'QoS plugin filter not wired'}
     $Window.FindName('TabDashboard').IsSelected=$true
+    $outer=$Window
+    & {
+        $window=[Windows.Window]::new()
+        try {
+            $outer.FindName('TabBenchmark').IsSelected=$true
+            if($outer.FindName('LocationPath').Text -notmatch 'Bench'){throw 'Navigation lost owner in a modal dialog'}
+        } finally { $window.Close() }
+    }
+    $outer.FindName('BtnCrumbHome').RaiseEvent([Windows.RoutedEventArgs]::new([Windows.Controls.Button]::ClickEvent))
+    if(!$outer.FindName('TabDashboard').IsSelected){throw 'Dashboard navigation failed'}
     $controls['TweakSearch'].Text = 'one'
     $controls['BtnSelectAll'].RaiseEvent([Windows.RoutedEventArgs]::new([Windows.Controls.Button]::ClickEvent))
     $choices = @($controls['TweakList'].Items | ForEach-Object { Get-TweakCheckBox $_ })

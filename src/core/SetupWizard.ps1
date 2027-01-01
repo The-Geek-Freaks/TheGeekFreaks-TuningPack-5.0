@@ -94,11 +94,20 @@ function Invoke-TGFSmartWizardPlan {
     $approved=@($preview.Plan)
     Write-Host $(if($Language -eq 'de'){'Vorschau der Kennungen:'}else{'Preview of IDs:'})
     foreach($id in $approved){Write-Host "  • $id"}
-    foreach($reason in $preview.Profile.Reasons){Write-Host "  • $reason"}
+    $reasons=if($Language -eq 'de'){$preview.Profile.ReasonsDE}else{$preview.Profile.Reasons}
+    foreach($reason in $reasons){Write-Host "  • $reason"}
     $prompt=if($Language -eq 'de'){'Diese Auswahl anwenden? [J/N]'}else{'Apply this selection? [Y/N]'}
     $answer=& $Ask $prompt
     if($answer -notmatch '^(?i:y|j|yes|ja)$'){return @{Success=$false;Cancelled=$true;Preview=$preview;Errors=@()}}
-    return Invoke-TGFSmartOptimization -ApprovedIds $approved -ProgressCallback $ProgressCallback
+    $result=Invoke-TGFSmartOptimization -ApprovedIds $approved -ProgressCallback $ProgressCallback
+    if($result.NeedsRestoreConsent){
+        Write-Host $result.RestoreMessage
+        $prompt=if($Language -eq 'de'){'Windows-Wiederherstellungspunkt nicht bestätigt. Ohne diesen Schutz fortfahren? [J/N]'}else{'Windows restore point not confirmed. Continue without this protection? [Y/N]'}
+        $answer=& $Ask $prompt
+        if($answer -notmatch '^(?i:y|j|yes|ja)$'){return $result}
+        return Invoke-TGFSmartOptimization -ApprovedIds $approved -ProgressCallback $ProgressCallback -AllowWithoutRestorePoint
+    }
+    return $result
 }
 function Start-TGFWizard {
     param(
@@ -141,7 +150,7 @@ function Start-TGFWizard {
     Write-Host "  [1] 🥋 $autoTitle" -ForegroundColor Green
     Write-Host "      $autoDesc" -ForegroundColor Gray
     Write-Host "      ⏱️ " -NoNewline -ForegroundColor DarkGray
-    Write-Host $(if ($Language -eq "de") { "~3-5 Minuten | Vollautomatisch" } else { "~3-5 minutes | Fully automatic" }) -ForegroundColor DarkGray
+    Write-Host $(if ($Language -eq "de") { "~3-5 Minuten | Mit Vorschau und Bestätigung" } else { "~3-5 minutes | Preview and confirmation" }) -ForegroundColor DarkGray
     Write-Host ""
     Write-Host "  [2] 📝 $questionsTitle" -ForegroundColor Cyan
     Write-Host "      $questionsDesc" -ForegroundColor Gray

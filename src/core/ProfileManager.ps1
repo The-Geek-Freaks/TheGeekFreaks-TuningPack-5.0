@@ -566,6 +566,10 @@ function Invoke-TGFProfileFromData {
         }
     }
     
+    if (!$script:TGFReadOnly -and (Get-Command Write-TGFActivity -ErrorAction SilentlyContinue)) {
+        $profileKey=if($ProfileData.id -is [string] -and $ProfileData.id -cmatch '^[A-Za-z0-9._-]{1,128}$'){$ProfileData.id}else{'custom'}
+        Write-TGFActivity -Type Profile -Id $profileKey -Success ($successCount -gt 0 -and !$failCount -and !$skippedCount) -Count $successCount -SessionId $TGFChangeSession
+    }
     if ($successCount -gt 0 -and !$failCount -and !$skippedCount -and (Get-Command Write-TGFProfileAchievement -ErrorAction SilentlyContinue)) {
         Write-TGFProfileAchievement -Ids $ProfileData.tweaks
     }

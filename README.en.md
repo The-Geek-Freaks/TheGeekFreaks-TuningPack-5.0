@@ -14,19 +14,11 @@
   <a href="LICENSE"><img alt="GPL 3.0 or later" src="https://img.shields.io/badge/License-GPL--3.0--or--later-433361?style=flat-square"></a>
 </p>
 
-**Does a tweak actually help on your machine?** Take a baseline, change one setting and repeat the test. TGF Tuning Pack 5.0 helps you compare DNS servers, investigate stutters and inspect other people’s profiles before applying anything.
-
-> The features below are available on `main`. The linked 5.0 downloads may still contain an earlier build.
-
-### New in the 5.0 source tree
-
-- **DNS on Linux and macOS** · Preview server pairs from five providers, confirm your choice and restore your previous settings when needed. Linux requires an active NetworkManager connection using DHCP. macOS requests administrator approval if needed.
-- **Windows alpha profiles** · Open a file in **Tweaks & profiles**. Choose the intended setting for each ambiguous ID or skip that entry. For the eight original presets you can also select the corresponding current preset, which has different contents. Saving creates a copy. Applying changes is a separate step.
-- **Plugins in Classic** · The catalog contains twelve entries. Save per-app pointer presets, estimate counts per inch using a measured distance, set a QoS marking for one EXE or start a timed RGB session on supported LampArray devices. Search and filters run locally. Community imports require a valid Authenticode signature for `main.ps1`.
-- **Dashboard** · Take the six-step tour, view compatible before and after runs and open Achievements to see progress toward six goals or export the comparison as a PNG.
-- **NIC teaming** · Preview available methods and adapters. Team creation and removal are disabled.
+**TGF Tuning Pack 5.0** helps you find the cause of stutter, compare DNS servers and test changes one at a time. Start with a baseline, review what will change, then measure again under the same conditions.
 
 ## Downloads
+
+> **Release and source** · These links point to the published v5.0 packages. This page also documents the newer work on [main](https://github.com/The-Geek-Freaks/TheGeekFreaks-TuningPack-5.0/tree/main). See the [Windows builds](https://github.com/The-Geek-Freaks/TheGeekFreaks-TuningPack-5.0/actions/workflows/tgf-build.yml) and [desktop builds](https://github.com/The-Geek-Freaks/TheGeekFreaks-TuningPack-5.0/actions/workflows/tgf-desktop.yml) for the corresponding checks.
 
 | Platform | Download | Get started |
 | --- | --- | --- |
@@ -39,15 +31,46 @@
 > [!IMPORTANT]
 > The Windows build is unsigned. The Mac app is ad hoc signed and has not been notarized by Apple. Check the source and SHA-256 before launch. Back up important data first. Some actions cannot be undone.
 
-## Your first comparison
+## What do you want to improve?
 
-1. **Compare DNS.** Check failed requests first, then compare typical response time (median) and slower responses (p95).
-2. **Inspect a profile.** Open the leaderboards and choose an entry with shared settings. Review the selection before you apply it.
-3. **Measure again.** Change one value and repeat the same test under similar conditions. For supported changes, Undo restores the recorded state.
+| Your goal | Where to start on Windows |
+| --- | --- |
+| Keep a stable setup | Open **System check**, then use **Get started** to review suggestions and side effects. |
+| Bring back an alpha preset | Choose one of eight presets under **Tweaks & profiles → Original alpha presets**. [How to resolve old IDs](#bring-back-an-alpha-preset) |
+| Try a single setting | Enable **Direct mode** under **Tweaks & profiles**. Each switch opens a review for that setting and waits for confirmation. |
+| Investigate stutter | Open **Game analysis** and load an existing frame-time recording. Compare the same scene under the same conditions. |
+| Investigate DNS delays | Run **DNS test**. Check failures, then compare the median and p95 for both servers in each pair. |
+| Find an earlier change | Filter **Activity history** by type, ID or session. Open the corresponding tool to undo a supported change. |
+
+**Tip** · Press **Ctrl+F** to search. Star a tool to keep it handy. With a tool focused, **Ctrl+D** adds or removes its star.
+
+## Bring back an alpha preset
+
+The eight original selections from [5.0.3-alpha](https://github.com/The-Geek-Freaks/TheGeekFreaks-TuningPack-5.0/releases/tag/5.0.3) are included in `main`. You can also open your own JSON files. The **27 current profiles** remain available separately.
+
+![Resolving the original Ultimate preset in the English Windows dialog](docs/alpha-profiles-en.png)
+
+The original **Ultimate** contains 394 entries. Of these, 52 IDs have more than one possible meaning. For example, `TGF-FPS-009` referred to both Windows animations and the NVIDIA container. Select the intended setting or skip that entry. Blocked commands stay excluded.
+
+You can also choose the **current 29-entry preset**. “Save a copy” opens the selection for review. Your original file is preserved and Windows settings stay unchanged until you confirm.
+
+## New tools on main
+
+- **Smart optimization** explains its suggested changes and checks whether Windows created a new restore point before applying them. If this fails, you decide whether to proceed with individual backups alone.
+- **Companion tools** helps locate eight programs including CPU-Z, GPU-Z, HWiNFO and LatencyMon. Review the local file path, version, publisher and signature status before launching. Third-party programs are distributed separately.
+- **Community statistics** summarizes visible entries from four public leaderboards by week, month or all time. Each list covers up to 100 entries.
+- **Hyper-V and NIC teaming** shows the Windows edition, adapters and affected components. Supported systems can enable Hyper-V after confirmation and undo the wizard’s own installation. The UI keeps team creation and removal disabled.
+- **Advanced tools** includes a guided tour, six achievements, PNG export for comparable runs and twelve plugins. These include per-app mouse presets, calibration to estimate counts per inch, per-EXE QoS rules and timed RGB sessions for compatible LampArray devices.
+
+### First comparison
+
+1. **Measure** · Run the DNS test. Check failed requests first, then compare the median and slower responses (p95).
+2. **Change one setting** · Choose a provider and review both addresses. Keep the saved configuration for undo.
+3. **Repeat** · Test again on the same connection. DNS results describe lookups and cannot predict game frame rates.
 
 ## Windows
 
-**27 profiles · 31 DNS provider profiles · 25 adapter profiles**
+**56 tools · 1,694 catalog IDs · 27 profiles · 31 DNS provider profiles · 25 adapter profiles**
 
 The Windows catalog has 1,694 IDs. Several can refer to the same setting. **Get started** explains recommendations, while the search in **Pro mode** takes you straight to individual tools. Tools open inside the main window; **← Overview** returns. The gear holds language and window settings.
 
@@ -64,7 +87,7 @@ The Windows catalog has 1,694 IDs. Several can refer to the same setting. **Get 
 
 On an unstable PC, **Stability check** (Stabilitätscheck) is a useful starting point. Load tests and changes to process affinity are not a sensible first step on an unstable system.
 
-The **Get started** assistant lets you skip questions, change answers and read the reasons behind suggestions. Under **Pro mode → Plugins**, built-in local checklists cover gaming, networking and streaming. The checklists themselves do not make changes.
+The **Get started** assistant lets you skip questions, change answers and read the reasons behind suggestions. Under **Advanced tools → Plugins**, install a local plugin, then select **Check and load** to see its actions.
 
 The interface supports German and English, but translation is incomplete in some modules. Text supplied by Windows and hardware vendors may remain in another language. German labels are included here to help you find tools if a screen has not yet been translated.
 
@@ -73,7 +96,7 @@ The interface supports German and English, but translation is incomplete in some
 <details>
 <summary><strong>Windows tools and tweak catalog</strong></summary>
 
-The Windows app registers 53 modules. Of these, 52 have a dedicated card in the main view.
+The Windows app registers 57 modules. The main view has 56 tool cards. GameTrials is part of the Gaming Center.
 
 | Area | What you can do |
 | --- | --- |
@@ -84,7 +107,7 @@ The Windows app registers 53 modules. Of these, 52 have a dedicated card in the 
 | **Studio** | OBS logs, audio and application volumes, devices and driver traces |
 | **Benchmarks** | System and practical tests, 3D rendering, frame times, DPC/interrupt counters and controlled comparisons |
 
-The additional registered GameTrials module, with its individual Cyberpunk 2077 view, is available in the Gaming Center. Hardware, Windows version and drivers determine which actions are available on your PC.
+The Cyberpunk 2077 profile is in the Gaming Center. Available actions depend on Windows, hardware and drivers.
 
 ![English guided setup with a review of the proposed settings](docs/guide-5-en.png)
 
@@ -192,7 +215,11 @@ Depending on the feature, repository tests cover parsers, selections, rollback, 
 
 All 27 profiles were tested individually on Windows 10 Pro, Windows 11 Pro and Windows 11 Enterprise LTSC. TGF rolled back 487 logged changes; Windows 10 skipped two Windows 11 settings. These tests demonstrate rollback of those profile actions. Whether your own PC becomes faster can be investigated with the **Wirksamkeitstest** (effectiveness test).
 
+**Windows VM checks on main** · Windows 10 Pro, Windows 11 Pro and Windows 11 Enterprise LTSC each passed 55 embedded-window checks and 56 module self-tests. We tested the three adapter modes against virtual Ethernet devices, then read the driver settings and TCP values back after restoring them. A separate offline guest ran the Hyper-V installation and rollback. After restart, all eight inspected components matched their initial states. Physical 10 GbE throughput, multi-adapter failover and RGB hardware still need separate testing.
+
 ## Linux & macOS
+
+**DNS on main** · Preview both addresses for five providers, confirm the change and restore the saved settings. Linux requires NetworkManager with DHCP. On macOS, the network service must be uniquely identifiable. Linux DNS changes and rollback ran on isolated networks. The macOS tests used live reads and simulated writes.
 
 The desktop app opens locally in your default browser. **56 Linux settings** cover GNOME, KDE Plasma and power profiles. On macOS, **43 settings** cover Finder, Dock, Spaces, input and more. The screenshot shows a sample GNOME configuration. Available options depend on your system.
 

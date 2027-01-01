@@ -111,6 +111,7 @@ function Get-TGFOnlineBoard {
  if($Skipped){$Skipped.Value=0}
  $data=Invoke-TGFOnlineTransport GET "/boards/$Kind`?period=$Period&limit=$Limit" $null
  Assert-TGFOnlineFields $data @('ok','rows');if($data.ok -isnot [bool] -or -not $data.ok -or $data.rows -isnot [array] -or $data.rows.Count -gt $Limit){throw 'Ungültige Ranglistenantwort.'}
+ if(!$data.rows.Count){return}
  $catalog=Get-TGFOnlineCatalogIndex
  $rows=@();foreach($row in $data.rows){
   try{

@@ -514,7 +514,7 @@ function Undo-TGFFeatureSelection {
  if($record.Impact){Set-TGFFeatureSnapshotPhase -Phase UndoPending}
  # DISM can disable several members of the same Windows feature package in one call.
  # Only combine the separately approved Hyper-V children with their owned parent.
- if($impact.Count -and $OwnedSelection -and $OwnerOption -cin 'Microsoft-Hyper-V-All','Microsoft-Hyper-V-Tools-All'){
+ if($impact.Count -and $OwnedSelection -and $OwnerOption -cin 'Microsoft-Hyper-V-All','Microsoft-Hyper-V-Tools-All','TGF-NicTeamWizard-HyperV'){
   $batch=@(@($impact.Id)+$ids|Where-Object {$currentStates[$_] -eq 'Enabled'}|Sort-Object -Unique)
   if($batch.Count -gt 1 -and !@($batch|Where-Object {$_ -cnotmatch '^Microsoft-Hyper-V(?:-[A-Za-z0-9-]+)?$'}).Count){
    $before=Get-TGFFeatureImpactStates -Record $record

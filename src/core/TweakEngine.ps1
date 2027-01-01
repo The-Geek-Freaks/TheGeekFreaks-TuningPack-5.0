@@ -12,6 +12,7 @@
 
 param([switch]$ReadOnly)
 $script:TGFReadOnly = $ReadOnly.IsPresent
+. (Join-Path $PSScriptRoot 'JournalSchema.ps1')
 . (Join-Path $PSScriptRoot 'RegistryChanges.ps1')
 . (Join-Path $PSScriptRoot 'MouseFix.ps1')
 . (Join-Path $PSScriptRoot 'PowerPlan.ps1')
@@ -1193,6 +1194,9 @@ function Invoke-TGFProfile {
     Write-Host "╚════════════════════════════════════════════════════════════╝" -ForegroundColor Cyan
     
     $complete=($successCount -gt 0 -and $failCount -eq 0 -and $skippedTweaks.Count -eq 0)
+    if (!$DryRun -and !$script:TGFReadOnly) {
+        Write-TGFActivity -Type Profile -Id $ProfileName -Success $complete -Count $successCount -SessionId $TGFChangeSession
+    }
     if($complete -and !$DryRun){Write-TGFProfileAchievement -Ids $profileData.tweaks}
     return @{
         Profile = $ProfileName

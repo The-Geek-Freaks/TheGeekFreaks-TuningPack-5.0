@@ -2,7 +2,7 @@
 # The preview and the save both use the same JSON snapshot. No click in this
 # dialog executes a tweak. Only current catalog IDs can be saved.
 function Show-TGFProfileMigration {
-    param([Parameter(Mandatory)]$Plan, $Owner, [switch]$English, [switch]$SelfTest)
+    param([Parameter(Mandatory)]$Plan, $Owner, [switch]$English, [switch]$SelfTest,[switch]$PreferOriginal)
     Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase
     $markup = @'
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
@@ -74,7 +74,7 @@ function Show-TGFProfileMigration {
         param($item)
         $name=if($en){$item.Name}else{$item.NameDE}
         "$name   ·   $($item.Id)   ·   $($item.Risk)"
-    }.GetNewClosure()
+    }
     $presetRows=@(if($Plan.Preset){foreach($id in $Plan.Preset.tweaks){[pscustomobject]@{Label=(& $label $index[$id])}}})
     $entries=@(foreach($item in $Plan.Items){
         $options=@(foreach($option in $item.Options){
@@ -98,11 +98,11 @@ function Show-TGFProfileMigration {
         $ui.Save.IsEnabled=($use -or ($open -eq 0 -and $keep -gt 0))
         $ui.Next.IsEnabled=$ui.Skip.IsEnabled=(!$use -and $open -gt 0)
         $ui.Status.Text=$note
-    }.GetNewClosure()
+    }
     $focus={
         $next=$entries|Where-Object {!$_.Value}|Select-Object -First 1
         if($next){$ui.Rows.SelectedItem=$next;$ui.Rows.ScrollIntoView($next)}
-    }.GetNewClosure()
+    }
     $edit={
         if($state.Updating -or $ui.Current.IsChecked){return}
         $row=$ui.Rows.SelectedItem
@@ -113,7 +113,7 @@ function Show-TGFProfileMigration {
             $ui.Hint.Text="$($row.Id)   ·   $chooseLabel"
             [Windows.Automation.AutomationProperties]::SetName($ui.Choice,$ui.Hint.Text)
         }finally{$state.Updating=$false}
-    }.GetNewClosure()
+    }
     $refresh={
         $use=$ui.Current.IsChecked -eq $true
         $state.Updating=$true
@@ -125,7 +125,7 @@ function Show-TGFProfileMigration {
         }finally{$state.Updating=$false}
         if(!$use){& $focus; & $edit}
         & $count
-    }.GetNewClosure()
+    }
     $ui.Rows.Add_SelectionChanged($edit)
     $ui.Choice.Add_SelectionChanged({
         $row=$ui.Rows.SelectedItem
@@ -138,7 +138,7 @@ function Show-TGFProfileMigration {
             $ui.Rows.SelectedItem=$row
         }finally{$state.Updating=$false}
         & $count
-    }.GetNewClosure())
+    })
     $ui.Next.Add_Click($focus)
     $ui.Skip.Add_Click({
         $state.Updating=$true
@@ -149,7 +149,7 @@ function Show-TGFProfileMigration {
             $ui.Rows.Items.Refresh()
         }finally{$state.Updating=$false}
         & $edit; & $count
-    }.GetNewClosure())
+    })
     $ui.Save.Add_Click({
         $use=$ui.Current.IsChecked -eq $true
         $choices=@{}
@@ -159,15 +159,15 @@ function Show-TGFProfileMigration {
             $state.Result=@{UseCurrentPreset=$use;MigrationChoices=$choices}
             if(!$SelfTest){$w.DialogResult=$true}
         }catch{$ui.Status.Text=$_.Exception.Message}
-    }.GetNewClosure())
-    $ui.Current.IsChecked=($null -ne $Plan.Preset)
+    })
+    $ui.Current.IsChecked=($null -ne $Plan.Preset -and !$PreferOriginal)
     $ui.Custom.IsChecked=!$ui.Current.IsChecked
     if(!$Plan.Preset){$ui.Current.Visibility='Collapsed'}
     $ui.Current.Add_Checked($refresh);$ui.Custom.Add_Checked($refresh)
     & $refresh
     if($SelfTest){
         try {
-            if ($Plan.Preset -and $ui.Rows.Items.Count -ne $Plan.Preset.tweaks.Count){throw 'Preset preview missing'}
+            if ($Plan.Preset -and !$PreferOriginal -and $ui.Rows.Items.Count -ne $Plan.Preset.tweaks.Count){throw 'Preset preview missing'}
             $ui.Custom.IsChecked=$true
             if ($Plan.Ambiguous.Count -and $ui.Save.IsEnabled){throw 'Unresolved choices were accepted'}
             if ($Plan.Ambiguous.Count){

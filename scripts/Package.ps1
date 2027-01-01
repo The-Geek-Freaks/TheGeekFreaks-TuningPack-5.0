@@ -56,7 +56,8 @@ $files = @(foreach ($path in 'TGF5.exe','Einfach starten.cmd','TGF5_Launcher.ps1
     'scripts/BuildNative.ps1','native/Cargo.toml','native/Cargo.lock','native/src/lib.rs','native/src/dns_sb.rs','native/src/registry.rs','native/src/metrics.rs','native/src/statistics.rs','src/core/TGF5.Native.dll',
     'src/core/TGF5.GpuBench.exe','src/core/TGF5.RenderBench.exe','src/modules.json','src/config/ctt-profile-LICENSE.txt','src/plugins/PluginManager.ps1','src/launcher.ps1','src/DISCLAIMER.md','src/README.md',
     'src/Bilder/logo2tran2es.jpg','src/Bilder/tgf-logo.png','src/Bilder/tgf-dreiecke.jpg','src/Bilder/Slogan_White_Trans_1920x360.png','src/docs/PLUGIN_GUIDE.md',
-    'src/data/news/news.json','src/data/news/latest.json','src/data/plugins/index.json','src/plugins/catalog-v1.json','src/plugins/CommunityImport.ps1') { Get-Item -LiteralPath (Join-Path $root $path) })
+    'src/data/news/news.json','src/data/news/latest.json','src/data/plugins/index.json','src/plugins/catalog-v1.json','src/plugins/CommunityImport.ps1',
+    'docs/alpha-profiles.png','docs/alpha-profiles-en.png') { Get-Item -LiteralPath (Join-Path $root $path) })
 foreach ($subdir in 'src/core','src/catalog','src/config','src/gui','src/profiles','src/i18n','icons','tests') {
     $files += @(Get-ChildItem -LiteralPath (Join-Path $root $subdir) -File | Where-Object {
         $_.Extension -in '.ps1','.json','.ico','.xaml','.cs' -and $_.Name -notlike '*.VM.ps1' -and $_.Name -notin 'MainWindow.Profile.ps1','MainWindow.Hardcore.ps1','MainWindow.Handlers.ps1','MainWindow.Tools.ps1'

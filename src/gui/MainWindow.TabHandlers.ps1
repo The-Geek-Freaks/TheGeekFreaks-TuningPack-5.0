@@ -1012,7 +1012,7 @@ function ConvertTo-TGFClassicTabText {
                 $adapter=Get-TGFRequiredPhysicalAdapter
                 if(-not $dryRun){
                     $message=((ConvertTo-TGFClassicTabText "Adapter {0} sichern und Treiber- sowie TCP-Einstellungen ändern? Die Verbindung kann abbrechen.") -f $($adapter.Name))
-                    if($aggressive){$message+=(ConvertTo-TGFClassicTabText " Zusätzlich werden RSC und QoS deaktiviert. Die Sicherung erfasst diese beiden Optionen nicht vollständig.")}
+                    if($aggressive){$message+=if($script:CurrentLang -eq 'en'){' Also tests turning off supported RSC properties. QoS policies are preserved.'}else{' Zusätzlich werden unterstützte RSC-Treiberoptionen deaktiviert. QoS-Richtlinien bleiben erhalten.'}}
                     if([Windows.MessageBox]::Show($message,(ConvertTo-TGFClassicTabText 'Netzwerkadapter'),'YesNo','Warning','No') -ne 'Yes'){return}
                 }
                 $r=Invoke-TGFAutoTune -Aggressive:$aggressive -DryRun:$dryRun -ExpectedGuid $adapter.InterfaceGuid
@@ -1178,42 +1178,42 @@ function ConvertTo-TGFClassicTabText {
     
     if ($controls['BtnNICRestore']) {
         $controls['BtnNICRestore'].Add_Click({
-            $backups = Get-TGFNICBackups
-            if ($backups.Count -eq 0) {
-                [System.Windows.MessageBox]::Show((ConvertTo-TGFClassicTabText "Keine Backups gefunden!`n`nErstelle zuerst ein Backup mit dem Backup-Button."), (ConvertTo-TGFClassicTabText "Kein Backup"), "OK", "Warning")
-                return
-            }
-            
-            $msg = (ConvertTo-TGFClassicTabText "Verfügbare Backups:`n`n")
-            $i = 1
-            foreach ($b in $backups | Select-Object -First 5) {
-                $msg += "[$i] $($b.FileName)`n    $($b.Created) | $($b.AdapterCount) Adapter`n"
-                $i++
-            }
-            $msg += (ConvertTo-TGFClassicTabText "`nNeuestes Backup wiederherstellen?")
-            
-            $result = [System.Windows.MessageBox]::Show($msg, (ConvertTo-TGFClassicTabText "NIC Restore"), "YesNo", "Question")
-            if ($result -eq "Yes") {
-                $controls['StatusText'].Text = "🔄 Stelle NIC-Einstellungen wieder her..."
-                try {
-                    $latestBackup = $backups | Select-Object -First 1
-                    $restoreResult = Restore-TGFNICSettings -BackupPath $latestBackup.Path
-                    
-                    if ($restoreResult.Success) {
-                        $totalChanges = ($restoreResult.RestoredAdapters | ForEach-Object { $_.Changes.Count } | Measure-Object -Sum).Sum
-                        [System.Windows.MessageBox]::Show(((ConvertTo-TGFClassicTabText "✅ Wiederherstellung abgeschlossen!`n`n{0} Einstellungen wiederhergestellt.`n`nNeustart empfohlen für volle Wirkung.") -f $totalChanges), "Restore Complete", "OK", "Information")
-                        $controls['StatusText'].Text = "Restore: $totalChanges Einstellungen wiederhergestellt"
-                        & $script:PopulateNICStatus
-                    } else {
-                        [System.Windows.MessageBox]::Show(((ConvertTo-TGFClassicTabText "Fehler: {0}") -f $($restoreResult.Error)), (ConvertTo-TGFClassicTabText "Fehler"), "OK", "Error")
-                    }
-                } catch {
-                    [System.Windows.MessageBox]::Show(((ConvertTo-TGFClassicTabText "Fehler: {0}") -f $_), (ConvertTo-TGFClassicTabText "Fehler"), "OK", "Error")
+            try {
+                $en=$script:CurrentLang -eq 'en'
+                $backups=@(Get-TGFNICBackups)
+                if(!$backups.Count){throw $(if($en){'No adapter backups found.'}else{'Keine Adaptersicherungen gefunden.'})}
+                $pick=[Microsoft.Win32.OpenFileDialog]::new()
+                $pick.Filter='TGF (*.json)|NIC_Backup_*.json'
+                $pick.InitialDirectory=Split-Path -Parent $backups[0].Path
+                $pick.FileName=$backups[0].FileName
+                $pick.Title=if($en){'Select adapter backup'}else{'Adaptersicherung wählen'}
+                if(!$pick.ShowDialog($Window)){return}
+                if($pick.FileName -notin $backups.Path){throw $(if($en){'Select an active local backup.'}else{'Wähle eine offene lokale Sicherung.'})}
+                $preview=Restore-TGFNICSettings -BackupPath $pick.FileName -DryRun
+                if(!$preview.Success){throw $preview.Error}
+                $intro=if($preview.Manual){
+                    if($en){'Full snapshot. Later changes to the listed values may be overwritten. Review each difference.'}
+                    else{'Vollständige Sicherung. Spätere Änderungen an den aufgeführten Werten können überschrieben werden. Prüfe jede Abweichung.'}
+                }elseif($en){'Only unchanged TGF targets will be restored.'}else{'Nur seit der Anwendung unveränderte TGF-Ziele werden zurückgesetzt.'}
+                $end=if($en){'Restore the listed settings?'}else{'Aufgelistete Werte wiederherstellen?'}
+                if(!$preview.Preview.Count){
+                    if($preview.Manual){$controls['StatusText'].Text=if($en){'Already restored.'}else{'Ursprungszustand bereits vorhanden.'};return}
+                    $end=if($en){'Already restored. Close this recovery record?'}else{'Ursprungszustand bereits vorhanden. Sicherung abschließen?'}
                 }
+                $msg=(@($intro,'')+@($preview.Preview)+@($preview.Errors)+@('',$end)) -join [Environment]::NewLine
+                if([Windows.MessageBox]::Show($Window,$msg,'TGF · NIC','YesNo','Warning','No') -ne 'Yes'){return}
+                $restored=Restore-TGFNICSettings -BackupPath $pick.FileName -Confirmed -Stamp $preview.Stamp
+                if(!$restored.Success){throw $restored.Error}
+                $count=$restored.RestoredAdapters[0].Changes.Count
+                $controls['StatusText'].Text=if($en){"$count adapter settings restored."}else{"$count Adapterwerte wiederhergestellt."}
+                & $script:PopulateNICStatus
+            } catch {
+                $controls['StatusText'].Text=$_.Exception.Message
+                [Windows.MessageBox]::Show($Window,$_.Exception.Message,'TGF · NIC','OK','Warning')|Out-Null
             }
         })
     }
-    
+
     # Explicit selection and preview; no feature installation or automatic network change.
     if ($controls['BtnNICBonding']) {
         $controls['BtnNICBonding'].Add_Click({

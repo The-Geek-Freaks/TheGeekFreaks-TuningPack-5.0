@@ -646,21 +646,20 @@ function Show-PluginMenu {
 
 # View change log
 function Show-ChangeLog {
-    $journalPath = Join-Path $env:LOCALAPPDATA "TGF5\journal-v51.jsonl"
+    $entries = @(Get-TGFJournalEntries -Last 20)
     
     Write-Host "`n╔════════════════════════════════════════════════════════════╗" -ForegroundColor Cyan
     Write-Host "║                       CHANGE LOG                            ║" -ForegroundColor Cyan
     Write-Host "╚════════════════════════════════════════════════════════════╝" -ForegroundColor Cyan
     
-    if (-not (Test-Path $journalPath)) {
+    if (!$entries.Count) {
         Write-Host "`nNo changes recorded yet." -ForegroundColor Yellow
     } else {
-        $entries = Get-Content $journalPath | ForEach-Object { $_ | ConvertFrom-Json } | Select-Object -Last 20
         
         foreach ($entry in $entries) {
             $color = if ($entry.Success) { "Green" } else { "Red" }
             $status = if ($entry.Success) { "OK" } else { "FAIL" }
-            Write-Host "  [$($entry.Timestamp)] $($entry.Action) - $($entry.TweakId) - " -NoNewline
+            Write-Host "  [$($entry.Timestamp)] $($entry.Type) · $($entry.Action) · $($entry.Id) · " -NoNewline
             Write-Host $status -ForegroundColor $color
         }
     }

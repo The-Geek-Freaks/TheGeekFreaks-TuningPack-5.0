@@ -100,6 +100,7 @@
             <DockPanel Margin="0,0,16,0">
                 <TextBlock DockPanel.Dock="Top" Text="PROFILE UND ANSICHTEN" Foreground="#A8A5BC" FontWeight="SemiBold" FontSize="11" Margin="10,10,0,11"/>
                 <Button x:Name="Import" DockPanel.Dock="Bottom" Margin="0,8,0,0" Padding="10,7" FontSize="13" Content="Profil öffnen…" ToolTip="JSON-Datei als Profil anzeigen. Es wird nichts angewendet."/>
+                <Button x:Name="AlphaProfiles" DockPanel.Dock="Bottom" Margin="0,8,0,0" Padding="10,7" FontSize="13" Content="Originale Alpha-Profile …" Background="#45336E"/>
                 <ListBox x:Name="Profiles" ScrollViewer.VerticalScrollBarVisibility="Auto" BorderThickness="0" Background="#131218" ScrollViewer.HorizontalScrollBarVisibility="Disabled" AutomationProperties.Name="Profil auswählen">
                     <ListBox.Template>
                         <ControlTemplate TargetType="ListBox">
@@ -118,9 +119,10 @@
                     <TextBox x:Name="Search" FontSize="14" ToolTip="Strg+F durchsucht den gesamten Katalog. Esc löscht die Suche." Background="#262530" Foreground="White" BorderBrush="#3B3848" Padding="12,8" CaretBrush="White" AutomationProperties.Name="Katalog durchsuchen"/>
                     <TextBlock x:Name="Hint" Text="Nach Name, Kategorie oder ID suchen" IsHitTestVisible="False" VerticalAlignment="Center" Margin="13,0,0,0" Foreground="#A39FB7"/>
                 </Grid>
-                <TextBlock x:Name="ProfileInfo" Grid.Row="1" FontSize="13" TextWrapping="Wrap" Foreground="#C5C2D6" Margin="0,0,0,12"/>
+                <DockPanel Grid.Row="1" Margin="0,0,0,12"><CheckBox x:Name="DirectMode" DockPanel.Dock="Right" Content="Direktmodus" Foreground="White" Margin="12,0,0,0" ToolTip="Jeder Schalter öffnet zuerst die Einzelprüfung und Bestätigung."/><TextBlock x:Name="ProfileInfo" FontSize="13" TextWrapping="Wrap" Foreground="#C5C2D6"/></DockPanel>
                 <DataGrid Grid.Row="2" x:Name="Entries" ScrollViewer.HorizontalScrollBarVisibility="Disabled" Background="#201F29" Foreground="White" BorderThickness="0" GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="#3B3848" HeadersVisibility="Column" AutoGenerateColumns="False" CanUserAddRows="False" CanUserDeleteRows="False" CanUserReorderColumns="False" IsReadOnly="True" RowHeight="40" RowBackground="#201F29" AlternatingRowBackground="#262530" SelectionMode="Single" EnableRowVirtualization="True" AutomationProperties.Name="Einstellungen">
                     <DataGrid.Columns>
+                        <DataGridTemplateColumn Header="Direkt" Width="64" Visibility="Collapsed"><DataGridTemplateColumn.CellTemplate><DataTemplate><CheckBox Tag="DirectAction" HorizontalAlignment="Center" VerticalAlignment="Center" IsThreeState="True" IsChecked="{Binding DirectValue, Mode=OneWay}" IsEnabled="{Binding DirectAllowed}"/></DataTemplate></DataGridTemplateColumn.CellTemplate></DataGridTemplateColumn>
                         <DataGridTextColumn Header=" " Width="31" Binding="{Binding Mark}" ElementStyle="{StaticResource Cell}"/>
                         <DataGridTextColumn Header="Einstellung" Width="*" Binding="{Binding Name}" ElementStyle="{StaticResource Cell}"/>
                         <DataGridTextColumn Header="Status" Width="125" Binding="{Binding Status}" ElementStyle="{StaticResource State}"/>

@@ -635,5 +635,53 @@
     "admin": false,
     "keywords": "Austausch Ergebnisse Vergleich JSON Import Export",
     "keywordsEN": "local reports json benchmark comparison device groups"
+  },
+  {
+    "id": "Activity",
+    "group": "Optimierung",
+    "title": "Änderungsjournal",
+    "description": "Tweaks, Profile und Adapteränderungen nach Typ, Zeitpunkt und Ergebnis durchsuchen.",
+    "script": "ActivityView",
+    "entry": "Show-TGFActivity",
+    "icon": "E81C",
+    "admin": false,
+    "keywords": "Verlauf Sicherungen Aktionen Journal Fehler Änderungen Filter",
+    "keywordsEN": "journal history changes backups filters"
+  },
+  {
+    "id": "Companions",
+    "group": "System & Netz",
+    "title": "Zusatzwerkzeuge",
+    "description": "Acht externe Werkzeuge finden, ihre Dateien prüfen und bewusst starten.",
+    "script": "CompanionTools",
+    "entry": "Show-TGFCompanionTools",
+    "icon": "E90F",
+    "admin": false,
+    "keywords": "LatencyMon TCP Optimizer CPU-Z GPU-Z HWiNFO NVCleanstall MSI Utility Device Cleanup",
+    "keywordsEN": "external tools installed utilities"
+  },
+  {
+    "id": "TeamSetup",
+    "group": "System & Netz",
+    "title": "Hyper-V und Netzwerkverbund",
+    "description": "Voraussetzungen und Adapter prüfen, Hyper-V nach Freigabe einrichten oder zurücknehmen.",
+    "script": "NicTeamWizard",
+    "entry": "Show-TGFNicTeamWizard",
+    "icon": "E839",
+    "admin": true,
+    "keywords": "SET LBFO Netzwerk Adapter Bonding Teaming Windows Features",
+    "keywordsEN": "network teaming dependencies"
+  },
+  {
+    "id": "Statistics",
+    "group": "Messen",
+    "title": "Community-Statistik",
+    "description": "Öffentliche Ranglisten nach Zeitraum auswerten und verfügbare Messwerte vergleichen.",
+    "script": "CommunityStatsView",
+    "entry": "Show-TGFCommunityStats",
+    "icon": "E9D2",
+    "admin": false,
+    "keywords": "Toplisten Profile Mittelwerte DNS CPU Statistik Vergleich",
+    "keywordsEN": "public leaderboard summaries period scores"
   }
 ]

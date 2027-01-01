@@ -52,6 +52,17 @@ try {
         if(!$preview.Success -or $preview.Plan.NeedsReview){throw "Current preset rejected $($file.Name) $($preview.Error)"}
     }
     $migrated=0
+    $archive=Get-Content (Join-Path $root 'src\config\alpha-5.0.3-profiles.json') -Raw -Encoding UTF8 | ConvertFrom-Json
+    if(@($archive.id|Sort-Object -Unique).Count -ne 8){throw 'Missing original presets'}
+    foreach($old in $archive){
+        $json=ConvertTo-Json -InputObject $old -Depth 4 -Compress
+        $plan=Import-TGFProfile -JsonString $json -Preview
+        if(!$plan.Success -or $plan.Plan.Preset.id -cne $old.id -or $plan.Plan.Items.Count -ne $old.tweaks.Count){throw "Original alpha selection changed $($old.id)"}
+        if($AlphaDir){
+            $source=Get-Content (Join-Path $AlphaDir ($old.id+'.json')) -Raw -Encoding UTF8|ConvertFrom-Json
+            if(($old.tweaks -join ',') -cne ($source.tweaks -join ',')){throw 'Bundled list differs from original'}
+        }
+    }
     if($AlphaDir){
         $sources=@(Get-ChildItem -LiteralPath $AlphaDir -Filter '*.json')
         if($sources.Count -ne 8){throw 'Expected all eight original profiles'}

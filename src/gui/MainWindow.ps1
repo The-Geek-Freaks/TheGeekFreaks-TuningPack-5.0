@@ -595,7 +595,7 @@ function Show-SetupWizardGUI {
                 "• Installierte Software erkennen`n" +
                 "• Sanfter Boost und ggf. Spielmodus anwenden`n" +
                 "• Einzelsicherungen für unterstützte Änderungen`n`n" +
-                "Vorschau: $($approvedSmartIds -join ', ')`n$($smartPreview.Profile.Reasons -join "`n")`n`n" +
+                "Vorschau: $($approvedSmartIds -join ', ')`n$($smartPreview.Profile.ReasonsDE -join "`n")`n`n" +
                 "Dies kann 3-5 Minuten dauern. Fortfahren?"
             } else {
                 "The Auto-Tuner will now scan and optimize your system.`n`n" +
@@ -609,20 +609,24 @@ function Show-SetupWizardGUI {
             }),
             $progressTitle,
             "YesNo",
-            "Question"
+            "Question", "No"
         )
         
         if ($result -eq "Yes") {
             # Run optimization
             $optResult = Invoke-TGFSmartOptimization -ApprovedIds $approvedSmartIds
             
+            if ($optResult.NeedsRestoreConsent) {
+                if(!(Confirm-TGFNoRestore -Message $optResult.RestoreMessage -Language $Lang)){return}
+                $optResult=Invoke-TGFSmartOptimization -ApprovedIds $approvedSmartIds -AllowWithoutRestorePoint
+            }
             if ($optResult.Success) {
                 [System.Windows.MessageBox]::Show(
                     $(if ($Lang -eq "de") {
                         "✅ Optimierung abgeschlossen!`n`n" +
                         "Angewendete Tweaks: $($optResult.AppliedTweaks.Count)`n" +
                         "Übersprungen: $($optResult.SkippedTweaks.Count)`n`n" +
-                        "Erkannte Konfiguration:`n• $($optResult.Profile.Reasons -join "`n• ")`n`n" +
+                        "Erkannte Konfiguration:`n• $($optResult.Profile.ReasonsDE -join "`n• ")`n`n" +
                         "Einzelsicherungen und Rücknahme im TGF-Journal prüfen."
                     } else {
                         "✅ Optimization complete!`n`n" +
@@ -851,6 +855,16 @@ function Show-SetupWizardGUI {
         Tags = $allTags
         Applied = $script:ApplyProfile
     }
+}
+
+function Confirm-TGFNoRestore {
+    param([string]$Message,[string]$Language)
+    $question=if($Language -eq 'en'){
+        'Windows could not confirm a new restore point. Continue with the reviewed selection and individual backups only?'
+    }else{
+        'Windows konnte keinen neuen Wiederherstellungspunkt bestätigen. Die geprüfte Auswahl nur mit den Einzelsicherungen anwenden?'
+    }
+    return [Windows.MessageBox]::Show(($question+[Environment]::NewLine+[Environment]::NewLine+$Message),'TGF 5.0','YesNo','Warning','No') -eq 'Yes'
 }
 
 function Start-TGFGui {
@@ -1604,7 +1618,21 @@ function Start-TGFGui {
             $smartPreview=Invoke-TGFSmartOptimization -DryRun
             if(-not $smartPreview.Success -or -not $smartPreview.Plan.Count){[System.Windows.MessageBox]::Show(($smartPreview.Errors -join "`n"),'Smart Optimization','OK','Warning')|Out-Null;return}
             $approvedSmartIds=@($smartPreview.Plan)
+            $networkStamp=''
+            $candidate=$null
+            if($smartPreview.Profile.NetworkAdvice.Count){
+                try {
+                    $candidate=Get-TGFSmartNicProposal $smartPreview.Profile.NetworkAdvice
+                    if($candidate){
+                        $prompt=if($script:CurrentLang -eq 'en'){'Include these 10 GbE settings in the Smart run? The connection may be interrupted. A separate adapter backup is created. Choose No to keep the current network configuration.'}else{'Diese 10-Gbit-Optionen in den Smart-Lauf aufnehmen? Die Verbindung kann abbrechen. TGF legt eine eigene Adaptersicherung an. Nein belässt die Netzwerkeinstellungen.'}
+                        $answer=[Windows.MessageBox]::Show($Window,(@($candidate.Name,'')+@($candidate.Lines)+@('',$prompt) -join [Environment]::NewLine),'Smart · 10 GbE','YesNoCancel','Warning','No')
+                        if($answer -eq 'Cancel'){return}
+                        if($answer -eq 'Yes'){$networkStamp=$candidate.Stamp}
+                    }
+                } catch { $controls['StatusText'].Text=$_.Exception.Message;return }
+            }
             foreach ($suggestion in @($smartPreview.Profile.NetworkAdvice)) {
+                if($networkStamp -or $candidate){break}
                 if (!$suggestion.InterfaceGuid) {continue}
                 $ask=if($script:CurrentLang -eq 'en'){"$($suggestion.Name) · $($suggestion.ReasonEN) Open the adapter preview now?"}else{"$($suggestion.Name) · $($suggestion.ReasonDE) Jetzt die Adaptervorschau öffnen?"}
                 if([Windows.MessageBox]::Show($Window,$ask,'Smart · Network','YesNo','Question','No') -eq 'Yes'){
@@ -1625,138 +1653,176 @@ function Start-TGFGui {
                 $name=if($de){$smartPreview.Labels[$id].DE}else{$smartPreview.Labels[$id].EN}
                 "• $name ($id)"
             }
+            if($networkStamp){$lines=@($lines)+@("10 GbE · $($candidate.Name)")+@($candidate.Lines)}
             $question=if($de){'Diese Änderungen anwenden? Einzelsicherungen ersetzen kein vollständiges Backup.'}else{'Apply these changes? Individual backups do not cover the whole system.'}
             $message=(@($reasons)+@('')+@($lines)+@('',$question)) -join [Environment]::NewLine
             $result = [System.Windows.MessageBox]::Show($Window, $message, $title, "YesNo", "Question", "No")
             
             if ($result -eq "Yes") {
-                # Disable button during operation
-                $controls['BtnSmartOptimize'].IsEnabled = $false
-                $controls['StatusText'].Text = if ($lang -eq "DE") { "Smart Optimization läuft..." } else { "Smart Optimization running..." }
-                
-                # Load SystemProbe if not loaded
-                $probePath = Join-Path $script:ModuleRoot "core\SystemProbe.ps1"
-                if (Test-Path $probePath) {
-                    . $probePath
-                }
-                
-                # Start in Runspace for responsive UI
-                $syncHash = [hashtable]::Synchronized(@{
-                    Phase = "Starting"
-                    Percent = 0
-                    Detail = ""
-                    Result = $null
-                    Done = $false
-                })
-                
-                $runspace = [RunspaceFactory]::CreateRunspace()
-                $runspace.ApartmentState = "STA"
-                $runspace.ThreadOptions = "ReuseThread"
-                $runspace.Open()
-$runspace.SessionStateProxy.SetVariable("syncHash", $syncHash)
-                $runspace.SessionStateProxy.SetVariable("probePath", $probePath)
-                $runspace.SessionStateProxy.SetVariable("approvedSmartIds", $approvedSmartIds)
-                $runspace.SessionStateProxy.SetVariable("moduleRoot", $script:ModuleRoot)
-                
-                $script:SmartOptRunspace = $runspace
-                $script:SmartOptSyncHash = $syncHash
-                
-                $ps = [PowerShell]::Create()
-                $ps.Runspace = $runspace
-                [void]$ps.AddScript({
-                    try {
-                        # Load TweakEngine first (contains Get-TGFSystemInfo)
-                        $tweakEnginePath = Join-Path $moduleRoot "core\TweakEngine.ps1"
-                        . $tweakEnginePath
-                        
-                        # Then load SystemProbe
-                        . $probePath
-                        
-                        $progressCallback = {
-                            param($Phase, $Percent, $Detail)
-                            $syncHash.Phase = $Phase
-                            $syncHash.Percent = $Percent
-                            $syncHash.Detail = $Detail
-                        }
-                        $result = Invoke-TGFSmartOptimization -ApprovedIds $approvedSmartIds -ProgressCallback $progressCallback
-                        $syncHash.Result = $result
-                    } catch {
-                        $syncHash.Result = @{ Success = $false; Errors = @($_.Exception.Message) }
-                    }
-                    $syncHash.Done = $true
-                })
-                
-                $script:SmartOptPS = $ps
-                $script:SmartOptHandle = $ps.BeginInvoke()
-                
-                # Progress timer
-                $script:SmartOptTimer = New-Object System.Windows.Threading.DispatcherTimer
-                $script:SmartOptTimer.Interval = [TimeSpan]::FromMilliseconds(200)
-                $script:SmartOptTimer.Add_Tick({
-                    $sync = $script:SmartOptSyncHash
-                    $langNow = if ($controls['LanguageSelector'].SelectedIndex -eq 0) { "DE" } else { "EN" }
-                    
-                    # Update status
-                    $statusText = if ($langNow -eq "DE") {
-                        "[$($sync.Percent)%] $($sync.Phase): $($sync.Detail)"
-                    } else {
-                        "[$($sync.Percent)%] $($sync.Phase): $($sync.Detail)"
-                    }
-                    $controls['StatusText'].Text = $statusText
-                    
-                    if ($sync.Done) {
-                        $script:SmartOptTimer.Stop()
-                        
-                        # Cleanup
-                        $script:SmartOptPS.EndInvoke($script:SmartOptHandle)
-                        $script:SmartOptPS.Dispose()
-                        $script:SmartOptRunspace.Close()
-                        
-                        $result = $sync.Result
-                        
-                        if ($result.Success) {
-                            $successMsg = if ($langNow -eq "DE") {
-                                "✅ Smart Optimization abgeschlossen!`n`n" +
-                                "Angewendete Tweaks: $($result.AppliedTweaks.Count)`n" +
-                                "Übersprungene Tweaks: $($result.SkippedTweaks.Count)`n`n" +
-                                "Erkanntes Profil:`n" +
-                                "• $($result.Profile.ReasonsDE -join "`n• ")`n`n" +
-                                "Einzelsicherungen und Rücknahme im TGF-Journal prüfen."
-                            } else {
-                                "✅ Smart Optimization completed!`n`n" +
-                                "Applied Tweaks: $($result.AppliedTweaks.Count)`n" +
-                                "Skipped Tweaks: $($result.SkippedTweaks.Count)`n`n" +
-                                "Detected Profile:`n" +
-                                "• $($result.Profile.Reasons -join "`n• ")`n`n" +
-                                "Review individual backups and undo in the TGF journal."
-                            }
-                            if(!$result.DryRun -and $result.AppliedTweaks.Count){
-                                try {
-                                    . (Join-Path $script:ModuleRoot 'core\SocialFeatures.ps1')
-                                    Add-TGFVerifiedAchievementEvent -Kind Smart -EvidenceId 'smart-approved' -Confirmed
-                                } catch { Write-Warning "Smart progress could not be saved. $_" }
-                            }
-                            [System.Windows.MessageBox]::Show($successMsg, "Smart Optimization", "OK", "Information")
-                            $controls['StatusText'].Text = if ($langNow -eq "DE") { "Smart Optimization erfolgreich!" } else { "Smart Optimization successful!" }
-                        } else {
-                            $errorMsg = if ($langNow -eq "DE") {
-                                "❌ Fehler bei Smart Optimization:`n`n$($result.Errors -join "`n")"
-                            } else {
-                                "❌ Smart Optimization errors:`n`n$($result.Errors -join "`n")"
-                            }
-                            [System.Windows.MessageBox]::Show($errorMsg, "Error", "OK", "Error")
-                            $controls['StatusText'].Text = if ($langNow -eq "DE") { "Smart Optimization fehlgeschlagen" } else { "Smart Optimization failed" }
-                        }
-                        
-                        $controls['BtnSmartOptimize'].IsEnabled = $true
-                    }
-                })
-                $script:SmartOptTimer.Start()
+                Start-TGFApprovedSmartRun -ApprovedSmartIds $approvedSmartIds -NetworkStamp $networkStamp
             }
         })
     }
-    
+
+    function Start-TGFApprovedSmartRun {
+        param([string[]]$ApprovedSmartIds,[switch]$AllowNoPoint,[string]$NetworkStamp)
+        $lang=$script:CurrentLang
+        # Disable button during operation
+        $controls['BtnSmartOptimize'].IsEnabled = $false
+        $controls['StatusText'].Text = if ($lang -eq "DE") { "Smart Optimization läuft..." } else { "Smart Optimization running..." }
+
+        # Load SystemProbe if not loaded
+        $probePath = Join-Path $script:ModuleRoot "core\SystemProbe.ps1"
+        if (Test-Path $probePath) {
+            . $probePath
+        }
+
+        # Start in Runspace for responsive UI
+        $syncHash = [hashtable]::Synchronized(@{
+            Phase = "Starting"
+            ApprovedIds = @($approvedSmartIds)
+            NetworkStamp = $NetworkStamp
+            AllowNoPoint = [bool]$AllowNoPoint
+            Percent = 0
+            Detail = ""
+            Result = $null
+            Done = $false
+        })
+
+        $runspace = [RunspaceFactory]::CreateRunspace()
+        $runspace.ApartmentState = "STA"
+        $runspace.ThreadOptions = "ReuseThread"
+        $runspace.Open()
+        $runspace.SessionStateProxy.SetVariable("syncHash", $syncHash)
+        $runspace.SessionStateProxy.SetVariable("probePath", $probePath)
+        $runspace.SessionStateProxy.SetVariable("approvedSmartIds", $approvedSmartIds)
+        $runspace.SessionStateProxy.SetVariable("moduleRoot", $script:ModuleRoot)
+
+        $script:SmartOptRunspace = $runspace
+        $script:SmartOptSyncHash = $syncHash
+
+        $ps = [PowerShell]::Create()
+        $ps.Runspace = $runspace
+        [void]$ps.AddScript({
+            try {
+                # Load TweakEngine first (contains Get-TGFSystemInfo)
+                $tweakEnginePath = Join-Path $moduleRoot "core\TweakEngine.ps1"
+                . $tweakEnginePath
+
+                # Then load SystemProbe
+                . $probePath
+
+                $progressCallback = {
+                    param($Phase, $Percent, $Detail)
+                    $syncHash.Phase = $Phase
+                    $syncHash.Percent = $Percent
+                    $syncHash.Detail = $Detail
+                }
+                $result = Invoke-TGFSmartOptimization -ApprovedIds $approvedSmartIds -ProgressCallback $progressCallback -AllowWithoutRestorePoint:([bool]$syncHash.AllowNoPoint) -ApprovedNetwork $syncHash.NetworkStamp
+                $syncHash.Result = $result
+            } catch {
+                $syncHash.Result = @{ Success = $false; Errors = @($_.Exception.Message) }
+            }
+            $syncHash.Done = $true
+        })
+
+        $script:SmartOptPS = $ps
+        $script:SmartOptHandle = $ps.BeginInvoke()
+
+        # Progress timer
+        $script:SmartOptTimer = New-Object System.Windows.Threading.DispatcherTimer
+        $script:SmartOptTimer.Interval = [TimeSpan]::FromMilliseconds(200)
+        $script:SmartOptTimer.Add_Tick({
+            $sync = $script:SmartOptSyncHash
+            $langNow = if ($controls['LanguageSelector'].SelectedIndex -eq 0) { "DE" } else { "EN" }
+
+            # Update status
+            $statusText = if ($langNow -eq "DE") {
+                "[$($sync.Percent)%] $($sync.Phase): $($sync.Detail)"
+            } else {
+                "[$($sync.Percent)%] $($sync.Phase): $($sync.Detail)"
+            }
+            $controls['StatusText'].Text = $statusText
+
+            if ($sync.Done -or $script:SmartOptHandle.IsCompleted) {
+                $script:SmartOptTimer.Stop()
+
+                # Cleanup
+                try {
+                    $null=$script:SmartOptPS.EndInvoke($script:SmartOptHandle)
+                    if(!$sync.Result){throw 'Smart optimization returned no status.'}
+                } catch {
+                    $sync.Result=@{Success=$false;Errors=@($_.Exception.Message)}
+                } finally {
+                    $script:SmartOptPS.Dispose()
+                    $script:SmartOptRunspace.Dispose()
+                    $controls['BtnSmartOptimize'].IsEnabled=$true
+                }
+
+                $result = $sync.Result
+                if ($result.NeedsRestoreConsent -and !$sync.AllowNoPoint) {
+                    $controls['BtnSmartOptimize'].IsEnabled=$true
+                    if(Confirm-TGFNoRestore -Message $result.RestoreMessage -Language $langNow){
+                        Start-TGFApprovedSmartRun -ApprovedSmartIds $sync.ApprovedIds -AllowNoPoint -NetworkStamp $sync.NetworkStamp
+                    } else {
+                        $controls['StatusText'].Text=if($langNow -eq 'DE'){'Abgebrochen. Keine Änderung angewendet.'}else{'Cancelled. No changes applied.'}
+                    }
+                    return
+                }
+
+                if ($result.Success) {
+                    $successMsg = if ($langNow -eq "DE") {
+                        "✅ Smart Optimization abgeschlossen!`n`n" +
+                        "Angewendete Tweaks: $($result.AppliedTweaks.Count)`n" +
+                        "Übersprungene Tweaks: $($result.SkippedTweaks.Count)`n`n" +
+                        "Erkanntes Profil:`n" +
+                        "• $($result.Profile.ReasonsDE -join "`n• ")`n`n" +
+                        "Einzelsicherungen und Rücknahme im TGF-Journal prüfen."
+                    } else {
+                        "✅ Smart Optimization completed!`n`n" +
+                        "Applied Tweaks: $($result.AppliedTweaks.Count)`n" +
+                        "Skipped Tweaks: $($result.SkippedTweaks.Count)`n`n" +
+                        "Detected Profile:`n" +
+                        "• $($result.Profile.Reasons -join "`n• ")`n`n" +
+                        "Review individual backups and undo in the TGF journal."
+                    }
+                    if(!$result.DryRun -and $result.AppliedTweaks.Count){
+                        if($result.BackupPath){$successMsg+=[Environment]::NewLine+'NIC · '+$result.BackupPath}
+                        try {
+                            . (Join-Path $script:ModuleRoot 'core\SocialFeatures.ps1')
+                            Add-TGFVerifiedAchievementEvent -Kind Smart -EvidenceId 'smart-approved' -Confirmed
+                            if($result.Network.Success -and $result.BackupPath){
+                                Add-TGFVerifiedAchievementEvent -Kind Hardcore -EvidenceId 'smart-network' -Confirmed
+                                Add-TGFVerifiedAchievementEvent -Kind Network -EvidenceId 'smart-network' -Confirmed
+                            }
+                        } catch { Write-Warning "Smart progress could not be saved. $_" }
+                    }
+                    [System.Windows.MessageBox]::Show($successMsg, "Smart Optimization", "OK", "Information")
+                    $controls['StatusText'].Text = if ($langNow -eq "DE") { "Smart Optimization erfolgreich!" } else { "Smart Optimization successful!" }
+                } else {
+                    $errorMsg = if ($langNow -eq "DE") {
+                        "❌ Fehler bei Smart Optimization:`n`n$($result.Errors -join "`n")"
+                    } else {
+                        "❌ Smart Optimization errors:`n`n$($result.Errors -join "`n")"
+                    }
+                    [System.Windows.MessageBox]::Show($errorMsg, "Error", "OK", "Error")
+                    $controls['StatusText'].Text = if ($langNow -eq "DE") { "Smart Optimization fehlgeschlagen" } else { "Smart Optimization failed" }
+                }
+
+                $controls['BtnSmartOptimize'].IsEnabled = $true
+            }
+        })
+        $script:SmartOptTimer.Start()
+    }
+
     # Quick actions and profile cards share the same preview and confirmation.
+    $Window.Add_Closing({
+        param($sender,$eventArgs)
+        if($script:SmartOptTimer -and $script:SmartOptTimer.IsEnabled){
+            $eventArgs.Cancel=$true
+            $controls['StatusText'].Text=if($script:CurrentLang -eq 'en'){'Wait for Smart optimization to finish.'}else{'Warte, bis die Smart-Optimierung abgeschlossen ist.'}
+        }
+    })
     $controls['BtnQuickGaming'].Add_Click({ Invoke-ProfileWithSkippedInfo -ProfileName 'GamingLight' -DisplayName 'Gaming Light' })
     $controls['BtnQuickPrivacy'].Add_Click({ Invoke-ProfileWithSkippedInfo -ProfileName 'PrivacyLight' -DisplayName 'Privacy Light' })
     $controls['BtnQuickDebloat'].Add_Click({ Invoke-ProfileWithSkippedInfo -ProfileName 'DebloatPro' -DisplayName 'Debloat Pro' })
@@ -2159,78 +2225,83 @@ $runspace.SessionStateProxy.SetVariable("syncHash", $syncHash)
     
     # News Tab buttons
     $controls['BtnOpenDiscord'].Add_Click({ Start-Process "https://discord.com/channels/397127284114325504/662755762862424084" })
-    $controls['BtnRefreshNews'].Add_Click({
-        $controls['StatusText'].Text = "Lade neueste News..."
-        $controls['BtnRefreshNews'].IsEnabled = $false
-        
-        # Direct API call via Dispatcher (no background job issues)
-        $Window.Dispatcher.BeginInvoke([Action]{
-            try {
-                $url = "https://tp5.tgfsense.work/news"
-                $response = Invoke-WebRequest -Uri $url -UseBasicParsing -TimeoutSec 10 -ErrorAction Stop
-                $newsResponse = $response.Content | ConvertFrom-Json
-                $newsItems = if ($newsResponse.items) { $newsResponse.items } else { $newsResponse }
-                
-                if ($newsItems -and $controls['NewsContainer']) {
-                    $controls['NewsContainer'].Children.Clear()
-                    $isDE = $script:CurrentLang -eq "de"
-                    
-                    foreach ($item in ($newsItems | Select-Object -First 10)) {
-                        $card = New-Object System.Windows.Controls.Border
-                        $card.Background = $script:BrushConverter.ConvertFromString("#1e1e1e")
-                        $card.CornerRadius = New-Object System.Windows.CornerRadius(8)
-                        $card.Padding = New-Object System.Windows.Thickness(15)
-                        $card.Margin = New-Object System.Windows.Thickness(0,0,0,10)
-                        
-                        $badgeColor = switch ($item.type) {
-                            "RELEASE" { if ($script:IsDarkMode) { "#FF893E" } else { "#A44300" } }
-                            "UPDATE" { "#3b82f6" }
-                            "FEATURE" { "#22c55e" }
-                            "INFO" { "#8b5cf6" }
-                            "WARNING" { "#f59e0b" }
-                            default { "#9333ea" }
-                        }
-                        $card.BorderBrush = $script:BrushConverter.ConvertFromString($badgeColor)
-                        $card.BorderThickness = New-Object System.Windows.Thickness(0,0,0,3)
-                        
-                        $stack = New-Object System.Windows.Controls.StackPanel
-                        
-                        $titleText = if ($isDE -and $item.titleDE) { $item.titleDE } elseif ($item.title) { $item.title } else { "News" }
-                        $iconText = if ($item.icon) { "$($item.icon) " } else { "" }
-                        $title = New-Object System.Windows.Controls.TextBlock
-                        $title.Text = "$iconText$titleText"
-                        $title.Foreground = $script:BrushConverter.ConvertFromString($badgeColor)
-                        $title.FontWeight = "Bold"
-                        $title.FontSize = 16
-                        $stack.Children.Add($title)
-                        
-                        $date = New-Object System.Windows.Controls.TextBlock
-                        $date.Text = $item.date
-                        $date.Foreground = $script:BrushConverter.ConvertFromString("#6b7280")
-                        $date.FontSize = 11
-                        $date.Margin = New-Object System.Windows.Thickness(0,5,0,0)
-                        $stack.Children.Add($date)
-                        
-                        $contentText = if ($isDE -and $item.content) { $item.content } elseif ($item.contentEN) { $item.contentEN } else { $item.content }
-                        $desc = New-Object System.Windows.Controls.TextBlock
-                        $desc.Text = $contentText
-                        $desc.Foreground = $script:BrushConverter.ConvertFromString("#d1d5db")
-                        $desc.TextWrapping = "Wrap"
-                        $desc.Margin = New-Object System.Windows.Thickness(0,8,0,0)
-                        $stack.Children.Add($desc)
-                        
-                        $card.Child = $stack
-                        $controls['NewsContainer'].Children.Add($card)
-                    }
-                    $controls['StatusText'].Text = "$($newsItems.Count) News geladen (API)"
-                }
-            } catch {
-                $controls['StatusText'].Text = "News: Offline - $_"
+    # Keep one worker per window. Changing tabs does not start another download.
+    $newsState=@{Worker=$null;Handle=$null;Buffer=$null;Language=''}
+    $newsTimer=[Windows.Threading.DispatcherTimer]::new()
+    $newsTimer.Interval=[timespan]::FromMilliseconds(200)
+    function Show-TGFWindowNews($response) {
+        $en=$script:CurrentLang -eq 'en'
+        $list=$controls['NewsContainer']
+        $list.Children.Clear()
+        foreach($item in @($response.Items)){
+            if(!$item.Title){continue}
+            $panel=[Windows.Controls.StackPanel]::new()
+            $panel.Margin='0,4,0,20'
+            foreach($part in 'Date','Title','Body'){
+                $text=[Windows.Controls.TextBlock]::new()
+                $text.Text=[string]$item.$part
+                $text.TextWrapping='Wrap'
+                $text.Margin='0,0,0,5'
+                $text.Foreground=$script:BrushConverter.ConvertFromString($script:theme.TextPrimary)
+                if($part -eq 'Title'){$text.FontWeight='SemiBold';$text.FontSize=18}
+                if($part -eq 'Date'){$text.FontSize=12;$text.Foreground=$script:BrushConverter.ConvertFromString($script:theme.TextSecondary)}
+                $null=$panel.Children.Add($text)
             }
-            $controls['BtnRefreshNews'].IsEnabled = $true
-        })
+            if($item.Link){
+                $read=[Windows.Controls.Button]::new()
+                $read.Tag=$item.Link;$read.HorizontalAlignment='Left'
+                $read.Content=if($en){'Read on thegeekfreaks.de'}else{'Auf thegeekfreaks.de lesen'}
+                $read.Add_Click({
+                    try{
+                        $uri=[uri]$this.Tag
+                        if($uri.Scheme -cne 'https' -or !$uri.IsDefaultPort -or $uri.UserInfo -or $uri.Host -notin 'thegeekfreaks.de','www.thegeekfreaks.de'){throw 'Invalid article URL.'}
+                        Start-Process -FilePath $uri.AbsoluteUri -ErrorAction Stop
+                    } catch { $controls['StatusText'].Text=$_.Exception.Message }
+                })
+                $null=$panel.Children.Add($read)
+            }
+            $null=$list.Children.Add($panel)
+        }
+        $label=if($response.Source -eq 'online'){'thegeekfreaks.de'}elseif($en){'Local articles'}else{'Lokale Beiträge'}
+        $controls['StatusText'].Text=if($response.Warning){$response.Warning}else{"$label · $($list.Children.Count)"}
+    }
+    function Start-TGFWindowNews([switch]$Online) {
+        if($newsState.Worker){return}
+        if(!$Online -and $newsState.Buffer -and $newsState.Language -eq $script:CurrentLang){Show-TGFWindowNews $newsState.Buffer;return}
+        $controls['BtnRefreshNews'].IsEnabled=$false
+        $controls['StatusText'].Text=if($script:CurrentLang -eq 'en'){'Loading news…'}else{'Lade Neuigkeiten …'}
+        $newsState.Language=$script:CurrentLang
+        try{
+            $newsState.Worker=[PowerShell]::Create()
+            $null=$newsState.Worker.AddScript('param($core,$lang,$online) . $core; Get-TGFNewsFeed -Language $lang -Online:$online').AddArgument((Join-Path $script:ModuleRoot 'core\NewsFeed.ps1')).AddArgument($script:CurrentLang).AddArgument($Online.IsPresent)
+            $newsState.Handle=$newsState.Worker.BeginInvoke()
+            $newsTimer.Start()
+        }catch{
+            if($newsState.Worker){$newsState.Worker.Dispose();$newsState.Worker=$null}
+            $controls['StatusText'].Text=$_.Exception.Message
+            $controls['BtnRefreshNews'].IsEnabled=$true
+        }
+    }
+    $newsTimer.Add_Tick({
+        if(!$newsState.Handle -or !$newsState.Handle.IsCompleted){return}
+        $newsTimer.Stop()
+        try{
+            $reply=@($newsState.Worker.EndInvoke($newsState.Handle))[-1]
+            if(!$reply.Success){throw $reply.Warning}
+            $newsState.Buffer=$reply
+            if($Window.FindName('TabNews').IsSelected){Show-TGFWindowNews $reply}
+        }catch{$controls['StatusText'].Text=$_.Exception.Message}
+        finally{
+            $newsState.Worker.Dispose();$newsState.Worker=$null;$newsState.Handle=$null
+            $controls['BtnRefreshNews'].IsEnabled=$true
+        }
     })
-    
+    $controls['BtnRefreshNews'].Add_Click({Start-TGFWindowNews -Online})
+    $Window.Add_Closed({
+        $newsTimer.Stop()
+        if($newsState.Worker){$newsState.Worker.Dispose();$newsState.Worker=$null}
+    })
+
     # Language Selector - Real-time switching
     $controls['LanguageSelector'].Add_SelectionChanged({
         $selected = $controls['LanguageSelector'].SelectedItem
@@ -2612,7 +2683,15 @@ $runspace.SessionStateProxy.SetVariable("syncHash", $syncHash)
         }
         $result = [System.Windows.MessageBox]::Show($restartMsg, "Theme", "YesNo", "Question")
         if ($result -eq "Yes") {
-            $Window.Close()
+            if($script:SmartOptTimer.IsEnabled -or $updateState.Worker -or ($script:BenchSyncHash -and !$script:BenchSyncHash.Done)){
+                $controls['StatusText'].Text=if($script:CurrentLang -eq 'en'){'Finish pending operations before restarting.'}else{'Laufende Vorgänge vor dem Neustart abschließen.'}
+                return
+            }
+            try{
+                $launcher=Join-Path (Split-Path -Parent $script:ModuleRoot) 'TGF5.exe'
+                Start-Process -FilePath $launcher -ArgumentList @('-Mode','GUI','-Language',$script:CurrentLang) -WindowStyle Hidden -ErrorAction Stop
+                $Window.Close()
+            }catch{$controls['StatusText'].Text=$_.Exception.Message}
         }
     })
     
@@ -3715,117 +3794,21 @@ Das Manifest sagt TGF5 alles über dein Plugin:
     $controls['PluginSearchBox'].Add_KeyDown({param($sender,$eventArgs)
         if ($eventArgs.Key -eq 'Return') {Update-TGFPluginStoreView;$eventArgs.Handled=$true}
     })
-    $Window.FindName('MainTabControl').Add_SelectionChanged({param($source,$eventArgs)
-        if($source -eq $eventArgs.OriginalSource -and $source.SelectedItem -eq $Window.FindName('TabPlugins') -and !$pluginStore.Snapshot){
-            Update-TGFInstalledPlugins
-            Update-TGFPluginStoreView
-        }
-    })
+    # Each former shortcut opens the selected tool's path and identity review.
+    $companions=@{BtnToolLatencyMon='latencymon';BtnToolTCPOptimizer='tcp';BtnToolMSIUtil='msi';BtnToolDeviceCleanup='cleanup'
+                  BtnToolGPUZ='gpuz';BtnToolCPUZ='cpuz';BtnToolHWInfo='hwinfo';BtnToolNVClean='nvclean'}
+    foreach($key in $companions.Keys){
+        if(!$controls[$key]){continue}
+        $controls[$key].Tag=$companions[$key]
+        $controls[$key].Content=if($script:CurrentLang -eq 'en'){'Review…'}else{'Prüfen …'}
+        $controls[$key].Add_Click({
+            try{
+                . (Join-Path $script:GUIRoot 'CompanionTools.ps1')
+                Show-TGFCompanionTools -Owner $Window -Language $script:CurrentLang -InitialId $this.Tag
+            } catch { $controls['StatusText'].Text=$_.Exception.Message }
+        })
+    }
 
-    # Tools Tab Button Handlers
-    $controls['BtnToolLatencyMon'].Add_Click({
-        $toolPath = Join-Path $script:ModuleRoot "tools\LatencyMon\LatMon.exe"
-        if (Test-Path $toolPath) {
-            Start-Process $toolPath
-            $controls['StatusText'].Text = "LatencyMon gestartet"
-        } else {
-            $result = [System.Windows.MessageBox]::Show((ConvertTo-TGFClassicDialogText "LatencyMon nicht gefunden.`nJetzt herunterladen?"), (ConvertTo-TGFClassicDialogText "Tool fehlt"), "YesNo", "Question")
-            if ($result -eq "Yes") {
-                Start-Process "https://www.resplendence.com/latencymon"
-            }
-        }
-    })
-    
-    $controls['BtnToolTCPOptimizer'].Add_Click({
-        $toolPath = Join-Path $script:ModuleRoot "tools\TCPOptimizer\TCPOptimizer.exe"
-        if (Test-Path $toolPath) {
-            Start-Process $toolPath
-            $controls['StatusText'].Text = "TCP Optimizer gestartet"
-        } else {
-            $result = [System.Windows.MessageBox]::Show((ConvertTo-TGFClassicDialogText "TCP Optimizer nicht gefunden.`nJetzt herunterladen?"), (ConvertTo-TGFClassicDialogText "Tool fehlt"), "YesNo", "Question")
-            if ($result -eq "Yes") {
-                Start-Process "https://www.speedguide.net/downloads.php"
-            }
-        }
-    })
-    
-    $controls['BtnToolMSIUtil'].Add_Click({
-        $toolPath = Join-Path $script:ModuleRoot "tools\MSIUtil\MSI_util_v3.exe"
-        if (Test-Path $toolPath) {
-            Start-Process $toolPath -Verb RunAs
-            $controls['StatusText'].Text = "MSI Utility gestartet"
-        } else {
-            $result = [System.Windows.MessageBox]::Show((ConvertTo-TGFClassicDialogText "MSI Utility nicht gefunden.`nJetzt herunterladen?"), (ConvertTo-TGFClassicDialogText "Tool fehlt"), "YesNo", "Question")
-            if ($result -eq "Yes") {
-                Start-Process "https://forums.guru3d.com/threads/windows-line-based-vs-message-signaled-based-interrupts-msi-tool.378044/"
-            }
-        }
-    })
-    
-    $controls['BtnToolDeviceCleanup'].Add_Click({
-        $toolPath = Join-Path $script:ModuleRoot "tools\DeviceCleanup\DeviceCleanup.exe"
-        if (Test-Path $toolPath) {
-            Start-Process $toolPath -Verb RunAs
-            $controls['StatusText'].Text = "Device Cleanup gestartet"
-        } else {
-            # Use built-in device manager cleanup
-            $controls['StatusText'].Text = "Öffne Geräte-Manager..."
-            Start-Process "devmgmt.msc"
-        }
-    })
-    
-    $controls['BtnToolGPUZ'].Add_Click({
-        $toolPath = Join-Path $script:ModuleRoot "tools\GPU-Z\GPU-Z.exe"
-        if (Test-Path $toolPath) {
-            Start-Process $toolPath
-            $controls['StatusText'].Text = "GPU-Z gestartet"
-        } else {
-            $result = [System.Windows.MessageBox]::Show((ConvertTo-TGFClassicDialogText "GPU-Z nicht gefunden.`nJetzt herunterladen?"), (ConvertTo-TGFClassicDialogText "Tool fehlt"), "YesNo", "Question")
-            if ($result -eq "Yes") {
-                Start-Process "https://www.techpowerup.com/gpuz/"
-            }
-        }
-    })
-    
-    $controls['BtnToolCPUZ'].Add_Click({
-        $toolPath = Join-Path $script:ModuleRoot "tools\CPU-Z\cpuz.exe"
-        if (Test-Path $toolPath) {
-            Start-Process $toolPath
-            $controls['StatusText'].Text = "CPU-Z gestartet"
-        } else {
-            $result = [System.Windows.MessageBox]::Show((ConvertTo-TGFClassicDialogText "CPU-Z nicht gefunden.`nJetzt herunterladen?"), (ConvertTo-TGFClassicDialogText "Tool fehlt"), "YesNo", "Question")
-            if ($result -eq "Yes") {
-                Start-Process "https://www.cpuid.com/softwares/cpu-z.html"
-            }
-        }
-    })
-    
-    $controls['BtnToolHWInfo'].Add_Click({
-        $toolPath = Join-Path $script:ModuleRoot "tools\HWiNFO\HWiNFO64.exe"
-        if (Test-Path $toolPath) {
-            Start-Process $toolPath
-            $controls['StatusText'].Text = "HWiNFO gestartet"
-        } else {
-            $result = [System.Windows.MessageBox]::Show((ConvertTo-TGFClassicDialogText "HWiNFO nicht gefunden.`nJetzt herunterladen?"), (ConvertTo-TGFClassicDialogText "Tool fehlt"), "YesNo", "Question")
-            if ($result -eq "Yes") {
-                Start-Process "https://www.hwinfo.com/download/"
-            }
-        }
-    })
-    
-    $controls['BtnToolNVClean'].Add_Click({
-        $toolPath = Join-Path $script:ModuleRoot "tools\NVCleanstall\NVCleanstall.exe"
-        if (Test-Path $toolPath) {
-            Start-Process $toolPath
-            $controls['StatusText'].Text = "NVCleanstall gestartet"
-        } else {
-            $result = [System.Windows.MessageBox]::Show((ConvertTo-TGFClassicDialogText "NVCleanstall nicht gefunden.`nJetzt herunterladen?"), (ConvertTo-TGFClassicDialogText "Tool fehlt"), "YesNo", "Question")
-            if ($result -eq "Yes") {
-                Start-Process "https://www.techpowerup.com/nvcleanstall/"
-            }
-        }
-    })
-    
     # TGF Kompatibilitäts-Scan
     $controls['BtnTGFCompatScan'].Add_Click({
         $controls['StatusText'].Text = "Scanne System auf Kompatibilität..."
@@ -4330,7 +4313,7 @@ Das Manifest sagt TGF5 alles über dein Plugin:
     $controls['MainTabControl'].Add_SelectionChanged({
         param($sender, $eventArgs)
         try {
-            if ($eventArgs.OriginalSource -ne $sender) { return }
+            if ($script:TourActive -or $eventArgs.OriginalSource -ne $sender) { return }
             $selectedTab = $controls['MainTabControl'].SelectedItem
             if (-not $selectedTab) { return }
             
@@ -4380,90 +4363,13 @@ Das Manifest sagt TGF5 alles über dein Plugin:
                 }
             }
             
-            # PLUGINS TAB - Load plugins and store (always refresh)
-            elseif ($tabName -eq "TabPlugins" -or $tabHeader -match "Plugins") {
-                $controls['StatusText'].Text = "Lade Plugins und Store..."
-                $Window.Dispatcher.BeginInvoke([Action]{
-                    try {
-                        Update-TGFInstalledPlugins
-                        $controls['BtnBrowseStore'].RaiseEvent([Windows.RoutedEventArgs]::new([Windows.Controls.Button]::ClickEvent))
-                    } catch { $controls['StatusText'].Text = "Plugin-Fehler: $_" }
-                })
+            elseif ($tabName -eq "TabPlugins") {
+                Update-TGFInstalledPlugins
+                Update-TGFPluginStoreView
             }
-
-            # NEWS TAB - Load news (always refresh)
-            elseif ($tabName -eq "TabNews" -or $tabHeader -match "News|Neuigkeiten") {
-                $controls['StatusText'].Text = "Lade News..."
-                $Window.Dispatcher.BeginInvoke([Action]{
-                    try {
-                        $url = "https://tp5.tgfsense.work/news"
-                        $response = Invoke-WebRequest -Uri $url -UseBasicParsing -TimeoutSec 10 -ErrorAction Stop
-                        $newsResponse = $response.Content | ConvertFrom-Json
-                        $newsItems = if ($newsResponse.items) { $newsResponse.items } else { $newsResponse }
-                        
-                        if ($newsItems -and $controls['NewsContainer']) {
-                            $controls['NewsContainer'].Children.Clear()
-                            $isDE = $script:CurrentLang -eq "de"
-                            
-                            foreach ($item in ($newsItems | Select-Object -First 10)) {
-                                $card = New-Object System.Windows.Controls.Border
-                                $card.Background = $script:BrushConverter.ConvertFromString("#1e1e1e")
-                                $card.CornerRadius = New-Object System.Windows.CornerRadius(8)
-                                $card.Padding = New-Object System.Windows.Thickness(15)
-                                $card.Margin = New-Object System.Windows.Thickness(0,0,0,10)
-                                
-                                # Color based on type
-                                $badgeColor = switch ($item.type) {
-                                    "RELEASE" { if ($script:IsDarkMode) { "#FF893E" } else { "#A44300" } }
-                                    "UPDATE" { "#3b82f6" }
-                                    "FEATURE" { "#22c55e" }
-                                    "INFO" { "#8b5cf6" }
-                                    "WARNING" { "#f59e0b" }
-                                    default { "#9333ea" }
-                                }
-                                $card.BorderBrush = $script:BrushConverter.ConvertFromString($badgeColor)
-                                $card.BorderThickness = New-Object System.Windows.Thickness(0,0,0,3)
-                                
-                                $stack = New-Object System.Windows.Controls.StackPanel
-                                
-                                # Icon + Title
-                                $titleText = if ($isDE -and $item.titleDE) { $item.titleDE } elseif ($item.title) { $item.title } else { "News" }
-                                $iconText = if ($item.icon) { "$($item.icon) " } else { "" }
-                                $title = New-Object System.Windows.Controls.TextBlock
-                                $title.Text = "$iconText$titleText"
-                                $title.Foreground = $script:BrushConverter.ConvertFromString($badgeColor)
-                                $title.FontWeight = "Bold"
-                                $title.FontSize = 16
-                                $stack.Children.Add($title)
-                                
-                                # Date
-                                $date = New-Object System.Windows.Controls.TextBlock
-                                $date.Text = $item.date
-                                $date.Foreground = $script:BrushConverter.ConvertFromString("#6b7280")
-                                $date.FontSize = 11
-                                $date.Margin = New-Object System.Windows.Thickness(0,5,0,0)
-                                $stack.Children.Add($date)
-                                
-                                # Content
-                                $contentText = if ($isDE -and $item.content) { $item.content } elseif ($item.contentEN) { $item.contentEN } else { $item.content }
-                                $desc = New-Object System.Windows.Controls.TextBlock
-                                $desc.Text = $contentText
-                                $desc.Foreground = $script:BrushConverter.ConvertFromString("#d1d5db")
-                                $desc.TextWrapping = "Wrap"
-                                $desc.Margin = New-Object System.Windows.Thickness(0,8,0,0)
-                                $stack.Children.Add($desc)
-                                
-                                $card.Child = $stack
-                                $controls['NewsContainer'].Children.Add($card)
-                            }
-                            $controls['StatusText'].Text = "$($newsItems.Count) News geladen"
-                        }
-                    } catch {
-                        $controls['StatusText'].Text = "News: Offline - $_"
-                    }
-                })
+            elseif ($tabName -eq "TabNews") {
+                Start-TGFWindowNews
             }
-            
             # DEFAULT - Just show ready
             else {
                 $controls['StatusText'].Text = "Bereit"
@@ -4478,6 +4384,7 @@ Das Manifest sagt TGF5 alles über dein Plugin:
         $controls['ToolsSubTabs'].Add_SelectionChanged({
             param($sender, $e)
             try {
+                if($script:TourActive -or $e.OriginalSource -ne $sender){return}
                 $selectedTab = $sender.SelectedItem
                 if (-not $selectedTab) { return }
                 $tabHeader = if ($selectedTab.Header) { $selectedTab.Header.ToString() } else { "" }
@@ -4573,6 +4480,36 @@ Das Manifest sagt TGF5 alles über dein Plugin:
         }
     }, [System.Windows.Threading.DispatcherPriority]::Background)
     
+    $Window.FindName('BtnCrumbHome').Add_Click({ $Window.FindName('TabDashboard').IsSelected=$true })
+    $Window.FindName('BtnDashboardHistory').Add_Click({
+        try {
+            . (Join-Path $script:GUIRoot 'ActivityView.ps1')
+            Show-TGFActivity -Owner $Window -Language $script:CurrentLang
+        } catch { $controls['StatusText'].Text=$_.Exception.Message }
+    })
+    $Window.FindName('BtnDashboardStats').Add_Click({
+        try {
+            . (Join-Path $script:GUIRoot 'CommunityStatsView.ps1')
+            Show-TGFCommunityStats -Owner $Window -Language $script:CurrentLang
+        } catch { $controls['StatusText'].Text=$_.Exception.Message }
+    })
+    $Window.FindName('BtnTeamSetup').Add_Click({
+        try {
+            . (Join-Path $script:GUIRoot 'NicTeamWizard.ps1')
+            Show-TGFNicTeamWizard -Owner $Window -Language $script:CurrentLang
+        } catch { $controls['StatusText'].Text=$_.Exception.Message }
+    })
+    $breadcrumbLabel=$Window.FindName('LocationPath')
+    $showLocation={
+        $tab=$controls['MainTabControl'].SelectedItem
+        $path='  ›  '+[string]$tab.Header
+        if($tab.Name -eq 'TabTools' -and $controls['ToolsSubTabs'].SelectedItem){
+            $path+='  ›  '+[string]$controls['ToolsSubTabs'].SelectedItem.Header
+        }
+        $breadcrumbLabel.Text=$path
+    }.GetNewClosure()
+    $controls['MainTabControl'].Add_SelectionChanged($showLocation)
+    & $showLocation
     $awardsButton=$Window.FindName('BtnDashboardAwards')
     if($awardsButton){$awardsButton.Add_Click({
         try{
@@ -4614,15 +4551,21 @@ Das Manifest sagt TGF5 alles über dein Plugin:
     $tourButton=$Window.FindName('BtnDashboardTour')
     if($tourButton -and (Test-Path -LiteralPath $tourPath -PathType Leaf)){
         . $tourPath
-        $tourButton.Add_Click({. $tourPath; $null=Show-TGFOnboardingTour -Controls $controls -Language $script:CurrentLang -Owner $Window})
+        $tourButton.Add_Click({
+            $script:TourActive=$true
+            try { . $tourPath; $null=Show-TGFOnboardingTour -Controls $controls -Language $script:CurrentLang -Owner $Window }
+            finally { $script:TourActive=$false; & $showLocation }
+        })
         $tourMarker=Join-Path $env:LOCALAPPDATA 'TGF5\onboarding-v1.done'
         if(Test-TGFOnboardingAutoStart -MarkerExists ([bool](Test-Path -LiteralPath $tourMarker)) -SkipModeSelection ([bool]$SkipModeSelection) -BeginnerMode ([bool]$BeginnerMode)){
                 $Window.Add_ContentRendered({
                     if(Test-Path -LiteralPath $tourMarker){return}
+                    $script:TourActive=$true
                     try{. $tourPath; $null=Show-TGFOnboardingTour -Controls $controls -Language $script:CurrentLang -Owner $Window
                         $null=New-Item -ItemType Directory -Path (Split-Path -Parent $tourMarker) -Force
                         $stream=[IO.File]::Open($tourMarker,[IO.FileMode]::CreateNew,[IO.FileAccess]::Write,[IO.FileShare]::None);$stream.Dispose()
                     }catch{Write-Warning "Tour: $($_.Exception.Message)"}
+                    finally { $script:TourActive=$false; & $showLocation }
                 })
         }
     }

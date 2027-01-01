@@ -30,6 +30,7 @@ function Get-TGFStabilityEvents {
 }
 function ConvertTo-TGFJournalTime {
  param($Value)
+ if($Value -and $Value.PSObject.Properties['value']){$Value=$Value.value}
  if($Value -is [datetime]) {if($Value.Kind -eq [DateTimeKind]::Unspecified){return $null};return [datetimeoffset]$Value}
  if($Value -isnot [string]){return $null}
  if($Value -match '^/Date\((-?\d+)(?:[+-]\d{4})?\)/$') {try{return [DateTimeOffset]::FromUnixTimeMilliseconds([long]$Matches[1])}catch{return $null}}

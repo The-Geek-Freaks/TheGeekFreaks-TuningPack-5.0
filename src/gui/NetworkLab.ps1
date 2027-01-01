@@ -256,6 +256,13 @@ function Show-TGFNetworkLab {
                 $controls.AdvisorUndo.IsEnabled=($value.Success -and $value.HasBackup)
             }
             $achievementError=$false
+            if($state.Action -in 'AdvisorApply','AdvisorUndo' -and ($value.Changed -or !$value.Success)){
+                try {
+                    . (Join-Path (Split-Path -Parent $core) 'JournalSchema.ps1')
+                    $actionName=if($state.Action -eq 'AdvisorUndo'){'Undo'}else{'Apply'}
+                    Write-TGFActivity -Type NIC -Id 'AdapterAdvisor' -Action $actionName -Success ([bool]$value.Success) -Count ([int][bool]$value.Changed)
+                } catch { Write-Warning $_ }
+            }
             if($state.Action -eq 'AdvisorApply' -and $value.Success -eq $true -and $value.Changed -eq $true){
                 try{Add-TGFNetworkAchievement -Result $value -Action $state.Action -Core (Split-Path -Parent $core)}catch{$achievementError=$true}
             }

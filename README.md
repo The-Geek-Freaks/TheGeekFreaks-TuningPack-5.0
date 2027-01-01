@@ -14,19 +14,11 @@
   <a href="LICENSE"><img alt="GPL 3.0 or later" src="https://img.shields.io/badge/License-GPL--3.0--or--later-433361?style=flat-square"></a>
 </p>
 
-**Was bringt ein Tweak auf deinem Rechner?** Miss zuerst den Ausgangswert, ändere eine Einstellung und wiederhole den Test. Mit dem TGF Tuning Pack 5.0 kannst du DNS-Server vergleichen, Rucklern auf den Grund gehen und die Profile anderer Nutzer vor der Übernahme prüfen.
-
-> Die folgenden Änderungen sind auf `main` verfügbar. Die verlinkten 5.0-Downloads können einen älteren Stand enthalten.
-
-### Neu im Quellcode für 5.0
-
-- **DNS unter Linux und macOS** · Sieh dir die Adressen von fünf Anbietern an, bestätige deine Wahl und stelle die vorherige Konfiguration bei Bedarf wieder her. Linux benötigt eine aktive NetworkManager-Verbindung mit DHCP. macOS fragt bei Bedarf nach Administratorrechten.
-- **Alpha-Profile unter Windows** · Öffne die Datei unter **Tweaks & Profile**. Bei mehrdeutigen Kennungen wählst du das passende Ziel oder lässt den Eintrag aus. Für die acht Originalvorlagen kannst du auch das heutige Profil mit anderer Zusammensetzung wählen. Die Übernahme speichert eine Kopie. Erst danach entscheidest du, was du anwendest.
-- **Plugins im klassischen Fenster** · Der Katalog umfasst zwölf Einträge. Speichere Mauswerte pro Anwendung, schätze die Counts pro Zoll mit einer gemessenen Strecke, setze eine QoS-Markierung für eine EXE oder starte eine zeitlich begrenzte RGB-Sitzung für kompatible LampArray-Geräte. Suche und Filter laufen lokal. Der Community-Import verlangt eine gültige Authenticode-Signatur für `main.ps1`.
-- **Dashboard** · Die Tour führt durch sechs Bereiche. Bei passenden Messungen zeigt das Dashboard den Vergleich. Unter „Auszeichnungen“ findest du den Fortschritt für sechs Erfolge und kannst eine Vergleichskarte als PNG speichern.
-- **NIC-Teaming** · Die Vorschau prüft Adapter und Methoden. Erstellen und Entfernen von Teams sind gesperrt.
+**TGF Tuning Pack 5.0** hilft dir, Rucklern auf den Grund zu gehen, DNS-Server zu vergleichen und Einstellungen gezielt zu testen. Miss zuerst den Ausgangswert, prüfe die vorgeschlagene Änderung und wiederhole denselben Test.
 
 ## Downloads
+
+> **Release und Quellcode** · Die Links führen zu den veröffentlichten v5.0-Paketen. Diese Seite beschreibt auch den neueren Stand auf [main](https://github.com/The-Geek-Freaks/TheGeekFreaks-TuningPack-5.0/tree/main). Die Prüfungen findest du bei den [Windows-Builds](https://github.com/The-Geek-Freaks/TheGeekFreaks-TuningPack-5.0/actions/workflows/tgf-build.yml) und [Desktop-Builds](https://github.com/The-Geek-Freaks/TheGeekFreaks-TuningPack-5.0/actions/workflows/tgf-desktop.yml).
 
 | System | Download | Erste Schritte |
 | --- | --- | --- |
@@ -39,15 +31,46 @@
 > [!IMPORTANT]
 > Die Windows-Ausgabe ist unsigniert. Die Mac-App hat eine Ad-hoc-Signatur und keine Apple-Notarisierung. Prüfe Quelle und SHA-256 vor dem Start. Sichere wichtige Daten vor Änderungen. Nicht jede Aktion lässt sich zurücknehmen.
 
-## Dein erster Vergleich
+## Was möchtest du verbessern?
 
-1. **DNS testen.** Starte den DNS-Test. Schau zuerst auf fehlgeschlagene Anfragen, dann auf die typische Antwortzeit (Median) und die langsameren Antworten (p95). Die drei schnellsten Anbieter stehen danach als Knöpfe bereit. Ein Klick übernimmt einen davon nach Rückfrage; die vorherige Einstellung lässt sich wiederherstellen.
-2. **Profil prüfen.** Öffne die Toplisten und wähle einen Eintrag mit freigegebenem Profil. Du siehst die vorgeschlagenen Einstellungen, bevor du etwas übernimmst.
-3. **Wirkung messen.** Ändere einen Wert und wiederhole denselben Test unter gleichen Bedingungen. Bei unterstützten Änderungen stellt die Rücknahme den gespeicherten Zustand wieder her.
+| Dein Ziel | Dein Einstieg unter Windows |
+| --- | --- |
+| Ein stabiles System behalten | **Systemcheck** öffnen, dann unter **Einfach starten** Vorschläge und Nebenwirkungen prüfen. |
+| Ein Alpha-Profil zurückholen | Unter **Tweaks & Profile → Originale Alpha-Profile** eine der acht Vorlagen auswählen. [So funktioniert die Zuordnung](#alpha-profile-übernehmen) |
+| Eine einzelne Einstellung testen | In **Tweaks & Profile** den Direktmodus einschalten. Ein Schalter öffnet die Einzelprüfung. Erst deine Bestätigung ändert den Wert. |
+| Ruckler einordnen | Unter **Spielanalyse** eine vorhandene Framezeitdatei laden. Für einen Vergleich dieselbe Szene und dieselben Messbedingungen verwenden. |
+| Langsame DNS-Antworten untersuchen | **DNS-Test** starten, Ausfälle prüfen und Median sowie p95 von Haupt- und Ersatzserver vergleichen. |
+| Eine Änderung zurückverfolgen | Im **Änderungsjournal** nach Typ, Kennung oder Sitzung filtern und die Rücknahme im zugehörigen Werkzeug öffnen. |
+
+**Tipp** · Mit **Strg+F** suchst du ein Werkzeug. Über den Stern legst du einen Favoriten an. Mit **Strg+D** setzt oder entfernst du den Stern am fokussierten Werkzeug.
+
+## Alpha-Profile übernehmen
+
+Die acht Originalauswahlen aus [5.0.3-alpha](https://github.com/The-Geek-Freaks/TheGeekFreaks-TuningPack-5.0/releases/tag/5.0.3) sind in `main` enthalten. Du kannst weiterhin eigene JSON-Dateien öffnen. Die **27 aktuellen Profile** sind separat verfügbar.
+
+![Zuordnung des ursprünglichen Ultimate-Profils im deutschen Windows-Dialog](docs/alpha-profiles.png)
+
+Das alte **Ultimate** enthält 394 Einträge. 52 Kennungen haben mehrere mögliche Bedeutungen. `TGF-FPS-009` stand beispielsweise sowohl für Windows-Animationen als auch für den NVIDIA-Container. Wähle die gewünschte Bedeutung oder überspringe den Eintrag. Gesperrte Befehle bleiben ausgeschlossen.
+
+Du kannst auch die **heutige Vorlage mit 29 Einträgen** wählen. „Kopie speichern“ öffnet die Auswahl zur Prüfung. Die Originaldatei bleibt erhalten und Windows wird dabei nicht verändert.
+
+## Neue Werkzeuge auf main
+
+- **Smart-Optimierung** zeigt die vorgeschlagenen Einstellungen und ihre Gründe. Vor dem Anwenden prüft TGF, ob Windows einen neuen Wiederherstellungspunkt bestätigt hat. Falls das scheitert, entscheidest du ausdrücklich, ob die Einzelsicherungen ausreichen.
+- **Zusatzwerkzeuge** erkennt acht Programme, darunter CPU-Z, GPU-Z, HWiNFO und LatencyMon. Prüfe den lokalen Pfad, die Dateiversion, den Herausgeber und den Signaturstatus vor dem Start. Die Drittprogramme sind separat erhältlich.
+- **Community-Statistik** wertet die sichtbaren Einträge aus vier öffentlichen Ranglisten aus. Du kannst zwischen Woche, Monat und Gesamtzeitraum wechseln. Pro Liste werden höchstens 100 Einträge ausgewertet.
+- **Hyper-V und Netzwerkverbund** zeigt Windows-Edition, Adapter und betroffene Komponenten. Auf unterstützten Systemen kannst du Hyper-V nach Bestätigung aktivieren und die eigene Installation zurücknehmen. Das Erstellen und Entfernen von Adapterteams bleibt in der Oberfläche gesperrt.
+- **Profi-Werkzeuge** enthält die geführte Tour, sechs Auszeichnungen, einen PNG-Export für vergleichbare Messungen und zwölf Plugins. Dazu gehören Mausprofile pro Anwendung, eine Kalibrierung zur Schätzung der Counts pro Zoll, QoS-Regeln je EXE und zeitlich begrenzte RGB-Sitzungen für kompatible LampArray-Geräte.
+
+### Dein erster Vergleich
+
+1. **Messen** · Starte den DNS-Test. Prüfe zuerst die Ausfälle, dann den Median und die langsameren Antworten (p95).
+2. **Eine Einstellung ändern** · Wähle einen Anbieter und prüfe beide Adressen. Bewahre die Sicherung für die Rücknahme auf.
+3. **Wiederholen** · Miss erneut mit derselben Verbindung. Der DNS-Test misst die Namensauflösung. Daraus lässt sich keine höhere Bildrate im Spiel ableiten.
 
 ## Windows
 
-**27 Profile · 31 DNS-Anbieterprofile · 25 Adapterprofile**
+**56 Werkzeuge · 1.694 Katalogkennungen · 27 Profile · 31 DNS-Anbieterprofile · 25 Adapterprofile**
 
 Der Windows-Katalog umfasst 1.694 Kennungen. Mehrere können dieselbe Einstellung betreffen. Unter **Einfach starten** kannst du dir Vorschläge erklären lassen. Im **Profi-Modus** findest du die einzelnen Werkzeuge über die Suche. Werkzeuge öffnen sich im Hauptfenster; **← Übersicht** führt zurück. Unter dem Zahnrad stehen Sprache und Fensteransicht.
 
@@ -64,7 +87,7 @@ Der Windows-Katalog umfasst 1.694 Kennungen. Mehrere können dieselbe Einstellun
 
 Bei einem instabilen PC ist der **Stabilitätscheck** ein guter Ausgangspunkt. Lasttests und Eingriffe in die Prozesszuordnung sind auf einem solchen System keine sinnvolle erste Maßnahme.
 
-Der Assistent unter **Einfach starten** lässt Fragen überspringen, Antworten ändern und begründet seine Vorschläge. Unter **Profi-Werkzeuge → Plugins** stehen lokale Datenplugins mit Checklisten bereit; diese führen selbst keine Änderungen aus.
+Der Assistent unter **Einfach starten** lässt Fragen überspringen, Antworten ändern und begründet seine Vorschläge. Unter **Profi-Werkzeuge → Plugins** installierst du ein lokales Plugin und öffnest über **Prüfen und laden** die zugehörigen Funktionen.
 
 Die Oberfläche unterstützt Deutsch und Englisch. Die Übersetzung ist noch nicht überall vollständig: Einige Module sowie Texte von Windows und Herstellern können anderssprachig bleiben.
 
@@ -73,7 +96,7 @@ Die Oberfläche unterstützt Deutsch und Englisch. Die Übersetzung ist noch nic
 <details>
 <summary><strong>Windows-Werkzeuge und Tweak-Katalog</strong></summary>
 
-Die Windows-Version registriert 53 Module. 52 davon haben eine eigene Karte in der Hauptansicht.
+Die Windows-Version registriert 57 Module. Die Hauptansicht hat 56 Werkzeugkarten. GameTrials ist ins Gaming-Center integriert.
 
 | Bereich | Was du damit machen kannst |
 | --- | --- |
@@ -84,7 +107,7 @@ Die Windows-Version registriert 53 Module. 52 davon haben eine eigene Karte in d
 | **Studio** | OBS-Protokolle, Audio- und App-Lautstärken, Geräte und Treiberspuren |
 | **Messen** | System- und Praxistests, 3D-Rendering, Framezeiten, DPC-/Interrupt-Zähler und kontrollierte Vergleiche |
 
-Das zusätzlich registrierte Modul GameTrials mit der Einzelansicht für Cyberpunk 2077 findest du im Gaming-Center. Hardware, Windows-Version und Treiber entscheiden, welche Aktionen bei dir verfügbar sind.
+Das Profil für Cyberpunk 2077 findest du im Gaming-Center. Hardware, Windows-Version und Treiber entscheiden, welche Aktionen verfügbar sind.
 
 ### Einstellungen mit Kontext
 
@@ -186,7 +209,11 @@ Die Tests im Repository decken je nach Funktion Parser, Auswahl, Rücknahme, sim
 
 Auf Windows 10 Pro, Windows 11 Pro und Windows 11 Enterprise LTSC haben wir alle 27 Profile einzeln getestet. TGF hat 487 protokollierte Änderungen zurückgenommen. Windows 10 übersprang zwei Einstellungen für Windows 11. Die Tests bestätigen die Rücknahme dieser Profilaktionen. Ob dein PC dadurch schneller wird, kannst du mit dem **Wirksamkeitstest** prüfen.
 
+**VM-Prüfungen auf main** · Unter Windows 10 Pro, Windows 11 Pro und Windows 11 Enterprise LTSC bestanden jeweils 55 Fensterprüfungen und 56 Modul-Selbsttests. Wir haben die drei Adaptermodi an virtuellen Ethernet-Geräten angewendet und die Treiber- und TCP-Werte nach der Rücknahme zurückgelesen. In einem separaten Offline-Gast stimmten nach Hyper-V-Installation, Rücknahme und Neustart alle acht geprüften Komponenten mit dem Ausgangszustand überein. Durchsatz an echter 10-Gbit-Hardware, Ausfallsicherheit eines Adapterteams und RGB-Geräte brauchen eigene Tests.
+
 ## Linux & macOS
+
+**DNS auf main** · Wähle einen von fünf Anbietern, prüfe beide Adressen und bestätige den Wechsel. Die Rücknahme nutzt deine gespeicherten Werte. Linux benötigt NetworkManager mit DHCP. Unter macOS muss der Netzwerkdienst eindeutig erkennbar sein. Unter Linux liefen Wechsel und Rücknahme in isolierten Netzen. Auf dem Mac haben wir echte Werte gelesen und Schreibvorgänge simuliert.
 
 Die Desktop-Ausgabe läuft lokal im Standardbrowser. **56 Linux-Einstellungen** decken unter anderem GNOME, KDE Plasma und das Energieprofil ab. Auf dem Mac gibt es **43 Einstellungen** für Finder, Dock, Spaces, Eingabe und weitere Werkzeuge. Die Abbildung zeigt eine GNOME-Beispielkonfiguration. Welche Optionen du siehst, hängt vom System ab.
 
