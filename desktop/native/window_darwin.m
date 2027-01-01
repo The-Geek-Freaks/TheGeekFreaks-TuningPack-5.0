@@ -63,6 +63,9 @@
         if (self.checking) {
             puts("TGF_WINDOW_OK WKWebView");
             [self finish:0];
+        } else {
+            puts("TGF_WINDOW_READY");
+            fflush(stdout);
         }
         return;
     }
@@ -95,7 +98,7 @@
     NSWindowStyleMask mask = NSWindowStyleMaskTitled | NSWindowStyleMaskClosable | NSWindowStyleMaskResizable | NSWindowStyleMaskMiniaturizable;
     self.window = [[NSWindow alloc] initWithContentRect:NSMakeRect(0,0,1140,780)
         styleMask:mask backing:NSBackingStoreBuffered defer:NO];
-    self.window.title = @"TGF Tuning Pack 5.0.1";
+    self.window.title = @"TGF Tuning Pack 5.0.2";
     self.window.releasedWhenClosed = NO;
     self.window.contentView = self.view;
     [self.window center];

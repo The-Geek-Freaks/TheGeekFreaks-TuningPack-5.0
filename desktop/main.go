@@ -20,6 +20,7 @@ import (
 	"tgf5/desktop/inspect"
 	"tgf5/desktop/measure"
 	"tgf5/desktop/tuning"
+	"tgf5/desktop/update"
 )
 
 func main() {
@@ -35,9 +36,28 @@ func start() error {
 	bench := flag.String("measure", "", "Run one test: cpu, memory, disk, dns (public DNS queries)")
 	headless := flag.Bool("no-browser", false, "Run only the local API and print its private session URL")
 	windowCheck := flag.Bool("window-check", false, "Check the packaged window and its connection, then exit")
+	candidate := flag.Bool("update-child", false, "Internal update handover")
 	flag.Parse()
+	if *candidate && (flag.NFlag() != 1 || flag.NArg() != 0) {
+		return update.ErrStart
+	}
+	m, err := update.New()
+	if err != nil {
+		return err
+	}
+	if !*candidate && !*windowCheck && os.Geteuid() != 0 {
+		target, e := m.Resolve(context.Background())
+		if e != nil {
+			fmt.Fprintln(os.Stderr, "TGF: unable to verify the installed update, running the original package.")
+		}
+		if e == nil && target.Path != "" {
+			if err = syscall.Exec(target.Path, append([]string{target.Path}, os.Args[1:]...), os.Environ()); err != nil {
+				fmt.Fprintln(os.Stderr, "TGF: unable to start the installed update, running the original package.")
+			}
+		}
+	}
 	if *version {
-		fmt.Println("TGF Tuning Pack 5.0.1", runtime.GOOS, runtime.GOARCH)
+		fmt.Println("TGF Tuning Pack "+update.Version, runtime.GOOS, runtime.GOARCH)
 		return nil
 	}
 	if os.Geteuid() == 0 {
@@ -74,9 +94,25 @@ func start() error {
 	if err != nil || !stat.IsDir() || stat.Mode().Perm()&0077 != 0 {
 		return errors.New("TGF5 needs a private config directory: " + dir)
 	}
-	lock, err := os.OpenFile(filepath.Join(dir, "session.lock"), os.O_CREATE|os.O_RDWR, 0600)
-	if err != nil {
-		return err
+	lockFile := filepath.Join(dir, "session.lock")
+	var lock *os.File
+	if *candidate {
+		lock = os.NewFile(3, "session.lock")
+		if lock == nil {
+			return update.ErrStart
+		}
+		syscall.CloseOnExec(3)
+		a, e := lock.Stat()
+		b, e2 := os.Lstat(lockFile)
+		if e != nil || e2 != nil || !b.Mode().IsRegular() || !os.SameFile(a, b) {
+			lock.Close()
+			return update.ErrStart
+		}
+	} else {
+		lock, err = os.OpenFile(lockFile, os.O_CREATE|os.O_RDWR, 0600)
+		if err != nil {
+			return err
+		}
 	}
 	defer lock.Close()
 	if syscall.Flock(int(lock.Fd()), syscall.LOCK_EX|syscall.LOCK_NB) != nil {
@@ -89,21 +125,39 @@ func start() error {
 	}
 	defer ln.Close()
 	a := &app{engine: engine, host: ln.Addr().String(), token: random(), exit: stop, touched: make(chan struct{}, 1)}
+	a.updates = desktopUpdates(ctx, m, dir, lock, !*headless && !*windowCheck && !*candidate, *candidate)
+	defer func() { stop(); a.updates.wg.Wait() }()
 	srv := &http.Server{Handler: a, ReadHeaderTimeout: 4 * time.Second, ReadTimeout: 10 * time.Second, WriteTimeout: 21 * time.Minute, IdleTimeout: 60 * time.Second, MaxHeaderBytes: 8192}
 	done := make(chan error, 1)
 	go func() { done <- srv.Serve(ln) }()
 	url := "http://" + a.host + "/#" + a.token
 	windowClosed := make(chan error, 1)
 	var windowError error
+	var ready chan struct{}
+	if *candidate {
+		ready = make(chan struct{}, 1)
+	}
 	if *headless {
 		fmt.Println(url)
 	} else {
-		go func() { windowClosed <- nativeWindow(ctx, url, *windowCheck) }()
+		go func() { windowClosed <- nativeWindow(ctx, url, *windowCheck, ready) }()
 	}
 	idle := time.NewTimer(30 * time.Minute)
 	defer idle.Stop()
 	for {
 		select {
+		case <-ready:
+			if err := update.Confirm(os.Stdin, os.Stdout, update.Version); err != nil {
+				windowError = err
+				stop()
+				continue
+			}
+			ready = nil
+			a.updates.mu.Lock()
+			a.updates.pending = false
+			a.updates.mu.Unlock()
+		case <-a.updates.handover:
+			stop()
 		case windowError = <-windowClosed:
 			stop()
 		case <-a.touched:

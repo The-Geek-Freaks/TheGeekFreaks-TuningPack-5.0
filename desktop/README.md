@@ -1,8 +1,14 @@
-# TGF Tuning Pack 5.0.1 · Linux & macOS
+# TGF Tuning Pack 5.0.2 · Linux & macOS
 
 [Deutsch](#deutsch) · [English](#english)
 
 ## Deutsch
+
+### Programmupdates
+
+Ab 5.0.2 prüft TGF beim Start höchstens alle zwölf Stunden das aktuelle stabile GitHub-Release. Unter **Updates** lässt sich die Suche jederzeit starten oder abschalten. **Später** verschiebt den Hinweis um 24 Stunden. **Jetzt aktualisieren** lädt das passende Paket, prüft die signierte Dateiliste und die Prüfsumme und startet die neue Oberfläche. Erst wenn das Fenster seine Daten geladen hat, wechselt der aktive Stand. Behalte den ursprünglichen Starter für vorhandene Verknüpfungen. Deine Einstellungen, Rücknahmen und Freigabebelege bleiben im TGF5-Konfigurationsordner. Die Versionsprüfung überträgt keine Profile oder Messergebnisse.
+
+Bei älteren Ausgaben ist einmalig der Download von 5.0.2 oder neuer nötig. Die Signatur der Dateiliste ist unabhängig von der macOS-Notarisierung.
 
 Für den Desktop gibt es einen geführten Einstieg und die freie Auswahl einzelner Einstellungen. Die Übersicht zeigt Systemdaten und Hinweise. Die Oberfläche läuft in einem eigenen TGF-Fenster auf diesem Rechner. Starte das Programm im eigenen Konto ohne sudo. Für Paketänderungen kann eine lokale Systemfreigabe erforderlich sein.
 
@@ -22,6 +28,12 @@ Beim Entfernen einer Homebrew-Formel erfasst die Bestätigung alle installierten
 - **Beenden** · Schließe das Fenster oder wähle „Beenden“. Eine laufende Paketänderung darf noch fertig werden.
 
 ## English
+
+### Application updates
+
+Starting with 5.0.2, TGF checks the latest stable GitHub release at startup at most once every 12 hours. Select **Updates** to check manually or turn automatic checks off. **Later** pauses the reminder for 24 hours. **Update now** downloads the matching package, verifies the signed manifest and file digest, and starts the new window. The switch is committed only when that window has loaded its data. Keep the original launcher for existing shortcuts. Settings, undo history and sharing receipts remain in the TGF5 configuration folder. Update checks send no profile or benchmark results.
+
+Older builds require a one-time download of 5.0.2 or newer. The manifest signature is independent of macOS notarization.
 
 The catalog contains 56 Linux and 43 macOS settings. Available choices depend on your desktop and installed software. New options include list views and navigation in GNOME Files, panels and tabs in Dolphin, and Dock size, Spaces ordering and TextEdit defaults on macOS. Removing a Homebrew formula covers all its installed versions. Dependency checks still apply.
 

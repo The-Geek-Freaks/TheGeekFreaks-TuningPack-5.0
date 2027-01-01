@@ -54,6 +54,7 @@ type app struct {
 	exit                func()
 	touched             chan struct{}
 	dns                 *dnsAPI
+	updates             *applicationUpdate
 }
 
 func random() string {
@@ -119,6 +120,10 @@ func (a *app) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, `{"error":"selection"}`, 400)
 		return
 	}
+	if a.updates != nil && r.URL.Path == "/api/update" && (in.Action == "status" || in.Action == "cancel") {
+		a.updates.serve(in, w)
+		return
+	}
 	if !a.lock.TryLock() {
 		http.Error(w, `{"error":"busy"}`, 409)
 		return
@@ -127,6 +132,14 @@ func (a *app) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	select {
 	case a.touched <- struct{}{}:
 	default:
+	}
+	if a.updates.blocked(r.URL.Path) {
+		http.Error(w, `{"error":"busy"}`, 409)
+		return
+	}
+	if a.updates != nil && r.URL.Path == "/api/update" {
+		a.updates.serve(in, w)
+		return
 	}
 	timeout := 40 * time.Second
 	parent := r.Context()

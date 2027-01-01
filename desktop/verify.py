@@ -16,7 +16,7 @@ archive = Path(sys.argv[1]).resolve(strict=True)
 with tempfile.TemporaryDirectory() as work:
     if sys.platform == 'darwin':
         subprocess.run(["ditto", "-x", "-k", archive, work], check=True)
-        app = Path(work) / "TGF Tuning Pack 5.0.1.app"
+        app = Path(work) / "TGF Tuning Pack 5.0.2.app"
         subprocess.run(["codesign", "--verify", "--strict", app], check=True)
         binary = app / "Contents/MacOS/tgf5"
     else:
@@ -50,7 +50,7 @@ with tempfile.TemporaryDirectory() as work:
             except urllib.error.HTTPError as e:
                 raise RuntimeError(f"{op}: HTTP {e.code} {e.read(90)!r}") from None
         with urllib.request.urlopen(address, timeout=6) as result:
-            assert b'TGF Tuning Pack 5.0.1' in result.read()
+            assert b'TGF Tuning Pack 5.0.2' in result.read()
         info = post('system')
         assert info['threads'] and info['memoryMiB'] and info['diskMiB'], 'invalid system metrics'
         options = post('options')

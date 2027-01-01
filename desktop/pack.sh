@@ -10,9 +10,9 @@ arch="$(go env GOARCH)"
 os="$(go env GOOS)"
 test "$(go env GOHOSTOS)" = "$os"
 test "$(go env GOHOSTARCH)" = "$arch"
-app='TGF Tuning Pack 5.0.1'
+app='TGF Tuning Pack 5.0.2'
 if [[ "$os" = darwin ]]; then
-  name="TGF-Tuning-Pack-5.0.1-macOS-$arch"
+  name="TGF-Tuning-Pack-5.0.2-macOS-$arch"
   contents="$stage/$app.app/Contents"
   mkdir -p "$contents/MacOS" "$contents/Resources"
   binary="$contents/MacOS/tgf5"
@@ -21,17 +21,17 @@ if [[ "$os" = darwin ]]; then
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
 <key>CFBundleExecutable</key><string>tgf5</string>
-<key>CFBundleName</key><string>TGF Tuning Pack 5.0.1</string>
+<key>CFBundleName</key><string>TGF Tuning Pack 5.0.2</string>
 <key>CFBundleIdentifier</key><string>de.thegeekfreaks.tuningpack5</string>
 <key>CFBundlePackageType</key><string>APPL</string>
-<key>CFBundleShortVersionString</key><string>5.0.1</string>
-<key>CFBundleVersion</key><string>5.0.1</string>
+<key>CFBundleShortVersionString</key><string>5.0.2</string>
+<key>CFBundleVersion</key><string>5.0.2</string>
 <key>LSUIElement</key><true/>
 </dict></plist>
 PLIST
   plutil -lint "$contents/Info.plist"
 elif [[ "$os" = linux ]]; then
-  name="TGF-Tuning-Pack-5.0.1-Linux-$arch"
+  name="TGF-Tuning-Pack-5.0.2-Linux-$arch"
   mkdir -p "$stage/$name"
   binary="$stage/$name/tgf5"
 else

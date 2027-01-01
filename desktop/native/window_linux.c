@@ -52,6 +52,9 @@ static void loaded(WebKitUserContentManager *manager, WebKitJavascriptResult *me
     if (checking) {
         puts("TGF_WINDOW_OK WebKitGTK");
         gtk_main_quit();
+    } else {
+        puts("TGF_WINDOW_READY");
+        fflush(stdout);
     }
 }
 
@@ -93,9 +96,9 @@ int main(int argc, char **argv) {
     if (!g_regex_match_simple("\\Ahttp://127\\.0\\.0\\.1:[0-9]{1,5}/#[0-9a-f]{64}\\z", address, 0, 0)) return 3;
     base = g_strndup(address, strchr(address, '#') - address);
     if (!gtk_init_check(NULL, NULL)) { g_free(base); return 4; }
-    g_set_application_name("TGF Tuning Pack 5.0.1");
+    g_set_application_name("TGF Tuning Pack 5.0.2");
     window = gtk_window_new(GTK_WINDOW_TOPLEVEL);
-    gtk_window_set_title(GTK_WINDOW(window), "TGF Tuning Pack 5.0.1");
+    gtk_window_set_title(GTK_WINDOW(window), "TGF Tuning Pack 5.0.2");
     gtk_window_set_default_size(GTK_WINDOW(window), 1140, 780);
     WebKitWebContext *context = webkit_web_context_new_ephemeral();
     view = WEBKIT_WEB_VIEW(webkit_web_view_new_with_context(context));

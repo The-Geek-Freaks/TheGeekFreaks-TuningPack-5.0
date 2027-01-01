@@ -124,6 +124,7 @@ function refresh(){
   prune();render();
   runs=await call('runs');
   if(tab==='bench'||tab==='network')render();
+  if(!updateStarted){updateStarted=true;setTimeout(()=>openUpdates(true),1200);}
   if(catalog.options.length&&machine.threads&&main.childElementCount)window.webkit?.messageHandlers?.tgfReady?.postMessage('ready');
   return t('System geprüft · Keine Änderungen vorgenommen','System checked · No changes made');
  });
@@ -368,6 +369,129 @@ function network(){
   actions(btn(t('DNS-Test starten','Start DNS test'),()=>confirmWith(t('Externe Abfragen senden?','Send external queries?'),[p(note)],t('Test starten','Run test'),()=>measure('dns')),'primary'))));
  results('dns');
 }
+let updateStarted=false, updatePolling=false;
+const updateAPI=(action,params={})=>call('update',{action,...params});
+const releaseErrors={
+ network:['GitHub ist zurzeit nicht erreichbar. Deine Version läuft weiter.','GitHub is unavailable. You can keep using this version.'],
+ proof:['Die Freigabe für diese Version konnte nicht verifiziert werden.','The release signature or metadata did not match.'],
+ package:['Dateien fehlen oder das Paket wurde verändert. Die bisherige Version bleibt aktiv.','Files are missing or the package was altered. Your current build remains active.'],
+ cancelled:['Abgebrochen. Die bisherige Version bleibt aktiv.','Cancelled. The current version remains active.'],
+ storage:['Speicherplatz und Schreibrechte im TGF5-Ordner prüfen.','Check free space and write permissions in your TGF5 folder.'],
+ start:['Das neue Fenster konnte nicht starten. Die bisherige Version bleibt aktiv.','The new window did not start. Your current build remains active.'],
+ changed:['Das Release hat sich geändert. Suche erneut nach Updates.','The release has changed. Check for updates again.']
+};
+const updateDelay=()=>new Promise(resolve=>setTimeout(resolve,300));
+const updateError=code=>t(...(releaseErrors[code]||errors[code]||errors.failed));
+
+async function openUpdates(auto=false){
+ if(closed||updatePolling||(!auto&&(busy||modal.open)))return;
+ updatePolling=true;
+ const trigger=$('#updates');
+ let phase='check', aborting=false, dismissed=false;
+ const panel=$('#releaseDialog'),message=$('#releaseStatus'),bar=$('#releaseProgress');
+ const accept=$('#installRelease'),cancel=$('#deferRelease'),option=$('#releaseAutomatic');
+ const heading=$('#releaseTitle'),note=$('#releaseNote'),details=$('#releaseDetails');
+ const show=()=>{
+  heading.textContent=t('Programmupdates','Application updates');
+  note.textContent=''; details.textContent='';
+  message.textContent=t('Stabile Version auf GitHub prüfen …','Checking the stable GitHub release …');
+  accept.hidden=true;bar.hidden=true;option.disabled=true;
+  $('#releaseLabel').textContent=t('Beim Start automatisch prüfen (alle 12 Stunden)','Check at startup (every 12 hours)');
+  cancel.textContent=t('Abbrechen','Cancel');
+  cancel.disabled=false;
+  panel.showModal();
+ };
+ function failure(code){
+  phase='done';bar.hidden=true;accept.hidden=true;cancel.disabled=false;
+  message.textContent=updateError(code);
+  cancel.textContent=t('Schließen','Close');
+ }
+ async function dismiss(){
+  if(phase==='start'||aborting)return;
+  if(['check','prepare','verify','download'].includes(phase)){
+   aborting=true;
+   cancel.disabled=true;
+   message.textContent=t('Abbrechen …','Cancelling …');
+   try{await updateAPI('cancel');}catch(e){failure(e.message);}
+   finally{aborting=false;}
+   return;
+  }
+  dismissed=true;panel.close();
+ }
+ panel.oncancel=e=>{e.preventDefault();dismiss();};
+ cancel.onclick=dismiss;
+ option.onchange=async()=>{
+  option.disabled=true;accept.disabled=true;cancel.disabled=true;
+  try{const state=await updateAPI(option.checked?'enable':'disable');option.checked=state.automatic;}
+  catch(e){option.checked=!option.checked;message.textContent=updateError(e.message);}
+  finally{option.disabled=false;accept.disabled=false;cancel.disabled=false;}
+ };
+ try{
+  if(!auto)show();
+  let r=await updateAPI(auto?'auto':'check');
+  while(r.phase==='check'&&!closed){
+   await updateDelay();
+   r=await updateAPI('status');
+  }
+  const offer=r.offer;
+  if(auto){
+   if(!offer?.available||r.code!=='ok')return;
+   trigger.textContent='↑ '+offer.version;
+   if(closed||busy||modal.open||!document.hasFocus())return;
+   show();
+  }
+  if(dismissed||closed)return;
+  option.checked=r.automatic;option.disabled=false;
+  if(r.code!=='ok'){failure(r.code);return;}
+  phase='done';
+  cancel.textContent=t('Schließen','Close');
+  if(!offer.available){
+   message.textContent=t('Keine neuere stabile Version. Installiert ist ','No newer stable version. Installed version ')+offer.current+'.';
+   return;
+  }
+  heading.textContent=t('Update auf ','Update to ')+offer.version;
+  note.textContent=local(offer);
+  details.textContent=offer.asset+'  ·  '+number(offer.size/1048576)+' MiB  ·  '+t('Freigabe geprüft','Signature verified');
+  message.textContent=t('Nach der Prüfung startet TGF neu. Profile, Messungen und Sicherungen bleiben erhalten.','TGF restarts after verification. Profiles, results and backups stay in place.');
+  cancel.textContent=t('Später','Later');cancel.disabled=false;
+  cancel.onclick=async()=>{
+   if(phase!=='done')return dismiss();
+   cancel.disabled=accept.disabled=option.disabled=true;
+   try{await updateAPI('later',{id:offer.id});trigger.textContent='Updates';panel.close();say(t('Erinnerung für 24 Stunden pausiert.','Reminder paused for 24 hours.'));}
+   catch(e){failure(e.message);}
+  };
+  accept.textContent=t('Jetzt aktualisieren','Update now');accept.hidden=false;accept.disabled=false;
+  accept.onclick=async()=>{
+   if(busy||phase!=='done')return;
+   phase='prepare';busy=true;
+   option.disabled=true;accept.hidden=true;
+   cancel.onclick=dismiss;cancel.textContent=t('Abbrechen','Cancel');
+   bar.hidden=false;bar.removeAttribute('value');
+   message.textContent=t('Version prüfen …','Verifying release …');
+   try{
+    let s=await updateAPI('apply',{id:offer.id,confirmed:true});
+    while(!['installed','done'].includes(s.phase)&&!closed){
+     phase=s.phase;
+     if(phase==='download'&&s.total>0){
+      bar.max=s.total;bar.value=s.received;
+      message.textContent=t('Herunterladen · ','Downloading · ')+Math.floor(100*s.received/s.total)+' %';
+     }else{
+      bar.removeAttribute('value');
+      if(phase==='verify')message.textContent=t('Paket und Quellstand prüfen …','Verifying package and source revision …');
+      if(phase==='start'){cancel.disabled=true;message.textContent=t('Neues Fenster starten …','Starting the new window …');}
+     }
+     await updateDelay();s=await updateAPI('status');
+    }
+    if(s.phase==='done')failure(s.code);
+   }catch(e){failure(e.message);}
+   finally{busy=false;}
+  };
+ }catch(e){
+  if(!auto&&panel.open)failure(e.message);
+ }finally{updatePolling=false;}
+}
+$('#updates').onclick=()=>openUpdates();
+
 function dnsPreview(provider){
  if(!provider)return;
  return task(t('DNS-Vorschau wird gelesen …','Reading DNS preview …'),async()=>{

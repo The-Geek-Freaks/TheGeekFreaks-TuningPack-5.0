@@ -3,6 +3,7 @@
 package main
 
 import (
+	"bufio"
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
@@ -20,7 +21,7 @@ import (
 // macOS, ad-hoc signed. The session URL goes through an anonymous pipe only.
 var viewDigest string
 
-func nativeWindow(ctx context.Context, address string, check bool) error {
+func nativeWindow(ctx context.Context, address string, check bool, ready chan<- struct{}) error {
 	exe, err := os.Executable()
 	if err != nil {
 		return err
@@ -45,7 +46,30 @@ func nativeWindow(ctx context.Context, address string, check bool) error {
 		cmd.Args = append(cmd.Args, "--check")
 	}
 	cmd.Stdin = strings.NewReader(address + "\n")
-	cmd.Stdout = os.Stdout
+	if ready == nil {
+		cmd.Stdout = os.Stdout
+	} else {
+		pipe, e := cmd.StdoutPipe()
+		if e != nil {
+			return e
+		}
+		if e = cmd.Start(); e != nil {
+			return e
+		}
+		scanner := bufio.NewScanner(pipe)
+		for scanner.Scan() {
+			if scanner.Text() == "TGF_WINDOW_READY" {
+				select {
+				case ready <- struct{}{}:
+				default:
+				}
+			}
+		}
+		if e = cmd.Wait(); e != nil && ctx.Err() == nil {
+			return e
+		}
+		return nil
+	}
 	cmd.Stderr = os.Stderr
 	if err := cmd.Run(); err != nil && ctx.Err() == nil {
 		if runtime.GOOS == "linux" {

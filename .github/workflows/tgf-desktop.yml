@@ -1,4 +1,4 @@
-name: TGF 5.0.1 Linux and macOS
+name: TGF 5.0.2 Linux and macOS
 on:
   workflow_dispatch:
     inputs:
@@ -89,6 +89,15 @@ jobs:
         run: |
           bash pack.sh "$RUNNER_TEMP/tgf-desktop"
           python3 -B verify.py "$RUNNER_TEMP"/tgf-desktop/*
+      - name: Rehearse in-app upgrade and restore a pre-update setting
+        run: |
+          archive=("$RUNNER_TEMP"/tgf-desktop/*)
+          TGF_TEST_PACKAGE="${archive[0]}" TGF_TEST_OS="$(go env GOOS)" TGF_TEST_ARCH="$(go env GOARCH)" TGF_TEST_SOURCE="$GITHUB_SHA" go test -count=1 -v -run '^TestVerifiedPackage$' ./update
+          if [[ "$(go env GOOS)" == linux ]]; then
+            dbus-run-session -- xvfb-run -a python3 -B vm/rehearse.py "${archive[0]}"
+          else
+            python3 -B vm/rehearse.py "${archive[0]}"
+          fi
       - uses: actions/upload-artifact@v7
         with:
           name: tgf5-${{ matrix.runner }}-${{ github.sha }}
@@ -116,10 +125,10 @@ jobs:
       - name: Select the Linux and macOS release files
         run: |
           mkdir dist
-          cp packages/TGF-Tuning-Pack-5.0.1-Linux-amd64.tar.gz dist/
-          cp packages/TGF-Tuning-Pack-5.0.1-Linux-arm64.tar.gz dist/
-          cp packages/TGF-Tuning-Pack-5.0.1-macOS-amd64.zip dist/
-          cp packages/TGF-Tuning-Pack-5.0.1-macOS-arm64.zip dist/
+          cp packages/TGF-Tuning-Pack-5.0.2-Linux-amd64.tar.gz dist/
+          cp packages/TGF-Tuning-Pack-5.0.2-Linux-arm64.tar.gz dist/
+          cp packages/TGF-Tuning-Pack-5.0.2-macOS-amd64.zip dist/
+          cp packages/TGF-Tuning-Pack-5.0.2-macOS-arm64.zip dist/
       - name: Attest the tested downloads
         uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
         with:

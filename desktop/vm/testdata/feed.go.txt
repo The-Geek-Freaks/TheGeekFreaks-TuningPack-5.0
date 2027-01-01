@@ -1,0 +1,57 @@
+// Compiled only in an isolated older-client rehearsal. This file is NOT part
+// of a shipping build. It has no network fallback or arbitrary application URL.
+package update
+import (
+ "bytes"
+ "crypto/ed25519"
+ "crypto/sha256"
+ "encoding/json"
+ "fmt"
+ "io"
+ "net/http"
+ "os"
+ "path/filepath"
+ "runtime"
+ "strings"
+ "time"
+)
+type archivedRelease struct{ metadata,archive []byte; url string; folder string }
+func (a archivedRelease)RoundTrip(req *http.Request)(*http.Response,error){
+ var data []byte
+ switch req.URL.String(){
+ case latest:data=a.metadata
+ case a.url:data=a.archive
+ default:return nil,ErrNetwork
+ }
+ return &http.Response{Request:req,StatusCode:200,ContentLength:int64(len(data)),Body:io.NopCloser(bytes.NewReader(data))},nil
+}
+
+func New()(*Manager,error){
+ if runtime.GOOS=="windows" {
+  if os.Getenv("COMPUTERNAME")!="TGF5-LAB"||!strings.EqualFold(os.Getenv("USERNAME"),"TGFTest"){return nil,ErrStorage}
+ }else if os.Getenv("GITHUB_ACTIONS")!="true"||os.Getenv("RUNNER_ENVIRONMENT")!="github-hosted"{return nil,ErrStorage}
+ m,e:=realManager();if e!=nil{return nil,e}
+ exe,e:=os.Executable();if e!=nil{return nil,e}
+ root:=filepath.Dir(exe)
+ data,e:=os.ReadFile(filepath.Join(root,"fixture.payload"));if e!=nil{return nil,e}
+ sha,e:=os.ReadFile(filepath.Join(root,"fixture.source"));if e!=nil{return nil,e}
+ ver,e:=os.ReadFile(filepath.Join(root,"fixture.version"));if e!=nil{return nil,e}
+ target:=strings.TrimSpace(string(ver))
+ // This is a throwaway test-only key for a fixture with no release authority.
+ seed:=sha256.Sum256(append([]byte("disposable-rehearsal"),data...))
+ pair:=ed25519.NewKeyFromSeed(seed[:])
+ m.key=pair.Public().(ed25519.PublicKey)
+ manifest:=Manifest{Repo:Repository,Version:target,Commit:strings.TrimSpace(string(sha)),DE:"VM-Test · Vorschau und Rücknahme prüfen.",EN:"VM test · Check preview and undo."}
+ list:=[]any{}
+ digest:=fmt.Sprintf("sha256:%x",sha256.Sum256(data))
+ for _,name:=range Names(target){
+  asset:=Asset{name,int64(len(data)),digest}
+  manifest.Assets=append(manifest.Assets,asset)
+  list=append(list,map[string]any{"name":name,"size":asset.Size,"digest":digest,"state":"uploaded","browser_download_url":downloadURL(target,name)})
+ }
+ note,e:=Sign(manifest,pair);if e!=nil{return nil,e}
+ meta,e:=json.Marshal(map[string]any{"tag_name":"v"+target,"body":"Isolated\n"+note,"assets":list});if e!=nil{return nil,e}
+ name,e:=packageName(target,m.platform,m.arch);if e!=nil{return nil,e}
+ m.client=&http.Client{Timeout:time.Minute,Transport:archivedRelease{meta,data,downloadURL(target,name),root}}
+ return m,nil
+}
