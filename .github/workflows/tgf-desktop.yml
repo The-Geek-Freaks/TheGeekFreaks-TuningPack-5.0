@@ -39,6 +39,7 @@ jobs:
           node --check web/app.js
           node --check web/extras.js
           node frames.test.js
+          node dns-ui.test.js
           go vet ./...
           go test -count=1 ./...
       - name: GNOME and KDE tools on disposable Ubuntu
@@ -48,6 +49,12 @@ jobs:
           sudo apt-get -qq install --no-install-recommends dbus-daemon dconf-cli dconf-service gsettings-desktop-schemas libglib2.0-bin libgtk-3-common libkf6config-bin mutter-common gnome-settings-daemon-common nautilus-data
           command -v kreadconfig6
           command -v kwriteconfig6
+      - name: Verify DNS in isolated Linux namespaces
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get -qq install --no-install-recommends network-manager dbus iproute2 util-linux
+          go test -c -o "$RUNNER_TEMP/tgf-dns.test" ./dnssettings
+          sudo env "PATH=$PATH" "GITHUB_ACTIONS=$GITHUB_ACTIONS" RUNNER_ENVIRONMENT="${{ runner.environment }}" TGF_TEST_DNS_ISOLATED=1 TGF_DNS_TEST_BINARY="$RUNNER_TEMP/tgf-dns.test" bash test-dns-linux.sh
       - name: Switch and restore Linux power profiles via system D-Bus
         if: runner.os == 'Linux'
         run: bash test-power.sh
@@ -71,6 +78,7 @@ jobs:
         if: runner.os == 'macOS'
         run: |
           export TGF_TEST_DESKTOP=1
+          TGF_DNS_MACOS_LIVE=1 go test -count=1 -v ./dnssettings -run '^TestNetworkSetupLiveRead$'
           go test -v -count=1 ./tuning -run '^TestMacSession$'
           go test -v -count=1 . -run '^TestNativeRoundTrip$'
       - name: Package native app and exercise the packaged service

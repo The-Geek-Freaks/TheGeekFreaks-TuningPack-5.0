@@ -26,10 +26,10 @@ func TestDNSWithFixture(t *testing.T) {
 		}
 		return nil
 	})
-	if err != nil || calls != len(dnsTargets)*len(dnsDomains) || len(got) != len(dnsTargets) {
+	if err != nil || calls != (1+2*(len(dnsTargets)-1))*len(dnsDomains) || len(got) != len(dnsTargets) {
 		t.Fatalf("calls %d result %v err %v", calls, got, err)
 	}
-	if got[2].Samples != 2 || got[2].Failed != 1 || !got[2].LowerBetter {
+	if got[2].Samples != 5 || got[2].Failed != 1 || !got[2].LowerBetter {
 		t.Fatal(got[2])
 	}
 }

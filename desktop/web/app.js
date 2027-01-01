@@ -4,6 +4,7 @@ const main = $('#content'), statusBar = $('#status'), modal = $('dialog');
 let lang = navigator.language.startsWith('de') ? 'de' : 'en';
 let tab='home', busy=false, closed=false, machine, catalog, runs=[], filter='', kind='cpu';
 let selected=new Set();
+let dnsStatus=null;
 const fragment=location.hash.slice(1);
 if(fragment) history.replaceState(null,'','/');
 const token=fragment||sessionStorage.getItem('tgf5-key');
@@ -35,7 +36,8 @@ const errors={
  busy:['Eine Aktion läuft bereits.','An action is already running.'],
  session:['Die Verbindung ist abgelaufen. Starte das Programm erneut.','Session expired. Relaunch the app.'],
  profile:['Dieses Profil enthält unbekannte, doppelte oder nicht verfügbare Einträge oder passt nicht zum System.','The profile has unknown, duplicate or unavailable settings or targets another system.'],
- failed:['Die Aktion ist fehlgeschlagen. Prüfe den Systemzustand.','The action failed. Check your system.']
+ failed:['Die Aktion ist fehlgeschlagen. Prüfe den Systemzustand.','The action failed. Check your system.'],
+ dnsUnknown:['DNS-Änderung nicht bestätigt oder Zustand unklar. Lies den DNS-Zustand erneut, bevor du es wiederholst.','DNS change was not confirmed or the state is unclear. Read DNS status again before retrying.']
 };
 function el(tag,cls='',...parts){
  const x=document.createElement(tag); if(cls)x.className=cls;
@@ -247,17 +249,21 @@ function results(test){
  const dns=test==='dns';
  const fmt=r=>r.samples?number(r.value)+' '+r.unit:'—';
  const x=box(el('h3','',t(...names[test])+' · '+date(latest.time)),
-  hint(dns?t('Kleiner ist schneller. Ausfälle zählen zuerst. P95 ist bei drei Abfragen der höchste erfolgreiche Wert.','Lower is faster. Failures rank first. With three queries, P95 is the slowest successful sample.'):t('Höher ist schneller. Median der Durchläufe.','Higher is faster. Median across runs.')));
+  hint(dns?t('Kleiner ist schneller. Ausfälle zählen zuerst. P95 ist der höchste erfolgreiche Wert. Anbieterpaare werden mit je drei Domains pro Server geprüft; System nutzt den aktuellen Resolver.','Lower is faster. Failures rank first. P95 is the slowest successful sample. Provider pairs are tested with three domains per server; System uses the current resolver.'):t('Höher ist schneller. Median der Durchläufe.','Higher is faster. Median across runs.')));
  const sorted=[...latest.rows].sort((a,b)=>a.failed-b.failed||a.value-b.value);
  if(dns){
-  const best=sorted.find(r=>r.failed===0&&r.samples===3);
+  const complete=r=>r.failed===0&&r.samples===(r.name==='System'?3:6);
+  const best=sorted.find(complete);
+  const unfiltered=sorted.find(r=>complete(r)&&['Cloudflare','Google','Quad9 unfiltered'].includes(r.name));
   x.append(p(best?t('Schnellster vollständiger Durchlauf · ','Fastest complete run · ')+best.name:t('Kein Anbieter hat alle Abfragen beantwortet.','No provider completed every query.')));
+  x.append(p(unfiltered?t('Schnellste ungefilterte Alternative · ','Fastest unfiltered alternative · ')+unfiltered.name:t('Keine vollständig gemessene ungefilterte Alternative.','No fully measured unfiltered alternative.')));
+  x.append(hint(t('Kurze Stichprobe: Kein Nachweis für Dauerleistung, Datenschutz oder Filterwirkung.','Short sample: not proof of sustained performance, privacy, or filtering.')));
  }
  for(const item of sorted){
   const old=series[1]?.rows.find(r=>r.name===item.name);
   const a=row(el('div','line',text(dns?item.name:t(...names[test])),el('b','positive',fmt(item))),
    sub(t('Erfolgreich','Successful')+' '+item.samples+' / '+(item.samples+item.failed)+(dns?' · P95 '+(item.samples?number(item.p95)+' ms':'—'):'')));
-  if(old&&old.samples>0&&item.samples>0&&old.value>0&&!old.failed&&!item.failed){
+  if(old&&old.samples>0&&item.samples>0&&old.value>0&&!old.failed&&!item.failed&&(!dns||old.samples===item.samples)){
    const diff=100*(item.value-old.value)/old.value;
    a.append(p(t('Vorher','Previous')+' · '+fmt(old)+' · '+date(series[1].time)),
     el('b',diff===0?'':(diff<0)===item.lowerBetter?'positive':'warn',(diff>0?'+':'')+number(diff)+' % '+(dns?t('Antwortzeit','response time'):t('Durchsatz','throughput'))));
@@ -327,10 +333,63 @@ function network(){
  const g=el('div','grid');
  for(const a of machine.adapters)g.append(row(text(a.name),sub((a.up?t('Aktiv','Up'):t('Inaktiv','Down'))+' · MTU '+a.mtu+(a.speedMbps>0?' · '+number(a.speedMbps)+' Mbit/s':''))));
  main.append(machine.adapters.length?g:hint(t('Keine Adapter erkannt.','No adapters detected.')));
- const note=t('Drei Abfragen pro Anbieter an example.com, cloudflare.com und wikipedia.org. Neben dem Systemresolver werden Cloudflare, Google, Quad9 ohne Filter, Cloudflare Family und CleanBrowsing Family direkt über Port 53 kontaktiert. Diese Abfragen sind unverschlüsselt.','Three lookups per provider for example.com, cloudflare.com and wikipedia.org. In addition to your system resolver, the test contacts Cloudflare, Google, unfiltered Quad9, Cloudflare Family and CleanBrowsing Family directly over port 53. These queries are unencrypted.');
+ const section=box(el('h3','',t('DNS-Einstellung','DNS settings')),
+  hint(t('Wähle einen unterstützten Anbieter. TGF zeigt Adapter und Werte vor der Bestätigung. Der bisherige Zustand wird für die Rücknahme gesichert.','Choose a supported provider. TGF shows the adapter and values before confirmation. The previous state is saved for undo.')));
+ const refreshDns=()=>task(t('DNS-Zustand wird gelesen …','Reading DNS status …'),async()=>{
+  dnsStatus=await call('dns/status');render();return t('DNS-Zustand gelesen. Keine Änderung vorgenommen.','DNS status read. No changes made.');
+ });
+ section.append(actions(btn(t('DNS-Zustand lesen','Read DNS status'),refreshDns)));
+ if(dnsStatus){
+  const current=Array.isArray(dnsStatus.servers)&&dnsStatus.servers.length?dnsStatus.servers.join(', '):t('Keine Server gemeldet','No servers reported');
+  section.append(row(text(t('Aktiver Adapter','Active adapter')+': '+(dnsStatus.adapter||'—')),
+   sub(t('Aktuelle Server','Current servers')+': '+current),sub(dnsStatus.automatic?t('Automatisch','Automatic'):t('Manuell','Manual'))));
+  if(!dnsStatus.available){section.append(p(t('DNS-Änderung ist hier nicht verfügbar.','DNS changes are unavailable here.')));if(dnsStatus.reason)section.append(sub(String(dnsStatus.reason)));}
+  else if(dnsStatus.canUndo){section.append(hint(t('Eine TGF-DNS-Änderung ist aktiv. Stelle zuerst den gesicherten Zustand wieder her.','A TGF DNS change is active. Restore the saved state first.')));}
+  else{
+   const label=el('label','dns-label',t('DNS-Anbieter','DNS provider'));
+   const select=el('select');select.id='dns-provider';label.htmlFor=select.id;
+   const blank=el('option','',t('Bitte auswählen','Choose a provider'));blank.value='';select.append(blank);
+   for(const provider of Array.isArray(dnsStatus.providers)?dnsStatus.providers:[]){
+    if(typeof provider.id!=='string'||typeof provider.name!=='string'||!Array.isArray(provider.servers))continue;
+    const option=el('option','',provider.name+' · '+provider.servers.join(', '));option.value=provider.id;select.append(option);
+   }
+   const preview=btn(t('Vorschau prüfen','Review preview'),()=>dnsPreview(select.value));preview.disabled=true;
+   select.onchange=()=>{preview.disabled=!select.value;};
+   section.append(label,select,actions(preview));
+  }
+  if(dnsStatus.canUndo)section.append(actions(btn(t('Rücknahme prüfen','Review undo'),()=>dnsPreview('undo'))));
+ }
+ main.append(section);
+ const note=t('Je drei Abfragen an example.com, cloudflare.com und wikipedia.org pro Server; bei den fünf Anbietern werden jeweils beide Server gemessen. Neben dem Systemresolver werden Cloudflare, Google, Quad9 ohne Filter, Cloudflare Family und CleanBrowsing Family direkt über Port 53 kontaktiert. Diese Abfragen sind unverschlüsselt.','Three lookups per server for example.com, cloudflare.com and wikipedia.org; both servers are measured for each of the five providers. In addition to your system resolver, the test contacts Cloudflare, Google, unfiltered Quad9, Cloudflare Family and CleanBrowsing Family directly over port 53. These queries are unencrypted.');
  main.append(box(el('h3','',t('DNS vergleichen','Compare DNS')),p(note),p(t('Caches und Filter beeinflussen das Ergebnis. Deine DNS-Konfiguration bleibt unverändert.','Caching and filtering affect results. Your DNS configuration stays unchanged.')),
   actions(btn(t('DNS-Test starten','Start DNS test'),()=>confirmWith(t('Externe Abfragen senden?','Send external queries?'),[p(note)],t('Test starten','Run test'),()=>measure('dns')),'primary'))));
  results('dns');
+}
+function dnsPreview(provider){
+ if(!provider)return;
+ return task(t('DNS-Vorschau wird gelesen …','Reading DNS preview …'),async()=>{
+  const data=await call('dns/preview',{provider});
+  if(!data||typeof data.token!=='string'||!data.token||(data.before!==null&&!Array.isArray(data.before))||(data.after!==null&&!Array.isArray(data.after))||typeof data.automatic!=='boolean'||typeof data.adapter!=='string')throw Error('conflict');
+  const undo=provider==='undo';
+  confirmWith(undo?t('DNS-Rücknahme bestätigen','Confirm DNS undo'):t('DNS-Änderung bestätigen','Confirm DNS change'),[
+   p(t('Adapter','Adapter')+': '+data.adapter),
+   p(t('Bisher','Before')+': '+((data.before||[]).join(', ')||t('Keine Server gemeldet','No servers reported'))),
+   p(t('Danach','After')+': '+((data.after||[]).join(', ')||t('Keine Server gemeldet','No servers reported'))),
+   p(t('Zielmodus','Target mode')+': '+(data.automatic?t('Automatisch','Automatic'):t('Manuell','Manual'))),
+   hint(t('Die Verbindung oder Namensauflösung kann vorübergehend ausfallen. Bei Fehlern den Zustand erneut lesen, bevor du es wiederholst.','Connectivity or name resolution may be interrupted. If an error occurs, read the status again before retrying.'))
+  ],undo?t('Rücknahme ausführen','Undo change'):t('DNS ändern','Change DNS'),()=>dnsChange(undo?'dns/undo':'dns/apply',data.token));
+  return t('Vorschau bereit. Noch nichts geändert.','Preview ready. Nothing changed yet.');
+ });
+}
+function dnsChange(operation,previewToken){
+ return task(t('DNS-Änderung wird geprüft …','Checking DNS change …'),async()=>{
+  try{
+   const result=await call(operation,{token:previewToken});
+   if(!result||typeof result.available!=='boolean'||!Array.isArray(result.servers))throw Error('conflict');
+   dnsStatus=result;render();
+   return operation==='dns/undo'?t('Rücknahme gemeldet. Aktuellen Zustand prüfen.','Undo reported. Review the current status.'):t('Änderung gemeldet. Aktuellen Zustand prüfen.','Change reported. Review the current status.');
+  }catch(e){dnsStatus=null;render();throw Error('dnsUnknown');}
+ });
 }
 $('#language').onclick=()=>{lang=lang==='de'?'en':'de';render();say(t('Bereit','Ready'));};
 $('#exit').onclick=()=>confirmWith(t('TGF beenden?','Quit TGF?'),[p(t('Der lokale Prozess wird beendet. Gesicherte Werte bleiben erhalten.','The local process will stop. Saved values will be retained.'))],t('Beenden','Quit'),()=>task(t('Beende …','Closing …'),async()=>{

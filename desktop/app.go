@@ -43,6 +43,7 @@ type request struct {
 	ProfileShared bool      `json:"profileShared"`
 	Confirmed     bool      `json:"confirmed"`
 	Provider      string    `json:"provider"`
+	Token         string    `json:"token"`
 }
 type app struct {
 	lock                sync.Mutex
@@ -52,6 +53,7 @@ type app struct {
 	expires             time.Time
 	exit                func()
 	touched             chan struct{}
+	dns                 *dnsAPI
 }
 
 func random() string {
@@ -146,6 +148,9 @@ func (a *app) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		}
 		w.WriteHeader(409)
 		result = map[string]any{"error": code}
+		if strings.HasPrefix(r.URL.Path, "/api/dns/") {
+			result = map[string]any{"error": code, "detail": err.Error()}
+		}
 	}
 	json.NewEncoder(w).Encode(result)
 }
@@ -163,6 +168,8 @@ func (a *app) runs() ([]run, error) {
 }
 func (a *app) action(ctx context.Context, path string, in request) (any, error) {
 	switch path {
+	case "/api/dns/status", "/api/dns/preview", "/api/dns/apply", "/api/dns/undo":
+		return a.dnsAction(ctx, path, in)
 	case "/api/board", "/api/share", "/api/mine", "/api/remove", "/api/packages", "/api/package":
 		return a.extras(ctx, path, in)
 	case "/api/system":

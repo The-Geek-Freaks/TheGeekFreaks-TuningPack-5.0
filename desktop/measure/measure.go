@@ -24,12 +24,18 @@ type Result struct {
 	LowerBetter bool    `json:"lowerBetter"`
 }
 
-type dnsTarget struct{ name, server string }
+type dnsTarget struct {
+	name    string
+	servers []string
+}
 
 var dnsTargets = []dnsTarget{
-	{"System", ""}, {"Cloudflare", "1.1.1.1:53"}, {"Google", "8.8.8.8:53"},
-	{"Quad9 unfiltered", "9.9.9.10:53"}, {"Cloudflare family", "1.1.1.3:53"},
-	{"CleanBrowsing family", "185.228.168.168:53"},
+	{"System", []string{""}},
+	{"Cloudflare", []string{"1.1.1.1:53", "1.0.0.1:53"}},
+	{"Google", []string{"8.8.8.8:53", "8.8.4.4:53"}},
+	{"Quad9 unfiltered", []string{"9.9.9.10:53", "149.112.112.10:53"}},
+	{"Cloudflare family", []string{"1.1.1.3:53", "1.0.0.3:53"}},
+	{"CleanBrowsing family", []string{"185.228.168.168:53", "185.228.169.168:53"}},
 }
 var dnsDomains = []string{"example.com.", "cloudflare.com.", "wikipedia.org."}
 
@@ -197,25 +203,27 @@ func dnsLookup(ctx context.Context, server, domain string) error {
 	return nil
 }
 func dns(ctx context.Context, lookup lookupFunc) ([]Result, error) {
-	ctx, cancel := context.WithTimeout(ctx, 18*time.Second)
+	ctx, cancel := context.WithTimeout(ctx, 40*time.Second)
 	defer cancel()
 	results := make([]Result, 0, len(dnsTargets))
 	for _, target := range dnsTargets {
 		values := make([]float64, 0, len(dnsDomains))
 		failed := 0
-		for _, domain := range dnsDomains {
-			if err := ctx.Err(); err != nil {
-				return results, err
-			}
-			query, cancelQuery := context.WithTimeout(ctx, 850*time.Millisecond)
-			start := time.Now()
-			err := lookup(query, target.server, domain)
-			elapsed := float64(time.Since(start)) / float64(time.Millisecond)
-			cancelQuery()
-			if err != nil {
-				failed++
-			} else {
-				values = append(values, elapsed)
+		for _, server := range target.servers {
+			for _, domain := range dnsDomains {
+				if err := ctx.Err(); err != nil {
+					return results, err
+				}
+				query, cancelQuery := context.WithTimeout(ctx, 850*time.Millisecond)
+				start := time.Now()
+				err := lookup(query, server, domain)
+				elapsed := float64(time.Since(start)) / float64(time.Millisecond)
+				cancelQuery()
+				if err != nil {
+					failed++
+				} else {
+					values = append(values, elapsed)
+				}
 			}
 		}
 		results = append(results, summary(target.name, "ms", values, failed, true))
