@@ -5,6 +5,8 @@ function Show-TGFExperimentView {
     $core=Join-Path (Split-Path -Parent $PSScriptRoot) 'core'
     if(-not (Get-Command Assert-TGFWriteAccess -ErrorAction SilentlyContinue)){. (Join-Path $core 'TweakEngine.ps1')}
     . (Join-Path $core 'Experiment.ps1')
+    . (Join-Path $core 'TrialReports.ps1')
+    . (Join-Path $PSScriptRoot 'TrialReportsView.ps1')
     $tr={param([string]$text) if('TgfLanguage' -as [type]){[TgfLanguage]::Text($text)}else{$text}}
     $xml=@'
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -46,7 +48,7 @@ function Show-TGFExperimentView {
  <ProgressBar x:Name="Progress" Height="4" Minimum="0" Maximum="1" Value="0" Background="#2D2938" Foreground="#A476FF" BorderThickness="0"/>
  <TextBlock x:Name="Status" Text="Während der Messung keine anderen Lasttests starten." Foreground="#CCB6FF" Margin="0,7,0,0"/>
 </StackPanel>
-<WrapPanel Grid.Row="2"><Button x:Name="Begin" Content="Test prüfen und starten" Background="#7442C1"/><Button x:Name="Stop" IsEnabled="False" Content="Abbrechen"/><Button x:Name="Apply" Content="Werte übernehmen"/><Button x:Name="Restore" Content="Sicherung zurückspielen"/><Button x:Name="Export" IsEnabled="False" Content="Messdaten speichern"/></WrapPanel>
+<WrapPanel Grid.Row="2"><Button x:Name="Begin" Content="Test prüfen und starten" Background="#7442C1"/><Button x:Name="Stop" IsEnabled="False" Content="Abbrechen"/><Button x:Name="Apply" Content="Werte übernehmen"/><Button x:Name="Restore" Content="Sicherung zurückspielen"/><Button x:Name="Export" IsEnabled="False" Content="Messdaten speichern"/><Button x:Name="Compare" Content="Messreihen vergleichen"/></WrapPanel>
 </Grid></Window>
 '@
     $rd=[Xml.XmlNodeReader]::new([xml]$xml)
@@ -162,7 +164,7 @@ function Show-TGFExperimentView {
     function Finish-TGFExperiment {
         if($state.Worker){$state.Worker.Dispose()}
         $state.Worker=$null;$state.Handle=$null
-        $ui.Editor.IsEnabled=$true;$ui.Stop.IsEnabled=$false
+        $ui.Editor.IsEnabled=$ui.Compare.IsEnabled=$true;$ui.Stop.IsEnabled=$false
         Update-TGFTrialButtons
     }
     $timer=[Windows.Threading.DispatcherTimer]::new()
@@ -214,7 +216,7 @@ function Show-TGFExperimentView {
             $prompt+=[Environment]::NewLine+[Environment]::NewLine+(& $tr 'Der Ausgangszustand wird vorher gesichert. Höhere Werte können Strombedarf und Wärme erhöhen.')
             if([Windows.MessageBox]::Show($prompt,'TGF 5.0.2','YesNo','Question','No') -ne 'Yes'){return}
             Clear-TGFTrialDisplay
-            $ui.Editor.IsEnabled=$ui.Restore.IsEnabled=$ui.Apply.IsEnabled=$ui.Begin.IsEnabled=$false
+            $ui.Editor.IsEnabled=$ui.Compare.IsEnabled=$ui.Restore.IsEnabled=$ui.Apply.IsEnabled=$ui.Begin.IsEnabled=$false
             $ui.Stop.IsEnabled=-not $keep
             $state.Sync=[hashtable]::Synchronized(@{CancelRequested=$false;Message='Starte Messreihe…';CountPerPhase=[int]$ui.Repeats.SelectedItem})
             $state.Worker=[PowerShell]::Create()
@@ -238,6 +240,11 @@ function Show-TGFExperimentView {
     $ui.Begin.Add_Click({Start-TGFExperimentUI $false})
     $ui.Apply.Add_Click({Start-TGFExperimentUI $true})
     $ui.Stop.Add_Click({$state.Sync.CancelRequested=$true;$ui.Stop.IsEnabled=$false})
+    $ui.Compare.Content=& $tr 'Messreihen vergleichen'
+    $ui.Compare.Add_Click({
+        try{Show-TGFTrialComparison -Owner ([Windows.Window]::GetWindow($ui.Compare))}
+        catch{$ui.Status.Text=$_.Exception.Message}
+    })
     $ui.Export.Add_Click({
         if(-not $state.Result){return}
         try{

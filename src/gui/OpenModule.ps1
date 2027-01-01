@@ -15,6 +15,10 @@ if ($toolSpec.admin -and -not $SelfTest) {
     if (-not $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) { throw 'Administratorrechte erforderlich.' }
 }
 $script:ModuleRoot = $root
+if ($Tool -eq 'PowerExtras') {
+    . (Join-Path $root 'core\ProcessBoost.ps1')
+    . (Join-Path $PSScriptRoot 'ProcessBoostView.ps1')
+}
 if ($Tool -eq 'ActionWorkflow') {
     # Keep nested view functions in the root of the tool runspace so event
     # script blocks still see the translators after the first click.

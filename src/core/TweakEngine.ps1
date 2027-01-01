@@ -18,6 +18,8 @@ $script:TGFReadOnly = $ReadOnly.IsPresent
 . (Join-Path $PSScriptRoot 'PowerPlan.ps1')
 . (Join-Path $PSScriptRoot 'PowerTargets.ps1')
 . (Join-Path $PSScriptRoot 'TaskTargets.ps1')
+. (Join-Path $PSScriptRoot 'MemoryTargets.ps1')
+. (Join-Path $PSScriptRoot 'FirmwareFacts.ps1')
 . (Join-Path $PSScriptRoot 'CatalogQuality.ps1')
 . (Join-Path $PSScriptRoot 'SessionRollback.ps1')
 . (Join-Path $PSScriptRoot 'ServiceChanges.ps1')
@@ -112,6 +114,7 @@ function Invoke-TGFSafeCommand {
         throw "Empty command provided"
     }
     
+    if($Command -match '\b(?:Enable|Disable)-MMAgent\b'){throw 'Memory settings require a verified snapshot.'}
     # Optional whitelist validation
     if ($AllowedPatterns.Count -gt 0) {
         $isAllowed = $false
@@ -590,6 +593,10 @@ function Invoke-TGFProbe {
             $result.State = @{ Value = (Test-TGFPowerTargetPlan $powerPlan) }
         } elseif ($taskPlan = Get-TGFTaskTargetPlan $Tweak.ApplyCommand) {
             $result.State = @{ Value = (Test-TGFTaskTargetPlan $taskPlan) }
+        } elseif ($memory = Get-TGFMemoryTargetPlan $Tweak.Id $Tweak.ApplyCommand) {
+            $result.State = @{ Value = ((Get-TGFMemoryState).($memory.Name) -eq $memory.Enabled) }
+        } elseif ($Tweak.Id -cmatch '^TGF-BIOS-0(0[1-9]|1[0-5])$') {
+            $result.State = @{ Value = (Get-TGFFirmwareReport -Id $Tweak.Id) }
         } elseif ($Tweak.ProbeCommand -and $Tweak.ProbeCommand -notin @('$true','$false')) {
             $probeResult = Invoke-TGFSafeCommand -Command $Tweak.ProbeCommand -Context "Probe:$($Tweak.Id)"
             $result.State = @{ Value = $probeResult }
@@ -623,6 +630,10 @@ function Invoke-TGFApplyCore {
     if ($Tweak.ApplyCommand -match '^\s*Write-Host\b') {
         return @{ Success = $false; Reason = 'Manual'; Error = $Tweak.ApplyCommand; TweakId = $Tweak.Id }
     }
+    if ($Tweak.Id -cmatch '^TGF-BIOS-0(0[1-9]|1[0-5])$') {
+        if ($DryRun) { return @{Success=$true;DryRun=$true;ReadOnly=$true;Changed=$false;TweakId=$Tweak.Id;Command=$Tweak.ApplyCommand} }
+        return @{Success=$false;Reason='ReadOnly';TweakId=$Tweak.Id;Error='Use Hardware Doctor to read this firmware report.'}
+    }
     if ($DryRun) { return @{ Success = $true; DryRun = $true; TweakId = $Tweak.Id; Command = $Tweak.ApplyCommand } }
     Assert-TGFWriteAccess
 
@@ -650,6 +661,8 @@ function Invoke-TGFApplyCore {
             $null = Invoke-TGFPowerTargetChange -Id $Tweak.Id -Plan $powerPlan
         } elseif ($taskPlan = Get-TGFTaskTargetPlan $Tweak.ApplyCommand) {
             $null = Invoke-TGFTaskTargetChange -Id $Tweak.Id -Plan $taskPlan
+        } elseif ($memory = Get-TGFMemoryTargetPlan $Tweak.Id $Tweak.ApplyCommand) {
+            $null = Invoke-TGFMemoryTargetChange $memory
         } elseif ($Tweak.ApplyCommand -eq 'Set-TGFUltimatePlan') {
             Set-TGFUltimatePlan -OwnerId $Tweak.Id
         } elseif ($Tweak.ApplyCommand -match '^\s*Stop-Service\b') {
@@ -703,7 +716,8 @@ function Invoke-TGFUndoCore {
     $servicePlan = Get-TGFServicePlan $Tweak.ApplyCommand
     $powerPlan = Get-TGFPowerTargetPlan $Tweak.ApplyCommand
     $taskPlan = Get-TGFTaskTargetPlan $Tweak.ApplyCommand
-    if (-not $taskPlan -and -not $servicePlan -and -not $powerPlan -and -not $plan.Count -and (-not $Tweak.UndoCommand -or $Tweak.UndoCommand -match '^\s*Write-Host\b')) {
+    $memory = Get-TGFMemoryTargetPlan $Tweak.Id $Tweak.ApplyCommand
+    if (-not $memory -and -not $taskPlan -and -not $servicePlan -and -not $powerPlan -and -not $plan.Count -and (-not $Tweak.UndoCommand -or $Tweak.UndoCommand -match '^\s*Write-Host\b')) {
         return @{ Success = $false; Reason = 'Manual'; Error = "No automatic undo for $($Tweak.Id)" }
     }
     if ($DryRun) { return @{ Success = $true; DryRun = $true; TweakId = $Tweak.Id } }
@@ -730,6 +744,8 @@ function Invoke-TGFUndoCore {
             $null = Invoke-TGFPowerTargetChange -Id $Tweak.Id -Plan $powerPlan -Undo -KeepSnapshot
         } elseif ($taskPlan) {
             $null = Invoke-TGFTaskTargetChange -Id $Tweak.Id -Plan $taskPlan -Undo -KeepSnapshot
+        } elseif ($memory) {
+            $null = Invoke-TGFMemoryTargetChange $memory -Undo -KeepSnapshot
         } elseif ($Tweak.ApplyCommand -eq 'Set-TGFMouseFix') {
             Undo-TGFMouseFix -KeepSnapshot
         } elseif ($Tweak.ApplyCommand -eq 'Set-TGFUltimatePlan') {
@@ -756,6 +772,8 @@ function Invoke-TGFUndoCore {
             Remove-TGFPowerTargetSnapshot (Join-Path $script:TGFPowerTargetFolder "$($Tweak.Id).json")
         } elseif ($taskPlan) {
             Remove-TGFTaskTargetSnapshot (Join-Path $script:TGFTaskTargetFolder "$($Tweak.Id).json")
+        } elseif ($memory) {
+            Remove-Item -LiteralPath (Get-TGFMemoryTargetPath $memory.Name) -ErrorAction Stop
         }
         } catch {
             # The undo and its journal record are already confirmed. Keep the
@@ -1052,6 +1070,12 @@ function Get-TGFRecoveryIds {
             $ids[$file.BaseName]=$true
         }
     }
+    if (Test-Path -LiteralPath $script:TGFMemoryTargetFolder -PathType Container) {
+        foreach ($name in $script:TGFMemoryAliases.Keys) {
+            $record=Read-TGFMemoryTargetSnapshot $name
+            if ($record) { $ids[$record.Id]=$true }
+        }
+    }
     return @($ids.Keys)
 }
 function Get-TGFTweakTargets {
@@ -1066,6 +1090,7 @@ function Get-TGFTweakTargets {
     if ($service) { "service/$($service.Name)" }
     elseif ($Tweak.ApplyCommand -eq 'Set-TGFUltimatePlan') { 'power/active' }
     elseif ($task = Get-TGFTaskTargetPlan $Tweak.ApplyCommand) { "task/$($task.Path)" }
+    elseif ($memory = Get-TGFMemoryTargetPlan $Tweak.Id $Tweak.ApplyCommand) { "memory/$($memory.Name)" }
     elseif ($power = Get-TGFPowerTargetPlan $Tweak.ApplyCommand) {
         foreach ($target in $power.Targets) { "power/$($target.Mode)/$($target.Group)/$($target.Guid)" }
     }

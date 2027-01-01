@@ -92,23 +92,19 @@ function Get-TGFParityDnsProvider {
 }
 function Invoke-TGFParityDnsBenchmark {
  . (Join-Path $PSScriptRoot 'DnsBenchmark.ps1')
- Start-TGFDnsBenchmark -Count 5 -Record A
+ Start-TGFDnsBenchmark -Count 5 -Record A -ProviderIds @('Google','Cloudflare')
 }
 function Get-TGFParityFastestProvider {
  # Preview never invokes this function. Only confirmed Apply may send DNS queries.
  $report=Invoke-TGFParityDnsBenchmark
  if(-not $report.Success -or $report.ContextChanged){throw 'DNS-Benchmark nicht vollständig. Bitte Anbieter selbst auswählen.'}
- if($report.Summary -match 'gemeinsamer Cache|DNS-Umleitung'){throw 'Ähnliche Antworten deuten möglicherweise auf Cache oder Umleitung. Keinen Sieger automatisch auswählen.'}
- # Fastest must not silently introduce blocking filters. Filter providers require explicit selection.
- $eligible=@(foreach($name in 'Google','Cloudflare'){
-  $p=Get-TGFParityDnsProvider $name
-  $primary=@($report.Results|Where-Object {$_.Server -ceq $p.Name -and $_.Role -eq 'Hauptserver' -and $_.Eligible})
-  $secondary=@($report.Results|Where-Object {$_.Server -ceq $p.Name -and $_.Role -eq 'Ersatzserver' -and $_.Eligible})
-  if($primary.Count -eq 1 -and $secondary.Count -eq 1){[pscustomobject]@{Option=$name;MedianMs=$primary[0].MedianMs;P95Ms=$primary[0].P95Ms}}
-} )
- $eligible=@($eligible|Sort-Object MedianMs,P95Ms)
- if(-not $eligible.Count){throw 'Kein vollständiger ungefilterter DNS-Anbieter. Bitte Anbieter selbst auswählen.'}
- return $eligible[0].Option
+ if($report.Summary -match 'gemeinsamer Cache|DNS-Umleitung' -or $report.FastestNote -match 'gemeinsamer Cache|DNS-Umleitung' -or @($report.Results|Where-Object {$_.PrivateAddresses -gt 0}).Count){throw 'Ähnliche Antworten deuten möglicherweise auf Cache oder Umleitung. Keinen Sieger automatisch auswählen.'}
+ # Rank complete, unfiltered pairs using the same two medians and worst p95 as the DNS screen.
+ if(!(Get-Command Get-TGFDnsFastest -CommandType Function -ErrorAction SilentlyContinue)){. (Join-Path $PSScriptRoot 'DnsBenchmark.ps1')}
+ $rows=@($report.Results|Where-Object {$_.ProviderKey -cin 'Google','Cloudflare'})
+ $pair=@(Get-TGFDnsFastest -Rows $rows -Changed $report.ContextChanged -Top 1)
+ if($pair.Count -ne 1){throw 'Kein vollständiger ungefilterter DNS-Anbieter. Bitte Anbieter selbst auswählen.'}
+ return $pair[0].ProviderKey
 }
 function Test-TGFParityDnsStateMatch {
  param($Actual,[string]$Source,[string[]]$Servers)

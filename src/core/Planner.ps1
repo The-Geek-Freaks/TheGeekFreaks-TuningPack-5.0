@@ -10,6 +10,7 @@ function Get-TGFPlanRows {
     foreach ($id in $ActiveIds) { $active[$id] = $true }
     if ($null -eq $TargetOwners) { $TargetOwners = Get-TGFActiveTargets -Catalog $Catalog -ActiveIds $ActiveIds }
     $serviceMap = $null
+    $memoryState = $null
     foreach ($tweak in $Catalog) {
         $id = $tweak.Id
         $name = if ($de -and $tweak.NameDE) { $tweak.NameDE } else { $tweak.Name }
@@ -62,6 +63,21 @@ function Get-TGFPlanRows {
                     $detail += "$($service.Name)    $($current.State) / $($current.StartMode) → Stopped / $($service.StartupType)"
                     $supported = $true
                 } else { $state = 'Unavailable' }
+            } elseif ($id -cmatch '^TGF-BIOS-0(0[1-9]|1[0-5])$') {
+                $kind='Report'
+                $state='Report'
+                $detail+='Hardware Doctor · BIOS / UEFI'
+            } elseif ($command -match '-MMAgent ' -and ($memory=Get-TGFMemoryTargetPlan $id $command)) {
+                $kind='MemoryTarget'
+                $targetKeys+="memory/$($memory.Name)"
+                if(!$memoryState){$memoryState=Get-TGFMemoryState}
+                $enabled=$memoryState.($memory.Name)
+                $state=if($enabled -eq $memory.Enabled){'Set'}else{'Ready'}
+                $on=if($de){'Ein'}else{'On'}
+                $off=if($de){'Aus'}else{'Off'}
+                $detail+="$($memory.Name)    $(if($enabled){$on}else{$off}) → $(if($memory.Enabled){$on}else{$off})"
+                $detail+=if($de){'Gilt für alle Konten. Nach einem Neustart erneut messen.'}else{'Applies to all accounts. Repeat the test after a restart.'}
+                $supported=$true
             } elseif ($task = Get-TGFTaskTargetPlan $command) {
                 $kind = 'TaskTarget'
                 $targetKeys += "task/$($task.Path)"
@@ -128,6 +144,7 @@ function Get-TGFPlanRows {
         }
         if ($canUndo) {
             $canUndo = switch ($kind) {
+                'MemoryTarget' { (Read-TGFMemoryTargetSnapshot $memory.Name).Id -ceq $id }
                 'TaskTarget' { Test-Path -LiteralPath (Join-Path $script:TGFTaskTargetFolder "$id.json") -PathType Leaf }
                 'PowerTarget' { Test-Path -LiteralPath (Join-Path $script:TGFPowerTargetFolder "$id.json") -PathType Leaf }
                 'Power' { Test-Path -LiteralPath (Get-TGFUltimateStatePath) -PathType Leaf }
@@ -141,7 +158,7 @@ function Get-TGFPlanRows {
         }
         $word = if ($de) {
             switch ($state) {
-                'Blocked' { 'Gesperrt' } 'Missing' { 'Ohne Sicherung' } 'Ready' { 'Bereit' } 'Set' { 'Bereits gesetzt' } 'Conflict' { 'Konflikt' } 'Active' { 'Im Journal' }
+                'Report' { 'Bericht' } 'Blocked' { 'Gesperrt' } 'Missing' { 'Ohne Sicherung' } 'Ready' { 'Bereit' } 'Set' { 'Bereits gesetzt' } 'Conflict' { 'Konflikt' } 'Active' { 'Im Journal' }
                 'OS' { 'Version / Edition' } 'Unavailable' { 'Nicht verfügbar' } 'Manual' { 'Anleitung' } default { 'Profi-Modus' }
             }
         } else {

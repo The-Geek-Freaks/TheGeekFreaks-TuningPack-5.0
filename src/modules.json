@@ -24,30 +24,6 @@
     "keywordsEN": "registry rollback backup browser gaming privacy taskbar desktop updates power tweaks"
   },
   {
-    "id": "PrivacyProfiles",
-    "group": "Optimierung",
-    "title": "Datenschutzprofile",
-    "description": "CFG-Dateien vergleichen und passende App-Berechtigungen als Setup-Plan prüfen.",
-    "script": "PrivacyProfilesView",
-    "entry": "Show-TGFPrivacyProfiles",
-    "icon": "E72E",
-    "admin": false,
-    "keywords": "Datenschutz O&O ShutUp10 CFG Datei App Berechtigung Import Export Vergleich",
-    "keywordsEN": "privacy O&O ShutUp10 CFG import export app permissions comparison"
-  },
-  {
-    "id": "ReviewLab",
-    "group": "Optimierung",
-    "title": "Tweak-Prüfung",
-    "description": "65 gesperrte Altbefehle prüfen und verfügbare Einzelaktionen mit Rücknahme auswählen.",
-    "script": "ReviewLabView",
-    "entry": "Show-TGFReviewLab",
-    "icon": "E9D9",
-    "admin": true,
-    "keywords": "gesperrt Sperren Timer HPET BCD MMCSS Multimedia VRR Grafik Spiele Widgets Animationen ACPI ReBAR Power Throttling",
-    "keywordsEN": "blocked legacy commands timer HPET BCD multimedia graphics gaming rollback"
-  },
-  {
     "id": "Advisor",
     "group": "Optimierung",
     "title": "Nutzungsberater",
@@ -58,18 +34,6 @@
     "admin": false,
     "keywords": "Profile Hardware Gaming CPU GPU Hybrid Studio Konflikte Anti-Cheat",
     "keywordsEN": "roles hardware gaming cpu gpu hybrid studio streaming conflicts anti cheat"
-  },
-  {
-    "id": "Facts",
-    "group": "Optimierung",
-    "title": "Tweak-Details",
-    "description": "Windows-Versionen vergleichen und geprüfte Rücknahmen für jeden Eintrag sehen.",
-    "script": "TweakFactsView",
-    "entry": "Show-TGFTweakFacts",
-    "icon": "E8A5",
-    "admin": false,
-    "keywords": "Tweak DNA Steckbrief Konflikte Labor Prüfung Nachweis",
-    "keywordsEN": "tweak details registry conflict evidence laboratory restore windows versions"
   },
   {
     "id": "ShellPreferences",
@@ -96,6 +60,42 @@
     "keywordsEN": "registry backup drift compare original current changes updates"
   },
   {
+    "id": "Facts",
+    "group": "Optimierung",
+    "title": "Tweak-Details",
+    "description": "Windows-Versionen vergleichen und geprüfte Rücknahmen für jeden Eintrag sehen.",
+    "script": "TweakFactsView",
+    "entry": "Show-TGFTweakFacts",
+    "icon": "E8A5",
+    "admin": false,
+    "keywords": "Tweak DNA Steckbrief Konflikte Labor Prüfung Nachweis",
+    "keywordsEN": "tweak details registry conflict evidence laboratory restore windows versions"
+  },
+  {
+    "id": "PrivacyProfiles",
+    "group": "Optimierung",
+    "title": "Datenschutzprofile",
+    "description": "CFG-Dateien vergleichen und passende App-Berechtigungen als Setup-Plan prüfen.",
+    "script": "PrivacyProfilesView",
+    "entry": "Show-TGFPrivacyProfiles",
+    "icon": "E72E",
+    "admin": false,
+    "keywords": "Datenschutz O&O ShutUp10 CFG Datei App Berechtigung Import Export Vergleich",
+    "keywordsEN": "privacy O&O ShutUp10 CFG import export app permissions comparison"
+  },
+  {
+    "id": "ReviewLab",
+    "group": "Optimierung",
+    "title": "Tweak-Prüfung",
+    "description": "65 gesperrte Altbefehle prüfen und verfügbare Einzelaktionen mit Rücknahme auswählen.",
+    "script": "ReviewLabView",
+    "entry": "Show-TGFReviewLab",
+    "icon": "E9D9",
+    "admin": true,
+    "keywords": "gesperrt Sperren Timer HPET BCD MMCSS Multimedia VRR Grafik Spiele Widgets Animationen ACPI ReBAR Power Throttling",
+    "keywordsEN": "blocked legacy commands timer HPET BCD multimedia graphics gaming rollback"
+  },
+  {
     "id": "Sandbox",
     "group": "Optimierung",
     "title": "Sandbox-Labor",
@@ -108,16 +108,16 @@
     "keywordsEN": "virtual machine sandbox isolated lab registry evidence"
   },
   {
-    "id": "Classic",
+    "id": "Activity",
     "group": "Optimierung",
-    "title": "Profi-Werkzeuge",
-    "description": "Erweiterte Verwaltung, App-Installation, Profile, Assistent und CLI.",
-    "script": "",
-    "entry": "",
-    "icon": "E90F",
-    "admin": true,
-    "keywords": "CLI Verwaltung Apps Assistent",
-    "keywordsEN": "advanced expert management install apps profiles wizard command line"
+    "title": "Änderungsjournal",
+    "description": "Tweaks, Profile und Adapteränderungen nach Typ, Zeitpunkt und Ergebnis durchsuchen.",
+    "script": "ActivityView",
+    "entry": "Show-TGFActivity",
+    "icon": "E81C",
+    "admin": false,
+    "keywords": "Verlauf Sicherungen Aktionen Journal Fehler Änderungen Filter",
+    "keywordsEN": "journal history changes backups filters"
   },
   {
     "id": "Configurator",
@@ -400,13 +400,13 @@
     "id": "Hardware",
     "group": "Gaming & Geräte",
     "title": "Hardware prüfen",
-    "description": "CPU, NUMA, RAM, Grafik, Datenträger und Hardwarefehler auswerten.",
+    "description": "BIOS, UEFI, CPU, RAM, Grafik, Datenträger und Hardwarefehler prüfen.",
     "script": "HardwareDoctorView",
     "entry": "Show-TGFHardwareDoctor",
     "icon": "E950",
     "admin": false,
-    "keywords": "WHEA CPU NUMA Kerne Treiber Speicher GPU Absturz PCIe SMART SSD Verschleiß Temperatur",
-    "keywordsEN": "hardware cpu numa memory ram gpu storage errors"
+    "keywords": "BIOS UEFI TPM Firmware Secure Boot Virtualisierung XMP EXPO WHEA CPU NUMA Kerne Treiber Speicher GPU Absturz PCIe SMART SSD Verschleiß Temperatur",
+    "keywordsEN": "bios uefi firmware tpm secure boot virtualization xmp expo hardware cpu numa memory ram gpu storage errors"
   },
   {
     "id": "Input",
@@ -549,8 +549,8 @@
     "entry": "Show-TGFPowerExtras",
     "icon": "E945",
     "admin": false,
-    "keywords": "AC DC Dimmen Energieoptionen Display Strom Akku",
-    "keywordsEN": "power battery brightness sleep lid lock screen buttons"
+    "keywords": "AC DC Dimmen Energieoptionen Display Strom Akku Prozess Priorität Priority Boost Threads",
+    "keywordsEN": "power battery brightness sleep lid lock screen buttons process priority boost threads"
   },
   {
     "id": "Startup",
@@ -700,7 +700,7 @@
     "id": "Experiment",
     "group": "Messen",
     "title": "Wirksamkeitstest",
-    "description": "Einzelne CPU-Werte und Profile mit Vorher-, Test- und Kontrollmessung vergleichen und zurücknehmen.",
+    "description": "CPU-Profile testen, zurücknehmen und bis zu 24 Messreihen vergleichen.",
     "script": "ExperimentView",
     "entry": "Show-TGFExperimentView",
     "icon": "E9CA",
@@ -721,16 +721,16 @@
     "keywordsEN": "local reports json benchmark comparison device groups"
   },
   {
-    "id": "Activity",
+    "id": "Classic",
     "group": "Optimierung",
-    "title": "Änderungsjournal",
-    "description": "Tweaks, Profile und Adapteränderungen nach Typ, Zeitpunkt und Ergebnis durchsuchen.",
-    "script": "ActivityView",
-    "entry": "Show-TGFActivity",
-    "icon": "E81C",
-    "admin": false,
-    "keywords": "Verlauf Sicherungen Aktionen Journal Fehler Änderungen Filter",
-    "keywordsEN": "journal history changes backups filters"
+    "title": "Profi-Werkzeuge",
+    "description": "Erweiterte Verwaltung, App-Installation, Profile, Assistent und CLI.",
+    "script": "",
+    "entry": "",
+    "icon": "E90F",
+    "admin": true,
+    "keywords": "CLI Verwaltung Apps Assistent",
+    "keywordsEN": "advanced expert management install apps profiles wizard command line"
   },
   {
     "id": "Companions",

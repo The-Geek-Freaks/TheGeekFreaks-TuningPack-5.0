@@ -60,6 +60,7 @@ jobs:
           foreach ($test in @(
             'tests/DnsTls.Tests.ps1',
             'tests/ChocolateyQueue.Tests.ps1',
+            'tests/ProcessBoost.Tests.ps1',
             'tests/BrowserControls.Tests.ps1',
             'tests/ActionWorkflow.Tests.ps1',
             'tests/AccountProfiles.Tests.ps1',
@@ -101,6 +102,9 @@ jobs:
             'tests/PowerLab.Tests.ps1',
             'tests/ProcessorProfiles.Tests.ps1',
             'tests/Experiment.Tests.ps1',
+            'tests/TrialReports.Tests.ps1',
+            'tests/MemoryTargets.Tests.ps1',
+            'tests/FirmwareFacts.Tests.ps1',
             'tests/Benchmark.Contracts.ps1',
             'tests/SessionStartup.Tests.ps1',
             'tests/Configurator.Tests.ps1',
@@ -150,6 +154,16 @@ jobs:
             'src/catalog/browser_controls_502.json'='src/catalog/browser_controls_502.json'
             'src/gui/ConfiguratorView.ps1'='src/gui/ConfiguratorView.ps1'
             'src/core/ProcessorProfiles.ps1'='src/core/ProcessorProfiles.ps1'
+            'src/core/FirmwareFacts.ps1'='src/core/FirmwareFacts.ps1'
+            'src/core/MemoryTargets.ps1'='src/core/MemoryTargets.ps1'
+            'src/core/ProcessBoost.cs'='src/core/ProcessBoost.cs'
+            'src/gui/ProcessBoostView.ps1'='src/gui/ProcessBoostView.ps1'
+            'src/core/TrialReports.ps1'='src/core/TrialReports.ps1'
+            'src/gui/TrialReportsView.ps1'='src/gui/TrialReportsView.ps1'
+            'docs/dashboard-502.png'='docs/dashboard-502.png'
+            'docs/dashboard-502-en.png'='docs/dashboard-502-en.png'
+            'docs/experiment-502.png'='docs/experiment-502.png'
+            'docs/experiment-502-en.png'='docs/experiment-502-en.png'
             'src/core/FileSurvey.cs'='src/core/FileSurvey.cs'
             'src/core/PowerSession.cs'='src/core/PowerSession.cs'
             'src/catalog/app_permissions_50.json'='src/catalog/app_permissions_50.json'

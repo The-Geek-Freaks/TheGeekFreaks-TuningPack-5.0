@@ -84,6 +84,24 @@ if(-not (Invoke-TGFParitySoftware -Key WPFTweaksWindowsAI -Action Apply -Option 
  $p=Invoke-TGFParitySoftware -Key WPFTweaksWindowsAI -Action Undo -Option notepad -Confirmed
  if(!$p.Success -or $script:npBackup -or $script:npState.Exists){throw 'Notepad undo failed'}
 }
+& {
+ $script:widgetReceipt=$false
+ $script:originMatches=$true
+ function Test-Path {param($LiteralPath,$PathType) $script:widgetReceipt}
+ function Test-TGFRegistryPlan {param($Plan) $script:originMatches}
+ function Invoke-TGFRegistryChangeCore {
+  param($Id,$Plan,[switch]$Undo,$ExpectedBefore)
+  if($Undo){$script:widgetReceipt=$false;return}
+  if(!$ExpectedBefore){throw 'Missing expected widget state'}
+  $script:widgetReceipt=$true
+  throw [ComponentModel.Win32Exception]::new(5)
+ }
+ $blocked=Invoke-TGFParitySoftware -Key WPFTweaksWidget -Option policy -Action Apply -Confirmed
+ if($blocked.Success -or $blocked.Changed -or !$blocked.Protected -or $script:widgetReceipt){throw ('Incorrect protected widget result '+$blocked.Message)}
+ $script:originMatches=$false
+ $blocked=Invoke-TGFParitySoftware -Key WPFTweaksWidget -Option policy -Action Apply -Confirmed
+ if($blocked.Success -or $blocked.Protected -or !$script:widgetReceipt){throw 'Dropped a widget receipt after an intervening change'}
+}
 foreach($key in 'WPFTweaksWidget','WPFTweaksRemoveOneDrive'){
  $before=$script:calls
  if(-not (Invoke-TGFParitySoftware -Key $key -Option policy -Action Preview).Success -or $script:calls -ne $before){throw 'Richtlinienvorschau mutierte'}

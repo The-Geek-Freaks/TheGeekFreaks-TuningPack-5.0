@@ -7,10 +7,10 @@
   "tweaks": [
     {
       "id": "TGF-MEM-001-MEMORY-RAM",
-      "name": "Disable Memory Compression",
-      "nameDE": "Speicherkomprimierung deaktivieren",
-      "description": "Disable Windows memory compression for more CPU headroom",
-      "descriptionDE": "Windows Speicherkomprimierung für mehr CPU-Spielraum deaktivieren",
+      "name": "Turn off memory compression",
+      "nameDE": "Speicherkomprimierung ausschalten",
+      "description": "Windows stores fewer pages in compressed RAM. Memory pressure and paging may increase.",
+      "descriptionDE": "Windows hält weniger Seiten komprimiert im RAM. Speicherbedarf und Auslagerung können steigen.",
       "category": "memory",
       "risk": "Fast",
       "recommendation": "Verify",
@@ -21,10 +21,10 @@
       "undoCommand": "Enable-MMAgent -MemoryCompression -ErrorAction SilentlyContinue",
       "probeCommand": "-not (Get-MMAgent).MemoryCompression",
       "confidence": "High",
-      "why": "Memory compression uses CPU cycles - disable if you have 32GB+ RAM",
-      "whyDE": "Speicherkomprimierung verwendet CPU-Zyklen - deaktivieren wenn 32GB+ RAM",
-      "notes": "Only recommended if you have 32GB+ RAM",
-      "notesDE": "Nur empfohlen wenn du 32GB+ RAM hast",
+      "why": "Compare memory use and responsiveness under the same workload. Leave compression enabled if RAM is tight.",
+      "whyDE": "Vergleiche RAM-Verbrauch und Reaktionszeit unter gleicher Last. Bei knappem RAM die Komprimierung aktiviert lassen.",
+      "notes": "Check after restarting. The receipt stores the previous Windows setting.",
+      "notesDE": "Nach dem Neustart prüfen. Die Sicherung enthält den vorherigen Windows-Wert.",
       "beginnerSafe": false
     },
     {

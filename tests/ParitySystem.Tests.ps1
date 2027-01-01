@@ -100,10 +100,10 @@ $script:bench=0
 function Invoke-TGFParityDnsBenchmark {
  $script:bench++
  [pscustomobject]@{Success=$true;ContextChanged=$false;Summary='Fixture';Results=@(
-  [pscustomobject]@{Server='Google DNS';Role='Hauptserver';Eligible=$true;MedianMs=5;P95Ms=7}
-  [pscustomobject]@{Server='Google DNS';Role='Ersatzserver';Eligible=$true;MedianMs=6;P95Ms=8}
-  [pscustomobject]@{Server='Cloudflare';Role='Hauptserver';Eligible=$true;MedianMs=9;P95Ms=10}
-  [pscustomobject]@{Server='Cloudflare';Role='Ersatzserver';Eligible=$true;MedianMs=9;P95Ms=11}
+  [pscustomobject]@{ProviderKey='Google';Server='Google DNS';Role='Hauptserver';Eligible=$true;MedianMs=5;P95Ms=7}
+  [pscustomobject]@{ProviderKey='Google';Server='Google DNS';Role='Ersatzserver';Eligible=$true;MedianMs=6;P95Ms=8}
+  [pscustomobject]@{ProviderKey='Cloudflare';Server='Cloudflare';Role='Hauptserver';Eligible=$true;MedianMs=9;P95Ms=10}
+  [pscustomobject]@{ProviderKey='Cloudflare';Server='Cloudflare';Role='Ersatzserver';Eligible=$true;MedianMs=9;P95Ms=11}
  )}
 }
 $p=Invoke-TGFParitySystem -Key WPFchangedns -Action Preview -Option Fastest
@@ -113,6 +113,18 @@ if(-not $bad -or $script:bench){throw 'Unconfirmed action started DNS queries'}
 $r=Invoke-TGFParitySystem -Key WPFchangedns -Action Apply -Option Fastest -Confirmed
 if(-not $r.Success -or $script:bench -ne 1 -or ($script:dnsServers.IPv4 -join ',') -ne '8.8.8.8,8.8.4.4'){throw 'Confirmed fastest result not used'}
 $null=Invoke-TGFParitySystem -Key WPFchangedns -Action Undo -Confirmed
+& {
+ function Invoke-TGFParityDnsBenchmark {
+  $results=@(
+   [pscustomobject]@{ProviderKey='Google';Role='Hauptserver';Eligible=$true;MedianMs=1;P95Ms=2}
+   [pscustomobject]@{ProviderKey='Google';Role='Ersatzserver';Eligible=$true;MedianMs=49;P95Ms=54}
+   [pscustomobject]@{ProviderKey='Cloudflare';Role='Hauptserver';Eligible=$true;MedianMs=9;P95Ms=10}
+   [pscustomobject]@{ProviderKey='Cloudflare';Role='Ersatzserver';Eligible=$true;MedianMs=9;P95Ms=11}
+  )
+  [pscustomobject]@{Success=$true;ContextChanged=$false;Summary='Fixture';Results=$results}
+ }
+ if((Get-TGFParityFastestProvider) -cne 'Cloudflare'){throw 'Ignored a slow backup server'}
+}
 & {
  function Get-TGFParityFastestProvider {throw 'Keine vollständige Messung.'}
  $blocked=Invoke-TGFParitySystem -Key WPFchangedns -Action Apply -Option Fastest -Confirmed

@@ -16,14 +16,15 @@
       "confidence": "High", "why": "Better app responsiveness", "whyDE": "Bessere App-Reaktionsfähigkeit", "beginnerSafe": true
     },
     {
-      "id": "TGF-PRI-002", "name": "Disable Priority Boost", "nameDE": "Priority Boost deaktivieren",
-      "description": "Fixed thread priorities", "descriptionDE": "Feste Thread-Prioritäten",
+      "id": "TGF-PRI-002", "name": "Report a tablet without a keyboard", "nameDE": "Tablet ohne physische Tastatur melden",
+      "description": "ConvertibleSlateMode affects keyboard detection on compatible tablets. For per-app priority boost use Power options.", "descriptionDE": "ConvertibleSlateMode beeinflusst die Tastaturerkennung auf kompatiblen Tablets. Die dynamische Priorität einzelner Apps findest du in den Energieoptionen.",
       "category": "process_priority_tweaks", "risk": "Fast", "recommendation": "Verify",
-      "tags": ["priority", "boost", "threads"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "tags": ["tablet", "keyboard", "ConvertibleSlateMode"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
       "applyCommand": "Set-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\PriorityControl' -Name 'ConvertibleSlateMode' -Value 0 -Type DWord -Force -EA SilentlyContinue",
       "undoCommand": "Remove-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\PriorityControl' -Name 'ConvertibleSlateMode' -Force -EA SilentlyContinue",
       "probeCommand": "$true",
-      "confidence": "Medium", "why": "Consistent performance", "whyDE": "Konsistente Leistung", "beginnerSafe": false
+      "confidence": "Medium", "why": "Windows uses this state to decide when to show the touch keyboard. A hardware driver may update it.", "whyDE": "Windows entscheidet damit, wann die Bildschirmtastatur erscheint. Ein Gerätetreiber kann den Wert aktualisieren.", "beginnerSafe": false,
+      "source": "https://learn.microsoft.com/en-us/windows-hardware/customize/desktop/unattend/microsoft-windows-gpiobuttons-convertibleslatemode"
     },
     {
       "id": "TGF-PRI-003", "name": "Set IRQ Priority for GPU", "nameDE": "IRQ-Priorität für GPU setzen",

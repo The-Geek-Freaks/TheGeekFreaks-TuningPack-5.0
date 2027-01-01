@@ -48,10 +48,13 @@ function Test-TGFParityRegistered {
   if($p.NonRemovable){throw "Paketprüfung $($Entry.id): Windows kennzeichnet das Paket als nicht entfernbar."}
   $signature=[string]$p.SignatureKind
   if($signature -ceq 'Developer'){
-   # These four Microsoft identities were observed in the Windows 11 Pro VM.
+   # These Microsoft identities were observed with a trusted developer signature in the test VMs.
    # Developer means a trusted signature, not necessarily a development build.
-   if($Entry.id -cnotin @('Microsoft.OutlookForWindows','MSTeams','MicrosoftCorporationII.QuickAssist','Microsoft.Windows.DevHome') -or
+   if($Entry.id -cnotin @('Microsoft.OutlookForWindows','MSTeams','MicrosoftCorporationII.QuickAssist','Microsoft.Windows.DevHome','Microsoft.MicrosoftOfficeHub') -or
       $null -eq $p.PSObject.Properties['IsDevelopmentMode'] -or $p.IsDevelopmentMode -isnot [bool] -or $p.IsDevelopmentMode){throw "Paketprüfung $($Entry.id): Signaturtyp Developer ist für dieses Paket oder diese Installationsart nicht bestätigt."}
+   if($Entry.id -ceq 'Microsoft.MicrosoftOfficeHub' -and ([string]$p.Status -ine 'Ok' -or !(Test-TGFParityProvisionPayload $p))){
+    throw 'Microsoft 365 · Originalpaket auf dem Systemlaufwerk nicht eindeutig bestätigt.'
+   }
   }elseif($signature -cne 'Store'){throw "Paketprüfung $($Entry.id): Windows meldet keinen unterstützten Store-Signaturtyp; systemsignierte Pakete bleiben geschützt."}
   if($p.PackageFullName -cnotmatch $pattern){throw "Paketprüfung $($Entry.id): Vollständiger Paketname entspricht nicht dem erwarteten Identitätsformat."}
  }
@@ -157,6 +160,27 @@ function Get-TGFParityAppxUndoCheck {
   # Old receipts only recorded the removal target. Preserve their strict version check.
   $expectedVersion=($Record.Package -split '_')[1]
   $matchesInventory= -not @($same|Where-Object {[string]$_.Version -cne $expectedVersion}).Count
+ }
+ # Windows can keep a second signed bundle staged for another user. Only a
+ # matching original provisioned bundle and its exact main package qualify.
+ if(!$matchesInventory -and $Record.Version -eq 2){
+  $identities=@($Record.Identities -split '\|')
+  $candidates=@($same|Where-Object {$_.PackageFullName -cin $identities})
+  $bundle=@($candidates|Where-Object {$_.IsBundle -and $_.PackageFullName -ceq $Record.Package})
+  $main=@($candidates|Where-Object {!$_.IsBundle})
+  if($identities.Count -eq 2 -and $bundle.Count -eq 1 -and $main.Count -eq 1 -and
+     $Record.Identities -ceq (Get-TGFParityAppxIdentities $Entry $candidates) -and
+     @($same|Where-Object {$_.IsBundle -and $_.PackageFullName -cne $Record.Package}).Count -and
+     !@($same|Where-Object {$_.SignatureKind -cne 'Store' -or [string]$_.Status -ine 'Ok' -or $_.IsDevelopmentMode -ne $false}).Count){
+   $source=@(Get-TGFParityProvisioned|Where-Object DisplayName -ceq $Entry.id)
+   if($source.Count -eq 1 -and $source[0].PackageName -ceq $Record.Package -and
+      (Test-TGFParityProvisionPayload $main[0]) -and (Test-TGFParityProvisionPayload $bundle[0])){
+    $verified=@(Test-TGFParityRegistered -Entry $Entry -All $all|Where-Object PackageFullName -ceq $Record.Package)
+    if($verified.Count -eq 1){
+     return @{Available=$true;Reason='Ursprüngliches Bundle und Hauptpaket sind signiert, vollständig vorhanden und durch die Windows-Bereitstellung bestätigt.'}
+    }
+   }
+  }
  }
  if(!$matchesInventory){return @{Available=$false;Reason='Eine andere Paketversion ist vorhanden; automatische Rücknahme gesperrt.'}}
  $validated=@(Test-TGFParityRegistered -Entry $Entry -All $all)

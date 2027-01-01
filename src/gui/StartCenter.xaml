@@ -140,6 +140,7 @@
                         <Button x:Name="Toggle" Content="Zur Auswahl hinzufügen" IsEnabled="False"/>
                         <WrapPanel Margin="0,6,0,0"><Button x:Name="SingleApply" Content="Einzeln anwenden …" IsEnabled="False" Margin="0,0,6,0"/><Button x:Name="SingleUndo" Content="Einzeln zurücknehmen …" IsEnabled="False"/></WrapPanel>
                         <Button x:Name="ReviewLegacy" Content="Einzelaktion prüfen" Margin="0,6,0,0" Background="#6B35FF" Visibility="Collapsed"/>
+                        <Button x:Name="OpenFirmware" Content="BIOS und UEFI prüfen" Margin="0,6,0,0" Background="#6B35FF" Visibility="Collapsed"/>
                         <Button x:Name="OpenSettings" Content="Windows-Einstellungen" Margin="0,6,0,0" Background="#30284B" Visibility="Collapsed"/>
                     </StackPanel>
                     <ScrollViewer VerticalScrollBarVisibility="Auto">

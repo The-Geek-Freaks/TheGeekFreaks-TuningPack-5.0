@@ -1,6 +1,7 @@
 ﻿#Requires -Version 5.1
 if(-not (Get-Command Get-TGFRegistryPlan -ErrorAction SilentlyContinue)){. (Join-Path $PSScriptRoot 'RegistryChanges.ps1')}
 if(-not (Get-Command Get-TGFServicePlan -ErrorAction SilentlyContinue)){. (Join-Path $PSScriptRoot 'ServiceChanges.ps1')}
+if(-not (Get-Command Get-TGFMemoryTargetPlan -ErrorAction SilentlyContinue)){. (Join-Path $PSScriptRoot 'MemoryTargets.ps1')}
 $script:TGFProofReasons=@{
  'Blocked'='Ausführung durch Katalogprüfung gesperrt'
  'Manual'='Manueller Schritt'
@@ -26,7 +27,7 @@ $script:TGFProofReasons=@{
  'error'='Fehler im Prüflauf'
  'unavailable'='Im Gast nicht anwendbar'
 }
-$script:TGFProofMethods=@{'registry-roundtrip'='Registry-Werte';'service-roundtrip'='Dienstzustand';'power-roundtrip'='Energiewerte';'task-roundtrip'='Aufgabenstatus';'mouse-roundtrip'='Mauswerte';'scheme-roundtrip'='Aktiver Energieplan';'preview'='Vorschau'}
+$script:TGFProofMethods=@{'memory-roundtrip'='Windows-Speicheroption';'memory-seeded'='Speicheroption mit Testvorgabe';'registry-seeded'='Registry mit Testvorgabe';'registry-roundtrip'='Registry-Werte';'service-roundtrip'='Dienstzustand';'power-roundtrip'='Energiewerte';'task-roundtrip'='Aufgabenstatus';'mouse-roundtrip'='Mauswerte';'scheme-roundtrip'='Aktiver Energieplan';'preview'='Vorschau'}
 function Import-TGFTweakEvidence {
  param([string]$Json,[string[]]$KnownIds)
  if($Json.Length -gt 1MB){throw 'Nachweisdatei zu groß.'}
@@ -52,6 +53,7 @@ function Import-TGFTweakEvidence {
     $item.result -isnot [string] -or $item.result -cnotin 'restored','failed','skipped' -or
     $item.method -isnot [string] -or $item.method -cnotin $script:TGFProofMethods.Keys -or
     ($item.method -ceq 'preview' -and (!$v2 -or $item.result -ne 'skipped')) -or
+    ($item.method -cin 'registry-seeded','memory-roundtrip','memory-seeded' -and (!$perRevision -or $item.result -ne 'restored' -or !$item.testedOn)) -or
     @($item.PSObject.Properties.Name|Where-Object {$_ -cnotin $columns}).Count){throw 'Ungültiger oder doppelter Nachweis.'}
   if($v2){
    if($item.reason -isnot [string] -or $item.reason -cnotin $script:TGFProofReasons.Keys -or
@@ -98,11 +100,13 @@ function Get-TGFTweakFacts {
  $item=@($Catalog|Where-Object Id -eq $Id)
  if($item.Count -ne 1){throw 'Kennung nicht eindeutig.'}
  $item=$item[0];$plan=@(Get-TGFRegistryPlan $item.ApplyCommand)
- $method=if($plan.Count){'Registry-Sicherung'}elseif(Get-TGFServicePlan $item.ApplyCommand){'Dienst-Sicherung'}elseif((Get-Command Get-TGFTaskTargetPlan -ErrorAction SilentlyContinue) -and (Get-TGFTaskTargetPlan $item.ApplyCommand)){'Aufgabensicherung'}elseif((Get-Command Get-TGFPowerTargetPlan -ErrorAction SilentlyContinue) -and (Get-TGFPowerTargetPlan $item.ApplyCommand)){'Energiesicherung'}elseif($item.ApplyCommand -match '^\s*Write-Host\b'){'Anleitung'}else{'Sonstige Aktion'}
+ $memory=Get-TGFMemoryTargetPlan $item.Id $item.ApplyCommand
+ $method=if($item.Id -like 'TGF-BIOS-*'){'Hardware Doctor · BIOS / UEFI'}elseif($memory){'Speichersicherung'}elseif($plan.Count){'Registry-Sicherung'}elseif(Get-TGFServicePlan $item.ApplyCommand){'Dienst-Sicherung'}elseif((Get-Command Get-TGFTaskTargetPlan -ErrorAction SilentlyContinue) -and (Get-TGFTaskTargetPlan $item.ApplyCommand)){'Aufgabensicherung'}elseif((Get-Command Get-TGFPowerTargetPlan -ErrorAction SilentlyContinue) -and (Get-TGFPowerTargetPlan $item.ApplyCommand)){'Energiesicherung'}elseif($item.ApplyCommand -match '^\s*Write-Host\b'){'Anleitung'}else{'Sonstige Aktion'}
  $matches=if($TargetIndex){@(@(foreach($a in $plan){$key=("$($a.Path)\$($a.Name)").ToLowerInvariant();foreach($other in @($TargetIndex[$key])){if($other -ne $Id){$other}}})|Sort-Object -Unique)}else{@(@(foreach($other in $Catalog){if($other.Id -eq $Id){continue};foreach($a in $plan){foreach($b in @(Get-TGFRegistryPlan $other.ApplyCommand)){if($a.Path -ieq $b.Path -and $a.Name -ieq $b.Name){$other.Id;break}}}})|Sort-Object -Unique)}
+ if($memory){$matches=@($script:TGFMemoryAliases[$memory.Name]|Where-Object {$_ -cne $Id})}
  $proof=Get-TGFProofDescription $Id $Evidence
  if($Evidence -and $Evidence.Items.ContainsKey($Id)){$proof+=' · Herkunft ungeprüft. Keine Leistungsmessung.'}
- [pscustomobject]@{Id=$item.Id;Name=$item.NameDE;Beschreibung=$item.DescriptionDE;Prüfung=$item.Quality.Label;Hinweis=$item.Quality.Reason;Gesperrt=[bool]$item.Quality.Blocked;Anwendung=if($plan.Count){@($plan|ForEach-Object { if($_.Exists){"$($_.Name) → $($_.Value)"}else{"$($_.Name) entfernen"} }) -join ' · '}else{'Keine statischen Zielwerte'};Kategorie=$item.Category;Risiko=[string]$item.Risk;Build=if($item.MinWindows11Build){"Windows 10 ≥ $($item.MinBuild) · Windows 11 ≥ $($item.MinWindows11Build)"}elseif($item.MaxBuild){"$($item.MinBuild) – $($item.MaxBuild)"}elseif($item.MinBuild){"Ab $($item.MinBuild)"}else{'Je nach Windows-Version'};Revision=$item.MinRevision;Edition=($item.Editions -join ', ');Sicherung=$method;Konflikte=$matches;Aliases=@($item.Quality.Siblings);Quelle=$item.Quality.SourceUrl;Nachweis=$proof}
+ [pscustomobject]@{Id=$item.Id;Name=$item.NameDE;Beschreibung=$item.DescriptionDE;Prüfung=$item.Quality.Label;Hinweis=$item.Quality.Reason;Gesperrt=[bool]$item.Quality.Blocked;Anwendung=if($memory){$memory.Name+' → '+$(if($memory.Enabled){'Ein'}else{'Aus'})}elseif($plan.Count){@($plan|ForEach-Object { if($_.Exists){"$($_.Name) → $($_.Value)"}else{"$($_.Name) entfernen"} }) -join ' · '}else{'Keine statischen Zielwerte'};Kategorie=$item.Category;Risiko=[string]$item.Risk;Build=if($item.MinWindows11Build){"Windows 10 ≥ $($item.MinBuild) · Windows 11 ≥ $($item.MinWindows11Build)"}elseif($item.MaxBuild){"$($item.MinBuild) – $($item.MaxBuild)"}elseif($item.MinBuild){"Ab $($item.MinBuild)"}else{'Je nach Windows-Version'};Revision=$item.MinRevision;Edition=($item.Editions -join ', ');Sicherung=$method;Konflikte=$matches;Aliases=@($item.Quality.Siblings);Quelle=$item.Quality.SourceUrl;Nachweis=$proof}
 }
 function New-TGFTweakTargetIndex {
  param([array]$Catalog)

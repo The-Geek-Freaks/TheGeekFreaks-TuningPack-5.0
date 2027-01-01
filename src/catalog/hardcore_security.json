@@ -168,13 +168,13 @@
     },
     {
       "id": "TGF-HCS-009",
-      "name": "Memory Compression Disable",
-      "nameDE": "Speicherkompression deaktivieren",
-      "description": "Disable RAM compression (saves CPU cycles on 32GB+ systems)",
-      "descriptionDE": "RAM-Kompression deaktivieren (spart CPU-Zyklen auf 32GB+ Systemen)",
+      "name": "Turn off memory compression",
+      "nameDE": "Speicherkomprimierung ausschalten",
+      "description": "Windows stores fewer pages in compressed RAM. Memory pressure and paging may increase.",
+      "descriptionDE": "Windows hält weniger Seiten komprimiert im RAM. Speicherbedarf und Auslagerung können steigen.",
       "category": "hardcore_security",
       "risk": "Fast",
-      "recommendation": "Recommended",
+      "recommendation": "Verify",
       "tags": ["memory", "compression", "ram"],
       "scope": ["W10", "W11"],
       "requiresReboot": true,
@@ -182,9 +182,9 @@
       "undoCommand": "Enable-MMAgent -MemoryCompression -EA SilentlyContinue",
       "probeCommand": "-not (Get-MMAgent).MemoryCompression",
       "confidence": "High",
-      "why": "Eliminates CPU overhead from decompressing memory pages",
-      "whyDE": "Eliminiert CPU-Overhead durch Dekomprimierung von Speicherseiten",
-      "beginnerSafe": true
+      "why": "Compare memory use and responsiveness under the same workload. Leave compression enabled if RAM is tight.",
+      "whyDE": "Vergleiche RAM-Verbrauch und Reaktionszeit unter gleicher Last. Bei knappem RAM die Komprimierung aktiviert lassen.",
+      "beginnerSafe": false
     },
     {
       "id": "TGF-HCS-010",

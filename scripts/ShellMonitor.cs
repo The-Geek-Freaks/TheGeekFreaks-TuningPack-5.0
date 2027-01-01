@@ -113,10 +113,21 @@ internal sealed partial class AppShell
         home.SizeChanged+=delegate {
             Find<UniformGrid>("Meters").Columns=home.ActualWidth<1030?2:4;
             Find<Border>("ShortcutHint").Visibility=home.ActualWidth<960?Visibility.Collapsed:Visibility.Visible;
-            Find<Border>("SearchBox").Width=home.ActualWidth<900?154:(home.ActualWidth<1020?205:304);
-            Find<TextBlock>("BrandTitle").FontSize=home.ActualWidth<900?17:23;
-            Find<TextBlock>("BrandTopic").FontSize=home.ActualWidth<900?9:10;
-            Find<Image>("Logo").Width=home.ActualWidth<900 ? 98:157;
+            bool slim=home.ActualWidth<960;
+            Find<DockPanel>("HeaderRow").Margin=slim?new Thickness(14,10,14,10):new Thickness(28,12,28,12);
+            Find<Border>("BrandRule").Margin=new Thickness(0,4,slim?10:18,4);
+            var logo=Find<Image>("Logo");
+            logo.Width=slim?94:157;
+            logo.Margin=new Thickness(0,0,slim?10:18,0);
+            Find<Button>("Pro").Margin=new Thickness(slim?10:17,0,10,0);
+            var searchBorder=Find<Border>("SearchBox");
+            searchBorder.Width=Double.NaN;
+            searchBorder.MaxWidth=304;
+            searchBorder.HorizontalAlignment=HorizontalAlignment.Stretch;
+            Find<TextBlock>("BrandTitle").FontSize=slim?16:23;
+            Find<TextBlock>("BrandTopic").FontSize=slim?9:10;
+            Find<TextBlock>("Threads").Visibility=slim?Visibility.Collapsed:Visibility.Visible;
+            Find<TextBlock>("ContextHint").Visibility=home.ActualWidth<860?Visibility.Collapsed:Visibility.Visible;
         };
         Find<Grid>("Plot").SizeChanged+=delegate { DrawSamples(); };
         Find<Button>("Pause").Click+=delegate {

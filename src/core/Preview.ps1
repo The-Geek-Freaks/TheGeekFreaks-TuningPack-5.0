@@ -12,6 +12,7 @@ function Get-TGFPreview {
         $typed = 0
         $power = 0
         $tasks = 0
+        $memory = 0
         $services = 0
         $unsupportedServices = 0
         foreach ($tweak in $all) {
@@ -19,6 +20,7 @@ function Get-TGFPreview {
             if (Get-TGFRegistryPlan $tweak.ApplyCommand) { $typed++ }
             if (Get-TGFPowerTargetPlan $tweak.ApplyCommand) { $power++ }
             if (Get-TGFTaskTargetPlan $tweak.ApplyCommand) { $tasks++ }
+            if (Get-TGFMemoryTargetPlan $tweak.Id $tweak.ApplyCommand) { $memory++ }
             if (Get-TGFServicePlan $tweak.ApplyCommand) { $services++ }
             elseif ($tweak.ApplyCommand -match '^\s*Stop-Service\b') { $unsupportedServices++ }
             foreach ($key in 'ApplyCommand','UndoCommand','ProbeCommand') {
@@ -46,7 +48,7 @@ function Get-TGFPreview {
             Blocked = @($all | Where-Object { $_.Quality.Blocked }).Count
             Aliases = @($all | Where-Object { $_.Quality.CanonicalId -ne $_.Id }).Count
             CatalogEntries = $all.Count; UniqueIds = $index.Count; Manual = $manual
-            RegistrySnapshots = $typed; ServiceSnapshots = $services; PowerSnapshots = $power; TaskSnapshots = $tasks; UnsupportedServices = $unsupportedServices; Profiles = $profiles.Count; CommandsParsed = 3 * $all.Count
+            RegistrySnapshots = $typed; ServiceSnapshots = $services; PowerSnapshots = $power; TaskSnapshots = $tasks; MemorySnapshots = $memory; UnsupportedServices = $unsupportedServices; Profiles = $profiles.Count; CommandsParsed = 3 * $all.Count
         }
     }
     if (-not $ProfileName) {
@@ -76,7 +78,7 @@ function Get-TGFPreview {
         [pscustomobject]@{
             Id = $item.Id; Quality = $item.Quality.Label; Status = $status; Risk = $item.Risk.ToString()
             Name = if ($Language -eq 'de' -and $item.NameDE) { $item.NameDE } else { $item.Name }
-            Undo = if ($plan.Count -or (Get-TGFServicePlan $item.ApplyCommand) -or $item.ApplyCommand -in 'Set-TGFMouseFix','Set-TGFUltimatePlan') { 'Snapshot' }
+            Undo = if ($plan.Count -or (Get-TGFServicePlan $item.ApplyCommand) -or (Get-TGFMemoryTargetPlan $item.Id $item.ApplyCommand) -or (Get-TGFPowerTargetPlan $item.ApplyCommand) -or (Get-TGFTaskTargetPlan $item.ApplyCommand) -or $item.ApplyCommand -in 'Set-TGFMouseFix','Set-TGFUltimatePlan') { 'Snapshot' }
                    elseif ($item.UndoCommand -match '^Write-Host') { 'Manual' } else { 'Catalog' }
             Reboot = $item.RequiresReboot; Reasons = if ($item.Quality.Blocked) { @($item.Quality.Reason) } else { @($check.Reasons) }
             Source = $item.Quality.SourceUrl; Command = if ($item.Quality.Blocked) { $null } else { $item.ApplyCommand }

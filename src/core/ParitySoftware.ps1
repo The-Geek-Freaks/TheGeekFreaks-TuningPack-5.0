@@ -378,7 +378,27 @@ function Invoke-TGFParitySoftware {
    Assert-TGFWriteAccess
    if($Action -eq 'Apply' -and $saved){throw 'Sicherung vorhanden. Zuerst zurücknehmen.'}
    $null=New-Item -ItemType Directory -Path $script:Config.BackupPath -Force -ErrorAction Stop
-   Invoke-TGFRegistryChange -Id $id -Plan $plan -Undo:($Action -eq 'Undo')
+   if($widgets -and $Action -eq 'Apply'){
+    # Some Windows builds grant access to Dsh but refuse this individual value.
+    $denied=Invoke-TGFSerialized {
+     if(Test-Path -LiteralPath $snapshot){throw 'Sicherung vorhanden. Zuerst zurücknehmen.'}
+     try{
+      $null=Invoke-TGFRegistryChangeCore -Id $id -Plan $plan -ExpectedBefore @($current)
+      $false
+     }catch{
+      $rootError=$_.Exception.GetBaseException()
+      if($rootError -isnot [ComponentModel.Win32Exception] -or $rootError.NativeErrorCode -ne 5 -or
+         !(Test-Path -LiteralPath $snapshot -PathType Leaf) -or !(Test-TGFRegistryPlan @($current))){throw}
+      # Only a verified, unchanged target may release this attempt's new snapshot.
+      $null=Invoke-TGFRegistryChangeCore -Id $id -Plan $plan -Undo
+      if(!(Test-TGFRegistryPlan @($current)) -or (Test-Path -LiteralPath $snapshot)){throw}
+      $true
+     }
+    }
+    if($denied){
+     return [pscustomobject]@{Success=$false;Changed=$false;Protected=$true;HasBackup=$false;Message='Windows blockiert diese Widget-Richtlinie. Der Ausgangszustand ist bestätigt. Unter „Taskleiste öffnen“ kannst du die Schaltfläche für dein Konto ausblenden.'}
+    }
+   }else{Invoke-TGFRegistryChange -Id $id -Plan $plan -Undo:($Action -eq 'Undo')}
    return [pscustomobject]@{Success=$true;Message=$(if($Action -eq 'Undo'){'Ursprüngliche Richtlinie wiederhergestellt und geprüft.'}else{'Richtlinie gesichert und zurückgelesen. '+$description});Changed=$true}
   }
   if($Key -eq 'WPFTweaksWindowsAI' -and $Option -ceq 'edge-local-ai'){

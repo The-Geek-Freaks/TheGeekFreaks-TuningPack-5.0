@@ -98,24 +98,24 @@
       "confidence": "Medium", "why": "Short fixed quanta - test for your workload", "whyDE": "Kurze feste Quanten - für deine Workload testen", "beginnerSafe": false
     },
     {
-      "id": "TGF-LATE-010", "name": "Disable Memory Compression", "nameDE": "Memory Compression deaktivieren",
-      "description": "Disable memory compression for lower latency", "descriptionDE": "Memory Compression für niedrigere Latenz deaktivieren",
+      "id": "TGF-LATE-010", "name": "Turn off memory compression", "nameDE": "Speicherkomprimierung ausschalten",
+      "description": "Windows stores fewer pages in compressed RAM. Memory pressure and paging may increase.", "descriptionDE": "Windows hält weniger Seiten komprimiert im RAM. Speicherbedarf und Auslagerung können steigen.",
       "category": "latency_extended", "risk": "Fast", "recommendation": "Verify",
       "tags": ["memory", "compression", "ram"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": true,
       "applyCommand": "Disable-MMAgent -MemoryCompression",
       "undoCommand": "Enable-MMAgent -MemoryCompression",
       "probeCommand": "(Get-MMAgent).MemoryCompression -eq $false",
-      "confidence": "High", "why": "No CPU overhead for compression", "whyDE": "Kein CPU-Overhead für Kompression", "beginnerSafe": false
+      "confidence": "High", "why": "Compare memory use and responsiveness under the same workload. Leave compression enabled if RAM is tight.", "whyDE": "Vergleiche RAM-Verbrauch und Reaktionszeit unter gleicher Last. Bei knappem RAM die Komprimierung aktiviert lassen.", "beginnerSafe": false
     },
     {
-      "id": "TGF-LATE-011", "name": "Disable Page Combining", "nameDE": "Page Combining deaktivieren",
-      "description": "Disable memory page combining", "descriptionDE": "Memory Page Combining deaktivieren",
+      "id": "TGF-LATE-011", "name": "Turn off page combining", "nameDE": "Zusammenführen identischer Speicherseiten ausschalten",
+      "description": "Stops Windows from combining identical pages in RAM. This may increase memory use.", "descriptionDE": "Windows führt identische Speicherseiten nicht mehr zusammen. Der RAM-Bedarf kann steigen.",
       "category": "latency_extended", "risk": "Fast", "recommendation": "Verify",
       "tags": ["memory", "pages", "combining"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": true,
       "applyCommand": "Disable-MMAgent -PageCombining",
       "undoCommand": "Enable-MMAgent -PageCombining",
       "probeCommand": "(Get-MMAgent).PageCombining -eq $false",
-      "confidence": "High", "why": "No latency from page deduplication", "whyDE": "Keine Latenz von Page-Deduplizierung", "beginnerSafe": false
+      "confidence": "High", "why": "Compare CPU load and available memory after restarting. Results depend on the workload.", "whyDE": "Vergleiche nach dem Neustart CPU-Auslastung und freien Arbeitsspeicher. Das Ergebnis hängt von den Anwendungen ab.", "beginnerSafe": false
     },
     {
       "id": "TGF-LATE-012", "name": "Set MMCSS Scheduling Category to High", "nameDE": "MMCSS Scheduling Category auf High setzen",

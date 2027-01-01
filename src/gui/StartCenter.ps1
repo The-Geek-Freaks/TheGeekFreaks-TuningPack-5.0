@@ -71,7 +71,7 @@ function Show-TGFStartCenter {
     $window.MaxHeight = [Windows.SystemParameters]::WorkArea.Height
     $window.MaxWidth = [Windows.SystemParameters]::WorkArea.Width
     $view = @{}
-    foreach ($name in 'DirectMode','OpenTools','LastSession','Import','SaveChoice','FrameTimes','Benchmark','Diagnostics','OpenSettings','ReviewLegacy','Reload','Profiles','Search','Hint','Summary','SystemName','Hardware','ProfileInfo','Count','Entries','Code','Title','Description','Kind','Detail','Notice','ChooseProfile','Toggle','SingleApply','SingleUndo','Clear','Foot','Review','Logo') {
+    foreach ($name in 'DirectMode','OpenTools','LastSession','Import','SaveChoice','FrameTimes','Benchmark','Diagnostics','OpenSettings','OpenFirmware','ReviewLegacy','Reload','Profiles','Search','Hint','Summary','SystemName','Hardware','ProfileInfo','Count','Entries','Code','Title','Description','Kind','Detail','Notice','ChooseProfile','Toggle','SingleApply','SingleUndo','Clear','Foot','Review','Logo') {
         $view[$name] = $window.FindName($name)
         if (-not $view[$name]) { throw "Missing control $name" }
     }
@@ -165,6 +165,13 @@ function Show-TGFStartCenter {
             $link='ms-settings:display-advancedgraphics'
             if($inEnglish){'Alternative · choose GPU per app'}else{'Alternative · GPU je App wählen'}
         }elseif($inEnglish){'Review individual action'}else{'Einzelaktion prüfen'}
+        $firmware=($row.Id -cmatch '^TGF-BIOS-0(0[1-9]|1[0-5])$')
+        $view.OpenFirmware.Visibility=if($firmware){'Visible'}else{'Collapsed'}
+        $view.OpenFirmware.Content=if($inEnglish){'Check BIOS and UEFI'}else{'BIOS und UEFI prüfen'}
+        if($firmware){
+            $link=$null
+            $view.Detail.Text=if($inEnglish){'Open the read-only hardware report for this item. Firmware settings stay unchanged.'}else{'Öffne den Hardwarebericht zu diesem Eintrag. Die Firmware-Einstellungen bleiben unverändert.'}
+        }
         $view.OpenSettings.Tag = $link
         $view.OpenSettings.Visibility = if ($link) { 'Visible' } else { 'Collapsed' }
         $view.Kind.Text = switch ($row.Kind) {
@@ -172,6 +179,8 @@ function Show-TGFStartCenter {
             'Service' { 'DIENST   ·   IST → ZIEL' }
             'Mouse' { 'MAUSKURVE' }
             'Power' { 'ENERGIESCHEMA' }
+            'Report' { 'BIOS / UEFI' }
+            'MemoryTarget' { 'RAM   ·   MMAgent' }
             'TaskTarget' { 'GEPLANTE AUFGABE' }
             'PowerTarget' { 'ENERGIEWERT   ·   IST → ZIEL' }
             'Guide' { 'ANLEITUNG' }
@@ -191,7 +200,9 @@ function Show-TGFStartCenter {
             'Ready' { if ($row.Id -match '^TGF-(52|PLUS|PLAY|RES|NEW)-') { if($inEnglish){$row.Tweak.Notes}else{$row.Tweak.NotesDE} } elseif ($row.Reboot) { 'Abmeldung oder Neustart erforderlich.' } else { 'Originalwerte werden beim Anwenden gesichert.' } }
             default { '' }
         }
-        if($inEnglish){$view.Notice.Text=[TgfLanguage]::Text([string]$view.Notice.Text)}
+        if($firmware){
+            $view.Notice.Text=if($inEnglish){'Read-only. No application or rollback needed.'}else{'Nur Anzeige. Kein Anwenden und keine Rücknahme erforderlich.'}
+        }elseif($inEnglish){$view.Notice.Text=[TgfLanguage]::Text([string]$view.Notice.Text)}
         Update-TGFSelectionInfo
     }
     function Update-TGFEntries {
@@ -512,6 +523,14 @@ function Show-TGFStartCenter {
         if(!$reviewId){return}
         try{Start-Process -FilePath (Join-Path (Split-Path -Parent $src) 'TGF5.exe') -ArgumentList @('-ReviewTweak',$reviewId) -WindowStyle Hidden -ErrorAction Stop}
         catch{$view.Foot.Text=$_.Exception.Message}
+    })
+    $view.OpenFirmware.Add_Click({
+        $row=$view.Entries.SelectedItem
+        if($row.Id -cnotmatch '^TGF-BIOS-0(0[1-9]|1[0-5])$'){return}
+        try{
+            . (Join-Path $src 'gui\HardwareDoctorView.ps1')
+            Show-TGFHardwareDoctor -Owner ([Windows.Window]::GetWindow($view.OpenFirmware)) -FirmwareId $row.Id
+        }catch{$view.Foot.Text=$_.Exception.Message}
     })
     $view.OpenSettings.Add_Click({
         if ($view.OpenSettings.Tag) {

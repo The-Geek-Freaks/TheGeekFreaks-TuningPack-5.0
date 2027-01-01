@@ -137,7 +137,7 @@ function Show-TGFWinUtilActions {
  $w.MinHeight=[Math]::Min($w.MinHeight,$area.Height);$w.MinWidth=[Math]::Min($w.MinWidth,$area.Width)
  $w.MaxHeight=$area.Height;$w.MaxWidth=$area.Width
  $u=@{}
- foreach($n in 'Count','Navigation','Search','Group','Choices','Scope','Heading','Info','OptionLabel','Option','ChooseFile','Reinstall','NetworkRecovery','Rebuild','Warning','Result','Code','Preview','Apply','Undo','Explorer','Refresh','RestartExplorer','Status','Busy'){
+ foreach($n in 'Count','Navigation','Search','Group','Choices','Scope','Heading','Info','OptionLabel','Option','ChooseFile','Reinstall','NetworkRecovery','WidgetSettings','Rebuild','Warning','Result','Code','Preview','Apply','Undo','Explorer','Refresh','RestartExplorer','Status','Busy'){
   $u[$n]=$w.FindName($n);if(!$u[$n]){throw "Fehlendes Steuerelement $n"}
  }
  $s=@{Entry=$null;Option='';Worker=$null;Ticket=$null;Pending='';Prompt=$false;InSelection=$false}
@@ -172,6 +172,8 @@ function Show-TGFWinUtilActions {
   $u.Choices.IsEnabled=!$busy
   $u.Option.IsEnabled=!$busy;$u.ChooseFile.IsEnabled=!$busy
   $u.Reinstall.IsEnabled=(!$busy -and $selected)
+  $u.WidgetSettings.IsEnabled=(!$busy -and $selected)
+  $u.WidgetSettings.Visibility=if($s.Entry.Key -ceq 'WPFTweaksWidget'){'Visible'}else{'Collapsed'}
   $u.NetworkRecovery.IsEnabled=(!$busy -and $selected)
   $u.Rebuild.IsEnabled=(!$busy -and $selected)
   $u.Rebuild.Visibility=if($s.Entry.Key -ceq 'WPFFixesNetwork' -and $s.Option -cin 'TCP/IP zurücksetzen','Winsock und TCP/IP zurücksetzen'){'Visible'}else{'Collapsed'}
@@ -372,6 +374,13 @@ function Show-TGFWinUtilActions {
  }.GetNewClosure()
  $u.Rebuild.Add_Checked($s.ChangeMode)
  $u.Rebuild.Add_Unchecked($s.ChangeMode)
+ $u.WidgetSettings.Add_Click({
+  if($s.Worker -or $s.Prompt -or $s.Entry.Key -cne 'WPFTweaksWidget'){return}
+  try{
+   Start-Process -FilePath 'ms-settings:taskbar' -ErrorAction Stop
+   $u.Status.Text=ConvertTo-TGFActionText 'Unter „Taskleistenelemente“ den Schalter für Widgets wählen. Das gilt nur für dein Konto.'
+  }catch{$u.Status.Text=$_.Exception.Message}
+ }.GetNewClosure())
  $u.NetworkRecovery.Add_Click({
   if($s.Worker -or $s.Prompt -or $s.Entry.Key -cne 'WPFFixesNetwork' -or $u.NetworkRecovery.Visibility -ne 'Visible'){return}
   $modern=[int](Get-ItemPropertyValue 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion' CurrentBuildNumber) -ge 22000

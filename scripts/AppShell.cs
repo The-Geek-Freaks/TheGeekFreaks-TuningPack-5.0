@@ -131,7 +131,20 @@ internal sealed partial class AppShell
         AutomationProperties.SetName(Find<Button>("Pause"),L("Live-Anzeige pausieren","Pause live display"));
         Find<Grid>("Plot").ToolTip=L("CPU-Auslastung aus den Windows-Prozessorzeiten","CPU usage from Windows processor times");
         string[,] quick={{"QuickStart","Einfach starten","Get started"},{"Check","Systemcheck","System check"},{"QuickTweaks","Tweaks & Profile","Tweaks & profiles"},{"QuickConfig","Konfigurator","Configurator"},{"QuickBench","Benchmark","Benchmark"},{"QuickDNS","DNS-Test","DNS test"},{"QuickOnline","Toplisten","Leaderboards"},{"QuickWinUtil","Windows-Aktionen","Windows actions"}};
-        for(int i=0;i<quick.GetLength(0);i++) Find<Button>(quick[i,0]).Content=L(quick[i,1],quick[i,2]);
+        string[] glyphs={"\uE8F2","\uE9D9","\uE9E9","\uE9D5","\uE9D2","\uE968","\uE734","\uE713"};
+        for(int i=0;i<quick.GetLength(0);i++) {
+            var command=Find<Button>(quick[i,0]);
+            string caption=L(quick[i,1],quick[i,2]);
+            var content=new StackPanel { Orientation=Orientation.Horizontal };
+            content.Children.Add(new TextBlock {
+                Text=glyphs[i], FontFamily=new FontFamily("Segoe MDL2 Assets"), FontSize=15,
+                Foreground=i==0?Brushes.White:Color("#C4ADFF"), Margin=new Thickness(0,0,7,0),
+                VerticalAlignment=VerticalAlignment.Center
+            });
+            content.Children.Add(new TextBlock { Text=caption, VerticalAlignment=VerticalAlignment.Center });
+            command.Content=content;
+            AutomationProperties.SetName(command,caption);
+        }
         foreach(var pair in nav) {
             var panel=(DockPanel)pair.Value.Content;
             ((TextBlock)panel.Children[1]).Text=TgfLanguage.Text(pair.Key).ToUpperInvariant();
@@ -474,6 +487,9 @@ internal sealed partial class AppShell
         if(shell.cards.Children.OfType<UniformGrid>().Any()) throw new InvalidOperationException("Unerwarteter Suchtreffer");
         shell.search.Clear();
         TgfLanguage.Override("en"); shell.UpdateLanguage();
+        var quickLabel=shell.Find<Button>("QuickTweaks");
+        if(!(quickLabel.Content is StackPanel) || ((StackPanel)quickLabel.Content).Children.Count!=2 ||
+           AutomationProperties.GetName(quickLabel)!="Tweaks & profiles") throw new InvalidOperationException("Quick action language or icon failed.");
         if(Convert.ToString(shell.Find<Button>("Pro").Content)!="Pro mode" || shell.cards.Children.Count==0) throw new InvalidOperationException("English shell");
         var translated=shell.tools.FirstOrDefault(t=>!t.nested && !String.Equals(TgfLanguage.Text(t.title),t.title,StringComparison.Ordinal));
         if(translated!=null) { shell.search.Text=TgfLanguage.Text(translated.title); if(!shell.visible.Any(t=>t.id==translated.id)) throw new InvalidOperationException("English search"); }

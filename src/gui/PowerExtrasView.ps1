@@ -9,7 +9,7 @@ function Show-TGFPowerExtras {
 <Window.Resources><Style TargetType="Button"><Setter Property="Background" Value="#49366D"/><Setter Property="Foreground" Value="White"/><Setter Property="Padding" Value="14,9"/><Setter Property="Margin" Value="0,0,9,8"/></Style><Style TargetType="TextBlock"><Setter Property="Foreground" Value="#F6F5FB"/><Setter Property="TextWrapping" Value="Wrap"/></Style></Window.Resources>
 <Grid Margin="24"><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
 <StackPanel><TextBlock Text="TGF 5.0.2    /    SYSTEM &amp; NETZ" FontSize="11" Foreground="#FF893E" FontWeight="ExtraBold" Margin="0,0,0,3"/><TextBlock Text="Weitere Energieoptionen" FontSize="25" FontWeight="Bold" Margin="0,5,0,7"/><TextBlock Text="Netz und Akku getrennt. Es wird nur der aktive Energieplan bearbeitet." Foreground="#C5C3D7" Margin="0,0,0,15"/></StackPanel>
-<WrapPanel Grid.Row="1"><ComboBox x:Name="Option" Width="340" DisplayMemberPath="Label" Padding="8,5" Margin="0,0,10,8" AutomationProperties.Name="Energieoption"/><ComboBox x:Name="Mode" Width="120" Padding="8,5" Margin="0,0,10,8" SelectedIndex="0" AutomationProperties.Name="Betriebsart"><ComboBoxItem Content="Netzbetrieb" Tag="AC"/><ComboBoxItem Content="Akku" Tag="DC"/></ComboBox><Button x:Name="Read" Content="Wert lesen"/></WrapPanel>
+<WrapPanel Grid.Row="1"><ComboBox x:Name="Option" Width="340" DisplayMemberPath="Label" Padding="8,5" Margin="0,0,10,8" AutomationProperties.Name="Energieoption"/><ComboBox x:Name="Mode" Width="120" Padding="8,5" Margin="0,0,10,8" SelectedIndex="0" AutomationProperties.Name="Betriebsart"><ComboBoxItem Content="Netzbetrieb" Tag="AC"/><ComboBoxItem Content="Akku" Tag="DC"/></ComboBox><Button x:Name="Read" Content="Wert lesen"/><Button x:Name="AppBoost" Content="Priorität einzelner Apps" Margin="8,0,0,8"/></WrapPanel>
 <Border Grid.Row="2" Background="#262530" CornerRadius="8" Padding="18" Margin="0,8,0,12"><StackPanel>
 <TextBlock x:Name="Description" FontSize="15"/><TextBlock x:Name="Current" Margin="0,14,0,10" FontWeight="SemiBold"/>
 <WrapPanel><TextBlock Text="Zielwert" VerticalAlignment="Center" Margin="0,0,10,0"/><ComboBox x:Name="Target" Width="130" Padding="8,5" Margin="0,0,10,8" AutomationProperties.Name="Zielwert"/><Button x:Name="Apply" Content="Änderung prüfen" IsEnabled="False"/><Button x:Name="Undo" Content="Wiederherstellen" IsEnabled="False"/></WrapPanel>
@@ -20,8 +20,14 @@ function Show-TGFPowerExtras {
 '@
  $reader=[Xml.XmlReader]::Create([IO.StringReader]::new($markup));try{$w=[Windows.Markup.XamlReader]::Load($reader)}finally{$reader.Dispose()}
  if($Owner){$w.Owner=$Owner};$w.MaxHeight=[Windows.SystemParameters]::WorkArea.Height
- $ui=@{};foreach($n in 'Option','Mode','Read','Description','Current','Target','Apply','Undo','Status'){$ui[$n]=$w.FindName($n);if(-not $ui[$n]){throw "Steuerelement $n fehlt."}}
+ $ui=@{};foreach($n in 'Option','Mode','Read','Description','Current','Target','Apply','Undo','AppBoost','Status'){$ui[$n]=$w.FindName($n);if(-not $ui[$n]){throw "Steuerelement $n fehlt."}}
  $english=(('TgfLanguage' -as [type]) -and [TgfLanguage]::English)
+ $ui.AppBoost.Content=if($english){'Per-app priority boost'}else{'Priorität einzelner Apps'}
+ $ui.AppBoost.Add_Click({
+  try{
+   Show-TGFProcessBoost -Owner $w
+  }catch{$ui.Status.Text=$_.Exception.Message}
+ }.GetNewClosure())
  $settings=$script:PowerExtraItems
  $state=@{Snapshot=$null}
  $ui.Option.ItemsSource=@(foreach($k in $script:PowerExtraItems.Keys){[pscustomobject]@{Id=$k;Label=if($english){[TgfLanguage]::Text($script:PowerExtraItems[$k].Label)}else{$script:PowerExtraItems[$k].Label}}})

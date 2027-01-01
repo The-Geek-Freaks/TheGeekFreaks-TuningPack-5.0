@@ -47,6 +47,9 @@ if(Test-Path -LiteralPath $evidenceFile){
     if($machine.Items[$t.Id] -ne 'restored'){continue}
     $supported=switch($machine.Methods[$t.Id]){
      'registry-roundtrip' {@(Get-TGFRegistryPlan $t.ApplyCommand).Count -gt 0}
+     'registry-seeded' {(Test-TGFSetupTweak $t) -and @(Get-TGFRegistryPlan $t.ApplyCommand).Count -gt 0}
+     'memory-roundtrip' {[bool](Get-TGFMemoryTargetPlan $t.Id $t.ApplyCommand)}
+     'memory-seeded' {[bool](Get-TGFMemoryTargetPlan $t.Id $t.ApplyCommand)}
      'service-roundtrip' {[bool](Get-TGFServicePlan $t.ApplyCommand)}
      'task-roundtrip' {[bool](Get-TGFTaskTargetPlan $t.ApplyCommand)}
      'power-roundtrip' {[bool](Get-TGFPowerTargetPlan $t.ApplyCommand)}

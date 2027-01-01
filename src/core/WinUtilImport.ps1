@@ -125,7 +125,7 @@ function ConvertFrom-TGFWinUtilPlan {
   }else{$rows.Add([pscustomobject]@{Id=('Legacy-App: '+$id);Status='Ungeprüft';Reason='Diese Paketkennung ist im aktuellen TGF-Katalog nicht bekannt.';Mapped=''})}
  }
  foreach($token in $PartialChoices){if(!$consumed.ContainsKey($token)){throw 'Ungültige oder nicht mehr freigegebene Teilzuordnung.'}}
- return @{Rows=$rows.ToArray();PartialOptions=$choices.ToArray();Plan=[ordered]@{format='tgf-setup-v1';name='WinUtil Import';packages=@($packages.ToArray());tweaks=@($tweaks.ToArray());features=@($features.ToArray());removeApps=@($removeApps.ToArray());updates=$null};SourceVersion='26.12.13'}
+ return @{Rows=$rows.ToArray();PartialOptions=$choices.ToArray();Plan=[ordered]@{format='tgf-setup-v1';name='TGF Import';packages=@($packages.ToArray());tweaks=@($tweaks.ToArray());features=@($features.ToArray());removeApps=@($removeApps.ToArray());updates=$null};SourceVersion='26.12.13'}
 }
 
 function Get-TGFWinUtilPreset {

@@ -69,8 +69,8 @@
             <Setter Property="FontSize" Value="15"/><Setter Property="Margin" Value="0,6,0,5"/>
         </Style>
         <Style x:Key="Fast" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
-            <Setter Property="Padding" Value="16,10"/><Setter Property="Margin" Value="0,3,9,3"/>
-            <Setter Property="FontSize" Value="14"/><Setter Property="FontWeight" Value="Bold"/><Setter Property="Background" Value="{StaticResource Purple}"/>
+            <Setter Property="Padding" Value="11,10"/><Setter Property="Margin" Value="0,3,8,3"/>
+            <Setter Property="FontSize" Value="13"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="Background" Value="#2C273D"/><Setter Property="BorderBrush" Value="#4C4168"/>
             <Setter Property="HorizontalContentAlignment" Value="Center"/>
         </Style>
     </Window.Resources>
@@ -86,9 +86,9 @@
             <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
         <Border Background="#E817161B" BorderBrush="#34313F" BorderThickness="0,0,0,1">
-            <DockPanel Margin="28,12">
+            <DockPanel x:Name="HeaderRow" Margin="28,12">
                 <Image x:Name="Logo" Width="157" Height="36" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality" Margin="0,0,18,0" AutomationProperties.Name="The Geek Freaks"/>
-                <Border Width="1" Background="#464050" Margin="0,4,18,4"/>
+                <Border x:Name="BrandRule" Width="1" Background="#464050" Margin="0,4,18,4"/>
                 <StackPanel VerticalAlignment="Center">
                     <TextBlock x:Name="BrandTopic" Text="W I N D O W S - T U N I N G" Foreground="#FF893E" FontWeight="ExtraBold" FontSize="10"/>
                     <TextBlock x:Name="BrandTitle" Text="TUNING PACK 5.0.2" FontSize="23" FontWeight="Black">
@@ -171,7 +171,7 @@
                             <StackPanel>
                                 <TextBlock x:Name="QuickTitle" FontSize="12" FontWeight="ExtraBold" Margin="0,0,0,8" Foreground="#FF893E" Text="SCHNELLAKTIONEN"/>
                                 <WrapPanel>
-                                    <Button x:Name="QuickStart" Style="{StaticResource Fast}"><TextBlock><Run FontFamily="Segoe MDL2 Assets">&#xE8F2;</Run>  Einfach starten</TextBlock></Button>
+                                    <Button x:Name="QuickStart" Style="{StaticResource Fast}" Background="{StaticResource Purple}" BorderBrush="#895FFF" FontWeight="Bold"><TextBlock><Run FontFamily="Segoe MDL2 Assets">&#xE8F2;</Run>  Einfach starten</TextBlock></Button>
                                     <Button x:Name="Check" Style="{StaticResource Fast}"><TextBlock><Run FontFamily="Segoe MDL2 Assets">&#xE9D9;</Run>  Systemcheck</TextBlock></Button>
                                     <Button x:Name="QuickTweaks" Style="{StaticResource Fast}"><TextBlock><Run FontFamily="Segoe MDL2 Assets">&#xE9E9;</Run>  Tweaks &amp; Profile</TextBlock></Button>
                                     <Button x:Name="QuickConfig" Style="{StaticResource Fast}">Konfigurator</Button>

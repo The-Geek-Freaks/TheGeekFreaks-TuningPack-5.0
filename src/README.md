@@ -3,6 +3,9 @@
 `../scripts/AppShell.cs` lädt `gui/Shell.xaml` und den Werkzeugkatalog `modules.json`. `gui/OpenModule.ps1` ruft die registrierte Funktion im STA-Runspace auf. Für die klassische Anwendung bleibt der Start über `launcher.ps1` erhalten. Die C++-Quellen für die beiden Direct3D-Messungen liegen in `../scripts`.
 
 - `core/CatalogQuality.ps1` bewertet die Einträge. `core/SessionRollback.ps1` ermittelt die letzte Sitzung.
+- `core/FirmwareFacts.ps1` liefert die 15 schreibgeschützten BIOS-Einträge für den Katalog und die Hardware-Ansicht.
+- `core/MemoryTargets.ps1` führt die Speicheroptionen über das Windows-Modul MMAgent aus. Pro Ziel gibt es einen Beleg für alle zugehörigen Kennungen.
+- `core/TrialReports.ps1` liest CPU-Exporte und berechnet die Anzeigewerte für `gui/TrialReportsView.ps1` aus den Einzelmessungen.
 - `core/Experiment.ps1` begrenzt A/B/A-Tests auf freigegebene Prozessorwerte und hält abgebrochene Wiederherstellungen fest.
 - `core/CommunityLab.ps1` prüft die freigegebenen Felder lokaler Berichte.
 

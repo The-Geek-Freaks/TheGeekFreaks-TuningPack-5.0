@@ -108,7 +108,25 @@ $chosen=@(Test-TGFParityRegistered -Entry $entry -All @($office,$bundle,$bundle)
 if($chosen.Count -ne 1 -or $chosen[0].PackageFullName -cne $bundle.PackageFullName){throw 'Bundle duplication or preference failed'}
 'PASS exact VM CrossDevice and OfficeHub identities, publisher/signature guards and duplicate bundles'
 
-# Only four observed Microsoft identities can use a trusted Developer signature,
+$devOffice=$bundle.PSObject.Copy()
+$devOffice.SignatureKind='Developer'
+$devOffice|Add-Member -NotePropertyName IsDevelopmentMode -NotePropertyValue $false
+$devOffice|Add-Member -NotePropertyName Status -NotePropertyValue 'Ok'
+$oldPayload=$script:payloadValid
+try{
+ $script:payloadValid=$true
+ if(@(Test-TGFParityRegistered $entry @($devOffice)).Count -ne 1){throw 'Missing signed Microsoft 365 bundle'}
+ foreach($failure in 'missing payload','bad status','development mode'){
+  $script:payloadValid=$failure -ne 'missing payload'
+  $devOffice.Status=if($failure -eq 'bad status'){'Modified'}else{'Ok'}
+  $devOffice.IsDevelopmentMode=$failure -eq 'development mode'
+  $refused=$false
+  try{$null=Test-TGFParityRegistered $entry @($devOffice)}catch{$refused=$true}
+  if(!$refused){throw "Incorrect Microsoft 365 acceptance $failure"}
+ }
+}finally{$script:payloadValid=$oldPayload}
+
+# Only observed Microsoft identities can use a trusted Developer signature,
 # and only when Windows explicitly reports a non-development installation.
 foreach($id in 'Microsoft.OutlookForWindows','MSTeams','MicrosoftCorporationII.QuickAssist','Microsoft.Windows.DevHome'){
  $entry=@(Get-TGFParityAppxDefinitions|Where-Object id -ceq $id)[0]
@@ -179,6 +197,34 @@ if(!(& $realUndoCheck -Entry $entry -Record $record).Available){throw 'Unchanged
 foreach($set in @(@($bundle,$foreign),@($bundle),@($bundle,$script:target,$foreign))){
  $script:scopeData['Alle Konten']=$set
  if((& $realUndoCheck -Entry $entry -Record $record).Available){throw 'Changed bundle inventory accepted'}
+}
+& {
+ $oldInventory=$script:scopeData['Alle Konten'];$oldProv=$script:provisioned;$savedPayload=$script:payloadValid
+ try{
+  $next=$bundle.PSObject.Copy()
+  $next.PackageFullName='Microsoft.BingNews_2026.1.1.0_neutral_~_8wekyb3d8bbwe'
+  $next.Version=[version]'2026.1.1.0'
+  $side=@($bundle,$script:target,$next,$foreign)|ForEach-Object {
+   $pkg=$_.PSObject.Copy()
+   $pkg|Add-Member -NotePropertyName Status -NotePropertyValue 'Ok' -Force
+   $pkg|Add-Member -NotePropertyName IsDevelopmentMode -NotePropertyValue $false -Force
+   $pkg
+  }
+  $script:scopeData['Alle Konten']=$side
+  $script:provisioned=@([pscustomobject]@{DisplayName=$entry.id;PackageName=$record.Package})
+  $script:payloadValid=$true
+  if(!(& $realUndoCheck -Entry $entry -Record $record).Available){throw 'Original provisioned bundle rejected with a second signed version'}
+  $script:payloadValid=$false
+  if((& $realUndoCheck -Entry $entry -Record $record).Available){throw 'Accepted missing payload'}
+  $script:payloadValid=$true
+  $side[0].Status='Modified'
+  if((& $realUndoCheck -Entry $entry -Record $record).Available){throw 'Accepted damaged package'}
+  $side[0].Status='Ok'
+  $script:provisioned[0].PackageName=$next.PackageFullName
+  if((& $realUndoCheck -Entry $entry -Record $record).Available){throw 'Accepted another provisioned bundle'}
+ }finally{
+  $script:scopeData['Alle Konten']=$oldInventory;$script:provisioned=$oldProv;$script:payloadValid=$savedPayload
+ }
 }
 'PASS exact main and bundle identities despite different versions, missing, changed and extra packages rejected'
 
