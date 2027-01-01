@@ -52,7 +52,7 @@ jobs:
       - name: Verify DNS in isolated Linux namespaces
         if: runner.os == 'Linux'
         run: |
-          sudo apt-get -qq install --no-install-recommends network-manager dbus iproute2 util-linux
+          sudo apt-get -qq install --no-install-recommends network-manager dbus iproute2 util-linux dnsmasq-base
           go test -c -o "$RUNNER_TEMP/tgf-dns.test" ./dnssettings
           sudo env "PATH=$PATH" "GITHUB_ACTIONS=$GITHUB_ACTIONS" RUNNER_ENVIRONMENT="${{ runner.environment }}" TGF_TEST_DNS_ISOLATED=1 TGF_DNS_TEST_BINARY="$RUNNER_TEMP/tgf-dns.test" bash test-dns-linux.sh
       - name: Switch and restore Linux power profiles via system D-Bus
