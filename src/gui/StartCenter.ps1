@@ -46,6 +46,15 @@ function Open-TGFLocalSelectionProfile {
     return Read-TGFSelectionProfile -Json $Json -Index $Index
 }
 
+function Get-TGFEntryReviewId {
+    param($Row)
+    if (!$Row -or $Row.Id -cnotmatch '\ATGF-[A-Z0-9-]{1,100}\z') {return}
+    if ($Row.Tweak.Quality.Blocked) {return $Row.Id}
+    if ($Row.Id -cin 'TGF-LAT-026','TGF-DRV-014','TGF-PWE-012','TGF-PWE-013') {
+        return 'TGF-GPU-010-GPU-GRAPHICS'
+    }
+}
+
 function Show-TGFStartCenter {
     [CmdletBinding()]
     param($Owner, [switch]$SelfTest,[ValidatePattern("^[a-f0-9]{32}$")][string]$SharedProfile)
@@ -139,7 +148,12 @@ function Show-TGFStartCenter {
             }
         }
         if ($row.Tweak.Quality.CategoryCode -eq 'taskbar-settings') { $link = 'ms-settings:taskbar' }
-        $view.ReviewLegacy.Visibility=if($row.Tweak.Quality.Blocked){'Visible'}else{'Collapsed'}
+        $reviewId=Get-TGFEntryReviewId $row
+        $view.ReviewLegacy.Visibility=if($reviewId){'Visible'}else{'Collapsed'}
+        $view.ReviewLegacy.Content=if($reviewId -and $reviewId -cne $row.Id){
+            $link='ms-settings:display-advancedgraphics'
+            if($inEnglish){'Alternative · choose GPU per app'}else{'Alternative · GPU je App wählen'}
+        }elseif($inEnglish){'Review individual action'}else{'Einzelaktion prüfen'}
         $view.OpenSettings.Tag = $link
         $view.OpenSettings.Visibility = if ($link) { 'Visible' } else { 'Collapsed' }
         $view.Kind.Text = switch ($row.Kind) {
@@ -437,8 +451,9 @@ function Show-TGFStartCenter {
     })
     $view.ReviewLegacy.Add_Click({
         $row=$view.Entries.SelectedItem
-        if(!$row.Tweak.Quality.Blocked -or $row.Id -cnotmatch '\ATGF-[A-Z0-9-]{1,100}\z'){return}
-        try{Start-Process -FilePath (Join-Path (Split-Path -Parent $src) 'TGF5.exe') -ArgumentList @('-ReviewTweak',$row.Id) -WindowStyle Hidden -ErrorAction Stop}
+        $reviewId=Get-TGFEntryReviewId $row
+        if(!$reviewId){return}
+        try{Start-Process -FilePath (Join-Path (Split-Path -Parent $src) 'TGF5.exe') -ArgumentList @('-ReviewTweak',$reviewId) -WindowStyle Hidden -ErrorAction Stop}
         catch{$view.Foot.Text=$_.Exception.Message}
     })
     $view.OpenSettings.Add_Click({

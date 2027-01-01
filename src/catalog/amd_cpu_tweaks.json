@@ -76,14 +76,14 @@
       "confidence": "High", "why": "Optimized for Ryzen", "whyDE": "Für Ryzen optimiert", "beginnerSafe": true
     },
     {
-      "id": "TGF-AMDC-008", "name": "Disable AMD C6 State", "nameDE": "AMD C6 State deaktivieren",
-      "description": "No deep sleep state", "descriptionDE": "Kein tiefer Schlafzustand",
+      "id": "TGF-AMDC-008", "name": "AMD · Idle state maximum 0", "nameDE": "AMD · Leerlaufgrenze 0",
+      "description": "Sets the active plan’s AC idle-state limit to 0. No specific firmware C-state is forced.", "descriptionDE": "Setzt im aktiven Energiesparplan die Leerlaufgrenze am Netz auf 0. Ein bestimmter Firmware-C-State wird nicht erzwungen.",
       "category": "amd_cpu_tweaks", "risk": "Fast", "recommendation": "Verify",
       "tags": ["amd", "c6", "cstate"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": true,
       "applyCommand": "powercfg -setacvalueindex scheme_current sub_processor IDLESTATEMAX 0; powercfg -setactive scheme_current",
-      "undoCommand": "powercfg -setacvalueindex scheme_current sub_processor IDLESTATEMAX 100; powercfg -setactive scheme_current",
+      "undoCommand": "Restore-TGFCatalogPowerTarget -Id TGF-AMDC-008",
       "probeCommand": "$true",
-      "confidence": "Medium", "why": "Lower wakeup latency", "whyDE": "Niedrigere Aufwach-Latenz", "beginnerSafe": false
+      "confidence": "Medium", "why": "Effect depends on processor and firmware.", "whyDE": "Die Wirkung hängt von CPU und Firmware ab.", "beginnerSafe": false
     },
     {
       "id": "TGF-AMDC-009", "name": "Enable SMT (Simultaneous Multithreading)", "nameDE": "SMT (Simultaneous Multithreading) aktivieren",

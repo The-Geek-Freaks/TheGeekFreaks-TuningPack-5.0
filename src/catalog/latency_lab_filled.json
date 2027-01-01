@@ -106,14 +106,14 @@
       "confidence": "High", "why": "No inventory scanning", "whyDE": "Keine Inventur-Scans", "beginnerSafe": true
     },
     {
-      "id": "TGF-LAT-022", "name": "Disable Processor Performance Time Check", "nameDE": "Processor Performance Time Check deaktivieren",
-      "description": "No frequency checking overhead", "descriptionDE": "Kein Frequenzprüfungs-Overhead",
+      "id": "TGF-LAT-022", "name": "CPU performance check interval · 100 ms", "nameDE": "Prüfintervall der CPU-Leistung · 100 ms",
+      "description": "Set the AC check interval in the active plan to 100 ms. Longer intervals may slow the response to load changes.", "descriptionDE": "Setzt im aktiven Energiesparplan das Prüfintervall bei Netzbetrieb auf 100 ms. Längere Intervalle können die Reaktion auf Lastwechsel verzögern.",
       "category": "latency_lab_filled", "risk": "Fast", "recommendation": "Verify",
-      "tags": ["processor", "time", "check", "overhead"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": true,
-      "applyCommand": "powercfg -setacvalueindex scheme_current sub_processor PERFCHECK 0; powercfg -setactive scheme_current",
-      "undoCommand": "powercfg -setacvalueindex scheme_current sub_processor PERFCHECK 100; powercfg -setactive scheme_current",
+      "tags": ["processor", "time", "check", "interval"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
+      "applyCommand": "powercfg -setacvalueindex scheme_current sub_processor PERFCHECK 100; powercfg -setactive scheme_current",
+      "undoCommand": "Restore-TGFCatalogPowerTarget -Id TGF-LAT-022",
       "probeCommand": "$true",
-      "confidence": "Medium", "why": "Less frequency polling", "whyDE": "Weniger Frequenz-Polling", "beginnerSafe": false
+      "confidence": "Medium", "why": "Compare responsiveness with your original plan.", "whyDE": "Reaktionszeit mit dem ursprünglichen Plan vergleichen.", "beginnerSafe": false
     },
     {
       "id": "TGF-LAT-023", "name": "Set Processor Latency Hint to 0", "nameDE": "Processor Latency Hint auf 0 setzen",
@@ -136,24 +136,24 @@
       "confidence": "High", "why": "No core wake latency", "whyDE": "Keine Kern-Aufwach-Latenz", "beginnerSafe": false
     },
     {
-      "id": "TGF-LAT-025", "name": "Set Processor Frequency Cap to Maximum", "nameDE": "Processor Frequency Cap auf Maximum setzen",
-      "description": "No frequency limiting", "descriptionDE": "Keine Frequenz-Begrenzung",
-      "category": "latency_lab_filled", "risk": "Safe", "recommendation": "Recommended",
+      "id": "TGF-LAT-025", "name": "Maximum processor state · 100% on AC", "nameDE": "Maximaler Prozessorzustand · 100 % am Netz",
+      "description": "Allows up to 100% processor performance in this plan. Power consumption and temperature can rise.", "descriptionDE": "Erlaubt im aktiven Plan bis zu 100 % Prozessorleistung. Stromverbrauch und Temperatur können steigen.",
+      "category": "latency_lab_filled", "risk": "Fast", "recommendation": "Verify",
       "tags": ["processor", "frequency", "cap", "max"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
-      "applyCommand": "powercfg -setacvalueindex scheme_current sub_processor PERFCAPEF 100; powercfg -setactive scheme_current",
-      "undoCommand": "powercfg -setacvalueindex scheme_current sub_processor PERFCAPEF 0; powercfg -setactive scheme_current",
+      "applyCommand": "powercfg -setacvalueindex scheme_current sub_processor PROCTHROTTLEMAX 100; powercfg -setactive scheme_current",
+      "undoCommand": "Restore-TGFCatalogPowerTarget -Id TGF-LAT-025",
       "probeCommand": "$true",
-      "confidence": "High", "why": "Maximum turbo boost", "whyDE": "Maximaler Turbo Boost", "beginnerSafe": true
+      "confidence": "High", "why": "The processor chooses the actual clock speed.", "whyDE": "Der Prozessor bestimmt den tatsächlichen Takt.", "beginnerSafe": false
     },
     {
-      "id": "TGF-LAT-026", "name": "Disable GPU Power Saving", "nameDE": "GPU Power Saving deaktivieren",
-      "description": "GPU always at max performance", "descriptionDE": "GPU immer auf maximaler Leistung",
-      "category": "latency_lab_filled", "risk": "Fast", "recommendation": "Recommended",
+      "id": "TGF-LAT-026", "name": "Graphics power setting · legacy driver option", "nameDE": "Grafik-Energieprofil · ältere Treiberoption",
+      "description": "Only available if the active plan exposes this exact driver setting. Review the per-app alternative where unavailable.", "descriptionDE": "Nur verfügbar, wenn der aktive Plan diese Treiberoption bereitstellt. Andernfalls die Alternative pro App prüfen.",
+      "category": "latency_lab_filled", "risk": "Fast", "recommendation": "Verify",
       "tags": ["gpu", "power", "saving", "performance"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
       "applyCommand": "powercfg -setacvalueindex scheme_current 4f971e89-eebd-4455-a8de-9e59040e7347 a1662ab2-9d34-4e53-ba8b-2639b9e20857 0; powercfg -setactive scheme_current",
       "undoCommand": "powercfg -setacvalueindex scheme_current 4f971e89-eebd-4455-a8de-9e59040e7347 a1662ab2-9d34-4e53-ba8b-2639b9e20857 1; powercfg -setactive scheme_current",
       "probeCommand": "$true",
-      "confidence": "High", "why": "No GPU clock ramping", "whyDE": "Kein GPU-Takt-Ramping", "beginnerSafe": false
+      "confidence": "Low", "why": "Behavior depends on the driver.", "whyDE": "Verhalten hängt vom Treiber ab.", "beginnerSafe": false
     },
     {
       "id": "TGF-LAT-027", "name": "Increase Context Switch Rate", "nameDE": "Context Switch Rate erhöhen",

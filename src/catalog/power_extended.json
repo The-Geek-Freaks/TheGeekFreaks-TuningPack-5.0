@@ -116,24 +116,24 @@
       "confidence": "High", "why": "No network disconnections", "whyDE": "Keine Netzwerk-Trennungen", "beginnerSafe": true
     },
     {
-      "id": "TGF-PWE-012", "name": "Set GPU Power Mode to Maximum", "nameDE": "GPU Power Mode auf Maximum setzen",
-      "description": "Always prefer maximum GPU power", "descriptionDE": "Immer maximale GPU-Leistung bevorzugen",
-      "category": "power_extended", "risk": "Safe", "recommendation": "Recommended",
+      "id": "TGF-PWE-012", "name": "Video power preference · driver dependent", "nameDE": "Grafik-Energiepräferenz · treiberabhängig",
+      "description": "Requires the VIDEONVPREFERENCE power setting. A separate per-app GPU option is available.", "descriptionDE": "Erfordert die Energieoption VIDEONVPREFERENCE. Eine getrennte GPU-Auswahl je App steht als Alternative bereit.",
+      "category": "power_extended", "risk": "Fast", "recommendation": "Verify",
       "tags": ["gpu", "power", "performance"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
       "applyCommand": "powercfg -setacvalueindex scheme_current sub_video VIDEONVPREFERENCE 0; powercfg -setactive scheme_current",
       "undoCommand": "powercfg -setacvalueindex scheme_current sub_video VIDEONVPREFERENCE 1; powercfg -setactive scheme_current",
       "probeCommand": "$true",
-      "confidence": "High", "why": "Maximum GPU performance", "whyDE": "Maximale GPU-Performance", "beginnerSafe": true
+      "confidence": "Low", "why": "Check driver support.", "whyDE": "Treiberunterstützung prüfen.", "beginnerSafe": false
     },
     {
-      "id": "TGF-PWE-013", "name": "Disable Intel GPU Power Saving", "nameDE": "Intel GPU Stromsparen deaktivieren",
-      "description": "Intel iGPU always at max", "descriptionDE": "Intel iGPU immer auf Maximum",
+      "id": "TGF-PWE-013", "name": "Intel GPU power policy", "nameDE": "Intel-GPU-Energieprofil",
+      "description": "Check for the Intel driver setting in the active power plan. The driver determines actual clock speeds.", "descriptionDE": "Prüft die Intel-Treiberoption im aktiven Energiesparplan. Der Treiber bestimmt die tatsächlichen Taktraten.",
       "category": "power_extended", "risk": "Safe", "recommendation": "Verify",
       "tags": ["intel", "igpu", "power"], "scope": ["W10", "W11", "LTSC"], "requiresReboot": false,
       "applyCommand": "powercfg -setacvalueindex scheme_current 44f3beca-a7c0-460e-9df2-bb8b99e0cba6 3619c3f2-afb2-4afc-b0e9-e7fef372de36 0; powercfg -setactive scheme_current",
       "undoCommand": "powercfg -setacvalueindex scheme_current 44f3beca-a7c0-460e-9df2-bb8b99e0cba6 3619c3f2-afb2-4afc-b0e9-e7fef372de36 2; powercfg -setactive scheme_current",
       "probeCommand": "$true",
-      "confidence": "Medium", "why": "Intel GPU maximum performance", "whyDE": "Intel GPU maximale Performance", "beginnerSafe": true
+      "confidence": "Low", "why": "Check the system-specific effect before use.", "whyDE": "Gerätespezifische Wirkung vor Verwendung prüfen.", "beginnerSafe": false
     },
     {
       "id": "TGF-PWE-014", "name": "AMD thermal driver key (unverified)", "nameDE": "AMD-Thermik-Treiberschlüssel (nicht belegt)",

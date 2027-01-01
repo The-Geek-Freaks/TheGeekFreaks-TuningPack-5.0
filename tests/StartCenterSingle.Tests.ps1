@@ -4,6 +4,13 @@ $ErrorActionPreference='Stop'
 $path=Join-Path $PSScriptRoot '..\src\gui\StartCenter.ps1'
 $source=Get-Content -LiteralPath $path -Raw -Encoding UTF8
 $ast=[Management.Automation.Language.Parser]::ParseInput($source,[ref]$null,[ref]$null)
+$routing=$ast.Find({param($n) $n -is [Management.Automation.Language.FunctionDefinitionAst] -and $n.Name -eq 'Get-TGFEntryReviewId'},$true)
+. ([scriptblock]::Create($routing.Extent.Text))
+foreach($id in 'TGF-LAT-026','TGF-DRV-014','TGF-PWE-012','TGF-PWE-013'){
+ if((Get-TGFEntryReviewId @{Id=$id}) -cne 'TGF-GPU-010-GPU-GRAPHICS'){throw "GPU alternative lost $id"}
+}
+if((Get-TGFEntryReviewId @{Id='TGF-OTHER-001'}) -or (Get-TGFEntryReviewId @{Id='TGF-OTHER-001 -x';Tweak=@{Quality=@{Blocked=$true}}})){throw 'Invalid review route'}
+if((Get-TGFEntryReviewId @{Id='TGF-DX-003';Tweak=@{Quality=@{Blocked=$true}}}) -cne 'TGF-DX-003'){throw 'Blocked route changed'}
 $assignment=$ast.Find({param($n) $n -is [Management.Automation.Language.AssignmentStatementAst] -and $n.Left.Extent.Text -eq '$startReview'},$true)
 if(!$assignment){throw 'Shared review handler missing'}
 $state=@{Pick=[ordered]@{'TGF-OTHER-001'=@{}};Undo=$true;Child=$null}

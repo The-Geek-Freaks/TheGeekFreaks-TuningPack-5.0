@@ -102,6 +102,12 @@ function Read-TGFPowerTargetSnapshot {
  Get-Content -LiteralPath $Path -Raw -Encoding UTF8 -ErrorAction Stop|ConvertFrom-Json -ErrorAction Stop
 }
 function Remove-TGFPowerTargetSnapshot {param([string]$Path) Remove-Item -LiteralPath $Path -ErrorAction Stop}
+function Restore-TGFCatalogPowerTarget {
+ param([Parameter(Mandatory)][string]$Id)
+ $t=@(Get-TGFTweakCatalog | Where-Object { $_.Id -ceq $Id })
+ if($t.Count -ne 1 -or !(Get-TGFPowerTargetPlan $t[0].ApplyCommand)){throw 'Invalid power target.'}
+ Invoke-TGFUndo -Tweak $t[0]
+}
 function Invoke-TGFPowerTargetChange {
  [CmdletBinding()]param([Parameter(Mandatory)][ValidatePattern('^[A-Za-z0-9_-]+$')][string]$Id,[Parameter(Mandatory)]$Plan,[switch]$Undo,[switch]$KeepSnapshot)
  Invoke-TGFSerialized {
@@ -114,7 +120,14 @@ function Invoke-TGFPowerTargetChange {
    if($record.Version -ne 1 -or $record.Id -cne $Id -or $record.Scheme -cne $now.Scheme -or @($record.Targets).Count -ne @($now.Targets).Count){throw 'Sicherung passt nicht zum aktiven Energieplan.'}
    for($i=0;$i -lt $now.Targets.Count;$i++){
     $a=$record.Targets[$i];$b=$now.Targets[$i]
-    if($a.Mode -ne $b.Mode -or $a.Group -ne $b.Group -or $a.Guid -ne $b.Guid -or [uint32]$a.Wanted -ne $b.Wanted -or $null -eq $a.Value){throw 'Sicherungsziel stimmt nicht mit dem Auftrag überein.'}
+    # Earlier 5.0 builds could retain a snapshot after Windows rejected
+    # PERFCHECK=0. Only Undo may recover it, and only for this exact target.
+    $legacy=$Undo -and $Id -ceq 'TGF-LAT-022' -and $b.Guid -eq '4d2b0152-7d5c-498b-88e2-34345392a2c5' -and
+        $b.Mode -eq 'AC' -and $null -ne $a.Wanted -and [uint32]$a.Wanted -eq 0 -and $b.Wanted -eq 100 -and
+        [uint32]$a.Value -ge 1 -and [uint32]$a.Value -le 5000
+    if($a.Mode -ne $b.Mode -or $a.Group -ne $b.Group -or $a.Guid -ne $b.Guid -or (!$legacy -and [uint32]$a.Wanted -ne $b.Wanted) -or $null -eq $a.Value){throw 'Sicherungsziel stimmt nicht mit dem Auftrag überein.'}
+    if($legacy -and $b.Value -ne [uint32]$a.Value -and $b.Value -ne 0){throw 'Energiewert wurde extern geändert. Sicherung bleibt erhalten.'}
+    if($legacy){$b.Wanted=0}
     if($b.Value -ne [uint32]$a.Value -and $b.Value -ne $b.Wanted){throw 'Energiewert wurde extern geändert. Sicherung bleibt erhalten.'}
    }
   }else{

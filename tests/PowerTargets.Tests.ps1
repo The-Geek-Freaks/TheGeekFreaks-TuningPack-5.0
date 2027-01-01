@@ -6,6 +6,11 @@ $ErrorActionPreference='Stop'
 $all=@(Get-TGFTweakCatalog)
 $power=@($all|Where-Object {Get-TGFPowerTargetPlan $_.ApplyCommand})
 if($power.Count -ne 57){throw "Power catalog recognition changed: $($power.Count)"}
+foreach($expected in @(@('TGF-LAT-022','PERFCHECK'),@('TGF-LAT-025','PROCTHROTTLEMAX'))){
+ $entry=@($power|Where-Object Id -ceq $expected[0])
+ $target=Get-TGFPowerTargetPlan $entry[0].ApplyCommand
+ if($entry.Count -ne 1 -or $target.Targets.Count -ne 1 -or $target.Targets[0].Guid -ne $expected[1] -or $target.Targets[0].Wanted -ne 100 -or $target.Targets[0].Mode -ne 'AC'){throw "Invalid catalog power target $($expected[0])"}
+}
 $a=Get-TGFPowerTargetPlan 'powercfg /SETACVALUEINDEX SCHEME_CURRENT SUB_PROCESSOR PROCTHROTTLEMIN 100; powercfg /SETDCVALUEINDEX SCHEME_CURRENT SUB_PROCESSOR PROCTHROTTLEMIN 50; powercfg /SETACTIVE SCHEME_CURRENT'
 if(-not $a -or $a.Targets.Count -ne 2 -or $a.Targets[1].Mode -ne 'DC' -or $a.Targets[0].Wanted -ne 100){throw 'Parser failed'}
 foreach($s in @('powercfg /setacvalueindex scheme_current a b 5','powercfg /setacvalueindex scheme_current a b 5; whoami; powercfg /setactive scheme_current','powercfg /setacvalueindex scheme_current a b 5; powercfg /setacvalueindex scheme_current a b 4; powercfg /setactive scheme_current','powercfg /setacvalueindex other a b 4; powercfg /setactive scheme_current')){if(Get-TGFPowerTargetPlan $s){throw 'Unsafe command accepted'}}
@@ -57,3 +62,26 @@ $script:failure=$true;$bad=$false
 try{Invoke-TGFPowerTargetChange -Id TWO -Plan $a}catch{$bad=$true}
 if(-not $bad -or $values[0] -ne 20 -or $values[1] -ne 30 -or $memory.Count -ne 1){throw 'Partial failure recovery failed'}
 'PASS typed power parsing, aliases, original state, conflict and simulated recovery'
+& {
+ function Get-TGFPowerTargetState {param($Plan)
+    [pscustomobject]@{Scheme=$script:scheme;Targets=@([pscustomobject]@{
+        Mode='AC';Group='54533251-82be-4824-96c1-47b60b740d00'
+        Guid='4d2b0152-7d5c-498b-88e2-34345392a2c5';Value=$script:values[0];Wanted=100
+    })}
+ }
+ $script:memory=@{}
+ $script:values=@(30)
+ $plan=Get-TGFPowerTargetPlan ($power|Where-Object Id -ceq 'TGF-LAT-022').ApplyCommand
+ $row=(Get-TGFPowerTargetState $plan).Targets[0]
+ $row.Wanted=0
+ $file=Join-Path $script:TGFPowerTargetFolder 'TGF-LAT-022.json'
+ Save-TGFPowerTargetSnapshot $file @{Id='TGF-LAT-022';Version=1;Scheme=$script:scheme;Targets=@($row)}
+ $script:values[0]=100
+ $bad=$false
+ try{Invoke-TGFPowerTargetChange -Id TGF-LAT-022 -Plan $plan -Undo}catch{$bad=$true}
+ if(!$bad -or $script:values[0] -ne 100 -or !$script:memory.Count){throw 'Old receipt allowed overwriting a new setting'}
+ $script:values[0]=30
+ $null=Invoke-TGFPowerTargetChange -Id TGF-LAT-022 -Plan $plan -Undo
+ if($script:values[0] -ne 30 -or $script:memory.Count){throw 'Failed to recover the original time check interval'}
+}
+'PASS legacy PERFCHECK recovery and drift guard'

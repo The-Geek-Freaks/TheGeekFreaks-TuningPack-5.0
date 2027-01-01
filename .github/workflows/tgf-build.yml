@@ -67,6 +67,7 @@ jobs:
             'tests/StartCenterSingle.Tests.ps1',
             'tests/ReviewLab.Tests.ps1',
             'tests/Probe.Smart.Tests.ps1',
+            'tests/PowerTargets.Tests.ps1',
             'tests/NicTeaming.Tests.ps1',
             'tests/UpdateManager.Tests.ps1',
             'tests/AlphaCoverage.Tests.ps1',
