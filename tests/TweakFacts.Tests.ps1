@@ -20,6 +20,13 @@ if($verified.Label -notmatch '26100.4349' -or (Get-TGFProofDescription 'TGF-A' $
 foreach($invalid in @($modern.Replace('readback','already'),$modern.Replace('registry-roundtrip','preview'),$modern.Replace('readback','ignored'))){
  $bad=$false;try{$null=Import-TGFTweakEvidence $invalid @('TGF-A')}catch{$bad=$true};if(!$bad){throw 'Contradictory status accepted'}
 }
+$mix='{"format":"tgf-vm-evidence-v4","build":"26100","revision":"4349","edition":"Professional","date":"2026-12-28","items":[{"id":"TGF-A","result":"restored","method":"registry-roundtrip","reason":"readback","testedOn":"2027-01-01","testedRevision":"9711"},{"id":"TGF-B","result":"skipped","method":"preview","reason":"already"}]}'
+$history=Import-TGFTweakEvidence $mix @('TGF-A','TGF-B')
+if((Get-TGFProofDescription 'TGF-A' $history) -notlike '*26100.9711*2027-01-01' -or
+   (Get-TGFProofDescription 'TGF-B' $history) -notlike '*26100.4349*2026-12-28'){throw 'Mixed-revision evidence lost its test build'}
+foreach($wrong in @($mix.Replace('9711','97x1'),$mix.Replace(',"testedOn":"2027-01-01"',''),$mix.Replace('evidence-v4','evidence-v3'))){
+ $bad=$false;try{$null=Import-TGFTweakEvidence $wrong @('TGF-A','TGF-B')}catch{$bad=$true};if(!$bad){throw 'Invalid revision evidence accepted'}
+}
 $src=Join-Path $PSScriptRoot '..\src'
 $evidenceFile=Join-Path $src 'config\vm-evidence.json'
 if(Test-Path -LiteralPath $evidenceFile){

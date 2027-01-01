@@ -31,12 +31,14 @@ function Import-TGFTweakEvidence {
  param([string]$Json,[string[]]$KnownIds)
  if($Json.Length -gt 1MB){throw 'Nachweisdatei zu groß.'}
  $d=$Json|ConvertFrom-Json -ErrorAction Stop
- $perItemDate=$d.format -ceq 'tgf-vm-evidence-v3'
+ $perRevision=$d.format -ceq 'tgf-vm-evidence-v4'
+ $perItemDate=$perRevision -or $d.format -ceq 'tgf-vm-evidence-v3'
  $v2=$perItemDate -or $d.format -ceq 'tgf-vm-evidence-v2'
  $fields=@('format','build','edition','date','items')
  $columns=@('id','result','method')
  if($v2){$fields+='revision';$columns+='reason'}
  if($perItemDate){$columns+='testedOn'}
+ if($perRevision){$columns+='testedRevision'}
  if(!$d -or $d -is [array] -or @($d.PSObject.Properties.Name|Where-Object {$_ -cnotin $fields}).Count -or
    (!$v2 -and $d.format -cne 'tgf-vm-evidence-v1') -or ($v2 -and ($d.revision -isnot [string] -or $d.revision -notmatch '^\d{1,7}$')) -or
    $d.build -isnot [string] -or $d.build -notmatch '^\d{4,6}$' -or $d.edition -isnot [string] -or $d.edition -notmatch '^[A-Za-z0-9_-]{1,60}$' -or $d.date -isnot [string] -or $d.date -notmatch '^\d{4}-\d{2}-\d{2}$' -or $d.items -isnot [array] -or $d.items.Count -gt 5000){throw 'Ungültiges Nachweisformat.'}
@@ -44,7 +46,7 @@ function Import-TGFTweakEvidence {
  if(-not [datetime]::TryParseExact($d.date,'yyyy-MM-dd',[Globalization.CultureInfo]::InvariantCulture,[Globalization.DateTimeStyles]::None,[ref]$date)){throw 'Ungültiges Datum.'}
  $known=[Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
  foreach($id in $KnownIds){[void]$known.Add($id)}
- $items=@{};$methods=@{};$reasons=@{};$dates=@{}
+ $items=@{};$methods=@{};$reasons=@{};$dates=@{};$revisions=@{}
  foreach($item in $d.items){
   if($item.id -isnot [string] -or !$known.Contains($item.id) -or $items.ContainsKey($item.id) -or
     $item.result -isnot [string] -or $item.result -cnotin 'restored','failed','skipped' -or
@@ -62,12 +64,17 @@ function Import-TGFTweakEvidence {
    if($item.testedOn -isnot [string] -or -not [datetime]::TryParseExact($item.testedOn,'yyyy-MM-dd',[Globalization.CultureInfo]::InvariantCulture,[Globalization.DateTimeStyles]::None,[ref]$stamp)){throw 'Ungültiges Prüfdatum.'}
    $dates[$item.id]=$item.testedOn
   }
+  if($perRevision -and $item.PSObject.Properties['testedRevision']){
+   if(!$dates.ContainsKey($item.id) -or $item.testedRevision -isnot [string] -or $item.testedRevision -cnotmatch '\A[0-9]{1,7}\z'){throw 'Ungültige Prüfversion.'}
+   $revisions[$item.id]=$item.testedRevision
+  }
   $items[$item.id]=$item.result;$methods[$item.id]=$item.method
  }
  $system=if([int]$d.build -ge 22000){'Windows 11'}elseif([int]$d.build -ge 10240){'Windows 10'}else{'Windows'}
  $ed=switch($d.edition){'Professional'{'Pro'} 'EnterpriseSEval'{'LTSC Eval'} default{$d.edition}}
  $build=if($v2){"$($d.build).$($d.revision)"}else{$d.build}
- return @{Build=$d.build;Revision=$d.revision;Edition=$d.edition;Date=$d.date;Dates=$dates;Items=$items;Methods=$methods;Reasons=$reasons;Label="$system $ed · $build"}
+ if($revisions.Count){$build=$d.build}
+ return @{Build=$d.build;Revision=$d.revision;Revisions=$revisions;Edition=$d.edition;Date=$d.date;Dates=$dates;Items=$items;Methods=$methods;Reasons=$reasons;Label="$system $ed · $build"}
 }
 function Get-TGFProofDescription {
  param([string]$Id,$Evidence)
@@ -79,7 +86,12 @@ function Get-TGFProofDescription {
   'skipped'{if($Evidence.Reasons[$Id]){$script:TGFProofReasons[$Evidence.Reasons[$Id]]}else{'Prüfung übersprungen'}}
  }
  $tested=if($Evidence.Dates -and $Evidence.Dates.ContainsKey($Id)){$Evidence.Dates[$Id]}else{$Evidence.Date}
- "$($Evidence.Label) · $status · $tested"
+ $label=$Evidence.Label
+ if($Evidence.Revisions -and $Evidence.Revisions.Count){
+  $revision=if($Evidence.Revisions.ContainsKey($Id)){$Evidence.Revisions[$Id]}else{$Evidence.Revision}
+  $label+=".$revision"
+ }
+ "$label · $status · $tested"
 }
 function Get-TGFTweakFacts {
  param([array]$Catalog,[string]$Id,$Evidence,$TargetIndex)
