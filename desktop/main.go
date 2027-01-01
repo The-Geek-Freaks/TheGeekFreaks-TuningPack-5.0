@@ -11,7 +11,6 @@ import (
 	"net"
 	"net/http"
 	"os"
-	"os/exec"
 	"os/signal"
 	"path/filepath"
 	"runtime"
@@ -34,10 +33,11 @@ func start() error {
 	report := flag.Bool("report", false, "Print the local hardware report as JSON")
 	list := flag.Bool("list", false, "Print settings and availability as JSON")
 	bench := flag.String("measure", "", "Run one test: cpu, memory, disk, dns (public DNS queries)")
-	headless := flag.Bool("no-browser", false, "Print a private link instead of opening the browser")
+	headless := flag.Bool("no-browser", false, "Run only the local API and print its private session URL")
+	windowCheck := flag.Bool("window-check", false, "Check the packaged window and its connection, then exit")
 	flag.Parse()
 	if *version {
-		fmt.Println("TGF Tuning Pack 5.0", runtime.GOOS, runtime.GOARCH)
+		fmt.Println("TGF Tuning Pack 5.0.1", runtime.GOOS, runtime.GOARCH)
 		return nil
 	}
 	if os.Geteuid() == 0 {
@@ -80,7 +80,7 @@ func start() error {
 	}
 	defer lock.Close()
 	if syscall.Flock(int(lock.Fd()), syscall.LOCK_EX|syscall.LOCK_NB) != nil {
-		return errors.New("TGF Tuning Pack is already running. Check the browser.")
+		return errors.New("TGF Tuning Pack is already running. Check the application window.")
 	}
 	engine.Path = filepath.Join(dir, "undo.json")
 	ln, err := net.Listen("tcp4", "127.0.0.1:0")
@@ -93,23 +93,19 @@ func start() error {
 	done := make(chan error, 1)
 	go func() { done <- srv.Serve(ln) }()
 	url := "http://" + a.host + "/#" + a.token
-	if !*headless {
-		opener := "xdg-open"
-		if runtime.GOOS == "darwin" {
-			opener = "/usr/bin/open"
-		}
-		go func() {
-			if err := exec.CommandContext(ctx, opener, url).Run(); err != nil && ctx.Err() == nil {
-				fmt.Println("Open locally:", url)
-			}
-		}()
-	} else {
+	windowClosed := make(chan error, 1)
+	var windowError error
+	if *headless {
 		fmt.Println(url)
+	} else {
+		go func() { windowClosed <- nativeWindow(ctx, url, *windowCheck) }()
 	}
 	idle := time.NewTimer(30 * time.Minute)
 	defer idle.Stop()
 	for {
 		select {
+		case windowError = <-windowClosed:
+			stop()
 		case <-a.touched:
 			idle.Reset(30 * time.Minute)
 		case <-idle.C:
@@ -117,7 +113,7 @@ func start() error {
 		case <-ctx.Done():
 			closing, cancel := context.WithTimeout(context.Background(), 21*time.Minute)
 			defer cancel()
-			return srv.Shutdown(closing)
+			return errors.Join(windowError, srv.Shutdown(closing))
 		case err := <-done:
 			return err
 		}

@@ -1,4 +1,4 @@
-name: TGF 5.0 Linux and macOS
+name: TGF 5.0.1 Linux and macOS
 on:
   workflow_dispatch:
     inputs:
@@ -46,6 +46,7 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           sudo apt-get -qq update
+          sudo apt-get -qq install --no-install-recommends libwebkit2gtk-4.1-dev xvfb xauth
           sudo apt-get -qq install --no-install-recommends dbus-daemon dconf-cli dconf-service gsettings-desktop-schemas libglib2.0-bin libgtk-3-common libkf6config-bin mutter-common gnome-settings-daemon-common nautilus-data
           command -v kreadconfig6
           command -v kwriteconfig6
@@ -115,10 +116,10 @@ jobs:
       - name: Select the Linux and macOS release files
         run: |
           mkdir dist
-          cp packages/TGF-Tuning-Pack-5.0-Linux-amd64.tar.gz dist/
-          cp packages/TGF-Tuning-Pack-5.0-Linux-arm64.tar.gz dist/
-          cp packages/TGF-Tuning-Pack-5.0-macOS-amd64.zip dist/
-          cp packages/TGF-Tuning-Pack-5.0-macOS-arm64.zip dist/
+          cp packages/TGF-Tuning-Pack-5.0.1-Linux-amd64.tar.gz dist/
+          cp packages/TGF-Tuning-Pack-5.0.1-Linux-arm64.tar.gz dist/
+          cp packages/TGF-Tuning-Pack-5.0.1-macOS-amd64.zip dist/
+          cp packages/TGF-Tuning-Pack-5.0.1-macOS-arm64.zip dist/
       - name: Attest the tested downloads
         uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
         with:

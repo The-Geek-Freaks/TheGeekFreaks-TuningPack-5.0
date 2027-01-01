@@ -10,9 +10,9 @@ arch="$(go env GOARCH)"
 os="$(go env GOOS)"
 test "$(go env GOHOSTOS)" = "$os"
 test "$(go env GOHOSTARCH)" = "$arch"
-app='TGF Tuning Pack 5.0'
+app='TGF Tuning Pack 5.0.1'
 if [[ "$os" = darwin ]]; then
-  name="TGF-Tuning-Pack-5.0-macOS-$arch"
+  name="TGF-Tuning-Pack-5.0.1-macOS-$arch"
   contents="$stage/$app.app/Contents"
   mkdir -p "$contents/MacOS" "$contents/Resources"
   binary="$contents/MacOS/tgf5"
@@ -21,24 +21,34 @@ if [[ "$os" = darwin ]]; then
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
 <key>CFBundleExecutable</key><string>tgf5</string>
-<key>CFBundleName</key><string>TGF Tuning Pack 5.0</string>
+<key>CFBundleName</key><string>TGF Tuning Pack 5.0.1</string>
 <key>CFBundleIdentifier</key><string>de.thegeekfreaks.tuningpack5</string>
 <key>CFBundlePackageType</key><string>APPL</string>
-<key>CFBundleShortVersionString</key><string>5.0</string>
-<key>CFBundleVersion</key><string>5.0</string>
+<key>CFBundleShortVersionString</key><string>5.0.1</string>
+<key>CFBundleVersion</key><string>5.0.1</string>
 <key>LSUIElement</key><true/>
 </dict></plist>
 PLIST
   plutil -lint "$contents/Info.plist"
 elif [[ "$os" = linux ]]; then
-  name="TGF-Tuning-Pack-5.0-Linux-$arch"
+  name="TGF-Tuning-Pack-5.0.1-Linux-$arch"
   mkdir -p "$stage/$name"
   binary="$stage/$name/tgf5"
 else
   exit 1
 fi
 
-CGO_ENABLED=0 go build -trimpath -buildvcs=false -ldflags="-s -w" -o "$binary" .
+view="$(dirname "$binary")/tgf5-view"
+if [[ "$os" = darwin ]]; then
+  clang -fobjc-arc -O2 -mmacosx-version-min=12.0 -framework Cocoa -framework WebKit native/window_darwin.m -o "$view"
+  codesign --force --sign - "$view"
+  digest="$(shasum -a 256 "$view" | cut -d' ' -f1)"
+else
+  pkg-config --atleast-version=2.40 webkit2gtk-4.1
+  cc -O2 -Werror=implicit-function-declaration native/window_linux.c $(pkg-config --cflags --libs webkit2gtk-4.1) -o "$view"
+  digest="$(sha256sum "$view" | cut -d' ' -f1)"
+fi
+CGO_ENABLED=0 go build -trimpath -buildvcs=false -ldflags="-s -w -X main.viewDigest=$digest" -o "$binary" .
 "$binary" -version
 {
   cat README.md

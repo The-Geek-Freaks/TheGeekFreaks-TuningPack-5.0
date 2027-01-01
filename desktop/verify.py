@@ -16,12 +16,21 @@ archive = Path(sys.argv[1]).resolve(strict=True)
 with tempfile.TemporaryDirectory() as work:
     if sys.platform == 'darwin':
         subprocess.run(["ditto", "-x", "-k", archive, work], check=True)
-        app = Path(work) / "TGF Tuning Pack 5.0.app"
+        app = Path(work) / "TGF Tuning Pack 5.0.1.app"
         subprocess.run(["codesign", "--verify", "--strict", app], check=True)
         binary = app / "Contents/MacOS/tgf5"
     else:
         subprocess.run(["tar", "-xzf", archive, "-C", work], check=True)
         binary, = Path(work).glob("*/tgf5")
+    window = binary.with_name("tgf5-view")
+    assert window.is_file() and not window.is_symlink() and os.access(window, os.X_OK)
+    check = [binary, "-window-check"]
+    if sys.platform == "linux":
+        check = ["dbus-run-session", "--", "xvfb-run", "-a", *check]
+    verified = subprocess.run(check, text=True, stdout=subprocess.PIPE, timeout=100, check=True)
+    expected = "WKWebView" if sys.platform == "darwin" else "WebKitGTK"
+    assert f"TGF_WINDOW_OK {expected}" in verified.stdout, "Window did not connect to local system data"
+    print("Native window and authenticated UI verified", expected)
     proc = subprocess.Popen([binary, "-no-browser"], stdout=subprocess.PIPE, text=True)
     try:
         link = proc.stdout.readline().strip()
@@ -39,7 +48,7 @@ with tempfile.TemporaryDirectory() as work:
             except urllib.error.HTTPError as e:
                 raise RuntimeError(f"{op}: HTTP {e.code} {e.read(90)!r}") from None
         with urllib.request.urlopen(address, timeout=6) as result:
-            assert b'TGF Tuning Pack 5.0' in result.read()
+            assert b'TGF Tuning Pack 5.0.1' in result.read()
         info = post('system')
         assert info['threads'] and info['memoryMiB'] and info['diskMiB'], 'invalid system metrics'
         options = post('options')

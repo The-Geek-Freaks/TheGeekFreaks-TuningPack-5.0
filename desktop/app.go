@@ -131,7 +131,7 @@ func (a *app) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	timeout := 40 * time.Second
 	parent := r.Context()
 	if r.URL.Path == "/api/package" {
-		// Avoid killing the package manager when a browser tab is closed.
+		// Let the current package operation finish even if the user closes the window.
 		parent = context.WithoutCancel(parent)
 		timeout = 20 * time.Minute
 	}

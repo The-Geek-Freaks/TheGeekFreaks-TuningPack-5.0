@@ -84,9 +84,11 @@ function confirmWith(heading,body,ok,fn){
  modal.showModal();
 }
 function save(name,obj){
- const a=el('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(obj,null,2)],{type:'application/json'}));
- a.download='TGF5-'+name+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+ const panel=window.webkit?.messageHandlers?.tgfSave;
+ if(!panel){say(t('Bitte zum Speichern das TGF-Fenster verwenden.','Save from the TGF application window.'),'error');return}
+ panel.postMessage(name+'\n'+JSON.stringify(obj,null,2));
 }
+window.tgfSaved=ok=>say(ok?t('JSON gespeichert.','JSON saved.'):t('Speichern fehlgeschlagen.','Could not save JSON.'),ok?'':'error');
 function visit(page){
  tab=page; filter='';render(); window.scrollTo(0,0);main.focus({preventScroll:true});
 }
@@ -122,6 +124,7 @@ function refresh(){
   prune();render();
   runs=await call('runs');
   if(tab==='bench'||tab==='network')render();
+  if(catalog.options.length&&machine.threads&&main.childElementCount)window.webkit?.messageHandlers?.tgfReady?.postMessage('ready');
   return t('System geprüft · Keine Änderungen vorgenommen','System checked · No changes made');
  });
 }
@@ -296,7 +299,7 @@ function bench(){
 }
 const captures=[null,null];
 function frames(){
- main.append(title(t('Spielanalyse · Framezeiten','Game analysis · Frame times')),hint(t('Vergleiche zwei vorhandene CSV-Dateien mit FrameTime oder MsBetweenPresents in Millisekunden. Pro Datei eine Reihe und höchstens 32 MiB. Die Dateien bleiben im Browser.','Compare two existing CSV files containing FrameTime or MsBetweenPresents in milliseconds. One series per file, up to 32 MiB. Files stay in the browser.')));
+ main.append(title(t('Spielanalyse · Framezeiten','Game analysis · Frame times')),hint(t('Vergleiche zwei vorhandene CSV-Dateien mit FrameTime oder MsBetweenPresents in Millisekunden. Pro Datei eine Reihe und höchstens 32 MiB. Die Dateien bleiben in TGF.','Compare two existing CSV files containing FrameTime or MsBetweenPresents in milliseconds. One series per file, up to 32 MiB. Files stay in TGF.')));
  const pair=el('div','grid');
  for(const [i,r] of captures.entries()){
   const file=el('input'); file.type='file';file.accept='.csv,text/csv';
@@ -393,6 +396,6 @@ function dnsChange(operation,previewToken){
 }
 $('#language').onclick=()=>{lang=lang==='de'?'en':'de';render();say(t('Bereit','Ready'));};
 $('#exit').onclick=()=>confirmWith(t('TGF beenden?','Quit TGF?'),[p(t('Der lokale Prozess wird beendet. Gesicherte Werte bleiben erhalten.','The local process will stop. Saved values will be retained.'))],t('Beenden','Quit'),()=>task(t('Beende …','Closing …'),async()=>{
- await call('exit');closed=true;sessionStorage.removeItem('tgf5-key');main.replaceChildren();$('nav').replaceChildren();say(t('Beendet. Du kannst diesen Tab schließen.','Stopped. You can close this tab.'));
+ await call('exit');closed=true;sessionStorage.removeItem('tgf5-key');main.replaceChildren();$('nav').replaceChildren();say(t('Beendet.','Stopped.'));
 }));
 render();refresh();

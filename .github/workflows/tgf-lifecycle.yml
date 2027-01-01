@@ -1,4 +1,4 @@
-name: TGF 5.0 native package lifecycles
+name: TGF 5.0.1 native package lifecycles
 on:
   workflow_dispatch:
     inputs:
