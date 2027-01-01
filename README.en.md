@@ -16,6 +16,15 @@
 
 **Does a tweak actually help on your machine?** Take a baseline, change one setting and repeat the test. TGF Tuning Pack 5.0 helps you compare DNS servers, investigate stutters and inspect other people’s profiles before applying anything.
 
+> The features below are available on `main`. The linked 5.0 downloads may still contain an earlier build.
+
+### New in the 5.0 source tree
+
+- **DNS on Linux and macOS** · Preview server pairs from five providers, confirm your choice and restore your previous settings when needed. Linux requires an active NetworkManager connection using DHCP. macOS requests administrator approval if needed.
+- **Windows alpha profiles** · Open a file in **Tweaks & profiles**. Choose the intended setting for each ambiguous ID or skip that entry. For the eight original presets you can also select the corresponding current preset, which has different contents. Saving creates a copy. Applying changes is a separate step.
+- **Classic window** · Explore six sections in the guided tour, review Smart suggestions before applying them and use nine built-in data plugins for tips and diagnostics. The optional online check verifies the GitHub catalog file.
+- **NIC teaming** · Preview available methods and adapters. Team creation and removal are disabled.
+
 ## Downloads
 
 | Platform | Download | Get started |

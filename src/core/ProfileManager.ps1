@@ -289,6 +289,119 @@ function Export-TGFProfile {
 # PROFILE IMPORT
 # ═══════════════════════════════════════════════════════════════════════════════
 
+# An alpha ID may refer to several different actions. Never infer the user's
+# intent from the first catalog file or from a profile's display name.
+function Get-TGFImportPlan {
+    param([hashtable]$Data, [array]$Catalog)
+    if ($Data.name -isnot [string] -or [string]::IsNullOrWhiteSpace($Data.name) -or $Data.name.Length -gt 180) {
+        throw 'Invalid profile name'
+    }
+    $ids = @($Data.tweaks)
+    if (-not $ids.Count -or $ids.Count -gt $Catalog.Count) { throw 'Invalid profile size' }
+    $index = @{}
+    foreach ($t in $Catalog) { $index[$t.Id] = $t }
+    $seen = @{}
+    foreach ($id in $ids) {
+        if ($id -isnot [string] -or $id -cnotmatch '\A[A-Za-z0-9._-]{1,128}\z' -or $seen.ContainsKey($id)) {
+            throw 'Invalid or duplicate tweak ID'
+        }
+        $seen[$id] = $true
+    }
+
+    # Fingerprints cover the ordered IDs of the eight shipped January presets.
+    # A match offers a second, explicit choice of the replacement preset.
+    $alpha = @{
+        DebloatPro = '77c2f9124fb8a4045d82059c0ede180ef719ab91d6d81900523107b51d051051'
+        GamingLight = '1584acf4bdd97d432d838ff2d931ff4dde566e48aa0fe91990638f7656a943bd'
+        LowLatencyPro = '9eb0f604d581a21e4a6d6f4e503bb1cd75c7376c23d324d6dcf20df2b79ba5ab'
+        PrivacyHardcore = '40200e8e8e37271dfd6358d9e4a39fd46150f7a4ed4544fd83ee6b731bb85b7b'
+        PrivacyLight = '113273f625b6925a162f1ea29b555ef203a1338e14d90fb1bc1fc47ae5b62286'
+        SanfterBoost = '8ba82e356cc961ae56b5a9da65286577645596572407485069b6b88f295d8a7a'
+        Ultimate = 'e1cd6a86addb291a9f0b9401a7634643ece51ac90825849d69b62ff44c742c49'
+        Workstation = 'a5164eda0c6faa0b311ba51c16a6020085156dfdb2ec801de3fa47f160c57912'
+    }
+    $preset = $null
+    if ($Data.id -is [string] -and $alpha.ContainsKey($Data.id)) {
+        $sha = [Security.Cryptography.SHA256]::Create()
+        try {
+            $hash = [BitConverter]::ToString($sha.ComputeHash([Text.Encoding]::UTF8.GetBytes(($ids -join [char]10)))).Replace('-','')
+        } finally { $sha.Dispose() }
+        if ($alpha[$Data.id] -eq $hash) { $preset = Get-TGFProfileDefinition -ProfileName $Data.id }
+    }
+
+    $missing = @($ids | Where-Object { -not $index.ContainsKey($_) })
+    $aliases = @{}
+    if ($missing.Count) {
+        $csv = Join-Path (Split-Path -Parent $script:ModuleRoot) 'docs\Kennungen-5.0.3.csv'
+        foreach ($row in Import-Csv -LiteralPath $csv -Delimiter ';' -Encoding UTF8 -ErrorAction Stop) {
+            $old = $row.'ID 5.0.3'
+            $new = $row.'ID 5.1'
+            if ($seen.ContainsKey($old) -and $index.ContainsKey($new)) {
+                if (-not $aliases.ContainsKey($old)) { $aliases[$old] = @() }
+                $aliases[$old] += $new
+            }
+        }
+        foreach ($id in $missing) {
+            if (-not $aliases.ContainsKey($id)) { throw "Unknown or ambiguous tweak ID: $id" }
+        }
+    }
+
+    $items = @(foreach ($id in $ids) {
+        $ambiguous = $aliases.ContainsKey($id)
+        $keys = if ($ambiguous) { $aliases[$id] } else { $id }
+        $candidates = @(foreach ($key in $keys) {
+            if (-not $key) { continue }
+            $t = $index[$key]
+            [pscustomobject]@{ Id=$t.Id; Name=$t.Name; NameDE=$t.NameDE; Risk=[string]$t.Risk; Blocked=[bool]$t.Quality.Blocked }
+        })
+        [pscustomobject]@{ Id=$id; Ambiguous=$ambiguous; Options=$candidates }
+    })
+    return [pscustomobject]@{
+        Items=$items; Ambiguous=$missing; Preset=$preset; Name=$Data.name
+        NeedsReview=($missing.Count -gt 0 -or $null -ne $preset)
+    }
+}
+
+function Resolve-TGFImportPlan {
+    param($Plan, [hashtable]$Choices=@{}, [switch]$UseCurrentPreset, [array]$Catalog)
+    $chosen = [Collections.Generic.List[string]]::new()
+    if ($UseCurrentPreset) {
+        if (-not $Plan.Preset -or $Choices.Count) { throw 'This is not an exact alpha preset, or choices conflict.' }
+        foreach ($id in $Plan.Preset.tweaks) { $chosen.Add($id) }
+    } else {
+        foreach ($key in $Choices.Keys) {
+            if ($key -notin $Plan.Items.Id) { throw "Unknown migration choice: $key" }
+        }
+        foreach ($item in $Plan.Items) {
+            $id = $item.Id
+            if ($Choices.ContainsKey($id)) {
+                $value = $Choices[$id]
+                if ($value -isnot [string]) { throw "Invalid choice for $id" }
+                if ($value -ceq 'skip') { continue }
+                if ($value -cnotin $item.Options.Id) { throw "Invalid mapping for $id" }
+            } elseif ($item.Ambiguous) { throw "Choose a replacement or skip: $id" }
+            else { $value = $id }
+            if ($chosen.Contains($value)) { throw "Duplicate target: $value" }
+            $chosen.Add($value)
+        }
+    }
+    if (-not $chosen.Count) { throw 'Empty tweak selection' }
+    # Exclude active user sessions from this check. They are checked again by
+    # Assert-TGFBatchTargets immediately before a separate, explicit Apply.
+    $lookup = @{}
+    foreach ($t in $Catalog) { $lookup[$t.Id] = $t }
+    $targets = @{}
+    foreach ($id in $chosen) {
+        $t = $lookup[$id]
+        if (-not $t -or $t.Quality.Blocked) { throw "Unavailable: $id" }
+        foreach ($k in @(Get-TGFTweakTargets $t)) {
+            if ($targets.ContainsKey($k)) { throw "Target conflict: $($targets[$k]) / $id" }
+            $targets[$k] = $id
+        }
+    }
+    return $chosen.ToArray()
+}
+
 function Import-TGFProfile {
     <#
     .SYNOPSIS
@@ -307,7 +420,10 @@ function Import-TGFProfile {
         [string]$Path,
         
         [string]$JsonString,
-        
+
+        [switch]$Preview,
+        [hashtable]$MigrationChoices = @{},
+        [switch]$UseCurrentPreset,
         [switch]$Apply,
         
         [switch]$CreateRestorePoint
@@ -317,7 +433,7 @@ function Import-TGFProfile {
         # Load profile
         $profileData = $null
         
-        if ($Path -and (Test-Path $Path)) {
+        if ($Path -and (Test-Path -LiteralPath $Path -PathType Leaf)) {
             $profileData = Get-Content -LiteralPath $Path -Raw -Encoding UTF8 | ConvertFrom-TGFProfileJson
         } elseif ($JsonString) {
             $profileData = $JsonString | ConvertFrom-TGFProfileJson
@@ -334,19 +450,23 @@ function Import-TGFProfile {
             throw "Invalid profile format: missing required fields"
         }
         
-        $catalogIds = @{}
-        foreach ($tweak in Get-TGFTweakCatalog) { $catalogIds[$tweak.Id] = $true }
-        $duplicates = @{}
-        foreach ($id in $profileData.tweaks) {
-            if ($id -isnot [string] -or -not $catalogIds.ContainsKey($id) -or $duplicates.ContainsKey($id)) {
-                throw "Unknown or ambiguous tweak ID: $id"
-            }
-            $duplicates[$id] = $true
+        $catalog = @(Get-TGFTweakCatalog)
+        $plan = Get-TGFImportPlan -Data $profileData -Catalog $catalog
+        if ($Preview) { return @{Success=$true; Plan=$plan; Applied=$false} }
+        if ($UseCurrentPreset -or $PSBoundParameters.ContainsKey('MigrationChoices')) {
+            if ($Apply) { throw 'Review the saved copy before applying it.' }
+            $resolved = @(Resolve-TGFImportPlan -Plan $plan -Choices $MigrationChoices -UseCurrentPreset:$UseCurrentPreset -Catalog $catalog)
+            $name = if ($UseCurrentPreset) { $plan.Preset.name } else { $plan.Name }
+            $profileData = @{id='migrated_'+[guid]::NewGuid().ToString('N'); name="$name (5.0)"; tweaks=$resolved
+                category='custom'; createdAt=(Get-Date).ToString('o'); version='5.0'; riskLevel='Custom'}
+        } elseif ($plan.Ambiguous.Count) {
+            return @{Success=$false; Applied=$false; NeedsMigration=$true; Plan=$plan; Error="Unknown or ambiguous tweak ID: $($plan.Ambiguous[0])"}
         }
 
         # Save to custom profiles
         $safeName = $profileData.name -replace '[^\w\-]', '_'
-        $importPath = Join-Path $script:CustomProfilesPath "$safeName`_imported_$(Get-Date -Format 'yyyyMMdd_HHmmss_fff').json"
+        $safeName = $safeName.Substring(0,[Math]::Min(60,$safeName.Length))
+        $importPath = Join-Path $script:CustomProfilesPath "$safeName`_imported_$([guid]::NewGuid().ToString('N')).json"
         
         # Update metadata
         $profileData.modifiedAt = (Get-Date).ToString("o")

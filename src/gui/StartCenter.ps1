@@ -17,6 +17,35 @@ function Read-TGFSelectionProfile {
     return @{ name=$source.name; tweaks=@($source.tweaks); description="Opened profile · $($source.name) · Only compatible changes can be selected."; descriptionDE="Geöffnetes Profil · $($source.name) · Nur passende Änderungen sind auswählbar." }
 }
 
+function Open-TGFLocalSelectionProfile {
+    param([string]$Json,[hashtable]$Index,$Owner,[switch]$English,[switch]$SelfTest)
+    # Keep online imports on the strict, data-only reader. Only an explicit
+    # local file selection can offer the migration dialog and save a copy.
+    $data=ConvertFrom-Json -InputObject $Json -ErrorAction Stop
+    if ($data -is [array] -or $data.tweaks -isnot [array] -or $data.name -isnot [string] -or $data.name.Length -gt 114) {
+        return Read-TGFSelectionProfile -Json $Json -Index $Index
+    }
+    if (!$data.id -and !@($data.tweaks | Where-Object { $_ -isnot [string] -or !$Index.ContainsKey($_) }).Count) {
+        return Read-TGFSelectionProfile -Json $Json -Index $Index
+    }
+    $src=Split-Path -Parent $PSScriptRoot
+    if (!(Get-Command Get-TGFTweakCatalog -ErrorAction SilentlyContinue)) {
+        . (Join-Path $src 'core\TweakEngine.ps1') -ReadOnly
+    }
+    . (Join-Path $src 'core\ProfileManager.ps1')
+    . (Join-Path $PSScriptRoot 'ProfileMigration.ps1')
+    $preview=Import-TGFProfile -JsonString $Json -Preview
+    if (!$preview.Success) { throw $preview.Error }
+    if ($preview.Plan.NeedsReview) {
+        $selection=Show-TGFProfileMigration -Plan $preview.Plan -Owner $Owner -English:$English -SelfTest:$SelfTest
+        if (!$selection) { return }
+        $copy=Import-TGFProfile -JsonString $Json @selection
+        if (!$copy.Success) { throw $copy.Error }
+        $Json=$copy.Profile | ConvertTo-Json -Depth 4 -Compress
+    }
+    return Read-TGFSelectionProfile -Json $Json -Index $Index
+}
+
 function Show-TGFStartCenter {
     [CmdletBinding()]
     param($Owner, [switch]$SelfTest,[ValidatePattern("^[a-f0-9]{32}$")][string]$SharedProfile)
@@ -384,7 +413,8 @@ function Show-TGFStartCenter {
             try {
                 $file = Get-Item -LiteralPath $dialog.FileName -ErrorAction Stop
                 if ($file.Length -gt 1MB) { throw 'Profildatei ist größer als 1 MiB.' }
-                $profile = Read-TGFSelectionProfile -Json (Get-Content -LiteralPath $file.FullName -Raw -Encoding UTF8 -ErrorAction Stop) -Index $state.Index
+                $profile = Open-TGFLocalSelectionProfile -Json (Get-Content -LiteralPath $file.FullName -Raw -Encoding UTF8 -ErrorAction Stop) -Index $state.Index -Owner $window -English:$inEnglish
+                if (!$profile) { return }
                 if ($state.Pick.Count -and [Windows.MessageBox]::Show($(if($inEnglish){"Clear your selection and review the profile '$($profile.name)'?"}else{"Auswahl leeren und Profil '$($profile.name)' ansehen?"}),$(if($inEnglish){'TGF profile'}else{'TGF-Profil'}),'YesNo','Question','No') -ne 'Yes') { return }
                 Clear-TGFMarks
                 $state.Profiles['imported'] = $profile
@@ -393,7 +423,8 @@ function Show-TGFStartCenter {
                     $state.ImportedItem.Tag='imported'
                     $null = $view.Profiles.Items.Add($state.ImportedItem)
                 }
-                $state.ImportedItem.Content = 'Geöffnetes Profil'
+                $state.ImportedItem.Content = if ($inEnglish) { 'Opened profile' } else { 'Geöffnetes Profil' }
+                $state.ImportedItem.ToolTip = $profile.name
                 $view.Profiles.SelectedItem=$state.ImportedItem
                 $view.Profiles.ScrollIntoView($state.ImportedItem)
                 $view.Search.Clear()

@@ -16,6 +16,15 @@
 
 **Was bringt ein Tweak auf deinem Rechner?** Miss zuerst den Ausgangswert, ändere eine Einstellung und wiederhole den Test. Mit dem TGF Tuning Pack 5.0 kannst du DNS-Server vergleichen, Rucklern auf den Grund gehen und die Profile anderer Nutzer vor der Übernahme prüfen.
 
+> Die folgenden Änderungen sind auf `main` verfügbar. Die verlinkten 5.0-Downloads können einen älteren Stand enthalten.
+
+### Neu im Quellcode für 5.0
+
+- **DNS unter Linux und macOS** · Sieh dir die Adressen von fünf Anbietern an, bestätige deine Wahl und stelle die vorherige Konfiguration bei Bedarf wieder her. Linux benötigt eine aktive NetworkManager-Verbindung mit DHCP. macOS fragt bei Bedarf nach Administratorrechten.
+- **Alpha-Profile unter Windows** · Öffne die Datei unter **Tweaks & Profile**. Bei mehrdeutigen Kennungen wählst du das passende Ziel oder lässt den Eintrag aus. Für die acht Originalvorlagen kannst du auch das heutige Profil mit anderer Zusammensetzung wählen. Die Übernahme speichert eine Kopie. Erst danach entscheidest du, was du anwendest.
+- **Im klassischen Fenster** · Die Tour erklärt sechs Bereiche. Die Smart-Optimierung zeigt die vorgeschlagenen Änderungen vor der Freigabe. Neun Datenplugins liefern Hinweise und Diagnosen. Der optionale Online-Abgleich prüft die Katalogdatei von GitHub.
+- **NIC-Teaming** · Die Vorschau prüft Adapter und Methoden. Erstellen und Entfernen von Teams sind gesperrt.
+
 ## Downloads
 
 | System | Download | Erste Schritte |
@@ -54,7 +63,7 @@ Der Windows-Katalog umfasst 1.694 Kennungen. Mehrere können dieselbe Einstellun
 
 Bei einem instabilen PC ist der **Stabilitätscheck** ein guter Ausgangspunkt. Lasttests und Eingriffe in die Prozesszuordnung sind auf einem solchen System keine sinnvolle erste Maßnahme.
 
-Der Assistent unter **Einfach starten** lässt Fragen überspringen, Antworten ändern und begründet seine Vorschläge. Unter **Profi-Werkzeuge → Plugins** stehen integrierte lokale Checklisten für Gaming, Netzwerk und Streaming bereit; sie führen selbst keine Änderungen aus.
+Der Assistent unter **Einfach starten** lässt Fragen überspringen, Antworten ändern und begründet seine Vorschläge. Unter **Profi-Werkzeuge → Plugins** stehen lokale Datenplugins mit Checklisten bereit; diese führen selbst keine Änderungen aus.
 
 Die Oberfläche unterstützt Deutsch und Englisch. Die Übersetzung ist noch nicht überall vollständig: Einige Module sowie Texte von Windows und Herstellern können anderssprachig bleiben.
 

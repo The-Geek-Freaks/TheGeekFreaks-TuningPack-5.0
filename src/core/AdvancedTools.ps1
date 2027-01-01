@@ -2412,8 +2412,9 @@ function Get-TGFNICBondingStatus {
         Recommendations = @()
     }
     
-    # Check if LBFO cmdlets are available (Windows Server or unlocked)
-    $result.LBFOAvailable = $null -ne (Get-Command Get-NetLbfoTeam -EA SilentlyContinue)
+    # Client editions also ship management cmdlets for remote servers.
+    $role = (Get-CimInstance Win32_OperatingSystem -ErrorAction Stop).ProductType
+    $result.LBFOAvailable = ($role -in 2,3) -and [bool](Get-Command Get-NetLbfoTeam -EA SilentlyContinue) -and [bool](Get-Command New-NetLbfoTeam -EA SilentlyContinue)
     
     if ($result.LBFOAvailable) {
         $result.LBFOTeams = Get-NetLbfoTeam -EA SilentlyContinue | ForEach-Object {
@@ -2488,70 +2489,25 @@ function Get-TGFNICBondingStatus {
     }
     
     if (-not $result.LBFOAvailable -and -not $result.HyperVAvailable) {
-        $result.Recommendations += "Empfehlung: Aktiviere Hyper-V fuer SET (Switch Embedded Teaming)"
-        $result.Recommendations += "  → Enable-WindowsOptionalFeature -Online -FeatureName Microsoft-Hyper-V-All"
+        $result.Recommendations += "Keine unterstützte lokale Teaming-Methode erkannt. Es wird kein Treiber installiert."
     }
     
     return $result
 }
 
 function Enable-TGFNICBondingLBFO {
-    <#
-    .SYNOPSIS
-        Unlock LBFO NIC Teaming on Windows 10/11 Client (Registry Hack)
-    .DESCRIPTION
-        Windows Server's LBFO can be unlocked on Client via registry.
-        WARNING: Unsupported by Microsoft, use at own risk!
-    #>
-    [CmdletBinding()]
-    param([switch]$Force)
-    
-    $result = @{
-        Success = $false
-        Message = ""
-        RequiresReboot = $false
-    }
-    
-    # Check if already available
-    if (Get-Command Get-NetLbfoTeam -EA SilentlyContinue) {
-        $result.Success = $true
-        $result.Message = "LBFO ist bereits verfuegbar"
-        return $result
-    }
-    
-    if (-not $Force) {
-        $result.Message = "LBFO-Unlock ist ein unsupported Hack. Nutze -Force zum Aktivieren."
-        return $result
-    }
-    
-    try {
-        # Registry key to enable LBFO on Client
-        $regPath = "HKLM:\SYSTEM\CurrentControlSet\Services\intelsvc"
-        
-        # Alternative: Enable via netcfg
-        Write-Verbose "Versuche LBFO zu aktivieren..."
-        
-        # Install LBFO driver if not present
-        $lbfoInf = "$env:SystemRoot\INF\mslbfoprovider.inf"
-        if (Test-Path $lbfoInf) {
-            Start-Process -FilePath "pnputil.exe" -ArgumentList "/add-driver `"$lbfoInf`" /install" -Wait -NoNewWindow
-            $result.RequiresReboot = $true
-            $result.Success = $true
-            $result.Message = "LBFO-Treiber installiert. Neustart erforderlich!"
-        } else {
-            $result.Message = "LBFO-Treiber nicht gefunden. Feature ist auf dieser Windows-Version nicht verfuegbar."
-        }
-    } catch {
-        $result.Message = "Fehler: $($_.Exception.Message)"
-    }
-    
-    return $result
+    # Compatibility entry point. Listing remote-management cmdlets on a client
+    # did not prove that the local driver or the requested feature was usable.
+    [CmdletBinding()]param([switch]$Force)
+    $role=(Get-CimInstance Win32_OperatingSystem -ErrorAction Stop).ProductType
+    $available=($role -in 2,3) -and [bool](Get-Command Get-NetLbfoTeam -EA SilentlyContinue) -and [bool](Get-Command New-NetLbfoTeam -EA SilentlyContinue)
+    return @{Success=$available;RequiresReboot=$false;Message=$(if($available){'LBFO-Verwaltung vorhanden.'}else{'Lokales LBFO nicht verfügbar. Kein Treiber wurde installiert.'})}
 }
 
 function New-TGFNICTeam {
     <#
     .SYNOPSIS
-        Create a NIC Team using available method (LBFO or Hyper-V SET)
+        Preview a NIC team on supported systems. Creation is disabled.
     .PARAMETER TeamName
         Name for the new team
     .PARAMETER Members
@@ -2578,7 +2534,8 @@ function New-TGFNICTeam {
         [string]$LoadBalancing = 'Dynamic',
         
         [switch]$UseHyperVSET,
-        [switch]$DryRun
+        [switch]$DryRun,
+        [switch]$Confirmed
     )
     
     $result = [PSCustomObject]@{
@@ -2590,16 +2547,24 @@ function New-TGFNICTeam {
         VirtualAdapter = $null
     }
     
+    if ($TeamName -cnotmatch '^[A-Za-z0-9_-]{1,15}$' -or @($Members|Sort-Object -Unique).Count -ne $Members.Count) {
+        $result.Message='Ungültiger Teamname oder doppelte Adapterauswahl.'; return $result
+    }
+    if (-not $DryRun -and -not $Confirmed) {$result.Message='Ausdrückliche Bestätigung erforderlich.';return $result}
+    $os=Get-CimInstance Win32_OperatingSystem -ErrorAction Stop
+    if ([int]$os.ProductType -notin @(1,2,3)) {$result.Message='Windows-Edition konnte nicht eindeutig geprüft werden.';return $result}
+    if ([int]$os.ProductType -eq 1 -and -not $UseHyperVSET) {$result.Message='LBFO-Teamverwaltung ist lokal auf Windows-Clients nicht unterstützt.';return $result}
+    if ($UseHyperVSET -and ($Mode -ne 'SwitchIndependent' -or $LoadBalancing -notin 'Dynamic','HyperVPort')) {$result.Message='Hyper-V SET unterstützt hier nur SwitchIndependent sowie Dynamic oder HyperVPort.';return $result}
     # Validate members exist
     foreach ($member in $Members) {
         $adapter = Get-NetAdapter -Name $member -EA SilentlyContinue
-        if (-not $adapter) {
+        if (@($adapter).Count -ne 1 -or $adapter.HardwareInterface -ne $true -or [string]$adapter.Status -ne 'Up' -or ($adapter.Name+' '+$adapter.InterfaceDescription) -match '(?i)virtual|vpn|tunnel|wireguard|tailscale|hyper-v|vmware') {
             $result.Message = "Adapter nicht gefunden: $member"
             return $result
         }
     }
     
-    if ($Members.Count -lt 2) {
+    if ($Members.Count -lt 2 -or $Members.Count -gt 8) {
         $result.Message = "Mindestens 2 NICs erforderlich fuer Teaming"
         return $result
     }
@@ -2607,112 +2572,34 @@ function New-TGFNICTeam {
     # Determine method
     $useLBFO = (Get-Command New-NetLbfoTeam -EA SilentlyContinue) -and -not $UseHyperVSET
     $hyperv = Get-WindowsOptionalFeature -Online -FeatureName Microsoft-Hyper-V -EA SilentlyContinue
-    $useHyperV = $hyperv -and $hyperv.State -eq 'Enabled'
+    $useHyperV = $UseHyperVSET -and $hyperv -and $hyperv.State -eq 'Enabled' -and (Get-Command New-VMSwitch -EA SilentlyContinue) -and (Get-Command Set-VMSwitchTeam -EA SilentlyContinue)
+    if (-not $useLBFO -and -not $useHyperV) {$result.Message='Die gewählte Methode ist auf diesem System nicht verfügbar.';return $result}
+    if ((Get-Command Get-NetLbfoTeam -EA SilentlyContinue) -and (Get-NetLbfoTeam -Name $TeamName -EA SilentlyContinue)) {$result.Message='Teamname bereits belegt.';return $result}
+    if ((Get-Command Get-VMSwitch -EA SilentlyContinue) -and (Get-VMSwitch -Name $TeamName -EA SilentlyContinue)) {$result.Message='Switchname bereits belegt.';return $result}
     
     if ($DryRun) {
         if ($useLBFO) {
             $result.Method = "LBFO"
-            $result.Message = "[DryRun] Wuerde LBFO Team '$TeamName' erstellen mit: $($Members -join ', ')"
+            $result.Message = "[DryRun] LBFO '$TeamName': $($Members -join ', '); $Mode / $LoadBalancing. Nur Vorschau: IP-, DNS-, Routen- und Teamzustand sind nicht automatisch wiederherstellbar."
         } elseif ($useHyperV) {
             $result.Method = "Hyper-V SET"
-            $result.Message = "[DryRun] Wuerde Hyper-V SET vSwitch '$TeamName' erstellen mit: $($Members -join ', ')"
+            $result.Message = "[DryRun] Hyper-V SET '$TeamName': $($Members -join ', '); $Mode / $LoadBalancing. Nur Vorschau: IP-, DNS-, Routen- und Switchzustand sind nicht automatisch wiederherstellbar."
         } else {
             $result.Message = "[DryRun] Kein Teaming-Mechanismus verfuegbar. Aktiviere Hyper-V oder entsperre LBFO."
         }
         $result.Success = $true
         return $result
     }
-    
-    try {
-        if ($useLBFO) {
-            # Use native LBFO (Windows Server or unlocked)
-            $result.Method = "LBFO"
-            
-            $lbfoMode = switch ($Mode) {
-                'SwitchIndependent' { 'SwitchIndependent' }
-                'LACP' { 'Lacp' }
-                'Static' { 'Static' }
-            }
-            
-            New-NetLbfoTeam -Name $TeamName -TeamMembers $Members -TeamingMode $lbfoMode -LoadBalancingAlgorithm $LoadBalancing -Confirm:$false
-            
-            $team = Get-NetLbfoTeam -Name $TeamName -EA SilentlyContinue
-            if ($team) {
-                $result.Success = $true
-                $result.VirtualAdapter = $team.TeamNics
-                $result.Message = "LBFO Team '$TeamName' erfolgreich erstellt!"
-            }
-            
-        } elseif ($useHyperV) {
-            # Use Hyper-V SET
-            $result.Method = "Hyper-V SET"
-            
-            # Create SET-enabled vSwitch
-            New-VMSwitch -Name $TeamName -NetAdapterName $Members -EnableEmbeddedTeaming $true -AllowManagementOS $true -EA Stop
-            
-            # Set load balancing if supported
-            $vmSwitch = Get-VMSwitch -Name $TeamName -EA SilentlyContinue
-            if ($vmSwitch) {
-                $result.Success = $true
-                $result.VirtualAdapter = "vEthernet ($TeamName)"
-                $result.Message = "Hyper-V SET vSwitch '$TeamName' erfolgreich erstellt!"
-            }
-            
-        } else {
-            $result.Message = "Kein Teaming-Mechanismus verfuegbar. Optionen:`n" +
-                "1. Aktiviere Hyper-V: Enable-WindowsOptionalFeature -Online -FeatureName Microsoft-Hyper-V-All`n" +
-                "2. Nutze Intel/Realtek Vendor-Teaming (falls verfuegbar)"
-        }
-    } catch {
-        $result.Message = "Fehler beim Erstellen: $($_.Exception.Message)"
-    }
-    
+
+    # Preview only until a complete configuration snapshot and ownership-bound restore exist.
+    $result.Message = 'Erstellung gesperrt: vollständige Sicherung und Wiederherstellung der bestehenden Netzkonfiguration sind nicht nachgewiesen. Nur Vorschau verfügbar.'
     return $result
 }
 
 function Remove-TGFNICTeam {
-    <#
-    .SYNOPSIS
-        Remove a NIC Team (LBFO or Hyper-V SET)
-    #>
-    [CmdletBinding()]
-    param(
-        [Parameter(Mandatory)]
-        [string]$TeamName,
-        [switch]$Force
-    )
-    
-    $result = @{
-        Success = $false
-        Message = ""
-    }
-    
-    try {
-        # Try LBFO first
-        $lbfoTeam = Get-NetLbfoTeam -Name $TeamName -EA SilentlyContinue
-        if ($lbfoTeam) {
-            Remove-NetLbfoTeam -Name $TeamName -Confirm:(-not $Force)
-            $result.Success = $true
-            $result.Message = "LBFO Team '$TeamName' entfernt"
-            return $result
-        }
-        
-        # Try Hyper-V vSwitch
-        $vmSwitch = Get-VMSwitch -Name $TeamName -EA SilentlyContinue
-        if ($vmSwitch) {
-            Remove-VMSwitch -Name $TeamName -Force:$Force
-            $result.Success = $true
-            $result.Message = "Hyper-V SET vSwitch '$TeamName' entfernt"
-            return $result
-        }
-        
-        $result.Message = "Team '$TeamName' nicht gefunden"
-        
-    } catch {
-        $result.Message = "Fehler: $($_.Exception.Message)"
-    }
-    
-    return $result
+    [CmdletBinding()]param([Parameter(Mandatory)][string]$TeamName,[switch]$Force,[switch]$Confirmed)
+    if (-not $Confirmed) {return @{Success=$false;Message='Ausdrückliche Bestätigung erforderlich.'}}
+    return @{Success=$false;Message='Entfernung gesperrt: Ein verifizierter TGF-Eigentumsbeleg und die Wiederherstellung der vorherigen Netzkonfiguration sind nicht verfügbar.'}
 }
 
 function Get-TGFNICBondingReport {
@@ -2783,16 +2670,7 @@ EMPFEHLUNGEN:
         $report += "  → $rec`n"
     }
     
-    if (-not $status.HyperVAvailable -and -not $status.LBFOAvailable) {
-        $report += @"
-
-💡 TIPP: Um NIC Bonding zu aktivieren:
-   1. Hyper-V installieren (empfohlen):
-      Enable-WindowsOptionalFeature -Online -FeatureName Microsoft-Hyper-V-All
-   2. Nach Neustart: New-TGFNICTeam -TeamName 'Bond0' -Members 'NIC1','NIC2'
-"@
-    }
-    
+    $report += [Environment]::NewLine + 'Die Vorschau verändert weder Adapter noch Windows-Features.'
     return $report
 }
 

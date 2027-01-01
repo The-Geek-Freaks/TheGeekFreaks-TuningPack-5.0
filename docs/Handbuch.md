@@ -9,6 +9,16 @@ Für den direkten Start nach dem Entpacken verwende `.\TGF5.exe -Language de` od
 
 ## Übersicht
 
+### Neu im Quellcode für 5.0
+
+**Alpha-Profile unter Windows** · Nutze „Tweaks & Profile“ und öffne deine JSON-Datei. Bei einer mehrdeutigen Kennung kannst du pro Zeile eine Bedeutung wählen oder den Eintrag auslassen. „Offene auslassen“ überspringt alle noch ungeklärten Einträge. Prüfe vor dem Speichern die Anzahl. Die acht unveränderten Alpha-Vorlagen bieten zusätzlich das heutige Profil mit demselben Namen und einer anderen Auswahl an. Die Kopie steht im klassischen Fenster unter „Eigene Profile“. Das Speichern wendet keine Einstellung an.
+
+**DNS unter Linux und macOS** · Wähle einen von fünf Anbietern, prüfe Adapter und beide Adressen und bestätige erst dann die Änderung. Linux benötigt eine aktive IPv4-Verbindung über NetworkManager mit DHCP. Unter macOS muss der Netzwerkdienst eindeutig sein. Falls nötig, fragt macOS nach Administratorrechten. Stelle die alten DNS-Werte vor einem weiteren Wechsel wieder her. Eine zwischenzeitlich fremd geänderte Konfiguration wird nicht überschrieben.
+
+**Klassisches Fenster** · Die Tour erklärt sechs Bereiche. Die Smart-Optimierung zeigt ihre Auswahl und prüft sie vor der Anwendung erneut. Der lokale Katalog enthält neun Datenplugins einschließlich Laufwerks- und Adapterdiagnose. Der optionale Online-Abgleich prüft die Katalogdatei von GitHub. „Update prüfen“ vergleicht den Windows-Quellstand mit dem Release und lädt auf Wunsch die ZIP mit SHA-256-Prüfung in einen eigenen Ordner. Entpacke sie in einen neuen Ordner und starte TGF5.exe dort.
+
+**NIC-Teaming** · Wähle mindestens zwei aktive physische Adapter und eine Methode für die Vorschau. Die Vorschau verändert die Verbindung nicht. Erstellung und Entfernung bleiben gesperrt.
+
 Öffne **Einfach starten** für die geführte Einrichtung oder **Profi-Modus** für die klassische Modusauswahl. **WinUtil-Aktionen → WinUtil-Vergleich (20)** zeigt die Unterschiede und die verfügbaren Varianten. Der [Vergleich](WinUtil-Vergleich.md) erklärt, wo Funktionsumfang und Rücknahme abweichen.
 
 Die Oberfläche verwendet die [Wortmarke](https://thegeekfreaks.de/wp-content/themes/tgf2/assets/img/logo.png) und das [Dreiecksmuster](https://thegeekfreaks.de/wp-content/themes/tgf2/assets/img/dreiecke.jpg) von [The Geek Freaks](https://thegeekfreaks.de/tuning-pack/). Beide Bilder liegen lokal im Paket. Die Oberfläche nutzt die Windows-Systemschrift.

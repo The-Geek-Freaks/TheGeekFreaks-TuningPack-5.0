@@ -1,143 +1,65 @@
 ﻿#Requires -Version 5.1
-
-<#
-.SYNOPSIS
-    TGF Tuning Pack 5.0 - Interactive Onboarding Tour
-.DESCRIPTION
-    First-time user tutorial with step-by-step guidance
-#>
-
-function Show-TGFOnboardingTour {
-    param(
-        [Parameter(Mandatory)]
-        [hashtable]$Controls,
-        [string]$Language = "de"
-    )
-    
-    $tourSteps = if ($Language -eq "de") {
-        @(
-            @{
-                Title = "Willkommen bei TGF Tuning Pack 5.0!"
-                Message = "Lass mich dir die wichtigsten Features zeigen.`n`nDieser Guide dauert nur 60 Sekunden."
-                HighlightControl = $null
-                Action = "Start"
-            },
-            @{
-                Title = "🥋 Smart Optimization"
-                Message = "Der schnellste Weg zu optimieren:`n`n1. Klicke auf diesen Button`n2. System wird gescannt`n3. Optimale Tweaks werden automatisch angewendet`n`nPerfekt für Einsteiger!"
-                HighlightControl = "BtnSmartOptimize"
-                Action = "Highlight"
-            },
-            @{
-                Title = "🔧 Tweaks Tab"
-                Message = "Für Profis: Manuelle Tweak-Auswahl`n`n• Toggle-Switches für direktes An/Aus`n• Kategorien für bessere Übersicht`n• Kompatibilitäts-Check inklusive"
-                HighlightControl = "TabTweaks"
-                Action = "SwitchTab"
-            },
-            @{
-                Title = "🌐 NIC Tuner"
-                Message = "Netzwerk-Optimierung:`n`n🚀 AUTO-TUNE: One-Click für aktiven Adapter`n🔥 HARDCORE: Kernel-Level für 10GbE`n🔗 BONDING: Link Aggregation"
-                HighlightControl = "TabNIC"
-                Action = "SwitchTab"
-            },
-            @{
-                Title = "📊 Benchmarks"
-                Message = "Messe deine Performance:`n`n1. Benchmark VOR Tweaks`n2. Tweaks anwenden`n3. Benchmark NACH Tweaks`n4. Vergleichen!`n`nSichtbar im Task Manager!"
-                HighlightControl = "TabBenchmark"
-                Action = "SwitchTab"
-            },
-            @{
-                Title = "Tour abgeschlossen!"
-                Message = "Du bist bereit!`n`nTipp: Starte mit Smart Optimization oder dem Easy Wizard.`n`nViel Erfolg beim Tweaken! 🚀"
-                HighlightControl = $null
-                Action = "Finish"
-            }
-        )
-    } else {
-        @(
-            @{
-                Title = "Welcome to TGF Tuning Pack 5.0!"
-                Message = "Let me show you the key features.`n`nThis guide takes only 60 seconds."
-                HighlightControl = $null
-                Action = "Start"
-            },
-            @{
-                Title = "🥋 Smart Optimization"
-                Message = "The fastest way to optimize:`n`n1. Click this button`n2. System gets scanned`n3. Optimal tweaks applied automatically`n`nPerfect for beginners!"
-                HighlightControl = "BtnSmartOptimize"
-                Action = "Highlight"
-            },
-            @{
-                Title = "🔧 Tweaks Tab"
-                Message = "For pros: Manual tweak selection`n`n• Toggle switches for direct on/off`n• Categories for better overview`n• Compatibility check included"
-                HighlightControl = "TabTweaks"
-                Action = "SwitchTab"
-            },
-            @{
-                Title = "🌐 NIC Tuner"
-                Message = "Network optimization:`n`n🚀 AUTO-TUNE: One-click for active adapter`n🔥 HARDCORE: Kernel-level for 10GbE`n🔗 BONDING: Link aggregation"
-                HighlightControl = "TabNIC"
-                Action = "SwitchTab"
-            },
-            @{
-                Title = "📊 Benchmarks"
-                Message = "Measure your performance:`n`n1. Benchmark BEFORE tweaks`n2. Apply tweaks`n3. Benchmark AFTER tweaks`n4. Compare!`n`nVisible in Task Manager!"
-                HighlightControl = "TabBenchmark"
-                Action = "SwitchTab"
-            },
-            @{
-                Title = "Tour completed!"
-                Message = "You're ready!`n`nTip: Start with Smart Optimization or Easy Wizard.`n`nHappy tweaking! 🚀"
-                HighlightControl = $null
-                Action = "Finish"
-            }
-        )
-    }
-    
-    $currentStep = 0
-    $tourActive = $true
-    
-    while ($tourActive -and $currentStep -lt $tourSteps.Count) {
-        $step = $tourSteps[$currentStep]
-        
-        # Show dialog
-        $result = [System.Windows.MessageBox]::Show(
-            $step.Message,
-            "$($currentStep + 1)/$($tourSteps.Count) - $($step.Title)",
-            $(if ($currentStep -eq $tourSteps.Count - 1) { "OK" } else { "OKCancel" }),
-            "Information"
-        )
-        
-        if ($result -eq "Cancel") {
-            $tourActive = $false
-            break
-        }
-        
-        # Perform action
-        if ($step.Action -eq "SwitchTab" -and $step.HighlightControl) {
-            $tabControl = $Controls['MainTabControl']
-            $tab = $Controls[$step.HighlightControl]
-            if ($tab -and $tabControl) {
-                $tabControl.SelectedItem = $tab
-                Start-Sleep -Milliseconds 300
-            }
-        }
-        
-        $currentStep++
-    }
-    
-    # Mark tour as completed
-    $settingsPath = Join-Path $env:LOCALAPPDATA "TGF5\settings.json"
-    if (Test-Path $settingsPath) {
-        try {
-            $settings = Get-Content $settingsPath -Raw | ConvertFrom-Json
-            $settings | Add-Member -NotePropertyName "onboardingCompleted" -NotePropertyValue $true -Force
-            $settings | ConvertTo-Json | Set-Content $settingsPath -Encoding UTF8
-        } catch { }
-    }
+function Test-TGFOnboardingAutoStart {
+ param([bool]$MarkerExists,[bool]$SkipModeSelection,[bool]$BeginnerMode)
+ return (-not $MarkerExists -and -not $SkipModeSelection -and -not $BeginnerMode)
 }
-
-# Export
-if ($MyInvocation.MyCommand.ScriptBlock.Module) {
-    Export-ModuleMember -Function 'Show-TGFOnboardingTour'
+function Get-TGFOnboardingSteps {
+ param([ValidateSet('de','en')][string]$Language='de')
+ if($Language -eq 'en'){@(
+  @{Title='Welcome';Message='This optional tour introduces the main tools. Nothing is changed by the tour.'},
+  @{Title='Review tweaks';Message='Open the Tweaks tab. Inspect compatibility, backups and risks before applying individual settings.'},
+  @{Title='Apps';Message='Open the Apps tab. Review selected apps and installers before confirming an installation.'},
+  @{Title='Network';Message='Open the NIC tab to inspect adapters and connection settings. Measurements and changes require separate action.'},
+  @{Title='Benchmarks';Message='Open the Benchmarks tab to compare compatible before and after results. The tour starts no measurements.'},
+  @{Title='Recovery';Message='Open the Tweaks tab and review saved changes before restoring supported settings.'}
+ )}else{@(
+  @{Title='Willkommen';Message='Diese freiwillige Tour zeigt die wichtigsten Werkzeuge. Sie ändert keine Einstellungen.'},
+  @{Title='Tweaks prüfen';Message='Öffne den Reiter Tweaks. Prüfe Kompatibilität, Sicherung und Risiken vor dem Anwenden einzelner Einstellungen.'},
+  @{Title='Apps';Message='Öffne den Reiter Apps. Prüfe ausgewählte Apps und Installer vor der Bestätigung einer Installation.'},
+  @{Title='Netzwerk';Message='Öffne den Reiter NIC, um Adapter und Verbindung zu prüfen. Messungen und Änderungen erfordern eine eigene Aktion.'},
+  @{Title='Benchmarks';Message='Öffne den Reiter Benchmarks für passende Vorher- und Nachher-Vergleiche. Die Tour startet keine Messung.'},
+  @{Title='Rücknahme';Message='Öffne den Reiter Tweaks und prüfe gesicherte Änderungen, bevor du unterstützte Einstellungen zurücknimmst.'}
+ )}
+}
+function Show-TGFOnboardingTour {
+ param([hashtable]$Controls,[ValidateSet('de','en')][string]$Language='de',$Owner,[switch]$SelfTest)
+ $steps=@(Get-TGFOnboardingSteps -Language $Language)
+ Add-Type -AssemblyName PresentationFramework,PresentationCore,WindowsBase
+ $xml=@'
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="TGF 5.0" Width="680" Height="470" MinWidth="480" MinHeight="360" Background="#131218" Foreground="#F4F6FF" FontFamily="Segoe UI" WindowStartupLocation="CenterOwner">
+<Window.Resources><Style TargetType="Button"><Setter Property="Background" Value="#30242D"/><Setter Property="Foreground" Value="#FFF8FA"/><Setter Property="BorderBrush" Value="#A95458"/><Setter Property="Padding" Value="16,9"/><Setter Property="Margin" Value="4,0"/><Setter Property="MinWidth" Value="100"/><Setter Property="FontWeight" Value="SemiBold"/></Style></Window.Resources>
+<Grid Margin="28"><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+<StackPanel><TextBlock Text="THE GEEK FREAKS  /  TGF 5.0" Foreground="#FF7777" FontSize="11" FontWeight="Bold"/><TextBlock x:Name="Step" AutomationProperties.AutomationId="TourStep" Foreground="#D0B8BE" Margin="0,8,0,0" FontSize="13"/></StackPanel>
+<Border Grid.Row="1" Background="#211B22" BorderBrush="#51363B" BorderThickness="1" CornerRadius="12" Padding="24" Margin="0,18,0,18"><ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel><TextBlock x:Name="Heading" AutomationProperties.AutomationId="TourHeading" FontSize="25" FontWeight="Bold" TextWrapping="Wrap"/><TextBlock x:Name="Description" AutomationProperties.AutomationId="TourDescription" FontSize="16" Foreground="#DCCDD0" Margin="0,14,0,0" TextWrapping="Wrap"/></StackPanel></ScrollViewer></Border>
+<DockPanel Grid.Row="2"><Button x:Name="Skip" AutomationProperties.AutomationId="TourSkip" DockPanel.Dock="Left"/><StackPanel Orientation="Horizontal" HorizontalAlignment="Right"><Button x:Name="Back" AutomationProperties.AutomationId="TourBack"/><Button x:Name="Next" AutomationProperties.AutomationId="TourNext" Background="#A83136"/></StackPanel></DockPanel></Grid></Window>
+'@
+ $reader=[Xml.XmlReader]::Create([IO.StringReader]::new($xml));try{$window=[Windows.Markup.XamlReader]::Load($reader)}finally{$reader.Dispose()}
+ if($Owner){$window.Owner=$Owner}else{$window.WindowStartupLocation='CenterScreen'}
+ $area=[Windows.SystemParameters]::WorkArea;$window.MaxHeight=$area.Height;$window.MaxWidth=$area.Width;$window.MinHeight=[Math]::Min($window.MinHeight,$area.Height);$window.MinWidth=[Math]::Min($window.MinWidth,$area.Width)
+ $ui=@{};foreach($n in 'Step','Heading','Description','Skip','Back','Next'){$ui[$n]=$window.FindName($n)}
+ $state=@{Index=0;Completed=$false;Skipped=$true}
+ $render={
+  $i=$state.Index;$ui.Step.Text=if($Language -eq 'en'){"STEP $($i+1) OF $($steps.Count)"}else{"SCHRITT $($i+1) VON $($steps.Count)"}
+  $ui.Heading.Text=$steps[$i].Title;$ui.Description.Text=$steps[$i].Message
+  $ui.Back.Content=if($Language -eq 'en'){'Back'}else{'Zurück'};$ui.Back.IsEnabled=$i -gt 0
+  $ui.Skip.Content=if($Language -eq 'en'){'Skip'}else{'Überspringen'}
+  $ui.Next.Content=if($i -eq $steps.Count-1){if($Language -eq 'en'){'Finish'}else{'Fertig'}}elseif($Language -eq 'en'){'Next'}else{'Weiter'}
+ }.GetNewClosure()
+ $ui.Back.Add_Click({if($state.Index -gt 0){$state.Index--;& $render}}.GetNewClosure())
+ $ui.Next.Add_Click({if($state.Index -lt $steps.Count-1){$state.Index++;& $render}else{$state.Completed=$true;$state.Skipped=$false;if(-not $SelfTest){$window.Close()}}}.GetNewClosure())
+ $ui.Skip.Add_Click({$state.Completed=$false;$state.Skipped=$true;if(-not $SelfTest){$window.Close()}}.GetNewClosure())
+ & $render
+ if($SelfTest){
+  try{
+   if($steps.Count -ne 6 -or $ui.Back.IsEnabled -or !$ui.Next -or !$ui.Skip){throw 'Tour initial state invalid'}
+   $ui.Next.RaiseEvent([Windows.RoutedEventArgs]::new([Windows.Controls.Primitives.ButtonBase]::ClickEvent));if($state.Index -ne 1 -or !$ui.Back.IsEnabled){throw 'Tour next failed'}
+   $ui.Back.RaiseEvent([Windows.RoutedEventArgs]::new([Windows.Controls.Primitives.ButtonBase]::ClickEvent));if($state.Index -ne 0){throw 'Tour back failed'}
+   $ui.Skip.RaiseEvent([Windows.RoutedEventArgs]::new([Windows.Controls.Primitives.ButtonBase]::ClickEvent));if(!$state.Skipped -or $state.Completed){throw 'Tour skip failed'}
+   foreach($n in 1..6){$ui.Next.RaiseEvent([Windows.RoutedEventArgs]::new([Windows.Controls.Primitives.ButtonBase]::ClickEvent))}
+   if(!$state.Completed -or $state.Skipped -or $state.Index -ne 5){throw 'Tour finish failed'}
+   return @{Success=$true;Completed=$true;Skipped=$false;Steps=$steps.Count}
+  }finally{$window.Close()}
+ }
+ $null=$window.ShowDialog()
+ return @{Completed=[bool]$state.Completed;Skipped=[bool]$state.Skipped}
 }

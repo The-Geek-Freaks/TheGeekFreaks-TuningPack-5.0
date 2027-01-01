@@ -431,9 +431,14 @@ $XAML = @"
                             <RowDefinition Height="Auto"/>
                             <RowDefinition Height="*"/>
                         </Grid.RowDefinitions>
+                        <StackPanel Grid.Row="0" HorizontalAlignment="Right" VerticalAlignment="Top" Orientation="Horizontal" Margin="0,0,6,0" Panel.ZIndex="2">
+                            <Button x:Name="BtnDashboardAwards" Content="Auszeichnungen" Padding="10,6"/>
+                            <Button x:Name="BtnDashboardShare" Content="Vergleich kopieren" Padding="10,6" Margin="6,0,0,0"/>
+                            <Button x:Name="BtnDashboardTour" Content="Tour" Padding="12,6" Margin="6,0,0,0"/>
+                        </StackPanel>
                         
                         <!-- System Info Cards -->
-                        <UniformGrid Grid.Row="0" Columns="4" Margin="0,0,0,20">
+                        <UniformGrid Grid.Row="0" Columns="4" Margin="0,42,0,20">
                             <Border Background="$($script:theme.SecondaryBg)" CornerRadius="12" Padding="20" Margin="6" BorderBrush="$($script:theme.BorderColor)" BorderThickness="1">
                                 <StackPanel>
                                     <TextBlock Text="💻 System" Foreground="$($script:theme.TextSecondary)" FontSize="12"/>
@@ -562,7 +567,7 @@ $XAML = @"
                                     
                                     <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="20,0">
                                         <TextBlock Text="→" FontSize="32" Foreground="$(if ($script:Settings.theme -eq 'dark') {'#BDA8FF'} else {'#5D27A8'})" HorizontalAlignment="Center"/>
-                                        <TextBlock x:Name="CompareImprovement" Text="+0%" Foreground="{StaticResource SafeColor}" FontWeight="Bold" FontSize="16" HorizontalAlignment="Center" Margin="0,5,0,0"/>
+                                        <TextBlock x:Name="CompareImprovement" Text="---" Foreground="{StaticResource SafeColor}" FontWeight="Bold" FontSize="16" HorizontalAlignment="Center" Margin="0,5,0,0"/>
                                     </StackPanel>
                                     
                                     <Border Grid.Column="2" Background="#1e1e1e" CornerRadius="8" Padding="15">

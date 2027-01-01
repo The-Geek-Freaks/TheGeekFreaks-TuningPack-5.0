@@ -84,6 +84,22 @@ $script:WizardQuestions = @(
 )
 
 # Run the wizard in CLI mode
+function Invoke-TGFSmartWizardPlan {
+    param([ValidateSet('de','en')][string]$Language='de',[scriptblock]$Ask,[scriptblock]$ProgressCallback)
+    $preview=Invoke-TGFSmartOptimization -DryRun
+    if(-not $preview.Success -or -not @($preview.Plan).Count){
+        Write-Host $(if($Language -eq 'de'){'Keine bestätigbare Auswahl. Es wurde nichts angewendet.'}else{'No selection is ready for confirmation. Nothing was applied.'})
+        return @{Success=$false;Cancelled=$false;Preview=$preview;Errors=@($preview.Errors)}
+    }
+    $approved=@($preview.Plan)
+    Write-Host $(if($Language -eq 'de'){'Vorschau der Kennungen:'}else{'Preview of IDs:'})
+    foreach($id in $approved){Write-Host "  • $id"}
+    foreach($reason in $preview.Profile.Reasons){Write-Host "  • $reason"}
+    $prompt=if($Language -eq 'de'){'Diese Auswahl anwenden? [J/N]'}else{'Apply this selection? [Y/N]'}
+    $answer=& $Ask $prompt
+    if($answer -notmatch '^(?i:y|j|yes|ja)$'){return @{Success=$false;Cancelled=$true;Preview=$preview;Errors=@()}}
+    return Invoke-TGFSmartOptimization -ApprovedIds $approved -ProgressCallback $ProgressCallback
+}
 function Start-TGFWizard {
     param(
         [string]$Language = "en"
@@ -146,11 +162,6 @@ function Start-TGFWizard {
         Write-Host "  ╚══════════════════════════════════════════════════════════════╝" -ForegroundColor Magenta
         Write-Host ""
         
-        $confirmText = if ($Language -eq 'de') { 'Sanfter Boost anwenden und ursprüngliche Registry-Werte sichern? [J/N] ' } else { 'Apply Gentle Boost and back up the original registry values? [Y/N] ' }
-        Write-Host $confirmText -ForegroundColor Yellow -NoNewline
-        $confirm = Read-Host
-        
-        if ($confirm -match "^[YyJj]") {
             # Load SystemProbe
             $probePath = Join-Path $script:WizardRoot "SystemProbe.ps1"
             if (Test-Path $probePath) {
@@ -163,7 +174,7 @@ function Start-TGFWizard {
                 Write-Host "  [$Percent%] $Phase - $Detail" -ForegroundColor Cyan
             }
             
-            $result = Invoke-TGFSmartOptimization -ProgressCallback $progressCallback
+            $result = Invoke-TGFSmartWizardPlan -Language $Language -ProgressCallback $progressCallback -Ask {param($prompt) Read-Host $prompt}
             
             Write-Host ""
             if ($result.Success) {
@@ -179,7 +190,7 @@ function Start-TGFWizard {
                     Write-Host "    • $reason" -ForegroundColor Gray
                 }
                 Write-Host ""
-                Write-Host "  $(if ($Language -eq 'de') { 'Backup gespeichert' } else { 'Backup saved' }): $($result.BackupPath)" -ForegroundColor DarkGray
+                Write-Host $(if ($Language -eq 'de') { 'Einzelsicherungen und Rücknahme im TGF-Journal prüfen.' } else { 'Review individual backups and undo in the TGF journal.' }) -ForegroundColor DarkGray
             } else {
                 Write-Host "  ╔══════════════════════════════════════════════════════════════╗" -ForegroundColor Red
                 Write-Host "  ║              ❌ ERRORS OCCURRED                              ║" -ForegroundColor Red
@@ -194,11 +205,6 @@ function Start-TGFWizard {
             Write-Host "  $(if ($Language -eq 'de') { 'Druecke Enter zum Beenden...' } else { 'Press Enter to exit...' })" -ForegroundColor DarkGray
             Read-Host
             return $result
-        } else {
-            Write-Host ""
-            Write-Host "  $(if ($Language -eq 'de') { 'Abgebrochen.' } else { 'Cancelled.' })" -ForegroundColor Yellow
-            return @{ Success = $false; Cancelled = $true }
-        }
     }
     
     if ($modeChoice -ne '2') { return @{ Applied = $false; Cancelled = $true } }

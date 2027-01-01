@@ -1207,168 +1207,41 @@ function ConvertTo-TGFClassicTabText {
         })
     }
     
-    # 🔗 NIC BONDING / TEAMING - Full Setup Wizard
+    # Explicit selection and preview; no feature installation or automatic network change.
     if ($controls['BtnNICBonding']) {
         $controls['BtnNICBonding'].Add_Click({
-            $controls['StatusText'].Text = "🔗 Starte NIC Bonding Setup..."
-            
             try {
-                $status = Get-TGFNICBondingStatus
-                
-                # STEP 1: Check prerequisites
-                if (-not $status.HyperVAvailable -and -not $status.LBFOAvailable) {
-                    $installMsg = "🔗 NIC BONDING SETUP`n`n"
-                    $installMsg += (ConvertTo-TGFClassicTabText "Für NIC Bonding wird Hyper-V benötigt.`n`n")
-                    $installMsg += (ConvertTo-TGFClassicTabText "Hyper-V jetzt automatisch installieren?`n`n")
-                    $installMsg += (ConvertTo-TGFClassicTabText "⚠️ Erfordert Neustart nach Installation!")
-                    
-                    $installResult = [System.Windows.MessageBox]::Show($installMsg, (ConvertTo-TGFClassicTabText "Hyper-V Installation"), "YesNo", "Question")
-                    
-                    if ($installResult -eq "Yes") {
-                        $controls['StatusText'].Text = "📦 Installiere Hyper-V..."
-                        $controls['BtnNICBonding'].IsEnabled = $false
-                        
-                        try {
-                            Enable-WindowsOptionalFeature -Online -FeatureName Microsoft-Hyper-V-All -NoRestart -EA Stop
-                            
-                            [System.Windows.MessageBox]::Show(
-                                (ConvertTo-TGFClassicTabText "✅ Hyper-V erfolgreich installiert!`n`n") +
-                                (ConvertTo-TGFClassicTabText "⚠️ WICHTIG: PC JETZT NEUSTARTEN!`n`n") +
-                                (ConvertTo-TGFClassicTabText "Nach dem Neustart kannst du NIC Bonding nutzen."),
-                                (ConvertTo-TGFClassicTabText "Installation abgeschlossen"),
-                                "OK",
-                                "Information"
-                            )
-                            $controls['StatusText'].Text = "✅ Hyper-V installiert - Neustart erforderlich!"
-                        } catch {
-                            [System.Windows.MessageBox]::Show(((ConvertTo-TGFClassicTabText "Fehler bei Installation: {0}") -f $_), (ConvertTo-TGFClassicTabText "Fehler"), "OK", "Error")
-                            $controls['StatusText'].Text = "❌ Hyper-V Installation fehlgeschlagen"
-                        }
-                        
-                        $controls['BtnNICBonding'].IsEnabled = $true
-                        return
-                    } else {
-                        return
-                    }
-                }
-                
-                # STEP 2: Check for bondable NICs
-                if ($status.BondableNICs.Count -eq 0) {
-                    $noNICMsg = "🔗 NIC BONDING`n`n"
-                    $noNICMsg += (ConvertTo-TGFClassicTabText "Keine bondable NICs gefunden!`n`n")
-                    $noNICMsg += (ConvertTo-TGFClassicTabText "Für NIC Bonding benötigst du:`n")
-                    $noNICMsg += (ConvertTo-TGFClassicTabText "• Mindestens 2 physische NICs`n")
-                    $noNICMsg += (ConvertTo-TGFClassicTabText "• Gleiche Geschwindigkeit (z.B. 2x 1 Gbps)`n")
-                    $noNICMsg += (ConvertTo-TGFClassicTabText "• Gleicher Media-Typ`n`n")
-                    $noNICMsg += (ConvertTo-TGFClassicTabText "Verfügbare NICs:`n")
-                    foreach ($nic in $status.AvailableNICs) {
-                        $icon = if ($nic.Status -eq 'Up') { "🟢" } else { "🔴" }
-                        $noNICMsg += "  $icon $($nic.Name) - $($nic.Speed)`n"
-                    }
-                    
-                    [System.Windows.MessageBox]::Show($noNICMsg, (ConvertTo-TGFClassicTabText "Keine bondable NICs"), "OK", "Warning")
-                    return
-                }
-                
-                # STEP 3: Show Setup Wizard
-                $setupMsg = "═══ 🔗 NIC BONDING SETUP WIZARD ═══`n`n"
-                $setupMsg += (ConvertTo-TGFClassicTabText "BONDABLE NICs GEFUNDEN:`n")
-                foreach ($group in $status.BondableNICs) {
-                    $setupMsg += "  ⚡ $($group.Count)x $($group.Speed): $($group.NICs -join ', ')`n"
-                }
-                $setupMsg += "`n"
-                $setupMsg += (ConvertTo-TGFClassicTabText "TEAMING-METHODE:`n")
-                $setupMsg += "  → " + $(if ($status.HyperVAvailable) { "Hyper-V SET (Switch Embedded Teaming)" } else { "LBFO (Load Balancing Failover)" }) + "`n`n"
-                $setupMsg += (ConvertTo-TGFClassicTabText "VORTEILE:`n")
-                $setupMsg += (ConvertTo-TGFClassicTabText "  • Höhere Bandbreite (kombiniert)`n  • Redundanz bei Ausfall`n  • Load Balancing`n`n")
-                $setupMsg += (ConvertTo-TGFClassicTabText "⚠️ Netzwerk wird kurz unterbrochen!`n`n")
-                $setupMsg += (ConvertTo-TGFClassicTabText "Team jetzt erstellen?")
-                
-                $setupResult = [System.Windows.MessageBox]::Show($setupMsg, "🔗 NIC Bonding Setup", "YesNo", "Question")
-                
-                if ($setupResult -eq "Yes") {
-                    # STEP 4: Configuration Dialog
-                    $firstGroup = $status.BondableNICs | Select-Object -First 1
-                    
-                    # Simple input dialog for team name
-                    Add-Type -AssemblyName Microsoft.VisualBasic
-                    $teamName = [Microsoft.VisualBasic.Interaction]::InputBox(
-                        (ConvertTo-TGFClassicTabText "Team-Name eingeben:`n`nStandard: TGF-Bond0"),
-                        (ConvertTo-TGFClassicTabText "Team-Name"),
-                        "TGF-Bond0"
-                    )
-                    
-                    if ([string]::IsNullOrWhiteSpace($teamName)) {
-                        $controls['StatusText'].Text = "❌ Abgebrochen"
-                        return
-                    }
-                    
-                    # Input validation - prevent injection and invalid characters
-                    if ($teamName -notmatch '^[a-zA-Z0-9_-]{1,15}$') {
-                        [System.Windows.MessageBox]::Show(
-                            (ConvertTo-TGFClassicTabText "❌ Ungültiger Team-Name!`n`n") +
-                            (ConvertTo-TGFClassicTabText "Erlaubt sind nur:`n") +
-                            (ConvertTo-TGFClassicTabText "• Buchstaben (a-z, A-Z)`n") +
-                            (ConvertTo-TGFClassicTabText "• Zahlen (0-9)`n") +
-                            (ConvertTo-TGFClassicTabText "• Bindestriche und Unterstriche`n") +
-                            (ConvertTo-TGFClassicTabText "• Maximal 15 Zeichen"),
-                            (ConvertTo-TGFClassicTabText "Validation Fehler"),
-                            "OK",
-                            "Error"
-                        )
-                        $controls['StatusText'].Text = "❌ Ungültiger Team-Name"
-                        return
-                    }
-                    
-                    # STEP 5: Create Team
-                    $controls['StatusText'].Text = "🔗 Erstelle NIC Team '$teamName'..."
-                    $controls['BtnNICBonding'].IsEnabled = $false
-                    
-                    $teamResult = New-TGFNICTeam -TeamName $teamName -Members $firstGroup.NICs -UseHyperVSET:$status.HyperVAvailable
-                    
-                    if ($teamResult.Success) {
-                        $successMsg = (ConvertTo-TGFClassicTabText "✅ NIC TEAM ERFOLGREICH ERSTELLT!`n`n")
-                        $successMsg += "═══════════════════════════════════`n"
-                        $successMsg += ((ConvertTo-TGFClassicTabText "Team-Name: {0}`n") -f $($teamResult.TeamName))
-                        $successMsg += ((ConvertTo-TGFClassicTabText "Methode: {0}`n") -f $($teamResult.Method))
-                        $successMsg += "Virtual Adapter: $($teamResult.VirtualAdapter)`n"
-                        $successMsg += ((ConvertTo-TGFClassicTabText "Mitglieder: {0}`n") -f $($firstGroup.NICs -join ', '))
-                        $successMsg += ((ConvertTo-TGFClassicTabText "Kombinierte Bandbreite: {0} x {1}`n") -f $($firstGroup.Speed),$($firstGroup.Count))
-                        $successMsg += "═══════════════════════════════════`n`n"
-                        $successMsg += (ConvertTo-TGFClassicTabText "Das Netzwerk läuft jetzt über den gebondeten Adapter!`n`n")
-                        $successMsg += (ConvertTo-TGFClassicTabText "💡 TIPP: Teste die Verbindung mit dem Latenz-Test.")
-                        
-                        [System.Windows.MessageBox]::Show($successMsg, (ConvertTo-TGFClassicTabText "🔗 Team erstellt"), "OK", "Information")
-                        $controls['StatusText'].Text = "✅ NIC Team '$teamName' aktiv!"
-                        
-                        # Refresh NIC status
-                        & $script:PopulateNICStatus
-                    } else {
-                        [System.Windows.MessageBox]::Show(
-                            (ConvertTo-TGFClassicTabText "❌ Team-Erstellung fehlgeschlagen!`n`n") +
-                            ((ConvertTo-TGFClassicTabText "Fehler: {0}`n`n") -f $($teamResult.Message)) +
-                            (ConvertTo-TGFClassicTabText "Mögliche Ursachen:`n") +
-                            (ConvertTo-TGFClassicTabText "• NICs sind bereits in Verwendung`n") +
-                            (ConvertTo-TGFClassicTabText "• Treiber-Inkompatibilität`n") +
-                            (ConvertTo-TGFClassicTabText "• Unzureichende Berechtigungen"),
-                            "Fehler",
-                            "OK",
-                            "Error"
-                        )
-                        $controls['StatusText'].Text = "❌ Team-Erstellung fehlgeschlagen"
-                    }
-                    
-                    $controls['BtnNICBonding'].IsEnabled = $true
-                }
-                
-            } catch {
-                [System.Windows.MessageBox]::Show(((ConvertTo-TGFClassicTabText "Fehler: {0}") -f $_), (ConvertTo-TGFClassicTabText "Fehler"), "OK", "Error")
-                $controls['StatusText'].Text = "❌ Fehler bei NIC Bonding Setup"
-                $controls['BtnNICBonding'].IsEnabled = $true
-            }
+                $english=('TgfLanguage' -as [type]) -and [TgfLanguage]::English
+                $status=Get-TGFNICBondingStatus
+                $dialog=[Windows.Window]::new();$dialog.Title=$(if($english){'Review network team'}else{'Netzwerk-Team prüfen'});$dialog.Owner=$Window;$dialog.Width=700;$dialog.Height=620;$dialog.WindowStartupLocation='CenterOwner'
+                $panel=[Windows.Controls.StackPanel]::new();$panel.Margin='18';$dialog.Content=$panel
+                $intro=[Windows.Controls.TextBlock]::new();$intro.Text=$(if($english){'Select at least two active physical adapters. Connectivity may be interrupted. Independent access and a network configuration backup are required.'}else{'Mindestens zwei aktive physische Adapter auswählen. Das Netzwerk kann unterbrochen werden. Ein unabhängiger Zugriff und eine Sicherung der Netzkonfiguration sind erforderlich.'});$intro.TextWrapping='Wrap';$panel.Children.Add($intro)|Out-Null
+                $list=[Windows.Controls.ListBox]::new();$list.SelectionMode='Multiple';$list.Height=170;$list.DisplayMemberPath='Name';$list.ItemsSource=@($status.AvailableNICs|Where-Object Status -eq 'Up');$panel.Children.Add($list)|Out-Null
+                $label=[Windows.Controls.TextBlock]::new();$label.Text=$(if($english){'Team name'}else{'Teamname'});$label.Margin='0,6,0,0';$panel.Children.Add($label)|Out-Null
+                $name=[Windows.Controls.TextBox]::new();$name.Text='TGF-Bond0';$name.Margin='0,10,0,0';$panel.Children.Add($name)|Out-Null
+                $label=[Windows.Controls.TextBlock]::new();$label.Text=$(if($english){'Method'}else{'Methode'});$label.Margin='0,6,0,0';$panel.Children.Add($label)|Out-Null
+                $method=[Windows.Controls.ComboBox]::new();$method.Margin='0,10,0,0';$method.ItemsSource=@('LBFO','Hyper-V SET');$method.SelectedIndex=0;$panel.Children.Add($method)|Out-Null
+                $label=[Windows.Controls.TextBlock]::new();$label.Text=$(if($english){'Teaming mode'}else{'Teaming-Modus'});$label.Margin='0,6,0,0';$panel.Children.Add($label)|Out-Null
+                $mode=[Windows.Controls.ComboBox]::new();$mode.Margin='0,10,0,0';$mode.ItemsSource=@('SwitchIndependent','LACP','Static');$mode.SelectedIndex=0;$panel.Children.Add($mode)|Out-Null
+                $label=[Windows.Controls.TextBlock]::new();$label.Text=$(if($english){'Load balancing'}else{'Lastverteilung'});$label.Margin='0,6,0,0';$panel.Children.Add($label)|Out-Null
+                $algorithm=[Windows.Controls.ComboBox]::new();$algorithm.Margin='0,10,0,0';$algorithm.ItemsSource=@('Dynamic','HyperVPort','IPAddresses','MacAddresses','TransportPorts');$algorithm.SelectedIndex=0;$panel.Children.Add($algorithm)|Out-Null
+                $info=[Windows.Controls.TextBlock]::new();$info.Text=$(if($english){'SET supports SwitchIndependent here. LACP and Static require a suitably configured switch. Automatic restoration of the previous network configuration is unavailable.'}else{'SET unterstützt hier nur SwitchIndependent. LACP und Static benötigen einen passend konfigurierten Switch. Eine automatische Wiederherstellung der alten Netzkonfiguration ist nicht verfügbar.'});$info.TextWrapping='Wrap';$info.Margin='0,10,0,10';$panel.Children.Add($info)|Out-Null
+                $go=[Windows.Controls.Button]::new();$go.Content=$(if($english){'Review selection'}else{'Auswahl prüfen'});$go.Padding='12,8';$panel.Children.Add($go)|Out-Null
+                $go.Add_Click({
+                    $members=@($list.SelectedItems|ForEach-Object Name)
+                    $teamOptions=@{TeamName=$name.Text.Trim();Members=$members;Mode=[string]$mode.SelectedItem;LoadBalancing=[string]$algorithm.SelectedItem;UseHyperVSET=([string]$method.SelectedItem -eq 'Hyper-V SET')}
+                    try {
+                        $preview=New-TGFNICTeam @teamOptions -DryRun
+                        if(-not $preview.Success){[Windows.MessageBox]::Show($preview.Message,$dialog.Title,'OK','Warning')|Out-Null;return}
+                        $notice=if($english){'Preview only. Creation and removal remain unavailable until the original network configuration can be backed up and restored reliably.'}else{'Nur Vorschau. Erstellung und Entfernung bleiben gesperrt, bis sich die ursprüngliche Netzkonfiguration zuverlässig sichern und wiederherstellen lässt.'}
+                        [Windows.MessageBox]::Show(($preview.Message+"`n`n"+$notice),$dialog.Title,'OK','Information')|Out-Null
+                    } catch {[Windows.MessageBox]::Show($_.Exception.Message,$dialog.Title,'OK','Error')|Out-Null}
+                }.GetNewClosure())
+                $null=$dialog.ShowDialog()
+            } catch {[Windows.MessageBox]::Show($_.Exception.Message,(ConvertTo-TGFClassicTabText 'Fehler'),'OK','Error')|Out-Null}
         })
     }
-    
+
     # ═══════════════════════════════════════════════════════════════════════════════
     # HARDCORE TAB EVENT HANDLERS
     # ═══════════════════════════════════════════════════════════════════════════════
@@ -1662,7 +1535,26 @@ function ConvertTo-TGFClassicTabText {
                 $controls['StatusText'].Text = if ($isDE) { "Importiere Profil..." } else { "Importing profile..." }
                 
                 try {
-                    $result = Import-TGFProfile -Path $openDialog.FileName
+                    # Keep the reviewed bytes and the imported bytes identical.
+                    $source = Get-Item -LiteralPath $openDialog.FileName -ErrorAction Stop
+                    if ($source.Length -gt 4MB) { throw $(if ($isDE) { 'Profil größer als 4 MB.' } else { 'Profile exceeds 4 MB.' }) }
+                    $raw = Get-Content -LiteralPath $source.FullName -Raw -Encoding UTF8 -ErrorAction Stop
+                    $preview = Import-TGFProfile -JsonString $raw -Preview
+                    if (!$preview.Success) { throw $preview.Error }
+                    if ($preview.Plan.NeedsReview) {
+                        . (Join-Path $script:GUIRoot 'ProfileMigration.ps1')
+                        $selection = Show-TGFProfileMigration -Plan $preview.Plan -Owner $Window -English:(-not $isDE)
+                        if (!$selection) {
+                            $controls['StatusText'].Text = if ($isDE) { 'Import abgebrochen.' } else { 'Import cancelled.' }
+                            return
+                        }
+                        $result = Import-TGFProfile -JsonString $raw @selection
+                        if (!$result.Success) { throw $result.Error }
+                        & $script:RefreshCustomProfiles
+                        $controls['StatusText'].Text = if ($isDE) { "$($result.Profile.name) als Kopie gespeichert. Keine Änderungen angewendet." } else { "$($result.Profile.name) saved as a copy. No changes applied." }
+                        return
+                    }
+                    $result = Import-TGFProfile -JsonString $raw
                     
                     if ($result.Success) {
                         $applyNow = [System.Windows.MessageBox]::Show(

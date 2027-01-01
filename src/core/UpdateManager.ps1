@@ -4,7 +4,7 @@
 .SYNOPSIS
     TGF Tuning Pack 5.0 - Update Manager & News System
 .DESCRIPTION
-    Handles automatic updates from CDN and news loading from Markdown files.
+    Reads release metadata, verifies manual downloads and loads news.
 .NOTES
     Author: TheGeekFreaks Team
     Version: 5.0.0
@@ -16,8 +16,6 @@ $script:ModuleRoot = Split-Path -Parent $PSScriptRoot
 # Update Configuration
 $script:UpdateConfig = @{
     CDNBaseUrl = "https://tp5.tgfsense.work"
-    UpdateCheckUrl = "https://tp5.tgfsense.work/updates/check"
-    UpdateZipUrl = "https://tp5.tgfsense.work/downloads/TGF5_latest.zip"
     NewsApiUrl = "https://tp5.tgfsense.work/news"
     LocalCachePath = Join-Path $env:LOCALAPPDATA "TGF5\cache"
     LocalUpdatePath = Join-Path $env:LOCALAPPDATA "TGF5\updates"
@@ -214,193 +212,50 @@ function ConvertFrom-TGFNewsMarkdown {
 #region Auto-Updater
 
 function Get-TGFUpdateInfo {
-    <#
-    .SYNOPSIS
-        Check for available updates from CDN
-    .DESCRIPTION
-        Fetches version.json from CDN and compares with current version.
-    #>
-    param(
-        [string]$CurrentVersion = $script:UpdateConfig.CurrentVersion
-    )
-    
-    Write-Host "[*] Checking for updates..." -ForegroundColor Cyan
-    
-    try {
-        $manifest = Invoke-RestMethod -Uri "$($script:UpdateConfig.UpdateCheckUrl)?version=$CurrentVersion" -TimeoutSec 10 -UseBasicParsing -ErrorAction Stop
-        if (-not $manifest.success -or -not $manifest.latestVersion) { throw 'Invalid update response' }
-        $latestVersion = [version]$manifest.latestVersion
-        $currentVer = [version]$CurrentVersion
-        
-        $updateAvailable = $latestVersion -gt $currentVer
-        
-        return @{
-            Success = $true
-            UpdateAvailable = $updateAvailable
-            CurrentVersion = $CurrentVersion
-            LatestVersion = $manifest.latestVersion
-            ReleaseDate = $manifest.releaseDate
-            ChangeLog = $manifest.changelog
-            DownloadUrl = if ($manifest.downloadUrl) { $manifest.downloadUrl } else { $script:UpdateConfig.UpdateZipUrl }
-            FileSize = $manifest.fileSize
-            Checksum = $manifest.checksum
-            MinVersion = $manifest.minVersion
-            Critical = $manifest.critical -eq $true
-        }
-    }
-    catch {
-        Write-Warning "Update check failed: $_"
-        return @{
-            Success = $false
-            UpdateAvailable = $false
-            Error = $_.Exception.Message
-        }
-    }
+ param([string]$CurrentVersion=$script:UpdateConfig.CurrentVersion)
+ try {
+  $repo='The-Geek-Freaks/TheGeekFreaks-TuningPack-5.0'
+  $release=Invoke-RestMethod -Uri "https://api.github.com/repos/$repo/releases/tags/v5.0" -Headers @{'User-Agent'='TGF5-Update';Accept='application/vnd.github+json'} -TimeoutSec 15 -UseBasicParsing -MaximumRedirection 0 -ErrorAction Stop
+  if($release.draft -or $release.prerelease -or $release.tag_name -cne 'v5.0'){throw 'Invalid GitHub release.'}
+  $asset=@($release.assets|Where-Object {$_.name -ceq 'TGF-Tuning-Pack-5.0.zip'})
+  if($asset.Count -ne 1 -or $asset[0].digest -cnotmatch '^sha256:([a-f0-9]{64})$'){throw 'Release SHA-256 is missing or ambiguous.'}
+  $digest=$Matches[1];$url="https://github.com/$repo/releases/download/v5.0/TGF-Tuning-Pack-5.0.zip"
+  if($asset[0].browser_download_url -cne $url){throw 'Unexpected release asset URL.'}
+  $pattern='\[Windows source [a-fA-F0-9]{7,40}\]\(https://github\.com/The-Geek-Freaks/TheGeekFreaks-TuningPack-5\.0/commit/([a-fA-F0-9]{40})\)'
+  $matchesFound=[regex]::Matches([string]$release.body,$pattern)
+  if($matchesFound.Count -ne 1){throw 'Windows source commit is missing or ambiguous.'}
+  $remote=$matchesFound[0].Groups[1].Value.ToLowerInvariant();$local=''
+  $marker=Join-Path $script:ModuleRoot 'build-source.txt'
+  if(Test-Path -LiteralPath $marker -PathType Leaf){$local=([IO.File]::ReadAllText($marker)).Trim().ToLowerInvariant();if($local -cnotmatch '^[a-f0-9]{40}$'){$local=''}}
+  $status=if(!$local){'unknown'}elseif($local -ceq $remote){'same'}else{'different'}
+  return @{Success=$true;Status=$status;UpdateAvailable=$false;CurrentVersion=$CurrentVersion;LatestVersion='5.0';LocalSource=$local;ReleaseSource=$remote;DownloadUrl=$url;Checksum=$digest;ReleaseDate=$release.published_at;FileSize=$asset[0].size}
+ }catch{return @{Success=$false;UpdateAvailable=$false;Error=$_.Exception.Message}}
 }
-
 function Start-TGFUpdate {
-    <#
-    .SYNOPSIS
-        Download and install update from CDN
-    .DESCRIPTION
-        Downloads ZIP from CDN, verifies checksum, extracts to temp, and replaces files.
-    #>
-    param(
-        [Parameter(Mandatory)]
-        [hashtable]$UpdateInfo,
-        
-        [switch]$Force,
-        [switch]$DryRun
-    )
-    
-    if (-not $UpdateInfo.UpdateAvailable -and -not $Force) {
-        return @{ Success = $false; Error = "No update available" }
-    }
-    
-    $updatePath = $script:UpdateConfig.LocalUpdatePath
-    $zipPath = Join-Path $updatePath "TGF5_update_$($UpdateInfo.LatestVersion).zip"
-    $extractPath = Join-Path $updatePath "TGF5_$($UpdateInfo.LatestVersion)"
-    
-    Write-Host "[*] Downloading update v$($UpdateInfo.LatestVersion)..." -ForegroundColor Cyan
-    
-    if ($DryRun) {
-        Write-Host "[DRY-RUN] Would download: $($UpdateInfo.DownloadUrl)" -ForegroundColor Yellow
-        Write-Host "[DRY-RUN] Would extract to: $extractPath" -ForegroundColor Yellow
-        return @{ Success = $true; DryRun = $true }
-    }
-    
-    if ($UpdateInfo.Checksum -notmatch '^[a-f0-9]{64}$' -or
-        $UpdateInfo.DownloadUrl -notmatch '^https://tp5\.tgfsense\.work/' -or
-        $UpdateInfo.LatestVersion -notmatch '^\d+(\.\d+){1,3}$') {
-        return @{ Success = $false; Error = 'Missing checksum or invalid update source.' }
-    }
-    try {
-        $null = New-Item -Path $updatePath -ItemType Directory -Force -ErrorAction Stop
-        # Download ZIP
-        $webClient = New-Object System.Net.WebClient
-        $webClient.DownloadFile($UpdateInfo.DownloadUrl, $zipPath)
-        
-        Write-Host "[+] Download complete: $zipPath" -ForegroundColor Green
-        
-        # Verify checksum if provided
-        if ($UpdateInfo.Checksum) {
-            $fileHash = Get-FileHash -Path $zipPath -Algorithm SHA256
-            if ($fileHash.Hash -ne $UpdateInfo.Checksum) {
-                Remove-Item $zipPath -Force -ErrorAction SilentlyContinue
-                return @{ Success = $false; Error = "Checksum mismatch - download corrupted" }
-            }
-            Write-Host "[+] Checksum verified" -ForegroundColor Green
-        }
-        
-        # Extract
-        if (Test-Path $extractPath) {
-            Remove-Item $extractPath -Recurse -Force
-        }
-        
-        Write-Host "[*] Extracting update..." -ForegroundColor Cyan
-        Expand-Archive -Path $zipPath -DestinationPath $extractPath -Force
-        
-        # Create update script that runs after current instance closes
-        $updateScript = Join-Path $updatePath "apply_update.ps1"
-        $appRoot = Split-Path -Parent $script:ModuleRoot
-        
-        $scriptContent = @"
-# TGF5 Update Installer
-# Auto-generated - Do not modify
-
-Start-Sleep -Seconds 2
-
-`$sourcePath = "$extractPath"
-`$targetPath = "$appRoot"
-
-# Backup current version
-`$backupPath = Join-Path `$env:LOCALAPPDATA "TGF5\backups\v$($script:UpdateConfig.CurrentVersion)_`$(Get-Date -Format 'yyyyMMdd_HHmmss')"
-if (-not (Test-Path (Split-Path `$backupPath))) {
-    New-Item -Path (Split-Path `$backupPath) -ItemType Directory -Force | Out-Null
+ param([Parameter(Mandatory)][hashtable]$UpdateInfo,[switch]$Force,[switch]$DryRun)
+ return @{Success=$false;Error='Automatic installation is disabled. Use Save-TGFReleaseDownload to download a verified archive.'}
 }
-
-Write-Host "[*] Creating backup..." -ForegroundColor Cyan
-Copy-Item -Path `$targetPath -Destination `$backupPath -Recurse -Force -ErrorAction SilentlyContinue
-
-# Copy new files
-Write-Host "[*] Installing update..." -ForegroundColor Cyan
-Copy-Item -Path "`$sourcePath\*" -Destination `$targetPath -Recurse -Force
-
-# Cleanup
-Remove-Item "$zipPath" -Force -ErrorAction SilentlyContinue
-Remove-Item "$extractPath" -Recurse -Force -ErrorAction SilentlyContinue
-
-Write-Host "[+] Update complete! Restarting TGF5..." -ForegroundColor Green
-Start-Sleep -Seconds 1
-
-# Restart TGF5
-`$exePath = Join-Path `$targetPath "TGF5.exe"
-if (Test-Path `$exePath) {
-    Start-Process `$exePath
-} else {
-    Start-Process powershell -ArgumentList "-ExecutionPolicy Bypass -File `"`$targetPath\src\launcher.ps1`""
-}
-"@
-        
-        $scriptContent | Set-Content $updateScript -Encoding UTF8
-        
-        return @{
-            Success = $true
-            Version = $UpdateInfo.LatestVersion
-            ExtractPath = $extractPath
-            UpdateScript = $updateScript
-            Message = "Update downloaded and ready. Restart required to apply."
-        }
-    }
-    catch {
-        Write-Error "Update failed: $_"
-        return @{ Success = $false; Error = $_.Exception.Message }
-    }
-}
-
 function Invoke-TGFUpdateAndRestart {
-    <#
-    .SYNOPSIS
-        Apply update and restart application
-    .DESCRIPTION
-        Launches the update script and exits current instance.
-    #>
-    param(
-        [Parameter(Mandatory)]
-        [string]$UpdateScript
-    )
-    
-    if (-not (Test-Path $UpdateScript)) {
-        return @{ Success = $false; Error = "Update script not found" }
-    }
-    
-    Write-Host "[*] Applying update and restarting..." -ForegroundColor Cyan
-    
-    # Start update script in new process
-    Start-Process powershell -ArgumentList "-ExecutionPolicy Bypass -WindowStyle Normal -File `"$UpdateScript`"" -Verb RunAs
-    
-    # Exit current instance (caller should handle this)
-    return @{ Success = $true; Message = "Update started - please close TGF5" }
+ param([Parameter(Mandatory)][string]$UpdateScript)
+ return @{Success=$false;Error='Automatic update execution is disabled.'}
+}
+function Save-TGFReleaseDownload {
+ param([Parameter(Mandatory)][hashtable]$UpdateInfo,[Parameter(Mandatory)][string]$Directory)
+ try {
+  $expected='https://github.com/The-Geek-Freaks/TheGeekFreaks-TuningPack-5.0/releases/download/v5.0/TGF-Tuning-Pack-5.0.zip'
+  if(!$UpdateInfo.Success -or $UpdateInfo.DownloadUrl -cne $expected -or $UpdateInfo.Checksum -cnotmatch '^[a-f0-9]{64}$'){throw 'Invalid release metadata.'}
+  $base=(Resolve-Path -LiteralPath $Directory -ErrorAction Stop).Path
+  $dir=Join-Path $base ('TGF5-download-'+[guid]::NewGuid().ToString('N'))
+  [void][IO.Directory]::CreateDirectory($dir)
+  $file=Join-Path $dir 'TGF-Tuning-Pack-5.0.zip'
+  $part=Join-Path $dir 'download.part'
+  try {
+   Invoke-WebRequest -Uri $expected -OutFile $part -UseBasicParsing -TimeoutSec 300 -ErrorAction Stop
+   if((Get-FileHash -LiteralPath $part -Algorithm SHA256).Hash -ine $UpdateInfo.Checksum){throw 'SHA-256 mismatch; download discarded.'}
+   [IO.File]::Move($part,$file)
+   return @{Success=$true;Path=$file;Checksum=$UpdateInfo.Checksum}
+  }finally{if([IO.File]::Exists($part)){[IO.File]::Delete($part)}}
+ }catch{return @{Success=$false;Error=$_.Exception.Message}}
 }
 
 function Get-TGFUpdateHistory {
@@ -461,6 +316,7 @@ if ($MyInvocation.MyCommand.ScriptBlock.Module) {
         'Get-TGFNews',
         'ConvertFrom-TGFNewsMarkdown',
         'Get-TGFUpdateInfo',
+        'Save-TGFReleaseDownload',
         'Start-TGFUpdate',
         'Invoke-TGFUpdateAndRestart',
         'Get-TGFUpdateHistory',

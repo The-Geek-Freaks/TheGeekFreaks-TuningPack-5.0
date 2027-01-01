@@ -54,6 +54,14 @@ jobs:
             'tests/DnsApply.Tests.ps1',
             'tests/DnsBenchmark.Tests.ps1',
             'tests/DnsHttps.Tests.ps1',
+            'tests/ProfileMigration.Tests.ps1',
+            'tests/DashboardFeatures.Tests.ps1',
+            'tests/PluginCatalog.Tests.ps1',
+            'tests/Probe.Smart.Tests.ps1',
+            'tests/NicTeaming.Tests.ps1',
+            'tests/UpdateManager.Tests.ps1',
+            'tests/AlphaCoverage.Tests.ps1',
+            'tests/Gui.Startup.ps1',
             'tests/Gui.Markup.ps1'
           )) {
             & powershell.exe -NoProfile -NonInteractive -STA -File $test
@@ -74,9 +82,19 @@ jobs:
             'src/core/TGF5.GpuBench.exe'='src/core/TGF5.GpuBench.exe'
             'src/core/TGF5.RenderBench.exe'='src/core/TGF5.RenderBench.exe'
             'src/core/TGF5.Native.dll'='src/core/TGF5.Native.dll'
+            'src/gui/ProfileMigration.ps1'='src/gui/ProfileMigration.ps1'
+            'src/gui/OnboardingTour.ps1'='src/gui/OnboardingTour.ps1'
+            'src/plugins/catalog-v1.json'='src/plugins/catalog-v1.json'
+            'docs/Kennungen-5.0.3.csv'='docs/Kennungen-5.0.3.csv'
           }
           $archive = [IO.Compression.ZipFile]::OpenRead($zip)
           try {
+            $marker = $archive.GetEntry('TGF-Tuning-Pack-5.0/src/build-source.txt')
+            if (!$marker) { throw 'Build identifier missing.' }
+            $reader = [IO.StreamReader]::new($marker.Open())
+            try { if ($reader.ReadToEnd().Trim() -cne $env:GITHUB_SHA) { throw 'Wrong build identifier.' } }
+            finally { $reader.Dispose() }
+            if (@($archive.Entries | Where-Object FullName -like '*.VM.ps1').Count) { throw 'Lab scripts in public ZIP.' }
             foreach ($path in $checks.Keys) {
               $entry = $archive.GetEntry('TGF-Tuning-Pack-5.0/' + $path)
               if (!$entry) { throw "Missing ZIP entry: $path" }

@@ -337,29 +337,49 @@ function Get-SmartTweakProfile {
     param([hashtable]$Probe)
     $data = Get-TGFProfileDefinition 'SanfterBoost'
     $avoid = @()
-    $reasons = @('Sanfter Boost')
+    $reasons = @('Gentle Boost')
+    $reasonsDE = @('Sanfter Boost')
     if ($Probe.FormFactor.HasBattery) {
         $avoid += 'TGF-FPS-005'
+        $reasonsDE += 'Akku erkannt. Der aktive Energiesparplan bleibt erhalten.'
         $reasons += 'Battery detected. Keep the current power plan.'
     }
     if ($Probe.Software.IsStreamer) {
         $avoid += 'TGF-FPS-002'
+        $reasonsDE += 'Aufnahmesoftware erkannt. Spieleaufnahme bleibt unverändert.'
         $reasons += 'Recording software detected. Keep game capture settings.'
     }
     if ($Probe.Software.IsGamer) {
         # Add just Game Mode. Mouse behavior remains a deliberate choice.
+        $reasonsDE += 'Spiele erkannt. Der Spielmodus wird berücksichtigt.'
         $reasons += 'Games detected. Include Game Mode.'
         $data.tweaks = @($data.tweaks) + 'TGF-FPS-001'
     }
+    if ($Probe.Software.IsCreative -or $Probe.Software.IsStreamer) {
+        $data.tweaks = @($data.tweaks) + @((Get-TGFProfileDefinition 'EasyClips').tweaks)
+        $reasonsDE += 'Kreativ- oder Streaming-Software erkannt. Hinweise und Aufnahmeoptionen prüfen.'
+        $reasons += 'Creative or streaming software detected: review notification and capture preferences.'
+    }
+    if ($Probe.FormFactor.HasBattery) {
+        $data.tweaks = @($data.tweaks) + @((Get-TGFProfileDefinition 'EasyLaptop').tweaks)
+        $reasonsDE += 'Das leise Laptop-Profil wird berücksichtigt.'
+        $reasons += 'Battery detected: review the quiet laptop profile; power plan remains unchanged.'
+    } else {
+        $reasonsDE += 'Der Energiesparplan wird nicht automatisch gewechselt.'
+        $reasons += 'Desktop or unknown form factor: no automatic power plan change.' }
+    if (@($Probe.Network.Adapters | Where-Object { [string]$_.Speed -match '^\s*(10|25|40|100)\s*Gbps' }).Count) {
+        $reasonsDE += 'Schnelle Verbindung erkannt. Netzwerk und Adapter separat prüfen.'
+        $reasons += 'Fast network link detected: review Network & Adapter separately; no network tuning is applied.'
+    }
     return @{
-        ProfileType = $data.id; Categories = @(); Tweaks = @($data.tweaks)
-        Skip = $avoid; MaxRisk = 'Safe'; Reasons = $reasons; EstimatedMinutes = 2
+        ProfileType = $data.id; Categories = @(); Tweaks = @($data.tweaks | Select-Object -Unique)
+        Skip = $avoid; MaxRisk = 'Safe'; Reasons = $reasons; ReasonsDE = $reasonsDE; EstimatedMinutes = 2
     }
 }
 
 function Invoke-TGFSmartOptimization {
     [CmdletBinding()]
-    param([switch]$DryRun, [scriptblock]$ProgressCallback)
+    param([switch]$DryRun, [scriptblock]$ProgressCallback, [string[]]$ApprovedIds)
     $result = @{
         Success = $false; Probe = $null; Profile = $null; AppliedTweaks = @()
         SkippedTweaks = @(); Errors = @(); BackupPath = $null
@@ -371,10 +391,23 @@ function Invoke-TGFSmartOptimization {
         }
         $result.Probe = Invoke-FullSystemProbe
         $result.Profile = Get-SmartTweakProfile -Probe $result.Probe
-        if (-not $DryRun) { $result.BackupPath = $script:Config.BackupPath }
         $catalog = @(Get-TGFTweakCatalog)
         $compatibility = Get-TGFSystemCompatibility
         if (-not $compatibility -or -not $compatibility.Success) { throw 'Compatibility scan failed' }
+        $eligible=@()
+        foreach($candidate in $result.Profile.Tweaks){
+            if($candidate -in $result.Profile.Skip){continue}
+            $item=@($catalog|Where-Object {$_.Id -eq $candidate})
+            if($item.Count -ne 1){continue}
+            $gate=Test-TGFTweakCompatibility -TweakId $candidate -CompatibilityResult $compatibility
+            if($gate.Safe -and $item[0].IsApplicable() -and $item[0].Risk.ToString() -eq 'Safe' -and -not $item[0].Quality.Blocked){$eligible+= $candidate}
+        }
+        $result.Plan=@($eligible)
+        $result.Labels=@{}
+        foreach($item in $catalog){
+            if($item.Id -in $eligible){$result.Labels[$item.Id]=@{DE=$item.NameDE;EN=$item.Name}}
+        }
+        if(-not $DryRun -and (!$ApprovedIds -or (($eligible -join '|') -cne ($ApprovedIds -join '|')))){throw 'The approved plan is missing or changed. Review the preview again.'}
         $total = $result.Profile.Tweaks.Count
         $index = 0
         $TGFChangeSession = [guid]::NewGuid().ToString('N')
@@ -383,14 +416,16 @@ function Invoke-TGFSmartOptimization {
             if ($ProgressCallback) {
                 & $ProgressCallback -Phase 'Tweaks' -Percent ([int](100 * $index / [Math]::Max(1, $total))) -Detail $id
             }
+            if($id -in $result.Profile.Skip){$result.SkippedTweaks += $id;continue}
             $matches = @($catalog | Where-Object { $_.Id -eq $id })
             if ($matches.Count -ne 1) {
                 $result.Errors += "Tweak $id is missing or ambiguous in catalog"
                 continue
             }
             $tweak = $matches[0]
+            if ($id -notin $eligible) { $result.SkippedTweaks += $id; continue }
             $check = Test-TGFTweakCompatibility -TweakId $id -CompatibilityResult $compatibility
-            if (-not $check.Safe -or -not $tweak.IsApplicable()) {
+            if (-not $check.Safe -or -not $tweak.IsApplicable() -or $tweak.Risk.ToString() -ne 'Safe' -or $tweak.Quality.Blocked) {
                 $result.SkippedTweaks += $id
                 continue
             }

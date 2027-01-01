@@ -63,6 +63,12 @@ function Get-TGFBundledPluginCatalog {
   [pscustomobject]@{id='tgf-gaming-check';name='Gaming Checklist';nameDE='Gaming-Checkliste';description='Local checklist for consistent gaming measurements.';descriptionDE='Lokale Checkliste für vergleichbare Gaming-Messungen.';author='TheGeekFreaks';version='1.0.0';category='gaming';tags=@('gaming','benchmark');riskLevel='Safe';status='available';verified=$false;official=$true;rating=0},
   [pscustomobject]@{id='tgf-network-check';name='Network Checklist';nameDE='Netzwerk-Checkliste';description='Local checklist for DNS and latency measurements.';descriptionDE='Lokale Checkliste für DNS- und Latenzmessungen.';author='TheGeekFreaks';version='1.0.0';category='network';tags=@('network','dns');riskLevel='Safe';status='available';verified=$false;official=$true;rating=0},
   [pscustomobject]@{id='tgf-streaming-check';name='Streaming Checklist';nameDE='Streaming-Checkliste';description='Local checklist for recording and streaming.';descriptionDE='Lokale Checkliste für Aufnahme und Streaming.';author='TheGeekFreaks';version='1.0.0';category='streaming';tags=@('streaming','capture');riskLevel='Safe';status='available';verified=$false;official=$true;rating=0}
+  [pscustomobject]@{id='tgf-stability-check';name='Stability Checklist';nameDE='Stabilitäts-Checkliste';description='Review stability before making changes.';descriptionDE='Stabilität vor Änderungen prüfen.';author='TheGeekFreaks';version='1.0.0';category='stability';tags=@('stability');riskLevel='Safe';status='available';verified=$false;official=$true;rating=0}
+  [pscustomobject]@{id='tgf-audio-check';name='Audio Checklist';nameDE='Audio-Checkliste';description='Check audio devices and recording issues.';descriptionDE='Audiogeräte und Aufnahmeprobleme prüfen.';author='TheGeekFreaks';version='1.0.0';category='audio';tags=@('audio');riskLevel='Safe';status='available';verified=$false;official=$true;rating=0}
+  [pscustomobject]@{id='tgf-backup-check';name='Backup Checklist';nameDE='Sicherungs-Checkliste';description='Prepare backups and recovery before changes.';descriptionDE='Sicherung und Wiederherstellung vor Änderungen vorbereiten.';author='TheGeekFreaks';version='1.0.0';category='backup';tags=@('backup');riskLevel='Safe';status='available';verified=$false;official=$true;rating=0}
+  [pscustomobject]@{id='tgf-display-check';name='Display Checklist';nameDE='Anzeige-Checkliste';description='Review display settings and refresh rate.';descriptionDE='Anzeigeeinstellungen und Bildwiederholrate prüfen.';author='TheGeekFreaks';version='1.0.0';category='display';tags=@('display');riskLevel='Safe';status='available';verified=$false;official=$true;rating=0}
+  [pscustomobject]@{id='tgf-disk-diagnostic';name='System Drive Diagnostic';nameDE='Systemlaufwerk-Diagnose';description='Read current capacity and free space.';descriptionDE='Aktuelle Kapazität und freien Speicher lesen.';author='TheGeekFreaks';version='1.0.0';category='system';tags=@('storage');riskLevel='Safe';status='available';verified=$false;official=$true;rating=0}
+  [pscustomobject]@{id='tgf-adapter-diagnostic';name='Network Adapter Diagnostic';nameDE='Netzadapter-Diagnose';description='Read adapter status and link speed.';descriptionDE='Adapterstatus und Verbindungsgeschwindigkeit lesen.';author='TheGeekFreaks';version='1.0.0';category='network';tags=@('network');riskLevel='Safe';status='available';verified=$false;official=$true;rating=0}
  )
 }
 function Test-TGFBundledPlugin {
@@ -148,6 +154,17 @@ function Get-InstalledPlugins {
     return $plugins
 }
 
+function Get-TGFPluginCatalogBytes {
+    $url='https://raw.githubusercontent.com/The-Geek-Freaks/TheGeekFreaks-TuningPack-5.0/main/src/plugins/catalog-v1.json'
+    $request=[Net.HttpWebRequest]::Create($url);$request.Timeout=8000;$request.ReadWriteTimeout=8000;$request.AllowAutoRedirect=$false
+    $response=$request.GetResponse()
+    try {
+        if([int]$response.StatusCode -ne 200 -or $response.ContentLength -gt 16384){throw 'Katalogantwort ungültig.'}
+        $stream=$response.GetResponseStream();$memory=[IO.MemoryStream]::new()
+        try{$buffer=[byte[]]::new(4096);while(($n=$stream.Read($buffer,0,$buffer.Length)) -gt 0){if($memory.Length+$n -gt 16384){throw 'Katalog zu groß.'};$memory.Write($buffer,0,$n)};$bytes=$memory.ToArray()}finally{$stream.Dispose();$memory.Dispose()}
+    }finally{$response.Dispose()}
+    return ,$bytes
+}
 # Fetch available plugins from REST API with fallback to CDN
 function Get-AvailablePlugins {
     param(
@@ -162,61 +179,21 @@ function Get-AvailablePlugins {
         return @{plugins=$plugins;totalCount=$plugins.Count;categories=@('gaming','network','streaming');source='bundled'}
     }
     
-    Write-Host "[*] Fetching plugin store..." -ForegroundColor Cyan
-    
-    # Try REST API first (primary source)
+    # Explicit online refresh: bytes must match the reviewed catalog shipped with this version.
     try {
-        $apiResult = Get-TGFPluginStoreAPI -Category $Category -SortBy $SortBy -Search $Search
-        
-        if ($apiResult.Success -and $null -ne $apiResult.Plugins) {
-            $pluginCount = @($apiResult.Plugins).Count
-            Write-Host "[+] Loaded $pluginCount plugins from API" -ForegroundColor Green
-            return @{
-                plugins = $apiResult.Plugins
-                totalCount = $apiResult.TotalCount
-                categories = $apiResult.Categories
-                source = "api"
-            }
-        }
+        $bytes=Get-TGFPluginCatalogBytes
+        $sha=[Security.Cryptography.SHA256]::Create();try{$hash=[BitConverter]::ToString($sha.ComputeHash($bytes)).Replace('-','')}finally{$sha.Dispose()}
+        if($hash -cne '36C7947C7F96F57C8B01D5B8CF01CD607BE7F830ED856CF50F82D4D08D98C156'){throw 'Katalogprüfsumme stimmt nicht.'}
+        $remote=[Text.UTF8Encoding]::new($false,$true).GetString($bytes)|ConvertFrom-Json -ErrorAction Stop
+        $local=@(Get-TGFBundledPluginCatalog)
+        if($remote.format -cne 'tgf-data-catalog-v1' -or ($remote.ids -join '|') -cne ($local.id -join '|')){throw 'Kataloginhalt stimmt nicht.'}
+        $plugins=@($local|Where-Object {($Category -eq 'all' -or $_.category -eq $Category) -and (-not $Search -or $_.name -like "*$Search*" -or $_.nameDE -like "*$Search*" -or $_.descriptionDE -like "*$Search*")})
+        return @{plugins=$plugins;totalCount=$plugins.Count;source='github-verified'}
+    } catch {
+        $fallback=Get-AvailablePlugins -Category $Category -SortBy $SortBy -Search $Search
+        $fallback.source='bundled-fallback';$fallback.warning='Online-Katalog nicht bestätigt; lokaler Katalog wird angezeigt.'
+        return $fallback
     }
-    catch {
-        Write-Host "[*] REST API unavailable, trying CDN..." -ForegroundColor Yellow
-    }
-    
-    # Fallback to CDN static index
-    try {
-        $response = Invoke-TGFWebRequest -Uri $script:PluginConfig.PluginIndexUrl `
-            -CacheKey "plugin-index-cdn" -CacheTTLSec 3600 -MaxRetries 2 -TimeoutSec 10
-        
-        if ($response) {
-            Write-Host "[+] Loaded plugins from CDN" -ForegroundColor Green
-            $response | Add-Member -NotePropertyName "source" -NotePropertyValue "cdn" -Force
-            return $response
-        }
-    }
-    catch {
-        Write-Host "[*] CDN unavailable, using local index..." -ForegroundColor Yellow
-    }
-    
-    # Fallback to local
-    if ($script:ModuleRoot) {
-        $localIndexPath = Join-Path $script:ModuleRoot "data\plugins\index.json"
-    } else {
-        $localIndexPath = Join-Path (Split-Path -Parent $PSScriptRoot) "data\plugins\index.json"
-    }
-    if (Test-Path $localIndexPath) {
-        try {
-            $local = Get-Content $localIndexPath -Raw -Encoding UTF8 | ConvertFrom-Json
-            Write-Host "[+] Loaded plugins from local index" -ForegroundColor Green
-            $local | Add-Member -NotePropertyName "source" -NotePropertyValue "local" -Force
-            return $local
-        }
-        catch {
-            Write-Warning "Local plugin index corrupted"
-        }
-    }
-    
-    return @{ plugins = @(); source = "none" }
 }
 
 # Install a plugin from CDN
@@ -237,41 +214,9 @@ function Install-TGFPlugin {
             return @{Success=$true;PluginId=$PluginId;Path=$destination;Message='Lokale Daten installiert; keine Netzverbindung und kein Plugin-Code.'}
         }catch{return @{Success=$false;Reason='InstallFailed';Message=$_.Exception.Message}}
     }
-    if(-not $Online){return @{Success=$false;Reason='NotBundled';Message='Online-Installation nur nach ausdrücklicher Auswahl.'}}
-    $zip = Join-Path $script:PluginConfig.CachePath ([guid]::NewGuid().ToString() + '.zip')
-    $stage = Join-Path $script:PluginConfig.CachePath ([guid]::NewGuid().ToString())
-    try {
-        $index = Get-AvailablePlugins -Online
-        $info = @($index.plugins | Where-Object { $_.id -eq $PluginId })
-        if ($info.Count -ne 1) { throw 'Plugin not found or duplicated in index.' }
-        $uri = $null
-        if (-not [uri]::TryCreate([string]$info[0].downloadUrl, [UriKind]::Absolute, [ref]$uri) -or $uri.Scheme -ne 'https') { throw 'Plugin download URL is missing or is not HTTPS.' }
-        Invoke-WebRequest -UseBasicParsing -Uri $uri.AbsoluteUri -OutFile $zip -TimeoutSec 60 -ErrorAction Stop
-        Add-Type -AssemblyName System.IO.Compression.FileSystem
-        $archive = [System.IO.Compression.ZipFile]::OpenRead($zip)
-        try {
-            foreach ($entry in $archive.Entries) {
-                $name = $entry.FullName.Replace('\','/')
-                if ($name.StartsWith('/') -or $name -match '(^|/)\.\.(/|$)' -or $name -match '(^|/)[^/]*:') { throw 'Unsafe path in plugin archive.' }
-            }
-        } finally { $archive.Dispose() }
-        Expand-Archive -LiteralPath $zip -DestinationPath $stage -ErrorAction Stop
-        $verification = Test-PluginSignature -PluginPath $stage
-        if (-not $verification.Valid) { throw "Plugin verification failed: $($verification.Reason) $($verification.Status)" }
-        $manifestPath = Join-Path $stage 'plugin.json'
-        $manifest = Get-Content -LiteralPath $manifestPath -Raw -ErrorAction Stop | ConvertFrom-Json -ErrorAction Stop
-        if ($manifest.id -ne $PluginId) { throw 'Plugin ID does not match the requested ID.' }
-        $manifest | Add-Member -NotePropertyName enabled -NotePropertyValue $false -Force
-        $manifest | Add-Member -NotePropertyName installedDate -NotePropertyValue (Get-Date).ToString('o') -Force
-        $manifest | ConvertTo-Json -Depth 20 | Set-Content -LiteralPath $manifestPath -Encoding UTF8 -ErrorAction Stop
-        Move-Item -LiteralPath $stage -Destination $destination -ErrorAction Stop
-        return @{ Success = $true; PluginId = $PluginId; Path = $destination; Message = 'Installed disabled. Explicit execution consent is required.' }
-    } catch { return @{ Success = $false; Reason = 'InstallFailed'; Message = $_.Exception.Message } }
-    finally {
-        if (Test-Path -LiteralPath $zip) { Remove-Item -LiteralPath $zip -Force -ErrorAction SilentlyContinue }
-        if (Test-Path -LiteralPath $stage) { Remove-Item -LiteralPath $stage -Recurse -Force -ErrorAction SilentlyContinue }
-    }
+    return @{Success=$false;Reason='NotBundled';Message='Nur geprüfte Datenplugins dieses Pakets können installiert werden.'}
 }
+
 # Uninstall a plugin
 function Uninstall-TGFPlugin {
     param(
@@ -553,7 +498,8 @@ function Import-TGFPlugin {
         if ($PluginId -notmatch '^[A-Za-z0-9][A-Za-z0-9_-]*$' -or $manifest.id -ne $PluginId) { return @{ Success = $false; Error = 'Invalid plugin ID' } }
         $bundled=Test-TGFBundledPlugin -PluginPath $installedPath
         if($bundled.Valid){
-            $actions=@([pscustomobject]@{Id='show';Name='Checkliste anzeigen'})
+            $label=if($PluginId -cin @('tgf-disk-diagnostic','tgf-adapter-diagnostic')){if(('TgfLanguage' -as [type]) -and [TgfLanguage]::English){'Run diagnostic'}else{'Diagnose starten'}}else{if(('TgfLanguage' -as [type]) -and [TgfLanguage]::English){'Show checklist'}else{'Checkliste anzeigen'}}
+            $actions=@([pscustomobject]@{Id='show';Name=$label})
             $script:LoadedPlugins[$PluginId]=@{Id=$PluginId;Path=$installedPath;BundledData=$true;Actions=$actions;HasMainScript=$false;Initialized=$true}
             return @{Success=$true;PluginId=$PluginId;HasMainScript=$false;Actions=$actions;Initialized=$true;Type='BundledData'}
         }
@@ -625,6 +571,13 @@ function Import-TGFPlugin {
     }
 }
 
+function Get-TGFPluginDriveMetrics {
+    $root=[IO.Path]::GetPathRoot([Environment]::SystemDirectory)
+    $drive=[IO.DriveInfo]::new($root)
+    if(!$drive.IsReady -or $drive.TotalSize -le 0){throw 'Systemlaufwerk nicht lesbar.'}
+    return @{Root=$root;Total=$drive.TotalSize;Free=$drive.AvailableFreeSpace}
+}
+
 function Invoke-TGFPluginAction {
     <#
     .SYNOPSIS
@@ -658,11 +611,44 @@ function Invoke-TGFPluginAction {
         if(-not $check.Valid){return @{Success=$false;Error='Das lokale Datenplugin wurde verändert. Erneut installieren.'}}
         $state=Get-Content -LiteralPath (Join-Path $plugin.Path 'plugin.json') -Raw -Encoding UTF8|ConvertFrom-Json
         if(-not $state.enabled -or $Action -cne 'show' -or $Parameters.Count){return @{Success=$false;Error='Unbekannte oder deaktivierte Aktion.'}}
+        $english=(('TgfLanguage' -as [type]) -and [TgfLanguage]::English)
+        if($PluginId -ceq 'tgf-disk-diagnostic'){
+            try {
+                $drive=Get-TGFPluginDriveMetrics
+                $root=$drive.Root;$total=[Math]::Round($drive.Total/1GB,2);$free=[Math]::Round($drive.Free/1GB,2)
+                $message=if($english){"System drive: $root · Total: $total GiB · Available: $free GiB"}else{"Systemlaufwerk: $root · Gesamt: $total GiB · Verfügbar: $free GiB"}
+                return @{Success=$true;Message=$message;Type='BundledData'}
+            }catch{return @{Success=$false;Error=$(if($english){'System drive could not be read.'}else{'Systemlaufwerk konnte nicht gelesen werden.'})}}
+        }
+        if($PluginId -ceq 'tgf-adapter-diagnostic'){
+            try {
+                $adapters=@(Get-NetAdapter -ErrorAction Stop | Select-Object -First 64)
+                if(!$adapters.Count){return @{Success=$true;Message=$(if($english){'No network adapters found.'}else{'Keine Netzwerkadapter gefunden.'});Type='BundledData'}}
+                $lines=@(foreach($a in $adapters){"$($a.Name) · $($a.Status) · $($a.LinkSpeed)"})
+                $heading=if($english){'Network adapters (up to 64):'}else{'Netzwerkadapter (bis zu 64):'}
+                return @{Success=$true;Message=($heading+[Environment]::NewLine+($lines -join [Environment]::NewLine));Type='BundledData'}
+            }catch{return @{Success=$false;Error=$(if($english){'Network adapters could not be read.'}else{'Netzwerkadapter konnten nicht gelesen werden.'})}}
+        }
         $message=switch -CaseSensitive ($PluginId){
           'tgf-gaming-check' {'Gleiche Szene und Einstellungen vergleichen; mehrere Durchläufe und Frametimes dokumentieren; Hintergrundlast und Temperaturen beachten.'}
           'tgf-network-check' {'DNS-Anbieter mehrfach getrennt testen; Leerlauf-Latenz und Paketverlust prüfen; DNS-Suche nicht mit Spiel-Ping verwechseln.'}
           'tgf-streaming-check' {'Encoder-Auslastung, ausgelassene Frames und Audio-Synchronität prüfen; nach Änderungen eine vergleichbare Aufnahme kontrollieren.'}
+          'tgf-stability-check' {'Zuverlässigkeitsverlauf prüfen; Ereignisse und Temperaturen dokumentieren; Änderungen einzeln vornehmen.'}
+          'tgf-audio-check' {'Standardgerät und Pegel prüfen; Treiber und Aussetzer dokumentieren; eine Vergleichsaufnahme anhören.'}
+          'tgf-backup-check' {'Wichtige Daten extern sichern; Wiederherstellung testen; Rücknahmehinweise vor Änderungen lesen.'}
+          'tgf-display-check' {'Auflösung, Bildwiederholrate und Kabel prüfen; Änderungen einzeln testen; Farbmodus dokumentieren.'}
           default {return @{Success=$false;Error='Unbekanntes Datenplugin.'}}
+        }
+        if(('TgfLanguage' -as [type]) -and [TgfLanguage]::English){
+            $message=switch -CaseSensitive ($PluginId){
+              'tgf-gaming-check' {'Compare the same scene and settings; document multiple runs and frame times; check background load and temperatures.'}
+              'tgf-network-check' {'Test DNS providers separately; check idle latency and packet loss; DNS lookup is not game ping.'}
+              'tgf-streaming-check' {'Check encoder load, dropped frames and audio sync; compare a recording after changes.'}
+              'tgf-stability-check' {'Review reliability history; document events and temperatures; make changes one at a time.'}
+              'tgf-audio-check' {'Check the default device and levels; document drivers and dropouts; listen to a comparison recording.'}
+              'tgf-backup-check' {'Back up important data externally; test restoration; read undo notes before changes.'}
+              'tgf-display-check' {'Check resolution, refresh rate and cable; test changes individually; document the color mode.'}
+            }
         }
         return @{Success=$true;Message=$message;Type='BundledData'}
     }

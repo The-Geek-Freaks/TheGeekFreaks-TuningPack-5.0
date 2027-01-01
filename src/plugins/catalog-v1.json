@@ -1,0 +1,14 @@
+{
+  "format": "tgf-data-catalog-v1",
+  "ids": [
+    "tgf-gaming-check",
+    "tgf-network-check",
+    "tgf-streaming-check",
+    "tgf-stability-check",
+    "tgf-audio-check",
+    "tgf-backup-check",
+    "tgf-display-check",
+    "tgf-disk-diagnostic",
+    "tgf-adapter-diagnostic"
+  ]
+}

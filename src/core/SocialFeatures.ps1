@@ -46,6 +46,16 @@ $script:Achievements = @{
     }
 }
 
+function Get-TGFVerifiedAchievements {
+ param([object[]]$JournalEntries=@(),$Comparison,[ValidateSet('de','en')][string]$Language='de')
+ $out=[Collections.Generic.List[object]]::new()
+ $applied=@($JournalEntries|Where-Object {$_.Success -is [bool] -and $_.Success -and $_.Action -ceq 'Apply' -and $_.TweakId -cmatch '^TGF-[A-Za-z0-9-]+$'})
+ $undone=@($JournalEntries|Where-Object {$_.Success -is [bool] -and $_.Success -and $_.Action -ceq 'Undo' -and $_.TweakId -cmatch '^TGF-[A-Za-z0-9-]+$'})
+ if($applied.Count){$out.Add([pscustomobject]@{Id='first_apply';Name=if($Language -eq 'en'){'First confirmed change'}else{'Erste bestätigte Änderung'}})}
+ if($undone.Count){$out.Add([pscustomobject]@{Id='first_undo';Name=if($Language -eq 'en'){'First confirmed undo'}else{'Erste bestätigte Rücknahme'}})}
+ if($Comparison -and $Comparison.Success -eq $true -and $Comparison.Before.SchemaVersion -eq 5 -and $Comparison.After.SchemaVersion -eq 5){$out.Add([pscustomobject]@{Id='benchmark_pair';Name=if($Language -eq 'en'){'Comparable benchmark pair'}else{'Vergleichbares Benchmarkpaar'}})}
+ return $out.ToArray()
+}
 function Get-TGFUserAchievements {
     <#
     .SYNOPSIS
